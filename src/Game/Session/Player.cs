@@ -833,7 +833,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         bool result = _busyCount != 0 || !GetEngine().StrategicMap.TokenManager.PlayerReady(PlayerIndex);
         result = result || (GetEngine().StrategicMap.Combat is null && GetEngine().StrategicMap.PlayMode == PlayMode.Turn && GetEngine().StrategicMap.CurrentPlayer != PlayerIndex);
         // The first read of the battle tests it, and nothing runs between the reads.
-        result = result || (GetEngine().StrategicMap.Combat is not null && GetEngine().StrategicMap.Combat!.CombatData.Players.GetPlayers((sbyte)GetEngine().StrategicMap.Combat!.CombatData.CurrentPlayer).Player != PlayerIdExtensions.ToOriginal(PlayerIndex));
+        result = result || (GetEngine().StrategicMap.Combat is not null && GetEngine().StrategicMap.Combat!.CombatData.Players.GetPlayers(GetEngine().StrategicMap.Combat!.CombatData.CurrentPlayer).Player != PlayerIndex);
         result = result || GameOverStatus != GameOverStatus.None || !GetLocal();
         return result || (PlayerType == PlayerType.Human && GetEngine().StrategicMap.TurnTimerEnabled && GetEngine().StrategicMap.TurnTimeLeft <= 0);
     }

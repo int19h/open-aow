@@ -78,8 +78,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
             bool condition = i < strategicMap.TurnOrder.Count;
             if (condition)
             {
-                int item = strategicMap.TurnOrder[i];
-                condition = strategicMap.Players.GetPlayers(item).PlayerType != PlayerType.Human;
+                condition = strategicMap.Players.GetPlayers(strategicMap.TurnOrder[i]).PlayerType != PlayerType.Human;
             }
 
             if (!condition)
@@ -91,7 +90,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
         }
 
         // With no human in the turn order the scan stops at the count, and the read past the end gives the stored default, as TByteList.Get does.
-        int player = strategicMap.TurnOrder.ItemOrDefault(i, defaultValue: strategicMap.TurnOrderDefault);
+        PlayerId player = strategicMap.TurnOrder.ItemOrDefault(i, defaultValue: strategicMap.TurnOrderDefault);
         Player? players = strategicMap.Players.GetPlayers(player);
         bool test = GetEngine().EmailGames.FindEmailGame(players.PbemSettings.EmailGame) is not null;
         if (test)
@@ -101,7 +100,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
 
         if (test)
         {
-            _localPlayer = PlayerId.FromOriginal((sbyte)player);
+            _localPlayer = player;
             StrategicMap engineStrategicMap = GetEngine().StrategicMap;
             Player? fPlayersPlayers = engineStrategicMap.Players.GetPlayers(player);
             engineStrategicMap.Players.GetPlayers(player).PbemSettings.Status = fPlayersPlayers.PbemSettings.Status | PbemPlayerStatuses.NewTurn;
@@ -113,7 +112,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
 
         // A turn order that holds only the independent slot reads the stored default here, as TByteList.Get does.
         StrategicMap turnOrderStrategicMap = GetEngine().StrategicMap;
-        NewTurn(PlayerId.FromOriginal((sbyte)turnOrderStrategicMap.TurnOrder.ItemOrDefault(1, defaultValue: turnOrderStrategicMap.TurnOrderDefault)));
+        NewTurn(turnOrderStrategicMap.TurnOrder.ItemOrDefault(1, defaultValue: turnOrderStrategicMap.TurnOrderDefault));
     }
 
     // PlayerC.PAS:1187

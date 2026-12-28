@@ -283,7 +283,7 @@ public sealed class InvariantFlowTests
         AssertDetectsBreak(
             map,
             expectedRule: "player-slots",
-            breakState: () => map.TurnOrder.Add(1),
+            breakState: () => map.TurnOrder.Add(PlayerId.Player1),
             restoreState: () => map.TurnOrder.RemoveAt(map.TurnOrder.Count - 1));
     }
 

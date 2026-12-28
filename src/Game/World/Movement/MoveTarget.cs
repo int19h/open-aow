@@ -1,11 +1,12 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.AI;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.World.Movement;
 
-// target data, location, move points, transporter ID, path
+// target data, location, move points, transporter, path
 public sealed class MoveTarget(CustomNode? owner) : EngineObject(owner), IOwned<MoveTargetList>, IOwnedSink<MoveTargetList>
 {
     // A reference list holds the target and owns it only while the list saves or loads it, and
@@ -21,7 +22,7 @@ public sealed class MoveTarget(CustomNode? owner) : EngineObject(owner), IOwned<
     public MapCoordinate Location { get; internal set; }
 
     public int MovePoints { get; set; }
-    public int TransporterId { get; set; }
+    public Troop? Transporter { get; set; }
     // The creator of the target sets it next.
     public MovePath MovePath { get; set; } = null!;
 }

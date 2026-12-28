@@ -110,16 +110,12 @@ public class AIGroupTargetFinder : AIGroupTask
             Info = Selector.TargetInfo,
             Data = target.Data,
             Location = target.Location,
-            MovePoints = target.MovePoints
+            MovePoints = target.MovePoints,
+            Transporter = target.Transporter
         };
         if (Mode.Contains(AIGroupTargetFinderModes.CalculateMovePathBfs))
         {
             newTarget.PathStrength = AbilityRules.GetMovePathBattleFieldStrength(_control.Group.Player, _control.Group.IndependentRelation, target.MovePath, _targetRange, Range, _step, engine: GetEngine());
-        }
-
-        if (target.TransporterId != -1)
-        {
-            newTarget.TransporterId = target.TransporterId;
         }
 
         _control.TargetFoundEvent(this, target: newTarget);

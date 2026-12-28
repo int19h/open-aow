@@ -36,7 +36,7 @@ public class SpellCastingAbility : MultiLevelAbility
         CombatObject source = commands.Source;
         if (source is CombatUnit sourceUnit)
         {
-            CombatPlayer combatPlayer = combat.CombatData.Players.GetPlayers(source.CombatPlayer);
+            CombatPlayer combatPlayer = combat.CombatData.Players.GetPlayers(source.CombatPlayer!.Value);
             if (GetEngine().StrategicMap.Players.GetPlayers(combatPlayer.Player).PlayerType != PlayerType.Human || sourceUnit.Troop.GetCastingSpellId() is null)
             {
                 CombatSideIndex side = source.Side;

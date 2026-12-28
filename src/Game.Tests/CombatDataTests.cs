@@ -72,8 +72,8 @@ public sealed class CombatDataTests
             Holder = EngineFixture.Engine,
             Location = new MapCoordinate(12, 34, 2),
             AttackerLocation = new MapCoordinate(9, 8, 1),
-            AttackerPlayer = -1,
-            DefenderPlayer = 3,
+            AttackerPlayer = new CombatPlayerId(4),
+            DefenderPlayer = new CombatPlayerId(3),
             Round = 7,
             Header = "Combat",
             WallType = 2,
@@ -87,10 +87,11 @@ public sealed class CombatDataTests
         try
         {
             byte[] before = Save(data);
-            // Captured through the original writer before the object fields were typed.
+            // Captured through the original writer before the object fields were typed, there with 255 for the attacker. A
+            // battle always has one, so the image holds slot 4 now.
             Assert.Equal(Convert.FromHexString(
                 "010000140A000B040C080D0C0E0E0F0F1010111112151319141D15211628172C183019341A3B1B421C431D43" +
-                "0C00000022000000020000000000FF03000700000001010000010100000101000006436F6D62617409000000" +
+                "0C000000220000000200000000000403000700000001010000010100000101000006436F6D62617409000000" +
                 "0800000001000000000200000003050002000000020102000100000004"), before);
             using CombatData loaded = new(null) { Holder = EngineFixture.Engine };
             EngineFixture.Engine.ReadObjectImage(before, objectValue: loaded, progress: null, classTable: "game");

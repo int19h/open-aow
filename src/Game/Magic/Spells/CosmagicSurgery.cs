@@ -42,9 +42,9 @@ public class CosmagicSurgery : UnitSpell
             CosmagicSurgerySpellCaster caster = new(null)
             {
                 Holder = CreationHolder(),
-                CasterSourceId = source.UnitId,
+                CasterUnit = source,
                 CasterSpellId = SpellId,
-                TargetUnitId = targets.GetUnit(0).UnitId,
+                Target = targets.GetUnit(0),
                 FaceIndex = targets.GetUnit(0) is Hero faceTarget ? faceTarget.FaceIndex : 0,
             };
 

@@ -352,13 +352,13 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         SetLogbookHeader(FormatRound(round.ToString(CultureInfo.InvariantCulture)));
         for (int playerIndex = 0, last = CombatData.TurnOrder.Count - 1; playerIndex <= last; playerIndex++)
         {
-            NewTurn(CombatData.TurnOrder[playerIndex].Value);
+            NewTurn(CombatData.TurnOrder[playerIndex]);
             objects.Clear();
             int index = CombatData.GetCount() - 1;
             for (; index >= 0; index -= 1)
             {
                 CombatObject combatObject = CombatData.GetObjects(index);
-                if (combatObject.CombatPlayer == (sbyte)CombatData.CurrentPlayer && combatObject.GetEnabled() && !combatObject.GetLocked() && !combatObject.Status.Contains(CombatObjectStatuses.TurnDone))
+                if (combatObject.CombatPlayer == CombatData.CurrentPlayer && combatObject.GetEnabled() && !combatObject.GetLocked() && !combatObject.Status.Contains(CombatObjectStatuses.TurnDone))
                 {
                     _ = objects.Add(combatObject);
                 }

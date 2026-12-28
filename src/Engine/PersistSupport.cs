@@ -264,7 +264,7 @@ public static class PersistSupport
     public static byte ByteIdList<T>(this IPersister persister, string name, List<T> list, byte defaultValue) where T : struct, IOriginalId<T>
     {
         bool isLoaded = persister.Loading && persister.Has(name);
-        List<byte> items = [.. list.Select(static id => checked((byte)id.OriginalValue))];
+        List<byte> items = [.. list.Select(static id => unchecked((byte)id.OriginalValue))];
         byte stored = persister.ByteList(name, list: items, defaultValue: defaultValue);
         if (isLoaded)
         {

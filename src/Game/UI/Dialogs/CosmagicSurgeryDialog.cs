@@ -1,7 +1,6 @@
 // Translated from AoWDeformFaceDlg.pas.
 using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Draw;
-using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
@@ -27,8 +26,7 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
     public void Execute(CosmagicSurgerySpellCaster caster)
     {
         Caster = caster;
-        Troop? targetUnit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Caster.TargetUnitId);
-        if (targetUnit is not null)
+        if (Caster.Target is { IsInPlay: true } targetUnit)
         {
             string name = targetUnit.GetName();
             UnitNameLabel.Text = name;

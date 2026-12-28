@@ -221,7 +221,7 @@ public sealed class CampaignTransferSettings : EngineObject
                 Holder = CreationHolder()
             };
             // With no human player the read past the end gives player 0, as TByteList.Get does.
-            sbyte player = (sbyte)strategicMap.Players.HumanPlayers.ItemOrDefault(0, defaultValue: (byte)0);
+            PlayerId player = strategicMap.Players.HumanPlayers.ItemOrDefault(0, defaultValue: PlayerId.Independent);
             // The scenario ends with a leader, because his death loses it.
             Leader = strategicMap.Players.GetPlayers(player).Leader!.Copy<Leader>(GetEngine());
             Leader.MarkScopeTemporary();
@@ -259,7 +259,7 @@ public sealed class CampaignTransferSettings : EngineObject
             for (int i = 0, last = GetEngine().StrategicMap.UnitControl.GetCount() - 1; i <= last; i++)
             {
                 Troop troop = GetEngine().StrategicMap.UnitControl[i];
-                if (PlayerIdExtensions.ToOriginal(troop.Player) == player && troop.GetUnitType() != UnitType.Machine && (troop.GetMoveTypes() & (MoveTypes.Walking | MoveTypes.Flying)) != MoveTypes.None && troop is not Magic.Abilities.Leader && !troop.GetAbilityEnabled(AbilityId.Summoned))
+                if (troop.Player == player && troop.GetUnitType() != UnitType.Machine && (troop.GetMoveTypes() & (MoveTypes.Walking | MoveTypes.Flying)) != MoveTypes.None && troop is not Magic.Abilities.Leader && !troop.GetAbilityEnabled(AbilityId.Summoned))
                 {
                     if (troop is Hero)
                     {

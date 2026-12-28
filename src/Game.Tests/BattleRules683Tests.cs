@@ -346,11 +346,11 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             EndTurnUntil(map, player: last.CombatPlayer);
             Kill(Find(map, name: "Undead Bone Horror"));
             Kill(source);
-            Assert.Equal(0, actual: source.CombatPlayer);
+            Assert.Equal(new CombatPlayerId(0), actual: source.CombatPlayer);
             _ = map.GetEngine().GamePack.AbilityControl[AbilityId.Decay].Expand(last.Troop);
             last.SetHitPoints(1);
-            List<int> turns = [];
-            map.TurnChanged += (_, e) => turns.Add(e.PlayerIndex);
+            List<CombatPlayerId> turns = [];
+            map.TurnChanged += (_, e) => turns.Add(e.CombatPlayer);
             int before = TurnActions();
             EndTurn(map);
             output.WriteLine($"alive {last.GetEnabled()}, turns {string.Join(",", values: turns)}, {TurnActions() - before} turn actions");
@@ -374,7 +374,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             TacticalBattleUnit spirit = Find(map, name: "Incarnate");
             TacticalBattleUnit body = Find(map, name: "Elephant");
             TacticalBattleUnit caster = Find(map, name: "Titan");
-            int player = spirit.CombatPlayer;
+            CombatPlayerId? player = spirit.CombatPlayer;
             Assert.NotEmpty(Successes(body));
             Assert.NotEmpty(Successes(spirit));
             Assert.Empty(Successes(Find(map, name: "Undead Bone Horror")));
@@ -429,7 +429,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
             TacticalBattleUnit spirit = Find(map, name: "Incarnate");
             TacticalBattleUnit taken = Find(map, name: "Human Swordsman");
-            byte player = (byte)taken.CombatPlayer;
+            CombatPlayerId? player = taken.CombatPlayer;
             (string Name, AbilityId Ability)[] bodies = [("Nymph", AbilityId.Seduce), ("Yaka Avatar", AbilityId.Dominate), ("Satyr", AbilityId.Charm)];
             for (int i = 0; i < bodies.Length; i++)
             {
@@ -478,7 +478,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             Assert.NotEqual(0, actual: map.Combat.CombatData.WallType);
             TacticalBattleUnit taken = Find(map, name: "Human Swordsman");
             TacticalBattleUnit source = Find(map, name: "Titan");
-            int player = taken.CombatPlayer;
+            CombatPlayerId? player = taken.CombatPlayer;
             source.SetAbilityEnabled(AbilityId.Dominate, enabled: true);
             Possess(map, source: Find(map, name: "Incarnate"), target: Find(map, name: "Elephant"));
             Exception? failure = Record.Exception(() => Command(map, ability: AbilityId.Dominate, source: source, target: taken));
@@ -509,7 +509,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
             TacticalBattleUnit commander = Find(map, name: "Titan");
             TacticalBattleUnit spirit = Find(map, name: "Incarnate");
-            int player = spirit.CombatPlayer;
+            CombatPlayerId? player = spirit.CombatPlayer;
             commander.SetAbilityEnabled(ability, enabled: true);
             Command(map, ability: ability, source: commander, target: spirit);
             Assert.Equal(commander.CombatPlayer, actual: spirit.CombatPlayer);
@@ -557,7 +557,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
     // The whole tactical state that an attack changes, so that the next one starts from the same.
     private sealed class Placement(CombatMap map)
     {
-        private readonly List<(TacticalBattleUnit Unit, MapField Field, byte Player, int Direction, int Experience, HashSet<AbilityId> Abilities)> _units = [.. Units(map).Select(static unit => (unit, unit.UnitHexSprite.Owner, (byte)unit.CombatPlayer, (int)unit.UnitHexSprite.Direction, unit.Experience, EnabledAbilities(unit).ToHashSet()))];
+        private readonly List<(TacticalBattleUnit Unit, MapField Field, CombatPlayerId? Player, int Direction, int Experience, HashSet<AbilityId> Abilities)> _units = [.. Units(map).Select(static unit => (unit, unit.UnitHexSprite.Owner, unit.CombatPlayer, (int)unit.UnitHexSprite.Direction, unit.Experience, EnabledAbilities(unit).ToHashSet()))];
         private readonly List<(CityWall Wall, int HitPoints)> _walls = [.. map.Walls.Select(static wall => (wall, wall.HitPoints))];
         private readonly bool _isWallBreached = map.Combat.CombatData.WallBreached;
 
@@ -569,7 +569,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
         public void Restore()
         {
-            foreach ((TacticalBattleUnit unit, MapField field, byte player, int direction, int experience, HashSet<AbilityId> abilities) in _units)
+            foreach ((TacticalBattleUnit unit, MapField field, CombatPlayerId? player, int direction, int experience, HashSet<AbilityId> abilities) in _units)
             {
                 foreach (AbilityId ability in EnabledAbilities(unit).Except(abilities).ToList())
                 {
@@ -789,7 +789,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         Assert.Equal(ExecuteResult.Done, actual: token.Execute(map.GetEngine().StrategicMap.TokenManager.TokenExecutor));
     }
 
-    private static void EndTurnUntil(CombatMap map, int player)
+    private static void EndTurnUntil(CombatMap map, CombatPlayerId? player)
     {
         for (int i = 0; map.CurrentCombatPlayer != player; i++)
         {

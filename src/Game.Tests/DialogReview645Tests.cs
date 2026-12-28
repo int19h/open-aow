@@ -160,7 +160,7 @@ public sealed class DialogReview645Tests
         AbilityActivation activation = new(null)
         {
             Holder = EngineFixture.Engine,
-            UnitId = leader.UnitId,
+            Unit = leader,
             AbilityId = AbilityId.SpellCasting,
         };
         try

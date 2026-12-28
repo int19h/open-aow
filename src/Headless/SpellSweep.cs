@@ -1209,12 +1209,12 @@ internal static partial class SpellSweep
         // The attacker is the hero's own seat. Setup takes that seat and the army's relation.
         // A neutral relation leaves the caster out of the battle.
         bool ready = battle.Setup(
-            attackerPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(hero.Player),
+            attackerPlayer: hero.Player,
             attackerRelation: casterArmy.IndependentRelation,
             attackerX: casterArmy.Location.X,
             attackerY: casterArmy.Location.Y,
             attackerMapLevel: casterArmy.Location.MapLevel,
-            defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(enemy.Player),
+            defenderPlayer: enemy.Player,
             defenderRelation: enemyField.GetIndependentRelation(),
             x: enemy.Location.X,
             y: enemy.Location.Y,

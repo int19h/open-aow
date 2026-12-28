@@ -237,7 +237,7 @@ public sealed class RelationBandTests
         string expected = $"{status} ({relationValue.ToString(CultureInfo.InvariantCulture)}%)";
 
         window.Races.Add(0);
-        window.Players.Add(2);
+        window.Players.Add(PlayerId.Player2);
         window.HighlightRace(0);
         Assert.Equal(expected, portrait.ToolTipText[0]);
 
@@ -343,7 +343,7 @@ public sealed class RelationBandTests
         Assert.Equal(5, window.Race12Image.CurrentImage);
 
         scope.Map.SeatedPlayer = PlayerId.Independent;
-        window.Players.Add(0);
+        window.Players.Add(PlayerId.Independent);
         window.HighlightPlayer(PlayerId.Independent);
         Assert.Equal(0, window.SelectedIndex);
         Assert.True(window.Player1CheckBox.Checked);
@@ -355,7 +355,7 @@ public sealed class RelationBandTests
         window.Players.Clear();
         for (int i = 1; i <= 12; i++)
         {
-            window.Players.Add(i);
+            window.Players.Add(PlayerId.FromInt32(i));
         }
 
         scope.Map.Players.SetNumberOfPlayers(1);
@@ -428,8 +428,8 @@ public sealed class RelationBandTests
         other.FirstDaySeen.SetGrowing(1, value: 0, fill: -1);
         seated.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
         other.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
-        window.Players.Add(1);
-        window.Players.Add(2);
+        window.Players.Add(PlayerId.Player1);
+        window.Players.Add(PlayerId.Player2);
 
         IvBinaryDictionary previous = EngineFixture.Engine.Dictionary;
         IvBinaryDictionary dictionary = new();

@@ -143,7 +143,7 @@ public class DispelMagicAbility : TouchAbility
             {
                 Holder = CreationHolder(),
                 AbilityId = AbilityId,
-                UnitId = troop is not null ? troop.UnitId : 0,
+                Unit = troop,
                 UnitSelector = selector,
             };
             try

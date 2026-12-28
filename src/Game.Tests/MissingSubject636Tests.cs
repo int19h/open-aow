@@ -193,7 +193,7 @@ public sealed class MissingSubject636Tests
         HealingUnitSelector selector = new(EngineFixture.Engine);
         UnitUserList none = new(null) { Holder = EngineFixture.Engine };
         selector.Setup(caster, units: none.Units);
-        UnitSelectionActivation request = new(null) { Holder = EngineFixture.Engine, UnitId = CasterId, UnitSelector = selector };
+        UnitSelectionActivation request = new(null) { Holder = EngineFixture.Engine, Unit = caster, UnitSelector = selector };
         dialog.Execute(request);
         SetProperty<UnitSelector>(selector, name: nameof(UnitSelector.Selection), value: 1);
 
@@ -227,7 +227,7 @@ public sealed class MissingSubject636Tests
         Hero caster = NewHero(scope, id: CasterId);
         GlobalEnchantment enchantment = new(null) { Holder = EngineFixture.Engine, EnchantmentId = 7, EnchantmentType = GlobalEnchantmentType.Flood };
         _ = scope.Map.GlobalMagicControl.Enchantments.AddChild(enchantment);
-        DisjunctionSpellCaster spellCaster = new(null) { Holder = EngineFixture.Engine, CasterSourceId = CasterId, EnchantmentId = 7 };
+        DisjunctionSpellCaster spellCaster = new(null) { Holder = EngineFixture.Engine, CasterUnit = caster, Enchantment = enchantment };
         UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         General general = ui.Add(new General(ui));
@@ -269,7 +269,7 @@ public sealed class MissingSubject636Tests
         using UnitMapScope scope = new();
         Hero caster = NewHero(scope, id: CasterId);
         Hero target = NewHero(scope, id: TargetId);
-        CosmagicSurgerySpellCaster spellCaster = new(null) { Holder = EngineFixture.Engine, CasterSourceId = CasterId, TargetUnitId = TargetId };
+        CosmagicSurgerySpellCaster spellCaster = new(null) { Holder = EngineFixture.Engine, CasterUnit = caster, Target = target };
         UIContext ui = new(EngineFixture.Engine);
         using Component owner = new();
         using General general = ui.Add(new General(ui));

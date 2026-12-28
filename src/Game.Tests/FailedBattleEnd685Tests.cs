@@ -394,7 +394,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         {
             CombatUnit source = FindUnit(battle, troop: dragon);
             FindUnit(battle, troop: dying).DestroyObject();
-            FindUnit(battle, troop: taken).SetCombatPlayer((byte)source.CombatPlayer);
+            FindUnit(battle, troop: taken).SetCombatPlayer(source.CombatPlayer);
             FindUnit(battle, troop: killed).DestroyObject();
         };
         MapCheck check = new(map, violations: InvariantChecks.Check(InvariantWorld.Of(map)));

@@ -171,7 +171,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
             {
                 Holder = CreationHolder(),
                 CombatCasterSpellId = SpellId,
-                CombatCasterSourceId = source.UnitId,
+                CombatCasterSource = source,
             };
             input.ChooseCombatSpellTarget(caster);
             return true;

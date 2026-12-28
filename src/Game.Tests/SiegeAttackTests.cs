@@ -2,6 +2,7 @@ using System.Reflection;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
@@ -23,15 +24,15 @@ public sealed class SiegeAttackTests
 
         public Siege(int round)
         {
-            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 0, Player = 1 };
-            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 1, Player = 2 };
+            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 0, Player = PlayerId.Player1 };
+            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 1, Player = PlayerId.Player2 };
             _combat.CombatData.WallType = 1;
             Map.SetCombat(_combat);
             _combat.CombatData.Round = round;
             Attacker = Unit(slot: 0);
             Defender = AddDefender(hitPoints: 10);
             Wall = new CombatWall(_combat.CombatData.CombatObjects) { Combat = _combat };
-            Wall.Setup(3, wallType: 1, combatPlayerIndex: 1);
+            Wall.Setup(3, wallType: 1, combatPlayerIndex: new CombatPlayerId(1));
         }
 
         public CombatMap Map { get; } = new(null, holder: EngineFixture.Engine);
@@ -68,7 +69,7 @@ public sealed class SiegeAttackTests
         private TacticalBattleUnit Unit(byte slot)
         {
             TacticalBattleUnit unit = new(_combat.CombatData.CombatObjects) { Combat = _combat };
-            unit.SetCombatPlayer(slot);
+            unit.SetCombatPlayer(new CombatPlayerId(slot));
             return unit;
         }
     }

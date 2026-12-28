@@ -847,7 +847,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
         {
             CombatData combatData = combat.CombatData;
-            SetPlayer(PlayerId.FromOriginal(combatData.Players.GetPlayers(combatData.AttackerPlayer).Player));
+            SetPlayer(combatData.Players.GetPlayers(combatData.AttackerPlayer).Player);
 
             _ = UpdatePlayer();
         }

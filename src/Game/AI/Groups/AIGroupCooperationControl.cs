@@ -202,7 +202,7 @@ public class AIGroupCooperationControl : AIGroupTask
         MapCoordinate[] locationCell = new MapCoordinate[1];
         ref MapCoordinate location = ref locationCell[0];
         // Setup gave the control its target.
-        if (group.Group.TransporterId == -1 && ((group.Group.TargetLocation == _target!.Location && group.Group.TargetType == AIGroupTargetStatus.Setup) || group.Group.TargetType is AIGroupTargetStatus.None or AIGroupTargetStatus.Idle) && group.Group.CooperateWithGroup(_control.Group, _target))
+        if (group.Group.StoredTransporterId == -1 && ((group.Group.TargetLocation == _target!.Location && group.Group.TargetType == AIGroupTargetStatus.Setup) || group.Group.TargetType is AIGroupTargetStatus.None or AIGroupTargetStatus.Idle) && group.Group.CooperateWithGroup(_control.Group, _target))
         {
             if (group.PathStrength != 0)
             {

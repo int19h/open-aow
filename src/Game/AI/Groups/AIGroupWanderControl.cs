@@ -136,7 +136,7 @@ public class AIGroupWanderControl : AIGroupTask
                         // { Original reads the list item before GetXYL. }
                         int targetWeight = fields[index].MovePoints;
                         MapCoordinate location = field.MapCoordinate;
-                        _ = _control.Group.SetupTarget(location, movePoints: targetWeight, targetType: AIGroupTargetStatus.Execute, mode: 1, transporterId: -1, gold: 0, mana: 0);
+                        _ = _control.Group.SetupTarget(location, movePoints: targetWeight, targetType: AIGroupTargetStatus.Execute, mode: 1, targetTransporter: null, gold: 0, mana: 0);
                         Enter(Step.MoveToTarget);
                     }
                     else

@@ -57,18 +57,18 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         HumanPlayers = [];
     }
 
-    public List<byte> ActivePlayers { get; }
+    public List<PlayerId> ActivePlayers { get; }
 
-    private readonly List<byte> _localControlledPlayers;
+    private readonly List<PlayerId> _localControlledPlayers;
 
-    public List<byte> HumanPlayers { get; }
-    public List<byte> LocalHumanPlayers { get; init; }
+    public List<PlayerId> HumanPlayers { get; }
+    public List<PlayerId> LocalHumanPlayers { get; init; }
 
     // PlayerC.PAS reads LocalHumanPlayers[0] with no range test. An empty list returns 0 from
     // TByteList.Get, and 0 is the independent player. The port treats an empty list as no local
     // human. Under the switch the empty read returns the independent player (deviations.md section 31).
     public PlayerId? FirstLocalHuman() => LocalHumanPlayers.Count > 0
-        ? PlayerId.FromOriginal((sbyte)LocalHumanPlayers[0])
+        ? LocalHumanPlayers[0]
         : GateSwitches.EmulateOriginalBugs ? PlayerId.Independent : null;
 
     public override void MainPersist(IPersister persister)
@@ -222,8 +222,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
                 otherIndex -= 1;
                 if (otherIndex != index)
                 {
-                    byte playerNumber = ActivePlayers[index];
-                    result = GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)ActivePlayers[otherIndex]), otherPlayer: PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.Alliance;
+                    result = GetDiplomaticRelation(ActivePlayers[otherIndex], otherPlayer: ActivePlayers[index]) == DiplomaticRelation.Alliance;
                 }
             }
         }
@@ -424,30 +423,30 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         LocalHumanPlayers.Clear();
         HumanPlayers.Clear();
         ActivePlayers.Clear();
-        for (int playerNumber = 0; playerNumber < Count; playerNumber++)
+        foreach (PlayerId playerId in Ids)
         {
-            Player player = this[playerNumber];
+            Player player = this[playerId];
             if (player.Status != PlayerStatus.Playing)
             {
                 continue;
             }
 
-            if (player.GameOverStatus != GameOverStatus.Lost && playerNumber != 0)
+            if (player.GameOverStatus != GameOverStatus.Lost && playerId != PlayerId.Independent)
             {
-                ActivePlayers.Add(playerNumber.TruncateToByte());
+                ActivePlayers.Add(playerId);
             }
 
             if (player.GetLocal())
             {
-                _localControlledPlayers.Add(playerNumber.TruncateToByte());
+                _localControlledPlayers.Add(playerId);
                 if (player.PlayerType == PlayerType.Human)
                 {
-                    LocalHumanPlayers.Add(playerNumber.TruncateToByte());
+                    LocalHumanPlayers.Add(playerId);
                 }
             }
             if (player.PlayerType == PlayerType.Human)
             {
-                HumanPlayers.Add(playerNumber.TruncateToByte());
+                HumanPlayers.Add(playerId);
             }
         }
     }

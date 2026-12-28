@@ -259,7 +259,7 @@ public sealed partial class EventWindowBattle670Tests
         StrategicMap map = ui.Engine.StrategicMap;
         PlayerId human = map.SeatedPlayer!.Value;
         PlayerId second = SeatSecondHuman(map);
-        Assert.Contains((byte)PlayerIdExtensions.ToOriginal(second), collection: map.Players.LocalHumanPlayers);
+        Assert.Contains(second, collection: map.Players.LocalHumanPlayers);
         Assert.True(map.RequestCombatType);
         ForgetPyrePictures(ui);
         int before = ExecuteMessageCount(report);
@@ -516,14 +516,14 @@ public sealed partial class EventWindowBattle670Tests
         List<string> failures = [];
 
         // No such player: the question fails behind the overlay and before its window.
-        Try("question", first: () => NewQuestion((sbyte)PlayerIdExtensions.ToOriginal(human)), second: () => NewQuestion(99), prepare: static () => { }, repair: static () => { });
+        Try("question", first: () => NewQuestion(human), second: () => NewQuestion(PlayerId.FromInt32(99)), prepare: static () => { }, repair: static () => { });
 
         PropertyInfo button = typeof(SpellBook).GetProperty(nameof(SpellBook.GlobalButton))!;
         object? kept = button.GetValue(ui.SpellBook);
         Try("book", first: NewResearch, second: NewResearch, prepare: () => button.SetValue(ui.SpellBook, value: null), repair: () => button.SetValue(ui.SpellBook, value: kept));
 
         // Another window is open, and the log that fails leaves it alone. Its overlay stays with it.
-        CombatTypeRequestEventLog open = NewQuestion((sbyte)PlayerIdExtensions.ToOriginal(human));
+        CombatTypeRequestEventLog open = NewQuestion(human);
         map.TriggerExecuteEventLog(open, isImmediate: false, done: static _ => { });
         Run(form, count: 5);
         string before = OverlayText(ui);
@@ -533,7 +533,7 @@ public sealed partial class EventWindowBattle670Tests
         Note(failures, label: "another window", isRight: OverlayText(ui) == before && before == "49/49" && OpenWindows(ui).Count == 1, text: $"overlay={before} -> {OverlayText(ui)} open=[{string.Join(", ", values: OpenWindows(ui))}]");
         Finish(report, failures: failures);
 
-        CombatTypeRequestEventLog NewQuestion(sbyte attacker) => new(null, holder: map) { AttackerPlayer = attacker, DefenderPlayer = 0, Location = new MapCoordinate(10, 10, 0) };
+        CombatTypeRequestEventLog NewQuestion(PlayerId attacker) => new(null, holder: map) { AttackerPlayer = attacker, DefenderPlayer = PlayerId.Independent, Location = new MapCoordinate(10, 10, 0) };
 
         PlayerMagicEventLog NewResearch() => new(null, holder: map) { Mode = PlayerMagicEventLog.EventMode.StartResearch, Player = human };
 

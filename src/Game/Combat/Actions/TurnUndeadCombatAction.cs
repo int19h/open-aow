@@ -24,7 +24,7 @@ public class TurnUndeadCombatAction(CustomNode? owner) : DamageCombatAction(owne
                 _ = GetEngine().GamePack.AbilityControl[AbilityId.TurnedUndead].Expand(target.Troop);
                 UnitEnchantmentAbilityData? data = target.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.TurnedUndead);
 
-                data?.EnchantmentPlayerIndex = CombatPlayerId.FromOriginal(source.CombatPlayer);
+                data?.EnchantmentPlayerIndex = source.CombatPlayer;
             }
         }
     }

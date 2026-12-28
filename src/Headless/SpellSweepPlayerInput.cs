@@ -68,7 +68,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
             return;
         }
 
-        Troop? source = units.FindUnit(caster.CombatCasterSourceId);
+        Troop? source = caster.CombatCasterSource is { IsInUnitControl: true } listedCaster ? listedCaster : null;
         Spell? spell = engine.GamePack.SpellControl[caster.CombatCasterSpellId];
         if (source is null)
         {
@@ -173,7 +173,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
             return;
         }
 
-        Troop? source = units.FindUnit(disjunction.CasterSourceId);
+        Troop? source = disjunction.CasterUnit is { IsInUnitControl: true } listedCaster ? listedCaster : null;
         if (source is null)
         {
             LastRefusal = "disjunction has no caster";
@@ -197,7 +197,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
             return;
         }
 
-        disjunction.SetEnchantmentId(enchantment.EnchantmentId);
+        disjunction.Enchantment = enchantment;
         if (!disjunction.Cast())
         {
             LastRefusal = "disjunction was refused";

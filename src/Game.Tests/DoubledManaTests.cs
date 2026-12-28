@@ -334,7 +334,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
 
     private static bool CastSurgery(Hero hero)
     {
-        using CosmagicSurgerySpellCaster caster = new(null) { Holder = hero.GetEngine(), CasterSourceId = hero.UnitId, CasterSpellId = SpellId.CosmagicSurgery, TargetUnitId = hero.UnitId };
+        using CosmagicSurgerySpellCaster caster = new(null) { Holder = hero.GetEngine(), CasterUnit = hero, CasterSpellId = SpellId.CosmagicSurgery, Target = hero };
         return caster.Cast();
     }
 
@@ -343,7 +343,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
     {
         GlobalEnchantment target = hero.GetEngine().StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(0);
         target.PlayerIndex = hero.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
-        using DisjunctionSpellCaster caster = new(null) { Holder = hero.GetEngine(), CasterSourceId = hero.UnitId, CasterSpellId = SpellId.Disjunction, EnchantmentId = target.EnchantmentId };
+        using DisjunctionSpellCaster caster = new(null) { Holder = hero.GetEngine(), CasterUnit = hero, CasterSpellId = SpellId.Disjunction, Enchantment = target };
         return caster.Cast();
     }
 

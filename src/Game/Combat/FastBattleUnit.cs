@@ -117,7 +117,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         AbilityDamageValues values = default;
         Troop? troop = Troop;
         int bestValue = 0;
-        WallSituation wall = Combat.CombatData.Players.GetPlayers(CombatPlayer).SideIndex == 1 ? WallSituation.Source : WallSituation.Target;
+        WallSituation wall = Combat.CombatData.Players.GetPlayers(CombatPlayer!.Value).SideIndex == 1 ? WallSituation.Source : WallSituation.Target;
 
         AbilityTypeList abilities = GetEngine().GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         for (int i = abilities.Count - 1; i >= 0; i--)
@@ -219,7 +219,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
     }
 
     // AIGroup.pas:6850
-    public override void SetCombatPlayer(byte combatPlayerIndex)
+    public override void SetCombatPlayer(CombatPlayerId? combatPlayerIndex)
     {
         base.SetCombatPlayer(combatPlayerIndex);
         UpdateWallSiegeObjectRegistration();

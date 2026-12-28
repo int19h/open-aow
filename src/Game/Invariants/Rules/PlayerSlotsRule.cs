@@ -23,19 +23,19 @@ public sealed class PlayerSlotsRule : InvariantRule
             }
         }
 
-        if (world.TurnOrder.Count > 0 && world.TurnOrder[0] != 0)
+        if (world.TurnOrder.Count > 0 && world.TurnOrder[0] != PlayerId.Independent)
         {
             yield return Violation(world, key: "turn-order:first", subject: $"turn order {string.Join(separator: ",", values: world.TurnOrder)}", message: $"starts with slot {world.TurnOrder[0]} instead of the independent player 0");
         }
 
         HashSet<int> ordered = [];
-        foreach (byte slot in world.TurnOrder)
+        foreach (PlayerId slot in world.TurnOrder)
         {
-            if (slot >= world.Players.Count)
+            if (slot.Index < 0 || slot.Index >= world.Players.Count)
             {
                 yield return Violation(world, key: $"turn-order:range:p{slot}", subject: $"turn order {string.Join(separator: ",", values: world.TurnOrder)}", message: $"names the slot {slot}, which holds no player");
             }
-            else if (!ordered.Add(slot))
+            else if (!ordered.Add(slot.Index))
             {
                 yield return Violation(world, key: $"turn-order:dup:p{slot}", subject: $"turn order {string.Join(separator: ",", values: world.TurnOrder)}", message: $"names the slot {slot} twice");
             }

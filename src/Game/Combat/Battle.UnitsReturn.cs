@@ -56,9 +56,9 @@ public partial class Battle
             }
         }
 
-        if (troop is Leader && !CombatData.DefeatedLeaders.Contains(CombatPlayerId.FromInt32(unit.CombatPlayer)))
+        if (troop is Leader && unit.CombatPlayer is { } combatPlayer && !CombatData.DefeatedLeaders.Contains(combatPlayer))
         {
-            CombatData.DefeatedLeaders.Add(CombatPlayerId.FromInt32(unit.CombatPlayer));
+            CombatData.DefeatedLeaders.Add(combatPlayer);
         }
 
         if (!HasDied(troop))
@@ -174,7 +174,7 @@ public partial class Battle
     private CombatParty? FindParty(CombatUnit unit) => (unit.Position & 0xF) <= 7 ? CombatData.Parties.GetParty((byte)(unit.Position >>> 4)) : null;
 
     // The defenders of an exploration site have no hex. The site takes them back when the battle is over.
-    private bool WaitsForSite(CombatUnit unit) => FindParty(unit) is { Location.X: -1 } party && (sbyte)party.PlayerIndex == unit.CombatPlayer;
+    private bool WaitsForSite(CombatUnit unit) => FindParty(unit) is { Location.X: -1 } party && party.PlayerIndex == unit.CombatPlayer;
 
     private void ReturnUnit(CombatUnit unit, Troop troop)
     {
@@ -185,7 +185,7 @@ public partial class Battle
         }
 
         CombatParty? party = FindParty(unit);
-        bool isAtHome = party is not null && party.Location.X != -1 && (sbyte)party.PlayerIndex == unit.CombatPlayer;
+        bool isAtHome = party is not null && party.Location.X != -1 && party.PlayerIndex == unit.CombatPlayer;
         TeardownSequence returning = new();
         MapField field = FindPlace(isAtHome ? party!.Location : CombatData.Location, player: player, troop: troop, isAtHome: isAtHome)
             ?? throw new InvalidOperationException($"No hex near the battle takes {troop}.");

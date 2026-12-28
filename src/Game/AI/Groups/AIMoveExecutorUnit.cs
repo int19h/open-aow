@@ -11,14 +11,13 @@ using Aow.Game.World.Movement;
 
 namespace Aow.Game.AI.Groups;
 
-// unit, ID, location, origin, destination, transporter ID, transport status, transport points,
+// unit, location, origin, destination, visited mark, transport status, transport points,
 // status, move result
 public sealed class AIMoveExecutorUnit(CustomNode? owner) : EngineObject(owner)
 {
     // Initialize sets it. A unit whose status is Lost has none, and its executor is invalid then.
     [AllowNull]
     public Troop Troop { get; private set; }
-    public int UnitId { get; private set; }
 
     public MapCoordinate Location { get; private set; }
 
@@ -27,7 +26,11 @@ public sealed class AIMoveExecutorUnit(CustomNode? owner) : EngineObject(owner)
 
     public MapCoordinate Destination { get; private set; }
 
-    public int TransporterId { get; set; }
+    /// <summary>
+    /// Whether an adjacent move has already sent this unit to the meeting point. The original keeps the mark in its
+    /// transporter id (AIGroup.pas:5346).
+    /// </summary>
+    public bool IsVisited { get; set; }
     public AIMoveExecutorTransportStatus TransportStatus { get; set; }
 
     public MapCoordinate BoardingPoint { get; internal set; }
@@ -44,7 +47,6 @@ public sealed class AIMoveExecutorUnit(CustomNode? owner) : EngineObject(owner)
     public void Initialize(Troop troop, int x, int y, int mapLevel)
     {
         Troop = troop;
-        UnitId = Troop.UnitId;
         Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
         _origin = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
         Destination = new MapCoordinate(-1, -1, -1);
@@ -56,7 +58,7 @@ public sealed class AIMoveExecutorUnit(CustomNode? owner) : EngineObject(owner)
     // AIGroup.pas:4301
     public bool Validate()
     {
-        bool result = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId) == Troop;
+        bool result = Troop is { IsInUnitControl: true };
         if (result && !Troop.UnitStatus.Contains(UnitStatuses.Killed))
         {
             if (Status == AIMoveExecutorUnitStatus.Moving)

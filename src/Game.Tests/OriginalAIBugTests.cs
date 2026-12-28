@@ -631,13 +631,13 @@ public sealed class OriginalAIBugTests
         {
             Holder = EngineFixture.Engine,
             Location = new MapCoordinate(0, 0, 0),
-            TransporterId = ShipId,
+            Transporter = ship,
         };
 
         bool fromTarget = group.SetupTarget(target, targetType: AIGroupTargetStatus.Execute, mode: 0);
         MapCoordinate? locationFromTarget = group.TargetLocation;
         Troop? shipFromTarget = group.Transporter;
-        bool fromLocation = group.SetupTarget(target.Location, movePoints: 0, targetType: AIGroupTargetStatus.Execute, mode: 0, transporterId: ShipId, gold: 0, mana: 0);
+        bool fromLocation = group.SetupTarget(target.Location, movePoints: 0, targetType: AIGroupTargetStatus.Execute, mode: 0, targetTransporter: ship, gold: 0, mana: 0);
 
         Assert.Equal(expectedResult, actual: fromTarget);
         Assert.Equal(expectedResult, actual: fromLocation);
@@ -776,21 +776,21 @@ public sealed class OriginalAIBugTests
     {
         _ = map.Map.MapContainer.GetField(0, 0, level: 0).AddHexSprite(new AITargetSprite { Holder = EngineFixture.Engine }, hexNumber: 0);
         AIGroupControl groupControl = CreateGroupControl();
-        AIGroupControlTarget NewTarget(int transporterId)
+        AIGroupControlTarget NewTarget(Troop? transporter)
         {
             AIGroupControlTarget target = new(null)
             {
                 Holder = EngineFixture.Engine,
                 Location = new MapCoordinate(0, 0, 0),
-                TransporterId = transporterId,
+                Transporter = transporter,
                 Status = AIGroupTargetFlags.Valid | AIGroupTargetFlags.Ready,
             };
             groupControl.Targets.Add(target);
             return target;
         }
 
-        AIGroupControlTarget shipTarget = NewTarget(ShipId);
-        AIGroupControlTarget landTarget = NewTarget(-1);
+        AIGroupControlTarget shipTarget = NewTarget(CreateUnit(unitId: ShipId));
+        AIGroupControlTarget landTarget = NewTarget(null);
         AIGroupTargetSelector selector = new(null) { Holder = EngineFixture.Engine };
         selector.Reset();
         SetField(selector, name: "GroupControl", value: groupControl);

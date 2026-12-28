@@ -382,7 +382,7 @@ public sealed class PreparedUnitSpellCastTests
             castingData.Level = 5;
             Map.AbilityActivated += (_, args) =>
             {
-                if (args.Activation.AbilityId == AbilityId.SpellCasting && args.Activation.UnitId == Hero.UnitId)
+                if (args.Activation.AbilityId == AbilityId.SpellCasting && args.Activation.Unit == Hero)
                 {
                     SpellCastingActivations++;
                 }

@@ -134,7 +134,7 @@ public partial class ExplorationSite : Structure
         int hexY2 = HexY;
         int hexLevel2 = HexLevel;
         int armyHexX = armyHexSprite.HexX;
-        _ = combat.Setup((byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player), attackerRelation: ((sbyte)armyHexSprite.Army.IndependentRelation).TruncateToByte(), armyHexX, hexY, attackerMapLevel: hexLevel, defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(_defenders.Player), defenderRelation: _defenders.IndependentRelation.TruncateToByte(), hexX, hexY2, mapLevel: hexLevel2, logActions: true);
+        _ = combat.Setup(armyHexSprite.Army.Player, attackerRelation: ((sbyte)armyHexSprite.Army.IndependentRelation).TruncateToByte(), armyHexX, hexY, attackerMapLevel: hexLevel, defenderPlayer: _defenders.Player, defenderRelation: _defenders.IndependentRelation.TruncateToByte(), hexX, hexY2, mapLevel: hexLevel2, logActions: true);
         int hexY3 = HexY;
         int hexLevel3 = HexLevel;
         int hexX2 = HexX;
@@ -267,8 +267,8 @@ public partial class ExplorationSite : Structure
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 request.SetCenterLocation(HexX.TruncateToByte(), hexY.TruncateToByte(), mapLevel: hexLevel);
-                request.AttackerPlayer = (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player);
-                request.DefenderPlayer = 0;
+                request.AttackerPlayer = armyHexSprite.Army.Player;
+                request.DefenderPlayer = PlayerId.Independent;
                 strategicMap.TriggerTypedExecuteEventLog(request, isImmediate: true, done: RequestCombatTypeCallback);
                 return true;
             }

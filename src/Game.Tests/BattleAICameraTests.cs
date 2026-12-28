@@ -1,4 +1,5 @@
 using Aow.Game.Combat;
+using Aow.Game.Session;
 
 namespace Aow.Game.Tests;
 
@@ -15,15 +16,15 @@ public sealed class BattleAICameraTests
         private readonly CombatMap _map = new(null, holder: EngineFixture.Engine);
         private readonly TacticalBattle _combat = new(null) { Holder = EngineFixture.Engine };
 
-        public BattleSetup(sbyte seatedSlot)
+        public BattleSetup(byte seatedSlot)
         {
             // Slot 0 holds game player 2, slot 1 game player 5 and slot 2 game player 7. Seated at
             // slot 0, the original comparison matches the slot 2 unit against game player 2.
-            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 0, Player = 2 };
-            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 1, Player = 5 };
-            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 1, Player = 7 };
+            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 0, Player = PlayerId.Player2 };
+            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 1, Player = PlayerId.Player5 };
+            _ = new CombatPlayer(_combat.CombatData.Players) { SideIndex = 1, Player = PlayerId.Player7 };
             _map.SetCombat(_combat);
-            _map.SetSeatedCombatPlayer(seatedSlot);
+            _map.SetSeatedCombatPlayer(new CombatPlayerId(seatedSlot));
         }
 
         public void Dispose()
@@ -35,7 +36,7 @@ public sealed class BattleAICameraTests
         public TacticalBattleUnit AIUnit(byte slot)
         {
             TacticalBattleUnit unit = new(_combat.CombatData.CombatObjects) { Combat = _combat };
-            unit.SetCombatPlayer(slot);
+            unit.SetCombatPlayer(new CombatPlayerId(slot));
             return unit;
         }
     }

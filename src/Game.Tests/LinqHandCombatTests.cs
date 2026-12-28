@@ -131,7 +131,7 @@ public sealed class LinqHandCombatNodeTests
 
         CombatData data = new(null) { Holder = EngineFixture.Engine };
         _ = data.Players.AddChild(null);
-        _ = data.Players.AddChild(new CombatPlayer(null) { Holder = EngineFixture.Engine, Player = 1, SideIndex = 1 });
+        _ = data.Players.AddChild(new CombatPlayer(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1, SideIndex = 1 });
         data.InvolvedLeaders.Add(new CombatPlayerId(0));
         data.InvolvedLeaders.Add(new CombatPlayerId(1));
         data.InvolvedLeaders.Add(new CombatPlayerId(1));

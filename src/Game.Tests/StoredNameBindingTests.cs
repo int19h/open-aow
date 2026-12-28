@@ -29,6 +29,8 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
     private static readonly Dictionary<(string Class, string Name), string> s_unboundNames = new()
     {
         [("AbilityOwner", "AbilityDataIds")] = "the ability ids of the AbilityData chain, a local list of ReadWrite",
+        [("AIGroup", "LeaderId")] = "StoredLeaderId, the unit id of Leader or the id that a load read",
+        [("AIGroup", "TransporterId")] = "StoredTransporterId, the unit id of Transporter or the id that a load read",
         [("AIGroup", "UnitOrder")] = "the unit ids of the group, a local list copied into _pendingUnitOrder",
         [("Battle", "AttackerSide")] = "Sides[CombatSideIndex.Attacker]",
         [("Battle", "DefenderSide")] = "Sides[CombatSideIndex.Defender]",

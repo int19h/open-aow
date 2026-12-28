@@ -150,7 +150,7 @@ public class CombatUnit : CombatObject
         // A possessed unit leaves an entry without a unit. The original fails on it (deviations.md section 234).
         bool hasNoUnit = TroopOrNull is null && !GateSwitches.EmulateOriginalBugs;
         return !hasNoUnit && target is CombatUnit targetUnit && !target.Status.Contains(CombatObjectStatuses.Destroyed)
-            ? Combat.CombatData.Players.GetPlayers(CombatPlayer).SideIndex == 1
+            ? Combat.CombatData.Players.GetPlayers(CombatPlayer!.Value).SideIndex == 1
                 ? Troop.GetCombatValue(targetUnit.Troop, mode: 1)
                 : Troop.GetCombatValue(targetUnit.Troop, mode: 2)
             : 0;
@@ -328,7 +328,7 @@ public class CombatUnit : CombatObject
         base.Initialize(combat);
         if (Troop is Leader)
         {
-            combat.CombatData.InvolvedLeaders.Add(CombatPlayerId.FromInt32(CombatPlayer));
+            combat.CombatData.InvolvedLeaders.Add(CombatPlayer!.Value);
         }
     }
 
@@ -343,7 +343,7 @@ public class CombatUnit : CombatObject
                 if ((Position & 0xF) <= 7)
                 {
                     party = Combat.CombatData.Parties.GetParty((byte)(Position >>> 4));
-                    if (party is not null && (sbyte)party.PlayerIndex == CombatPlayer)
+                    if (party is not null && party.PlayerIndex == CombatPlayer)
                     {
                         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
                         ArmyHexSprite? placed;
@@ -390,7 +390,7 @@ public class CombatUnit : CombatObject
                 }
                 else
                 {
-                    if (party is not null && (sbyte)party.PlayerIndex != CombatPlayer)
+                    if (party is not null && party.PlayerIndex != CombatPlayer)
                     {
                         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
                         _ = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, mapLevel: Combat.CombatData.Location.MapLevel, player: PlayerId.FromOriginal(playerNumber), mode: UnitPlaceModes.ScanArea);
@@ -457,13 +457,13 @@ public class CombatUnit : CombatObject
     }
 
     // Combat.pas:1115
-    public override void NewTurn(byte combatPlayerIndex)
+    public override void NewTurn(CombatPlayerId combatPlayerIndex)
     {
         base.NewTurn(combatPlayerIndex);
         Troop? troop = TroopOrNull;
         if (troop is { IsRetired: false })
         {
-            troop.TriggerNewCombatTurn(this, combatPlayer: CombatPlayerId.FromInt32(combatPlayerIndex));
+            troop.TriggerNewCombatTurn(this, combatPlayer: combatPlayerIndex);
         }
     }
 
@@ -562,7 +562,7 @@ public class CombatUnit : CombatObject
         ResetTargets();
         if (Troop is Leader)
         {
-            Combat.CombatData.DefeatedLeaders.Add(CombatPlayerId.FromInt32(CombatPlayer));
+            Combat.CombatData.DefeatedLeaders.Add(CombatPlayer!.Value);
         }
 
         Combat.ObjectDestroyed(this);
@@ -606,7 +606,7 @@ public class CombatUnit : CombatObject
             ResetTargets();
             if (Troop is Leader)
             {
-                Combat.CombatData.DefeatedLeaders.Add(CombatPlayerId.FromInt32(CombatPlayer));
+                Combat.CombatData.DefeatedLeaders.Add(CombatPlayer!.Value);
             }
 
             Combat.ObjectDestroyed(this);
@@ -624,7 +624,7 @@ public class CombatUnit : CombatObject
     // Combat.pas:1486
     public override string IdString()
     {
-        string result = Combat.CombatData.Players.GetPlayers(CombatPlayer).SideIndex == 0 ? "A" : "D";
+        string result = Combat.CombatData.Players.GetPlayers(CombatPlayer!.Value).SideIndex == 0 ? "A" : "D";
         if (TroopOrNull is not null)
         {
             string name = Troop.GetName();
@@ -703,7 +703,7 @@ public class CombatUnit : CombatObject
     public virtual void KillUnit() => Troop.Killed();
 
     // Combat.pas:1087
-    public void Setup(byte id, int side, Troop? troop, byte position, byte combatPlayerIndex)
+    public void Setup(byte id, int side, Troop? troop, byte position, CombatPlayerId combatPlayerIndex)
     {
         Id = id;
         Position = position;
@@ -771,7 +771,7 @@ public class CombatUnit : CombatObject
         {
             // As in the original the party of an active unit is read without a test.
             party = Combat.CombatData.Parties.GetParty((byte)(Position >>> 4));
-            if ((byte)CombatPlayer != party!.PlayerIndex || Status.Contains(CombatObjectStatuses.Destroyed) || TroopOrNull is { IsRetired: true })
+            if (CombatPlayer != party!.PlayerIndex || Status.Contains(CombatObjectStatuses.Destroyed) || TroopOrNull is { IsRetired: true })
             {
                 party = null;
             }

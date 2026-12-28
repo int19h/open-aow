@@ -112,6 +112,13 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     /// </summary>
     internal bool HasLeftGame => IsDisposed || IsRetired || (UnitStatus.Contains(UnitStatuses.Registered) && UnitStatus.Contains(UnitStatuses.Killed));
 
+    /// <summary>
+    /// Whether a player can still act with this unit. Code that holds a troop over a longer time, such as an open
+    /// window, reads this where the original looked its id up again. It is the test of
+    /// <see cref="UnitControl.FindUnitInPlay(int)"/> for a troop that is known.
+    /// </summary>
+    public bool IsInPlay => IsInUnitControl && !HasLeftGame;
+
     // Guards operational entry points after disposal while allowing this troop's own Dispose
     // teardown to run SetOwner(null) and Deactivate.
     internal void ThrowIfDisposed()
@@ -2698,7 +2705,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (active.Contains(DamageTypes.Cold) && ExpandAbility(AbilityId.Frozen))
         {
             UnitEnchantmentAbilityData? data = FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.Frozen);
-            data?.EnchantmentPlayerIndex = CombatPlayerId.FromOriginal(combat.CombatData.CurrentPlayer);
+            data?.EnchantmentPlayerIndex = combat.CombatData.CurrentPlayer;
 
             _ = RemoveAbility(AbilityId.Burning);
             result |= DamageTypes.Cold;
@@ -2706,7 +2713,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (active.Contains(DamageTypes.Lightning) && ExpandAbility(AbilityId.Stunned))
         {
             DurationAbilityData? data = FindAbilityData<DurationAbilityData>(AbilityId.Stunned);
-            data?.PlayerIndex = CombatPlayerId.FromInt32(combat.CombatData.CurrentPlayer);
+            data?.PlayerIndex = combat.CombatData.CurrentPlayer;
 
             result |= DamageTypes.Lightning;
         }

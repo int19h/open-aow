@@ -52,7 +52,6 @@ public sealed class TargetSelectionControl(EngineObject creator)
     public DelphiStringCollection Text { get; } = new DelphiStringList();
     public string Title { get; set; } = "";
     public string CancelText { get; set; } = "";
-    public int SourceUnitId { get; set; }
     public LibraryImage? SourceImage { get; set; }
     public LibraryImage? ValidTargetImage { get; set; }
     public LibraryImage? InvalidTargetImage { get; set; }

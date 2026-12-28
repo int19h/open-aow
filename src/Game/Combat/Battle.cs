@@ -210,7 +210,7 @@ public partial class Battle : EngineObject
     public virtual CombatPlayer CreateCombatPlayer() => new(null) { Holder = CreationHolder() };
 
     // Combat.pas:6143
-    public virtual bool Setup(byte attackerPlayerNumber, int attackerRelation, int attackerX, int attackerY, int attackerMapLevel, byte defenderPlayerNumber, int defenderRelation, int x, int y, int mapLevel, bool logActions)
+    public virtual bool Setup(PlayerId? attackerPlayer, int attackerRelation, int attackerX, int attackerY, int attackerMapLevel, PlayerId? defenderPlayer, int defenderRelation, int x, int y, int mapLevel, bool logActions)
     {
         Clear();
         Status = logActions
@@ -220,8 +220,8 @@ public partial class Battle : EngineObject
         CombatData data = CombatData;
         data.Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
         data.AttackerLocation = new MapCoordinate((sbyte)attackerX, (sbyte)attackerY, (sbyte)attackerMapLevel);
-        data.AttackerPlayer = (sbyte)AddCombatPlayer(attackerPlayerNumber, independentRelation: attackerRelation.TruncateToByte(), side: CombatSideIndex.Attacker);
-        data.DefenderPlayer = (sbyte)AddCombatPlayer(defenderPlayerNumber, independentRelation: defenderRelation, side: CombatSideIndex.Defender);
+        data.AttackerPlayer = AddCombatPlayer(attackerPlayer, independentRelation: attackerRelation.TruncateToByte(), side: CombatSideIndex.Attacker);
+        data.DefenderPlayer = AddCombatPlayer(defenderPlayer, independentRelation: defenderRelation, side: CombatSideIndex.Defender);
         StrategicMap strategicMap = GetEngine().StrategicMap;
         MapField terrainField = strategicMap.MapContainer.GetField(data.Location.X, data.Location.Y, data.Location.MapLevel);
         data.TerrainAndOverlayTypes[0] = (byte)terrainField.TerrainNumber;
@@ -247,7 +247,7 @@ public partial class Battle : EngineObject
         if (wallType != 0)
         {
             CombatWall wall = new(null) { Holder = CreationHolder() };
-            wall.Setup(CreateUniqueCombatObjectId(), wallType, combatPlayerIndex: (byte)CombatData.DefenderPlayer);
+            wall.Setup(CreateUniqueCombatObjectId(), wallType, combatPlayerIndex: CombatData.DefenderPlayer);
             CombatData.AddObject(wall);
         }
 
@@ -258,20 +258,18 @@ public partial class Battle : EngineObject
             CombatData.WallType = party.Wall;
         }
 
-        CombatData.TurnOrder.Add(CombatPlayerId.FromInt32(CombatData.DefenderPlayer));
-        for (int i = 0, last = CombatData.Players.Count - 1; i <= last; i++)
+        CombatData.TurnOrder.Add(CombatData.DefenderPlayer);
+        foreach (CombatPlayerId combatPlayer in CombatData.Players.Ids)
         {
-            CombatPlayerId combatPlayer = CombatPlayerId.FromInt32(i);
             if (!CombatData.TurnOrder.Contains(combatPlayer) && CombatData.Players.GetPlayers(combatPlayer).SideIndex == 1)
             {
                 CombatData.TurnOrder.Add(combatPlayer);
             }
         }
 
-        CombatData.TurnOrder.Add(CombatPlayerId.FromInt32(CombatData.AttackerPlayer));
-        for (int i = 0, last = CombatData.Players.Count - 1; i <= last; i++)
+        CombatData.TurnOrder.Add(CombatData.AttackerPlayer);
+        foreach (CombatPlayerId combatPlayer in CombatData.Players.Ids)
         {
-            CombatPlayerId combatPlayer = CombatPlayerId.FromInt32(i);
             if (!CombatData.TurnOrder.Contains(combatPlayer) && CombatData.Players.GetPlayers(combatPlayer).SideIndex == 0)
             {
                 CombatData.TurnOrder.Add(combatPlayer);
@@ -347,7 +345,7 @@ public partial class Battle : EngineObject
             ending.Step("end the game of a player", step: () =>
             {
                 CombatPlayer combatPlayer = CombatData.Players.GetPlayers(defeatedPlayer);
-                GetEngine().StrategicMap.GameOver(PlayerId.FromOriginal(combatPlayer.Player), status: GameOverStatus.Lost);
+                GetEngine().StrategicMap.GameOver(combatPlayer.Player, status: GameOverStatus.Lost);
                 Logbook.PlayerEliminated = true;
             });
         }
@@ -361,7 +359,7 @@ public partial class Battle : EngineObject
         while (playerIndex != 0 && !Logbook.PlayerEliminated)
         {
             playerIndex -= 1;
-            CombatPlayer combatPlayer = CombatData.Players.GetPlayers((sbyte)playerIndex);
+            CombatPlayer combatPlayer = CombatData.Players[playerIndex];
             Player? player = GetEngine().StrategicMap.Players.GetPlayers(combatPlayer.Player);
             int armyIndex = player.Armies.Count;
             bool alive = false;
@@ -426,7 +424,7 @@ public partial class Battle : EngineObject
     }
 
     // Combat.pas:6180
-    public virtual void NewTurn(byte combatPlayerIndex)
+    public virtual void NewTurn(CombatPlayerId combatPlayerIndex)
     {
         NewCombatTurnCombatAction action = new(null) { Holder = CreationHolder(), CombatPlayer = combatPlayerIndex };
         ExecuteCombatAction(action);
@@ -462,7 +460,7 @@ public partial class Battle : EngineObject
         get
         {
             int distance = (CombatData.Round - 1) * 2;
-            if (CombatData.Players.GetPlayers((sbyte)CombatData.CurrentPlayer).SideIndex == 0)
+            if (CombatData.Players.GetPlayers(CombatData.CurrentPlayer).SideIndex == 0)
             {
                 distance += 1;
             }
@@ -530,7 +528,7 @@ public partial class Battle : EngineObject
             {
                 // The test above found the party.
                 CombatParty party = CombatData.Parties.GetParty((byte)i)!;
-                CombatPlayer combatPlayer = CombatData.Players.GetPlayers((sbyte)party.PlayerIndex);
+                CombatPlayer combatPlayer = CombatData.Players.GetPlayers(party.PlayerIndex);
                 if (types.Contains(GetEngine().StrategicMap.Players.GetPlayers(combatPlayer.Player).PlayerType.ToFlag()))
                 {
                     result = true;
@@ -605,7 +603,7 @@ public partial class Battle : EngineObject
                         CombatPlayer defenderForRelation = data.Players.GetPlayers(data.DefenderPlayer);
                         CombatPlayer defender = data.Players.GetPlayers(data.DefenderPlayer);
                         CombatPlayer attacker = data.Players.GetPlayers(data.AttackerPlayer);
-                        side = CombatAbilityTables.GetCombatSide(data.Players.GetPlayers(data.AttackerPlayer).Player, attackerRelation: ((byte)attacker.IndependentRelation).TruncateToSByte(), defender: PlayerId.FromOriginal(defender.Player), defenderRelation: defenderForRelation.IndependentRelation.TruncateToSByte(), playerNumber: (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player), relation: armyHexSprite.Army.IndependentRelation, engine: engine);
+                        side = CombatAbilityTables.GetCombatSide(data.Players.GetPlayers(data.AttackerPlayer).Player, attackerRelation: ((byte)attacker.IndependentRelation).TruncateToSByte(), defender: defender.Player, defenderRelation: defenderForRelation.IndependentRelation.TruncateToSByte(), player: armyHexSprite.Army.Player, relation: armyHexSprite.Army.IndependentRelation, engine: engine);
                     }
                     else
                     {
@@ -622,7 +620,7 @@ public partial class Battle : EngineObject
                     if (walk.HexNumber == 0)
                     {
                         CombatPlayer defender = data.Players.GetPlayers(data.DefenderPlayer);
-                        AddEmptyArmy((byte)data.Players.GetPlayers(data.DefenderPlayer).Player, defender.IndependentRelation, walk.X, walk.Y, mapLevel: data.Location.MapLevel);
+                        AddEmptyArmy(data.Players.GetPlayers(data.DefenderPlayer).Player, defender.IndependentRelation, walk.X, walk.Y, mapLevel: data.Location.MapLevel);
                     }
                 }
             }
@@ -641,14 +639,14 @@ public partial class Battle : EngineObject
     }
 
     // Combat.pas:6292
-    public byte AddCombatPlayer(byte playerNumber, int independentRelation, CombatSideIndex side)
+    public CombatPlayerId AddCombatPlayer(PlayerId? player, int independentRelation, CombatSideIndex side)
     {
         CombatPlayer combatPlayer = CreateCombatPlayer();
         combatPlayer.SetOwner(CombatData.Players);
-        combatPlayer.Player = (sbyte)playerNumber;
+        combatPlayer.Player = player;
         combatPlayer.IndependentRelation = independentRelation;
         combatPlayer.SideIndex = ((int)side).TruncateToByte();
-        return (byte)(CombatData.Players.Count - 1);
+        return CombatPlayerId.FromInt32(CombatData.Players.Count - 1);
     }
 
     private void ProbeCombatArmy(Army army, CombatSideIndex side)
@@ -710,11 +708,8 @@ public partial class Battle : EngineObject
         army.BeginUpdate().KeepRaised();
         addition.Step("add the units", step: () =>
         {
-            byte combatPlayerIndex = (byte)CombatData.Players.IndexOf((byte)PlayerIdExtensions.ToOriginal(army.Player), relation: army.IndependentRelation.TruncateToByte());
-            if (combatPlayerIndex == 255)
-            {
-                combatPlayerIndex = AddCombatPlayer((byte)PlayerIdExtensions.ToOriginal(army.Player), independentRelation: army.IndependentRelation.TruncateToByte(), side);
-            }
+            CombatPlayerId combatPlayerIndex = CombatData.Players.IndexOf(army.Player, relation: army.IndependentRelation.TruncateToByte())
+                ?? AddCombatPlayer(army.Player, independentRelation: army.IndependentRelation.TruncateToByte(), side);
 
             byte position = GetPartyPosition(x, y, layer: mapLevel);
             party = CombatData.Parties.CreateParty(this, position, combatPlayerIndex: combatPlayerIndex, x, y, mapLevel, army);
@@ -766,11 +761,8 @@ public partial class Battle : EngineObject
         army.BeginUpdate().KeepRaised();
         addition.Step("add the units", step: () =>
         {
-            byte combatPlayerIndex = (byte)CombatData.Players.IndexOf((byte)PlayerIdExtensions.ToOriginal(army.Player), relation: army.IndependentRelation.TruncateToByte());
-            if (combatPlayerIndex == 255)
-            {
-                combatPlayerIndex = AddCombatPlayer((byte)PlayerIdExtensions.ToOriginal(army.Player), independentRelation: army.IndependentRelation.TruncateToByte(), side);
-            }
+            CombatPlayerId combatPlayerIndex = CombatData.Players.IndexOf(army.Player, relation: army.IndependentRelation.TruncateToByte())
+                ?? AddCombatPlayer(army.Player, independentRelation: army.IndependentRelation.TruncateToByte(), side);
 
             party = CombatData.Parties.CreateParty(this, position: (byte)(position << 0), combatPlayerIndex: combatPlayerIndex, x, y, mapLevel, army);
             int index = 0;
@@ -788,7 +780,7 @@ public partial class Battle : EngineObject
     }
 
     // Combat.pas:6364
-    public void AddEmptyArmy(byte playerNumber, int independentRelation, int x, int y, int mapLevel)
+    public void AddEmptyArmy(PlayerId? player, int independentRelation, int x, int y, int mapLevel)
     {
         GameEngine engine = GetEngine();
         CombatData data = CombatData;
@@ -796,12 +788,8 @@ public partial class Battle : EngineObject
         CombatPlayer defenderForRelation = data.Players.GetPlayers(data.DefenderPlayer);
         CombatPlayer defender = data.Players.GetPlayers(data.DefenderPlayer);
         CombatPlayer attacker = data.Players.GetPlayers(data.AttackerPlayer);
-        CombatSideIndex side = CombatAbilityTables.GetCombatSide(data.Players.GetPlayers(data.AttackerPlayer).Player, attackerRelation: ((byte)attacker.IndependentRelation).TruncateToSByte(), defender: PlayerId.FromOriginal(defender.Player), defenderRelation: defenderForRelation.IndependentRelation.TruncateToSByte(), playerNumber: (sbyte)playerNumber, relation: independentRelation.TruncateToSByte(), engine: engine);
-        byte combatPlayerIndex = (byte)CombatData.Players.IndexOf(playerNumber, relation: independentRelation);
-        if (combatPlayerIndex == 255)
-        {
-            combatPlayerIndex = AddCombatPlayer(playerNumber, independentRelation, side);
-        }
+        CombatSideIndex side = CombatAbilityTables.GetCombatSide(data.Players.GetPlayers(data.AttackerPlayer).Player, attackerRelation: ((byte)attacker.IndependentRelation).TruncateToSByte(), defender: defender.Player, defenderRelation: defenderForRelation.IndependentRelation.TruncateToSByte(), player: player, relation: independentRelation.TruncateToSByte(), engine: engine);
+        CombatPlayerId combatPlayerIndex = CombatData.Players.IndexOf(player, relation: independentRelation) ?? AddCombatPlayer(player, independentRelation, side);
 
         CombatParty party = CombatData.Parties.CreateParty(this, position, combatPlayerIndex: combatPlayerIndex, x, y, mapLevel, army: null);
         StrategicMap strategicMap = engine.StrategicMap;
@@ -829,7 +817,7 @@ public partial class Battle : EngineObject
             else
             {
                 CombatPlayer defender = data.Players.GetPlayers(data.DefenderPlayer);
-                AddEmptyArmy((byte)data.Players.GetPlayers(data.DefenderPlayer).Player, defender.IndependentRelation, data.Location.X, data.Location.Y, mapLevel: data.Location.MapLevel);
+                AddEmptyArmy(data.Players.GetPlayers(data.DefenderPlayer).Player, defender.IndependentRelation, data.Location.X, data.Location.Y, mapLevel: data.Location.MapLevel);
             }
         }
         else
@@ -885,8 +873,8 @@ public partial class Battle : EngineObject
         while (!result && index != CombatData.GetCount())
         {
             CombatObject combatObject = CombatData.GetObjects(index);
-            result = combatObject.CombatPlayer != -1
-                && CombatData.Players.GetPlayers(combatObject.CombatPlayer).SideIndex == 1
+            result = combatObject.CombatPlayer is { } combatPlayer
+                && CombatData.Players.GetPlayers(combatPlayer).SideIndex == 1
                 && !combatObject.Status.Contains(CombatObjectStatuses.Destroyed)
                 && combatObject is not CombatUnit { Troop.IsRetired: true };
             index += 1;

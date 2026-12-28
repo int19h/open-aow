@@ -162,15 +162,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
         UI.MapWindow.MainWindow.Visible = UI.Engine.CombatMap.PlaySounds;
         UI.CombatScanner.CombatScannerWindow.Visible = UI.Engine.CombatMap.PlaySounds;
         CombatMap combatMap = UI.Engine.CombatMap;
-        if (combatMap.SeatedCombatPlayer == -1)
-        {
-            UI.TaskBar.AutoCombatCheckBox.Checked = false;
-        }
-        else
-        {
-            TacticalBattlePlayer playerLocal = combatMap.Players.GetPlayers(combatMap.SeatedCombatPlayer);
-            UI.TaskBar.AutoCombatCheckBox.Checked = playerLocal.Auto;
-        }
+        UI.TaskBar.AutoCombatCheckBox.Checked = combatMap.SeatedCombatPlayer is { } seated && combatMap.Players.GetPlayers(seated).Auto;
 
         UI.MapEvents.TheMapGemsChanged(player);
         UI.MapEvents.TheMapIncomeChanged(player);

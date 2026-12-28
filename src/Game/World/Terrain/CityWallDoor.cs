@@ -5,7 +5,6 @@ using Aow.Game.Combat;
 using Aow.Game.Draw;
 
 using Aow.Game.Magic.Abilities;
-using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
@@ -45,8 +44,8 @@ public class CityWallDoor(CustomNode? owner) : CityWall(owner)
             bool isOpen = HitPoints == 0;
             if (!isOpen)
             {
-                int combatPlayerIndex = doorCombatMap.Combat.CombatData.Players.IndexOfPlayer((byte)PlayerIdExtensions.ToOriginal(doorCombatMap.CurrentPlayer));
-                isOpen = GetEngine().CombatMap.Combat.CombatData.Players.GetPlayers((sbyte)combatPlayerIndex).SideIndex != 1 && unitHexSprite is null;
+                CombatPlayerId combatPlayerIndex = doorCombatMap.Combat.CombatData.Players.IndexOfPlayer(doorCombatMap.CurrentPlayer)!.Value;
+                isOpen = GetEngine().CombatMap.Combat.CombatData.Players.GetPlayers(combatPlayerIndex).SideIndex != 1 && unitHexSprite is null;
             }
 
             if (isOpen)

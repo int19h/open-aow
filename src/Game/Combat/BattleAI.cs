@@ -2110,7 +2110,7 @@ public sealed class BattleAI(EngineObject creator)
                         _siegeShooters.Clear();
                         CombatMap combatMap = Creator.GetEngine().CombatMap;
                         TacticalBattle? tacticalBattle = combatMap.Combat;
-                        _side = (CombatSideIndex)tacticalBattle.CombatData.Players.GetPlayers((sbyte)tacticalBattle.CombatData.CurrentPlayer).SideIndex;
+                        _side = (CombatSideIndex)tacticalBattle.CombatData.Players.GetPlayers(tacticalBattle.CombatData.CurrentPlayer).SideIndex;
                         _normalUnits = 0;
                         i = 0;
                         int limit = tacticalBattle.CombatData.GetCount() - 1;
@@ -2138,7 +2138,7 @@ public sealed class BattleAI(EngineObject creator)
                                 {
                                     if (tacticalBattle.CombatData.GetObjects(i).Side == _side)
                                     {
-                                        if ((byte)tacticalBattle.CombatData.GetObjects(i).CombatPlayer == tacticalBattle.CombatData.CurrentPlayer)
+                                        if (tacticalBattle.CombatData.GetObjects(i).CombatPlayer == tacticalBattle.CombatData.CurrentPlayer)
                                         {
                                             if (!tacticalBattle.CombatData.GetObjects(i).GetLocked())
                                             {

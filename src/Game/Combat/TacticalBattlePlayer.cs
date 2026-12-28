@@ -8,7 +8,7 @@ public sealed class TacticalBattlePlayer(CustomNode? owner) : CombatPlayer(owner
 {
     public bool Auto { get; private set; }
 
-    private readonly sbyte _index;
+    private readonly CombatPlayerId _index;
 
     public int LastX { get; set; }
     public int LastY { get; set; }

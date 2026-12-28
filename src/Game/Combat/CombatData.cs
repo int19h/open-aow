@@ -28,8 +28,8 @@ public sealed partial class CombatData : EngineObject
     public byte[] TerrainAndOverlayTypes { get; } = new byte[2];
 
     public DamageTypes ImmunityTypes { get; private set; }
-    public sbyte AttackerPlayer { get; set; }
-    public sbyte DefenderPlayer { get; set; }
+    public CombatPlayerId AttackerPlayer { get; set; }
+    public CombatPlayerId DefenderPlayer { get; set; }
 
     public List<CombatPlayerId> InvolvedLeaders { get; }
 
@@ -43,7 +43,7 @@ public sealed partial class CombatData : EngineObject
 
     public int CombatResult { get; set; }
 
-    public byte CurrentPlayer { get; set; }
+    public CombatPlayerId CurrentPlayer { get; set; }
     public OwningNode CombatObjects { get; internal set; }
     public CombatPlayerList Players { get; }
     public CombatPartyList Parties { get; }

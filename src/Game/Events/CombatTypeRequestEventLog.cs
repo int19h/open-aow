@@ -5,6 +5,7 @@ using Aow.Game.Combat;
 
 using Aow.Game.Commands;
 
+using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 
@@ -14,8 +15,8 @@ namespace Aow.Game.Events;
 public partial class CombatTypeRequestEventLog(CustomNode? owner, EngineObject holder) : EventLog(owner, holder: holder)
 {
     public CombatType CombatType { get; private set; }
-    public sbyte AttackerPlayer { get; set; }
-    public sbyte DefenderPlayer { get; set; }
+    public PlayerId? AttackerPlayer { get; set; } = PlayerId.Independent;
+    public PlayerId? DefenderPlayer { get; set; } = PlayerId.Independent;
     public MapCoordinate Location { get; set; }
 
     /// <summary>The move that waits for the answer. Only the request that starts a new move names it.</summary>

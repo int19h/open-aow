@@ -27,10 +27,7 @@ M:Aow.Game.AI.Groups.GroupDefenseSelector.UsefulUnit(Aow.Game.Magic.Abilities.Tr
 M:Aow.Game.Combat.Battle.Finalize
 M:Aow.Game.Combat.BattleAI.EvalBattle
 M:Aow.Game.Combat.CombatModeConversions.<G>$6547E0C47454D0652F7C04F088D19E82.ToFlag~Aow.Game.Combat.CombatModes
-M:Aow.Game.Combat.CombatObject.Activate(Aow.Game.Combat.Battle)
-M:Aow.Game.Combat.CombatObject.Deactivate
 M:Aow.Game.Combat.CombatObject.GetOptimalDamageType(Aow.Game.Combat.DamageTypes)~Aow.Game.Combat.DamageType
-M:Aow.Game.Combat.CombatObject.SetCombatPlayer(System.Byte)
 M:Aow.Game.Combat.CombatPredictor.AddUnit(Aow.Game.Magic.Abilities.Troop,System.Int32,System.Int32)~Aow.Game.Combat.CombatPredictorUnit
 M:Aow.Game.Combat.CombatPredictor.DeleteUnit(Aow.Game.Magic.Abilities.Troop)
 M:Aow.Game.Combat.CombatPredictor.Execute~Aow.Game.Combat.CombatResult

@@ -42,7 +42,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     public override Color GetTextColor()
     {
         CombatData data = Logbook.FinalData;
-        if (data.Players.GetPlayers(data.AttackerPlayer).Player != 0)
+        if (data.Players.GetPlayers(data.AttackerPlayer).Player != PlayerId.Independent)
         {
             CombatPlayer attackingCombatPlayer = data.Players.GetPlayers(data.AttackerPlayer);
             Player? attackingPlayer = GetEngine().StrategicMap.Players.GetPlayers(attackingCombatPlayer.Player);
@@ -60,7 +60,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
         get
         {
             CombatData data = Logbook.FinalData;
-            if (data.Players.GetPlayers(data.AttackerPlayer).Player != 0)
+            if (data.Players.GetPlayers(data.AttackerPlayer).Player != PlayerId.Independent)
             {
                 CombatPlayer attackingCombatPlayer = data.Players.GetPlayers(data.AttackerPlayer);
                 return GetEngine().StrategicMap.Players.GetPlayers(attackingCombatPlayer.Player).PlayerRace;
@@ -81,7 +81,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
         get
         {
             CombatData data = Logbook.FinalData;
-            if (data.Players.GetPlayers(data.DefenderPlayer).Player != 0)
+            if (data.Players.GetPlayers(data.DefenderPlayer).Player != PlayerId.Independent)
             {
                 CombatPlayer defendingCombatPlayer = data.Players.GetPlayers(data.DefenderPlayer);
                 return GetEngine().StrategicMap.Players.GetPlayers(defendingCombatPlayer.Player).PlayerRace;
@@ -94,7 +94,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     }
 
     // Combat2.pas:467
-    public override void PlayLoggedSfx(EventLogbook logbook) => _ = AudioPlayback.PlaySample(Logbook.InitialData.Players.IndexOfPlayer((byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer)) != -1 ? "SFX\\EVENTS\\ROLL.WAV" : "SFX\\EVENTS\\NEWEVENT.WAV");
+    public override void PlayLoggedSfx(EventLogbook logbook) => _ = AudioPlayback.PlaySample(Logbook.InitialData.Players.IndexOfPlayer(GetEngine().StrategicMap.SeatedPlayer) is not null ? "SFX\\EVENTS\\ROLL.WAV" : "SFX\\EVENTS\\NEWEVENT.WAV");
 
     // Combat2.pas:474
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
@@ -107,12 +107,12 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
             case ExecuteTrigger.Event:
             case ExecuteTrigger.NewTurn:
                 bool showCombat;
-                if (Logbook.InitialData.Players.IndexOfPlayer((byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer)) != -1)
+                if (Logbook.InitialData.Players.IndexOfPlayer(GetEngine().StrategicMap.SeatedPlayer) is not null)
                 {
                     CombatData data = Logbook.InitialData;
                     StrategicMap strategicMap = GetEngine().StrategicMap;
-                    showCombat = data.Players.GetPlayers(data.AttackerPlayer).Player == PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer);
-                    showCombat = showCombat || (strategicMap.RequestCombatType && strategicMap.ConnectionType == PlayerConnectionType.Email && Logbook.InitialData.Players.GetPlayers(Logbook.InitialData.DefenderPlayer).Player == PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer));
+                    showCombat = data.Players.GetPlayers(data.AttackerPlayer).Player == strategicMap.SeatedPlayer;
+                    showCombat = showCombat || (strategicMap.RequestCombatType && strategicMap.ConnectionType == PlayerConnectionType.Email && Logbook.InitialData.Players.GetPlayers(Logbook.InitialData.DefenderPlayer).Player == strategicMap.SeatedPlayer);
                     showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Combat));
                     showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Combat));
                     // The original reads a result of the logbook that nothing sets, so it never refuses (deviations.md section 223).

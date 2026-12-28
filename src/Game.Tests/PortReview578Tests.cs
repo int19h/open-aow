@@ -235,25 +235,25 @@ public sealed class PortReview578Tests
             TacticalBattlePlayer combatPlayer = new(null)
             {
                 Holder = EngineFixture.Engine,
-                Player = (sbyte)PlayerIdExtensions.ToOriginal(PlayerId.Player1),
+                Player = PlayerId.Player1,
             };
             combatPlayer.SetAuto(false);
             combatPlayer.SetOwner(combat.CombatData.Players);
             combatMap.SetCombat(combat);
-            combatMap.SetSeatedCombatPlayer(0);
-            MemberNames.Field(typeof(CombatMap), name: "CurrentCombatPlayer")!.SetValue(combatMap, value: (sbyte)0);
+            combatMap.SetSeatedCombatPlayer(new CombatPlayerId(0));
+            MemberNames.Field(typeof(CombatMap), name: "CurrentCombatPlayer")!.SetValue(combatMap, value: new CombatPlayerId(0));
 
             using Troop lockedTroop = new(null) { Holder = EngineFixture.Engine };
             EngineFixture.GiveAbility(lockedTroop, abilityId: AbilityId.Frozen);
             using TacticalBattleUnit lockedUnit = new(null) { Holder = EngineFixture.Engine, MovePoints = 20, Combat = combat };
             lockedUnit.SetUnit(lockedTroop);
-            lockedUnit.SetCombatPlayer(0);
+            lockedUnit.SetCombatPlayer(new CombatPlayerId(0));
             Assert.True(lockedUnit.GetLocked());
 
             using Troop freeTroop = new(null) { Holder = EngineFixture.Engine };
             using TacticalBattleUnit freeUnit = new(null) { Holder = EngineFixture.Engine, MovePoints = 20, Combat = combat };
             freeUnit.SetUnit(freeTroop);
-            freeUnit.SetCombatPlayer(0);
+            freeUnit.SetCombatPlayer(new CombatPlayerId(0));
             Assert.False(freeUnit.GetLocked());
 
             PlacedUnitHexSprite nearLockedSprite = new(null, hexX: 1, hexY: 1) { Holder = EngineFixture.Engine };
@@ -306,8 +306,8 @@ public sealed class PortReview578Tests
             combatMap.Selection.SelectLocationHexSprite(marker);
             _ = Assert.Single(combatMap.Selection.LocationHexSprite);
 
-            MemberNames.Field(typeof(CombatMap), name: "SeatedCombatPlayer")!.SetValue(combatMap, value: (sbyte)0);
-            MemberNames.Field(typeof(CombatMap), name: "CurrentCombatPlayer")!.SetValue(combatMap, value: (sbyte)1);
+            MemberNames.Field(typeof(CombatMap), name: "SeatedCombatPlayer")!.SetValue(combatMap, value: new CombatPlayerId(0));
+            MemberNames.Field(typeof(CombatMap), name: "CurrentCombatPlayer")!.SetValue(combatMap, value: new CombatPlayerId(1));
             combatMap.Mouse.SetCapture(combatMap.UnitSelection);
             combatMap.Mouse.Down(MouseButton.Left, shift: ShiftStates.None, viewX: 48, viewY: 4);
             Assert.Equal(1, combatMap.Mouse.HexX);

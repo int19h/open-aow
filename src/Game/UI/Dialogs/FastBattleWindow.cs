@@ -251,7 +251,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     {
         CombatData data = _viewer.Combat.CombatData;
         int left;
-        if (data.Players.GetPlayers(data.AttackerPlayer).Player == 0)
+        if (data.Players.GetPlayers(data.AttackerPlayer).Player == PlayerId.Independent)
         {
             left = 12;
         }
@@ -261,7 +261,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             left = UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace;
         }
 
-        int leftOpacity = data.CurrentPlayer == 255 || data.Players.GetPlayers((sbyte)data.CurrentPlayer).SideIndex != 0 ? 60 : 100;
+        int leftOpacity = data.Players.GetPlayers(data.CurrentPlayer).SideIndex != 0 ? 60 : 100;
 
         if (_phase == 3)
         {
@@ -269,7 +269,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         }
 
         int right;
-        if (data.Players.GetPlayers(data.DefenderPlayer).Player == 0)
+        if (data.Players.GetPlayers(data.DefenderPlayer).Player == PlayerId.Independent)
         {
             right = 12;
         }
@@ -279,7 +279,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             right = UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace;
         }
 
-        int rightOpacity = data.CurrentPlayer == 255 || data.Players.GetPlayers((sbyte)data.CurrentPlayer).SideIndex != 1 ? 60 : 100;
+        int rightOpacity = data.Players.GetPlayers(data.CurrentPlayer).SideIndex != 1 ? 60 : 100;
 
         if (_phase == 3)
         {
@@ -631,8 +631,8 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             CombatParty? party = combat.CombatData.Parties.GetParty((byte)partyIndex);
             if (party is not null)
             {
-                sbyte playerIndex = combat.CombatData.Players.GetPlayers((sbyte)party.PlayerIndex).Player;
-                int partyRace = playerIndex != 0 ? dialog.UI.Engine.StrategicMap.Players.GetPlayers(playerIndex).PlayerRace : 12;
+                PlayerId? partyPlayer = combat.CombatData.Players.GetPlayers(party.PlayerIndex).Player;
+                int partyRace = partyPlayer != PlayerId.Independent ? dialog.UI.Engine.StrategicMap.Players.GetPlayers(partyPlayer).PlayerRace : 12;
                 image.CurrentImage = partyRace + 21;
                 image.Visible = true;
             }
@@ -646,7 +646,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
 
             // { Original refreshes both side labels inside the party loop. }
             int raceIndex;
-            if (combat.CombatData.Players.GetPlayers(combat.CombatData.AttackerPlayer).Player == 0)
+            if (combat.CombatData.Players.GetPlayers(combat.CombatData.AttackerPlayer).Player == PlayerId.Independent)
             {
                 string independents = dialog.UI.Engine.TranslateResourceString(GameText.IndependentsText);
                 dialog.LeftSideLabel.Text = independents;
@@ -659,7 +659,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                 dialog.LeftSideLabel.Text = raceResource.RaceName;
             }
 
-            if (combat.CombatData.Players.GetPlayers(combat.CombatData.DefenderPlayer).Player == 0)
+            if (combat.CombatData.Players.GetPlayers(combat.CombatData.DefenderPlayer).Player == PlayerId.Independent)
             {
                 string independents = dialog.UI.Engine.TranslateResourceString(GameText.IndependentsText);
                 dialog.RightSideLabel.Text = independents;

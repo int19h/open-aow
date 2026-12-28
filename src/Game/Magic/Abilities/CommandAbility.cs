@@ -184,10 +184,10 @@ public class CommandAbility : TouchAbility
         targetData.AbilityId = CommandedAbilityId;
         targetData.CommandAbilityId = AbilityId;
         targetData.SourceId = source.Id;
-        targetData.OriginalCombatPlayer = (byte)target.CombatPlayer;
+        targetData.OriginalCombatPlayer = target.CombatPlayer!.Value;
         target.Troop.AddOwnAbility(commandedAbility);
         target.Troop.AddAbilityData(targetData);
-        target.SetCombatPlayer((byte)source.CombatPlayer);
+        target.SetCombatPlayer(source.CombatPlayer);
         CommandAbilityData? sourceData = GetData(source.Troop);
         if (sourceData is null)
         {

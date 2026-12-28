@@ -189,7 +189,7 @@ public class UnitSpell : Spell
     // Spells.PAS:1238
     public virtual void SetupUnitSelectionControl(UnitSpellCaster caster, Troop source, UnitCollection targets)
     {
-        caster.CasterSourceId = source.UnitId;
+        caster.CasterUnit = source;
         caster.CasterSpellId = SpellId;
         for (int unitIndex = 0, last = targets.Count - 1; unitIndex <= last; unitIndex++)
         {
@@ -337,8 +337,7 @@ public class UnitSpell : Spell
     public bool OnValidateTarget(TargetSelectionControl control, sbyte x, sbyte y, sbyte mapLevel)
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        Troop? source = strategicMap.UnitControl.FindUnitInPlay(control.SourceUnitId);
-        if (source is not null)
+        if (control.Source is Troop { IsInPlay: true } source)
         {
             if (strategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
             {
@@ -358,8 +357,7 @@ public class UnitSpell : Spell
     public void TargetSelection_Changed(object? sender, TargetSelectionChangedEventArgs e)
     {
         TargetSelectionControl control = (TargetSelectionControl)sender!;
-        Troop? source = GetEngine().StrategicMap.UnitControl.FindUnitInPlay(control.SourceUnitId);
-        if (source is not null)
+        if (control.Source is Troop { IsInPlay: true } source)
         {
             switch (e.Change)
             {
@@ -423,7 +421,6 @@ public class UnitSpell : Spell
         control.Text.Text = format;
         control.Title = SpellName;
         control.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
-        control.SourceUnitId = source.UnitId;
         GamePack gamePack = GetEngine().GamePack;
         control.SourceImage = gamePack.SpellControl[SpellId].CastImages.GetImageSequence(20)!.GetPreviewImage();
         control.ValidTargetImage = gamePack.SpellControl[SpellId].CastImages.GetImageSequence(21)!.GetPreviewImage();

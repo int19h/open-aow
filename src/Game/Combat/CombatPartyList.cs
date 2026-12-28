@@ -1,7 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
@@ -37,7 +36,7 @@ public sealed class CombatPartyList(CustomNode? owner) : OwningNode(owner), IChi
     }
 
     // Combat2.pas:73
-    public CombatParty CreateParty(Battle combat, byte position, byte combatPlayerIndex, int x, int y, int mapLevel, Army? army)
+    public CombatParty CreateParty(Battle combat, byte position, CombatPlayerId combatPlayerIndex, int x, int y, int mapLevel, Army? army)
     {
         CombatParty party;
         if (GetParty(position) is null)
@@ -51,8 +50,8 @@ public sealed class CombatPartyList(CustomNode? owner) : OwningNode(owner), IChi
             };
             party.SetArrayOwner(this, index: position);
             party.Army.SetMapCoordinate(x.TruncateToSByte(), y.TruncateToSByte(), mapLevel.TruncateToSByte());
-            CombatPlayer combatPlayer = combat.CombatData.Players.GetPlayers((sbyte)combatPlayerIndex);
-            party.Army.SetPlayer(PlayerId.FromOriginal(combatPlayer.Player));
+            CombatPlayer combatPlayer = combat.CombatData.Players.GetPlayers(combatPlayerIndex);
+            party.Army.SetPlayer(combatPlayer.Player);
             if (army is not null)
             {
                 party.Army.AssignSettings(army);

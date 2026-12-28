@@ -1,6 +1,7 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.AI;
@@ -20,7 +21,7 @@ public sealed class AIRecruitmentGroup(CustomNode? owner) : EngineObject(owner),
     // The finder sets it. Each list that has this entry holds the group.
     public AIGroup Group { get; init; } = null!;
     public int MovePoints { get; init; }
-    public int TransporterId { get; init; }
+    public Troop? Transporter { get; init; }
     public int PathStrength { get; set; }
 
     // AIGroup.pas:788

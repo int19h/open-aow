@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 
 using Aow.Game.World.Map;
@@ -23,7 +24,7 @@ public sealed class AIGroupProductionLocation(CustomNode? owner) : EngineObject(
     public ProductionControl ProductionControl { get; init; } = null!;
     public MapCoordinate Location { get; init; }
     public int MovePoints { get; init; }
-    public int TransporterId { get; init; }
+    public Troop? Transporter { get; init; }
     public int PathStrength { get; set; }
 
     // AIGroup.pas:903. The original always answers true. A place that was razed or taken since the finder listed it

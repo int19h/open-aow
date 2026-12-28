@@ -165,17 +165,13 @@ public class AIGroupDefendTargetSelector : AIGroupTask
             Info = _selector.TargetInfo,
             Data = target.Data,
             Location = target.Location,
-            MovePoints = target.MovePoints
+            MovePoints = target.MovePoints,
+            Transporter = target.Transporter
         };
         newTarget.Data = newTarget.Data with { Priority = newTarget.Data.Priority + Round((double)target.MovePoints * _movePointsFactor) };
         if (_mode.Contains(Modes.CalculateMovePathBfs))
         {
             newTarget.PathStrength = GetMovePathBattleFieldStrength(target.MovePath);
-        }
-
-        if (target.TransporterId != -1)
-        {
-            newTarget.TransporterId = target.TransporterId;
         }
 
         if (newTarget.PathStrength < _control.StrengthMax)

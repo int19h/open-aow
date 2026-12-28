@@ -169,7 +169,7 @@ public sealed class TurnIncomeRefreshTests
 
                 TokenManager tokens = map.TokenManager ?? throw new InvalidOperationException("The token manager is missing.");
                 tokens.Initialize(map.PlayerCommunicator);
-                map.TurnOrder.Add(1);
+                map.TurnOrder.Add(PlayerId.Player1);
                 map.CurrentPlayer = PlayerId.Player1;
                 map.SynchronizeBegin();
                 map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);

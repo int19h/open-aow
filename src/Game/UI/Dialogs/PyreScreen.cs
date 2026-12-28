@@ -310,14 +310,14 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         {
             if (strategicMap.Players.GetPlayers(playerIndex).PlayerType != PlayerType.Independent)
             {
-                window.Players.Add(playerIndex.TruncateToByte());
+                window.Players.Add(PlayerId.FromInt32(playerIndex));
             }
         }
 
         for (int controlIndex = 0; controlIndex <= 11; controlIndex++)
         {
             window.Controls[controlIndex].Visible = controlIndex < window.Players.Count;
-            bool condition = controlIndex < window.Players.Count && window.Players[controlIndex] == PlayerIdExtensions.ToOriginal(window.UI.Engine.StrategicMap.SeatedPlayer);
+            bool condition = controlIndex < window.Players.Count && window.Players[controlIndex] == window.UI.Engine.StrategicMap.SeatedPlayer;
             window.Controls[controlIndex].Checked = condition;
         }
 

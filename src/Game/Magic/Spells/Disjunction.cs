@@ -46,7 +46,7 @@ public class Disjunction : Spell
             {
                 Holder = CreationHolder(),
                 CasterSpellId = SpellId,
-                CasterSourceId = source.UnitId,
+                CasterUnit = source,
             };
             GetEngine().LocalInput.ChooseSpellTargets(caster);
             return true;

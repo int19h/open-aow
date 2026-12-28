@@ -360,9 +360,9 @@ public sealed class InvariantRuleTests
     public void APlayerTwiceInTheTurnOrderBreaksThePlayerSlots()
     {
         using World world = new();
-        world.Map.TurnOrder.Add(0);
-        world.Map.TurnOrder.Add(1);
-        world.Map.TurnOrder.Add(1);
+        world.Map.TurnOrder.Add(PlayerId.Independent);
+        world.Map.TurnOrder.Add(PlayerId.Player1);
+        world.Map.TurnOrder.Add(PlayerId.Player1);
 
         AssertBroken(world, rule: "player-slots");
     }
@@ -371,8 +371,8 @@ public sealed class InvariantRuleTests
     public void ATurnOrderWithoutTheIndependentPlayerFirstBreaksThePlayerSlots()
     {
         using World world = new();
-        world.Map.TurnOrder.Add(1);
-        world.Map.TurnOrder.Add(0);
+        world.Map.TurnOrder.Add(PlayerId.Player1);
+        world.Map.TurnOrder.Add(PlayerId.Independent);
 
         AssertBroken(world, rule: "player-slots");
     }

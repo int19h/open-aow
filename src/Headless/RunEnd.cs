@@ -50,12 +50,7 @@ internal sealed record RunEnd(
                 GameOver: player.GameOverStatus.ToString()));
         }
 
-        List<int> activePlayers = [];
-        foreach (byte activePlayer in map.Players.ActivePlayers)
-        {
-            activePlayers.Add(activePlayer);
-        }
-
+        List<int> activePlayers = [.. map.Players.ActivePlayers.Select(static player => player.Index)];
         return new RunEnd(
             GameResult: map.GameResult.ToString(),
             ActivePlayers: activePlayers.AsReadOnly(),
