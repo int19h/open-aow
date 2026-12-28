@@ -66,23 +66,23 @@ public static class CatalogName
 
     public static CatalogKey? ForLibraryEntry(
         MappingTable table,
-        int libraryId,
+        LibraryId? libraryId,
         bool systemLibrary,
         string? modId,
         string derivedName,
         string? library = null)
     {
-        if (libraryId == -1)
+        if (libraryId is not { } entry)
         {
             return null;
         }
 
-        if (systemLibrary && table.NameOf(libraryId, library: library) is { } tableName)
+        if (systemLibrary && table.NameOf(entry.Value, library: library) is { } tableName)
         {
             return new(CatalogKey.BaseModId, Name: tableName);
         }
 
-        string name = $"{derivedName}.{libraryId}";
+        string name = $"{derivedName}.{entry}";
         return systemLibrary
             ? new(CatalogKey.BaseModId, Name: name)
             : modId?.Length > 0 ? new(modId, Name: name) : null;

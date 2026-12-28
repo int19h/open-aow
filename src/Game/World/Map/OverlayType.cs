@@ -32,6 +32,12 @@ public static class OverlayTypeConversions
 {
     extension(OverlayType)
     {
+        /// <summary>The original number for no overlay.</summary>
+        internal static int StoredNone => -1;
+
+        /// <summary>The highest original overlay number.</summary>
+        internal static int StoredMaximum => (int)OverlayType.Ooze;
+
         /// <summary>The overlay of an original overlay number: -1 is no overlay, 0 to 11 a member. Any other number throws.</summary>
         public static OverlayType? FromOriginal(int value) => value switch
         {

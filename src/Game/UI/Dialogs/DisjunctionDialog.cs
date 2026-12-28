@@ -135,11 +135,11 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
             }
             else
             {
-                Location = Location with { X = -1 };
+                Location = Location.Cleared();
             }
 
             // Without a caster the window closes at its next update.
-            if (Location.X == -1 && Caster.Source is { } source)
+            if (!Location.IsPlaced && Caster.Source is { } source)
             {
                 Location = source.GetLocation();
             }

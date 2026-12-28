@@ -261,7 +261,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
             {
                 (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(centerHexX, centerHexY, hexNumber: hexNumber);
                 // The editor clears the terrain of the map that the engine runs.
-                Engine.HexSpriteMap!.ClearTerrain(hexX, hexY, mapLevel: hexLevel, radius: 0, terrainType: -1);
+                Engine.HexSpriteMap!.ClearTerrain(hexX, hexY, mapLevel: hexLevel, radius: 0, terrainType: null);
             }
         }
     }

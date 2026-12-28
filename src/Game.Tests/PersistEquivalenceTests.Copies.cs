@@ -67,7 +67,7 @@ public sealed partial class PersistEquivalenceTests
     {
         WithDestroyingMap(_ =>
         {
-            Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Source", Player = PlayerId.Player2, LibraryId = 4, GroupId = 3 };
+            Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Source", Player = PlayerId.Player2, LibraryId = new(4), GroupId = 3 };
             PlainItem(itemId: 9, name: "Ring").SetOwner(hero.Inventory);
             Hero other = new(null) { Holder = EngineFixture.Engine, HeroName = "Other", Player = PlayerId.Player5 };
             SameCopies(hero, other);

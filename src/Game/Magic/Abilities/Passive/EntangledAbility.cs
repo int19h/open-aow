@@ -21,7 +21,7 @@ public class EntangledAbility : UnitEnchantmentAbility
     public override DurationMode GetDurationMode() => DurationMode.CombatTurn;
 
     // PassiveAb.pas:633
-    public override int TotalDuration => 3;
+    public override int? TotalDuration => 3;
 
     // PassiveAb.pas:643
     public override UnitEnchantment CreateEnchantment()

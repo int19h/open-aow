@@ -224,7 +224,7 @@ public class CombatMap : GameMap
         {
             for (int y = 6, lastY = MapContainer.Height - 7; y <= lastY; y++)
             {
-                _ = GetEngine().GamePack.CombatHexes.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 1);
+                _ = GetEngine().GamePack.CombatHexes.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Grass);
             }
         }
 
@@ -234,12 +234,12 @@ public class CombatMap : GameMap
         {
             for (int y = 0; y <= 5; y++)
             {
-                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 15);
+                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Border);
             }
 
             for (int y = MapContainer.Height - 6, lastY = MapContainer.Height - 1; y <= lastY; y++)
             {
-                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 15);
+                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Border);
             }
         }
 
@@ -247,12 +247,12 @@ public class CombatMap : GameMap
         {
             for (int x = 0; x <= 5; x++)
             {
-                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 15);
+                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Border);
             }
 
             for (int x = MapContainer.Width - 6, last = MapContainer.Width - 1; x <= last; x++)
             {
-                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: 15);
+                _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Border);
             }
         }
     }
@@ -339,23 +339,19 @@ public class CombatMap : GameMap
     // AoWTC.pas:2515
     public override void DropHeroItem(Hero hero, Item item)
     {
-        int x = -1;
-        int y = -1;
-        int mapLevel = -1;
+        MapCoordinate? place = null;
         int index = Combat.CombatData.GetCount();
-        while (index != 0 && x == -1)
+        while (index != 0 && place is null)
         {
             index -= 1;
             // A hero below deck has no sprite on the map.
             if (Combat.CombatData.GetObjects(index) is TacticalBattleUnit { UnitHexSpriteOrNull: { } sprite } unit && unit.Troop == hero)
             {
-                x = sprite.HexX;
-                y = sprite.HexY;
-                mapLevel = 0;
+                place = new MapCoordinate(sprite.HexX, sprite.HexY, MapLevel: 0);
             }
         }
 
-        if (x > -1)
+        if (place is (int x and >= 0, int y, int mapLevel))
         {
             ItemHexSprite? hexSprite = MapContainer.GetField(x, y, mapLevel).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
             if (hexSprite is null)
@@ -402,11 +398,9 @@ public class CombatMap : GameMap
     // AoWTC.pas:2256
     public void MouseMoveEvent(object? sender, EventArgs e)
     {
-        if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting) && !Players.GetPlayers(CurrentCombatPlayer).Auto && Mouse.HexX != -1 && Mouse.HexY != -1 && Mouse.Capture is null)
+        if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting) && !Players.GetPlayers(CurrentCombatPlayer).Auto && Mouse.Hex is (int hexX, int hexY) && Mouse.Capture is null)
         {
             Mouse.CursorMode = 0;
-            int hexY = Mouse.HexY;
-            int hexX = Mouse.HexX;
             TacticalBattleUnitHexSprite? hexSprite = MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
             if (hexSprite is not null)
             {
@@ -449,7 +443,7 @@ public class CombatMap : GameMap
         {
             TacticalBattlePlayer combatPlayer = Players.GetPlayers(CurrentCombatPlayer);
             Player? turnPlayer = GetEngine().StrategicMap.Players.GetPlayers(combatPlayer.Player);
-            string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[turnPlayer.PlayerRace]);
+            string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[turnPlayer.RequiredRace]);
             string beginRound = AbilityRules.TranslateResourceString(GetEngine(), text: s_beginRoundText);
             ShowMessage($"{raceNamesPlural} {beginRound}");
         }

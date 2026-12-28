@@ -317,7 +317,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
     {
         GameEngine engine = GetEngine();
         StrategicMap strategicMap = engine.StrategicMap;
-        int radius = (byte)PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) != 255 && (Enchantment.PlayerIndex == strategicMap.SeatedPlayer || (byte)strategicMap.Players.GetPlayers(Enchantment.PlayerIndex).DiplomaticRelations.GetDiplomaticRelation(strategicMap.SeatedPlayer) == 2) && Activated()
+        int radius = strategicMap.SeatedPlayer.NormalizeOptional() is not null && (Enchantment.PlayerIndex == strategicMap.SeatedPlayer || (byte)strategicMap.Players.GetPlayers(Enchantment.PlayerIndex).DiplomaticRelations.GetDiplomaticRelation(strategicMap.SeatedPlayer) == 2) && Activated()
             ? VisibilityRange()
             : 0;
         if (radius != _unfogRadius)

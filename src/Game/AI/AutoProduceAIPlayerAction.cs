@@ -166,8 +166,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                     int unitIndex = control.UnitProductions.GetItem(i).UnitIndex;
                     if (unitIndex != -1)
                     {
-                        int priority = Control.UnitIndexToPriority(unitIndex);
-                        if (priority != -1)
+                        if (Control.UnitIndexToPriority(unitIndex) is { } priority)
                         {
                             _productions.Add(new AutoProduction(control, ProductionIndex: i, Priority: priority + bonus));
                         }

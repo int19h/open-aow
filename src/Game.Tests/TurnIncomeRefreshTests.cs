@@ -130,7 +130,7 @@ public sealed class TurnIncomeRefreshTests
                 Resource resource = new(null!) { Holder = EngineFixture.Engine };
                 for (int index = 0; index < 4; index++)
                 {
-                    resource.TerrainList.SetTerrain(index, terrainNumber: (int)TerrainType.Grass);
+                    resource.TerrainList.SetTerrain(index, terrain: TerrainType.Grass);
                 }
 
                 IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);

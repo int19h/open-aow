@@ -53,7 +53,7 @@ public sealed class HeroResourceList : ResourceCollection, IChildList<HeroResour
     }
 
     // Hero.PAS:2382
-    public int Find(int race, HeroType heroType)
+    public int Find(int? race, HeroType heroType)
         => ((IReadOnlyList<HeroResource>)this).FindIndex((race, heroType), match: static (sought, resource) =>
             resource is not null && sought.race == resource.Race && sought.heroType == resource.HeroType);
 

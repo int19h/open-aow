@@ -9620,7 +9620,7 @@
             "CityScreen.UpgradeTurnsLabel": null,
             "CityScreen.Window": null,
             "CityScreen._action": 0,
-            "CityScreen._heldMigrationRace": -1,
+            "CityScreen._heldMigrationRace": null,
             "CityScreen._migrationSort": 0,
             "CityScreen._migrations": null,
             "CityScreen._mode": 0,

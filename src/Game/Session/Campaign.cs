@@ -318,10 +318,10 @@ public class Campaign : EngineObject
         }
 
         Player? humanPlayer = strategicMap.Players.GetPlayers(humanPlayerNumber);
-        if (RaceHistory.IndexOf((byte)humanPlayer.PlayerRace) == -1)
+        if (RaceHistory.IndexOf((byte)RaceNumber.ToOriginal(humanPlayer.PlayerRace)) == -1)
         {
             Player? humanPlayerForHistory = GetEngine().StrategicMap.Players.GetPlayers(humanPlayerNumber);
-            RaceHistory.Add(humanPlayerForHistory.PlayerRace.TruncateToByte());
+            RaceHistory.Add(RaceNumber.ToOriginal(humanPlayerForHistory.PlayerRace).TruncateToByte());
         }
 
         // A failed write of the victory save is reported, and the results still run

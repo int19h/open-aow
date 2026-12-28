@@ -5,7 +5,6 @@ using Aow.Formats.Tree;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 using static Aow.Rtl.DelphiFormat;
 using static Aow.Rtl.DelphiTextCompare;
 
@@ -18,7 +17,8 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     public new const int ClassId = 135_960;
 
     public bool Removed { get; set; }
-    public int RestoreDays { get; set; }
+    // The days until the water goes back. Null while nobody has dispelled the flood.
+    public int? RestoreDays { get; set; }
     public PlayerId? DispelPlayer { get; set; } = PlayerId.Independent;
     // alignment
     public int TurnsActive { get; set; }
@@ -33,13 +33,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
         persister.Object("FloodControl", objectValue: FloodControl);
         Removed = persister.Boolean("Removed", value: Removed);
         DispelPlayer = persister.OptionalPlayer(name: "DispelPlayer", value: DispelPlayer, width: IdWidth.UnsignedByte, fallback: 0);
-        RestoreDays = CountDomain.RequireLoaded(
-            persister,
-            field: "RestoreDays",
-            value: persister.SByte("RestoreDays", value: RestoreDays.TruncateToSByte(), fallback: -1),
-            minimum: CountDomain.SteppingSignedMinimum,
-            maximum: CountDomain.SteppingSignedMaximum,
-            objectName: "FloodEnchantment");
+        RestoreDays = CountDomain.Duration(persister, field: "RestoreDays", value: RestoreDays, objectName: "FloodEnchantment", minimum: CountDomain.SteppingSignedMinimum);
     }
 
     // GlobalEnchantmentSpells.pas:1224
@@ -50,7 +44,6 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
         EnchantmentType = GlobalEnchantmentType.Flood;
         FloodControl = new FloodControl(null) { Holder = CreationHolder() };
         DispelMana = 100;
-        RestoreDays = -1;
     }
 
     // GlobalEnchantmentSpells.pas:1302
@@ -64,8 +57,9 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
 
         if (playerValue == PlayerIdExtensions.ToOriginal(DispelPlayer) && Removed)
         {
-            RestoreDays = CountDomain.FitSteppingSigned(RestoreDays - 1);
-            if (RestoreDays <= 0)
+            // A removed flood without a count ends now. The original steps its -1 to -2 and ends it too.
+            RestoreDays = RestoreDays is { } days ? CountDomain.FitSteppingSigned(days - 1) : null;
+            if (RestoreDays is null or <= 0)
             {
                 FloodControl.Restore();
                 _ = base.Deactivate(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(DispelPlayer)));
@@ -80,7 +74,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
         string result = base.GetName();
         if (Removed)
         {
-            return $"{result} ({LowerCase(DurationText.FormatDaysLeftString(GetEngine(), days: RestoreDays))})";
+            return $"{result} ({LowerCase(DurationText.FormatDaysLeftString(GetEngine(), days: RestoreDays ?? CountDomain.StoredForEver))})";
         }
         else
         {

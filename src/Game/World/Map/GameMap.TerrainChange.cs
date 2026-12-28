@@ -4,12 +4,11 @@ namespace Aow.Game.World.Map;
 
 public partial class GameMap
 {
-    // HSMAP.PAS:496. The view combines the two signed terrain bytes as one word.
+    // HSMAP.PAS:496
     public bool CanChangeTerrain(MapObject sender, int x, int y, int mapLevel, TerrainList terrainList)
     {
         bool result = true;
-        TerrainList savedTerrainList = new();
-        savedTerrainList.SetCount(terrainList.Count);
+        (TerrainType? Terrain, OverlayType? Overlay)[] saved = new (TerrainType?, OverlayType?)[terrainList.Count];
         MapLevel level = MapContainer.GetMapLevel(mapLevel);
         HexNumberWalkData walk = new(x, y, radius: 0);
         bool InRange() => terrainList.GetUsed(walk.HexNumber) && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height;
@@ -17,11 +16,9 @@ public partial class GameMap
         {
             if (InRange())
             {
-                // The field values before the footprint applies, as the original number pair: a field
-                // without a terrain yet saves -1 and gets it back below.
+                // The field values before the footprint applies. A field without a terrain yet gets none back below.
                 MapField field = level.GetField(walk.X, walk.Y);
-                sbyte oldTerrainNumber = field.TerrainNumber;
-                savedTerrainList.SetTandO(walk.HexNumber, terrainAndOverlay: (byte)oldTerrainNumber | ((byte)field.OverlayType.ToOriginal() << 8));
+                saved[walk.HexNumber] = (field.TryGetTerrain(), field.OverlayType);
                 if (terrainList.GetTerrain(walk.HexNumber).Value is { } newTerrain)
                 {
                     field.SetTerrain(newTerrain);
@@ -56,9 +53,8 @@ public partial class GameMap
                 if (InRange())
                 {
                     MapField field = level.GetField(walk.X, walk.Y);
-                    int pair = savedTerrainList.GetTandO(walk.HexNumber);
-                    field.SetTerrain(TerrainType.FromOriginal((sbyte)pair));
-                    field.OverlayType = OverlayType.FromOriginal((sbyte)(pair >> 8));
+                    field.SetTerrain(saved[walk.HexNumber].Terrain);
+                    field.OverlayType = saved[walk.HexNumber].Overlay;
                 }
 
                 walk.Advance();

@@ -185,7 +185,7 @@ public partial class Battle
         }
 
         CombatParty? party = FindParty(unit);
-        bool isAtHome = party is not null && party.Location.X != -1 && party.PlayerIndex == unit.CombatPlayer;
+        bool isAtHome = party is not null && party.Location.IsPlaced && party.PlayerIndex == unit.CombatPlayer;
         TeardownSequence returning = new();
         MapField field = FindPlace(isAtHome ? party!.Location : CombatData.Location, player: player, troop: troop, isAtHome: isAtHome)
             ?? throw new InvalidOperationException($"No hex near the battle takes {troop}.");

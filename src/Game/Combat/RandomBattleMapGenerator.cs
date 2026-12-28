@@ -306,7 +306,7 @@ public sealed class RandomBattleMapGenerator
                             (markerX, markerY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: j);
                             if (Creator.GetEngine().StrategicMap.MapContainer.MapLevels[mapLevel].Field[markerX, markerY].FindOwnedChild(World.Terrain.Crop.ClassId) is null)
                             {
-                                Creator.GetEngine().CombatMap.ClearTerrain(column, row, mapLevel: 0, radius: 0, terrainType: -1);
+                                Creator.GetEngine().CombatMap.ClearTerrain(column, row, mapLevel: 0, radius: 0, terrainType: null);
                             }
                         }
                     }
@@ -369,7 +369,7 @@ public sealed class RandomBattleMapGenerator
                             int weightIndex = TacticalArithmetic.Subtract(shape, right: 1, procedure: "TRndTacHsm.RandomMap");
                             if (_tags[tagIndex] != 127 && weights[weightIndex] == 4)
                             {
-                                _ = Creator.GetEngine().GamePack.CombatRoads.Place(Creator.GetEngine().CombatMap.MapContainer, column.TruncateToSByte(), row.TruncateToSByte(), mapLevel: 0, terrainType: 1);
+                                _ = Creator.GetEngine().GamePack.CombatRoads.Place(Creator.GetEngine().CombatMap.MapContainer, column.TruncateToSByte(), row.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Grass);
                                 int cellIndex = TacticalArithmetic.Add(row * 65, right: column, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[cellIndex] = 251;
                             }

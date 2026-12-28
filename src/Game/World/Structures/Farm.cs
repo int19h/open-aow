@@ -123,14 +123,14 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
     public override bool CanPlaceCrop(MapField field) => field.TryGetTerrain() is not Map.TerrainType.Wasteland && base.CanPlaceCrop(field);
 
     // Farm.pas:87
-    public override bool CropsEnabled() => base.CropsEnabled() && TerrainType != 5;
+    public override bool CropsEnabled() => base.CropsEnabled() && TerrainType.Value is not Map.TerrainType.Wasteland;
 
     // Farm.pas:97
     public override void UpdateCrops()
     {
         if (!EditMode && Status.Contains(MapObjectStatuses.Activated))
         {
-            int? count = GetRazed() || TerrainType == 5
+            int? count = GetRazed() || TerrainType.Value is Map.TerrainType.Wasteland
                 ? 0
                 : GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
                     ? base.Resource.CropLocations.Count

@@ -114,8 +114,8 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:564
-    public sbyte ChangeStormTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
-        => terrainType == 6 ? (sbyte)0 : terrainType;
+    public TerrainType? ChangeStormTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
+        => terrainType == TerrainType.Ice ? TerrainType.Water : terrainType;
 
     // Storms.pas:522
     public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.FireStormText);

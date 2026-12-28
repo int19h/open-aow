@@ -22,14 +22,14 @@ public sealed class TerrainList
     public FootprintCell<TerrainType> GetTerrain(int index) => index < _count ? FootprintCell<TerrainType>.FromOriginal(_list[index].Terrain) : FootprintCell<TerrainType>.Outside;
 
     // HSEngine.pas:1431
-    public void SetTerrain(int index, int terrainNumber)
+    public void SetTerrain(int index, FootprintCell<TerrainType> terrain)
     {
         if (index >= _count)
         {
             SetCount(index + 1);
         }
 
-        _list[index].Terrain = (sbyte)terrainNumber;
+        _list[index].Terrain = terrain.ToOriginal();
     }
 
     // HSEngine.pas:1437
@@ -49,31 +49,28 @@ public sealed class TerrainList
 
     // The stored bytes of one pair, as the stream holds them. The save writes these, so a stored byte
     // that the answers read the same way as another (below -2) still saves unchanged.
-    public (sbyte Terrain, sbyte Overlay) GetStoredPair(int index) => _list[index];
+    public (sbyte Terrain, sbyte Overlay) GetStoredPair(int index) => index < _count ? _list[index] : (Terrain: (sbyte)-2, Overlay: (sbyte)-2);
 
-    // HSEngine.pas:1453
-    public void SetOverlay(int index, int overlayNumber)
+    // The other direction, for the load.
+    public void SetStoredPair(int index, (sbyte Terrain, sbyte Overlay) pair)
     {
         if (index >= _count)
         {
             SetCount(index + 1);
         }
 
-        _list[index].Overlay = (sbyte)overlayNumber;
+        _list[index] = pair;
     }
 
-    // HSEngine.pas:1459. The pair as one word: the terrain byte low, the overlay byte high.
-    public int GetTandO(int index) => index < _count ? (byte)_list[index].Terrain | ((byte)_list[index].Overlay << 8) : 65_278;
-
-    // HSEngine.pas:1467
-    public void SetTandO(int index, int terrainAndOverlay)
+    // HSEngine.pas:1453
+    public void SetOverlay(int index, FootprintCell<OverlayType> overlay)
     {
         if (index >= _count)
         {
             SetCount(index + 1);
         }
 
-        _list[index] = ((sbyte)terrainAndOverlay, (sbyte)(terrainAndOverlay >> 8));
+        _list[index].Overlay = overlay.ToOriginal();
     }
 
     // HSEngine.pas:1473. The original masks the word with $8080: a pair is unused when both bytes

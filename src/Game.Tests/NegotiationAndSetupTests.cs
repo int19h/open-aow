@@ -32,7 +32,7 @@ public sealed class NegotiationAndSetupTests
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
-        public override int GetRace() => -1;
+        public override int? GetRace() => null;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 0;
     }

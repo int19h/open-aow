@@ -34,10 +34,10 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
 
         if (Status.Contains(MapObjectStatuses.Activated))
         {
-            if (ValidTerrainType(info.TerrainNumber))
+            if (ValidTerrainType(info.TryGetTerrain()))
             {
-                TerrainType = info.TerrainNumber;
-                ImageIndex = GetTerrainTypeImage(info.TerrainNumber);
+                TerrainType = FootprintCell<TerrainType>.OfOptional(info.TryGetTerrain());
+                ImageIndex = GetTerrainTypeImage(info.TryGetTerrain());
                 HexSprite? hexSprite = info.MapField.GetMaxLevelNoneTransparentHexSprite();
                 if ((hexSprite is not null && hexSprite.Level > Level && hexSprite is not AbstractRoad) || (info.OverlayType is not null and not OverlayType.Road))
                 {
@@ -51,7 +51,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
         }
         else
         {
-            TerrainType = info.TerrainNumber;
+            TerrainType = FootprintCell<TerrainType>.OfOptional(info.TryGetTerrain());
         }
     }
 
@@ -91,9 +91,9 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
     }
 
     // Crops.pas:228
-    public override int GetTerrainTypeImage(int terrainType)
+    public override int GetTerrainTypeImage(TerrainType? terrainType)
     {
-        int result = terrainType;
+        int result = terrainType.ToOriginal();
         if (CropOwner is not null && CropOwner.GetRace() == 11)
         {
             result += 30;
@@ -112,7 +112,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
     // Crops.pas:128
     public void UpdateSettings()
     {
-        int index = GetTerrainTypeImage(TerrainType);
+        int index = GetTerrainTypeImage(TerrainType.Value);
         ImageIndex = index;
         if (ImageDraw.Optional(base.Resource.ImageLibrary, index: index) is null)
         {

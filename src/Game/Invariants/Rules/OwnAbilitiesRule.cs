@@ -98,7 +98,7 @@ public sealed class OwnAbilitiesRule : InvariantRule
             {
                 if (libraryItems[i] is Item { IsDisposed: false } item)
                 {
-                    yield return (kind, item.LibraryId, item, item);
+                    yield return (kind, item.LibraryId?.Value ?? LibraryId.NoneValue, item, item);
                 }
             }
         }
@@ -164,7 +164,7 @@ public sealed class OwnAbilitiesRule : InvariantRule
             {
                 if (libraryHeroes[i] is Hero hero)
                 {
-                    yield return (kind, hero.LibraryId, hero);
+                    yield return (kind, hero.LibraryId?.Value ?? LibraryId.NoneValue, hero);
                 }
             }
         }

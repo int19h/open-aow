@@ -24,5 +24,11 @@ public static class MapCoordinateExtensions
         /// of <see cref="MapCoordinate.None"/> and another row or level is not on a map either.
         /// </summary>
         public bool IsPlaced => location.X != NoColumn;
+
+        /// <summary>
+        /// The location taken off the map. The original clears the column alone, and a save holds the row and
+        /// the level that stay.
+        /// </summary>
+        public MapCoordinate Cleared() => location with { X = NoColumn };
     }
 }

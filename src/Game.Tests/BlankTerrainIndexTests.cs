@@ -330,7 +330,7 @@ public sealed class BlankTerrainIndexTests
             structure.SetResource(resource);
             structure.SetOwnerWithoutNotify(map.Field(0, 0));
             AttachSequences(resource, sequenceAtZero: false);
-            SetTerrainImage(structure, terrain: -1, image: 4);
+            SetTerrainImage(structure, terrain: null, image: 4);
             structure.Activate();
             structure.Show(0, pixelYSurface: 0, lockedSurface: default);
             Assert.Equal(4, structure.ImageIndex);
@@ -494,7 +494,7 @@ public sealed class BlankTerrainIndexTests
             structure.SetResource(resource);
             structure.SetOwnerWithoutNotify(field);
             AttachSequences(resource, sequenceAtZero: sequenceAtZero);
-            SetTerrainImage(structure, terrain: -1, image: 4);
+            SetTerrainImage(structure, terrain: null, image: 4);
             recompute();
             structure.Show(0, pixelYSurface: 0, lockedSurface: default);
             Assert.Equal(4, structure.ImageIndex);
@@ -517,9 +517,9 @@ public sealed class BlankTerrainIndexTests
         resource.ImageSequenceList = sequences;
     }
 
-    private static void SetTerrainImage(ImageLibraryTerrainMapObject structure, int terrain, int image)
+    private static void SetTerrainImage(ImageLibraryTerrainMapObject structure, TerrainType? terrain, int image)
     {
-        MemberNames.Field(structure.GetType(), name: "TerrainType")!.SetValue(structure, value: terrain);
+        MemberNames.Field(structure.GetType(), name: "TerrainType")!.SetValue(structure, value: FootprintCell<TerrainType>.OfOptional(terrain));
         MemberNames.Field(structure.GetType(), name: "ImageIndex")!.SetValue(structure, value: image);
     }
 
@@ -736,9 +736,9 @@ public sealed class BlankTerrainIndexTests
         public override bool GetRazed() => true;
     }
 
-    // GetValidTerrainType answers -1, so Activate stores a blank terrain.
+    // GetValidTerrainType answers Keep, so Activate stores a blank terrain.
     private sealed class ForcedBlankTerrain(CustomNode owner) : ImageLibraryTerrainMapObject(owner)
     {
-        public override int GetValidTerrainType(MapLevel mapLevel, int hexX, int hexY) => -1;
+        public override FootprintCell<TerrainType> GetValidTerrainType(MapLevel mapLevel, int hexX, int hexY) => FootprintCell<TerrainType>.Keep;
     }
 }

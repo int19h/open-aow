@@ -61,7 +61,7 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
         // The library takes a hero, never an empty slot.
         Hero hero = (Hero)child!;
         // { Original checks unit IDs rather than library IDs for a collision. }
-        if (hero.LibraryId == 0 || Heroes.FindHero(hero.LibraryId) is not null)
+        if (hero.LibraryId?.Value is 0 || Heroes.FindHero(hero.LibraryId?.Value ?? LibraryId.NoneValue) is not null)
         {
             hero.LibraryId = CreateUniqueLibraryId();
         }
@@ -72,7 +72,7 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
     }
 
     // Hero.PAS:2580
-    public int CreateUniqueLibraryId()
+    public LibraryId CreateUniqueLibraryId()
     {
         do
         {
@@ -82,8 +82,8 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
                 _nextLibraryId = 0;
             }
         }
-        while (Heroes.FindIndex(_nextLibraryId, match: static (sought, hero) => hero.LibraryId == sought) >= 0);
-        return _nextLibraryId;
+        while (Heroes.FindIndex(_nextLibraryId, match: static (sought, hero) => hero.LibraryId?.Value == sought) >= 0);
+        return new LibraryId(_nextLibraryId);
     }
 
     // Hero.PAS:2602
@@ -106,7 +106,7 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
     }
 
     // Hero.PAS:2620
-    public Hero? FindLibraryId(int id) => Heroes.FindLast(hero => id == hero.LibraryId);
+    public Hero? FindLibraryId(LibraryId? id) => Heroes.FindLast(hero => id == hero.LibraryId);
 
     // Hero.PAS:2633
     public void LoadFromFile(string fileName, ICollection<DroppedObject>? dropped = null) => GetEngine().ReadFromFile(fileName, this, progress: null, profile: GameProfile.HeroList, dropped: dropped);

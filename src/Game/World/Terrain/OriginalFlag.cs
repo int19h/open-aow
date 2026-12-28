@@ -9,9 +9,7 @@ internal static class OriginalFlag
     // The flag of a building without an owner.
     private const int Unowned = 32;
 
-    // A player without a race has the race number -1 and shows the flag of no owner, as in the original.
-    private const int NoRace = -1;
-
+    // A player without a race shows the flag of no owner too.
     public static int Of(PlayerId? owner, StrategicMap strategicMap)
-        => owner is { } player && strategicMap.Players.GetPlayers(player).PlayerRace is var race and not NoRace ? race : Unowned;
+        => owner is { } player && strategicMap.Players.GetPlayers(player).PlayerRace is { } race ? race : Unowned;
 }

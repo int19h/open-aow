@@ -59,7 +59,7 @@ public sealed class MapFieldNotificationTests
 
         public override DamageTypes GetImmunityTypes() => immunities;
 
-        public override int GetRace() => -1;
+        public override int? GetRace() => null;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 0;
     }
@@ -117,7 +117,7 @@ public sealed class MapFieldNotificationTests
         {
             Holder = EngineFixture.Engine;
             DecorationType = decorationType;
-            TerrainList.SetTerrain(0, terrainNumber: 1);
+            TerrainList.SetTerrain(0, terrain: World.Map.TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
         }
     }
@@ -127,7 +127,7 @@ public sealed class MapFieldNotificationTests
         public TestImageLibraryResource() : base(null)
         {
             Holder = EngineFixture.Engine;
-            TerrainList.SetTerrain(0, terrainNumber: 1);
+            TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
         }
     }
@@ -139,12 +139,12 @@ public sealed class MapFieldNotificationTests
             Holder = EngineFixture.Engine;
             if (setHex0)
             {
-                TerrainList.SetTerrain(0, terrainNumber: 1);
+                TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             }
 
             if (setHex1)
             {
-                TerrainList.SetTerrain(1, terrainNumber: 1);
+                TerrainList.SetTerrain(1, terrain: TerrainType.Grass);
             }
 
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
@@ -156,7 +156,7 @@ public sealed class MapFieldNotificationTests
         public TestTeleportResource() : base(null)
         {
             Holder = EngineFixture.Engine;
-            TerrainList.SetTerrain(0, terrainNumber: 1);
+            TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
         }
     }
@@ -315,7 +315,7 @@ public sealed class MapFieldNotificationTests
         _ = field.AddHexSprite(poisonCloud, hexNumber: 0);
         _ = field.AddHexSprite(smokeCloud, hexNumber: 0);
 
-        map.ClearTerrain(2, 2, mapLevel: 0, radius: 0, terrainType: -1);
+        map.ClearTerrain(2, 2, mapLevel: 0, radius: 0, terrainType: null);
 
         Assert.True(mapObjectHexZeroNoTerrain.IsDisposed);
         Assert.True(mapObjectHexOneWithTerrain.IsDisposed);
@@ -332,7 +332,7 @@ public sealed class MapFieldNotificationTests
 
         // In editor mode, UnitHexSprite, Fire, PoisonCloud, and SmokeCloud clear while AbstractHexagon and Crop stay.
         map.Status |= HexSpriteMapStatuses.Editting;
-        map.ClearTerrain(2, 2, mapLevel: 0, radius: 0, terrainType: -1);
+        map.ClearTerrain(2, 2, mapLevel: 0, radius: 0, terrainType: null);
 
         Assert.False(mapObjectHexOneNoTerrain.IsDisposed);
         Assert.False(hexagon.IsDisposed);
@@ -511,7 +511,7 @@ public sealed class MapFieldNotificationTests
             Holder = EngineFixture.Engine,
             Player = PlayerId.Independent,
             Duration = 3,
-            OriginalOverlay = -1,
+            OriginalOverlay = null,
         };
         holyGround.SetResource(terrainResource);
         holyGround.SetOwner(field);
@@ -521,7 +521,7 @@ public sealed class MapFieldNotificationTests
             Holder = EngineFixture.Engine,
             CasterPlayer = PlayerId.Independent,
             DaysRemaining = 2,
-            OriginalOverlay = -1,
+            OriginalOverlay = null,
         };
         poisonPlant.SetResource(terrainResource);
         poisonPlant.SetOwner(field);

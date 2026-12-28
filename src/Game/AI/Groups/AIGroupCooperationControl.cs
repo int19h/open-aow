@@ -36,7 +36,8 @@ public class AIGroupCooperationControl : AIGroupTask
     private DamageTypes _damageTypes;
     private readonly int[] _cooperateStrengths = new int[10];
 
-    public int Superiority { get; set; }
+    // The least superiority of the group in percent. Null when only the strength counts.
+    public int? Superiority { get; set; } = 0;
 
     // AIGroup.pas:2845
     public override void Dispose()
@@ -140,7 +141,7 @@ public class AIGroupCooperationControl : AIGroupTask
                 }
             }
 
-            if (Superiority != -1)
+            if (Superiority is not null)
             {
                 _ = _control.CombatPredictor.Execute();
                 if (_control.CombatPredictor.GetSuperiority() < Superiority)
@@ -187,7 +188,7 @@ public class AIGroupCooperationControl : AIGroupTask
                 _remainingStrengths[(int)damageType] -= strength;
             }
 
-            if (Superiority != -1)
+            if (Superiority is not null)
             {
                 _control.CombatPredictor.AddUnit(troop);
             }

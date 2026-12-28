@@ -146,7 +146,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             if (Army.Player != PlayerId.Independent)
             {
                 Player? player = engine.StrategicMap.Players.GetPlayers(Army.Player);
-                query.Value |= player.PlayerRace + 1;
+                query.Value |= RaceNumber.ToOriginal(player.PlayerRace) + 1;
             }
             else
             {
@@ -260,7 +260,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         if (visit.HexNumber == 0 && Army.Player == PlayerId.Independent)
         {
             sbyte relation = (sbyte)Army.IndependentRelation;
-            return relation == -1 ? null : relation;
+            return relation == RelationCode.None ? null : relation;
         }
 
         return null;
@@ -480,7 +480,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     {
         if (PlayerIdExtensions.ToOriginal(Army.Player) > 0)
         {
-            FlagId = (byte)GetEngine().StrategicMap.Players.GetPlayers(Army.Player).PlayerRace;
+            FlagId = (byte)RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(Army.Player).PlayerRace);
             return;
         }
 
@@ -578,7 +578,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         {
             Owner.Visit<IArmyPresenceObserver>((observer, visit) => observer.ArmyChanged(this, visit: visit));
             UpdateUnitGraphicsResource();
-            FlagId = Army.Player != PlayerId.Independent ? (byte)GetEngine().StrategicMap.Players.GetPlayers(Army.Player).PlayerRace : (byte)32;
+            FlagId = Army.Player != PlayerId.Independent ? (byte)RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(Army.Player).PlayerRace) : (byte)32;
         }
         else
         {

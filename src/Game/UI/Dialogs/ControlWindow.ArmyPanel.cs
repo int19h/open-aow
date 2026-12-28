@@ -57,7 +57,7 @@ public sealed partial class ControlWindow
         {
             PartyMovesPanel.Visible = false;
             PartyInfoPanel.Visible = true;
-            PartyInfoLabel.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_partyOwnerFormat), arguments: [UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[UI.Engine.StrategicMap.Players.GetPlayers(army.Player).PlayerRace])]);
+            PartyInfoLabel.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_partyOwnerFormat), arguments: [UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[UI.Engine.StrategicMap.Players.GetPlayers(army.Player).RequiredRace])]);
             PartyControlPanel.Visible = false;
         }
         else

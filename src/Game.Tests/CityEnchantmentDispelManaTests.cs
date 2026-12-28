@@ -54,12 +54,12 @@ public sealed class CityEnchantmentDispelManaTests
         try
         {
             using Resource resource = new(null!) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
 
             City targetCity = new(null!, holder: EngineFixture.Engine);
             targetCity.SetResource(resource);
-            MemberNames.Field(typeof(ImageLibraryTerrainMapObject), name: "TerrainType")!.SetValue(targetCity, value: (int)TerrainType.Grass);
+            MemberNames.Field(typeof(ImageLibraryTerrainMapObject), name: "TerrainType")!.SetValue(targetCity, value: FootprintCell<TerrainType>.Of(TerrainType.Grass));
             MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexX")!.SetValue(targetCity, value: 1);
             MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexY")!.SetValue(targetCity, value: 1);
             MapField cityField = container.GetField(1, 1, level: 0);

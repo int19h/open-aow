@@ -16,7 +16,7 @@ public class Pad(CustomNode? owner) : FixedImageLibraryTerrainMapObject(owner)
     public override bool CanSelect(int pixelX, int pixelY) => false;
 
     // Pad.pas:58
-    public override int ForceTerrainType(MapLevel mapLevel, int hexX, int hexY) => mapLevel.HexLevel != 0 ? 12 : -1;
+    public override FootprintCell<TerrainType> ForceTerrainType(MapLevel mapLevel, int hexX, int hexY) => mapLevel.HexLevel != 0 ? Map.TerrainType.Dirt : FootprintCell<TerrainType>.Keep;
 
     // PadSize
     public new class Resource : FixedImageLibraryTerrainMapObjectResource

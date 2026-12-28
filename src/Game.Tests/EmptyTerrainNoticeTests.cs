@@ -62,7 +62,7 @@ public sealed class EmptyTerrainNoticeTests
         try
         {
             MapContainer container = CreateOneFieldContainer(map);
-            MapObjectResource resource = CreateResource(source == KeepSource.EditMode ? (int)TerrainType.Grass : -1);
+            MapObjectResource resource = CreateResource(source == KeepSource.EditMode ? TerrainType.Grass : null);
             MapObject sprite = CreateSprite(kind, resource: resource, isEditMode: source == KeepSource.EditMode);
             Assert.True(sprite.GetTerrain(0) is { IsCovered: true, Value: null });
 
@@ -71,7 +71,7 @@ public sealed class EmptyTerrainNoticeTests
             MapField field = container.GetField(0, 0, level: 0);
 
             // The brush stores no terrain and sends the notice. Both phases carry no terrain.
-            Assert.Equal(1, gameMap.ChangeTerrain(mapObject: null, x: 0, y: 0, mapLevel: 0, radius: 0, terrainType: -1));
+            Assert.Equal(1, gameMap.ChangeTerrain(mapObject: null, x: 0, y: 0, mapLevel: 0, radius: 0, terrainType: null));
 
             Assert.Null(field.TryGetTerrain());
             Assert.Same(sprite, field.FindOwnedHexSprite(sprite.GetType()));
@@ -96,12 +96,12 @@ public sealed class EmptyTerrainNoticeTests
             MapContainer container = CreateOneFieldContainer(map);
             GameMap gameMap = map;
             MapObject terrain = new(null) { Holder = EngineFixture.Engine };
-            terrain.SetResource(CreateResource((int)TerrainType.Grass));
+            terrain.SetResource(CreateResource(TerrainType.Grass));
             Assert.True(gameMap.PlaceHex(terrain, hexX: 0, hexY: 0, mapLevel: 0));
             MapField field = container.GetField(0, 0, level: 0);
             Assert.Equal(TerrainType.Grass, field.Terrain);
 
-            MapObjectResource resource = CreateResource((int)TerrainType.Grass);
+            MapObjectResource resource = CreateResource(TerrainType.Grass);
             MapObject sprite = CreateSprite(kind, resource: resource, isEditMode: true);
             Assert.True(gameMap.PlaceHex(sprite, hexX: 0, hexY: 0, mapLevel: 0));
             Assert.Equal(TerrainType.Grass, field.Terrain);
@@ -127,7 +127,7 @@ public sealed class EmptyTerrainNoticeTests
         try
         {
             MapContainer container = CreateOneFieldContainer(map);
-            MapObjectResource resource = CreateResource((int)TerrainType.Grass);
+            MapObjectResource resource = CreateResource(TerrainType.Grass);
             MapObject sprite = CreateSprite(SpriteKind.Hex, resource: resource, isEditMode: true);
             GameMap gameMap = map;
             Assert.True(gameMap.PlaceHex(sprite, hexX: 0, hexY: 0, mapLevel: 0));
@@ -144,7 +144,7 @@ public sealed class EmptyTerrainNoticeTests
             MapField field = container.GetField(0, 0, level: 0);
             Assert.Same(army, field.GetArmyHexSprite());
 
-            Assert.Equal(1, gameMap.ChangeTerrain(mapObject: null, x: 0, y: 0, mapLevel: 0, radius: 0, terrainType: -1));
+            Assert.Equal(1, gameMap.ChangeTerrain(mapObject: null, x: 0, y: 0, mapLevel: 0, radius: 0, terrainType: null));
 
             Assert.Null(field.TryGetTerrain());
             Assert.Null(field.GetArmyHexSprite());
@@ -171,7 +171,7 @@ public sealed class EmptyTerrainNoticeTests
         // 3065). A walking unit has a non-empty move set, and the original reads cost -1 for terrain -1
         // there (Unit.PAS:1000), so the gate refuses. The brush restores grass and counts nothing
         // (HSMAP.PAS:316 to 319, 324).
-        Assert.Equal(0, map.ChangeTerrain(mapObject: null, x: 0, y: 0, mapLevel: 0, radius: 0, terrainType: -1));
+        Assert.Equal(0, map.ChangeTerrain(mapObject: null, x: 0, y: 0, mapLevel: 0, radius: 0, terrainType: null));
 
         Assert.Equal(TerrainType.Grass, field.Terrain);
         Assert.Same(army, field.GetArmyHexSprite());
@@ -182,7 +182,7 @@ public sealed class EmptyTerrainNoticeTests
     public void ARemovalNoticeInTheEditorWithALandUnitOnTheFieldKeepsTheUnit() => RunOnLandArmyMap((map, field) =>
     {
         MapObject terrain = new(null) { Holder = EngineFixture.Engine };
-        terrain.SetResource(CreateResource((int)TerrainType.Grass));
+        terrain.SetResource(CreateResource(TerrainType.Grass));
         Assert.True(map.PlaceHex(terrain, hexX: 0, hexY: 0, mapLevel: 0));
         (ArmyHexSprite army, LandUnit unit) = CreateLandArmy();
         Assert.True(map.PlaceHex(army, hexX: 0, hexY: 0, mapLevel: 0));
@@ -202,8 +202,8 @@ public sealed class EmptyTerrainNoticeTests
         Assert.False(unit.UnitStatus.Contains(UnitStatuses.Killed));
     });
 
-    [Fact(DisplayName = "A proc terrain change over a cleared field hands -1 to the callback")]
-    public void AProcChangeOverAClearedFieldHandsMinusOneToTheCallback()
+    [Fact(DisplayName = "A proc terrain change over a cleared field hands no terrain to the callback")]
+    public void AProcChangeOverAClearedFieldHandsNoTerrainToTheCallback()
     {
         StrategicMap map = new(null, holder: EngineFixture.Engine);
         using IDisposable mapScope = EngineFixture.UseMap(map);
@@ -213,8 +213,8 @@ public sealed class EmptyTerrainNoticeTests
             GameMap gameMap = map;
             MapField field = container.GetField(0, 0, level: 0);
             Assert.Null(field.TryGetTerrain());
-            sbyte seenTerrain = 0;
-            sbyte seenOverlay = 0;
+            TerrainType? seenTerrain = TerrainType.Water;
+            OverlayType? seenOverlay = OverlayType.Mountain;
 
             int changed = gameMap.ChangeTerrain(
                 mapObject: null,
@@ -231,8 +231,8 @@ public sealed class EmptyTerrainNoticeTests
                 },
                 terrainChanged: null);
 
-            Assert.Equal((sbyte)-1, seenTerrain);
-            Assert.Equal((sbyte)-1, seenOverlay);
+            Assert.Null(seenTerrain);
+            Assert.Null(seenOverlay);
             Assert.Equal(1, changed);
             Assert.Null(field.TryGetTerrain());
         }
@@ -246,12 +246,12 @@ public sealed class EmptyTerrainNoticeTests
     public void AValueAnswerAgainstAnEmptyNoticeLeavesTheResource()
     {
         AbstractHexagonResource resource = new(null) { Holder = EngineFixture.Engine };
-        resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         AbstractHexagon hexagon = new(null) { Holder = EngineFixture.Engine };
         hexagon.SetResource(resource);
         AbstractRoadResource roadResource = new(null) { Holder = EngineFixture.Engine };
-        roadResource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
+        roadResource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         IEngineAttachment.WalkAttachToEngine(roadResource, engine: EngineFixture.Engine);
         AbstractRoad road = new(null) { Holder = EngineFixture.Engine };
         road.SetResource(roadResource);
@@ -293,12 +293,12 @@ public sealed class EmptyTerrainNoticeTests
             addedList = true;
         }
 
-        MapObjectResource waterResource = CreateResource((int)TerrainType.Water);
+        MapObjectResource waterResource = CreateResource(TerrainType.Water);
         control.RegisterResource(waterResource);
         try
         {
             MapContainer container = CreateOneFieldContainer(map);
-            MapObjectResource grassResource = CreateResource((int)TerrainType.Grass);
+            MapObjectResource grassResource = CreateResource(TerrainType.Grass);
             MapObject sprite = CreateSprite(SpriteKind.Hex, resource: grassResource, isEditMode: false);
             GameMap gameMap = map;
             Assert.True(gameMap.PlaceHex(sprite, hexX: 0, hexY: 0, mapLevel: 0));
@@ -380,7 +380,7 @@ public sealed class EmptyTerrainNoticeTests
             MapContainer container = CreateOneFieldContainer(map);
             GameMap gameMap = map;
             MapObject border = new BorderHex(null) { Holder = EngineFixture.Engine };
-            border.SetResource(CreateResource(-1));
+            border.SetResource(CreateResource(null));
             border.EditMode = true;
             Assert.True(gameMap.PlaceHex(border, hexX: 0, hexY: 0, mapLevel: 0));
             MapField field = container.GetField(0, 0, level: 0);
@@ -480,10 +480,10 @@ public sealed class EmptyTerrainNoticeTests
         return container;
     }
 
-    private static MapObjectResource CreateResource(int terrainNumber)
+    private static MapObjectResource CreateResource(TerrainType? terrain)
     {
         MapObjectResource resource = new(null) { Holder = EngineFixture.Engine };
-        resource.TerrainList.SetTerrain(0, terrainNumber: terrainNumber);
+        resource.TerrainList.SetTerrain(0, terrain: FootprintCell<TerrainType>.OfOptional(terrain));
         IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         return resource;
     }

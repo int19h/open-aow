@@ -15,8 +15,8 @@ public class DeathStorm(CustomNode? owner) : BlastStorm(owner)
     public new const int ClassId = 135_741;
 
     // Storms.pas:502
-    public override sbyte ChangeStormTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
-        => terrainType is not 0 and not 6 ? (sbyte)5 : terrainType;
+    public override TerrainType? ChangeStormTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
+        => terrainType is not (TerrainType.Water or TerrainType.Ice) ? TerrainType.Wasteland : terrainType;
 
     // Storms.pas:507
     public override string StormFileName() => "EFFECTS\\STORMD.ILB";

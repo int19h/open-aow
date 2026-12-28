@@ -56,7 +56,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                 isPlayerValid = PlayerIdExtensions.ToOriginal(Action.OtherPlayer) < count;
             }
 
-            raceIndex = isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Action.OtherPlayer).PlayerRace : 12;
+            raceIndex = isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Action.OtherPlayer).RequiredRace : 12;
 
             return RaceColors[raceIndex];
         }
@@ -71,7 +71,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                     isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) < count;
                 }
 
-                raceIndex = isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Action.Target).PlayerRace : 12;
+                raceIndex = isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Action.Target).RequiredRace : 12;
 
                 return RaceColors[raceIndex];
             }
@@ -87,7 +87,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                         isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Source) < count;
                     }
 
-                    raceIndex = isPlayerValid ? strategicMap.Players.GetPlayers(Action.Source).PlayerRace : 12;
+                    raceIndex = isPlayerValid ? strategicMap.Players.GetPlayers(Action.Source).RequiredRace : 12;
 
                     return RaceColors[raceIndex];
                 }
@@ -100,7 +100,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                         isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) < count;
                     }
 
-                    raceIndex = isPlayerValid ? strategicMap.Players.GetPlayers(Action.Target).PlayerRace : 12;
+                    raceIndex = isPlayerValid ? strategicMap.Players.GetPlayers(Action.Target).RequiredRace : 12;
 
                     return RaceColors[raceIndex];
                 }

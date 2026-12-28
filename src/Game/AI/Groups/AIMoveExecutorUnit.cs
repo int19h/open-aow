@@ -49,7 +49,7 @@ public sealed class AIMoveExecutorUnit(CustomNode? owner) : EngineObject(owner)
         Troop = troop;
         Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
         _origin = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
-        Destination = new MapCoordinate(-1, -1, -1);
+        Destination = MapCoordinate.None;
         ResetTransporterSettings();
         Status = AIMoveExecutorUnitStatus.Idle;
         MoveResult = 0;
@@ -84,9 +84,9 @@ public sealed class AIMoveExecutorUnit(CustomNode? owner) : EngineObject(owner)
     // AIGroup.pas:4320
     public void ResetTransporterSettings()
     {
-        BoardingPoint = BoardingPoint with { X = -1 };
-        ArrivalPoint = ArrivalPoint with { Location = ArrivalPoint.Location with { X = -1 } };
-        TransportSource = TransportSource with { X = -1 };
-        TransportDestination = TransportDestination with { X = -1 };
+        BoardingPoint = BoardingPoint.Cleared();
+        ArrivalPoint = ArrivalPoint with { Location = ArrivalPoint.Location.Cleared() };
+        TransportSource = TransportSource.Cleared();
+        TransportDestination = TransportDestination.Cleared();
     }
 }

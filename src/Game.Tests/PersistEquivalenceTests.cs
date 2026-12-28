@@ -513,7 +513,7 @@ public sealed partial class PersistEquivalenceTests
             Holder = EngineFixture.Engine,
             EnchantmentAbilityId = 0,
             EnchantmentPlayerIndex = null,
-            EnchantmentDuration = -1,
+            EnchantmentDuration = null,
             Enchantment = null,
         };
         Check("UnitEnchantmentAbilityData", absent);
@@ -522,7 +522,7 @@ public sealed partial class PersistEquivalenceTests
             Holder = EngineFixture.Engine,
             EnchantmentAbilityId = 65535,
             EnchantmentPlayerIndex = new CombatPlayerId(0),
-            EnchantmentDuration = -1,
+            EnchantmentDuration = null,
             Enchantment = new CosmagicSurgeryEnchantment(null) { Holder = EngineFixture.Engine, FaceIndex = 3, UnitId = int.MinValue },
         };
         Check("UnitEnchantmentAbilityData", present);
@@ -847,7 +847,7 @@ public sealed partial class PersistEquivalenceTests
         return data;
     }
 
-    private static Item PlainItem(int itemId, string name) => new(null) { Holder = EngineFixture.Engine, ItemId = itemId, Name = name, Attack = -2, LibraryId = 3 };
+    private static Item PlainItem(int itemId, string name) => new(null) { Holder = EngineFixture.Engine, ItemId = itemId, Name = name, Attack = -2, LibraryId = new(3) };
 
     // AddAbilityData puts each new item first, so the chain holds the reverse of this order.
     private static Item AbilityItem(bool withData)

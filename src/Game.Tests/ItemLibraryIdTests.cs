@@ -14,16 +14,16 @@ public sealed class ItemLibraryIdTests
     public void AddChildRenumbersEachLaterItemWithTheSameLibraryId()
     {
         ItemLibrary library = new(null) { Holder = EngineFixture.Engine };
-        Item firstItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 7 };
+        Item firstItem = new(null) { Holder = EngineFixture.Engine, LibraryId = new(7) };
         _ = library.AddChild(firstItem);
-        Item secondItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 7 };
+        Item secondItem = new(null) { Holder = EngineFixture.Engine, LibraryId = new(7) };
         _ = library.AddChild(secondItem);
-        Item thirdItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 7 };
+        Item thirdItem = new(null) { Holder = EngineFixture.Engine, LibraryId = new(7) };
         _ = library.AddChild(thirdItem);
 
-        Assert.Equal(7, firstItem.LibraryId);
-        Assert.True(secondItem.LibraryId > 0);
-        Assert.True(thirdItem.LibraryId > 0);
+        Assert.Equal(new LibraryId(7), firstItem.LibraryId);
+        Assert.True(secondItem.LibraryId is { Value: > 0 });
+        Assert.True(thirdItem.LibraryId is { Value: > 0 });
         Assert.Equal(3, new[] { firstItem.LibraryId, secondItem.LibraryId, thirdItem.LibraryId }.Distinct().Count());
     }
 
@@ -31,12 +31,12 @@ public sealed class ItemLibraryIdTests
     public void AddChildNumbersAnItemWithoutALibraryId()
     {
         ItemLibrary library = new(null) { Holder = EngineFixture.Engine };
-        Item numberedItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 7 };
+        Item numberedItem = new(null) { Holder = EngineFixture.Engine, LibraryId = new(7) };
         _ = library.AddChild(numberedItem);
-        Item unnumberedItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 0 };
+        Item unnumberedItem = new(null) { Holder = EngineFixture.Engine, LibraryId = new(0) };
         _ = library.AddChild(unnumberedItem);
 
-        Assert.True(unnumberedItem.LibraryId > 0);
+        Assert.True(unnumberedItem.LibraryId is { Value: > 0 });
         Assert.NotEqual(numberedItem.LibraryId, unnumberedItem.LibraryId);
     }
 
@@ -44,11 +44,11 @@ public sealed class ItemLibraryIdTests
     public void AddChildKeepsALibraryIdThatOnlyMatchesAWorldItemId()
     {
         ItemLibrary library = new(null) { Holder = EngineFixture.Engine };
-        Item worldIdItem = new(null) { Holder = EngineFixture.Engine, ItemId = 5, LibraryId = 3 };
+        Item worldIdItem = new(null) { Holder = EngineFixture.Engine, ItemId = 5, LibraryId = new(3) };
         _ = library.AddChild(worldIdItem);
-        Item libraryIdItem = new(null) { Holder = EngineFixture.Engine, LibraryId = 5 };
+        Item libraryIdItem = new(null) { Holder = EngineFixture.Engine, LibraryId = new(5) };
         _ = library.AddChild(libraryIdItem);
 
-        Assert.Equal(5, libraryIdItem.LibraryId);
+        Assert.Equal(new LibraryId(5), libraryIdItem.LibraryId);
     }
 }

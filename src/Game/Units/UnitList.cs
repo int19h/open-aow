@@ -128,16 +128,15 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
 
     internal static int UnitsToIndependentRelation(UnitUserList units, int defaultRelation)
     {
-        int relation = -1;
+        int relation = RelationCode.None;
         bool isSameRace = true;
         int unitIndex = units.Count;
         while (isSameRace && unitIndex != 0)
         {
             unitIndex -= 1;
-            int unitRaceIndex = units[unitIndex].GetRace();
-            if (unitRaceIndex != -1 && unitRaceIndex != relation)
+            if (units[unitIndex].GetRace() is { } unitRaceIndex && unitRaceIndex != relation)
             {
-                if (relation == -1)
+                if (relation == RelationCode.None)
                 {
                     relation = unitRaceIndex.TruncateToSByte();
                 }
@@ -148,12 +147,12 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
             }
         }
 
-        if (isSameRace && relation == -1)
+        if (isSameRace && relation == RelationCode.None)
         {
             relation = defaultRelation;
         }
 
-        if (relation == -1)
+        if (relation == RelationCode.None)
         {
             isSameRace = false;
         }
@@ -182,12 +181,12 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
             {
                 Troop troop = units[unitIndex];
                 Alignment alignmentAlignment = troop.GetAlignment();
-                isEvil = isEvil && AlignmentTables.EvilAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() == -1 || alignmentAlignment is Alignment.Evil or Alignment.PureEvil);
-                isGood = isGood && AlignmentTables.GoodAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() == -1 || alignmentAlignment is Alignment.PureGood or Alignment.Good);
+                isEvil = isEvil && AlignmentTables.EvilAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment is Alignment.Evil or Alignment.PureEvil);
+                isGood = isGood && AlignmentTables.GoodAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment is Alignment.PureGood or Alignment.Good);
                 isNeutral = isNeutral && AlignmentTables.NeutralAlignments.Contains(alignmentAlignment.ToFlag());
             }
 
-            return isGood && !isEvil ? -2 : isEvil && !isGood ? -4 : -3;
+            return isGood && !isEvil ? RelationCode.Good : isEvil && !isGood ? RelationCode.Evil : RelationCode.Neutral;
         }
         else
         {

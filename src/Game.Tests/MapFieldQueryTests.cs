@@ -72,7 +72,7 @@ public sealed class MapFieldQueryTests
         public TestCloudResource() : base(null)
         {
             Holder = EngineFixture.Engine;
-            TerrainList.SetTerrain(0, terrainNumber: 1);
+            TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             EngineFixture.Engine.ActivateEngineObject(this);
         }
     }
@@ -169,7 +169,7 @@ public sealed class MapFieldQueryTests
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
-        public override int GetRace() => -1;
+        public override int? GetRace() => null;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 0;
     }
@@ -189,7 +189,7 @@ public sealed class MapFieldQueryTests
     private static PlayerStructureResource CreateStructureResource(bool claimed = false, bool connectRoads = false)
     {
         TestStructureResource resource = new(claimed: claimed, connectRoads: connectRoads);
-        resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         EngineFixture.Engine.ActivateEngineObject(resource);
         return resource;
     }

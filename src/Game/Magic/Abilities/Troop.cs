@@ -465,7 +465,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public override string ToString() => Describe(() =>
     {
         UnitResource? resource = (this as Unit)?.UnitResourceOrNull;
-        string kind = resource is null ? "no-resource" : string.Create(CultureInfo.InvariantCulture, handler: $"{resource.UnitType} race={resource.Race} L{resource.Level}");
+        string kind = resource is null ? "no-resource" : string.Create(CultureInfo.InvariantCulture, handler: $"{resource.UnitType} race={RaceNumber.ToOriginal(resource.Race)} L{resource.Level}");
         string location = Owner is Army army ? string.Create(CultureInfo.InvariantCulture, handler: $" ({army.Location.X},{army.Location.Y} L{army.Location.MapLevel})") : "";
         return string.Create(CultureInfo.InvariantCulture, handler: $"Unit#{UnitId} P{PlayerIdExtensions.ToOriginal(Player)} {kind}{location}");
     });
@@ -807,7 +807,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public virtual int UnitLevel => 0;
 
     // Unit.PAS:200
-    public virtual int GetRace() => -1;
+    public virtual int? GetRace() => null;
 
     // Unit.PAS:866
     public virtual int GetInherentAttack() => 0;
@@ -1068,7 +1068,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     // Unit.PAS:513
-    public virtual int GetIndependentRelation() => GetRace() >= 0 ? GetRace() : AlignmentTables.AlignmentToIndependentRelation(GetAlignment());
+    public virtual int GetIndependentRelation() => GetRace() is >= 0 and int race ? race : AlignmentTables.AlignmentToIndependentRelation(GetAlignment());
 
     // Unit.PAS:350
     public virtual int GetObtainValue() => 0;
@@ -1082,9 +1082,8 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         int morale;
         if (PlayerIdExtensions.ToOriginal(player) >= 0 && GetUnitType() != UnitType.Machine && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            int race = GetRace();
             morale = GetRelationValue(player, independentRelation);
-            if (race != -1)
+            if (GetRace() is { } raceIndex)
             {
                 MapCoordinate location = GetLocation();
                 int hexX = location.X;
@@ -1093,7 +1092,6 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 if (location.IsPlaced)
                 {
                     int rawTerrain = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel).TerrainNumber.TruncateToByte();
-                    int raceIndex = race;
                     TerrainType terrainType = (TerrainType)rawTerrain;
                     if (City.RaceTerrain[raceIndex].Penalty.Contains(terrainType.ToFlag()))
                     {
@@ -1183,7 +1181,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:1100
     public virtual void MovedTo(MapField? oldField, MapField newField, int maxCost)
     {
-        int cost = newField.TerrainNumber < 0
+        int cost = newField.TryGetTerrain() is null
             ? -1
             : MovePointCost(terrainType: newField.TerrainNumber, overlayType: newField.OverlayType.ToOriginal());
         if (cost < 0)
@@ -1213,7 +1211,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
         if (newField.TerrainNumber == TerrainType.Earth.ToOriginal())
         {
-            _ = strategicMap.ChangeTerrain(null, newField.HexX, newField.HexY, mapLevel: newField.HexLevel, radius: 0, terrainType: (int)TerrainType.Dirt);
+            _ = strategicMap.ChangeTerrain(null, newField.HexX, newField.HexY, mapLevel: newField.HexLevel, radius: 0, terrainType: TerrainType.Dirt);
         }
 
         if (oldField is not null)
@@ -1273,7 +1271,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         bool result;
         if (condition)
         {
-            if (GetRace() == -1)
+            if (GetRace() is null)
             {
                 StrategicMap strategicMap = GetEngine().StrategicMap;
                 Player players = strategicMap.Players.GetPlayers(player);
@@ -1318,8 +1316,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             }
             else
             {
-                int race = GetRace();
-                result = GetEngine().StrategicMap.Races.GetRace(race).GetPlayerRelation(player) >= Status.Polite;
+                result = GetEngine().StrategicMap.Races.GetRace(GetRace()).GetPlayerRelation(player) >= Status.Polite;
             }
 
             if (result && Group is not null && Group.HuntingPlayer(player))
@@ -1347,9 +1344,8 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         if (CanJoin(player))
         {
-            if (GetRace() != -1)
+            if (GetRace() is { } race)
             {
-                int race = GetRace();
                 return GetEngine().StrategicMap.Races.GetRace(race).GetPlayerRelation(player) >= Status.Polite;
             }
             else
@@ -1478,10 +1474,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:231
     public int GetRelationValue(PlayerId? player, int independentRelation)
     {
-        int race = GetRace();
         if (player != PlayerId.Independent)
         {
-            if (race != -1 && !GetAbilityEnabled(AbilityId.Possessed))
+            if (GetRace() is { } race && !GetAbilityEnabled(AbilityId.Possessed))
             {
                 return GetEngine().StrategicMap.Races.GetRace(race).GetPlayerRelationValue(player);
             }
@@ -1504,9 +1499,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:301
     public Status UnitRelation(Troop troop)
     {
-        int race = GetRace();
-        int otherRace = troop.GetRace();
-        return race != -1 && otherRace != -1
+        return GetRace() is { } race && troop.GetRace() is { } otherRace
             ? GetEngine().StrategicMap.Races.GetRace(race).GetRelation(otherRace)
             : AlignmentTables.AlignmentToStatus(otherAlignment: troop.GetAlignment(), alignment: GetAlignment());
     }
@@ -1948,23 +1941,23 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     // Unit.PAS:1038
-    public sbyte PathOfLifeTerrainChange(MapField mapField, sbyte terrainType, sbyte overlayType)
-        => terrainType is not (int)TerrainType.Ice and not (int)TerrainType.Water && mapField.HexLevel == 0 ? (sbyte)TerrainType.Grass : terrainType;
+    public TerrainType? PathOfLifeTerrainChange(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
+        => terrainType is not TerrainType.Ice and not TerrainType.Water && mapField.HexLevel == 0 ? TerrainType.Grass : terrainType;
 
     // Unit.PAS:1043
-    public sbyte PathOfDecayTerrainChange(MapField mapField, sbyte terrainType, sbyte overlayType)
-        => terrainType is not (int)TerrainType.Ice and not (int)TerrainType.Water && mapField.HexLevel == 0 ? (sbyte)TerrainType.Wasteland : terrainType;
+    public TerrainType? PathOfDecayTerrainChange(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
+        => terrainType is not TerrainType.Ice and not TerrainType.Water && mapField.HexLevel == 0 ? TerrainType.Wasteland : terrainType;
 
     // Unit.PAS:1048
-    public sbyte PathOfFrostTerrainChange(MapField mapField, sbyte terrainType, sbyte overlayType)
+    public TerrainType? PathOfFrostTerrainChange(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
     {
-        if (terrainType is ((int)TerrainType.Water) or ((int)TerrainType.UndergroundWater))
+        if (terrainType is TerrainType.Water or TerrainType.UndergroundWater)
         {
-            terrainType = terrainType == (int)TerrainType.Water ? (sbyte)(int)TerrainType.Ice : (sbyte)(int)TerrainType.UndergroundIce;
+            terrainType = terrainType == TerrainType.Water ? TerrainType.Ice : TerrainType.UndergroundIce;
         }
         else
         {
-            if (terrainType is (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce)
+            if (terrainType is TerrainType.Ice or TerrainType.UndergroundIce)
             {
                 FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
                 if (ice is not null)
@@ -1975,9 +1968,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             }
             else
             {
-                if (terrainType is (sbyte)TerrainType.Grass or (sbyte)TerrainType.Desert or (sbyte)TerrainType.Steppe or (sbyte)TerrainType.Wasteland && mapField.HexLevel == 0)
+                if (terrainType is TerrainType.Grass or TerrainType.Desert or TerrainType.Steppe or TerrainType.Wasteland && mapField.HexLevel == 0)
                 {
-                    terrainType = (int)TerrainType.Snow;
+                    terrainType = TerrainType.Snow;
                 }
             }
         }
@@ -1985,10 +1978,10 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         return terrainType;
     }
 
-    // Unit.PAS:1066. The original tests the stored terrain number, and -1 falls outside 6 and 13.
-    public void PathOfFrostTerrainChanged(MapField mapField, sbyte originalTerrainType, sbyte originalOverlayType)
+    // Unit.PAS:1066
+    public void PathOfFrostTerrainChanged(MapField mapField, TerrainType? originalTerrainType, OverlayType? originalOverlayType)
     {
-        if (mapField.TerrainNumber is (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce && (byte)originalTerrainType is not (6 or 13))
+        if (mapField.TryGetTerrain() is TerrainType.Ice or TerrainType.UndergroundIce && originalTerrainType is not (TerrainType.Ice or TerrainType.UndergroundIce))
         {
             FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
             if (ice is null)

@@ -710,7 +710,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
             return IsRealUnit ? base.GetAbilityEnabled(abilityId) : abilityId == OnlyAbility;
         }
 
-        public override int GetRace() => IsRealUnit ? base.GetRace() : -1;
+        public override int? GetRace() => IsRealUnit ? base.GetRace() : null;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => IsRealUnit ? base.GetUnitMoraleValue(player, independentRelation) : 50;
     }

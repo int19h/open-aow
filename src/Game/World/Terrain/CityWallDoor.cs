@@ -90,7 +90,7 @@ public class CityWallDoor(CustomNode? owner) : CityWall(owner)
                 ? 1
                 : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Floating)
                     ? 0
-                    : info.MapField.TerrainNumber < 0
+                    : info.MapField.TryGetTerrain() is null
                         ? 0
                         : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 8 - MovementTables.FirstOverlay) != 0 ? 1 : 0
             : 1;

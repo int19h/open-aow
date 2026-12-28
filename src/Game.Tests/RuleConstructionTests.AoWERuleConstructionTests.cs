@@ -424,7 +424,7 @@ public sealed partial class RuleConstructionTests
 
         public override MoveControlSettings CreateMoveControlSettings()
         {
-            SawPreAssignmentFields = MoveControlSettings is null && MoveSettingsList is null && CurrentMove == 0 && MapOrNull is null;
+            SawPreAssignmentFields = MoveControlSettings is null && MoveSettingsList is null && CurrentMove is null && MapOrNull is null;
             return base.CreateMoveControlSettings();
         }
     }
@@ -442,7 +442,7 @@ public sealed partial class RuleConstructionTests
         Assert.True(selector.SawPreAssignmentFields);
         Assert.NotNull(selector.MoveControlSettings);
         Assert.NotNull(selector.MoveSettingsList);
-        Assert.Equal(-1, selector.CurrentMove);
+        Assert.Null(selector.CurrentMove);
     }
 
     [Fact]
@@ -457,7 +457,7 @@ public sealed partial class RuleConstructionTests
             Assert.NotNull(value.MoveControlSettings.SubMoves);
             Assert.NotNull(value.MoveControlSettings.Units);
             Assert.Equal(0, value.MoveSettingsList.Count);
-            Assert.Equal(-1, value.CurrentMove);
+            Assert.Null(value.CurrentMove);
         }
         finally
         {

@@ -9,6 +9,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
 using Aow.Rtl.Host;
 namespace Aow.Game.Combat;
@@ -368,7 +369,7 @@ public class CombatUnit : CombatObject
             {
                 party = (Position & 0xF) <= 7 ? Combat.CombatData.Parties.GetParty((byte)(Position >>> 4)) : null;
 
-                if (party is null || party.Location.X != -1)
+                if (party is null || party.Location.IsPlaced)
                 {
                     sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
                     ArmyHexSprite? placed;

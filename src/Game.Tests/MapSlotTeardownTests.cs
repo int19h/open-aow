@@ -868,7 +868,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         internal void LoseLastCity(PlayerId player)
         {
             Resource resource = new(owner: null) { Holder = Engine };
-            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: Engine);
             City city = new(owner: null, holder: Engine);
             city.SetResource(resource);

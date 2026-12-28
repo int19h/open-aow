@@ -76,8 +76,8 @@ public sealed class GamePathRoundTripTests : IDisposable
     {
         UseLayers();
         using ItemLibrary saved = new(null) { Holder = Engine, Name = "Items of the test" };
-        new Item(null) { Holder = Engine, ItemId = 1, Name = "Sword", Attack = -2, LibraryId = 3 }.SetOwner(saved);
-        new Item(null) { Holder = Engine, ItemId = 2, Name = "Shield", LibraryId = 4 }.SetOwner(saved);
+        new Item(null) { Holder = Engine, ItemId = 1, Name = "Sword", Attack = -2, LibraryId = new(3) }.SetOwner(saved);
+        new Item(null) { Holder = Engine, ItemId = 2, Name = "Shield", LibraryId = new(4) }.SetOwner(saved);
         string file = Path.Combine(Folder, "test.oail");
         Engine.WriteToFile(file, objectValue: saved, progress: null, profile: GameProfile.ItemList);
         using ItemLibrary loaded = new(null) { Holder = Engine };

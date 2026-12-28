@@ -135,7 +135,7 @@ public sealed partial class PersistEquivalenceTests
         WithDestroyingMap(_ =>
         {
             SchemaClass classValue = s_schema.Get("Hero");
-            Check("Hero", new Hero(null) { Holder = EngineFixture.Engine, HeroName = "Plain", Player = PlayerId.Player2, LibraryId = 4 });
+            Check("Hero", new Hero(null) { Holder = EngineFixture.Engine, HeroName = "Plain", Player = PlayerId.Player2, LibraryId = new(4) });
             Hero updating = new(null)
             {
                 Holder = EngineFixture.Engine,
@@ -295,12 +295,12 @@ public sealed partial class PersistEquivalenceTests
             Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Archer", LibraryName = "Mine", Player = PlayerId.Player1 };
             hero.SetNickname("the Swift");
             hero.SetOwner(army);
-            Item sword = new(null) { Holder = EngineFixture.Engine, ItemId = 4, OwnerName = "Lair", Name = "Sword", LibraryId = -1 };
+            Item sword = new(null) { Holder = EngineFixture.Engine, ItemId = 4, OwnerName = "Lair", Name = "Sword", LibraryId = null };
             sword.SetOwner(hero.Inventory);
             using ItemList lair = new(null) { Holder = EngineFixture.Engine };
-            Item loot = new(null) { Holder = EngineFixture.Engine, ItemId = 5, OwnerName = "Lair", Name = "Sword", LibraryId = -1 };
+            Item loot = new(null) { Holder = EngineFixture.Engine, ItemId = 5, OwnerName = "Lair", Name = "Sword", LibraryId = null };
             loot.SetOwner(lair);
-            Item ring = new(null) { Holder = EngineFixture.Engine, ItemId = 6, OwnerName = "Shop", Name = "Ring", LibraryId = 3 };
+            Item ring = new(null) { Holder = EngineFixture.Engine, ItemId = 6, OwnerName = "Shop", Name = "Ring", LibraryId = new(3) };
             ring.SetOwner(lair);
             ObjectNode before = TreeWriter.Write(army, Factory);
 

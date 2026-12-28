@@ -95,12 +95,12 @@ public sealed class CitySpellWithoutOwnerTests
             IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
             _mapScope = EngineFixture.UseMap(Map);
 
-            _resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+            _resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             _resource.ImageSequenceList = new ImageSequenceList(null, imageLibrary: null);
             IEngineAttachment.WalkAttachToEngine(_resource, engine: EngineFixture.Engine);
             City = new City(null!, holder: EngineFixture.Engine);
             City.SetResource(_resource);
-            MemberNames.Field(typeof(ImageLibraryTerrainMapObject), name: "TerrainType")!.SetValue(City, value: (int)TerrainType.Grass);
+            MemberNames.Field(typeof(ImageLibraryTerrainMapObject), name: "TerrainType")!.SetValue(City, value: FootprintCell<TerrainType>.Of(TerrainType.Grass));
             MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexX")!.SetValue(City, value: 1);
             MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexY")!.SetValue(City, value: 1);
             MapField field = container.GetField(1, 1, level: 0);

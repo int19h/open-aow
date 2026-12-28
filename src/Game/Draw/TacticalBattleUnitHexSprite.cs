@@ -126,7 +126,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
             {
                 sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
                 Player? unitPlayer = engine.StrategicMap.Players.GetPlayers(playerNumber);
-                query.Value |= unitPlayer.PlayerRace + 1;
+                query.Value |= RaceNumber.ToOriginal(unitPlayer.PlayerRace) + 1;
             }
             else
             {
@@ -158,12 +158,12 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
                 }
             }
 
-            if (HexX != ((MoveControl)info.Sender).Destination.X && ((MoveControl)info.Sender).Destination.X != -1)
+            if (HexX != ((MoveControl)info.Sender).Destination.X && ((MoveControl)info.Sender).Destination.X != MapCoordinate.None.X)
             {
                 return moveResult;
             }
 
-            if (HexY != ((MoveControl)info.Sender).Destination.Y && ((MoveControl)info.Sender).Destination.Y != -1)
+            if (HexY != ((MoveControl)info.Sender).Destination.Y && ((MoveControl)info.Sender).Destination.Y != MapCoordinate.None.Y)
             {
                 return moveResult;
             }

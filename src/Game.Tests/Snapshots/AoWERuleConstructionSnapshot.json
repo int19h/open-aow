@@ -16520,8 +16520,11 @@
           "GameMap._messageFrame": 0,
           "GameMap._messageText": "",
           "GameMap._progress": null,
-          "GameMap._selectorX": 0,
-          "GameMap._selectorY": 0,
+          "GameMap._selector": {
+            "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+            "ValueTuple\u00602.Item1": 0,
+            "ValueTuple\u00602.Item2": 0
+          },
           "GameMap._terrainChangedLockCounter": 0,
           "GameMap._viewLevel": null,
           "OwningNode._children": {
@@ -17484,7 +17487,7 @@
                     }
                   },
                   "Player.ArmyUpkeep": 0,
-                  "Player.BaseHeroJoinDay": -1,
+                  "Player.BaseHeroJoinDay": null,
                   "Player.BaseHeroJoinLevel": 0,
                   "Player.BaseIncome": 0,
                   "Player.Behavior": 0,
@@ -17550,7 +17553,7 @@
                   "Player.Gems": 0,
                   "Player.GemsChanged": null,
                   "Player.HeroEmerging": false,
-                  "Player.HeroJoinDay": -1,
+                  "Player.HeroJoinDay": null,
                   "Player.Heroes": {
                     "$type": "Aow.Game.Units.HeroList",
                     "EngineObject.ConstructionHolder": null,
@@ -17776,7 +17779,7 @@
                     "PbemPlayerSettings.Status": 0
                   },
                   "Player.PlayerIndex": 0,
-                  "Player.PlayerRace": -1,
+                  "Player.PlayerRace": null,
                   "Player.PlayerType": 4,
                   "Player.ProductionControls": {
                     "$type": "Aow.Game.World.Structures.ProductionControlList",
@@ -18009,7 +18012,7 @@
                     }
                   },
                   "Player.ArmyUpkeep": 0,
-                  "Player.BaseHeroJoinDay": -1,
+                  "Player.BaseHeroJoinDay": null,
                   "Player.BaseHeroJoinLevel": 0,
                   "Player.BaseIncome": 0,
                   "Player.Behavior": 0,
@@ -18075,7 +18078,7 @@
                   "Player.Gems": 0,
                   "Player.GemsChanged": null,
                   "Player.HeroEmerging": false,
-                  "Player.HeroJoinDay": -1,
+                  "Player.HeroJoinDay": null,
                   "Player.Heroes": {
                     "$type": "Aow.Game.Units.HeroList",
                     "EngineObject.ConstructionHolder": null,
@@ -18527,7 +18530,7 @@
                     }
                   },
                   "Player.ArmyUpkeep": 0,
-                  "Player.BaseHeroJoinDay": -1,
+                  "Player.BaseHeroJoinDay": null,
                   "Player.BaseHeroJoinLevel": 0,
                   "Player.BaseIncome": 0,
                   "Player.Behavior": 0,
@@ -18593,7 +18596,7 @@
                   "Player.Gems": 0,
                   "Player.GemsChanged": null,
                   "Player.HeroEmerging": false,
-                  "Player.HeroJoinDay": -1,
+                  "Player.HeroJoinDay": null,
                   "Player.Heroes": {
                     "$type": "Aow.Game.Units.HeroList",
                     "EngineObject.ConstructionHolder": null,
@@ -18957,7 +18960,7 @@
           "StrategicMap.SeatedPlayerChanged": null,
           "StrategicMap.SelectedArmy": {
             "$type": "Aow.Game.Units.SelectedArmy",
-            "MoveSelector.CurrentMove": -1,
+            "MoveSelector.CurrentMove": null,
             "MoveSelector.IsDisposed": false,
             "MoveSelector.Map": null,
             "MoveSelector.MoveControlSettings": {
@@ -20416,7 +20419,7 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.World.Movement.MoveSelector",
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": {
@@ -21174,7 +21177,7 @@
           }
         },
         "Player.ArmyUpkeep": 0,
-        "Player.BaseHeroJoinDay": -1,
+        "Player.BaseHeroJoinDay": null,
         "Player.BaseHeroJoinLevel": 0,
         "Player.BaseIncome": 0,
         "Player.Behavior": 0,
@@ -21240,7 +21243,7 @@
         "Player.Gems": 0,
         "Player.GemsChanged": null,
         "Player.HeroEmerging": false,
-        "Player.HeroJoinDay": -1,
+        "Player.HeroJoinDay": null,
         "Player.Heroes": {
           "$type": "Aow.Game.Units.HeroList",
           "EngineObject.ConstructionHolder": null,
@@ -21466,7 +21469,7 @@
           "PbemPlayerSettings.Status": 0
         },
         "Player.PlayerIndex": -1,
-        "Player.PlayerRace": -1,
+        "Player.PlayerRace": null,
         "Player.PlayerType": 0,
         "Player.ProductionControls": {
           "$type": "Aow.Game.World.Structures.ProductionControlList",
@@ -21714,7 +21717,7 @@
                 }
               },
               "Player.ArmyUpkeep": 0,
-              "Player.BaseHeroJoinDay": -1,
+              "Player.BaseHeroJoinDay": null,
               "Player.BaseHeroJoinLevel": 0,
               "Player.BaseIncome": 0,
               "Player.Behavior": 0,
@@ -21780,7 +21783,7 @@
               "Player.Gems": 0,
               "Player.GemsChanged": null,
               "Player.HeroEmerging": false,
-              "Player.HeroJoinDay": -1,
+              "Player.HeroJoinDay": null,
               "Player.Heroes": {
                 "$type": "Aow.Game.Units.HeroList",
                 "EngineObject.ConstructionHolder": null,
@@ -22006,7 +22009,7 @@
                 "PbemPlayerSettings.Status": 0
               },
               "Player.PlayerIndex": 0,
-              "Player.PlayerRace": -1,
+              "Player.PlayerRace": null,
               "Player.PlayerType": 4,
               "Player.ProductionControls": {
                 "$type": "Aow.Game.World.Structures.ProductionControlList",
@@ -22239,7 +22242,7 @@
                 }
               },
               "Player.ArmyUpkeep": 0,
-              "Player.BaseHeroJoinDay": -1,
+              "Player.BaseHeroJoinDay": null,
               "Player.BaseHeroJoinLevel": 0,
               "Player.BaseIncome": 0,
               "Player.Behavior": 0,
@@ -22305,7 +22308,7 @@
               "Player.Gems": 0,
               "Player.GemsChanged": null,
               "Player.HeroEmerging": false,
-              "Player.HeroJoinDay": -1,
+              "Player.HeroJoinDay": null,
               "Player.Heroes": {
                 "$type": "Aow.Game.Units.HeroList",
                 "EngineObject.ConstructionHolder": null,
@@ -22757,7 +22760,7 @@
                 }
               },
               "Player.ArmyUpkeep": 0,
-              "Player.BaseHeroJoinDay": -1,
+              "Player.BaseHeroJoinDay": null,
               "Player.BaseHeroJoinLevel": 0,
               "Player.BaseIncome": 0,
               "Player.Behavior": 0,
@@ -22823,7 +22826,7 @@
               "Player.Gems": 0,
               "Player.GemsChanged": null,
               "Player.HeroEmerging": false,
-              "Player.HeroJoinDay": -1,
+              "Player.HeroJoinDay": null,
               "Player.Heroes": {
                 "$type": "Aow.Game.Units.HeroList",
                 "EngineObject.ConstructionHolder": null,
@@ -24305,7 +24308,7 @@
     "$value": {
       "$jsonText": {
         "$type": "Aow.Game.Units.SelectedArmy",
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": {
@@ -26748,7 +26751,7 @@
         "EngineObject._owner": "$owner",
         "UnitEnchantmentAbilityData.Enchantment": null,
         "UnitEnchantmentAbilityData.EnchantmentAbilityId": 0,
-        "UnitEnchantmentAbilityData.EnchantmentDuration": -1,
+        "UnitEnchantmentAbilityData.EnchantmentDuration": null,
         "UnitEnchantmentAbilityData.EnchantmentPlayerIndex": 255
       }
     }

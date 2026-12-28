@@ -21,17 +21,17 @@ public class AbstractHexagon(CustomNode? owner) : MapObject(owner)
         return pixelX + (pixelY << 13);
     }
 
-    // MAPOBJ.PAS:704. The guard compares original numbers, as MAPOBJ.PAS:709 does: Keep and an empty notice are
-    // both -1, so the body stays idle where the original did. A notice with no terrain is not a replacement
+    // MAPOBJ.PAS:704. At MAPOBJ.PAS:709 of the original Keep and an empty notice are
+    // both -1, so the body stays idle there. A notice with no terrain is not a replacement
     // candidate (issue 548, docs/specs/deviations.md section 56), so a value cell stays as it is.
     public override void ChangeTerrain(in HexSpriteTerrainInfo message)
     {
-        if (message.HexNumber == 0 && message.TerrainNumber >= 0 && GetTerrain(0).ToOriginal() != message.TerrainNumber)
+        if (message.HexNumber == 0 && message.TryGetTerrain() is { } terrain && GetTerrain(0).Value != terrain)
         {
             MapObjectResourceTerrainControl? control = Resource.TerrainControl;
             if (control is not null)
             {
-                MapObjectResource? replacement = control.GetRandomResource(classId: Resource.EngineClass.ClassId, terrainType: message.TerrainNumber);
+                MapObjectResource? replacement = control.GetRandomResource(classId: Resource.EngineClass.ClassId, terrainType: message.TryGetTerrain());
                 if (replacement is not null)
                 {
                     SetResource(replacement);
@@ -48,7 +48,7 @@ public class AbstractHexagon(CustomNode? owner) : MapObject(owner)
                     int hexY = HexY;
                     int hexX = HexX;
                     // The test above found the control.
-                    _ = Resource.TerrainControl!.Place(Owner.Owner.Owner, hexX, hexY, mapLevel: hexLevel, terrainType: message.TerrainNumber);
+                    _ = Resource.TerrainControl!.Place(Owner.Owner.Owner, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
                 }
             }
         }

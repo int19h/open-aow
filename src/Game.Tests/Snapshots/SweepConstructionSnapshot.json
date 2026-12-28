@@ -13111,7 +13111,7 @@
             "MultiHexMapObject.StoredHexX": 0,
             "MultiHexMapObject.StoredHexY": 0,
             "PoisonCloud.Player": 0,
-            "PoisonCloud.TurnsRemaining": 0,
+            "PoisonCloud.TurnsRemaining": null,
             "PoisonCloud._direction": 0,
             "PoisonCloud._drifting": false,
             "PoisonCloud._updated": false
@@ -13137,7 +13137,7 @@
             "MultiHexMapObject.StoredHexX": 0,
             "MultiHexMapObject.StoredHexY": 0,
             "PoisonCloud.Player": 0,
-            "PoisonCloud.TurnsRemaining": 0,
+            "PoisonCloud.TurnsRemaining": null,
             "PoisonCloud._direction": 0,
             "PoisonCloud._drifting": false,
             "PoisonCloud._updated": false
@@ -13159,7 +13159,7 @@
               "MultiHexMapObject.StoredHexX": 0,
               "MultiHexMapObject.StoredHexY": 0,
               "PoisonCloud.Player": 0,
-              "PoisonCloud.TurnsRemaining": 0,
+              "PoisonCloud.TurnsRemaining": null,
               "PoisonCloud._direction": 0,
               "PoisonCloud._drifting": false,
               "PoisonCloud._updated": false
@@ -13380,7 +13380,7 @@
               "SmokeCloudEnchantment.Cloud": "$ref:$"
             },
             "SmokeCloud.Player": 0,
-            "SmokeCloud.TurnsRemaining": 0,
+            "SmokeCloud.TurnsRemaining": null,
             "SmokeCloud._direction": 0,
             "SmokeCloud._updated": false,
             "SmokeCloud._visibleForSeatedPlayer": false
@@ -13422,7 +13422,7 @@
               "SmokeCloudEnchantment.Cloud": "$ref:$"
             },
             "SmokeCloud.Player": 0,
-            "SmokeCloud.TurnsRemaining": 0,
+            "SmokeCloud.TurnsRemaining": null,
             "SmokeCloud._direction": 0,
             "SmokeCloud._updated": false,
             "SmokeCloud._visibleForSeatedPlayer": false
@@ -13446,7 +13446,7 @@
               "SmokeCloud.Drifting": false,
               "SmokeCloud.Enchantment": null,
               "SmokeCloud.Player": 0,
-              "SmokeCloud.TurnsRemaining": 0,
+              "SmokeCloud.TurnsRemaining": null,
               "SmokeCloud._direction": 0,
               "SmokeCloud._updated": false,
               "SmokeCloud._visibleForSeatedPlayer": false
@@ -13760,7 +13760,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -13854,7 +13858,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -13944,7 +13952,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -13987,7 +13999,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -14025,7 +14041,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -14059,7 +14079,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -14378,7 +14402,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -14416,7 +14444,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -14450,7 +14482,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -14769,7 +14805,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -14807,7 +14847,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -14841,7 +14885,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -15160,7 +15208,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -15198,7 +15250,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -15232,7 +15288,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -15551,7 +15611,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -15589,7 +15653,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -15623,7 +15691,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -15942,7 +16014,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -15980,7 +16056,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -16014,7 +16094,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -16333,7 +16417,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -16371,7 +16459,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -16405,7 +16497,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -16985,7 +17081,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -17014,7 +17114,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -17039,7 +17143,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -17333,7 +17441,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -17362,7 +17474,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -17387,7 +17503,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -17709,7 +17829,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -17803,7 +17927,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -17893,7 +18021,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -18198,7 +18330,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -18228,7 +18364,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -18254,7 +18394,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -18367,7 +18511,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -18494,7 +18642,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -18548,7 +18700,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -18910,7 +19066,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -18995,7 +19155,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -19038,7 +19202,11 @@
               "ExplorationSite._defenders": null,
               "ExplorationSite._defendersMode": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "ItemExplorationSite._itemCount": 0,
               "ItemExplorationSite._items": null,
               "MapObject.Status": 0,
@@ -19362,7 +19530,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -19456,7 +19628,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -19546,7 +19722,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -20000,7 +20180,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20124,7 +20308,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20154,7 +20342,11 @@
               "ExplorationSite._defenders": null,
               "ExplorationSite._defendersMode": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -20476,7 +20668,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20570,7 +20766,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20660,7 +20860,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -20739,7 +20943,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20809,7 +21017,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -20837,7 +21049,11 @@
               "ExplorationSite._defenders": null,
               "ExplorationSite._defendersMode": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -21437,7 +21653,11 @@
             "EngineObject._owner": null,
             "Farm.Mode": 0,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -21481,7 +21701,11 @@
             "EngineObject._owner": "$owner",
             "Farm.Mode": 0,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -21521,7 +21745,11 @@
               "EngineObject._owner": "$owner",
               "Farm.Mode": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -21851,7 +22079,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -21945,7 +22177,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -22035,7 +22271,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -22114,7 +22354,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -22199,7 +22443,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -22242,7 +22490,11 @@
               "ExplorationSite._defenders": null,
               "ExplorationSite._defendersMode": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "ItemExplorationSite._itemCount": 0,
               "ItemExplorationSite._items": null,
               "MapObject.Status": 0,
@@ -22851,7 +23103,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -22945,7 +23201,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -23035,7 +23295,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -23339,7 +23603,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MagicSanctuary._overlayHexSprite": {
               "$type": "Aow.Game.Draw.MagicSanctuaryOverlayHexSprite",
               "EngineObject.ConstructionHolder": null,
@@ -23378,7 +23646,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MagicSanctuary._overlayHexSprite": {
               "$type": "Aow.Game.Draw.MagicSanctuaryOverlayHexSprite",
               "EngineObject.ConstructionHolder": null,
@@ -23413,7 +23685,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MagicSanctuary._overlayHexSprite": null,
               "MapObject.Status": 0,
               "MapObject._resource": null,
@@ -23724,7 +24000,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -23766,7 +24046,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -23804,7 +24088,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -24165,7 +24453,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -24250,7 +24542,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -24293,7 +24589,11 @@
               "ExplorationSite._defenders": null,
               "ExplorationSite._defendersMode": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "ItemExplorationSite._itemCount": 0,
               "ItemExplorationSite._items": null,
               "MapObject.Status": 0,
@@ -24324,7 +24624,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -24367,7 +24671,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -24406,7 +24714,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -24728,7 +25040,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -24762,7 +25078,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -24792,7 +25112,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -25388,7 +25712,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -25430,7 +25758,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -25468,7 +25800,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -25504,7 +25840,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -25598,7 +25938,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -25688,7 +26032,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -26345,7 +26693,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -26430,7 +26782,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -26473,7 +26829,11 @@
               "ExplorationSite._defenders": null,
               "ExplorationSite._defendersMode": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "ItemExplorationSite._itemCount": 0,
               "ItemExplorationSite._items": null,
               "MapObject.Status": 0,
@@ -26785,7 +27145,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -26820,7 +27184,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -26851,7 +27219,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -27500,7 +27872,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -27585,7 +27961,11 @@
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ItemExplorationSite._itemCount": 2,
             "ItemExplorationSite._items": {
               "$type": "Aow.Game.Units.ExplorationSiteItemList",
@@ -27628,7 +28008,11 @@
               "ExplorationSite._defenders": null,
               "ExplorationSite._defendersMode": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "ItemExplorationSite._itemCount": 0,
               "ItemExplorationSite._items": null,
               "MapObject.Status": 0,
@@ -27952,7 +28336,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -28046,7 +28434,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -28136,7 +28528,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -28440,7 +28836,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -28480,7 +28880,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -28516,7 +28920,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -28821,7 +29229,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -28850,7 +29262,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -28875,7 +29291,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -28904,7 +29324,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -28933,7 +29357,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -28958,7 +29386,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -29517,7 +29949,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -29553,7 +29989,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -29585,7 +30025,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -29902,7 +30346,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -29937,7 +30385,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -29968,7 +30420,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -30296,7 +30752,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -30390,7 +30850,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -30480,7 +30944,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -30784,7 +31252,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -30817,7 +31289,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -30846,7 +31322,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -31076,7 +31556,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31105,7 +31589,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31130,7 +31618,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -31350,7 +31842,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31379,7 +31875,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31404,7 +31904,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -31615,7 +32119,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31639,7 +32147,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31659,7 +32171,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -31683,7 +32199,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31707,7 +32227,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31727,7 +32251,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -31940,7 +32468,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31966,7 +32498,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -31988,7 +32524,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -32378,7 +32918,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -32402,7 +32946,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -32422,7 +32970,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -32445,7 +32997,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -32468,7 +33024,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -32487,7 +33047,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -32870,7 +33434,11 @@
             "Gems._amount": 0,
             "Gems._generateMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -32895,7 +33463,11 @@
             "Gems._amount": 0,
             "Gems._generateMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -32916,7 +33488,11 @@
               "Gems._amount": 0,
               "Gems._generateMode": 2,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -33122,7 +33698,11 @@
             "HolyGround.OriginalOverlay": 0,
             "HolyGround.Player": 0,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -33149,7 +33729,11 @@
             "HolyGround.OriginalOverlay": 0,
             "HolyGround.Player": 0,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -33172,7 +33756,11 @@
               "HolyGround.OriginalOverlay": 0,
               "HolyGround.Player": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -33387,7 +33975,11 @@
             "House._flagId": 0,
             "House._race": 0,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -33415,7 +34007,11 @@
             "House._flagId": 0,
             "House._race": 0,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -33439,7 +34035,11 @@
               "House._flagId": 0,
               "House._race": 0,
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -33462,7 +34062,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -33485,7 +34089,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -33504,7 +34112,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -33896,7 +34508,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -33922,7 +34538,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -33944,7 +34564,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -34146,7 +34770,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ManaCrystals._amount": 0,
             "ManaCrystals._size": 2,
             "MapObject.Status": 0,
@@ -34171,7 +34799,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "ManaCrystals._amount": 0,
             "ManaCrystals._size": 2,
             "MapObject.Status": 0,
@@ -34192,7 +34824,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "ManaCrystals._amount": 0,
               "ManaCrystals._size": 2,
               "MapObject.Status": 0,
@@ -34400,7 +35036,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -34423,7 +35063,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -34442,7 +35086,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -34648,7 +35296,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -34671,7 +35323,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -34690,7 +35346,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -34892,14 +35552,18 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
             "MultiHexMapObject.StoredHexX": 0,
             "MultiHexMapObject.StoredHexY": 0,
             "PoisonPlant.CasterPlayer": -1,
-            "PoisonPlant.DaysRemaining": -1,
+            "PoisonPlant.DaysRemaining": null,
             "PoisonPlant.OriginalOverlay": -1,
             "PoisonPlant.PlantStatus": 0
           }
@@ -34919,14 +35583,18 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
             "MultiHexMapObject.StoredHexX": 0,
             "MultiHexMapObject.StoredHexY": 0,
             "PoisonPlant.CasterPlayer": -1,
-            "PoisonPlant.DaysRemaining": -1,
+            "PoisonPlant.DaysRemaining": null,
             "PoisonPlant.OriginalOverlay": -1,
             "PoisonPlant.PlantStatus": 0
           }
@@ -34942,14 +35610,18 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
               "MultiHexMapObject.StoredHexX": 0,
               "MultiHexMapObject.StoredHexY": 0,
               "PoisonPlant.CasterPlayer": -1,
-              "PoisonPlant.DaysRemaining": -1,
+              "PoisonPlant.DaysRemaining": null,
               "PoisonPlant.OriginalOverlay": -1,
               "PoisonPlant.PlantStatus": 0
             }
@@ -35148,7 +35820,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -35175,7 +35851,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -35198,7 +35878,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,
@@ -35404,7 +36088,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -35431,7 +36119,11 @@
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
-            "ImageLibraryTerrainMapObject.TerrainType": -1,
+            "ImageLibraryTerrainMapObject.TerrainType": {
+              "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+              "FootprintCell\u00601.IsCovered": true,
+              "FootprintCell\u00601.Value": -1
+            },
             "MapObject.Status": 0,
             "MapObject._resource": null,
             "MapObject._unlinkedResourceId": 0,
@@ -35454,7 +36146,11 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
               "ImageLibraryTerrainMapObject.ImageIndex": 0,
-              "ImageLibraryTerrainMapObject.TerrainType": -1,
+              "ImageLibraryTerrainMapObject.TerrainType": {
+                "$type": "Aow.Game.World.Map.FootprintCell\u00601[[Aow.Game.World.Map.TerrainType, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+                "FootprintCell\u00601.IsCovered": true,
+                "FootprintCell\u00601.Value": -1
+              },
               "MapObject.Status": 0,
               "MapObject._resource": null,
               "MapObject._unlinkedResourceId": 0,

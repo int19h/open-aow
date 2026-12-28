@@ -28,8 +28,10 @@ public class UnitEnchantmentAbility : AdjustableAbility
             switch (GetDurationMode())
             {
                 case DurationMode.CombatTurn:
-                    int duration2 = GetDuration(owner);
-                    int totalDuration2 = TotalDuration;
+                    // Every enchantment that counts turns has a duration. For a save without one the label shows
+                    // the stored number, as in the original.
+                    int duration2 = CountDomain.WholeOrByte(GetDuration(owner) ?? CountDomain.StoredForEver);
+                    int totalDuration2 = TotalDuration ?? CountDomain.StoredForEver;
                     string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DurationCombatTurnFormat), arguments: [duration2.ToString(CultureInfo.InvariantCulture), totalDuration2.ToString(CultureInfo.InvariantCulture)]);
                     return $"{base.GetName(owner)} {formattedText}";
                 case DurationMode.EntireCombat:
@@ -145,9 +147,9 @@ public class UnitEnchantmentAbility : AdjustableAbility
             UnitEnchantmentAbilityData? data = combatObject.AbilityOwner!.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId);
             if (data is not null)
             {
-                if (data.EnchantmentDuration > 0 && data.CountsTurnsOf(combatPlayer))
+                if (data.EnchantmentDuration is { } turns && turns > 0 && data.CountsTurnsOf(combatPlayer))
                 {
-                    data.EnchantmentDuration = CountDomain.StepDownSigned(data.EnchantmentDuration);
+                    data.EnchantmentDuration = CountDomain.StepDownSigned(turns);
                     if (data.EnchantmentDuration == 0)
                     {
                         // The combat object runs its own abilities, so it has an ability owner.
@@ -184,18 +186,18 @@ public class UnitEnchantmentAbility : AdjustableAbility
     // days here (AoWAb.PAS:943), and no enchantment of it asks for that.
     public virtual DurationMode GetDurationMode() => DurationMode.None;
 
-    // AoWAb.PAS:933
-    public virtual int GetDuration(AbilityOwner owner)
+    // AoWAb.PAS:933. Null is permanent.
+    public virtual int? GetDuration(AbilityOwner owner)
     {
         UnitEnchantmentAbilityData? data = owner.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId);
-        return data is not null ? CountDomain.WholeOrByte(data.EnchantmentDuration) : 0;
+        return data is null ? 0 : data.EnchantmentDuration is { } turns ? CountDomain.WholeOrByte(turns) : null;
     }
 
     // AoWAb.PAS:608
     public virtual int GetAIUpkeepPriority(AbilityOwner owner) => 0;
 
-    // AoWAb.PAS:730
-    public virtual int TotalDuration => -1;
+    // AoWAb.PAS:730. Null is permanent.
+    public virtual int? TotalDuration => null;
 
     // AoWAb.PAS:663
     public virtual UnitEnchantment CreateEnchantment() => new(null) { Holder = CreationHolder() };

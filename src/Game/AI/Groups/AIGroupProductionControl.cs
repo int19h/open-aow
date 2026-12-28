@@ -54,7 +54,8 @@ public class AIGroupProductionControl : AIGroupTask
     private bool _multiple;
     private int _groupId;
 
-    public int Superiority { get; set; }
+    // The least superiority of the group in percent. Null when only the strength counts.
+    public int? Superiority { get; set; } = 0;
 
     private int _movePointPriority;
     private bool _allowResearch;
@@ -229,7 +230,7 @@ public class AIGroupProductionControl : AIGroupTask
                     }
                 }
 
-                if (!isUseful && Superiority != -1)
+                if (!isUseful && Superiority is not null)
                 {
                     isUseful = (_control.CombatPredictor.Usefullness(unit) & 0b1000_0000_0000_0000_0000_0000) != 0;
                     if (isUseful)
@@ -242,7 +243,8 @@ public class AIGroupProductionControl : AIGroupTask
 
         if (isUseful)
         {
-            result += RosterTables.GetUnitIndexAIPriority(unit.UnitResource.UnitResourceIndex(), _control.Group.Player, relation: _control.Group.IndependentRelation, engine: GetEngine());
+            // The original adds the -1 of a unit that is not worth building.
+            result += RosterTables.GetUnitIndexAIPriority(unit.UnitResource.UnitResourceIndex(), _control.Group.Player, relation: _control.Group.IndependentRelation, engine: GetEngine()) ?? RosterTables.NoPriority;
         }
         else
         {
@@ -286,7 +288,7 @@ public class AIGroupProductionControl : AIGroupTask
                 }
             }
 
-            if (Superiority != -1)
+            if (Superiority is not null)
             {
                 _ = _control.CombatPredictor.Execute();
                 if (_control.CombatPredictor.GetSuperiority() < Superiority)
@@ -347,7 +349,7 @@ public class AIGroupProductionControl : AIGroupTask
 
         int strengthMax = production.Unit.GetStrengthMax(_damageTypes);
         _remainingStrength -= strengthMax;
-        if (Superiority != -1)
+        if (Superiority is not null)
         {
             _control.CombatPredictor.AddUnit(production.Unit);
         }
@@ -361,7 +363,7 @@ public class AIGroupProductionControl : AIGroupTask
         Productions.Clear();
         Enter(Step.Produce);
         _movesMin = 0;
-        Superiority = -1;
+        Superiority = null;
         // { Original clears the production list twice and leaves the candidate list alone. }
         Productions.Clear();
         _gold = 0;

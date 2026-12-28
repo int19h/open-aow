@@ -190,23 +190,10 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
     }
 
     // GlobalTargetSpells.pas:2181
-    public sbyte ChangeTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
+    public TerrainType? ChangeTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
     {
-        switch (terrainType)
-        {
-            case (sbyte)TerrainType.Wasteland:
-                terrainType = 4;
-                break;
-            case (sbyte)TerrainType.Desert:
-                terrainType = 4;
-                break;
-            case (sbyte)TerrainType.Steppe:
-                terrainType = 1;
-                break;
-            default:
-                break;
-        }
-
-        return terrainType;
+        return terrainType is TerrainType.Wasteland or TerrainType.Desert
+            ? TerrainType.Steppe
+            : terrainType is TerrainType.Steppe ? TerrainType.Grass : terrainType;
     }
 }

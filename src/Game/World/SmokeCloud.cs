@@ -33,8 +33,13 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
     public new const int ClassId = 135_746;
 
     public PlayerId? Player { get; set; } = PlayerId.Independent;
-    public int TurnsRemaining { get; set; }
+    // Null stays for ever, and the save holds 0 for it. A number counts down, and the cloud ends at the turn after 1.
+    public int? TurnsRemaining { get; set; }
     public bool Drifting { get; set; }
+
+    // The cloud of a spell ends with its enchantment. Its count starts below 1, goes further down and never ends the
+    // cloud. The save holds the count, so it is a number and not null.
+    public const int SpellTurnsRemaining = -1;
 
     private int _direction;
     private bool _updated;
@@ -54,7 +59,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
     {
         base.PersistFields(persister);
         Player = persister.OptionalPlayer(name: "Player", value: Player, width: IdWidth.UnsignedByte, fallback: 0);
-        TurnsRemaining = persister.Int32("TurnsRemaining", value: TurnsRemaining);
+        TurnsRemaining = persister.Int32("TurnsRemaining", value: TurnsRemaining ?? 0) is not 0 and int turns ? turns : null;
         Drifting = persister.Boolean("Drifting", value: Drifting);
         _direction = persister.Byte("Direction", value: _direction.TruncateToByte());
         persister.Object("Enchantment", objectValue: Enchantment);
@@ -236,11 +241,8 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
         if (TurnsRemaining != 1)
         {
             _updated = true;
-            if (TurnsRemaining != 0)
-            {
-                TurnsRemaining -= 1;
-            }
-
+            // A cloud without a count has nothing to step.
+            TurnsRemaining -= 1;
             if (Drifting)
             {
                 int direction = 0;

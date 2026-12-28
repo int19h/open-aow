@@ -63,10 +63,10 @@ public sealed class LinqHandWorldTests
         Assert.Equal(0, empty.UsedTerrain());
 
         TerrainList terrain = new();
-        terrain.SetTerrain(0, terrainNumber: 1);
-        terrain.SetTerrain(1, terrainNumber: -1);
-        terrain.SetTerrain(2, terrainNumber: 1);
-        terrain.SetTerrain(3, terrainNumber: -2);
+        terrain.SetTerrain(0, terrain: TerrainType.Grass);
+        terrain.SetTerrain(1, terrain: FootprintCell<TerrainType>.Keep);
+        terrain.SetTerrain(2, terrain: TerrainType.Grass);
+        terrain.SetTerrain(3, terrain: FootprintCell<TerrainType>.Outside);
         Assert.Equal(2, terrain.UsedTerrain());
     }
 
