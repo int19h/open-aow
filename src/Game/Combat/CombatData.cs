@@ -5,7 +5,7 @@ using static Aow.Rtl.DelphiAssert;
 
 namespace Aow.Game.Combat;
 
-// damage set. byte lists. objects. players. parties. round. header string. Boolean. combat wall
+// damage set. player lists. objects. players. parties. round. header string. Boolean. combat wall
 public sealed partial class CombatData : EngineObject
 {
     // Combat2.pas:184
@@ -31,12 +31,12 @@ public sealed partial class CombatData : EngineObject
     public sbyte AttackerPlayer { get; set; }
     public sbyte DefenderPlayer { get; set; }
 
-    public List<byte> InvolvedLeaders { get; }
+    public List<CombatPlayerId> InvolvedLeaders { get; }
 
     /// <summary>The stored default of <see cref="InvolvedLeaders"/>, 0 from the constructor.</summary>
     public byte InvolvedLeadersDefault { get; private set; }
 
-    public List<byte> DefeatedLeaders { get; }
+    public List<CombatPlayerId> DefeatedLeaders { get; }
 
     /// <summary>The stored default of <see cref="DefeatedLeaders"/>, 0 from the constructor.</summary>
     public byte DefeatedLeadersDefault { get; private set; }
@@ -47,7 +47,8 @@ public sealed partial class CombatData : EngineObject
     public OwningNode CombatObjects { get; internal set; }
     public CombatPlayerList Players { get; }
     public CombatPartyList Parties { get; }
-    public List<byte> TurnOrder { get; }
+    /// <summary>The players of the battle, in the order in which they take their turns.</summary>
+    public List<CombatPlayerId> TurnOrder { get; }
 
     /// <summary>The stored default of <see cref="TurnOrder"/>, 0 from the constructor.</summary>
     public byte TurnOrderDefault { get; private set; }
@@ -72,7 +73,7 @@ public sealed partial class CombatData : EngineObject
     }
 
     // Combat2.pas:212
-    public bool GetSideLeaderInvolved(int side) => InvolvedLeaders.FindLastIndex(leader => Players.GetPlayers((sbyte)leader).SideIndex == side) != -1;
+    public bool GetSideLeaderInvolved(int side) => InvolvedLeaders.FindLastIndex(leader => Players.GetPlayers(leader).SideIndex == side) != -1;
 
     // Combat2.pas:231
     public int GetCount() => CombatObjects.Count;

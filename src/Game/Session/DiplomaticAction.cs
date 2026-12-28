@@ -165,11 +165,11 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(Source, otherPlayer: Target);
-            List<byte> idealPeace = [];
-            List<byte> idealWar = [];
-            List<byte> peace = [];
-            List<byte> war = [];
-            List<byte> unknown = [];
+            List<PlayerId> idealPeace = [];
+            List<PlayerId> idealWar = [];
+            List<PlayerId> peace = [];
+            List<PlayerId> war = [];
+            List<PlayerId> unknown = [];
             strategicMap.Players.GetPlayers(Target).AIControl.ListPeaceWarUnknownPlayers(peace, war, unknown);
             strategicMap.Players.GetPlayers(Target).AIControl.ListIdealPeaceWarPlayers(idealPeace, war: idealWar);
             Proposal.AnswerAI(this, player, relation, idealPeace, idealWar);

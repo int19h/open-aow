@@ -42,6 +42,7 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
         [("FaceResource", "ImageLibraryName")] = "_imageLibrary.FileName",
         [("Hero", "OldExperience")] = "a local, the experience of an old document, read only",
         [("HeroControl", "HeroOrder")] = "the unit ids of Heroes, a local list copied into _pendingHeroOrder",
+        [("HuntAIGroup", "TargetUnitIds")] = "the unit ids of Targets, a local list of PersistFields",
         [("MapObjectResource", "Complex")] = "a local, whether ImageSequenceList exists",
         [("NegotiateRequestEventLog", "Data1")] = "Delphi TNegotiateRequestEventLog.FData1 (id 44), always 0 (omitted) and never read",
         [("NegotiateRequestEventLog", "Data2")] = "Delphi TNegotiateRequestEventLog.FData2 (id 45), always 0 (omitted) and never read",

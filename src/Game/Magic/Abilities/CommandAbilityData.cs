@@ -15,6 +15,7 @@ public class CommandAbilityData(CustomNode? owner) : AbilityData(owner)
 
     public AbilityId AbilityId { get; set; }
 
+    /// <summary>Ids, because the battle log copies this data with its unit, and the replay finds its own unit objects by them.</summary>
     public List<byte> CommandedUnits { get; } = [];
 
     /// <summary>The stored default of <see cref="CommandedUnits"/>, 0 from the constructor.</summary>

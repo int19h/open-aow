@@ -371,7 +371,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
     private static (Hero Hero, Spell Known) PreparedHero(SiegeBattleTests.Siege siege, int missingPoints)
     {
         Hero hero = siege.SpellOnlyHero();
-        Spell known = siege.Map.GetEngine().GamePack.SpellControl[SpellId.FromInt32(siege.Map.Players.GetPlayers(hero.Player).MagicControl.Spells[0])];
+        Spell known = siege.Map.GetEngine().GamePack.SpellControl[siege.Map.Players.GetPlayers(hero.Player).MagicControl.Spells[0]];
         Array.Clear(siege.Map.GlobalMagicControl.DoubleSphereManaCount);
         siege.Map.GlobalMagicControl.IncrementDoubleSphereManaCount(known.MagicSphere);
         hero.SetCastingPoints((2 * known.BaseManaCost) + missingPoints);

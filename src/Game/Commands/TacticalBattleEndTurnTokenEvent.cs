@@ -22,7 +22,7 @@ public class TacticalBattleEndTurnTokenEvent(CustomNode? owner) : TokenEvent(own
         _ = base.Execute(executor);
         GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
         CombatMap combatMap = GetEngine().CombatMap;
-        int turnIndex = combatMap.Combat.CombatData.TurnOrder.IndexOf((byte)combatMap.CurrentCombatPlayer);
+        int turnIndex = combatMap.Combat.CombatData.TurnOrder.IndexOf(CombatPlayerId.FromInt32(combatMap.CurrentCombatPlayer));
         bool found = false;
         while (!found)
         {
@@ -42,8 +42,8 @@ public class TacticalBattleEndTurnTokenEvent(CustomNode? owner) : TokenEvent(own
                 {
                     CombatObject combatObject = getCountCombatMap.Combat.CombatData.GetObjects(i);
                     // An empty combat turn order wraps to index 0 and reads the stored default, as TByteList.Get does.
-                    int combatPlayerIndex = getCountCombatMap.Combat.CombatData.TurnOrder.ItemOrDefault(turnIndex, defaultValue: getCountCombatMap.Combat.CombatData.TurnOrderDefault);
-                    isOnTurn = combatObject.CombatPlayer == combatPlayerIndex;
+                    CombatPlayerId combatPlayer = getCountCombatMap.Combat.CombatData.TurnOrder.ItemOrDefault(turnIndex, defaultValue: CombatPlayerId.FromInt32(getCountCombatMap.Combat.CombatData.TurnOrderDefault));
+                    isOnTurn = combatObject.CombatPlayer == combatPlayer.Value;
                 }
 
                 if (isOnTurn && getCountCombatMap.Combat.CombatData.GetObjects(i).GetEnabled())
@@ -58,7 +58,7 @@ public class TacticalBattleEndTurnTokenEvent(CustomNode? owner) : TokenEvent(own
                 // in the fast battle (deviations.md section 232). Such a turn deals the damage of fire and decay, so
                 // the last unit can die in it. The battle is over then, and nobody gets a turn.
                 CombatData combatData = getCountCombatMap.Combat.CombatData;
-                getCountCombatMap.PassTurn((sbyte)combatData.TurnOrder.ItemOrDefault(turnIndex, defaultValue: combatData.TurnOrderDefault));
+                getCountCombatMap.PassTurn((sbyte)combatData.TurnOrder.ItemOrDefault(turnIndex, defaultValue: CombatPlayerId.FromInt32(combatData.TurnOrderDefault)).Value);
                 if (!Enumerable.Range(0, count: combatData.GetCount()).Any(i => combatData.GetObjects(i) is CombatUnit unit && unit.GetEnabled()))
                 {
                     return ExecuteResult.Done;
@@ -68,8 +68,8 @@ public class TacticalBattleEndTurnTokenEvent(CustomNode? owner) : TokenEvent(own
 
         CombatMap newTurnCombatMap = GetEngine().CombatMap;
         // The same empty turn order reads the stored default again for NewTurn, as TByteList.Get does.
-        int nextCombatPlayerIndex = newTurnCombatMap.Combat.CombatData.TurnOrder.ItemOrDefault(turnIndex, defaultValue: newTurnCombatMap.Combat.CombatData.TurnOrderDefault);
-        newTurnCombatMap.NewTurn((sbyte)nextCombatPlayerIndex);
+        CombatPlayerId nextCombatPlayer = newTurnCombatMap.Combat.CombatData.TurnOrder.ItemOrDefault(turnIndex, defaultValue: CombatPlayerId.FromInt32(newTurnCombatMap.Combat.CombatData.TurnOrderDefault));
+        newTurnCombatMap.NewTurn((sbyte)nextCombatPlayer.Value);
         return ExecuteResult.Done;
     }
 }

@@ -94,7 +94,7 @@ public sealed class SpellBookResearchIconTests
             human.MagicControl.NewTurn();
 
             Assert.Null(human.MagicControl.ResearchSpellId);
-            Assert.NotEqual(-1, human.MagicControl.Spells.IndexOf(SpellId.Flood.Value));
+            Assert.NotEqual(-1, human.MagicControl.Spells.IndexOf(SpellId.Flood));
             Assert.True(human.EventLogbook.GetCount() > 0);
             PlayerMagicEventLog researchedLog = Assert.IsType<PlayerMagicEventLog>(
                 human.EventLogbook[human.EventLogbook.GetCount() - 1]);

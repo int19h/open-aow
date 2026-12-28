@@ -13,6 +13,7 @@ public class MultiTargetCombatSpellCombatAction(CustomNode? owner) : CombatActio
 {
     public byte SourceId { get; protected set; }
 
+    /// <summary>Ids, because the replay of a battle runs this action on other unit objects.</summary>
     public List<byte> TargetIds { get; } = [];
 
     /// <summary>The stored default of <see cref="TargetIds"/>, 0 from the constructor.</summary>

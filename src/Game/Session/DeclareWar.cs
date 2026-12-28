@@ -39,7 +39,7 @@ public sealed record DeclareWar : DiplomaticProposal
         Broadcast(action, excludedPlayer: null, viewer: action.Target);
     }
 
-    public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
+    public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<PlayerId> idealPeace, List<PlayerId> idealWar)
         => action.UpdateAIDiplomaticActionsLog(player);
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)

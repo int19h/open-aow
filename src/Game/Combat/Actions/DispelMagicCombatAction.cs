@@ -13,6 +13,7 @@ namespace Aow.Game.Combat.Actions;
 // (dispelled enchantment IDs)
 public class DispelMagicCombatAction(CustomNode? owner) : SingleTargetCombatAction(owner)
 {
+    /// <summary>Ids, because the replay of a battle runs this action on other unit objects, with their own enchantments.</summary>
     public List<int> EnchantmentIds { get; } = [];
 
     /// <summary>The stored default of <see cref="EnchantmentIds"/>, 0 from the constructor. A load keeps a different one.</summary>

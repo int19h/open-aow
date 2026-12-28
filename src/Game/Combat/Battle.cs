@@ -258,24 +258,23 @@ public partial class Battle : EngineObject
             CombatData.WallType = party.Wall;
         }
 
-        CombatData.TurnOrder.Add(CombatData.DefenderPlayer.TruncateToByte());
-        byte combatPlayerIndex;
+        CombatData.TurnOrder.Add(CombatPlayerId.FromInt32(CombatData.DefenderPlayer));
         for (int i = 0, last = CombatData.Players.Count - 1; i <= last; i++)
         {
-            combatPlayerIndex = (byte)i;
-            if (CombatData.TurnOrder.IndexOf(combatPlayerIndex) == -1 && CombatData.Players.GetPlayers((sbyte)combatPlayerIndex).SideIndex == 1)
+            CombatPlayerId combatPlayer = CombatPlayerId.FromInt32(i);
+            if (!CombatData.TurnOrder.Contains(combatPlayer) && CombatData.Players.GetPlayers(combatPlayer).SideIndex == 1)
             {
-                CombatData.TurnOrder.Add(combatPlayerIndex);
+                CombatData.TurnOrder.Add(combatPlayer);
             }
         }
 
-        CombatData.TurnOrder.Add(CombatData.AttackerPlayer.TruncateToByte());
+        CombatData.TurnOrder.Add(CombatPlayerId.FromInt32(CombatData.AttackerPlayer));
         for (int i = 0, last = CombatData.Players.Count - 1; i <= last; i++)
         {
-            combatPlayerIndex = (byte)i;
-            if (CombatData.TurnOrder.IndexOf(combatPlayerIndex) == -1 && CombatData.Players.GetPlayers((sbyte)combatPlayerIndex).SideIndex == 0)
+            CombatPlayerId combatPlayer = CombatPlayerId.FromInt32(i);
+            if (!CombatData.TurnOrder.Contains(combatPlayer) && CombatData.Players.GetPlayers(combatPlayer).SideIndex == 0)
             {
-                CombatData.TurnOrder.Add(combatPlayerIndex);
+                CombatData.TurnOrder.Add(combatPlayer);
             }
         }
 
@@ -344,10 +343,10 @@ public partial class Battle : EngineObject
         TeardownSequence ending = new();
         for (int i = firstIndex, last = CombatData.DefeatedLeaders.Count - 1; i <= last; i++)
         {
-            int defeatedPlayerIndex = CombatData.DefeatedLeaders[i];
+            CombatPlayerId defeatedPlayer = CombatData.DefeatedLeaders[i];
             ending.Step("end the game of a player", step: () =>
             {
-                CombatPlayer combatPlayer = CombatData.Players.GetPlayers((sbyte)defeatedPlayerIndex);
+                CombatPlayer combatPlayer = CombatData.Players.GetPlayers(defeatedPlayer);
                 GetEngine().StrategicMap.GameOver(PlayerId.FromOriginal(combatPlayer.Player), status: GameOverStatus.Lost);
                 Logbook.PlayerEliminated = true;
             });

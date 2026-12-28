@@ -101,6 +101,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     private bool SkipsHolderCount => _use != TroopUse.Counted;
 
     /// <summary>
+    /// Whether the unit control of the map lists this troop, so that <see cref="UnitControl.FindUnit(int)"/> answers
+    /// it. A code that holds a troop reads this where the original looked its id up again.
+    /// </summary>
+    internal bool IsInUnitControl => UnitStatus.Contains(UnitStatuses.Registered);
+
+    /// <summary>
     /// Whether the troop is over for the player: disposed, retired, or a dead hero that the game still lists.
     /// A copy that an event log holds is not listed, and it can be shown.
     /// </summary>

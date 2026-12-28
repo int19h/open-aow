@@ -53,7 +53,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(caster.ExpandAbility(AbilityId.SpellCasting));
         caster.SetCastingPoints(20);
         world.Map.Players[PlayerId.Player1].MagicControl.SetMana(100);
-        world.Map.Players[PlayerId.Player1].MagicControl.Spells.Add(SpellIdExtensions.ToOriginal(SpellId.DispelMagic));
+        world.Map.Players[PlayerId.Player1].MagicControl.Spells.Add(SpellId.DispelMagic);
 
         Assert.True(target.ExpandAbility(AbilityId.Summoned));
         UnitEnchantment summonedEnchantment = target.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.Summoned).Enchantment;

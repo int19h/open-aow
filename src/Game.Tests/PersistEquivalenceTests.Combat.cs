@@ -124,7 +124,7 @@ public sealed partial class PersistEquivalenceTests
             data.Header = "Siege";
             data.Round = 3;
             data.Location = data.Location with { X = 7 };
-            data.TurnOrder.Add(1);
+            data.TurnOrder.Add(new CombatPlayerId(1));
             _ = new CombatPlayer(data.Players) { Holder = EngineFixture.Engine, Player = 2, IndependentRelation = 1 };
             Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Archer", Player = PlayerId.Player2 };
             CombatUnit unit = new(data.CombatObjects) { Holder = EngineFixture.Engine, Id = 3, Position = 1 };

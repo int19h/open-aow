@@ -240,6 +240,42 @@ public static class PersistSupport
     }
 
     /// <summary>
+    /// A list of typed ids over the stream of <see cref="Int32List(IPersister, string, List{int}, int)"/>, with its
+    /// presence and its returned default. Every stored number stays an id, the none value of the type included.
+    /// </summary>
+    public static int IdList<T>(this IPersister persister, string name, List<T> list, int defaultValue) where T : struct, IOriginalId<T>
+    {
+        bool isLoaded = persister.Loading && persister.Has(name);
+        List<int> items = [.. list.Select(static id => id.OriginalValue)];
+        int stored = persister.Int32List(name, list: items, defaultValue: defaultValue);
+        if (isLoaded)
+        {
+            list.Clear();
+            list.AddRange(items.Select(T.FromInt32));
+        }
+
+        return stored;
+    }
+
+    /// <summary>
+    /// A list of typed ids over the stream of <see cref="ByteList(IPersister, string, List{byte}, byte)"/>, with its
+    /// presence and its returned default. The id type holds every byte value.
+    /// </summary>
+    public static byte ByteIdList<T>(this IPersister persister, string name, List<T> list, byte defaultValue) where T : struct, IOriginalId<T>
+    {
+        bool isLoaded = persister.Loading && persister.Has(name);
+        List<byte> items = [.. list.Select(static id => checked((byte)id.OriginalValue))];
+        byte stored = persister.ByteList(name, list: items, defaultValue: defaultValue);
+        if (isLoaded)
+        {
+            list.Clear();
+            list.AddRange(items.Select(static item => T.FromInt32(item)));
+        }
+
+        return stored;
+    }
+
+    /// <summary>
     /// A TBitList stream. The live value is a <see cref="List{T}"/> of bool. The save writes default
     /// byte 0, the count and the bit bytes. A stored default other than 0 is read as false. Every
     /// original file and every converted save stores 0 for the three lists, and <c>TBitList.Create</c>

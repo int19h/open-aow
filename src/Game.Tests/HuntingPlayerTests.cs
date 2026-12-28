@@ -14,10 +14,12 @@ public sealed class HuntingPlayerTests
 {
     private static Unit NewUnit(int unitId, PlayerId player) => new(null) { Holder = EngineFixture.Engine, UnitId = unitId, Player = player };
 
+    // The targets as a load brings them, so an id without a unit stands for a unit that is gone.
     private static HuntAIGroup Group(params int[] targetUnitIds)
     {
         HuntAIGroup group = new(null) { Holder = EngineFixture.Engine };
-        group.TargetUnitIds.AddRange(targetUnitIds);
+        UnitControl unitControl = EngineFixture.Engine.StrategicMap.UnitControl;
+        group.Targets.AddRange(targetUnitIds.Select(unitId => new HuntTarget(unitId).Resolve(unitControl)));
         return group;
     }
 

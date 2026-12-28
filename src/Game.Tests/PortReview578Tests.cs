@@ -143,7 +143,7 @@ public sealed class PortReview578Tests
 
         // Adding unchecked(-int.MinValue) to 10 wraps negative and NewTurn clamps negative mana to 0.
         Assert.Equal(0, player.MagicControl.Mana);
-        Assert.Contains(1, collection: player.MagicControl.Spells);
+        Assert.Contains(SpellId.FromInt32(1), collection: player.MagicControl.Spells);
     }
 
     // Item 1 class search: AIBudgetManager.ValidateManaUpkeep with ManaUpkeep == int.MinValue does not throw OverflowException.

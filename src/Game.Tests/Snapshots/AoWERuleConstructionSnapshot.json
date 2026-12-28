@@ -78,7 +78,7 @@
       "$jsonText": {
         "$type": "Aow.Game.AI.AICastSpellAction",
         "AICastSpellAction.Priority": 0,
-        "AICastSpellAction.SourceUnitId": 0,
+        "AICastSpellAction.Source": null,
         "AICastSpellAction.SpellId": 0,
         "EngineObject.ConstructionHolder": null,
         "EngineObject.IsDisposed": false,
@@ -15051,7 +15051,7 @@
         "EngineObject.ConstructionHolder": null,
         "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
-        "HuntAIGroup.TargetUnitIds": [],
+        "HuntAIGroup.Targets": [],
         "HuntAIGroup.TargetUnitIdsDefault": 0,
         "ObservableNode.CollectionChanged": null,
         "ObservableNode.UpdateCount": 0,
@@ -25184,7 +25184,7 @@
         "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "StructureAIPlayerAction.Phase": 0,
-        "StructureAIPlayerAction._structureIds": []
+        "StructureAIPlayerAction._structures": []
       }
     }
   },
@@ -25234,7 +25234,7 @@
         "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "StructureAIPlayerAction.Phase": 1,
-        "StructureAIPlayerAction._structureIds": []
+        "StructureAIPlayerAction._structures": []
       }
     }
   },
@@ -25249,7 +25249,7 @@
         "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner",
         "StructureAIPlayerAction.Phase": 2,
-        "StructureAIPlayerAction._structureIds": []
+        "StructureAIPlayerAction._structures": []
       }
     }
   },

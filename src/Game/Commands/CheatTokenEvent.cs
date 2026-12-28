@@ -148,8 +148,8 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                         GamePack gamePack = GetEngine().GamePack;
                         foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(gamePack.SpellControl.RegisteredSpells))
                         {
-                            int spellId = spellRow.Slot;
-                            if (gamePack.SpellControl.FindSpell(SpellId.FromInt32(spellId)) is not null)
+                            SpellId spellId = SpellId.FromInt32(spellRow.Slot);
+                            if (gamePack.SpellControl.FindSpell(spellId) is not null)
                             {
                                 player.MagicControl.Spells.Add(spellId);
                             }

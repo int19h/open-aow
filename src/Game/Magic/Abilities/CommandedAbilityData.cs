@@ -12,6 +12,7 @@ public class CommandedAbilityData(CustomNode? owner) : AbilityData(owner)
     public new const int ClassId = 131_757;
 
     public AbilityId AbilityId { get; set; }
+    /// <summary>The id of the commander, for the reason that <see cref="CommandAbilityData.CommandedUnits"/> gives.</summary>
     public byte SourceId { get; set; }
     public AbilityId CommandAbilityId { get; set; }
     public byte OriginalCombatPlayer { get; set; }

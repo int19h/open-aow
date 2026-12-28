@@ -56,9 +56,9 @@ public partial class Battle
             }
         }
 
-        if (troop is Leader && !CombatData.DefeatedLeaders.Contains((byte)unit.CombatPlayer))
+        if (troop is Leader && !CombatData.DefeatedLeaders.Contains(CombatPlayerId.FromInt32(unit.CombatPlayer)))
         {
-            CombatData.DefeatedLeaders.Add((byte)unit.CombatPlayer);
+            CombatData.DefeatedLeaders.Add(CombatPlayerId.FromInt32(unit.CombatPlayer));
         }
 
         if (!HasDied(troop))

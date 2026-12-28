@@ -42,12 +42,12 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
     public override DiplomaticActionReaction RejectReaction(DiplomaticAction action)
         => Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Peace ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
 
-    public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
+    public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<PlayerId> idealPeace, List<PlayerId> idealWar)
     {
         int sourcePlayerNumber = PlayerIdExtensions.ToOriginal(action.Source);
         int targetPlayerNumber = PlayerIdExtensions.ToOriginal(action.Target);
         DiplomaticAction? lastAction = action.GetEngine().StrategicMap.Players.GetPlayers(targetPlayerNumber).DiplomaticActions.FindLastAction(Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(targetPlayerNumber), target: PlayerId.FromOriginal(sourcePlayerNumber), otherPlayerNumber: -1);
-        if (idealPeace.IndexOf((byte)sourcePlayerNumber) != -1 || (lastAction is not null && action.GetEngine().StrategicMap.Day - lastAction.Day <= 1))
+        if ((action.Source is { } source && idealPeace.Contains(source)) || (lastAction is not null && action.GetEngine().StrategicMap.Day - lastAction.Day <= 1))
         {
             _ = action.GetEngine().StrategicMap.Players.GetPlayers(targetPlayerNumber).AIControl.CanOfferPeace(PlayerId.FromOriginal((byte)sourcePlayerNumber))
                 ? action.Accept()

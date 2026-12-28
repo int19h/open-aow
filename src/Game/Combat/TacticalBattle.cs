@@ -32,7 +32,7 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
     {
         base.Initialize();
         CombatData.TurnOrder.Clear();
-        CombatData.TurnOrder.Add(CombatData.AttackerPlayer.TruncateToByte());
+        CombatData.TurnOrder.Add(CombatPlayerId.FromInt32(CombatData.AttackerPlayer));
         HostPlayer = -1;
         StrategicMap strategicMap = GetEngine().StrategicMap;
         for (int playerIndex = 0, last = strategicMap.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
@@ -51,11 +51,11 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
 
         for (int playerIndex = 0, last = CombatData.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
         {
-            if (CombatData.TurnOrder.IndexOf((byte)playerIndex) == -1)
+            if (!CombatData.TurnOrder.Contains(CombatPlayerId.FromInt32(playerIndex)))
             {
                 if (CombatData.Players.GetPlayers((sbyte)playerIndex).SideIndex == 0)
                 {
-                    CombatData.TurnOrder.Add(playerIndex.TruncateToByte());
+                    CombatData.TurnOrder.Add(CombatPlayerId.FromInt32(playerIndex));
                 }
             }
 
@@ -84,14 +84,14 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
             }
         }
 
-        CombatData.TurnOrder.Add(CombatData.DefenderPlayer.TruncateToByte());
+        CombatData.TurnOrder.Add(CombatPlayerId.FromInt32(CombatData.DefenderPlayer));
         for (int playerIndex = 0, last = CombatData.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
         {
-            if (CombatData.TurnOrder.IndexOf((byte)playerIndex) == -1)
+            if (!CombatData.TurnOrder.Contains(CombatPlayerId.FromInt32(playerIndex)))
             {
                 if (CombatData.Players.GetPlayers((sbyte)playerIndex).SideIndex == 1)
                 {
-                    CombatData.TurnOrder.Add(playerIndex.TruncateToByte());
+                    CombatData.TurnOrder.Add(CombatPlayerId.FromInt32(playerIndex));
                 }
             }
         }
@@ -224,8 +224,7 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
                         GetEngine().CombatMap.SetSeatedCombatPlayer((sbyte)seated);
                         GetEngine().CombatMap.CenterViewTo(32, 29, 0);
                         GetEngine().CombatMap.Combat.NewRound();
-                        int turnOrder = CombatData.TurnOrder[0];
-                        GetEngine().CombatMap.NewTurn((sbyte)turnOrder);
+                        GetEngine().CombatMap.NewTurn((sbyte)CombatData.TurnOrder[0].Value);
                         result = CombatResult.Busy;
                         SetTerminatedHandler(_ => GetEngine().CombatMap.EndCombat());
                         SetLogCombatActions(1);

@@ -244,7 +244,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         {
             for (int i = 0; i < magic.Spells.Count; i++)
             {
-                Spell? spell = spells[SpellId.FromInt32(magic.Spells[i])];
+                Spell? spell = spells[magic.Spells[i]];
                 if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat)
                     && troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed)
                 {
@@ -352,7 +352,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         SetLogbookHeader(FormatRound(round.ToString(CultureInfo.InvariantCulture)));
         for (int playerIndex = 0, last = CombatData.TurnOrder.Count - 1; playerIndex <= last; playerIndex++)
         {
-            NewTurn(CombatData.TurnOrder[playerIndex]);
+            NewTurn(CombatData.TurnOrder[playerIndex].Value);
             objects.Clear();
             int index = CombatData.GetCount() - 1;
             for (; index >= 0; index -= 1)

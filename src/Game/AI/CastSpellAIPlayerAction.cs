@@ -14,7 +14,7 @@ namespace Aow.Game.AI;
 public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
 {
     // Spells.PAS:1543
-    // state, casting heroes, idle heroes, pending hero IDs, candidate actions
+    // state, casting heroes, idle heroes, pending heroes, candidate actions
     public CastSpellAIPlayerAction(CustomNode? owner) : base(owner)
     {
         _castingHeroes = [];
@@ -27,9 +27,9 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
 
     private bool IsDone { get; set; }
 
-    private readonly List<int> _castingHeroes;
-    private readonly List<int> _idleHeroes;
-    private readonly List<int> _pendingHeroes;
+    private readonly List<Hero> _castingHeroes;
+    private readonly List<Hero> _idleHeroes;
+    private readonly List<Hero> _pendingHeroes;
     private readonly AICastSpellActionList _castSpellActions;
 
     // Spells.PAS:1561
@@ -45,7 +45,7 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
                 Hero hero = player.Heroes.GetHero(i);
                 if (hero.GetAbilityEnabled(AbilityId.SpellCasting) && hero.Owner is not null)
                 {
-                    (hero.CastingSpellId is null ? _idleHeroes : _castingHeroes).Add(hero.UnitId);
+                    (hero.CastingSpellId is null ? _idleHeroes : _castingHeroes).Add(hero);
                 }
             }
         }
@@ -118,9 +118,8 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
                 if (_pendingHeroes.Count != 0)
                 {
                     done = false;
-                    int heroId = _pendingHeroes[0];
-                    hero = GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(heroId);
-                    if (hero is not null && hero.Owner is not null && !hero.UnitStatus.Contains(UnitStatuses.Killed))
+                    hero = _pendingHeroes[0];
+                    if (hero.IsInUnitControl && hero.Owner is not null && !hero.UnitStatus.Contains(UnitStatuses.Killed))
                     {
                         if (hero.CastingSpellId is not null)
                         {
@@ -129,8 +128,8 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
 
                         if (!done)
                         {
-                            _idleHeroes.Add(hero.UnitId);
-                            _ = _castingHeroes.Remove(hero.UnitId);
+                            _idleHeroes.Add(hero);
+                            _ = _castingHeroes.Remove(hero);
                             _ = hero.ExecuteCancelCasting();
                         }
                     }
@@ -161,9 +160,8 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
             case Step.PrefetchIdleHeroes:
                 if (_pendingHeroes.Count != 0)
                 {
-                    int heroId = _pendingHeroes[0];
-                    hero = GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(heroId);
-                    if (hero is not null && !hero.UnitStatus.Contains(UnitStatuses.Killed))
+                    hero = _pendingHeroes[0];
+                    if (hero.IsInUnitControl && !hero.UnitStatus.Contains(UnitStatuses.Killed))
                     {
                         PrefetchCastSpellActions(hero);
                     }
@@ -204,14 +202,14 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
 
                         int index = GetEngine().StrategicMap.Random(candidateCount);
                         AICastSpellAction chosenAction = _castSpellActions.GetCastSpellActions(index);
-                        hero = GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(chosenAction.SourceUnitId);
-                        if (hero is not null && !hero.UnitStatus.Contains(UnitStatuses.Killed))
+                        hero = chosenAction.Source as Hero;
+                        if (hero is { IsInUnitControl: true } && !hero.UnitStatus.Contains(UnitStatuses.Killed))
                         {
                             AICastSpellAction action = _castSpellActions.GetCastSpellActions(index);
                             if (GetEngine().GamePack.SpellControl[action.SpellId].AIExecuteCastSpellAction(hero))
                             {
-                                _castingHeroes.Add(hero.UnitId);
-                                _ = _idleHeroes.Remove(hero.UnitId);
+                                _castingHeroes.Add(hero);
+                                _ = _idleHeroes.Remove(hero);
                                 done = true;
                             }
                         }

@@ -49,7 +49,7 @@ public sealed record SuggestAllianceBreak(int Gold = 0, int Mana = 0) : OfferPro
     public override DiplomaticActionReaction RejectReaction(DiplomaticAction action)
         => Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) == DiplomaticRelation.Alliance ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
 
-    public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<byte> idealPeace, List<byte> idealWar)
+    public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<PlayerId> idealPeace, List<PlayerId> idealWar)
     {
         _ = Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) != DiplomaticRelation.Alliance
             ? action.Accept()

@@ -44,11 +44,11 @@ public sealed class CombatDataTests
             data.CombatObjects = new ObservedNode();
         }
         OwningNode node = data.CombatObjects;
-        List<byte> defeated = data.DefeatedLeaders;
-        List<byte> involved = data.InvolvedLeaders;
+        List<CombatPlayerId> defeated = data.DefeatedLeaders;
+        List<CombatPlayerId> involved = data.InvolvedLeaders;
         ObservedChild child = new(node);
-        defeated.Add(3);
-        involved.Add(4);
+        defeated.Add(new CombatPlayerId(3));
+        involved.Add(new CombatPlayerId(4));
         Assert.Same(child, Assert.Single(((IOwner)node).Children.Cast<object>()));
         data.Dispose();
         Assert.Equal(1, child.DestroyCount);
@@ -79,11 +79,11 @@ public sealed class CombatDataTests
             WallType = 2,
             WallBreached = true
         };
-        data.DefeatedLeaders.Add(3);
-        data.DefeatedLeaders.Add(5);
-        data.TurnOrder.Add(2);
-        data.TurnOrder.Add(1);
-        data.InvolvedLeaders.Add(4);
+        data.DefeatedLeaders.Add(new CombatPlayerId(3));
+        data.DefeatedLeaders.Add(new CombatPlayerId(5));
+        data.TurnOrder.Add(new CombatPlayerId(2));
+        data.TurnOrder.Add(new CombatPlayerId(1));
+        data.InvolvedLeaders.Add(new CombatPlayerId(4));
         try
         {
             byte[] before = Save(data);

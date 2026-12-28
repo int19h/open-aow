@@ -10,7 +10,6 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Terrain;
-using Aow.Rtl;
 using Aow.Rtl.Host;
 namespace Aow.Game.Combat;
 
@@ -329,7 +328,7 @@ public class CombatUnit : CombatObject
         base.Initialize(combat);
         if (Troop is Leader)
         {
-            combat.CombatData.InvolvedLeaders.Add(CombatPlayer.TruncateToByte());
+            combat.CombatData.InvolvedLeaders.Add(CombatPlayerId.FromInt32(CombatPlayer));
         }
     }
 
@@ -563,7 +562,7 @@ public class CombatUnit : CombatObject
         ResetTargets();
         if (Troop is Leader)
         {
-            Combat.CombatData.DefeatedLeaders.Add(CombatPlayer.TruncateToByte());
+            Combat.CombatData.DefeatedLeaders.Add(CombatPlayerId.FromInt32(CombatPlayer));
         }
 
         Combat.ObjectDestroyed(this);
@@ -607,7 +606,7 @@ public class CombatUnit : CombatObject
             ResetTargets();
             if (Troop is Leader)
             {
-                Combat.CombatData.DefeatedLeaders.Add(CombatPlayer.TruncateToByte());
+                Combat.CombatData.DefeatedLeaders.Add(CombatPlayerId.FromInt32(CombatPlayer));
             }
 
             Combat.ObjectDestroyed(this);

@@ -458,8 +458,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         int unitsToIndependentRelation = UnitList.UnitsToIndependentRelation(defenders, defaultRelation: 5);
         HuntAIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup<HuntAIGroup>(PlayerId.Independent, relation: unitsToIndependentRelation);
         _ = group.AddUnits(defenders.Units);
-        group.TargetUnitIds.AddRange(
-            attackers.Reverse().Where(static troop => troop.Player != PlayerId.Independent).Select(static troop => troop.UnitId));
+        group.Targets.AddRange(
+            attackers.Reverse().Where(static troop => troop.Player != PlayerId.Independent).Select(static troop => new HuntTarget(troop)));
     }
 
     // Structur.PAS:1130

@@ -184,7 +184,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                             int unitsToIndependentRelation = UnitList.UnitsToIndependentRelation(movedUnits, defaultRelation: 5);
                             HuntAIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup<HuntAIGroup>(PlayerId.Independent, relation: unitsToIndependentRelation);
                             _ = group.AddUnits(movedUnits.Units);
-                            group.TargetUnitIds.Add(source.UnitId);
+                            group.Targets.Add(new HuntTarget(source));
                         }
 
                         movedUnits.Dispose();

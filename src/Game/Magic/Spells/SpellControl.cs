@@ -161,17 +161,16 @@ public sealed class SpellControl(CustomNode? owner) : EngineObject(owner)
     // Spells.PAS:674
     public SpellId? GetRandomSpell(int minLevel, int maxLevel, MagicSpheres spheres)
     {
-        List<int> candidates = [];
+        List<SpellId> candidates = [];
         foreach (CatalogSlot<Spell?> row in CatalogSequence.Reverse(RegisteredSpells))
         {
             Spell? spell = row.Entry;
             if (spell is not null && spheres.Contains(spell.MagicSphere.ToFlag()) && spell.SpellLevel >= minLevel && spell.SpellLevel <= maxLevel)
             {
-                candidates.Add(row.Slot);
+                candidates.Add(SpellId.FromInt32(row.Slot));
             }
         }
 
-        int result = candidates.Count != 0 ? candidates[GetEngine().StrategicMap.Random(candidates.Count)] : 0;
-        return SpellId.FromOriginal(result);
+        return candidates.Count != 0 ? candidates[GetEngine().StrategicMap.Random(candidates.Count)] : null;
     }
 }

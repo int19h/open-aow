@@ -17,6 +17,8 @@ public sealed class CombatPlayerList(CustomNode? owner) : OwningNode(owner), ICh
     // Combat2.pas:132
     public CombatPlayer GetPlayers(sbyte index) => this[index];
 
+    public CombatPlayer GetPlayers(CombatPlayerId id) => this[id.Index];
+
     // The combat setup of the caller holds only the named player kind, so the cast never fails there.
     public T GetPlayers<T>(sbyte index) where T : CombatPlayer => (T)this[index];
 
