@@ -19,7 +19,7 @@ internal static class RosterTables
         GamePack gamePack = engine.GamePack;
         UnitResource? resource = gamePack.UnitResources.GetUnitResourceOrNull(unitIndex);
         int? result;
-        if (resource is not null && resource.GetTransportCapacity() == 0)
+        if (resource is not null && resource.TransportCapacity == 0)
         {
             int relationValue;
             if (player != PlayerId.Independent)

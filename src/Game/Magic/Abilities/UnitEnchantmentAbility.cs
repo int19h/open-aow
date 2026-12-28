@@ -25,18 +25,18 @@ public class UnitEnchantmentAbility : AdjustableAbility
     {
         if (owner is not null)
         {
-            switch (GetDurationMode())
+            switch (DurationMode)
             {
                 case DurationMode.CombatTurn:
                     // Every enchantment that counts turns has a duration. For a save without one the label shows
                     // the stored number, as in the original.
                     int duration2 = CountDomain.WholeOrByte(GetDuration(owner) ?? CountDomain.StoredForEver);
                     int totalDuration2 = TotalDuration ?? CountDomain.StoredForEver;
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DurationCombatTurnFormat), arguments: [duration2.ToString(CultureInfo.InvariantCulture), totalDuration2.ToString(CultureInfo.InvariantCulture)]);
+                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.DurationCombatTurnFormat), arguments: [duration2.ToString(CultureInfo.InvariantCulture), totalDuration2.ToString(CultureInfo.InvariantCulture)]);
                     return $"{base.GetName(owner)} {formattedText}";
                 case DurationMode.EntireCombat:
                     string name = base.GetName(owner);
-                    string durationEntireCombat = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DurationEntireCombatText);
+                    string durationEntireCombat = AbilityRules.TranslateResourceString(Engine, text: GameText.DurationEntireCombatText);
                     return $"{name} {durationEntireCombat}";
                 case DurationMode.None:
                 case DurationMode.Day:
@@ -60,16 +60,16 @@ public class UnitEnchantmentAbility : AdjustableAbility
             Troop? source = strategicMap.UnitControl.FindUnit(data.Enchantment.UnitId);
             // { Original also reports player zero as unknown. }
             return data.Enchantment.Source <= 0
-                ? AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.UnknownText)
+                ? AbilityRules.TranslateResourceString(Engine, text: GameTables.UnknownText)
                 : source is not null && PlayerIdExtensions.ToOriginal(source.Player) == data.Enchantment.Source
-                    ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ManaText)
+                    ? AbilityRules.TranslateResourceString(Engine, text: GameText.ManaText)
                     // A map with fixed leaders can have a player without one (deviations.md section 142).
                     : strategicMap.Players.GetPlayers(data.Enchantment.Source).Leader?.HeroName
-                        ?? AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.UnknownText);
+                        ?? AbilityRules.TranslateResourceString(Engine, text: GameTables.UnknownText);
         }
         else
         {
-            return AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.UnknownText);
+            return AbilityRules.TranslateResourceString(Engine, text: GameTables.UnknownText);
         }
     }
 
@@ -141,7 +141,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
     // AoWAb.PAS:970
     public override void NewCombatTurn(CombatObject combatObject, CombatPlayerId combatPlayer)
     {
-        if (GetDurationMode() == DurationMode.CombatTurn)
+        if (DurationMode == DurationMode.CombatTurn)
         {
             // The combat object runs its own abilities, so it has an ability owner.
             UnitEnchantmentAbilityData? data = combatObject.AbilityOwner!.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId);
@@ -168,7 +168,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
     // AoWAb.PAS:777
     public override void CombatDone(CombatObject combatObject)
     {
-        switch (GetDurationMode())
+        switch (DurationMode)
         {
             case DurationMode.CombatTurn:
             case DurationMode.EntireCombat:
@@ -184,7 +184,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
 
     // AoWAb.PAS:714. An enchantment of a unit counts the turns of a battle or nothing. The original also counts
     // days here (AoWAb.PAS:943), and no enchantment of it asks for that.
-    public virtual DurationMode GetDurationMode() => DurationMode.None;
+    public virtual DurationMode DurationMode => DurationMode.None;
 
     // AoWAb.PAS:933. Null is permanent.
     public virtual int? GetDuration(AbilityOwner owner)

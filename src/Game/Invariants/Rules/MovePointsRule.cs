@@ -62,7 +62,7 @@ public sealed class MovePointsRule : InvariantRule
                 continue;
             }
 
-            int movePoints = troop.GetMovePoints();
+            int movePoints = troop.MovePoints;
             int moves = troop.Moves;
             if (movePoints < 0 || (!world.EmulateOriginalBugs && movePoints > moves))
             {

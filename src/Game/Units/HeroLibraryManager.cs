@@ -50,7 +50,7 @@ public sealed class HeroLibraryManager : EngineObject
             return;
         }
 
-        string directory = ExtractFilePath(GetEngine().HssFileName);
+        string directory = ExtractFilePath(Engine.HssFileName);
         if (persister.Loading)
         {
             ReadUserLibraries();
@@ -60,12 +60,12 @@ public sealed class HeroLibraryManager : EngineObject
             }
             else
             {
-                GetEngine().ReadFromFile($"{directory}Heroes.PFS", SystemLibrary, progress: null);
+                Engine.ReadFromFile($"{directory}Heroes.PFS", SystemLibrary, progress: null);
             }
         }
         else
         {
-            if (!GetEngine().WriteToFile($"{directory}Heroes.PFS", SystemLibrary, progress: null))
+            if (!Engine.WriteToFile($"{directory}Heroes.PFS", SystemLibrary, progress: null))
             {
                 persister.Object("SystemLibrary", objectValue: SystemLibrary);
             }
@@ -78,7 +78,7 @@ public sealed class HeroLibraryManager : EngineObject
     public HeroLibrary this[int index] => _libraries.GetChildInRange<HeroLibrary>(index);
 
     // Hero.PAS:2680
-    public int GetCount() => _libraries.GetCount();
+    public int Count => _libraries.Count;
 
     // Hero.PAS:2683
     public void ReadUserLibraries()
@@ -88,10 +88,10 @@ public sealed class HeroLibraryManager : EngineObject
         _ = _libraries.AddChild(SystemLibrary);
         // Both extensions list, and a list present in both forms loads its own document once
         // (own-formats.md 4.2).
-        foreach (string listed in FileBoundary.FindDocuments($"{GetEngine().StartupDirectory}User\\", kind: DocumentKind.HeroList))
+        foreach (string listed in FileBoundary.FindDocuments($"{Engine.StartupDirectory}User\\", kind: DocumentKind.HeroList))
         {
             HeroLibrary library = new(null) { Holder = CreationHolder() };
-            string fileName = $"{GetEngine().StartupDirectory}User\\{listed}";
+            string fileName = $"{Engine.StartupDirectory}User\\{listed}";
             try
             {
                 List<DroppedObject> dropped = [];
@@ -99,7 +99,7 @@ public sealed class HeroLibraryManager : EngineObject
                 if (dropped.Count != 0)
                 {
                     _writeRefusals.Add(library);
-                    GetEngine().DeferUserMessage($"The hero list {listed} loaded without {dropped.Count} objects. Its file will not be written again.");
+                    Engine.DeferUserMessage($"The hero list {listed} loaded without {dropped.Count} objects. Its file will not be written again.");
                 }
 
                 library.SetOwner(_libraries);
@@ -108,7 +108,7 @@ public sealed class HeroLibraryManager : EngineObject
             {
                 HostLog.Error(RtlHost.Logger, text: error.Record.ToString());
                 string sentence = error.Record.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : "The list was not read.";
-                GetEngine().DeferUserMessage($"The hero list {listed} was not loaded: {sentence}");
+                Engine.DeferUserMessage($"The hero list {listed} was not loaded: {sentence}");
                 library.Dispose();
             }
             catch
@@ -121,7 +121,7 @@ public sealed class HeroLibraryManager : EngineObject
     // Hero.PAS:2703
     public void WriteUserLibraries()
     {
-        for (int i = 1, last = _libraries.GetCount() - 1; i <= last; i++)
+        for (int i = 1, last = _libraries.Count - 1; i <= last; i++)
         {
             HeroLibrary library = this[i];
             string name = library.GetName();
@@ -136,14 +136,14 @@ public sealed class HeroLibraryManager : EngineObject
                 continue;
             }
 
-            library.SaveToFile($"{GetEngine().StartupDirectory}User\\{fileName}");
+            library.SaveToFile($"{Engine.StartupDirectory}User\\{fileName}");
         }
     }
 
     // Hero.PAS:2713
     public int IndexOfLibraryName(string name)
     {
-        int result = _libraries.GetCount();
+        int result = _libraries.Count;
         while (result != 0)
         {
             result -= 1;
@@ -183,7 +183,7 @@ public sealed class HeroLibraryManager : EngineObject
             {
                 LibraryName = libraryName
             };
-            result.SaveToFile($"{GetEngine().StartupDirectory}Release\\{libraryName}{FileBoundary.WriteExtension(DocumentKind.HeroList)}");
+            result.SaveToFile($"{Engine.StartupDirectory}Release\\{libraryName}{FileBoundary.WriteExtension(DocumentKind.HeroList)}");
         }
         else
         {

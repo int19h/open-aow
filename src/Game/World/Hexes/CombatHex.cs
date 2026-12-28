@@ -25,14 +25,14 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
+                _ = base.Resource.Engine.GamePack.CombatHexes.Place(Engine.CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
             }
             else
             {
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: TerrainType.Water);
+                _ = base.Resource.Engine.GamePack.CombatHexes.Place(Engine.CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: TerrainType.Water);
             }
         }
     }
@@ -237,7 +237,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
         public override void AttachToEngineAfterChildren(GameEngine engine)
         {
             base.AttachToEngineAfterChildren(engine);
-            TransitionLibrary = GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TCombat\\Base_Hex\\CTransHx.ILB");
+            TransitionLibrary = Engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TCombat\\Base_Hex\\CTransHx.ILB");
         }
 
         private bool IsUnregisteredTerrain()

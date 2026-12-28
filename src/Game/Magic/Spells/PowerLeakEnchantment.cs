@@ -15,7 +15,7 @@ public class PowerLeakEnchantment : GlobalEnchantment
     public PowerLeakEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.PowerLeakText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: GameText.PowerLeakText);
         EnchantmentType = GlobalEnchantmentType.PowerLeak;
         DispelMana = 25;
     }
@@ -27,9 +27,9 @@ public class PowerLeakEnchantment : GlobalEnchantment
     public override bool Deactivate(PlayerId? player)
     {
         _ = base.Deactivate(player);
-        for (int i = GetEngine().StrategicMap.Players.Count - 1; i >= 0; i--)
+        for (int i = Engine.StrategicMap.Players.Count - 1; i >= 0; i--)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(i).MagicControl.Update();
+            Engine.StrategicMap.Players.GetPlayers(i).MagicControl.Update();
         }
 
         return true;
@@ -39,9 +39,9 @@ public class PowerLeakEnchantment : GlobalEnchantment
     public override bool Activate(PlayerId? player)
     {
         _ = base.Activate(player);
-        for (int i = GetEngine().StrategicMap.Players.Count - 1; i >= 0; i--)
+        for (int i = Engine.StrategicMap.Players.Count - 1; i >= 0; i--)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(i).MagicControl.Update();
+            Engine.StrategicMap.Players.GetPlayers(i).MagicControl.Update();
         }
 
         return true;

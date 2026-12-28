@@ -40,6 +40,7 @@ public partial class GameEngine : OwningNode
 {
     internal event EventHandler<DebugMessageEventArgs>? DebugMessageWritten;
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private string _startupDirectory = "";
 
     public EngineUsers User { get; private set; }
@@ -66,7 +67,7 @@ public partial class GameEngine : OwningNode
     private protected sealed override void ReadConstructionState(object? state) => _isFullEngine = state is EngineBuild.Full;
 
     // Engine.pas:8814
-    public override GameEngine GetEngine() => this;
+    public override GameEngine Engine => this;
 
     public GameEngine(CustomNode? owner) : this(null, owner: owner, playerInput: PlayerInput.Unattended) { }
 
@@ -159,9 +160,6 @@ public partial class GameEngine : OwningNode
         }
     }
 
-    // Engine.pas:8771
-    public virtual void SetStartupDirectory(string value) => _startupDirectory = value;
-
     // Engine.pas:8766. A bare engine has no registry, so it keeps this body. Create has already
     // run InitializeBeforeInherited, and that path keeps the AoWEngine body.
     public virtual void UpdateStartupDirectory()
@@ -173,21 +171,16 @@ public partial class GameEngine : OwningNode
             return;
         }
 
-        if (!IsEmpty(Registry.GetStartupDirectory()))
-        {
-            SetStartupDirectory(Registry.GetStartupDirectory());
-        }
-        else
-        {
-            SetStartupDirectory(ExtractFilePath(LegacyApplication.Application.ExeName));
-        }
+        StartupDirectory = !IsEmpty(Registry.GetStartupDirectory())
+            ? Registry.GetStartupDirectory()
+            : ExtractFilePath(LegacyApplication.Application.ExeName);
 
         // An empty startup directory stays empty on this path and on the bare
         // engine path above. A lone backslash names the root, not the current
         // directory, and no caller earns it from an empty name.
         if (StartupDirectory.Length > 0 && StartupDirectory[^1] != 92)
         {
-            SetStartupDirectory($"{StartupDirectory}\\");
+            StartupDirectory = $"{StartupDirectory}\\";
         }
 
         GameReadFailures.UseGameFolder(StartupDirectory);
@@ -611,7 +604,12 @@ public partial class GameEngine : OwningNode
     public EngineObjectEditorList Editors { get; }
     public ControlStyleNode ControlNode { get; }
 
-    public string StartupDirectory { get => _startupDirectory; set => SetStartupDirectory(value); }
+    public string StartupDirectory
+    {
+        get => _startupDirectory;
+        set => _startupDirectory = value;
+    }
+
     public EngineModes Options { get; internal set; }
 
     // Engine.pas:9127

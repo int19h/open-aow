@@ -20,7 +20,7 @@ public class TownQuake : CityTargetSpell
     // CitySpells.pas:764
     public TownQuake(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.TownQuake)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_townQuakeText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_townQuakeText);
         CityTargetMode = CityTargetModes.Enemy;
     }
 
@@ -56,7 +56,7 @@ public class TownQuake : CityTargetSpell
                 {
                     Holder = CreationHolder()
                 };
-                if (GetEngine().StrategicMap.Random(10) < 7)
+                if (Engine.StrategicMap.Random(10) < 7)
                 {
                     targetCity.SetWallType(0);
                 }
@@ -90,10 +90,10 @@ public class TownQuake : CityTargetSpell
     {
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_townQuakeDamageText),
+            ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_townQuakeDamageText),
             Player = source.Player,
         };
-        string townQuake = AbilityRules.TranslateResourceString(GetEngine(), text: s_townQuakeText);
+        string townQuake = AbilityRules.TranslateResourceString(Engine, text: s_townQuakeText);
         _ = log.ArmyMessages.Add(townQuake);
         log.ArmyIcon = 2;
         log.ArmyView.Setup(armyHexSprite.Army, selection: 255);

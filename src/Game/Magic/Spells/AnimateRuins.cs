@@ -23,7 +23,7 @@ public class AnimateRuins : CityTargetSpell
     // CitySpells.pas:915
     public AnimateRuins(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AnimateRuins)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_animateRuinsText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_animateRuinsText);
         CityTargetMode = CityTargetModes.Enemy | CityTargetModes.Razed;
     }
 
@@ -35,8 +35,8 @@ public class AnimateRuins : CityTargetSpell
         {
             targetCity = tokenEvent.GetSelectedCity();
             LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = source.Player };
-            string animateRuins = AbilityRules.TranslateResourceString(GetEngine(), text: s_animateRuinsText);
-            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), args: [animateRuins]);
+            string animateRuins = AbilityRules.TranslateResourceString(Engine, text: s_animateRuinsText);
+            log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), args: [animateRuins]);
             log.SetLocation(level: targetCity.HexLevel, y: targetCity.HexY, x: targetCity.HexX);
             EventLog.DistributeLocationEventLog(y: targetCity.HexY, mapLevel: targetCity.HexLevel, x: targetCity.HexX, log: log, player: source.Player, execute: false);
             PlayDefaultCityEffects(source, targetCity);
@@ -51,7 +51,7 @@ public class AnimateRuins : CityTargetSpell
                 int hexLevel2 = targetCity.HexLevel;
                 int hexY2 = targetCity.HexY;
                 int targetCityHexX = targetCity.HexX;
-                _ = GetEngine().StrategicMap.PlaceHex(animation, targetCityHexX, hexY2, mapLevel: hexLevel2);
+                _ = Engine.StrategicMap.PlaceHex(animation, targetCityHexX, hexY2, mapLevel: hexLevel2);
             }
 
             return true;
@@ -61,15 +61,15 @@ public class AnimateRuins : CityTargetSpell
             if (executeCount == 50)
             {
                 targetCity = tokenEvent.GetSelectedCity();
-                targetCity.SetRace(RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(source.Player).PlayerRace));
+                targetCity.SetRace(RaceNumber.ToOriginal(Engine.StrategicMap.Players.GetPlayers(source.Player).PlayerRace));
                 targetCity.SetRazed(false);
                 int citySize = targetCity.Size;
-                int count = GetEngine().StrategicMap.Random(citySize * 2) + 1;
+                int count = Engine.StrategicMap.Random(citySize * 2) + 1;
                 for (int i = 0; i <= count; i++)
                 {
                     Unit unit = new(null) { Holder = CreationHolder() };
-                    int random = GetEngine().StrategicMap.Random(2);
-                    unit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(UndeadUnitResourceIds[random]));
+                    int random = Engine.StrategicMap.Random(2);
+                    unit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(UndeadUnitResourceIds[random]));
                     int hexLevel = targetCity.HexLevel;
                     int hexY = targetCity.HexY;
                     _ = unit.Place(targetCity.HexX, hexY, mapLevel: hexLevel, source.Player, mode: UnitPlaceModes.ScanArea);
@@ -90,7 +90,7 @@ public class AnimateRuins : CityTargetSpell
     public override bool ValidTargetCity(Troop source, City targetCity)
     {
         bool result = base.ValidTargetCity(source, targetCity);
-        return result && targetCity.GetRazed();
+        return result && targetCity.IsRazed;
     }
 
     // CitySpells.pas:930
@@ -99,7 +99,7 @@ public class AnimateRuins : CityTargetSpell
         // The spell builds an image sequence. Another animation fails. Null stays null.
         ImageSequenceAnimation imageSequenceAnimation = (ImageSequenceAnimation)animation;
         // The spell sets the sequence before it places the animation.
-        if (imageSequenceAnimation.ImageSequence!.GetUnloopedFrameIndex(imageSequenceAnimation.FrameCounter) == 0 && GetEngine().AnimationDetail != 0)
+        if (imageSequenceAnimation.ImageSequence!.GetUnloopedFrameIndex(imageSequenceAnimation.FrameCounter) == 0 && Engine.AnimationDetail != 0)
         {
             // The sample is presentation: it comes from the sound generator (issue 417).
             int random = SoundRandom.Pick(2);

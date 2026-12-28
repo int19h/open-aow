@@ -29,6 +29,6 @@ public partial class Shipyard(CustomNode? owner) : ProductionPlace(owner)
         public override int ResourceUserClassId() => Shipyard.ClassId;
 
         // Shipyard.pas:69
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ShipyardText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: GameText.ShipyardText);
     }
 }

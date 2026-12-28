@@ -91,7 +91,7 @@ public class ItemList(CustomNode? owner) : ObservableNode(owner), IChildList<Ite
     public virtual Item? GetItem(int index) => Items.GetItem(index);
 
     // Army.PAS:4596
-    public virtual MapCoordinate GetLocation() => MapCoordinate.None;
+    public virtual MapCoordinate Location => MapCoordinate.None;
 
     // Army.PAS:4570
     public Item? FindItem(int itemId) => Items.FindItem(itemId);

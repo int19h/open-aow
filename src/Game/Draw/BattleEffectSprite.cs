@@ -46,7 +46,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
     public override void Activate()
     {
         base.Activate();
-        GetEngine().CombatMap.FrameStarted += NewFrame;
+        Engine.CombatMap.FrameStarted += NewFrame;
         Frame = -1;
     }
 
@@ -65,7 +65,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
         int j;
         void MakeCloud(int count, int radius)
         {
-            GameEngine gameEngine = GetEngine();
+            GameEngine gameEngine = Engine;
             for (int n = 1; n <= count - 1; n++)
             {
                 effect = gameEngine.CombatMap.AddEffect(BattleEffectType.CloudPuff);
@@ -99,7 +99,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
             effect = null;
             Point3D? pathY = Path[Frame];
             (i, j) = HexGeometry.PixelToHex(Path[Frame].X, vertical: pathY.Y);
-            CombatMap combatMap = GetEngine().CombatMap;
+            CombatMap combatMap = Engine.CombatMap;
             if (combatMap.MapContainer.MapLevels[0].Field[i, j].TerrainNumber == TerrainType.Water.ToOriginal())
             {
                 effect = combatMap.AddEffect(BattleEffectType.HitWater);
@@ -149,7 +149,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                 float speed;
                 float vz;
                 float gravity;
-                GameEngine engine = GetEngine();
+                GameEngine engine = Engine;
                 switch (EffectType)
                 {
                     case BattleEffectType.Arrow:
@@ -922,7 +922,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 int sum46 = TacticalArithmetic.Add(count7, right: 20, procedure: "TfxHS.NewFrame");
                                 if (Frame >= sum46)
                                 {
-                                    if (Target is not null && Target.GetEnabled())
+                                    if (Target is not null && Target.IsEnabled)
                                     {
                                         if (engine.CombatMap.PlaySounds)
                                         {
@@ -951,7 +951,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(0);
                                     }
 
-                                    if (Target is not null && Target.GetEnabled())
+                                    if (Target is not null && Target.IsEnabled)
                                     {
                                         int count8 = Path.Count;
                                         int difference56 = TacticalArithmetic.Subtract(Frame, right: 20, procedure: "TfxHS.NewFrame");
@@ -1798,13 +1798,13 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                             case 95:
                                 {
                                     i = 0;
-                                    int difference141 = TacticalArithmetic.Subtract(engine.CombatMap.Combat.CombatData.GetCount(), right: 1, procedure: "TfxHS.NewFrame");
+                                    int difference141 = TacticalArithmetic.Subtract(engine.CombatMap.Combat.CombatData.Count, right: 1, procedure: "TfxHS.NewFrame");
                                     int last = difference141;
                                     for (; i <= last; i += 1)
                                     {
                                         // The effect names one unit of the side that it helps.
                                         CombatMap engineCombatMap = engine.CombatMap;
-                                        if (engineCombatMap.Combat.CombatData.GetObjects(i) is CombatUnit && engineCombatMap.Combat.CombatData.GetObjects(i).GetEnabled() && engineCombatMap.Combat.CombatData.GetObjects(i).CombatPlayer == Target!.CombatPlayer)
+                                        if (engineCombatMap.Combat.CombatData.GetObjects(i) is CombatUnit && engineCombatMap.Combat.CombatData.GetObjects(i).IsEnabled && engineCombatMap.Combat.CombatData.GetObjects(i).CombatPlayer == Target!.CombatPlayer)
                                         {
                                             effect = engineCombatMap.AddEffect(BattleEffectType.GeyserWater);
                                             int hexY = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.HexY;
@@ -1830,12 +1830,12 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 {
                                     i = 0;
                                     CombatMap subtractCombatMap = engine.CombatMap;
-                                    int difference143 = TacticalArithmetic.Subtract(subtractCombatMap.Combat.CombatData.GetCount(), right: 1, procedure: "TfxHS.NewFrame");
+                                    int difference143 = TacticalArithmetic.Subtract(subtractCombatMap.Combat.CombatData.Count, right: 1, procedure: "TfxHS.NewFrame");
                                     int last = difference143;
                                     for (; i <= last; i += 1)
                                     {
                                         // The effect names one unit of the side that it helps.
-                                        if (subtractCombatMap.Combat.CombatData.GetObjects(i) is CombatUnit && subtractCombatMap.Combat.CombatData.GetObjects(i).GetEnabled() && subtractCombatMap.Combat.CombatData.GetObjects(i).CombatPlayer == Target!.CombatPlayer)
+                                        if (subtractCombatMap.Combat.CombatData.GetObjects(i) is CombatUnit && subtractCombatMap.Combat.CombatData.GetObjects(i).IsEnabled && subtractCombatMap.Combat.CombatData.GetObjects(i).CombatPlayer == Target!.CombatPlayer)
                                         {
                                             effect = subtractCombatMap.AddEffect(BattleEffectType.PrayerGlow);
                                             int hexY = subtractCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.HexY;
@@ -1885,7 +1885,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                         {
                             case 150:
                                 Frame = -1;
-                                if (Target is not null && Target.GetEnabled())
+                                if (Target is not null && Target.IsEnabled)
                                 {
                                     if (engine.CombatMap.PlaySounds)
                                     {
@@ -1896,7 +1896,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     Target.UnitHexSprite.Busy = false;
                                 }
 
-                                if (Target is not null && Target.Troop.GetMoveTypes().Contains(MoveTypes.Flying))
+                                if (Target is not null && Target.Troop.MoveTypes.Contains(MoveTypes.Flying))
                                 {
                                     Target = null;
                                 }
@@ -1908,7 +1908,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(0);
                                 }
 
-                                if (Target is not null && Target.GetEnabled())
+                                if (Target is not null && Target.IsEnabled)
                                 {
                                     int random = PresentationRandom.Draw(2);
                                     int product9 = TacticalArithmetic.Multiply(Frame, right: 3, procedure: "TfxHS.NewFrame");
@@ -1946,7 +1946,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
 
                                 break;
                             case >= 125 and <= 149:
-                                if (Target is not null && Target.GetEnabled())
+                                if (Target is not null && Target.IsEnabled)
                                 {
                                     int difference147 = TacticalArithmetic.Subtract(Frame, right: 150, procedure: "TfxHS.NewFrame");
                                     int product12 = TacticalArithmetic.Multiply(difference147, right: 6, procedure: "TfxHS.NewFrame");

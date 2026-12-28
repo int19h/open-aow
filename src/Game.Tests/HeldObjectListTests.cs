@@ -124,7 +124,7 @@ public sealed class HeldObjectListTests
 
             action.ProcessStates();
 
-            Assert.Equal(0, casts.GetCount());
+            Assert.Equal(0, casts.Count);
             Assert.Equal(0, QueueCount(action, listName: "_castingHeroes"));
         }
         finally
@@ -160,7 +160,7 @@ public sealed class HeldObjectListTests
         StructureAIPlayerAction action = new(null) { Holder = EngineFixture.Engine, Control = scope.Map.Players[PlayerId.Player1].AIControl };
         try
         {
-            Assert.False(scope.Map.Players[PlayerId.Player1].GetBusy());
+            Assert.False(scope.Map.Players[PlayerId.Player1].IsBusy);
             Assert.True(action.Activate());
             // The turn of the third structure razes the second.
             queued[2].TurnTaken = () => structures.Unregister(queued[1]);

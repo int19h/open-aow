@@ -15,9 +15,9 @@ public sealed record DeclareWar : DiplomaticProposal
 
     public override int Icon => 9;
 
-    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: GameText.DeclareWarText);
+    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.Engine, text: GameText.DeclareWarText);
 
-    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: GameTables.WarText);
+    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.Engine, text: GameTables.WarText);
 
     public override int MiddleIcon(DiplomaticAction action) => 0x15;
 
@@ -27,13 +27,13 @@ public sealed record DeclareWar : DiplomaticProposal
     public override void Sent(DiplomaticAction action)
     {
         action.ApplyRelationModifiers();
-        StrategicMap strategicMap = action.GetEngine().StrategicMap;
+        StrategicMap strategicMap = action.Engine.StrategicMap;
         strategicMap.Players.GetPlayers(action.Target).PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Source)));
         strategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.War);
-        if (action.Source == action.GetEngine().StrategicMap.SeatedPlayer)
+        if (action.Source == action.Engine.StrategicMap.SeatedPlayer)
         {
-            string warDeclared = AbilityRules.TranslateResourceString(action.GetEngine(), text: s_warDeclaredText);
-            action.GetEngine().StrategicMap.ShowMessage(warDeclared);
+            string warDeclared = AbilityRules.TranslateResourceString(action.Engine, text: s_warDeclaredText);
+            action.Engine.StrategicMap.ShowMessage(warDeclared);
         }
 
         Broadcast(action, excludedPlayer: null, viewer: action.Target);
@@ -44,11 +44,11 @@ public sealed record DeclareWar : DiplomaticProposal
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)
     {
-        return player == action.Source && Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.War
-? RaceModifier(modifier: Relation(action.Source, second: action.Target, engine: action.GetEngine()) == DiplomaticRelation.Alliance
+        return player == action.Source && Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.War
+? RaceModifier(modifier: Relation(action.Source, second: action.Target, engine: action.Engine) == DiplomaticRelation.Alliance
                 ? -60
-                : -20, other: action.Target, raceIndex: raceIndex, engine: action.GetEngine())
-            : player == action.Target && Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.War && action.GetEngine().StrategicMap.Players.GetPlayers(action.Source).PlayerRace == raceIndex
+                : -20, other: action.Target, raceIndex: raceIndex, engine: action.Engine)
+            : player == action.Target && Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.War && action.Engine.StrategicMap.Players.GetPlayers(action.Source).PlayerRace == raceIndex
             ? -20
             : 0;
     }

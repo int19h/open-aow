@@ -64,18 +64,21 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
     public virtual string GetText() => "Default TEventLog";
 
     // EventLog.pas:376
-    public virtual Color GetTextColor()
+    public virtual Color TextColor
     {
-        bool isPlayerValid = PlayerIdExtensions.ToOriginal(Player) > 0;
-        if (isPlayerValid)
+        get
         {
-            int count = GetEngine().StrategicMap.Players.GetCount();
-            isPlayerValid = PlayerIdExtensions.ToOriginal(Player) < count;
+            bool isPlayerValid = PlayerIdExtensions.ToOriginal(Player) > 0;
+            if (isPlayerValid)
+            {
+                int count = Engine.StrategicMap.Players.Count;
+                isPlayerValid = PlayerIdExtensions.ToOriginal(Player) < count;
+            }
+
+            int index = isPlayerValid ? Engine.StrategicMap.Players.GetPlayers(Player).RequiredRace : 12;
+
+            return AbilityRules.RaceColors[index];
         }
-
-        int index = isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Player).RequiredRace : 12;
-
-        return AbilityRules.RaceColors[index];
     }
 
     // EventLog.pas:386
@@ -86,11 +89,11 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
             bool isPlayerValid = PlayerIdExtensions.ToOriginal(Player) > 0;
             if (isPlayerValid)
             {
-                int count = GetEngine().StrategicMap.Players.GetCount();
+                int count = Engine.StrategicMap.Players.Count;
                 isPlayerValid = PlayerIdExtensions.ToOriginal(Player) < count;
             }
 
-            return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace : 12;
+            return isPlayerValid ? Engine.StrategicMap.Players.GetPlayers(Player).PlayerRace : 12;
         }
     }
 
@@ -112,7 +115,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
     // EventLog.pas:449
     public virtual void NotifyLogged(EventLogbook logbook)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.SeatedPlayer == logbook.Player && strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GameOverStatus == GameOverStatus.None)
         {
             PlayLoggedSfx(logbook);
@@ -122,9 +125,9 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
     // EventLog.pas:403
     public virtual bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
-        if (trigger == ExecuteTrigger.User || ((trigger == ExecuteTrigger.Event || (trigger == ExecuteTrigger.NewTurn && GetEngine().StrategicMap.RequestCombatType)) && GetEngine().StrategicMap.SeatedPlayer == Player))
+        if (trigger == ExecuteTrigger.User || ((trigger == ExecuteTrigger.Event || (trigger == ExecuteTrigger.NewTurn && Engine.StrategicMap.RequestCombatType)) && Engine.StrategicMap.SeatedPlayer == Player))
         {
-            GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: isImmediate, done);
+            Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: isImmediate, done);
             return true;
         }
         else
@@ -144,7 +147,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
     /// player's next turn. <paramref name="hasFallen"/> is true when the game ended for this player while the
     /// log waited. The next window is then the one that says so.
     /// </summary>
-    public virtual bool IsDueAfterBattle(PlayerId? seat, bool hasFallen) => !hasFallen && seat == GetEngine().StrategicMap.SeatedPlayer;
+    public virtual bool IsDueAfterBattle(PlayerId? seat, bool hasFallen) => !hasFallen && seat == Engine.StrategicMap.SeatedPlayer;
 
     // EventLog.pas:432
     public virtual void ViewLocation()
@@ -155,28 +158,28 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
         int mapLevel = location.MapLevel;
         if (location.IsPlaced)
         {
-            GetEngine().StrategicMap.CenterViewTo(x, y, mapLevel);
-            GetEngine().StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
+            Engine.StrategicMap.CenterViewTo(x, y, mapLevel);
+            Engine.StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
         }
     }
 
     // EventLog.pas:419
     public void CenterViewTo(int x, int y, int mapLevel)
     {
-        GetEngine().StrategicMap.CenterViewTo(x, y, mapLevel);
-        GetEngine().StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
+        Engine.StrategicMap.CenterViewTo(x, y, mapLevel);
+        Engine.StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
     }
 
     internal static void DistributeEventLog(EventLog log, bool execute)
     {
-        for (int playerNumber = 0, last = log.GetEngine().StrategicMap.Players.GetCount() - 1; playerNumber <= last; playerNumber++)
+        for (int playerNumber = 0, last = log.Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
-            Player? player = log.GetEngine().StrategicMap.Players.GetPlayers(playerNumber);
+            Player? player = log.Engine.StrategicMap.Players.GetPlayers(playerNumber);
             if (player.Status == PlayerStatus.Playing)
             {
-                EventLog copyLog = log.Copy<EventLog>(log.GetEngine());
+                EventLog copyLog = log.Copy<EventLog>(log.Engine);
                 player.EventLogbook.AddEvent(copyLog);
-                if (playerNumber == PlayerIdExtensions.ToOriginal(log.GetEngine().StrategicMap.SeatedPlayer) && execute)
+                if (playerNumber == PlayerIdExtensions.ToOriginal(log.Engine.StrategicMap.SeatedPlayer) && execute)
                 {
                     _ = copyLog.Execute(false, trigger: ExecuteTrigger.Event, done: null);
                 }
@@ -186,15 +189,15 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
 
     internal static void DistributeLocationEventLog(EventLog log, PlayerId? player, int x, int y, sbyte mapLevel, bool execute)
     {
-        for (int playerNumber = 0, last = log.GetEngine().StrategicMap.Players.GetCount() - 1; playerNumber <= last; playerNumber++)
+        for (int playerNumber = 0, last = log.Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
-            StrategicMap strategicMap = log.GetEngine().StrategicMap;
+            StrategicMap strategicMap = log.Engine.StrategicMap;
             Player? targetPlayer = strategicMap.Players.GetPlayers(playerNumber);
             if (targetPlayer.Status == PlayerStatus.Playing && (playerNumber == PlayerIdExtensions.ToOriginal(player) || !strategicMap.FoggedForPlayer(x, y, mapLevel: mapLevel, player: PlayerId.FromOriginal((sbyte)playerNumber))))
             {
-                EventLog copyLog = log.Copy<EventLog>(log.GetEngine());
+                EventLog copyLog = log.Copy<EventLog>(log.Engine);
                 targetPlayer.EventLogbook.AddEvent(copyLog);
-                StrategicMap engineStrategicMap = log.GetEngine().StrategicMap;
+                StrategicMap engineStrategicMap = log.Engine.StrategicMap;
                 if (playerNumber == PlayerIdExtensions.ToOriginal(engineStrategicMap.SeatedPlayer) && engineStrategicMap.Players.GetPlayers(playerNumber).PlayerType == PlayerType.Human && execute)
                 {
                     _ = copyLog.Execute(false, trigger: ExecuteTrigger.Event, done: null);

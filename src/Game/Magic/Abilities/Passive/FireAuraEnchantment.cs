@@ -10,7 +10,7 @@ namespace Aow.Game.Magic.Abilities.Passive;
 public class FireAuraEnchantment : UnitEnchantmentAbility
 {
     // PassiveAb.pas:1294
-    public FireAuraEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.FireAura) => AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FireAuraText);
+    public FireAuraEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.FireAura) => AbilityName = AbilityRules.TranslateResourceString(Engine, text: GameText.FireAuraText);
 
     // PassiveAb.pas:1301
     public override bool Remove(AbilityOwner owner)
@@ -18,13 +18,13 @@ public class FireAuraEnchantment : UnitEnchantmentAbility
         bool result = base.Remove(owner);
         if (result && owner is Troop troop && owner.Owner is Army army)
         {
-            MapCoordinate location = troop.GetLocation();
+            MapCoordinate location = troop.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
             if (location.IsPlaced)
             {
-                MapField mapField = troop.GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
+                MapField mapField = troop.Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
                 army.ValidateTerrain(terrainType: mapField.TerrainNumber, overlayType: mapField.OverlayType.ToOriginal());
             }
         }

@@ -10,7 +10,7 @@ public class FrozenAbility : UnitEnchantmentAbility
     // PassiveAb.pas:649
     public FrozenAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Frozen)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_frozenText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_frozenText);
         AbilityType = AbilityType.Enchantment;
         SelectionTypes = AbilitySelectionTypes.None;
     }
@@ -19,7 +19,7 @@ public class FrozenAbility : UnitEnchantmentAbility
     public override int GetDefense(AbilityOwner? owner) => -2;
 
     // PassiveAb.pas:658
-    public override DurationMode GetDurationMode() => DurationMode.CombatTurn;
+    public override DurationMode DurationMode => DurationMode.CombatTurn;
 
     // PassiveAb.pas:663
     public override int? TotalDuration => 2;

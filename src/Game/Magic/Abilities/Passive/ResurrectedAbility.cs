@@ -9,7 +9,7 @@ public class ResurrectedAbility : AdjustableAbility
     // PassiveAb.pas:892
     public ResurrectedAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Resurrected)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ResurrectedText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: GameText.ResurrectedText);
         AbilityType = AbilityType.Handicap;
         SelectionTypes = AbilitySelectionTypes.None;
     }

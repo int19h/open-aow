@@ -51,7 +51,7 @@ public class Terrain(CustomNode? owner) : TerrainMapObject(owner), IFireTarget, 
     {
         if (Owner.FindOwnedChild(Fire.ClassId) is null)
         {
-            if (GetEngine().StrategicMap.Random(20) == 0)
+            if (Engine.StrategicMap.Random(20) == 0)
             {
                 TerrainMapObjectResource? replacement = FindCompatibleResource(base.Resource.TerrainType, overlayType: 1, decorationType: 0);
                 if (replacement is not null)

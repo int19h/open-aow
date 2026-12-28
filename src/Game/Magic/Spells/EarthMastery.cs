@@ -15,7 +15,7 @@ public class EarthMastery : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:1877
     public EarthMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.EarthMastery)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.EarthMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.EarthMasteryText);
         SpellType = SpellType.Global;
         BaseManaCost = 1;
         SpellLevel = 3;
@@ -28,13 +28,13 @@ public class EarthMastery : GlobalEnchantmentSpell
     public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
-        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Earth, engine: GetEngine());
-        MapCoordinate location = source.GetLocation();
+        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Earth, engine: Engine);
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
-        _ = GetEngine().StrategicMap.AddEffect(WorldEffectType.EarthMastery);
+        _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+        _ = Engine.StrategicMap.AddEffect(WorldEffectType.EarthMastery);
         _ = CastSounds.Play(0);
         CastingDone(source, mana: tokenEvent.EventMana);
         return false;

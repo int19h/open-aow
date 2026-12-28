@@ -13,7 +13,7 @@ public partial class AirNode(CustomNode? owner) : ProductionPlace(owner)
     public new const int ClassId = 133_454;
 
     // AirNode.pas:40
-    public override MagicSphere GetMagicSphere() => MagicSphere.Air;
+    public override MagicSphere MagicSphere => MagicSphere.Air;
 
     public new class Resource : ProductionPlaceResource
     {
@@ -32,7 +32,7 @@ public partial class AirNode(CustomNode? owner) : ProductionPlace(owner)
         public override int ResourceUserClassId() => AirNode.ClassId;
 
         // AirNode.pas:52
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_airNodeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_airNodeText);
 
         private static readonly string s_airNodeText = "Air Node";
 

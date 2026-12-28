@@ -16,7 +16,7 @@ public class SmokeCloudSpell : GlobalTargetSpell
     // GlobalTargetSpells.pas:2325
     public SmokeCloudSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SmokeCloud)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SmokeCloudText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.SmokeCloudText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Fire;
@@ -28,14 +28,14 @@ public class SmokeCloudSpell : GlobalTargetSpell
         // SmokeCloudSpell.TargetSelected constructs the GlobalTargetSpellTokenEvent this spell executes.
         GlobalTargetSpellTokenEvent targetEvent = (GlobalTargetSpellTokenEvent)tokenEvent;
         Troop sourceLocal = targetEvent.Source;
-        _ = GetEngine().StrategicMap.ValidateObservation(sourceLocal.Player, targetEvent.Location.X, targetEvent.Location.Y, targetEvent.Location.MapLevel, radius: 2);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        _ = Engine.StrategicMap.ValidateObservation(sourceLocal.Player, targetEvent.Location.X, targetEvent.Location.Y, targetEvent.Location.MapLevel, radius: 2);
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (targetEvent.Source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(targetEvent.Location.X, targetEvent.Location.Y, mapLevel: targetEvent.Location.MapLevel, radius: 2))
         {
-            _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(targetEvent.EventSpellId))].CastSounds.Play(0);
+            _ = Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(targetEvent.EventSpellId))].CastSounds.Play(0);
         }
 
-        EngineResource? resource = ((CustomNode)(object)GetEngine().GamePack.MapObjectResourceList).FindChild<EngineResource>(SmokeCloud.Resource.ClassId);
+        EngineResource? resource = ((CustomNode)(object)Engine.GamePack.MapObjectResourceList).FindChild<EngineResource>(SmokeCloud.Resource.ClassId);
         if (resource is not null)
         {
             SmokeCloud cloud = resource.CreateResourceUser<SmokeCloud>();
@@ -44,12 +44,12 @@ public class SmokeCloudSpell : GlobalTargetSpell
             cloud.Enchantment.PlayerIndex = source.Player;
             cloud.Enchantment.EnchantmentManaUpkeep = ManaUpkeep;
             cloud.Drifting = false;
-            if (!GetEngine().StrategicMap.PlaceHex(cloud, targetEvent.Location.X, targetEvent.Location.Y, mapLevel: targetEvent.Location.MapLevel))
+            if (!Engine.StrategicMap.PlaceHex(cloud, targetEvent.Location.X, targetEvent.Location.Y, mapLevel: targetEvent.Location.MapLevel))
             {
                 cloud.Dispose();
             }
 
-            GetEngine().GamePack.SpellControl[SpellId].CastingDone(source, mana: targetEvent.EventMana);
+            Engine.GamePack.SpellControl[SpellId].CastingDone(source, mana: targetEvent.EventMana);
         }
 
         return false;
@@ -71,9 +71,9 @@ public class SmokeCloudSpell : GlobalTargetSpell
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
         GlobalTargetSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
         tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
-        TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+        TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
         tokenControl.AddEvent(tokenEvent);
         return true;
     }

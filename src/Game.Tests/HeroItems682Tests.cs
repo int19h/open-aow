@@ -28,7 +28,7 @@ public sealed class HeroItems682Tests(ITestOutputHelper output)
         Hero hero = board.TakeHero();
         Item[] items = GiveItems(board, hero: hero);
         board.Prepare([hero, board.NewUnit("Red Dragon"), board.NewUnit("Red Dragon")], defenders: [board.NewUnit("Human Swordsman")]);
-        _ = board.Map.GetEngine().GamePack.AbilityControl[AbilityId.Decay].Expand(hero);
+        _ = board.Map.Engine.GamePack.AbilityControl[AbilityId.Decay].Expand(hero);
         output.WriteLine(board.Attack(seed: 1));
         Assert.True(hero.HeroStatus.Contains(HeroStatuses.Died));
         AssertOnHex(board, items: emulatesOriginalBugs ? [] : items);
@@ -57,7 +57,7 @@ public sealed class HeroItems682Tests(ITestOutputHelper output)
     {
         using OneArmyPerHex682Tests.Board board = new(isTactical: false);
         Item[] items = GiveItems(board, hero: board.TakeHero());
-        ItemList site = new(null) { Holder = board.Map.GetEngine() };
+        ItemList site = new(null) { Holder = board.Map.Engine };
         Battle battle = board.Map.CreateCombat(FastBattle.ClassId);
         battle.ExplorationSite = 1;
         battle.Items = site;
@@ -69,7 +69,7 @@ public sealed class HeroItems682Tests(ITestOutputHelper output)
     // One item in the hand and one in the pack.
     private static Item[] GiveItems(OneArmyPerHex682Tests.Board board, Hero hero)
     {
-        Item[] items = [.. Enumerable.Range(0, count: 2).Select(index => new Item(null) { Holder = board.Map.GetEngine(), ItemId = FirstItemId + index, Name = $"Carried {index}" })];
+        Item[] items = [.. Enumerable.Range(0, count: 2).Select(index => new Item(null) { Holder = board.Map.Engine, ItemId = FirstItemId + index, Name = $"Carried {index}" })];
         Assert.True(hero.AutoPlaceItem(items[0]));
         items[1].SetArrayOwner(hero.Inventory, index: 0);
         return items;
@@ -78,7 +78,7 @@ public sealed class HeroItems682Tests(ITestOutputHelper output)
     private static void AssertOnHex(OneArmyPerHex682Tests.Board board, Item[] items)
     {
         ItemHexSprite? ground = board.Field(board.Target).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
-        List<Item> onHex = [.. Enumerable.Range(0, count: ground?.ItemsOrNull?.GetCount() ?? 0).Select(index => ground!.Items.GetItem(index)!)];
+        List<Item> onHex = [.. Enumerable.Range(0, count: ground?.ItemsOrNull?.Count ?? 0).Select(index => ground!.Items.GetItem(index)!)];
         Assert.Equal(items, onHex.OrderBy(static item => item.ItemId));
     }
 }

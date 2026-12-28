@@ -137,7 +137,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
             inPack.SetArrayOwner(hero.Inventory, index: 0);
             if (!fallsInTheFight)
             {
-                _ = siege.Map.GetEngine().GamePack.AbilityControl[AbilityId.Decay].Expand(hero);
+                _ = siege.Map.Engine.GamePack.AbilityControl[AbilityId.Decay].Expand(hero);
             }
         }
 
@@ -148,7 +148,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
                 if (fallsInTheFight)
                 {
                     CombatData data = siege.Map.Combat!.CombatData;
-                    Enumerable.Range(0, count: data.GetCount()).Select(data.GetObjects).OfType<CombatUnit>().Single(unit => unit.TroopOrNull == hero).DestroyObject();
+                    Enumerable.Range(0, count: data.Count).Select(data.GetObjects).OfType<CombatUnit>().Single(unit => unit.TroopOrNull == hero).DestroyObject();
                 }
             }, beforeSearch: Join);
         }
@@ -168,9 +168,9 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
     // A hero of the save that waits for an offer.
     private static Hero TakeHero(StrategicMap map)
     {
-        Hero hero = Enumerable.Range(0, count: map.HeroControl.GetCount()).Select(index => map.HeroControl[index]).First(static hero => hero is not Leader && hero.Owner is null && !hero.HeroStatus.Contains(HeroStatuses.Died));
+        Hero hero = Enumerable.Range(0, count: map.HeroControl.Count).Select(index => map.HeroControl[index]).First(static hero => hero is not Leader && hero.Owner is null && !hero.HeroStatus.Contains(HeroStatuses.Died));
         hero.UpdateSettings();
-        hero.SetHitPoints((sbyte)hero.GetHits());
+        hero.SetHitPoints((sbyte)hero.Hits);
         return hero;
     }
 
@@ -206,7 +206,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         Assert.Same(item, opened.ItemControl.FindItem(item.ItemId));
     }
 
-    private static Item NewItem(StrategicMap map, int itemId) => new(null) { Holder = map.GetEngine(), ItemId = itemId, Name = $"Item {itemId}" };
+    private static Item NewItem(StrategicMap map, int itemId) => new(null) { Holder = map.Engine, ItemId = itemId, Name = $"Item {itemId}" };
 
     // Every unit dies, as in a battle, and leaves its AI group.
     private static void Empty(Army army)
@@ -217,7 +217,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
 
     private static Dungeon FindDungeon(StrategicMap map)
     {
-        for (int i = 0; i < map.StructureControl.GetCount(); i++)
+        for (int i = 0; i < map.StructureControl.Count; i++)
         {
             if (map.StructureControl[i] is Dungeon dungeon && dungeon.Owner is MapField field && field.GetArmyHexSprite() is null)
             {
@@ -238,15 +238,15 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
     // The weak unit is a fighter still.
     private static Unit NewUnit(StrategicMap map, bool isStrong)
     {
-        UnitResourceList resources = map.GetEngine().GamePack.UnitResources;
+        UnitResourceList resources = map.Engine.GamePack.UnitResources;
         List<Unit> candidates = [];
         for (int i = 0; i < resources.Count; i++)
         {
             if (resources.GetUnitResource(i) is { } resource)
             {
-                Unit candidate = new(null) { Holder = map.GetEngine() };
+                Unit candidate = new(null) { Holder = map.Engine };
                 candidate.SetUnitResource(resource);
-                if (candidate.GetMoveTypes().Contains(MoveTypes.Walking) && !candidate.GetTransporter() && candidate.GetAttack() >= 3 && candidate.GetDamage() >= 2 && !candidate.GetAbilityEnabled(AbilityId.Construct))
+                if (candidate.MoveTypes.Contains(MoveTypes.Walking) && !candidate.GetTransporter() && candidate.GetAttack() >= 3 && candidate.GetDamage() >= 2 && !candidate.GetAbilityEnabled(AbilityId.Construct))
                 {
                     candidates.Add(candidate);
                 }
@@ -256,7 +256,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         candidates.Sort((left, right) => Strength(left).CompareTo(Strength(right)));
         return candidates[isStrong ? candidates.Count - 1 : 0];
 
-        static int Strength(Unit unit) => (unit.GetAttack() + unit.GetDamage() + unit.GetDefense()) * unit.GetHits();
+        static int Strength(Unit unit) => (unit.GetAttack() + unit.GetDamage() + unit.GetDefense()) * unit.Hits;
     }
 
     // Puts one army of player 1 on the dungeon, one defender (or none) inside, and one prisoner.
@@ -270,22 +270,22 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         }
 
         map.Players.GetPlayers(PlayerId.Player1).Status = PlayerStatus.Playing;
-        Empty(dungeon.GetDefenders());
+        Empty(dungeon.Defenders);
         Empty(dungeon.Prisoners);
         Assert.True(dungeon.Prisoners.AddUnit(NewUnit(map, isStrong: false)));
         if (hasDefender)
         {
-            Assert.True(dungeon.GetDefenders().AddUnit(NewUnit(map, isStrong: isDefenderStrong)));
+            Assert.True(dungeon.Defenders.AddUnit(NewUnit(map, isStrong: isDefenderStrong)));
         }
 
-        ArmyHexSprite sprite = new(null) { Holder = map.GetEngine() };
+        ArmyHexSprite sprite = new(null) { Holder = map.Engine };
         Army army = sprite.Army ?? throw new InvalidOperationException("The army is missing.");
         army.SetPlayer(PlayerId.Player1);
         for (int i = 0; i < (attackersWin ? 4 : 1); i++)
         {
             Unit unit = NewUnit(map, isStrong: attackersWin);
             Assert.True(army.AddUnit(unit));
-            unit.SetMovePoints(unit.Moves);
+            unit.MovePoints = unit.Moves;
         }
 
         sprite.SetOwnerWithoutNotify(field);
@@ -304,7 +304,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         Battle battle = Assert.IsType<TacticalBattle>(map.Combat);
         beforeFirstFrame(map.CombatMap ?? throw new InvalidOperationException("No battle map."));
         CombatSide losers = battle.Sides[(int)(attackersWin ? CombatSideIndex.Defender : CombatSideIndex.Attacker)];
-        for (int i = losers.GetCount() - 1; i >= 0; i--)
+        for (int i = losers.Count - 1; i >= 0; i--)
         {
             losers.GetObjects(i).DestroyObject();
         }
@@ -326,7 +326,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
     // As CombatMap.DropHeroItem does for a hero that falls in the battle.
     private static void Drop(CombatMap combatMap, Item item)
     {
-        TacticalBattleItemHexSprite sprite = new(null) { Holder = combatMap.GetEngine() };
+        TacticalBattleItemHexSprite sprite = new(null) { Holder = combatMap.Engine };
         Assert.True(combatMap.PlaceHex(sprite, 32, 29, mapLevel: 0));
         item.SetOwner(sprite.Items);
     }
@@ -349,7 +349,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         return items;
     }
 
-    private static List<Item> ItemsOf(ItemList? list) => list is null ? [] : [.. Enumerable.Range(start: 0, count: list.GetCount()).Select(index => list.GetItem(index)!)];
+    private static List<Item> ItemsOf(ItemList? list) => list is null ? [] : [.. Enumerable.Range(start: 0, count: list.Count).Select(index => list.GetItem(index)!)];
 
     private static List<Item>? HexItems(Dungeon dungeon)
         => dungeon.Owner.FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId) is { } sprite ? ItemsOf(sprite.Items) : null;

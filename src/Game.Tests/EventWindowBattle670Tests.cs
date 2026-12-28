@@ -133,7 +133,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
 
             Run(form, count: 5);
             EventLogbook book = map.Players.GetPlayers(human).EventLogbook;
-            ArmyInfoEventLog filed = Enumerable.Range(0, count: book.GetCount()).Select(index => book[index]).OfType<ArmyInfoEventLog>().Last();
+            ArmyInfoEventLog filed = Enumerable.Range(0, count: book.Count).Select(index => book[index]).OfType<ArmyInfoEventLog>().Last();
             bool isOpen = ui.ArmyInfoDialog.Window.Visible;
             _ = report.AppendLine($"hot seat={requestsCombatType} option={isOn} triggers={filed.Triggers} window={isOpen}");
             Assert.Equal(isOn, actual: isOpen);
@@ -343,7 +343,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         EndBattle(form, report: report);
         Assert.Equal([HeroWindow], OpenWindows(ui));
         Assert.Equal(gems, actual: player.Gems);
-        HeroEmergeEventLog emerged = Enumerable.Range(0, count: player.EventLogbook.GetCount()).Select(index => player.EventLogbook[index]).OfType<HeroEmergeEventLog>().Last();
+        HeroEmergeEventLog emerged = Enumerable.Range(0, count: player.EventLogbook.Count).Select(index => player.EventLogbook[index]).OfType<HeroEmergeEventLog>().Last();
         Hero offered = map.UnitControl.FindUnitInPlay<Hero>(emerged.UnitId)!;
         StartBattle(form, report: report);
         offered.Player = other;
@@ -741,7 +741,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
 
         ArmyHexSprite Raise(PlayerId player)
         {
-            UnitResourceList resources = map.GetEngine().GamePack.UnitResources;
+            UnitResourceList resources = map.Engine.GamePack.UnitResources;
             for (int i = 0; i < resources.Count; i++)
             {
                 if (resources.GetUnitResourceOrNull(i) is not { } resource)
@@ -751,7 +751,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
 
                 Unit unit = new(null) { Holder = map, Player = player };
                 unit.SetUnitResource(resource);
-                if (unit.GetMoveTypes() != MoveTypes.Walking)
+                if (unit.MoveTypes != MoveTypes.Walking)
                 {
                     continue;
                 }
@@ -759,7 +759,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
                 ArmyHexSprite army = new(null) { Holder = map };
                 army.Army.SetPlayer(player);
                 Assert.True(army.Army.AddUnit(unit));
-                unit.SetMovePoints(unit.Moves);
+                unit.MovePoints = unit.Moves;
                 return army;
             }
 

@@ -47,7 +47,7 @@ public sealed class OwnAbilitiesRule : InvariantRule
             }
         }
 
-        for (int i = 0; i < (world.ItemControl?.GetCount() ?? 0); i++)
+        for (int i = 0; i < (world.ItemControl?.Count ?? 0); i++)
         {
             Item item = world.ItemControl![i];
             if (!item.IsDisposed && seenItems.Add(item.ItemId, value: item))
@@ -125,7 +125,7 @@ public sealed class OwnAbilitiesRule : InvariantRule
     // The heroes and leaders that a registry, a player or the library holds. One hero can come more than once.
     private static IEnumerable<(string Kind, int Id, Hero Hero)> Heroes(InvariantWorld world, GamePack pack)
     {
-        for (int i = 0; i < (world.HeroControl?.GetCount() ?? 0); i++)
+        for (int i = 0; i < (world.HeroControl?.Count ?? 0); i++)
         {
             if (world.HeroControl!.GetRawChild(i) is Hero hero)
             {
@@ -136,7 +136,7 @@ public sealed class OwnAbilitiesRule : InvariantRule
         for (int slot = 0; slot < world.Players.Count; slot++)
         {
             Player player = world.Players[slot];
-            for (int i = 0; i < player.Heroes.GetCount(); i++)
+            for (int i = 0; i < player.Heroes.Count; i++)
             {
                 if (player.Heroes.GetChild(i) is Hero hero)
                 {
@@ -175,7 +175,7 @@ public sealed class OwnAbilitiesRule : InvariantRule
     {
         ItemLibrary systemLibrary = pack.ItemLibraries.SystemLibrary;
         yield return systemLibrary;
-        for (int i = 0; i < pack.ItemLibraries.GetCount(); i++)
+        for (int i = 0; i < pack.ItemLibraries.Count; i++)
         {
             ItemLibrary library = pack.ItemLibraries[i];
             if (!ReferenceEquals(library, systemLibrary))
@@ -189,7 +189,7 @@ public sealed class OwnAbilitiesRule : InvariantRule
     {
         HeroLibrary systemLibrary = pack.HeroLibraries.SystemLibrary;
         yield return systemLibrary;
-        for (int i = 0; i < pack.HeroLibraries.GetCount(); i++)
+        for (int i = 0; i < pack.HeroLibraries.Count; i++)
         {
             HeroLibrary library = pack.HeroLibraries[i];
             if (!ReferenceEquals(library, systemLibrary))

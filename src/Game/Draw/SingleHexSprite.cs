@@ -21,7 +21,7 @@ public class SingleHexSprite(CustomNode? owner) : HexSprite(owner)
     }
 
     // HXSPRITE.PAS:683
-    public override bool GetSelected() => (_status & 0b0100) != 0;
+    public override bool IsSelected => (_status & 0b0100) != 0;
 
     // HXSPRITE.PAS:660
     public override bool EditMode

@@ -44,8 +44,8 @@ public sealed class CombatLogbook : EngineObject
     }
 
     // Combat2.pas:368
-    public void SetInitialData(CombatData data) => InitialData.Assign(data, engine: GetEngine());
+    public void SetInitialData(CombatData data) => InitialData.Assign(data, engine: Engine);
 
     // Combat2.pas:371
-    public void SetFinalData(CombatData data) => FinalData.Assign(data, engine: GetEngine());
+    public void SetFinalData(CombatData data) => FinalData.Assign(data, engine: Engine);
 }

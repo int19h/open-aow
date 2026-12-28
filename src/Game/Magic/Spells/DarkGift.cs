@@ -11,7 +11,7 @@ public class DarkGift : UnitSpell
     // UnitSpells.pas:830
     public DarkGift(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DarkGift)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DarkGiftText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.DarkGiftText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Death;

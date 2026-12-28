@@ -31,7 +31,7 @@ internal static class FrameVerification
             display.Host = host;
             display.EventSink = host;
             Check(display.ActivateDisplayController(controller) == 0, label: "activation");
-            Check(controller.GetStatus().Contains(DisplayControllerStatuses.Activated) && controller.GetStatus().Contains(DisplayControllerStatuses.Windowed), label: "controller status");
+            Check(controller.Status.Contains(DisplayControllerStatuses.Activated) && controller.Status.Contains(DisplayControllerStatuses.Windowed), label: "controller status");
             // The activation makes both surfaces.
             Surface screen = controller.GetSurface(0)!;
             Surface back = controller.GetSurface(1)!;

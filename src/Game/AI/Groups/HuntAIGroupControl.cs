@@ -18,7 +18,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // AIGroup.pas:1479
     public override void TargetFoundEvent(AIGroupTargetFinder sender, AIGroupControlTarget target)
     {
-        MapField field = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location);
+        MapField field = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location);
         if (field.GetPlayer() != Group.Player)
         {
             ArmyHexSprite? army = field.GetArmyHexSprite();
@@ -74,7 +74,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 }
                 else
                 {
-                    AIGroup newGroup = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior: GroupBehavior.Patrol);
+                    AIGroup newGroup = Engine.StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior: GroupBehavior.Patrol);
                     _ = newGroup.AddUnits(Group.Units);
                     Done();
                 }

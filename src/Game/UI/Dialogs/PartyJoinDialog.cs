@@ -77,7 +77,7 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
     public void DrawUnit(int index, in Rect unitRectangle, ref LockedSurface surface)
     {
         UnitShowInfo info;
-        if (index < _units.GetCount())
+        if (index < _units.Count)
         {
             Rect oldClip = surface.ClipRectangle;
             if (!surface.TryNarrowClip(unitRectangle))
@@ -196,7 +196,7 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
     {
         if (ValidateJoin())
         {
-            int count = _units.GetCount();
+            int count = _units.Count;
             if (slot < count)
             {
                 Troop? troop = _units.GetUnit(slot);

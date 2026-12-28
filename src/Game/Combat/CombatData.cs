@@ -76,7 +76,7 @@ public sealed partial class CombatData : EngineObject
     public bool GetSideLeaderInvolved(int side) => InvolvedLeaders.FindLastIndex(leader => Players.GetPlayers(leader).SideIndex == side) != -1;
 
     // Combat2.pas:231
-    public int GetCount() => CombatObjects.Count;
+    public int Count => CombatObjects.Count;
 
     // Combat2.pas:234
     public CombatObject GetObjects(int index) => CombatObjects.GetChild<CombatObject>(index);

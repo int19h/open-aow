@@ -34,7 +34,6 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
 
     private AIPlayerAction? _action;
     private int _actionIndex;
-    private int _processCyclesMax;
 
     // The constructor makes it. Only a disposed control has none, and a reader that asks for that state reads the
     // nullable twin.
@@ -91,7 +90,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     public void ReleaseMapAfterChildren() => Deactivate();
 
     // AI.pas:143
-    public int? UnitIndexToPriority(int unitIndex) => RosterTables.GetUnitIndexAIPriority(unitIndex, player: Player.PlayerIndex, relation: 0, engine: GetEngine());
+    public int? UnitIndexToPriority(int unitIndex) => RosterTables.GetUnitIndexAIPriority(unitIndex, player: Player.PlayerIndex, relation: 0, engine: Engine);
 
     // AI.pas:148
     public void Reset()
@@ -106,9 +105,9 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     public void SetupProcessPhase(AIPlayerProcessPhase phase)
     {
         Actions.Clear();
-        for (int i = 0, last = GetEngine().StrategicMap.AIPlayerActionManager.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = Engine.StrategicMap.AIPlayerActionManager.Count - 1; i <= last; i++)
         {
-            AIPlayerActionClass actionClass = GetEngine().StrategicMap.AIPlayerActionManager.GetRegisteredClasses(i);
+            AIPlayerActionClass actionClass = Engine.StrategicMap.AIPlayerActionManager.GetRegisteredClasses(i);
             if (actionClass.SupportedPhases.Contains(phase.ToFlag()))
             {
                 AIPlayerAction action = actionClass.CreateInstance(null, holder: CreationHolder());
@@ -127,13 +126,17 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     }
 
     // AI.pas:176
-    public int GetProcessCyclesMax() => !Player.SingleProcessCycle ? _processCyclesMax : 1;
+
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and the property getter applies the single-cycle setting.")]
+    private int _processCyclesMax;
+
+    public int ProcessCyclesMax => !Player.SingleProcessCycle ? _processCyclesMax : 1;
 
     // AI.pas:182
     public void Activate(AIExecutor executor)
     {
         Reset();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         DefenseStrengthMultiplier = strategicMap.Day < 10 ? (float)(strategicMap.Day * 0.1) : 1;
 
         SetupProcessPhase(AIPlayerProcessPhase.Main);
@@ -173,13 +176,13 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         Player player = Player;
         if (Player.PlayerIndex == PlayerId.Independent)
         {
-            int random = GetEngine().StrategicMap.PortRandom(10);
-            StrategicMapIndependentAIMode independentAIMode = GetEngine().StrategicMap.IndependentAIMode;
+            int random = Engine.StrategicMap.PortRandom(10);
+            StrategicMapIndependentAIMode independentAIMode = Engine.StrategicMap.IndependentAIMode;
             return s_independentGroupBehaviorTable[(int)independentAIMode][random];
         }
         else
         {
-            int random = GetEngine().StrategicMap.PortRandom(10);
+            int random = Engine.StrategicMap.PortRandom(10);
             return s_player2GroupBehaviorTable[(int)player.Behavior][random];
         }
     }
@@ -203,7 +206,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         int skirmishCount = Player.AIGroups.Count(static group => group.EngineClass.ClassId == SkirmishAIGroup.ClassId);
 
         int wantedCount;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Day > 5)
         {
             wantedCount = Player.AIGroups.Count / 6;
@@ -238,7 +241,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                         if (troop is not Hero)
                         {
                             int unitPriority = troop.Moves;
-                            if (troop.GetMoveTypes().Contains(MoveTypes.Flying))
+                            if (troop.MoveTypes.Contains(MoveTypes.Flying))
                             {
                                 unitPriority += 15;
                             }
@@ -252,7 +255,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
             units.SortDelphiDescending(key: candidate => candidate.Priority);
             while (skirmishCount < wantedCount && units.Count != 0)
             {
-                group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Player.PlayerIndex, relation: 0, behavior: GroupBehavior.Skirmish);
+                group = Engine.StrategicMap.AIGroupManager.CreateGroup(Player.PlayerIndex, relation: 0, behavior: GroupBehavior.Skirmish);
                 SkirmishCandidate bestCandidate = units[0];
                 _ = group.AddUnit(bestCandidate.Troop);
                 skirmishCount += 1;
@@ -310,7 +313,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         war.Clear();
         // A player of the map has his number.
         peace.Add(Player.PlayerIndex!.Value);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         for (int playerNumber = 1, last = strategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             PlayerId otherPlayer = PlayerId.FromInt32(playerNumber);
@@ -353,12 +356,12 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         List<PlayerPriority> priorities = [];
         // A player of the map has his number.
         priorities.Add(new PlayerPriority(Player.PlayerIndex!.Value, Priority: 999));
-        for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+        for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
-            if (playerNumber != PlayerIdExtensions.ToOriginal(Player.PlayerIndex) && GetEngine().StrategicMap.Players.GetPlayers(playerNumber).Status == PlayerStatus.Playing)
+            if (playerNumber != PlayerIdExtensions.ToOriginal(Player.PlayerIndex) && Engine.StrategicMap.Players.GetPlayers(playerNumber).Status == PlayerStatus.Playing)
             {
                 int priority = 0;
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(Player.PlayerIndex, otherPlayer: PlayerId.FromOriginal((sbyte)playerNumber));
                 Player? otherPlayer = strategicMap.Players.GetPlayers(playerNumber);
                 Player? ownPlayer = strategicMap.Players.GetPlayers(Player.PlayerIndex);
@@ -366,7 +369,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                 DiplomaticAction? action = Player.DiplomaticActions.FindLastAction(DeclareWar.Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(playerNumber.TruncateToSByte()), target: Player.PlayerIndex, otherPlayerNumber: -1);
                 if (action is not null)
                 {
-                    int days = GetEngine().StrategicMap.Day - action.Day;
+                    int days = Engine.StrategicMap.Day - action.Day;
                     if (days < 30)
                     {
                         priority = days + (priority - 30);
@@ -402,7 +405,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                     }
                 }
 
-                if (GetEngine().StrategicMap.Players.GetPlayers(playerNumber).PlayerType == PlayerType.Human && Player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
+                if (Engine.StrategicMap.Players.GetPlayers(playerNumber).PlayerType == PlayerType.Human && Player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
                 {
                     priority -= 5;
                 }
@@ -428,7 +431,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         {
             PlayerId middlePlayer = priorities[priorities.Count / 2].Player;
             // { The middle player relation is evaluated directly below. }
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             Player? otherPlayer = engineStrategicMap.Players.GetPlayers(middlePlayer);
             Player? ownPlayer = engineStrategicMap.Players.GetPlayers(Player.PlayerIndex);
             Status defaultRaceRelation = engineStrategicMap.Races.GetRace(ownPlayer.PlayerRace).GetDefaultRaceRelation(otherPlayer.PlayerRace);
@@ -487,10 +490,10 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                 }
             }
 
-            result = !(peaceCount > warCount && !(warCount == 0 && peaceCount == 1 && GetEngine().StrategicMap.Players.ActivePlayers.Count > 2));
+            result = !(peaceCount > warCount && !(warCount == 0 && peaceCount == 1 && Engine.StrategicMap.Players.ActivePlayers.Count > 2));
             if (Player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
             {
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 Player? otherPlayer = strategicMap.Players.GetPlayers((sbyte)PlayerIdExtensions.ToOriginal(player));
                 Player? ownPlayer = strategicMap.Players.GetPlayers(Player.PlayerIndex);
                 Status defaultRaceRelation = strategicMap.Races.GetRace(ownPlayer.PlayerRace).GetDefaultRaceRelation(otherPlayer.PlayerRace);
@@ -575,7 +578,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         bool result;
         if (CanOfferPeace(player) && Player.DiplomaticRelations.GetDiplomaticRelation(player) == DiplomaticRelation.Peace)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             result = strategicMap.Day > 10;
             int lastModifiedOnDay = Player.DiplomaticRelations.GetHistory(player).LastModifiedOnDay;
             if (strategicMap.Day - lastModifiedOnDay < 8)

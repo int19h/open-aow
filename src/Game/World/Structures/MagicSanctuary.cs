@@ -28,7 +28,7 @@ public class MagicSanctuary : Structure
     // MagicSanctuary.pas:117
     public override void Dispose()
     {
-        _ = GetEngine().StrategicMap.DynamicVisibleHexSprite.RemoveChild(_overlayHexSprite);
+        _ = Engine.StrategicMap.DynamicVisibleHexSprite.RemoveChild(_overlayHexSprite);
         _overlayHexSprite.Dispose();
         base.Dispose();
     }
@@ -69,7 +69,7 @@ public class MagicSanctuary : Structure
         public override int ResourceUserClassId() => MagicSanctuary.ClassId;
 
         // MagicSanctuary.pas:157
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_magicSanctuaryText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_magicSanctuaryText);
 
         private static readonly string s_magicSanctuaryText = "Magic Sanctuary";
 

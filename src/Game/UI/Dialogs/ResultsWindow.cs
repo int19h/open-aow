@@ -74,13 +74,13 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         {
             PlayerId player = Players[i];
             PlayerStatistics stats = UI.Engine.StrategicMap.Players.GetPlayers(player).Statistics;
-            int count = stats.TurnInfo.GetCount();
+            int count = stats.TurnInfo.Count;
             if (_maxTurns < count)
             {
-                _maxTurns = stats.TurnInfo.GetCount();
+                _maxTurns = stats.TurnInfo.Count;
             }
 
-            for (int j = 0, lastJ = stats.TurnInfo.GetCount() - 1; j <= lastJ; j++)
+            for (int j = 0, lastJ = stats.TurnInfo.Count - 1; j <= lastJ; j++)
             {
                 TurnInfoItem armyTurnInfo = stats.TurnInfo.GetTurnInfo(j);
                 if (_maxArmies < armyTurnInfo.ArmyStrength)

@@ -39,7 +39,7 @@ public class AIGroupRazeControl(CustomNode? owner) : AIGroupTask(owner)
     {
         if (!IsDone && _step == Step.Raze)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             Structure? structure = strategicMap.MapContainer.GetFieldMapCoordinate(_control.Location).FindNoneTransparentHexSprite<Structure>();
             if (structure is not null && structure.Razeable)
             {
@@ -86,7 +86,7 @@ public class AIGroupRazeControl(CustomNode? owner) : AIGroupTask(owner)
     public bool ValidateRazeCity(City city, in BattleFieldInfo info)
     {
         bool result;
-        switch (GetEngine().StrategicMap.Races.GetRace(city.Race).GetPlayerRelation(_control.Group.Player))
+        switch (Engine.StrategicMap.Races.GetRace(city.Race).GetPlayerRelation(_control.Group.Player))
         {
             case Session.Status.Hostile:
             case Session.Status.Wary:

@@ -187,7 +187,7 @@ public sealed class TokenExecutor : IDisposable
     }
 
     // NetworkE.pas:1372
-    public int GetSyncValue() => _getSyncValue?.Invoke() ?? 0;
+    public int SyncValue => _getSyncValue?.Invoke() ?? 0;
 
     // NetworkE.pas:1380
     public TokenControl GetTokenControl(PlayerId? index) => TokenControls[PlayerIdExtensions.ToOriginal(index)];

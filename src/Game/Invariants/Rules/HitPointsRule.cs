@@ -61,7 +61,7 @@ public sealed class HitPointsRule : InvariantRule
             }
 
             int hitPoints = troop.GetHitPoints();
-            int hits = troop.GetHits();
+            int hits = troop.Hits;
             if (hitPoints < 1 || (!world.EmulateOriginalBugs && hitPoints > hits))
             {
                 yield return Violation(world, key: $"u{troop.UnitId}", subject: troop, message: $"has {hitPoints} hit points of {hits}");

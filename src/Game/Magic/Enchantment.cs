@@ -36,10 +36,10 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
     }
 
     // Spells.PAS:1700
-    public virtual string GetName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.UndefinedText);
+    public virtual string GetName() => AbilityRules.TranslateResourceString(Engine, text: GameText.UndefinedText);
 
     // Spells.PAS:1702
-    public virtual string GetBinding() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoneText);
+    public virtual string GetBinding() => AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText);
 
     // Spells.PAS:1734
     public virtual void SetUpkeep(int value)
@@ -49,7 +49,7 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
             Upkeep = value;
             if (Source > NoSource)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(Source).MagicControl.Update();
+                Engine.StrategicMap.Players.GetPlayers(Source).MagicControl.Update();
             }
         }
     }
@@ -66,13 +66,13 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
         {
             if (Source > NoSource)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Source).MagicControl.UnregisterEnchantment(this);
+                _ = Engine.StrategicMap.Players.GetPlayers(Source).MagicControl.UnregisterEnchantment(this);
             }
 
             Source = source;
             if (Source > NoSource)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Source).MagicControl.RegisterEnchantment(this);
+                _ = Engine.StrategicMap.Players.GetPlayers(Source).MagicControl.RegisterEnchantment(this);
             }
         }
     }
@@ -81,28 +81,28 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
     public virtual int AIUpkeepPriority => 0;
 
     // Spells.PAS:1704
-    public virtual MapCoordinate GetLocation() => MapCoordinate.None;
+    public virtual MapCoordinate Location => MapCoordinate.None;
 
     // Spells.PAS:1706
     public virtual bool CenterToLocation()
     {
-        MapCoordinate location = GetLocation();
+        MapCoordinate location = Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         if (location.IsPlaced)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (strategicMap.Visible(x, y, mapLevel, radius: 0))
             {
                 strategicMap.CenterViewTo(x, y, mapLevel);
-                GetEngine().StrategicMap.PlayCenterAnimation(x, y, mapLevel);
+                Engine.StrategicMap.PlayCenterAnimation(x, y, mapLevel);
             }
             else
             {
                 string binding = GetBinding();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsOutOfSightFormat), arguments: [binding]);
-                GetEngine().StrategicMap.ShowMessage(format);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsOutOfSightFormat), arguments: [binding]);
+                Engine.StrategicMap.ShowMessage(format);
             }
 
             return true;

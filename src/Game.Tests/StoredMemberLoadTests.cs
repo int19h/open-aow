@@ -176,12 +176,12 @@ public sealed class StoredMemberLoadTests
         using Player loaded = new(null) { Holder = EngineFixture.Engine };
         TreeReader.Read(tree, objectValue: loaded, factory: Factory());
         Hero hero = HeroOf(252);
-        int sources = loaded.MagicControl.PowerSources.GetCount();
+        int sources = loaded.MagicControl.PowerSources.Count;
         _ = loaded.Heroes.AddChild(hero);
         Assert.True(loaded.MagicControl.RegisterPowerSource(hero.PowerSource));
         loaded.ApplyStoredLoad();
         Assert.Equal(0, loaded.Heroes.Count);
-        Assert.Equal(sources, loaded.MagicControl.PowerSources.GetCount());
+        Assert.Equal(sources, loaded.MagicControl.PowerSources.Count);
         Assert.Equal(-1, loaded.MagicControl.PowerSources.FindChildIndex(hero.PowerSource));
     }
 
@@ -200,13 +200,13 @@ public sealed class StoredMemberLoadTests
         using Player loaded = new(null) { Holder = EngineFixture.Engine };
         TreeReader.Read(tree, objectValue: loaded, factory: Factory());
         Hero rebuilt = HeroOf(252);
-        int sources = loaded.MagicControl.PowerSources.GetCount();
+        int sources = loaded.MagicControl.PowerSources.Count;
         _ = loaded.Heroes.AddChild(rebuilt);
         Assert.True(loaded.MagicControl.RegisterPowerSource(rebuilt.PowerSource));
         loaded.ApplyStoredLoad();
         Assert.Equal(252, loaded.Heroes[0].UnitId);
         Assert.Equal(1, loaded.Heroes.Count);
-        Assert.Equal(sources + 1, loaded.MagicControl.PowerSources.GetCount());
+        Assert.Equal(sources + 1, loaded.MagicControl.PowerSources.Count);
         Assert.NotEqual(-1, loaded.MagicControl.PowerSources.FindChildIndex(rebuilt.PowerSource));
     }
 

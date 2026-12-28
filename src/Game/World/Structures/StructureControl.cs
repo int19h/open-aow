@@ -30,10 +30,10 @@ public sealed class StructureControl : EngineObject
     }
 
     // Structur.PAS:3233
-    public Structure? this[int index] => index >= 0 && index < GetCount() ? _structures.GetChild<Structure>(index) : null;
+    public Structure? this[int index] => index >= 0 && index < Count ? _structures.GetChild<Structure>(index) : null;
 
     // Structur.PAS:3240
-    public int GetCount() => _structures.GetCount();
+    public int Count => _structures.Count;
 
     internal EngineObject? GetRawChild(int index) => _structures.GetChild(index);
 
@@ -60,7 +60,7 @@ public sealed class StructureControl : EngineObject
     // Structur.PAS:3261
     public int IndexOfId(int id)
     {
-        int result = GetCount();
+        int result = Count;
         if (result != 0)
         {
             do

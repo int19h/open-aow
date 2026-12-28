@@ -11,7 +11,7 @@ public class CrusaderAbility : DurationAbility
     // PassiveAb.pas:703
     public CrusaderAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Crusader)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_crusaderText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_crusaderText);
         AbilityType = AbilityType.Handicap;
         DurationMode = DurationMode.Day;
         SelectionTypes = AbilitySelectionTypes.None;

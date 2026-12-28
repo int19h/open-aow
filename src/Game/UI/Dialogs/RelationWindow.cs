@@ -190,7 +190,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         UI.General.Manager.OverlayPriority = 49;
         Races.Clear();
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        for (int raceIndex = 0, last = strategicMap.Races.GetCount() - 1; raceIndex <= last; raceIndex++)
+        for (int raceIndex = 0, last = strategicMap.Races.Count - 1; raceIndex <= last; raceIndex++)
         {
             if (strategicMap.Races.GetRace(raceIndex).Enabled)
             {
@@ -267,7 +267,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         int selected = ActionsList.Selected;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         _ = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).ListDiplomaticActions(player, _actions);
-        for (int i = 0, last = _actions.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = _actions.Count - 1; i <= last; i++)
         {
             string name = _actions.GetDiplomaticActions(i).GetName(UI.Engine.StrategicMap.SeatedPlayer);
             DiplomaticAction diplomaticAction = _actions.GetDiplomaticActions(i);

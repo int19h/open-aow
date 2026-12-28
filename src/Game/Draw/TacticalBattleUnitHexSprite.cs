@@ -35,7 +35,44 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     private int _moveIndicator;
     private int _indicatorStep;
 
-    public SpriteAction Action { get; private set; }
+    public SpriteAction Action
+    {
+        get;
+        set
+        {
+            ActionDone = false;
+            switch (value)
+            {
+                case SpriteAction.StepUp:
+                case SpriteAction.StepBack:
+                    ActionFrame = 0;
+                    break;
+                case SpriteAction.RoundAttack:
+                case SpriteAction.RoundAttackHit:
+                    if (field is not SpriteAction.RoundAttack and not SpriteAction.RoundAttackHit)
+                    {
+                        ActionFrame = -1;
+                    }
+
+                    break;
+                case SpriteAction.Move:
+                case SpriteAction.MeleeHit:
+                case SpriteAction.MeleeMiss:
+                case SpriteAction.Ability:
+                case SpriteAction.Hit:
+                case SpriteAction.Killed:
+                case SpriteAction.Busy:
+                case SpriteAction.FreeStruck:
+                case SpriteAction.BreathAttack:
+                default:
+                    ActionFrame = -1;
+                    break;
+            }
+
+            field = value;
+        }
+    }
+
     public bool ActionDone { get; private set; }
     public int ActionFrame { get; private set; }
 
@@ -64,15 +101,15 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     {
         if (visit.HexNumber == 0 && ability.StrikeReach.HasFlag(StrikeTargets.Units))
         {
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
             DamageCombatAction? damageAction = ability.CreateStrikeCombatAction(strike.Attacker, target: Unit);
             if (damageAction is not null)
             {
                 if (damageAction.Damage > 0)
                 {
-                    SetAction(SpriteAction.Hit);
+                    Action = SpriteAction.Hit;
                 }
-                GetEngine().CombatMap.Combat.ExecuteCombatAction(damageAction);
+                Engine.CombatMap.Combat.ExecuteCombatAction(damageAction);
             }
         }
     }
@@ -83,17 +120,17 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         if (visit.HexNumber == 0
             && (spell.StrikeReach.HasFlag(StrikeTargets.Units)
                 || (spell.StrikeReach.HasFlag(StrikeTargets.GroundUnits)
-                    && !Unit.Troop.GetMoveTypes().Contains(MoveTypes.Flying)
+                    && !Unit.Troop.MoveTypes.Contains(MoveTypes.Flying)
                     && Owner.TerrainNumber != TerrainType.Water.ToOriginal()
                     && Owner.TerrainNumber != TerrainType.Lava.ToOriginal())))
         {
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
             DamageCombatAction spellDamage = spell.CreateCombatAction<DamageCombatAction>(strike.Attacker, target: Unit, chargeMana: false);
             if (spellDamage.Damage > 0)
             {
-                SetAction(SpriteAction.Hit);
+                Action = SpriteAction.Hit;
             }
-            GetEngine().CombatMap.Combat.ExecuteCombatAction(spellDamage);
+            Engine.CombatMap.Combat.ExecuteCombatAction(spellDamage);
         }
     }
 
@@ -119,12 +156,12 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
 
     public virtual void AddScannerIcon(ScannerIconQuery query, MapFieldVisit visit)
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         if (visit.HexNumber == 0 && (!engine.CombatMap.FogEnabled || Owner.FogCount != 0))
         {
-            if (Unit.GetPlayer() != PlayerId.Independent)
+            if (Unit.Player != PlayerId.Independent)
             {
-                sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
+                sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
                 Player? unitPlayer = engine.StrategicMap.Players.GetPlayers(playerNumber);
                 query.Value |= RaceNumber.ToOriginal(unitPlayer.PlayerRace) + 1;
             }
@@ -136,13 +173,13 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     }
 
     public virtual PlayerId? GetFieldPlayer(MapFieldVisit visit)
-        => visit.HexNumber == 0 ? Unit.GetPlayer().NormalizeOptional() : null;
+        => visit.HexNumber == 0 ? Unit.Player.NormalizeOptional() : null;
 
     // AoWTC.pas:3370
     public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         MovementHexSprite? movement;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         if (info.HexNumber == 0)
         {
             moveResult = new HexSpriteMoveOnResult(MovePoints.Impassable, Done: true);
@@ -168,7 +205,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
                 return moveResult;
             }
 
-            if (!((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Move) && !((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.MoveRanged) && combatMap.UnitSelection.MoveSettingsList.GetCount() >= 2)
+            if (!((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Move) && !((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.MoveRanged) && combatMap.UnitSelection.MoveSettingsList.Count >= 2)
             {
                 return moveResult;
             }
@@ -279,11 +316,11 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         SetUnitGraphicsResourceIndex(Unit.Troop.UnitGraphicsResourceIndex);
         Abilities = [];
         CreateTacticalBattleAbilityList();
-        CombatMap combatMap = GetEngine().CombatMap;
+        CombatMap combatMap = Engine.CombatMap;
         combatMap.FrameStarted += NewFrame;
         if (combatMap.ExplorationEnabled)
         {
-            sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
+            sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
             int visibilityRange = Unit.GetVisibilityRange();
             int hexY = HexY;
             int hexX = HexX;
@@ -326,7 +363,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         base.Select();
         CreateTacticalBattleAbilityList();
         SelectedAbility = -1;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         CombatMap combatMap = engine.CombatMap;
         if (combatMap.UnitSelection.TacticalBattleUnitHexSprite != this)
         {
@@ -357,7 +394,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3357
     public override int GetMoveSteps()
     {
-        switch (GetEngine().Registry.GetMovementSpeed())
+        switch (Engine.Registry.GetMovementSpeed())
         {
             case GameSettings.MovementSpeed.Fast:
                 int result = base.GetMoveSteps();
@@ -380,14 +417,14 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3804
     public bool MeleeMoveTacticalBattle(MovePath path)
     {
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-        if (GetEngine().StrategicMap.TokenManager.PlayerReady(PlayerId.FromOriginal(playerNumber)) && path.Count > 1)
+        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
+        if (Engine.StrategicMap.TokenManager.PlayerReady(PlayerId.FromOriginal(playerNumber)) && path.Count > 1)
         {
             TacticalBattleMeleeMoveTokenEvent? tokenEvent = CreateTacticalBattleMeleeMoveTokenEvent(Unit, path);
             if (tokenEvent is not null)
             {
-                sbyte tokenPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-                GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(tokenPlayerNumber)).AddEvent(tokenEvent);
+                sbyte tokenPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
+                Engine.StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(tokenPlayerNumber)).AddEvent(tokenEvent);
                 return true;
             }
         }
@@ -398,7 +435,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3836
     public int SelectAbility(int abilityId)
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         CombatMap combatMap = engine.CombatMap;
         combatMap.UnitSelection.DeactivateRangedPath();
         SelectedAbility = -1;
@@ -457,7 +494,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         }
 
         CombatMap getCountCombatMap = engine.CombatMap;
-        for (int i = 0, last = getCountCombatMap.UnitSelection.MoveSettingsList.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = getCountCombatMap.UnitSelection.MoveSettingsList.Count - 1; i <= last; i++)
         {
             MoveSettings moveSettings = getCountCombatMap.UnitSelection.MoveSettingsList.GetMoveSettings(i);
             moveSettings.Path.Clear();
@@ -472,7 +509,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3870
     public int SelectSpell(SpellId spellId)
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         CombatMap combatMap = engine.CombatMap;
         combatMap.UnitSelection.DeactivateRangedPath();
         SelectedSpell = spellId.Value;
@@ -486,7 +523,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         }
 
         int result = spellId.Value;
-        for (int i = 0, last = combatMap.UnitSelection.MoveSettingsList.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = combatMap.UnitSelection.MoveSettingsList.Count - 1; i <= last; i++)
         {
             MoveSettings moveSettings = combatMap.UnitSelection.MoveSettingsList.GetMoveSettings(i);
             moveSettings.Path.Clear();
@@ -563,7 +600,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     {
         Abilities.Clear();
         CombatAbilityCount = 0;
-        GamePack gamePack = GetEngine().GamePack;
+        GamePack gamePack = Engine.GamePack;
         foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(gamePack.AbilityControl.Abilities, first: 1, last: 169))
         {
             int slot = abilityRow.Slot;
@@ -594,7 +631,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
 
         sources?.Clear();
 
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         for (int i = 0, last = Abilities.Count - 1; i <= last; i++)
         {
             CombatAbilityRef ability = Abilities[i];
@@ -614,46 +651,11 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         }
     }
 
-    // AoWTC.pas:3923
-    public void SetAction(SpriteAction action)
-    {
-        ActionDone = false;
-        switch (action)
-        {
-            case SpriteAction.StepUp:
-            case SpriteAction.StepBack:
-                ActionFrame = 0;
-                break;
-            case SpriteAction.RoundAttack:
-            case SpriteAction.RoundAttackHit:
-                if (Action is not SpriteAction.RoundAttack and not SpriteAction.RoundAttackHit)
-                {
-                    ActionFrame = -1;
-                }
-
-                break;
-            case SpriteAction.Move:
-            case SpriteAction.MeleeHit:
-            case SpriteAction.MeleeMiss:
-            case SpriteAction.Ability:
-            case SpriteAction.Hit:
-            case SpriteAction.Killed:
-            case SpriteAction.Busy:
-            case SpriteAction.FreeStruck:
-            case SpriteAction.BreathAttack:
-            default:
-                ActionFrame = -1;
-                break;
-        }
-
-        Action = action;
-    }
-
     // AoWTC.pas:3935
     public bool AbilityTouchMoveTacticalBattle(MovePath path)
     {
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-        GameEngine engine = GetEngine();
+        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
+        GameEngine engine = Engine;
         if (engine.StrategicMap.TokenManager.PlayerReady(PlayerId.FromOriginal(playerNumber)) && path.Count > 0)
         {
             if (path.Count > 1)
@@ -661,8 +663,8 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
                 TokenEvent? tokenEvent = CreateTacticalBattleAbilityTouchMoveTokenEvent(Unit, path, abilityId: AbilityId.FromInt32(SelectedAbility));
                 if (tokenEvent is not null)
                 {
-                    sbyte tokenPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-                    GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(tokenPlayerNumber)).AddEvent(tokenEvent);
+                    sbyte tokenPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
+                    Engine.StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(tokenPlayerNumber)).AddEvent(tokenEvent);
                     return true;
                 }
             }
@@ -683,14 +685,14 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3952
     public bool AbilityRangedTacticalBattle(int x, int y)
     {
-        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-        if (GetEngine().StrategicMap.TokenManager.PlayerReady(PlayerId.FromOriginal(playerNumber)))
+        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
+        if (Engine.StrategicMap.TokenManager.PlayerReady(PlayerId.FromOriginal(playerNumber)))
         {
             CombatAbilityRangedTokenEvent? tokenEvent = CreateTacticalBattleAbilityRangedTokenEvent(Unit, x, y, abilityId: AbilityId.FromInt32(SelectedAbility), spellId: SelectedSpell);
             if (tokenEvent is not null)
             {
-                sbyte tokenPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-                GetEngine().StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(tokenPlayerNumber)).AddEvent(tokenEvent);
+                sbyte tokenPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
+                Engine.StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(tokenPlayerNumber)).AddEvent(tokenEvent);
                 return true;
             }
         }

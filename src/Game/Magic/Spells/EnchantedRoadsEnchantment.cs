@@ -20,7 +20,7 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     public EnchantedRoadsEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.EnchantedRoadsText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: GameText.EnchantedRoadsText);
         EnchantmentType = GlobalEnchantmentType.None;
         DispelMana = 50;
     }
@@ -32,7 +32,7 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     public override bool Deactivate(PlayerId? player)
     {
         _ = base.Deactivate(player);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
         strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.EnchantedRoads);
         return true;
@@ -42,8 +42,8 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     public override Verdict CanActivate(PlayerId? player)
     {
         Verdict verdict = base.CanActivate(player);
-        return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+        return verdict.IsAllowed && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads)
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
 
@@ -51,7 +51,7 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     public override bool Activate(PlayerId? player)
     {
         _ = base.Activate(player);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
         strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments | PlayerEnchantmentTypes.EnchantedRoads);
         return true;

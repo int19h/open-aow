@@ -13,7 +13,7 @@ public class FireBall : CombatSpell
     // CombatSpells.pas:1489
     public FireBall(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Fireball)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_fireBallText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_fireBallText);
         CombatInfo = CombatInfo with
         {
             Attack = 8,

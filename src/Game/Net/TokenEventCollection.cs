@@ -15,7 +15,7 @@ public readonly struct TokenEventCollection : IReadOnlyList<TokenEvent>
     /// <summary>The list that holds the events.</summary>
     public TokenEventReferenceList Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The event in slot index, read as the original reads the list, without a range check. The
     // list admits only token events.

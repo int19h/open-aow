@@ -150,7 +150,7 @@ public sealed class AIMoveExecutor : EngineObject
             throw new InvalidOperationException("Unit already exists! (TAIMoveExecuter)");
         }
 
-        MapCoordinate troopLocation = troop.GetLocation();
+        MapCoordinate troopLocation = troop.Location;
         int locationX = troopLocation.X;
         int locationY = troopLocation.Y;
         int locationMapLevel = troopLocation.MapLevel;
@@ -175,7 +175,7 @@ public sealed class AIMoveExecutor : EngineObject
             Units.GetUnits(index).Dispose();
         }
 
-        MapCoordinate troopLocation = troop.GetLocation();
+        MapCoordinate troopLocation = troop.Location;
         int locationX = troopLocation.X;
         int locationY = troopLocation.Y;
         int locationMapLevel = troopLocation.MapLevel;
@@ -336,7 +336,7 @@ public sealed class AIMoveExecutor : EngineObject
                     }
                 }
 
-                TokenControl multiMoveControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(_player);
+                TokenControl multiMoveControl = Engine.StrategicMap.TokenManager.GetTokenControl(_player);
                 multiMoveControl.AddEvent(multiMove);
                 Moves.Clear();
             }
@@ -383,7 +383,7 @@ public sealed class AIMoveExecutor : EngineObject
                     DeactivateMoveExecutorControl();
                 }
 
-                timeLeft = GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft;
+                timeLeft = Engine.StrategicMap.AIExecutor.ProcessTimeLeft;
             }
 
             if (Control is null && ControlQueue.Count != 0 && Status == AIMoveExecutorStatus.Busy)
@@ -471,7 +471,7 @@ public sealed class AIMoveExecutor : EngineObject
         int capacity = Transporter!.Troop.GetTransportCapacity();
         capacity = capacity > 4 ? capacity - 4 : 1;
 
-        ArmyHexSprite? army = GetEngine().StrategicMap.MapContainer.GetField(Transporter.Location.X, Transporter.Location.Y, Transporter.Location.MapLevel).GetArmyHexSprite();
+        ArmyHexSprite? army = Engine.StrategicMap.MapContainer.GetField(Transporter.Location.X, Transporter.Location.Y, Transporter.Location.MapLevel).GetArmyHexSprite();
 
         int index = 0;
         Troop? troop;

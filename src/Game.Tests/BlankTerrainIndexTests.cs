@@ -713,17 +713,17 @@ public sealed class BlankTerrainIndexTests
 
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         public override int GetHitPoints() => _hitPoints;
 
         public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
-        public override int GetHits() => 10;
+        public override int Hits => 10;
 
         public override int UnitGraphicsResourceIndex => 0;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
@@ -733,7 +733,7 @@ public sealed class BlankTerrainIndexTests
     // GetRazed stays true, so ExecuteRebuild reaches the image line. RebuildGold on a plain resource is 0.
     private sealed class RazedStructure(CustomNode? owner) : Structure(owner)
     {
-        public override bool GetRazed() => true;
+        public override bool IsRazed => true;
     }
 
     // GetValidTerrainType answers Keep, so Activate stores a blank terrain.

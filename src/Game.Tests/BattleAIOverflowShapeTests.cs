@@ -413,7 +413,7 @@ public sealed class BattleAIOverflowShapeTests
         TacticalBattleUnitHexSprite sprite = new(field) { Holder = engine, Unit = unit, UnitGraphicsResource = resource, Direction = 0 };
         try
         {
-            sprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.RoundAttack);
+            sprite.Action = TacticalBattleUnitHexSprite.SpriteAction.RoundAttack;
             DrawFault.Reporting = false;
             SetMember(sprite, name: "ActionFrame", value: 0);
             System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
@@ -699,7 +699,7 @@ public sealed class BattleAIOverflowShapeTests
                 resource.Sequences.SetImageSequence(sequenceIndex, sequence: sequence);
             }
 
-            sprite.SetAction(action);
+            sprite.Action = action;
             SetMember(sprite, name: "ActionFrame", value: 32_767);
             Exception? caught = null;
             try
@@ -757,7 +757,7 @@ public sealed class BattleAIOverflowShapeTests
     private static void ShowThroughAbility(BattleEffectSprite sprite, ImageSequence sequence, Action show)
     {
         GamePack pack = EngineFixture.GamePack;
-        int id = pack.AbilityControl.GetCount();
+        int id = pack.AbilityControl.Count;
         Ability ability = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.FromInt32(id));
         bool registered = false;
         try
@@ -782,7 +782,7 @@ public sealed class BattleAIOverflowShapeTests
             if (registered)
             {
                 pack.AbilityControl.UnregisterAbility(ability);
-                if (pack.AbilityControl.GetCount() == id + 1)
+                if (pack.AbilityControl.Count == id + 1)
                 {
                     pack.AbilityControl.Abilities.RemoveAt(id);
                 }
@@ -881,11 +881,11 @@ public sealed class BattleAIOverflowShapeTests
 
         public override int GetHitPoints() => hitPoints;
 
-        public override int GetHits() => hitPoints > 0 ? hitPoints : 1;
+        public override int Hits => hitPoints > 0 ? hitPoints : 1;
 
-        public override DamageTypes GetImmunityTypes() => DamageTypes.None;
+        public override DamageTypes ImmunityTypes => DamageTypes.None;
 
-        public override DamageTypes GetProtectionTypes() => DamageTypes.None;
+        public override DamageTypes ProtectionTypes => DamageTypes.None;
 
         public override bool GetAbilityEnabled(AbilityId abilityId) => abilityId == AbilityId.Strike;
     }
@@ -894,7 +894,7 @@ public sealed class BattleAIOverflowShapeTests
     {
         public override int GetHitPoints() => hitPoints;
 
-        public override int GetHits() => hitPoints;
+        public override int Hits => hitPoints;
 
         public override bool GetAbilityEnabled(AbilityId abilityId) => false;
     }
@@ -908,7 +908,7 @@ public sealed class BattleAIOverflowShapeTests
 
         public override bool GetAbilityEnabled(AbilityId abilityId) => abilityId.Value == 22;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
     }
 
     private sealed class Arena : IDisposable

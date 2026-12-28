@@ -73,9 +73,9 @@ public sealed class RecoveredConstantCorrectionsTests
 
         public override int GetResistance() => 0;
 
-        public override DamageTypes GetImmunityTypes() => immunities;
+        public override DamageTypes ImmunityTypes => immunities;
 
-        public override DamageTypes GetProtectionTypes() => protections;
+        public override DamageTypes ProtectionTypes => protections;
     }
 
     private sealed class PlacedUnitHexSprite(CustomNode? owner, sbyte hexX, sbyte hexY) : TacticalBattleUnitHexSprite(owner)
@@ -713,7 +713,7 @@ public sealed class RecoveredConstantCorrectionsTests
         MemberNames.Field(typeof(GameEngine), name: nameof(GameEngine.AnimationDetail))!.SetValue(EngineFixture.Engine, value: 0);
 
         using VortexTokenEvent vortex = new(null) { Holder = EngineFixture.Engine };
-        vortex.SetLocation(new MapCoordinate(4, 4, 0));
+        vortex.Location = new MapCoordinate(4, 4, 0);
         Animation animation = new(null) { Holder = EngineFixture.Engine, FrameCounter = 60 };
         vortex.CurrentAnimation = animation;
 

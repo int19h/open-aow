@@ -75,7 +75,7 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
     }
 
     // Unit.PAS:2362
-    public virtual PlayerId? GetPlayer() => null;
+    public virtual PlayerId? Player => null;
 
     // Unit.PAS:2366
     public int GetStrength(DamageType damageType) => Units.GetStrength(damageType);
@@ -165,7 +165,7 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
             if (!isCompatible)
             {
                 Alignment alignment = units[unitIndex].GetAlignment();
-                isCompatible = units.GetEngine().GamePack.RaceResources.GetRaceResource(relation).Alignments.Contains(alignment.ToFlag());
+                isCompatible = units.Engine.GamePack.RaceResources.GetRaceResource(relation).Alignments.Contains(alignment.ToFlag());
             }
 
             isSameRace = isCompatible;

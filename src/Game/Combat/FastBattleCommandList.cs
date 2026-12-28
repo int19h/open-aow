@@ -31,7 +31,7 @@ public sealed class FastBattleCommandList
     public FastBattleCommand this[int index] => _commands.List[index]!;
 
     // AIGroup.pas:6747
-    public int GetCount() => _commands.Count;
+    public int Count => _commands.Count;
 
     // AIGroup.pas:6752
     public void Add(FastBattleCommand command) => _commands.Add(command);

@@ -20,8 +20,8 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
         if (IsOfferOpen())
         {
             bool executeNow = trigger == ExecuteTrigger.User;
-            executeNow = executeNow || (GetEngine().StrategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
-            executeNow = executeNow || (GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
+            executeNow = executeNow || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
+            executeNow = executeNow || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
             return executeNow && base.Execute(isImmediate, trigger, done);
         }
         else
@@ -31,7 +31,7 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
     }
 
     private bool IsOfferOpen()
-        => GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(FirstUnitId) is { } hero && hero.Player == PlayerId.Independent && hero.OfferToJoin(Player);
+        => Engine.StrategicMap.UnitControl.FindUnit<Hero>(FirstUnitId) is { } hero && hero.Player == PlayerId.Independent && hero.OfferToJoin(Player);
 
     public override bool IsDueAfterBattle(PlayerId? seat, bool hasFallen) => base.IsDueAfterBattle(seat, hasFallen) && IsOfferOpen();
 
@@ -39,12 +39,12 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
     public override Verdict Accept()
     {
         Verdict verdict = base.Accept();
-        if (verdict.IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (verdict.IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             // The dialog and ExecuteAI look up the hero before they accept.
             Troop troop = strategicMap.UnitControl.FindUnit(FirstUnitId)!;
-            MapCoordinate unitLocation = troop.GetLocation();
+            MapCoordinate unitLocation = troop.Location;
             int locationX = unitLocation.X;
             int locationY = unitLocation.Y;
             int locationMapLevel = unitLocation.MapLevel;
@@ -76,13 +76,13 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
     {
         if (IsOfferOpen())
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             Player? ownPlayer = strategicMap.Players.GetPlayers(Player);
             if (strategicMap.Players.GetPlayers(Player).AIBudget.RequestBudgetExpense(Gold, mana: 0, budget: ownPlayer.AIBudget.DefaultBudget, usePool: true))
             {
                 if (Accept().IsAllowed)
                 {
-                    StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                    StrategicMap engineStrategicMap = Engine.StrategicMap;
                     Player? ownPlayerForExpense = engineStrategicMap.Players.GetPlayers(Player);
                     _ = engineStrategicMap.Players.GetPlayers(Player).AIBudget.BudgetExpenseMade(Gold, mana: 0, budget: ownPlayerForExpense.AIBudget.DefaultBudget, mode: AIBudgetManager.ExpenseMode.BudgetThenPool);
                 }

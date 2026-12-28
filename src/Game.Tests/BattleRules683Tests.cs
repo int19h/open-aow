@@ -64,7 +64,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         List<string> different = [];
         InBattle(attackers: [SpellHero, "Red Dragon"], defenders: ["Titan", "Undead Bone Horror", "Elephant"], body: map =>
         {
-            GamePack pack = map.GetEngine().GamePack;
+            GamePack pack = map.Engine.GamePack;
             TacticalBattleUnit caster = Units(map).Single(static unit => unit.Troop is Hero);
             TacticalBattleUnit striker = Find(map, name: "Red Dragon");
             TacticalBattleUnit target = Find(map, name: "Titan");
@@ -100,7 +100,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
             using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
             Placement placement = new(map);
-            int unitCount = Units(map).Count(static unit => unit.GetEnabled());
+            int unitCount = Units(map).Count(static unit => unit.IsEnabled);
             for (int i = 0; i < attacks.Count; i++)
             {
                 (string name, AbilityId ability, int spell) = attacks[(first + i) % attacks.Count];
@@ -110,7 +110,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                     () => Strike(striker, target: target),
                     () => Ranged(caster, target: target, ability: ability, spell: spell),
                 ]);
-                Assert.True(unitCount == Units(map).Count(static unit => unit.GetEnabled()), userMessage: $"{name} took a unit out of the battle.");
+                Assert.True(unitCount == Units(map).Count(static unit => unit.IsEnabled), userMessage: $"{name} took a unit out of the battle.");
             }
         });
         Report(different, isExpected: emulatesOriginalBugs);
@@ -136,7 +136,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             foreach (AbilityId ability in new[] { AbilityId.Web, AbilityId.Dominate, AbilityId.Seduce, AbilityId.Charm, AbilityId.TurnUndead, AbilityId.Entangle, AbilityId.Healing, AbilityId.DispelMagic, AbilityId.RoundAttack })
             {
                 source.SetAbilityEnabled(ability, enabled: true);
-                Compare(placement, name: $"ability {ability.Value} {map.GetEngine().GamePack.AbilityControl[ability].AbilityName}", different: different, events: [() => Touch(source, target: target, ability: ability)]);
+                Compare(placement, name: $"ability {ability.Value} {map.Engine.GamePack.AbilityControl[ability].AbilityName}", different: different, events: [() => Touch(source, target: target, ability: ability)]);
             }
         });
         Report(different, isExpected: false);
@@ -166,7 +166,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             {
                 foreach (SpellId spell in new[] { SpellId.Haste, SpellId.Entangle, SpellId.DeathRay, SpellId.IceShards })
                 {
-                    Compare(placement, name: $"{start} spell {spell.Value} {map.GetEngine().GamePack.SpellControl[spell].SpellName}", different: different, machines: s_gaps, start: start, events:
+                    Compare(placement, name: $"{start} spell {spell.Value} {map.Engine.GamePack.SpellControl[spell].SpellName}", different: different, machines: s_gaps, start: start, events:
                     [
                         () => Strike(striker, target: target),
                         () => Ranged(caster, target: target, ability: AbilityId.SpellCasting, spell: spell.Value),
@@ -207,7 +207,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 MapField next = Neighbour(map, field: targetField, direction: direction);
                 Placement placement = new(map);
                 AbilityId ability = abilities[i % abilities.Length];
-                Compare(placement, name: $"{map.GetEngine().GamePack.AbilityControl[ability].AbilityName} {i}", different: different, machines: s_gaps, start: 12_345 + (i * 7_919), events:
+                Compare(placement, name: $"{map.Engine.GamePack.AbilityControl[ability].AbilityName} {i}", different: different, machines: s_gaps, start: 12_345 + (i * 7_919), events:
                 [
                     () => ability == AbilityId.RoundAttack ? Touch(source, target: target, ability: ability) : Ranged(source, target: target, ability: ability, spell: 0),
                     () => Walk(walker, to: next),
@@ -260,7 +260,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             EndTurnUntil(map, player: source.CombatPlayer);
             Hold(map, source: source, target: target, isWeb: isWeb);
             Kill(source);
-            Assert.False(source.GetEnabled());
+            Assert.False(source.IsEnabled);
             int count = LostTurns(map, unit: target);
             output.WriteLine($"{count} turns lost");
             Assert.Equal(emulatesOriginalBugs ? TurnLimit : 3, actual: count);
@@ -285,7 +285,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 TacticalBattleUnit source = Find(map, name: "Undead Bone Horror");
                 EndTurnUntil(map, player: source.CombatPlayer);
                 MapField field = map.Walls[map.Walls.Count / 2].Owner;
-                CombatFire fire = new(null) { Holder = map.GetEngine() };
+                CombatFire fire = new(null) { Holder = map.Engine };
                 Assert.True(map.PlaceHex(fire, field.HexX, field.HexY, mapLevel: 0));
                 if (isPlayerGone)
                 {
@@ -293,17 +293,17 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 }
 
                 Clear(map);
-                map.GetEngine().Random.Seed = machine.Seed;
+                map.Engine.Random.Seed = machine.Seed;
                 AddLeftover(map, machine: machine);
                 turns.Add(Fires());
                 for (int i = 0; i < TurnLimit; i++)
                 {
                     EndTurn(map);
-                    turns.Add($"{map.CurrentCombatPlayer}: {Fires()}, wall {map.Walls.Sum(static wall => wall.HitPoints)}, seed {map.GetEngine().StrategicMap.DefendersSeed:X8}");
+                    turns.Add($"{map.CurrentCombatPlayer}: {Fires()}, wall {map.Walls.Sum(static wall => wall.HitPoints)}, seed {map.Engine.StrategicMap.DefendersSeed:X8}");
                     map.NewFrame();
                     if (machine.IsNoisy)
                     {
-                        map.GetEngine().Random.Seed = i * 7_919;
+                        map.Engine.Random.Seed = i * 7_919;
                     }
                 }
 
@@ -347,14 +347,14 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             Kill(Find(map, name: "Undead Bone Horror"));
             Kill(source);
             Assert.Equal(new CombatPlayerId(0), actual: source.CombatPlayer);
-            _ = map.GetEngine().GamePack.AbilityControl[AbilityId.Decay].Expand(last.Troop);
+            _ = map.Engine.GamePack.AbilityControl[AbilityId.Decay].Expand(last.Troop);
             last.SetHitPoints(1);
             List<CombatPlayerId> turns = [];
             map.TurnChanged += (_, e) => turns.Add(e.CombatPlayer);
             int before = TurnActions();
             EndTurn(map);
-            output.WriteLine($"alive {last.GetEnabled()}, turns {string.Join(",", values: turns)}, {TurnActions() - before} turn actions");
-            Assert.False(last.GetEnabled());
+            output.WriteLine($"alive {last.IsEnabled}, turns {string.Join(",", values: turns)}, {TurnActions() - before} turn actions");
+            Assert.False(last.IsEnabled);
             Assert.Empty(turns);
             Assert.Equal(1, actual: TurnActions() - before);
 
@@ -399,8 +399,8 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 List<MindDecayCombatAction> actions = [];
                 for (int i = 0; i < 200; i++)
                 {
-                    map.GetEngine().Random.Seed = i * 7_919;
-                    actions.Add((MindDecayCombatAction)map.GetEngine().GamePack.SpellControl[SpellId.MindDecay].CreateCombatAction(caster, target: target, chargeMana: false)!);
+                    map.Engine.Random.Seed = i * 7_919;
+                    actions.Add((MindDecayCombatAction)map.Engine.GamePack.SpellControl[SpellId.MindDecay].CreateCombatAction(caster, target: target, chargeMana: false)!);
                 }
 
                 return actions.FindAll(static action => action.Succeeded);
@@ -520,12 +520,12 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             {
                 Kill(spirit);
                 Assert.Equal("Incarnate", actual: spirit.Troop.GetName());
-                Assert.True(spirit.GetEnabled());
+                Assert.True(spirit.IsEnabled);
                 Assert.Equal(commander.CombatPlayer, actual: spirit.CombatPlayer);
             }
 
             Kill(commander);
-            Assert.False(commander.GetEnabled());
+            Assert.False(commander.IsEnabled);
             output.WriteLine($"player {spirit.CombatPlayer}, own {player}");
             Assert.Equal(emulatesOriginalBugs, actual: spirit.CombatPlayer != player);
         });
@@ -565,7 +565,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
         // What an attack leaves on a unit, a state or an enchantment, is an ability.
         private static IEnumerable<AbilityId> EnabledAbilities(TacticalBattleUnit unit)
-            => Enumerable.Range(1, count: byte.MaxValue - 1).Select(AbilityId.FromInt32).Where(ability => unit.Troop.GetEngine().GamePack.AbilityControl.FindAbility(ability) is not null && unit.GetAbilityEnabled(ability));
+            => Enumerable.Range(1, count: byte.MaxValue - 1).Select(AbilityId.FromInt32).Where(ability => unit.Troop.Engine.GamePack.AbilityControl.FindAbility(ability) is not null && unit.GetAbilityEnabled(ability));
 
         public void Restore()
         {
@@ -583,9 +583,9 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
                 PlaceAt(unit, field: field);
                 unit.SetExperience(experience);
-                unit.SetHitPoints(unit.GetHits());
+                unit.SetHitPoints(unit.Hits);
                 unit.MovePoints = 40;
-                unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Move);
+                unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.Move;
                 unit.UnitHexSprite.SetDirection((byte)direction);
                 if (unit.Troop is Hero hero)
                 {
@@ -625,10 +625,10 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
     private static string Run(CombatMap map, Machine machine, Func<TokenEvent>[] events, int start)
     {
         const int FrameLimit = 2_000;
-        StrategicMap strategicMap = map.GetEngine().StrategicMap;
+        StrategicMap strategicMap = map.Engine.StrategicMap;
         Clear(map);
         PresentationRandom.Seed = machine.Seed;
-        map.GetEngine().Random.Seed = machine.Seed;
+        map.Engine.Random.Seed = machine.Seed;
         strategicMap.DefendersSeed = start;
         AddLeftover(map, machine: machine);
         int frames = 0;
@@ -647,11 +647,11 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 result = token.Execute(strategicMap.TokenManager.TokenExecutor);
                 foreach (TacticalBattleUnit unit in Units(map))
                 {
-                    int lost = unit.GetHits() - unit.HitPoints;
-                    if (lost != 0 && unit.GetEnabled())
+                    int lost = unit.Hits - unit.HitPoints;
+                    if (lost != 0 && unit.IsEnabled)
                     {
                         damage[unit] = damage.GetValueOrDefault(unit) + lost;
-                        unit.SetHitPoints(unit.GetHits());
+                        unit.SetHitPoints(unit.Hits);
                     }
                 }
 
@@ -671,7 +671,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             frames++;
             if (machine.IsNoisy)
             {
-                map.GetEngine().Random.Seed = frames * 7_919;
+                map.Engine.Random.Seed = frames * 7_919;
             }
         }
     }
@@ -706,7 +706,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
     private static CombatAbilityRangedTokenEvent Ranged(TacticalBattleUnit source, TacticalBattleUnit target, AbilityId ability, int spell) => new(null)
     {
-        Holder = source.GetEngine(),
+        Holder = source.Engine,
         SourceX = source.UnitHexSprite.HexX,
         SourceY = source.UnitHexSprite.HexY,
         TargetX = target.UnitHexSprite.HexX,
@@ -717,14 +717,14 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
     private static TacticalBattleMeleeMoveTokenEvent Strike(TacticalBattleUnit source, TacticalBattleUnit target)
     {
-        TacticalBattleMeleeMoveTokenEvent token = new(null) { Holder = source.GetEngine() };
+        TacticalBattleMeleeMoveTokenEvent token = new(null) { Holder = source.Engine };
         _ = token.Setup(source, path: PathTo(source, to: target.UnitHexSprite.Owner));
         return token;
     }
 
     private static CombatAbilityTouchMoveTokenEvent Touch(TacticalBattleUnit source, TacticalBattleUnit target, AbilityId ability)
     {
-        CombatAbilityTouchMoveTokenEvent token = new(null) { Holder = source.GetEngine() };
+        CombatAbilityTouchMoveTokenEvent token = new(null) { Holder = source.Engine };
         _ = token.Setup(source, path: PathTo(source, to: target.UnitHexSprite.Owner));
         token.AbilityId = ability;
         return token;
@@ -740,9 +740,9 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         return path;
     }
 
-    private static List<TacticalBattleUnit> Units(CombatMap map) => [.. Enumerable.Range(0, count: map.Combat.CombatData.GetCount()).Select(map.Combat.CombatData.GetObjects).OfType<TacticalBattleUnit>().Where(static unit => unit.UnitHexSpriteOrNull is not null)];
+    private static List<TacticalBattleUnit> Units(CombatMap map) => [.. Enumerable.Range(0, count: map.Combat.CombatData.Count).Select(map.Combat.CombatData.GetObjects).OfType<TacticalBattleUnit>().Where(static unit => unit.UnitHexSpriteOrNull is not null)];
 
-    private static TacticalBattleUnit Find(CombatMap map, string name) => Units(map).Single(unit => unit.GetEnabled() && unit.Troop.GetName() == name);
+    private static TacticalBattleUnit Find(CombatMap map, string name) => Units(map).Single(unit => unit.IsEnabled && unit.Troop.GetName() == name);
 
     // Open ground inside the battle map: grass with nothing on it, two hexes around.
     private static MapField Arena(CombatMap map)
@@ -785,8 +785,8 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
     private static void EndTurn(CombatMap map)
     {
-        TacticalBattleEndTurnTokenEvent token = new(null) { Holder = map.GetEngine() };
-        Assert.Equal(ExecuteResult.Done, actual: token.Execute(map.GetEngine().StrategicMap.TokenManager.TokenExecutor));
+        TacticalBattleEndTurnTokenEvent token = new(null) { Holder = map.Engine };
+        Assert.Equal(ExecuteResult.Done, actual: token.Execute(map.Engine.StrategicMap.TokenManager.TokenExecutor));
     }
 
     private static void EndTurnUntil(CombatMap map, CombatPlayerId? player)
@@ -820,13 +820,13 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
     {
         if (isWeb)
         {
-            WebCombatAction web = new(null) { Holder = map.GetEngine() };
+            WebCombatAction web = new(null) { Holder = map.Engine };
             web.Initialize(source.Id, targetId: target.Id, successful: true);
             Execute(map, action: web);
         }
         else
         {
-            EntangleCombatAction entangle = new(null) { Holder = map.GetEngine() };
+            EntangleCombatAction entangle = new(null) { Holder = map.Engine };
             entangle.Initialize(source.Id, targetId: target.Id, successful: true);
             Execute(map, action: entangle);
         }
@@ -836,7 +836,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
     private static void Command(CombatMap map, AbilityId ability, TacticalBattleUnit source, TacticalBattleUnit target)
     {
-        CommandCombatAction command = new(null) { Holder = map.GetEngine() };
+        CommandCombatAction command = new(null) { Holder = map.Engine };
         command.Initialize(source.Id, targetId: target.Id, successful: true);
         command.AbilityId = ability;
         Execute(map, action: command);
@@ -845,11 +845,11 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
     // As the touch event does it (CombatAbilityTouchMoveTokenEvent, step ExecuteStrike).
     private static void Possess(CombatMap map, TacticalBattleUnit source, TacticalBattleUnit target)
     {
-        PossessCombatAction possess = new(null) { Holder = map.GetEngine() };
+        PossessCombatAction possess = new(null) { Holder = map.Engine };
         possess.Initialize(source.Id, targetId: target.Id, successful: true);
         Execute(map, action: possess);
         source.UnitHexSprite.SetUnitGraphicsResourceIndex(source.Troop.UnitGraphicsResourceIndex);
-        Assert.False(target.GetEnabled());
+        Assert.False(target.IsEnabled);
         target.UnitHexSpriteOrNull?.Dispose();
         target.UnitHexSprite = null;
     }
@@ -867,7 +867,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 if (!isDone)
                 {
                     isDone = true;
-                    map.GetEngine().Hooks.SuppressAI = true;
+                    map.Engine.Hooks.SuppressAI = true;
                     try
                     {
                         body(map);
@@ -884,7 +884,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         };
         // The clock sets the generator of a new session, and the generator picks the map of the battle.
         siege.Map.DefendersSeed = 683;
-        siege.Map.GetEngine().Random.Seed = 683;
+        siege.Map.Engine.Random.Seed = 683;
         Unit New(string name) => siege.NewUnit(unit => unit.GetName() == name, preference: static (_, _) => 0);
         List<Troop> attackingTroops = [.. attackers.Select(name => name == SpellHero ? (Troop)siege.SpellOnlyHero(mana: 100_000) : New(name))];
         Unit defender = New(defenders[0]);
@@ -894,7 +894,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             {
                 Unit unit = New(name);
                 Assert.True(((Army)defender.Owner!).AddUnit(unit));
-                unit.SetMovePoints(unit.Moves);
+                unit.MovePoints = unit.Moves;
             }
 
             if (ally is not null)
@@ -913,10 +913,10 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         map.Players.GetPlayers(third).Status = PlayerStatus.Playing;
         map.Players.SetDiplomaticRelation(third, otherPlayer: PlayerId.Player2, relation: DiplomaticRelation.Alliance);
         map.Players.SetDiplomaticRelation(third, otherPlayer: PlayerId.Player1, relation: DiplomaticRelation.War);
-        ArmyHexSprite sprite = new(null) { Holder = map.GetEngine() };
+        ArmyHexSprite sprite = new(null) { Holder = map.Engine };
         sprite.Army.SetPlayer(third);
         Assert.True(sprite.Army.AddUnit(troop));
-        troop.SetMovePoints(troop.Moves);
+        troop.MovePoints = troop.Moves;
         foreach (City city in map.Players.GetPlayers(PlayerId.Player2).Structures.OfType<City>().Where(static city => city.Owner?.GetArmyHexSprite() is { } army && army.Army.Units.Count == 1 && city.WallType == (int)WallType.Wood))
         {
             List<MapField> neighbours = [];

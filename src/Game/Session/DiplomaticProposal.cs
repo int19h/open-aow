@@ -148,7 +148,7 @@ public abstract record DiplomaticProposal
     // Shows Log at once when Player is seated.
     protected static void ShowTo(EventLog log, PlayerId? player)
     {
-        if (player == log.GetEngine().StrategicMap.SeatedPlayer)
+        if (player == log.Engine.StrategicMap.SeatedPlayer)
         {
             _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
         }
@@ -165,24 +165,24 @@ public abstract record DiplomaticProposal
     // Delivers the proposal to the target's logbook (Diplomacy.pas:992, the arm of the kinds that wait for an answer).
     protected static void Deliver(DiplomaticAction action)
     {
-        StrategicMap strategicMap = action.GetEngine().StrategicMap;
+        StrategicMap strategicMap = action.Engine.StrategicMap;
         strategicMap.Players.GetPlayers(action.Target).PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Source)));
         if (action.Source == strategicMap.SeatedPlayer)
         {
-            string messageSent = AbilityRules.TranslateResourceString(action.GetEngine(), text: s_messageSentText);
-            action.GetEngine().StrategicMap.ShowMessage(messageSent);
+            string messageSent = AbilityRules.TranslateResourceString(action.Engine, text: s_messageSentText);
+            action.Engine.StrategicMap.ShowMessage(messageSent);
         }
 
         DiplomaticActionEventLog log = action.CreateEventLog();
-        action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).EventLogbook.AddEvent(log);
+        action.Engine.StrategicMap.Players.GetPlayers(action.Target).EventLogbook.AddEvent(log);
         ShowTo(log, player: action.Target);
-        action.GetEngine().StrategicMap.OnDiplomaticRelationsChanged(action);
+        action.Engine.StrategicMap.OnDiplomaticRelationsChanged(action);
     }
 
     // Drops the target's logbook entry of the answered proposal.
     protected static void RemoveTargetLog(DiplomaticAction action)
     {
-        DiplomaticActionEventLog? log = action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).EventLogbook.FindId<DiplomaticActionEventLog>(action.EventLogId);
+        DiplomaticActionEventLog? log = action.Engine.StrategicMap.Players.GetPlayers(action.Target).EventLogbook.FindId<DiplomaticActionEventLog>(action.EventLogId);
         log?.SetOwner(null);
     }
 
@@ -190,9 +190,9 @@ public abstract record DiplomaticProposal
     protected static void ReturnToSource(DiplomaticAction action)
     {
         // As in the original the log is read without a test. The target answers from the log that holds the proposal.
-        DiplomaticActionEventLog log = action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).EventLogbook.FindId<DiplomaticActionEventLog>(action.EventLogId)!;
+        DiplomaticActionEventLog log = action.Engine.StrategicMap.Players.GetPlayers(action.Target).EventLogbook.FindId<DiplomaticActionEventLog>(action.EventLogId)!;
         log.SetDiplomaticAction(action);
-        action.GetEngine().StrategicMap.Players.GetPlayers(action.Source).EventLogbook.AddEvent(log);
+        action.Engine.StrategicMap.Players.GetPlayers(action.Source).EventLogbook.AddEvent(log);
         ShowTo(log, player: action.Source);
     }
 
@@ -200,9 +200,9 @@ public abstract record DiplomaticProposal
     protected static string Outcome(DiplomaticAction action, string proposed, string subject, string accepted, string otherwise) => action.Reaction switch
     {
         DiplomaticActionReaction.None => proposed,
-        DiplomaticActionReaction.Reject => AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), text: RejectedFormat), arguments: [subject]),
+        DiplomaticActionReaction.Reject => AbilityRules.Format(AbilityRules.TranslateResourceString(action.Engine, text: RejectedFormat), arguments: [subject]),
         DiplomaticActionReaction.Accept => accepted,
-        DiplomaticActionReaction.Ignore => AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), text: IgnoredFormat), arguments: [subject]),
+        DiplomaticActionReaction.Ignore => AbilityRules.Format(AbilityRules.TranslateResourceString(action.Engine, text: IgnoredFormat), arguments: [subject]),
         _ => otherwise,
     };
 
@@ -218,13 +218,13 @@ public abstract record DiplomaticProposal
     private static void BroadcastDiplomaticEvent(DiplomaticActionEventLog log, PlayerId? excludedPlayer)
     {
         int playerNumber = 0;
-        for (int lastPlayerNumber = log.GetEngine().StrategicMap.Players.Count - 1; playerNumber <= lastPlayerNumber; playerNumber++)
+        for (int lastPlayerNumber = log.Engine.StrategicMap.Players.Count - 1; playerNumber <= lastPlayerNumber; playerNumber++)
         {
-            StrategicMap strategicMap = log.GetEngine().StrategicMap;
+            StrategicMap strategicMap = log.Engine.StrategicMap;
             Player? player = strategicMap.Players.GetPlayers(playerNumber);
             if (player.Status == PlayerStatus.Playing && playerNumber != excludedPlayer?.Value && (playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Source) || playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Target) || (strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Source))) is not null && strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Target))) is not null)))
             {
-                EventLog eventLog = log.Copy<EventLog>(log.GetEngine());
+                EventLog eventLog = log.Copy<EventLog>(log.Engine);
                 player.EventLogbook.AddEvent(eventLog);
             }
         }

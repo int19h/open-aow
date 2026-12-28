@@ -39,7 +39,7 @@ public class EngineResource(CustomNode? owner) : EngineObject(owner)
     public virtual EngineObject? CreateResourceUser()
     {
         int userClassId = ResourceUserClassId();
-        return userClassId != 0 ? GetEngine().CreateEngineObject(userClassId, owner: null) : null;
+        return userClassId != 0 ? Engine.CreateEngineObject(userClassId, owner: null) : null;
     }
 
     // The caller names the user class ResourceUserClassId registers. Another class throws. A zero

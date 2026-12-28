@@ -81,7 +81,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             Battle combat = _viewer.Combat;
             int pixelX = default;
             int pixelY = default;
-            for (int i = 0, last = combat.CombatData.GetCount() - 1; i <= last; i++)
+            for (int i = 0, last = combat.CombatData.Count - 1; i <= last; i++)
             {
                 CombatObject objectValue = combat.CombatData.GetObjects(i);
                 if (objectValue.Position != 128)
@@ -196,11 +196,11 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             {
                 if (HasWall(0, secondPartyIndex: 4))
                 {
-                    HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: wall.GetHits(), hitPoints: wall.HitPoints), x: originX + 250, y: originY + 332 - 45, surface: surface, engine: UI.Engine);
+                    HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: wall.Hits, hitPoints: wall.HitPoints), x: originX + 250, y: originY + 332 - 45, surface: surface, engine: UI.Engine);
                 }
                 else
                 {
-                    HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: wall.GetHits(), hitPoints: wall.HitPoints), x: originX + 250, y: originY + 218 - 45, surface: surface, engine: UI.Engine);
+                    HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: wall.Hits, hitPoints: wall.HitPoints), x: originX + 250, y: originY + 218 - 45, surface: surface, engine: UI.Engine);
                 }
             }
         }

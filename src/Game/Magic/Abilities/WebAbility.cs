@@ -13,7 +13,7 @@ public class WebAbility : TouchAbility
     // AoWAb.PAS:2806
     public WebAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Web)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_webText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_webText);
         // AoWAb.PAS:2811. AoWEPACK.dpl 0x5576A208 holds 0x0041 (Unit | UseItem).
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.UseItem;
     }
@@ -44,7 +44,7 @@ public class WebAbility : TouchAbility
     // AoWAb.PAS:2842
     public override int GetDamageValue(Troop attacker, Troop defender)
     {
-        if ((!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if ((!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)) && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             return Round((double)((double)defender.GetHitPoints() * probability) * 100);
@@ -58,7 +58,7 @@ public class WebAbility : TouchAbility
     // AoWAb.PAS:2855
     public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
-        if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)) && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             int hitPoints = defender.GetHitPoints();
@@ -92,7 +92,7 @@ public class WebAbility : TouchAbility
                 SourceDamage: Round((double)((double)hitPoints * probability) * 100),
                 SourceCost: defender.HitPoints,
                 TargetDamage: Round(strikeDamageValue * ((double)1 - probability)),
-                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), immunityTypes: attacker.GetImmunityTypes(), damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage()),
+                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.ProtectionTypes, immunityTypes: attacker.ImmunityTypes, damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage()),
                 DamageTypes: DamageTypes.None);
         }
         else
@@ -110,7 +110,7 @@ public class WebAbility : TouchAbility
     // AoWAb.PAS:2819. Draws the random value the touch event used to draw, then builds the action.
     public override CombatAction CreateTouchMoveCombatAction(CombatUnit source, CombatUnit target)
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         return CreateWebCombatAction(source, target: target);
     }
 

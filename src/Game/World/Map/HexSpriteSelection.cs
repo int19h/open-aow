@@ -74,7 +74,7 @@ public sealed partial class HexSpriteSelection(CustomNode? owner) : ControlStyle
             _ = DropChild(hexSprite);
             if (IndexOfChild(hexSprite) == -1)
             {
-                if (hexSprite.GetSelected())
+                if (hexSprite.IsSelected)
                 {
                     hexSprite.Unselect();
                 }

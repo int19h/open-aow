@@ -37,10 +37,10 @@ public abstract record ProductionOrder
     public virtual int? UnitProductionIndex => null;
 
     // The queue line (Structur.PAS:840).
-    public virtual string Name(ProductionControl control) => AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.UnknownText);
+    public virtual string Name(ProductionControl control) => AbilityRules.TranslateResourceString(control.Engine, text: GameTables.UnknownText);
 
     // The line of the running order (Structur.PAS:865).
-    public virtual string NameProgressive(ProductionControl control) => AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.UnknownText);
+    public virtual string NameProgressive(ProductionControl control) => AbilityRules.TranslateResourceString(control.Engine, text: GameTables.UnknownText);
 
     // Whether Control can start the order now, with the reason when it cannot (Structur.PAS:361).
     public virtual Verdict CanExecute(ProductionControl control) => new Verdict.Refused(WaitingNote(control));
@@ -99,7 +99,7 @@ public abstract record ProductionOrder
     // first and continues with the costs, so an order that can start keeps it and a missing cost replaces it.
     private static string? WaitingNote(ProductionControl control)
         => control.Status == ProductionControlStatus.Waiting
-            ? $"({LowerCase(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_waitingText))})"
+            ? $"({LowerCase(AbilityRules.TranslateResourceString(control.Engine, text: s_waitingText))})"
             : null;
 
     // The answer for an order that Control can pay.
@@ -109,7 +109,7 @@ public abstract record ProductionOrder
     // Changes the relation of City's race to the control's player by Change.
     protected static void ChangeRelation(ProductionControl control, City city, int change)
     {
-        StrategicMap strategicMap = control.GetEngine().StrategicMap;
+        StrategicMap strategicMap = control.Engine.StrategicMap;
         int playerRelationValue = strategicMap.Races.GetRace(city.Race).GetPlayerRelationValue(control.GetPlayer());
         strategicMap.Races.GetRace(city.Race).SetPlayerRelationValue(control.GetPlayer(), relationValue: playerRelationValue + change);
     }
@@ -118,7 +118,7 @@ public abstract record ProductionOrder
     protected static void Log(ProductionControl control, City city, string text)
     {
         CityProductionEventLog log = new(null, holder: control);
-        StrategicMap strategicMap = control.GetEngine().StrategicMap;
+        StrategicMap strategicMap = control.Engine.StrategicMap;
         log.Player = control.GetPlayer();
         log.Text = text;
         log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
@@ -130,7 +130,7 @@ public abstract record ProductionOrder
     // Charges the settings' costs to the settings' player.
     protected static void Pay(ProductionControl control)
     {
-        Player? player = control.GetEngine().StrategicMap.Players.GetPlayers(control.Settings.Player);
+        Player? player = control.Engine.StrategicMap.Players.GetPlayers(control.Settings.Player);
         player.SetGems(player.Gems - control.Settings.Gold);
         player.MagicControl.SetMana(player.MagicControl.Mana - control.Settings.Mana);
     }

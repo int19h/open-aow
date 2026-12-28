@@ -264,36 +264,6 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
         }
     }
 
-    // AoWVScroll.pas:167
-    public virtual void SetImageLibraryLineBack(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryLineBack)
-        {
-            Valid = false;
-            _imageLibraryLineBack = value;
-        }
-    }
-
-    // AoWVScroll.pas:176
-    public virtual void SetThumbImage(InterfaceImageLibrary? value)
-    {
-        if (value != _thumbImage)
-        {
-            Valid = false;
-            _thumbImage = value;
-        }
-    }
-
-    // AoWVScroll.pas:185
-    public virtual void SetThumbStrip(InterfaceImageLibrary? value)
-    {
-        if (value != _thumbStrip)
-        {
-            Valid = false;
-            _thumbStrip = value;
-        }
-    }
-
     // AoWVScroll.pas:289
     public void SetSmall(int value)
     {
@@ -432,13 +402,46 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     public InterfaceImageLibrary? ImageLibraryTileBack { get => _imageLibraryTileBack; set => SetImageLibraryBack(value); }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryLineBack { get => _imageLibraryLineBack; set => SetImageLibraryLineBack(value); }
+    public InterfaceImageLibrary? ImageLibraryLineBack
+    {
+        get => _imageLibraryLineBack;
+        set
+        {
+            if (value != _imageLibraryLineBack)
+            {
+                Valid = false;
+                _imageLibraryLineBack = value;
+            }
+        }
+    }
 
     [Published]
-    public InterfaceImageLibrary? ThumbImage { get => _thumbImage; set => SetThumbImage(value); }
+    public InterfaceImageLibrary? ThumbImage
+    {
+        get => _thumbImage;
+        set
+        {
+            if (value != _thumbImage)
+            {
+                Valid = false;
+                _thumbImage = value;
+            }
+        }
+    }
 
     [Published]
-    public InterfaceImageLibrary? ThumbStrip { get => _thumbStrip; set => SetThumbStrip(value); }
+    public InterfaceImageLibrary? ThumbStrip
+    {
+        get => _thumbStrip;
+        set
+        {
+            if (value != _thumbStrip)
+            {
+                Valid = false;
+                _thumbStrip = value;
+            }
+        }
+    }
 
     [Published]
     public int ImageLibraryIndexIncrementUp { get => _imageLibraryIndexIncrementUp; set => SetImageLibraryImageUIndex(value); }

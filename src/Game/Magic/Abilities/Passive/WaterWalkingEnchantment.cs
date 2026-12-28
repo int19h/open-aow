@@ -10,7 +10,7 @@ namespace Aow.Game.Magic.Abilities.Passive;
 public class WaterWalkingEnchantment : UnitEnchantmentAbility
 {
     // PassiveAb.pas:1315
-    public WaterWalkingEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.WaterWalking) => AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WaterWalkingText);
+    public WaterWalkingEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.WaterWalking) => AbilityName = AbilityRules.TranslateResourceString(Engine, text: GameText.WaterWalkingText);
 
     // PassiveAb.pas:1322
     public override bool Remove(AbilityOwner owner)
@@ -18,13 +18,13 @@ public class WaterWalkingEnchantment : UnitEnchantmentAbility
         bool result = base.Remove(owner);
         if (result && owner is Troop troop && owner.Owner is Army army)
         {
-            MapCoordinate location = troop.GetLocation();
+            MapCoordinate location = troop.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
             if (location.IsPlaced)
             {
-                MapField mapField = troop.GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
+                MapField mapField = troop.Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
                 army.ValidateTerrain(terrainType: mapField.TerrainNumber, overlayType: mapField.OverlayType.ToOriginal());
             }
         }

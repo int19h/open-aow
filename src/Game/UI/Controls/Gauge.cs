@@ -198,16 +198,6 @@ public sealed partial class Gauge(Component owner) : Control(owner)
         return key;
     }
 
-    // AOWGauge.pas:141
-    public void SetImageLibraryFrame(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryFrame)
-        {
-            Valid = false;
-            _imageLibraryFrame = value;
-        }
-    }
-
     // AOWGauge.pas:150
     public void SetImageLibraryTileNorm(InterfaceImageLibrary? value)
     {
@@ -248,26 +238,6 @@ public sealed partial class Gauge(Component owner) : Control(owner)
         }
     }
 
-    // AOWGauge.pas:168
-    public void SetPosition(int value)
-    {
-        if (value != _position)
-        {
-            _position = value;
-            if (_position > Max)
-            {
-                _position = Max;
-            }
-
-            if (Min > _position)
-            {
-                _position = Min;
-            }
-
-            IsDrawn = false;
-        }
-    }
-
     [Published]
     public int Min { get; set; }
 
@@ -275,10 +245,42 @@ public sealed partial class Gauge(Component owner) : Control(owner)
     public int Max { get; set; } = 1;
 
     [Published]
-    public int Position { get => _position; set => SetPosition(value); }
+    public int Position
+    {
+        get => _position;
+        set
+        {
+            if (value != _position)
+            {
+                _position = value;
+                if (_position > Max)
+                {
+                    _position = Max;
+                }
+
+                if (Min > _position)
+                {
+                    _position = Min;
+                }
+
+                IsDrawn = false;
+            }
+        }
+    }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryFrame { get => _imageLibraryFrame; set => SetImageLibraryFrame(value); }
+    public InterfaceImageLibrary? ImageLibraryFrame
+    {
+        get => _imageLibraryFrame;
+        set
+        {
+            if (value != _imageLibraryFrame)
+            {
+                Valid = false;
+                _imageLibraryFrame = value;
+            }
+        }
+    }
 
     [Published]
     public InterfaceImageLibrary? ImageLibraryTextureNormal { get => _imageLibraryTextureNormal; set => SetImageLibraryTileNorm(value); }

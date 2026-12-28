@@ -50,17 +50,17 @@ public sealed class RecoveryReview576Tests
 
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         public override int GetHitPoints() => _hitPoints;
 
         public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
-        public override int GetHits() => 10;
+        public override int Hits => 10;
 
         public override int UnitGraphicsResourceIndex => 0;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override bool GetAbilityEnabled(AbilityId abilityId) => false;
 
@@ -243,7 +243,7 @@ public sealed class RecoveryReview576Tests
             _ = new TacticalBattlePlayer(battle.CombatData.Players);
             _ = new TacticalBattlePlayer(battle.CombatData.Players);
             combatMap.SetCombat(battle);
-            Assert.Equal(2, actual: combatMap.Players.GetCount());
+            Assert.Equal(2, actual: combatMap.Players.Count);
             Assert.Empty(battle.CombatData.TurnOrder);
             TaskBar taskBar = ui.Add(new TaskBar(ui));
             SetMember(taskBar, name: nameof(TaskBar.CombatPlayerIndicatorFrame), value: new Frame(owner));

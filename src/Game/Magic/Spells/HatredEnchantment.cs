@@ -26,7 +26,7 @@ public class HatredEnchantment : GlobalEnchantment, ITurnCycle
     public HatredEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HatredText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: GameText.HatredText);
         EnchantmentType = GlobalEnchantmentType.Hatred;
         DispelMana = 50;
     }
@@ -49,11 +49,11 @@ public class HatredEnchantment : GlobalEnchantment, ITurnCycle
         _ = base.Deactivate(player);
         if (DaysActive > 10)
         {
-            GetEngine().StrategicMap.Races.RelationOffset += 40;
+            Engine.StrategicMap.Races.RelationOffset += 40;
         }
         else
         {
-            GetEngine().StrategicMap.Races.RelationOffset += DaysActive * 4;
+            Engine.StrategicMap.Races.RelationOffset += DaysActive * 4;
         }
 
         return true;
@@ -73,7 +73,7 @@ public class HatredEnchantment : GlobalEnchantment, ITurnCycle
         DaysActive += 1;
         if (DaysActive <= 10)
         {
-            GetEngine().StrategicMap.Races.RelationOffset -= 4;
+            Engine.StrategicMap.Races.RelationOffset -= 4;
         }
     }
 }

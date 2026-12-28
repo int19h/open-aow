@@ -15,6 +15,6 @@ public class MountainMapObjectResource(CustomNode? owner) : Hexes.Terrain.Resour
     public override int ResourceUserClassId() => MountainMapObject.ClassId;
 
     // Mountain.pas:172
-    public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.MountainText);
+    public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: GameText.MountainText);
 
 }

@@ -75,7 +75,7 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     // Ability.PAS:229
     public int GetRelationValue(int? raceIndex)
     {
-        PlayerId? player = GetEngine().StrategicMap.Players.RaceToPlayer(raceIndex);
+        PlayerId? player = Engine.StrategicMap.Players.RaceToPlayer(raceIndex);
         // A player without a stored relation reads the stored default, as TIntegerList.Get does.
         // A race outside the relation row (no row when the race index is outside 0 to 11) reads the stored default, as TByteList.Get does.
         int result = player is not { } racePlayer ? StatusToStatusValue((Status)DefaultRelations.ItemOrDefault(RaceNumber.ToOriginal(raceIndex), defaultValue: DefaultRelationsDefault)) : _playerRelations.ItemOrDefault(racePlayer.Value - 1, defaultValue: _playerRelationsDefault);
@@ -86,7 +86,7 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     // Ability.PAS:239
     public Status GetRelation(int? raceIndex)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         PlayerId? player = strategicMap.Players.RaceToPlayer(raceIndex);
         // A player without a stored relation reads the stored default, as TIntegerList.Get does.
         // A race outside the relation row (no row when the race index is outside 0 to 11) reads the stored default, as TByteList.Get does.
@@ -101,7 +101,7 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
         if (PlayerIdExtensions.ToOriginal(player) > 0)
         {
             // { Original dereferences AoWHSMap before its nil check, so the check never skips. }
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             // The first relation set for a player grows the list, and the gap takes the stored default.
             _playerRelations.SetGrowing(PlayerIdExtensions.ToOriginal(player) - 1, value: relationValue - strategicMap.Races.RelationOffset, fill: _playerRelationsDefault);
             strategicMap.TriggerRelationsChanged();
@@ -109,15 +109,15 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     }
 
     // Ability.PAS:259. A player without a stored relation reads the stored default, as TIntegerList.Get does.
-    public int GetPlayerRelationValue(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 ? _playerRelations.ItemOrDefault(PlayerIdExtensions.ToOriginal(player) - 1, defaultValue: _playerRelationsDefault) + GetEngine().StrategicMap.Races.RelationOffset : 50;
+    public int GetPlayerRelationValue(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 ? _playerRelations.ItemOrDefault(PlayerIdExtensions.ToOriginal(player) - 1, defaultValue: _playerRelationsDefault) + Engine.StrategicMap.Races.RelationOffset : 50;
 
     // Ability.PAS:265. A player without a stored relation reads the stored default, as TIntegerList.Get does.
-    public Status GetPlayerRelation(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 ? StatusValueToStatus(_playerRelations.ItemOrDefault(PlayerIdExtensions.ToOriginal(player) - 1, defaultValue: _playerRelationsDefault) + GetEngine().StrategicMap.Races.RelationOffset) : Status.Neutral;
+    public Status GetPlayerRelation(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 ? StatusValueToStatus(_playerRelations.ItemOrDefault(PlayerIdExtensions.ToOriginal(player) - 1, defaultValue: _playerRelationsDefault) + Engine.StrategicMap.Races.RelationOffset) : Status.Neutral;
 
     // Ability.PAS:271
     public void NewDay()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Day != 1)
         {
             if ((strategicMap.GlobalMagicControl.ActiveEnchantments & (GlobalEnchantmentTypes.Hatred | GlobalEnchantmentTypes.Harmony)) == GlobalEnchantmentTypes.None)
@@ -175,8 +175,8 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     public void ResetPlayerRelations()
     {
         _playerRelations.Clear();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
-        for (int i = 1, last = strategicMap.Players.GetCount() - 1; i <= last; i++)
+        StrategicMap strategicMap = Engine.StrategicMap;
+        for (int i = 1, last = strategicMap.Players.Count - 1; i <= last; i++)
         {
             Player player = strategicMap.Players.GetPlayers(i);
             // A player race outside the relation row (no race, or no row) reads the stored default, as TByteList.Get does.
@@ -188,7 +188,7 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     // Ability.PAS:332
     public void SetEnabled(bool enabled)
     {
-        if (enabled != Enabled && GetEngine().GamePack.RaceResources.FindRaceResource(RaceIndex) is not null)
+        if (enabled != Enabled && Engine.GamePack.RaceResources.FindRaceResource(RaceIndex) is not null)
         {
             Enabled = enabled;
         }

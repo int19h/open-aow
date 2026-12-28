@@ -60,7 +60,7 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
     // build this view without a holder.
     public bool AddUnit(Troop troop) => _hooks.AddUnit(troop);
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The troop in slot index, read as the original reads the list, without a range check. The
     // holder admits only troops, so the cast never fails.

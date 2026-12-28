@@ -9,7 +9,7 @@ public class VertigoAbility : DurationAbility
     // PassiveAb.pas:952
     public VertigoAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Vertigo)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_vertigoText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_vertigoText);
         AbilityType = AbilityType.Handicap;
         DurationMode = DurationMode.Day;
         SelectionTypes = AbilitySelectionTypes.None;

@@ -38,17 +38,17 @@ public class CommandCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
             source.SetExperience(source.Experience + target.Level);
             for (int i = 0; i <= 2; i++)
             {
-                GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).ResetCommandedUnits(target);
+                Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).ResetCommandedUnits(target);
             }
 
             for (int i = 0; i <= 2; i++)
             {
-                GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).Uncommand(target);
+                Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).Uncommand(target);
             }
 
             if (source.Side != target.Side)
             {
-                GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityId).Command(source, target);
+                Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityId).Command(source, target);
             }
         }
     }
@@ -58,7 +58,7 @@ public class CommandCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
     {
         if (viewer.Time == 0)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId].SfxLibrary.Play(0);
+            _ = Engine.GamePack.AbilityControl[AbilityId].SfxLibrary.Play(0);
         }
 
         if (viewer.Delay == viewer.Time)
@@ -75,7 +75,7 @@ public class CommandCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == SourceId)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+            _ = Engine.GamePack.AbilityControl[AbilityId].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
         }
     }
 

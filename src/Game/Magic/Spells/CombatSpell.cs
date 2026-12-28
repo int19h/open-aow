@@ -49,16 +49,16 @@ public class CombatSpell : Spell
         int hitPoints = target.HitPoints;
         int defense = target.GetDefense();
         int resistance = target.GetResistance();
-        DamageTypes immunityTypes = target.GetImmunityTypes();
-        DamageTypes protectionTypes = target.GetProtectionTypes();
+        DamageTypes immunityTypes = target.ImmunityTypes;
+        DamageTypes protectionTypes = target.ProtectionTypes;
         return AbilityRules.StatisticsToLimitedDamageValue(CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes) * CombatInfo.RepeatCount;
     }
 
     // CombatSpells.pas:668
     public override AbilityDamageValues GetCombatDamageValues(CombatObject source, CombatObject target)
     {
-        DamageTypes protection = target.GetProtectionTypes();
-        DamageTypes immunity = target.GetImmunityTypes();
+        DamageTypes protection = target.ProtectionTypes;
+        DamageTypes immunity = target.ImmunityTypes;
         int hitPoints = target.HitPoints;
         int resistance = target.GetResistance();
         // Mode 1 uses the resistance in place of the defense.
@@ -77,7 +77,7 @@ public class CombatSpell : Spell
     public override void FastBattlePrefetchCombatCommands(FastBattleCommandList commands)
     {
         Troop? hero = commands.Source is CombatUnit sourceUnit ? sourceUnit.Troop : null;
-        if (hero is not null && hero.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
+        if (hero is not null && hero.CanCastSpellInstantly(SpellId, mana: CastingManaWithOriginalSlip).IsAllowed)
         {
             int distance = commands.Combat.RoundDistance;
             if (CombatInfo.Range == SpellCombatInfo.UnlimitedRange)
@@ -100,10 +100,10 @@ public class CombatSpell : Spell
             }
 
             AbilityDamageValues values = default;
-            for (int i = 0, last = commands.TargetSide.GetCount() - 1; i <= last; i++)
+            for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
             {
                 CombatObject target = commands.TargetSide.GetObjects(i);
-                if (target.GetEnabled() && target.FastBattleRoundDistance() <= distance)
+                if (target.IsEnabled && target.FastBattleRoundDistance() <= distance)
                 {
                     values = FastBattleGetDamageValues(wallSituation: commands.Source.Combat.GetWallSituation(commands.Source, target), source: commands.Source, target: target, values: values);
                     if (values.SourceDamage != 0)
@@ -162,14 +162,14 @@ public class CombatSpell : Spell
             }
 
             CombatObject other;
-            for (int objectIndex = combat.Sides[(int)target.Side].GetCount() - 1; objectIndex >= 0; objectIndex--)
+            for (int objectIndex = combat.Sides[(int)target.Side].Count - 1; objectIndex >= 0; objectIndex--)
             {
                 CombatSideIndex side = target.Side;
                 other = combat.Sides[(int)side].GetObjects(objectIndex);
-                bool isAffected = other != target && other.GetEnabled() && other.Position >>> 4 == target.Position >>> 4 && distance >= other.FastBattleRoundDistance();
+                bool isAffected = other != target && other.IsEnabled && other.Position >>> 4 == target.Position >>> 4 && distance >= other.FastBattleRoundDistance();
                 if (isAffected)
                 {
-                    DamageTypes immunityTypes = other.GetImmunityTypes();
+                    DamageTypes immunityTypes = other.ImmunityTypes;
                     isAffected = (CombatInfo.DamageTypes & ~immunityTypes) != DamageTypes.None;
                 }
 
@@ -180,11 +180,11 @@ public class CombatSpell : Spell
             }
 
             // { Original shifts Random(4) by two, so this adds no random extra targets. }
-            int count = (GetEngine().StrategicMap.Random(4) >>> 2) + CombatInfo.Radius;
+            int count = (Engine.StrategicMap.Random(4) >>> 2) + CombatInfo.Radius;
             while (count != 0 && targets.Count != 0)
             {
                 // The index is below the count, and the list holds no empty slot.
-                other = targets[GetEngine().StrategicMap.Random(targets.Count)]!;
+                other = targets[Engine.StrategicMap.Random(targets.Count)]!;
                 for (int j = 0, last = CombatInfo.RepeatCount - 1; j <= last; j++)
                 {
                     if (!other.Status.Contains(CombatObjectStatuses.Destroyed))
@@ -207,8 +207,8 @@ public class CombatSpell : Spell
     {
         if (wallSituation == WallSituation.None || CombatInfo.Range is SpellCombatInfo.UnlimitedRange or >= 8)
         {
-            DamageTypes protection = target.GetProtectionTypes();
-            DamageTypes immunity = target.GetImmunityTypes();
+            DamageTypes protection = target.ProtectionTypes;
+            DamageTypes immunity = target.ImmunityTypes;
             DamageTypes damageTypes = CombatInfo.DamageTypes;
             int damage = CombatInfo.Damage;
             int defense = target.GetDefense();
@@ -251,11 +251,11 @@ public class CombatSpell : Spell
                     }
                 }
 
-                for (int i = combat.Sides[(int)target.Side].GetCount() - 1; i >= 0; i--)
+                for (int i = combat.Sides[(int)target.Side].Count - 1; i >= 0; i--)
                 {
                     CombatSideIndex side = target.Side;
                     CombatObject other = combat.Sides[(int)side].GetObjects(i);
-                    if (target != other && other.GetEnabled() && other.Position >>> 4 == target.Position >>> 4 && other.FastBattleRoundDistance() <= distance && (damageTypes & ~other.GetImmunityTypes()) != DamageTypes.None)
+                    if (target != other && other.IsEnabled && other.Position >>> 4 == target.Position >>> 4 && other.FastBattleRoundDistance() <= distance && (damageTypes & ~other.ImmunityTypes) != DamageTypes.None)
                     {
                         count += 1;
                     }

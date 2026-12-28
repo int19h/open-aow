@@ -38,7 +38,7 @@ public class SelfDestructCombatAction(CustomNode? owner) : DamageCombatAction(ow
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if ((combatObject.Id == TargetId || combatObject.Id == SourceId) && viewer.Time >= viewer.Delay - 2)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.SelfDestruct].ImageSequences.Show(40, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+            _ = Engine.GamePack.AbilityControl[AbilityId.SelfDestruct].ImageSequences.Show(40, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
         }
     }
 }

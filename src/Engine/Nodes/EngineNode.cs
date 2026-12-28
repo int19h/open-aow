@@ -26,7 +26,7 @@ public class EngineNode : OwningNode, IEngineAttachment
     private ControlStyles _controlStyle;
 
     // Engine.pas:8262. Before the activation message the node reaches the engine as any node does.
-    public override GameEngine GetEngine() => _engine ?? base.GetEngine();
+    public override GameEngine Engine => _engine ?? base.Engine;
 
     // Engine.pas:8267
     public void SetEngine(GameEngine engine) => _engine = engine;

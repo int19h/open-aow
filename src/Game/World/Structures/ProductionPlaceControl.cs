@@ -34,7 +34,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
         int hexY = productionPlace.HexY;
         int hexX = productionPlace.HexX;
         bool result = Settings.Unit!.Place(hexX, hexY, mapLevel: productionPlace.HexLevel, productionPlace.Player, mode: UnitPlaceModes.ScanArea) is not null;
-        if (result && ProductionPlace.GetMagicSphere() != Magic.MagicSphere.None && Settings.Unit!.ExpandAbility(AbilityId.Summoned))
+        if (result && ProductionPlace.MagicSphere != Magic.MagicSphere.None && Settings.Unit!.ExpandAbility(AbilityId.Summoned))
         {
             UnitEnchantment enchantment = Settings.Unit!.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.Summoned).Enchantment;
             enchantment.SetUpkeep((Settings.Unit!.UnitLevel + 1) * 2);
@@ -46,11 +46,11 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
         if (result || GateSwitches.EmulateOriginalBugs)
         {
             ProductionPlaceEventLog log = new(null, holder: CreationHolder());
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             log.Player = productionPlace.Player;
             string unitName = Settings.Unit!.GetName();
             string placeName = ProductionPlace.GetName();
-            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducedFormat), args: [unitName, placeName]);
+            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducedFormat), args: [unitName, placeName]);
             log.SetLocation(y: productionPlace.HexY, x: productionPlace.HexX, level: productionPlace.HexLevel);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
@@ -66,12 +66,12 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
         base.UnitResearched();
         ProductionPlace productionPlace = ProductionPlace;
         ProductionPlaceEventLog log = new(null, holder: CreationHolder());
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         log.Player = productionPlace.Player;
         UnitProduction? unitProduction = UnitProductions.GetItem(Settings.UnitProductionIndex);
-        string unitName = GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).GetUnitName();
+        string unitName = Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).GetUnitName();
         string placeName = ProductionPlace.GetName();
-        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.InstalledFormat), args: [unitName, placeName]);
+        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.InstalledFormat), args: [unitName, placeName]);
         log.SetLocation(y: productionPlace.HexY, x: productionPlace.HexX, level: productionPlace.HexLevel);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
         EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
@@ -89,21 +89,21 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
     }
 
     // PrdPlace.pas:139
-    public override int UnitProductionGold(int index) => ProductionPlace.GetMagicSphere() != Magic.MagicSphere.None ? 0 : base.UnitProductionGold(index);
+    public override int UnitProductionGold(int index) => ProductionPlace.MagicSphere != Magic.MagicSphere.None ? 0 : base.UnitProductionGold(index);
 
     // PrdPlace.pas:145
-    public override int UnitProductionMana(int index) => ProductionPlace.GetMagicSphere() != Magic.MagicSphere.None ? base.UnitProductionGold(index) : 0;// { The original uses the gold production cost as the node's mana cost. }
+    public override int UnitProductionMana(int index) => ProductionPlace.MagicSphere != Magic.MagicSphere.None ? base.UnitProductionGold(index) : 0;// { The original uses the gold production cost as the node's mana cost. }
 
     // PrdPlace.pas:152
-    public override int UnitProductionGoldUpkeep(int index) => ProductionPlace.GetMagicSphere() != Magic.MagicSphere.None ? 0 : base.UnitProductionMana(index);// { The original uses the inherited mana production cost for gold upkeep. }
+    public override int UnitProductionGoldUpkeep(int index) => ProductionPlace.MagicSphere != Magic.MagicSphere.None ? 0 : base.UnitProductionMana(index);// { The original uses the inherited mana production cost for gold upkeep. }
 
     // PrdPlace.pas:159
     public override int UnitProductionManaUpkeep(int index)
     {
-        if (ProductionPlace.GetMagicSphere() != Magic.MagicSphere.None)
+        if (ProductionPlace.MagicSphere != Magic.MagicSphere.None)
         {
             UnitProduction? unitProduction = UnitProductions.GetItem(index);
-            return GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).Level * 5;
+            return Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).Level * 5;
         }
         else
         {
@@ -115,16 +115,16 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
     public override int UnitProductionTime(int index)
     {
         index = UnitProductions.GetItem(index).UnitIndex;
-        int result = GetEngine().GamePack.UnitResources.GetUnitResource(index).Level * 2;
-        if (ProductionPlace.GetMagicSphere() != Magic.MagicSphere.None)
+        int result = Engine.GamePack.UnitResources.GetUnitResource(index).Level * 2;
+        if (ProductionPlace.MagicSphere != Magic.MagicSphere.None)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(ProductionPlace.Player);
             int picks;
             if (playerNumber > 0)
             {
-                MagicSphere magicSphere = ProductionPlace.GetMagicSphere();
+                MagicSphere magicSphere = ProductionPlace.MagicSphere;
                 // Every player above the independents has a leader.
-                picks = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).Leader!.GetSpherePicks(magicSphere);
+                picks = Engine.StrategicMap.Players.GetPlayers(playerNumber).Leader!.GetSpherePicks(magicSphere);
             }
             else
             {

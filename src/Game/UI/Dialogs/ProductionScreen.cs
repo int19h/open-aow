@@ -275,11 +275,11 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                     UnitResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
                     int damage = u.GetDamage();
                     UnitDamageLabel.Text = damage.ToString(CultureInfo.InvariantCulture);
-                    int hits = u.GetHits();
+                    int hits = u.Hits;
                     UnitHitsLabel.Text = hits.ToString(CultureInfo.InvariantCulture);
                     int moves = u.Moves;
                     UnitMovesLabel.Text = moves.ToString(CultureInfo.InvariantCulture);
-                    MoveTypes moveTypes = u.GetMoveTypes();
+                    MoveTypes moveTypes = u.MoveTypes;
                     int moveTypesToInt32 = UI.General.MoveTypesToInt32(moveTypes);
                     UnitMovesIcon.CurrentImage = moveTypesToInt32;
                     Units.Alignment alignment = u.GetAlignment();
@@ -348,7 +348,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 MainButton2.Text = queueText;
                 PreviousButton.Visible = !MainButton2.Visible;
                 NextButton.Visible = !MainButton2.Visible;
-                if (Place.GetMagicSphere() == MagicSphere.None)
+                if (Place.MagicSphere == MagicSphere.None)
                 {
                     string produceMerchandiseText = UI.Engine.TranslateResourceString(s_produceMerchandiseText);
                     UpgradeMemo.Items.Text = produceMerchandiseText;
@@ -360,7 +360,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 }
 
                 UpgradePanel.Visible = true;
-                UpgradePicture.CurrentImage = Place.GetMagicSphere() != MagicSphere.None ? 28 : 27;
+                UpgradePicture.CurrentImage = Place.MagicSphere != MagicSphere.None ? 28 : 27;
 
                 UpgradeLabel.Text = MainButton1.Text;
                 break;
@@ -391,7 +391,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         StructureNameLabel.Text = name;
         string income = UI.Engine.TranslateResourceString(GameText.IncomeText);
         _ = IncomeHeader.Items.Add(income);
-        if (Place.GetMagicSphere() != MagicSphere.None)
+        if (Place.MagicSphere != MagicSphere.None)
         {
             int power = Place.GetPower();
             string xPower = UI.Engine.TranslateResourceString(s_powerFormat);
@@ -407,11 +407,11 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             _ = IncomeHeader.Items.Add(format);
         }
 
-        if (Place.GetMagicSphere() != MagicSphere.None)
+        if (Place.MagicSphere != MagicSphere.None)
         {
             IncomePictureFrame.ImageLibraryIndexTexture = 64;
             PlacePictureFrame.ImageLibraryTexture = null;
-            int sphereImage = SphereImage(Place.GetMagicSphere());
+            int sphereImage = SphereImage(Place.MagicSphere);
             SphereButton.SetImageLibraryUIndex(sphereImage);
             SphereButton.Visible = true;
         }
@@ -437,22 +437,22 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         IncomeValuesMemo.Items.Clear();
         Place.ListIncomeInfo(IncomeMemo.Items, values: IncomeValuesMemo.Items);
         QueueList.Items.Clear();
-        for (int i = 0, last = Place.ProductionControl.Queue.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = Place.ProductionControl.Queue.Count - 1; i <= last; i++)
         {
             string name2 = Place.ProductionControl.Queue.GetItem(i).GetName();
             _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {name2}");
         }
 
-        for (int i = Place.ProductionControl.Queue.GetCount(); i <= 4; i++)
+        for (int i = Place.ProductionControl.Queue.Count; i <= 4; i++)
         {
             string emptyQueue = UI.Engine.TranslateResourceString(GameText.EmptyQueueText);
             _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {emptyQueue}");
         }
 
-        int count = Place.ProductionControl.Queue.GetCount();
+        int count = Place.ProductionControl.Queue.Count;
         if (QueueList.Selected >= count)
         {
-            int fQueueCount = Place.ProductionControl.Queue.GetCount();
+            int fQueueCount = Place.ProductionControl.Queue.Count;
             QueueList.Selected = fQueueCount - 1;
             _queueIndex = QueueList.Selected;
         }
@@ -815,7 +815,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     // AoWProdScreen.pas:406
     public void QueueLBChange()
     {
-        int count = Place.ProductionControl.Queue.GetCount();
+        int count = Place.ProductionControl.Queue.Count;
         if (QueueList.Selected < count && _mode != 0)
         {
             if (QueueList.Selected != -1)
@@ -878,7 +878,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     public void CurrentActionImageDraw(Image sender, LockedSurface lockedSurface)
     {
         UnitShowInfo info = default;
-        if (Place.ProductionControl.Queue.GetCount() != 0)
+        if (Place.ProductionControl.Queue.Count != 0)
         {
             if (Place.ProductionControl.Queue.GetItem(0).Order.UnitProductionIndex is not null)
             {
@@ -1014,7 +1014,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         StrategicMap map = UI.Engine.StrategicMap;
         Player owner = map.Players.GetPlayers(map.SeatedPlayer);
         int start = owner.Structures.FindChildIndex(PlaceOrNull);
-        if (start < 0 || owner.Structures.GetCount() == 0)
+        if (start < 0 || owner.Structures.Count == 0)
         {
             Window.Visible = false;
             return false;
@@ -1038,14 +1038,14 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         if (index < 0)
         {
             StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-            index = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.GetCount() - 1;
+            index = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.Count - 1;
         }
 
         while (index != start)
         {
             StrategicMap getStructureStrategicMap = UI.Engine.StrategicMap;
             PlayerStructure s = getStructureStrategicMap.Players.GetPlayers(getStructureStrategicMap.SeatedPlayer).Structures.GetStructure(index);
-            if (s is ProductionPlace place && place.GetMagicSphere() == MagicSphere.None)
+            if (s is ProductionPlace place && place.MagicSphere == MagicSphere.None)
             {
                 index = start + 1;
                 ShowPlace(place);
@@ -1055,7 +1055,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             if (index < 0)
             {
                 StrategicMap getCountStrategicMap = UI.Engine.StrategicMap;
-                index = getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.GetCount() - 1;
+                index = getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.Count - 1;
             }
         }
     }
@@ -1072,7 +1072,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         int start = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Structures.FindChildIndex(PlaceOrNull);
         int index = start + 1;
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        if (index >= engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.GetCount())
+        if (index >= engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.Count)
         {
             index = 0;
         }
@@ -1081,7 +1081,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         {
             StrategicMap getStructureStrategicMap = UI.Engine.StrategicMap;
             PlayerStructure s = getStructureStrategicMap.Players.GetPlayers(getStructureStrategicMap.SeatedPlayer).Structures.GetStructure(index);
-            if (s is ProductionPlace place && place.GetMagicSphere() == MagicSphere.None)
+            if (s is ProductionPlace place && place.MagicSphere == MagicSphere.None)
             {
                 index = start - 1;
                 ShowPlace(place);
@@ -1089,7 +1089,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
 
             index += 1;
             StrategicMap getCountStrategicMap = UI.Engine.StrategicMap;
-            if (index >= getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.GetCount())
+            if (index >= getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.Count)
             {
                 index = 0;
             }

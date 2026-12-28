@@ -57,16 +57,6 @@ public partial class CustomDisplay
         base.Dispose();
     }
 
-    private int _cursor;
-
-    internal void SetCursor(int cursor)
-    {
-        _cursor = cursor;
-        HostOrNull?.ShowSystemCursor(cursor != -1);
-    }
-
-    internal int GetCursor() => _cursor;
-
     public virtual void Resize()
     {
         if (ActiveDisplayController is null)

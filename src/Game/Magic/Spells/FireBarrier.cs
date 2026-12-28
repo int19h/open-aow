@@ -17,7 +17,7 @@ public class FireBarrier : GlobalTargetSpell
     // GlobalTargetSpells.pas:882
     public FireBarrier(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FireBarrier)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_fireBarrierText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_fireBarrierText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Fire;
@@ -39,9 +39,9 @@ public class FireBarrier : GlobalTargetSpell
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
         FireBarrierTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
         tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
-        TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+        TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
         tokenControl.AddEvent(tokenEvent);
         return true;
     }

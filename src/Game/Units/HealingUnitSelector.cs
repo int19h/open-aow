@@ -13,19 +13,19 @@ public sealed class HealingUnitSelector(EngineObject creator) : UnitSelector(cre
     // AoWAb.PAS:3894
     public override bool CanSelectUnit(Troop troop)
     {
-        UnitType unitType = troop.GetUnitType();
-        return unitType is UnitType.Humanoid or UnitType.Creature && troop.GetHits() != troop.GetHitPoints();
+        UnitType unitType = troop.UnitType;
+        return unitType is UnitType.Humanoid or UnitType.Creature && troop.Hits != troop.GetHitPoints();
     }
 
     // AoWAb.PAS:3904
     public override bool Select()
     {
         // Another player's event can end the caster while the window is open (deviations.md section 141).
-        if (SourceUnit is { IsInPlay: true } source && CanSelect().IsAllowed && !Creator.GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (SourceUnit is { IsInPlay: true } source && CanSelect().IsAllowed && !Creator.Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             int unitIndex = 0;
             Troop? target = null;
-            while (target is null && unitIndex != Units.GetCount())
+            while (target is null && unitIndex != Units.Count)
             {
                 if ((Selection & (1 << unitIndex)) != 0)
                 {
@@ -45,7 +45,7 @@ public sealed class HealingUnitSelector(EngineObject creator) : UnitSelector(cre
                     TargetId = target.UnitId,
                     TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(target.Player)),
                 };
-                TokenControl tokenControl = Creator.GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+                TokenControl tokenControl = Creator.Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
                 tokenControl.AddEvent(tokenEvent);
                 return true;
             }

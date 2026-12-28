@@ -162,7 +162,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
         if (strategicMap is not null)
         {
             int position = 0;
-            for (int playerIndex = 0, last = strategicMap.Players.GetCount() - 1; playerIndex <= last; playerIndex++)
+            for (int playerIndex = 0, last = strategicMap.Players.Count - 1; playerIndex <= last; playerIndex++)
             {
                 if (strategicMap.Players.GetPlayers(playerIndex).Status == PlayerStatus.Playing)
                 {

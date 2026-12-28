@@ -88,7 +88,7 @@ public sealed class Issue666WindowTests
             throw new InvalidOperationException("Disjunction is missing.");
         }
 
-        Assert.Equal(spell.GetCastingManaWithOriginalSlip().ToString(CultureInfo.InvariantCulture), host.Dialog.DisjunctionManaLabel.Text);
+        Assert.Equal(spell.CastingManaWithOriginalSlip.ToString(CultureInfo.InvariantCulture), host.Dialog.DisjunctionManaLabel.Text);
         Assert.DoesNotContain("-", host.Dialog.DisjunctionManaLabel.Text);
         Verdict verdict = host.Caster.CanCast();
         Assert.False(verdict.IsAllowed);

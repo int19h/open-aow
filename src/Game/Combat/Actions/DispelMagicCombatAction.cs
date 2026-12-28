@@ -62,7 +62,7 @@ public class DispelMagicCombatAction(CustomNode? owner) : SingleTargetCombatActi
     {
         if (viewer.Time == 0)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.DispelMagic].SfxLibrary.Play(0);
+            _ = Engine.GamePack.AbilityControl[AbilityId.DispelMagic].SfxLibrary.Play(0);
         }
 
         if (viewer.Delay == viewer.Time)
@@ -79,7 +79,7 @@ public class DispelMagicCombatAction(CustomNode? owner) : SingleTargetCombatActi
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == TargetId)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.DispelMagic].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+            _ = Engine.GamePack.AbilityControl[AbilityId.DispelMagic].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
         }
     }
 
@@ -95,10 +95,10 @@ public class DispelMagicCombatAction(CustomNode? owner) : SingleTargetCombatActi
                 Holder = CreationHolder()
             };
             generateTarget.Troop.ListEnchantments(enchantmentList);
-            for (int i = enchantmentList.GetCount() - 1; i >= 0; i--)
+            for (int i = enchantmentList.Count - 1; i >= 0; i--)
             {
                 int chance = enchantmentList.GetEnchantments(i).DispelChance(dispelMana);
-                if (chance > GetEngine().StrategicMap.Random(100))
+                if (chance > Engine.StrategicMap.Random(100))
                 {
                     Enchantment enchantment = enchantmentList.GetEnchantments(i);
                     EnchantmentIds.Add(enchantment.EnchantmentId);

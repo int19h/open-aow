@@ -87,7 +87,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
     }
 
     // MAPOBJ.PAS:133
-    public override bool GetSelected() => Status.Contains(MapObjectStatuses.Selected);
+    public override bool IsSelected => Status.Contains(MapObjectStatuses.Selected);
 
     // MAPOBJ.PAS:45
     public override sbyte HexX

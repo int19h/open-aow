@@ -44,7 +44,7 @@ public class TacticalBattleTerrorCombatAction(CustomNode? owner) : CombatAction(
         {
             // The action names an object of the battle, which keeps its objects until it ends.
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(_targetId)!;
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Panicked].Expand(target.Troop);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Panicked].Expand(target.Troop);
         }
 
         ExecuteSourceOnlyCore(combat);
@@ -56,7 +56,7 @@ public class TacticalBattleTerrorCombatAction(CustomNode? owner) : CombatAction(
         {
             // The action names an object of the battle, which keeps its objects until it ends.
             CombatUnit source = combat.CombatData.FindId<CombatUnit>(_sourceId)!;
-            GetEngine().GamePack.SpellControl[SpellId.Terror].CastingDone(source.Troop, mana: ManaCost);
+            Engine.GamePack.SpellControl[SpellId.Terror].CastingDone(source.Troop, mana: ManaCost);
         }
     }
 
@@ -73,9 +73,9 @@ public class TacticalBattleTerrorCombatAction(CustomNode? owner) : CombatAction(
         Succeeded = false;
         _sourceId = source.Id;
         _targetId = target.Id;
-        if (!target.GetAbilityEnabled(AbilityId.Panicked) && !target.GetAbilityEnabled(AbilityId.Fearless) && target is CombatUnit targetUnit && !target.GetImmunityTypes().Contains(DamageTypes.Death) && targetUnit.Troop.GetUnitType() != UnitType.Machine)
+        if (!target.GetAbilityEnabled(AbilityId.Panicked) && !target.GetAbilityEnabled(AbilityId.Fearless) && target is CombatUnit targetUnit && !target.ImmunityTypes.Contains(DamageTypes.Death) && targetUnit.Troop.UnitType != UnitType.Machine)
         {
-            Succeeded = HitChance.HitRole(6 - target.GetResistance(), engine: GetEngine());
+            Succeeded = HitChance.HitRole(6 - target.GetResistance(), engine: Engine);
         }
     }
 }

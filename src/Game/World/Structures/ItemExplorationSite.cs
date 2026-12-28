@@ -60,7 +60,7 @@ public class ItemExplorationSite : ExplorationSite
     public override void NewDay()
     {
         base.NewDay();
-        if (GetEngine().StrategicMap.Day == 1)
+        if (Engine.StrategicMap.Day == 1)
         {
             Generate();
         }
@@ -86,7 +86,7 @@ public class ItemExplorationSite : ExplorationSite
             ItemExplorationSiteEventLog log = new(null, holder: CreationHolder())
             {
                 Player = armyHexSprite.Army.Player,
-                Title = AbilityRules.TranslateResourceString(GetEngine(), text: s_itemsFoundText),
+                Title = AbilityRules.TranslateResourceString(Engine, text: s_itemsFoundText),
                 Location = new MapCoordinate(X: HexX, Y: HexY, MapLevel: HexLevel),
             };
             for (int i = _items!.Count - 1; i >= 0; i--)
@@ -94,11 +94,11 @@ public class ItemExplorationSite : ExplorationSite
                 // The index counts the filled list.
                 Item item = _items!.GetItem(i)!;
                 log.ItemIds.Add(item.ItemId);
-                _ = item.PlaceOnMap(level: HexLevel, y: HexY, x: HexX, map: GetEngine().StrategicMap);
+                _ = item.PlaceOnMap(level: HexLevel, y: HexY, x: HexX, map: Engine.StrategicMap);
             }
 
             // { Original parses the formatted text as CSV. }
-            string itemsExplored = AbilityRules.TranslateResourceString(GetEngine(), text: s_itemsExploredFormat);
+            string itemsExplored = AbilityRules.TranslateResourceString(Engine, text: s_itemsExploredFormat);
             string resourceEditName = Resource.ResourceEditName();
             string format = Format(itemsExplored, args: [resourceEditName]);
             log.Messages.CommaText = format;
@@ -112,16 +112,16 @@ public class ItemExplorationSite : ExplorationSite
     {
         if (_itemCount != 0)
         {
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
             if (_itemCount == 4)
             {
-                _itemCount = (GetEngine().StrategicMap.Random(3) + 1).TruncateToByte();
+                _itemCount = (Engine.StrategicMap.Random(3) + 1).TruncateToByte();
             }
 
             _items!.Clear();
             for (int itemOrdinal = 1, last = _itemCount; itemOrdinal <= last; itemOrdinal++)
             {
-                Item? item = GetEngine().StrategicMap.ItemControl.GenerateItem(s_itAll, 0, 65535);
+                Item? item = Engine.StrategicMap.ItemControl.GenerateItem(s_itAll, 0, 65535);
                 item?.Owner = _items!;
             }
         }

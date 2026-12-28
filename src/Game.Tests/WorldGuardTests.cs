@@ -26,7 +26,7 @@ public sealed class WorldGuardTests
         int notifiedCount = 0;
         map.StructureDestroyed += (_, _) => notifiedCount++;
         Structure structure = new(null);
-        Assert.Null(structure.GetEngine());
+        Assert.Null(structure.Engine);
 
         structure.Dispose();
 
@@ -40,7 +40,7 @@ public sealed class WorldGuardTests
         using IDisposable scope = EngineFixture.UseMap(map);
         MapField field = new(null) { FieldFlags = MapField.ExploredFlags };
         BorderHex borderHex = new(null);
-        Assert.Null(borderHex.GetEngine());
+        Assert.Null(borderHex.Engine);
         HexSpriteMapFieldInfo fieldInfo = new() { MapField = field, HexNumber = 0 };
 
         borderHex.UpdateMapField(in fieldInfo);
@@ -69,7 +69,7 @@ public sealed class WorldGuardTests
         structure.ChangeTerrain(in terrainInfo);
         _ = field.AddHexSprite(structure, hexNumber: 0);
         Assert.NotNull(field.FindNoneTransparentHexSprite(typeof(Structure)));
-        Assert.Null(field.GetEngine());
+        Assert.Null(field.Engine);
 
         int chance = MapField.IgnitionChance(field);
 
@@ -81,13 +81,13 @@ public sealed class WorldGuardTests
     {
         GameEngine otherEngine = new(null) { Registry = EngineFixture.Engine.Registry, Dictionary = EngineFixture.Engine.Dictionary };
         StrategicMap unslottedMap = new(null, holder: otherEngine);
-        int countBefore = unslottedMap.AIPlayerActionManager.GetCount();
+        int countBefore = unslottedMap.AIPlayerActionManager.Count;
         CityRegistrar.MapLoaded(null, e: new GameMapEventArgs(unslottedMap));
         GameMap detachedMap = new(null);
-        Assert.Null(detachedMap.GetEngine());
+        Assert.Null(detachedMap.Engine);
         CityRegistrar.MapLoaded(null, e: new GameMapEventArgs(detachedMap));
 
-        Assert.Equal(countBefore, unslottedMap.AIPlayerActionManager.GetCount());
+        Assert.Equal(countBefore, unslottedMap.AIPlayerActionManager.Count);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class WorldGuardTests
         using IDisposable scope = EngineFixture.UseMap(map);
         Sign detachedSign = new(null);
         detachedSign.SetTextSeen(PlayerId.FromOriginal(0), seen: true);
-        Assert.Null(detachedSign.GetEngine());
+        Assert.Null(detachedSign.Engine);
 
         ObjectNode written = TreeWriter.Write(detachedSign, factory: new EnginePersistableFactory(EngineFixture.Engine));
 
@@ -112,7 +112,7 @@ public sealed class WorldGuardTests
         CombatObstacle.Resource resource = new(null) { ImageSequenceList = CreateImageSequences(index: 40) };
         CombatObstacle obstacle = new(null);
         obstacle.SetResourceWithoutOverrides(resource);
-        Assert.Null(obstacle.GetEngine());
+        Assert.Null(obstacle.Engine);
 
         obstacle.CreateShadow();
 
@@ -129,7 +129,7 @@ public sealed class WorldGuardTests
         CombatObstacle.Resource resource = new(null) { ImageSequenceList = CreateImageSequences(index: 41) };
         CombatObstacle obstacle = new(null);
         obstacle.SetResourceWithoutOverrides(resource);
-        Assert.Null(obstacle.GetEngine());
+        Assert.Null(obstacle.Engine);
 
         obstacle.CreateOverlay();
 
@@ -146,7 +146,7 @@ public sealed class WorldGuardTests
         CombatTerrain.Resource resource = new(null) { ImageSequenceList = CreateImageSequences(index: 40) };
         CombatTerrain terrain = new(null);
         terrain.SetResourceWithoutOverrides(resource);
-        Assert.Null(terrain.GetEngine());
+        Assert.Null(terrain.Engine);
 
         terrain.CreateShadow();
 
@@ -163,7 +163,7 @@ public sealed class WorldGuardTests
         CombatImageLibraryTerrainResource resource = new(null) { ImageSequenceList = CreateImageSequences(index: 40) };
         CombatImageLibraryTerrain terrain = new(null);
         terrain.SetResourceWithoutOverrides(resource);
-        Assert.Null(terrain.GetEngine());
+        Assert.Null(terrain.Engine);
 
         terrain.CreateShadow();
 
@@ -200,7 +200,7 @@ public sealed class WorldGuardTests
 
     private static bool ContainsChild<T>(VisibilityList visible) where T : HexSprite
     {
-        for (int i = 0; i < visible.GetCount(); i++)
+        for (int i = 0; i < visible.Count; i++)
         {
             if (visible[i] is T)
             {

@@ -42,10 +42,6 @@ public class HexSpriteMapMouse
     private int _cursor;
 
     // HSEngine.pas:3505
-    public virtual int GetCursor() => _cursor;
-
-    // HSEngine.pas:3510
-    public virtual void SetCursor(int cursor) => _cursor = cursor;
 
     // HSEngine.pas:3583
     public virtual bool MouseDown()
@@ -316,7 +312,8 @@ public class HexSpriteMapMouse
     public MouseButton Button { get; private set; }
     public ShiftStates Shift { get; private set; }
 
-    public int Cursor { get => GetCursor(); set => SetCursor(value); }
+    // HSEngine.pas:3505, HSEngine.pas:3510
+    public virtual int Cursor { get => _cursor; set => _cursor = value; }
     public int CursorMode { get; set; }
     public bool IgnoreDown { get; private set; }
     public bool CursorVisible { get; set; }

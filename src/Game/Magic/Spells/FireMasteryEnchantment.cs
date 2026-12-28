@@ -18,7 +18,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
     public FireMasteryEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FireMasteryText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: GameText.FireMasteryText);
         EnchantmentType = GlobalEnchantmentType.FireMastery;
         DispelMana = 175;
     }
@@ -29,7 +29,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
         int playerValue = PlayerIdExtensions.ToOriginal(player);
         if (playerValue != 0)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (strategicMap.Players.GetPlayers(playerValue).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery))
             {
                 UpdateFire(2, hasExplosions: !strategicMap.RequestCombatType);
@@ -44,7 +44,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
     public override bool Deactivate(PlayerId? player)
     {
         _ = base.Deactivate(player);
-        Player playerLocal = GetEngine().StrategicMap.Players.GetPlayers(PlayerIndex);
+        Player playerLocal = Engine.StrategicMap.Players.GetPlayers(PlayerIndex);
         PlayerMagicControl playerMagicControl = playerLocal.MagicControl;
         playerMagicControl.SetActiveEnchantments(playerMagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.FireMastery);
 
@@ -57,14 +57,14 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
         }
 
         // { Original doubles Water. }
-        GetEngine().StrategicMap.GlobalMagicControl.DecrementDoubleSphereManaCount(MagicSphere.Water);
+        Engine.StrategicMap.GlobalMagicControl.DecrementDoubleSphereManaCount(MagicSphere.Water);
         return true;
     }
 
     // GlobalEnchantmentSpells.pas:1653
     public override Verdict CanActivate(PlayerId? player)
-        => GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery)
-            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+        => Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery)
+            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : Verdict.Allow;
 
     // GlobalEnchantmentSpells.pas:1663
@@ -72,7 +72,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
     {
         _ = base.Activate(player);
         // { Original doubles Water. }
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(MagicSphere.Water);
         Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
         PlayerMagicControl playerMagicControl = playerLocal.MagicControl;
@@ -93,10 +93,10 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
     // GlobalEnchantmentSpells.pas:1696
     public void UpdateFire(int factor, bool hasExplosions)
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
-        for (int mapLevel = 0, last = GetEngine().StrategicMap.MapContainer.LevelCount - 1; mapLevel <= last; mapLevel++)
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        for (int mapLevel = 0, last = Engine.StrategicMap.MapContainer.LevelCount - 1; mapLevel <= last; mapLevel++)
         {
-            MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
+            MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
             for (int y = 1, lastY = level.Height - 1; y <= lastY; y++)
             {
                 for (int x = 1, lastX = level.Width - 2; x <= lastX; x++)
@@ -104,9 +104,9 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
                     int chance = MapField.IgnitionChance(level.GetField(x, y));
                     if (chance > 0)
                     {
-                        if (GetEngine().StrategicMap.Random(10_000) < chance * factor)
+                        if (Engine.StrategicMap.Random(10_000) < chance * factor)
                         {
-                            Fire? fire = GetEngine().GamePack.FireControl.PlaceFire(x, y, mapLevel: mapLevel, fireType: FireType.Large);
+                            Fire? fire = Engine.GamePack.FireControl.PlaceFire(x, y, mapLevel: mapLevel, fireType: FireType.Large);
                             if (fire is not null)
                             {
                                 if (hasExplosions)

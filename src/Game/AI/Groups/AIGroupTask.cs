@@ -67,7 +67,7 @@ public class AIGroupTask(CustomNode? owner) : EngineObject(owner)
             Validate();
             bool busy = false;
             int cycleCount = 0;
-            while (!busy && !IsDone && (cycleCount == 0 || GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0))
+            while (!busy && !IsDone && (cycleCount == 0 || Engine.StrategicMap.AIExecutor.ProcessTimeLeft > 0))
             {
                 cycleCount += 1;
                 busy = Process();

@@ -14,7 +14,18 @@ public sealed class CityOverlayHexSprite(CustomNode? owner) : SingleHexSprite(ow
 {
     // The city that makes the overlay sets it.
     public City City { get; init; } = null!;
-    public OverlayMode Mode { get; private set; }
+
+    public OverlayMode Mode
+    {
+        get;
+        set
+        {
+            if (value != field)
+            {
+                field = value;
+            }
+        }
+    }
 
     private ShellAnimationPhase _shellAnimation;
     private int _shellEndFrame;
@@ -33,7 +44,7 @@ public sealed class CityOverlayHexSprite(CustomNode? owner) : SingleHexSprite(ow
             int intensity;
             int index;
             ImageSequence? sequence;
-            GameEngine engine = GetEngine();
+            GameEngine engine = Engine;
             // The resource of every city has its images.
             if (City.Enchantments.Contains(CityEnchantmentIds.Warmonger))
             {
@@ -137,23 +148,14 @@ public sealed class CityOverlayHexSprite(CustomNode? owner) : SingleHexSprite(ow
     public void PlaySetupShellAnimation()
     {
         _shellAnimation = ShellAnimationPhase.Setup;
-        _shellEndFrame = GetEngine().StrategicMap.Frame + 50;
+        _shellEndFrame = Engine.StrategicMap.Frame + 50;
     }
 
     // City.pas:727
     public void PlayFadeShellAnimation()
     {
         _shellAnimation = ShellAnimationPhase.Fade;
-        _shellEndFrame = GetEngine().StrategicMap.Frame + 20;
-    }
-
-    // City.pas:815
-    public void SetMode(OverlayMode mode)
-    {
-        if (mode != Mode)
-        {
-            Mode = mode;
-        }
+        _shellEndFrame = Engine.StrategicMap.Frame + 20;
     }
 
     public enum ShellAnimationPhase : byte

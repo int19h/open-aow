@@ -14,7 +14,7 @@ public class CosmagicSurgery : UnitSpell
     // UnitSpells.pas:901
     public CosmagicSurgery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.CosmagicSurgery)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_cosmagicSurgeryText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_cosmagicSurgeryText);
         SpellType = SpellType.Unit;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Secret;
@@ -31,13 +31,13 @@ public class CosmagicSurgery : UnitSpell
     public override bool ValidTargetUnit(Troop source, Troop target)
     {
         bool result = base.ValidTargetUnit(source, target);
-        return result && target.GetUnitType() is UnitType.Humanoid or UnitType.Creature;
+        return result && target.UnitType is UnitType.Humanoid or UnitType.Creature;
     }
 
     // UnitSpells.pas:946
     public override bool CastSpell(Troop source, UnitUserList targets)
     {
-        if (targets.GetCount() == 1)
+        if (targets.Count == 1)
         {
             CosmagicSurgerySpellCaster caster = new(null)
             {
@@ -48,7 +48,7 @@ public class CosmagicSurgery : UnitSpell
                 FaceIndex = targets.GetUnit(0) is Hero faceTarget ? faceTarget.FaceIndex : 0,
             };
 
-            GetEngine().LocalInput.ChooseSpellTargets(caster);
+            Engine.LocalInput.ChooseSpellTargets(caster);
             return true;
         }
         else

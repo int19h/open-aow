@@ -76,7 +76,7 @@ public sealed class PrisonersSaveListingTests
             Item planted = PrisonerItem(live);
             planted.Attack = -2;
             planted.LibraryId = new(3);
-            int players = live.Players.GetCount() - 1;
+            int players = live.Players.Count - 1;
             int width = live.MapContainer.Width;
             int towns = live.StructureControl.CityCount;
             int day = live.Day;
@@ -305,7 +305,7 @@ public sealed class PrisonersSaveListingTests
         try
         {
             // Surface always throws, so the map is not null here.
-            return (map!.Players.GetCount() - 1, map.MapContainer.Width, map.StructureControl.CityCount, map.Day);
+            return (map!.Players.Count - 1, map.MapContainer.Width, map.StructureControl.CityCount, map.Day);
         }
         finally
         {
@@ -348,10 +348,10 @@ public sealed class PrisonersSaveListingTests
     private static Item PrisonerItem(StrategicMap map)
     {
         MapLevel level = map.MapContainer[0];
-        for (int fieldIndex = 0; fieldIndex < level.GetCount(); fieldIndex++)
+        for (int fieldIndex = 0; fieldIndex < level.Count; fieldIndex++)
         {
             MapField field = (MapField)level.GetChild(fieldIndex);
-            for (int spriteIndex = 0; spriteIndex < field.GetCount(); spriteIndex++)
+            for (int spriteIndex = 0; spriteIndex < field.Count; spriteIndex++)
             {
                 if (field.GetChild(spriteIndex) is Dungeon dungeon)
                 {

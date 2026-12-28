@@ -23,20 +23,20 @@ public partial class MapLevel(CustomNode? owner) : CustomNode(owner), IOwned<Map
     public new const int ClassId = 131_091;
     private int _count;
 
-    protected internal GameEngine? Engine { get; private set; }
+    protected internal GameEngine? EngineOrNull { get; private set; }
 
     // The index offset in the field array of each hex direction, per row parity. HSEngine.pas
     // stores byte offsets into its raw allocation, the managed array counts fields.
     public int[][] HexNumberOffsets { get; } = [new int[8], new int[8]];
 
     // HSEngine.pas:2925. Before the activation message the level reaches the engine as any node does.
-    public override GameEngine GetEngine() => Engine ?? base.GetEngine();
+    public override GameEngine Engine => EngineOrNull ?? base.Engine;
 
     // HSEngine.pas:2913. A level takes its engine and map and passes the attach no further: the
     // container reaches the fields itself.
     public virtual NodeWalk AttachToEngineBeforeChildren(GameEngine engine)
     {
-        Engine = engine;
+        EngineOrNull = engine;
         MapContainer = Owner;
         Map = MapContainer.Map;
         return NodeWalk.StopBelow;
@@ -91,7 +91,7 @@ public partial class MapLevel(CustomNode? owner) : CustomNode(owner), IOwned<Map
     public override void SetChild(int index, EngineObject? child) => throw new InvalidOperationException("Cannot set child in TMapLevel");
 
     // HSEngine.pas:2950
-    public override int GetCount() => _count;
+    public override int Count => _count;
 
     // HSEngine.pas:2945
     public override int RemoveChild(EngineObject? child) => throw new InvalidOperationException("Cannot remove from TMapLevel");

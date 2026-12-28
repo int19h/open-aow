@@ -66,7 +66,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
         // The original asks "above 0", so the overlay 0, a mountain, does not come back either.
         if (overlay is { } kept and not OverlayType.Mountain)
         {
-            GetEngine().StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TryGetTerrain(), overlayType: kept);
+            Engine.StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TryGetTerrain(), overlayType: kept);
         }
     }
 
@@ -89,7 +89,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
         int hexLevel = animation.HexLevel;
         int hexY = animation.HexY;
         int hexX = animation.HexX;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MapField field = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
         // { Original tests the base mountain ID, although this object is raised terrain. }
         if (this == field.FindOwnedChild(MountainMapObject.ClassId) && animation.FrameCounter == 0)
@@ -105,7 +105,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
 
             if (isWatched)
             {
-                _ = GetEngine().GamePack.SpellControl[SpellId.RaiseTerrain].CastSounds.Play(0);
+                _ = Engine.GamePack.SpellControl[SpellId.RaiseTerrain].CastSounds.Play(0);
             }
         }
     }
@@ -116,7 +116,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
         int hexLevel = animation.HexLevel;
         int hexY = animation.HexY;
         int hexX = animation.HexX;
-        MapField field = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
+        MapField field = Engine.StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
         if (field.FindOwnedChild(ClassId) == this && frameCounter == 9)
         {
             Mode &= ~RaisedMountainModes.Raising;
@@ -133,7 +133,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
         public override int ResourceUserClassId() => RaisedMountain.ClassId;
 
         // Mountain.pas:252
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_raisedMountainText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_raisedMountainText);
 
         private static readonly string s_raisedMountainText = "Raised Mountain";
 

@@ -35,8 +35,8 @@ public sealed class StrikeAbilityOwnershipTests
         otherEngine.GamePack = otherPack;
         StrikeAbility otherStrike = new(null, holder: otherEngine);
         otherPack.AbilityControl.RegisterAbility(otherStrike);
-        Assert.Same(otherEngine, otherPack.GetEngine());
-        Assert.Same(otherEngine, otherStrike.GetEngine());
+        Assert.Same(otherEngine, otherPack.Engine);
+        Assert.Same(otherEngine, otherStrike.Engine);
         // Its image sequences take the image library manager of its own engine's pack.
         Assert.Same(otherPack.ImageLibraryManager, otherStrike.ImageSequences.ImageLibraryManager);
         Assert.NotSame(engine.GamePack.ImageLibraryManager, otherStrike.ImageSequences.ImageLibraryManager);

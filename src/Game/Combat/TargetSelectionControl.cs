@@ -71,7 +71,7 @@ public sealed class TargetSelectionControl(EngineObject creator)
     // Structur.PAS:3821
     public void MouseDownEvent(object? sender, EventArgs e)
     {
-        GameEngine engine = Creator.GetEngine();
+        GameEngine engine = Creator.Engine;
         if (Status.Contains(TargetSelectionStatuses.Activated))
         {
             StrategicMap strategicMap = engine.StrategicMap;
@@ -111,7 +111,7 @@ public sealed class TargetSelectionControl(EngineObject creator)
                 result = result && mapLevel == SourceLocation.MapLevel;
             }
 
-            MapField mapField = Creator.GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
+            MapField mapField = Creator.Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
             result = result && mapField.TerrainNumber != TerrainType.Border.ToOriginal();
             if (result && _validateTarget is not null)
             {
@@ -129,19 +129,19 @@ public sealed class TargetSelectionControl(EngineObject creator)
     // Structur.PAS:3862
     public void NewFrameEvent(object? sender, EventArgs e)
     {
-        GameEngine engine = Creator.GetEngine();
+        GameEngine engine = Creator.Engine;
         if (Status.Contains(TargetSelectionStatuses.Activated))
         {
             if (Status.Contains(TargetSelectionStatuses.Visible))
             {
                 StrategicMap strategicMap = engine.StrategicMap;
-                strategicMap.Mouse.SetCursor(110 + ((strategicMap.Frame >>> 2) % 10));
+                strategicMap.Mouse.Cursor = 110 + ((strategicMap.Frame >>> 2) % 10);
                 strategicMap.Mouse.CursorVisible = true;
             }
             else
             {
                 StrategicMap engineStrategicMap = engine.StrategicMap;
-                engineStrategicMap.Mouse.SetCursor(120);
+                engineStrategicMap.Mouse.Cursor = 120;
                 engineStrategicMap.Mouse.CursorVisible = false;
             }
         }
@@ -152,7 +152,7 @@ public sealed class TargetSelectionControl(EngineObject creator)
     {
         if (Status.Contains(TargetSelectionStatuses.Activated))
         {
-            StrategicMap strategicMap = Creator.GetEngine().StrategicMap;
+            StrategicMap strategicMap = Creator.Engine.StrategicMap;
             Target = new MapCoordinate((sbyte)strategicMap.Mouse.HexX, (sbyte)strategicMap.Mouse.HexY, (sbyte)strategicMap.ViewMapLevel);
             bool isValidTarget = strategicMap.Mouse.Hex is (int hexX, int hexY)
                 && ValidTarget(hexX.TruncateToSByte(), hexY.TruncateToSByte(), mapLevel: strategicMap.ViewMapLevel.TruncateToSByte());
@@ -195,7 +195,7 @@ public sealed class TargetSelectionControl(EngineObject creator)
     // Structur.PAS:3915
     public void Initialize(object source)
     {
-        ImageLibrary ??= Creator.GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TARGHEX.ILB");
+        ImageLibrary ??= Creator.Engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TARGHEX.ILB");
 
         if (!Status.Contains(TargetSelectionStatuses.Activated))
         {
@@ -212,7 +212,7 @@ public sealed class TargetSelectionControl(EngineObject creator)
     // Structur.PAS:3928
     public void Activate()
     {
-        GameEngine engine = Creator.GetEngine();
+        GameEngine engine = Creator.Engine;
         if (!Status.Contains(TargetSelectionStatuses.Activated))
         {
             Status |= TargetSelectionStatuses.Activated;
@@ -250,7 +250,7 @@ public sealed class TargetSelectionControl(EngineObject creator)
     // Structur.PAS:3946
     public void Deactivate()
     {
-        GameEngine engine = Creator.GetEngine();
+        GameEngine engine = Creator.Engine;
         if (Status.Contains(TargetSelectionStatuses.Activated))
         {
             Status &= ~TargetSelectionStatuses.Activated;

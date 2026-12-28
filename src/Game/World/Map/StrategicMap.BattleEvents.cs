@@ -62,7 +62,7 @@ public sealed partial class StrategicMap
         }
 
         _isBattleHoldingEventLogs = false;
-        for (int i = 0; i < _executeEventLogCallBacks.GetCount(); i++)
+        for (int i = 0; i < _executeEventLogCallBacks.Count; i++)
         {
             _executeEventLogCallBacks.GetItem(i).HasWaitedForBattle = true;
         }
@@ -76,7 +76,7 @@ public sealed partial class StrategicMap
     // The place of the next entry to open, and null when no entry is due.
     private int? FindNextEventLog()
         => _isBattleHoldingEventLogs ? _executeEventLogCallBacks.FindForBattle()
-            : _executeEventLogCallBacks.GetCount() != 0 ? 0 : null;
+            : _executeEventLogCallBacks.Count != 0 ? 0 : null;
 
     private bool IsStillDue(in ExecuteEventLogInfo info)
         => !info.HasWaitedForBattle || info.Log.IsDueAfterBattle(info.Seat, hasFallen: info.WasSeatPlaying && !IsPlaying(info.Seat));

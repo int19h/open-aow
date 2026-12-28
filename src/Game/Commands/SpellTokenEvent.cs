@@ -42,20 +42,20 @@ public class SpellTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
     // Spells.PAS:438
     // The caster is in play while its spell runs: Execute ends the event when the unit is gone.
-    public Troop Source => GetEngine().StrategicMap.UnitControl.FindUnit(EventSourceId)!;
+    public Troop Source => Engine.StrategicMap.UnitControl.FindUnit(EventSourceId)!;
 
     public virtual bool Validate(Hero source)
         => (byte)PlayerIdExtensions.ToOriginal(source.Player) == (byte)PlayerIdExtensions.ToOriginal(EventPlayerIndex) && source.CanCastSpellInstantly(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId)), mana: EventMana).IsAllowed;
 
-    public virtual bool Process(Troop source, int executeCount) => GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].ExecuteTokenEvent(this, source, executeCount: executeCount);
+    public virtual bool Process(Troop source, int executeCount) => Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].ExecuteTokenEvent(this, source, executeCount: executeCount);
 
     public virtual void PlayDefaultCastEffects(int unusedX, int unusedY)
     {
-        MapCoordinate location = Source.GetLocation();
+        MapCoordinate location = Source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        Spell spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))];
+        Spell spell = Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))];
         spell.PlayDefaultCastEffects(Source.Player, x, y, mapLevel: mapLevel.TruncateToSByte());
     }
 
@@ -63,7 +63,7 @@ public class SpellTokenEvent(CustomNode? owner) : TokenEvent(owner)
     {
         _ = base.Execute(executor);
         // ExecuteCount binds tighter than the null test. A non-hero with a later count still reaches Process.
-        Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(EventSourceId);
+        Troop? source = Engine.StrategicMap.UnitControl.FindUnit(EventSourceId);
         return source is null
             ? ExecuteResult.DoneHalt
             : executor.ExecuteCount == 0 && (source is not Hero hero || !Validate(hero))

@@ -210,7 +210,7 @@ public sealed class EndTurnShortcutTests
 
         public void BeginCombat() => _combat = new CombatMap(null, holder: EngineFixture.Engine);
 
-        public int QueuedCount() => Control().GetCount();
+        public int QueuedCount() => Control().Count;
 
         public EndTurnTokenEventMode QueuedMode()
         {

@@ -51,7 +51,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     public override string ToString() => Describe(() => string.Create(CultureInfo.InvariantCulture, handler: $"Army P{PlayerIdExtensions.ToOriginal(Player)} status={Status}"));
 
     public ArmyModes Mode { get; set; }
+
     public PlayerId? Player { get; set; } = PlayerId.Independent;
+
     public MapCoordinate Location { get; set; } = MapCoordinate.None;
 
     public int IndependentRelation { get; private set; } = -1;
@@ -74,7 +76,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:336
     public override void Dispose()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (!strategicMap.Status.Contains(HexSpriteMapStatuses.Destroying))
         {
             strategicMap.NotifyArmyDestroyed(this);
@@ -198,7 +200,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:2266
     public virtual void UpdateForSeatedPlayerAfterChildren()
     {
-        if (GetEngine().StrategicMap.SeatedPlayer is not null)
+        if (Engine.StrategicMap.SeatedPlayer is not null)
         {
             UpdateUnfog();
             UpdateConcealment();
@@ -213,7 +215,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         UpdateVisibilityRanges();
         UpdateExploration();
-        if (GetEngine().StrategicMap.SeatedPlayer is not null)
+        if (Engine.StrategicMap.SeatedPlayer is not null)
         {
             UpdateUnfog();
             UpdateConcealment();
@@ -312,9 +314,6 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:716
     protected override void OnChange() => Update();
 
-    // Army.PAS:1241
-    public PlayerId? GetPlayer() => Player;
-
     // Army.PAS:1874
     public virtual MapCoordinate GetLocation() => Status.Contains(ArmyStatuses.Activated) ? Location : MapCoordinate.None;
 
@@ -331,7 +330,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             if (result && !hasTransporter && Location.IsPlaced && Location.X != 0 && !Mode.Contains(ArmyModes.DisableTerrainValidation))
             {
                 // { Original skips terrain validation on the zero X column. }
-                MapField field = GetEngine().StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
+                MapField field = Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
                 result = troop.ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
             }
 
@@ -442,7 +441,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         PlayerId? normalizedPlayer = player.NormalizeOptional();
         if (normalizedPlayer is not null)
         {
-            MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
+            MapLevel level = Engine.StrategicMap.MapContainer.MapLevels[Location.MapLevel];
             HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
             while (walk.Radius < 8)
             {
@@ -486,7 +485,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         int friendlyStrength = 0;
         int enemyStrength = 0;
-        DiplomaticRelation relation = AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: GetEngine());
+        DiplomaticRelation relation = AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: Engine);
         for (int i = Units.Count - 1; i >= 0; i--)
         {
             Troop troop = Units[i];
@@ -531,10 +530,10 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             if ((selection & 1) != 0)
             {
                 Troop troop = Units[i];
-                if (troop.GetHitPoints() != troop.GetHits())
+                if (troop.GetHitPoints() != troop.Hits)
                 {
                     result = true;
-                    troop.SetHitPoints((sbyte)troop.GetHits());
+                    troop.SetHitPoints((sbyte)troop.Hits);
                 }
             }
 
@@ -613,7 +612,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:473
     public void SetBehavior(int selection, GroupBehavior behavior)
     {
-        AIGroup? group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Player, relation: IndependentRelation, behavior);
+        AIGroup? group = Engine.StrategicMap.AIGroupManager.CreateGroup(Player, relation: IndependentRelation, behavior);
         if (group is not null)
         {
             for (int i = 0, last = Units.Count - 1; i <= last; i++)
@@ -668,11 +667,11 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             GroupBehavior behavior = OldAIBehavior;
             if (behavior == GroupBehavior.None)
             {
-                behavior = Player == PlayerId.Independent && GetEngine().StrategicMap.IndependentAIMode != StrategicMapIndependentAIMode.Off
-                    ? Location.IsPlaced && GetEngine().StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel)).FindNoneTransparentHexSprite(typeof(PlayerStructure)) is null
+                behavior = Player == PlayerId.Independent && Engine.StrategicMap.IndependentAIMode != StrategicMapIndependentAIMode.Off
+                    ? Location.IsPlaced && Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel)).FindNoneTransparentHexSprite(typeof(PlayerStructure)) is null
                         ? IndependentRelation >= 0 ? GroupBehavior.Patrol : GroupBehavior.GuardArea
                         : GroupBehavior.Passive
-                    : GetEngine().StrategicMap.Players.GetPlayers(Player).AIControl.GetRandomGroupBehavior();
+                    : Engine.StrategicMap.Players.GetPlayers(Player).AIControl.GetRandomGroupBehavior();
             }
 
             SetBehavior(selection, behavior);
@@ -701,9 +700,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
             else
             {
-                if (Player == PlayerId.Independent && GetEngine().StrategicMap.IndependentAIMode != StrategicMapIndependentAIMode.Off && Location.IsPlaced)
+                if (Player == PlayerId.Independent && Engine.StrategicMap.IndependentAIMode != StrategicMapIndependentAIMode.Off && Location.IsPlaced)
                 {
-                    if (GetEngine().StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel)).FindNoneTransparentHexSprite(typeof(PlayerStructure)) is null)
+                    if (Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel)).FindNoneTransparentHexSprite(typeof(PlayerStructure)) is null)
                     {
                         behavior = IndependentRelation >= 0 ? GroupBehavior.Patrol : GroupBehavior.GuardArea;
                     }
@@ -752,7 +751,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     public ArmyHexSprite? GetArmyHexSprite()
     {
         MapCoordinate location = GetLocation();
-        return location.IsPlaced ? GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(location).GetArmyHexSprite() : null;
+        return location.IsPlaced ? Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(location).GetArmyHexSprite() : null;
     }
 
     // Army.PAS:591
@@ -773,7 +772,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
             if (Status.Contains(ArmyStatuses.Activated) && Location.IsPlaced)
             {
-                GetEngine().StrategicMap.ScannerIconsChangedRadius(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), radius: 0);
+                Engine.StrategicMap.ScannerIconsChangedRadius(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), radius: 0);
             }
         }
     }
@@ -786,7 +785,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (Status.Contains(ArmyStatuses.Activated))
         {
-            bool isConcealed = ConcealedUnits != 0 && GetEngine().StrategicMap.SeatedPlayer != Player && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && GetConcealedForPlayer(GetEngine().StrategicMap.SeatedPlayer);
+            bool isConcealed = ConcealedUnits != 0 && Engine.StrategicMap.SeatedPlayer != Player && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && GetConcealedForPlayer(Engine.StrategicMap.SeatedPlayer);
 
             Leader? leader = Leader(255);
             bool showCrown = leader is not null;
@@ -871,7 +870,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         {
             ConcealedUnits = 0;
             int unitIndex = Units.Count;
-            MapField field = GetEngine().StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
+            MapField field = Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
             while (unitIndex != 0)
             {
                 unitIndex -= 1;
@@ -897,7 +896,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         if (previous != upkeep && Status.Contains(ArmyStatuses.Activated))
         {
             int delta = upkeep - previous;
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             Player player = strategicMap.Players.GetPlayers(Player);
             strategicMap.Players.GetPlayers(Player).SetArmyUpkeep(player.ArmyUpkeep + delta);
         }
@@ -929,7 +928,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
         if (selection != 0)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (!strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && strategicMap.Day != 0)
             {
                 using (BeginUpdate())
@@ -937,8 +936,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     ArmyEventLog log = new(null, holder: CreationHolder()) { Player = player };
                     if (terrainType is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater)
                     {
-                        log.ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsDrownText);
-                        string unitsDrown = AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsDrownText);
+                        log.ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_unitsDrownText);
+                        string unitsDrown = AbilityRules.TranslateResourceString(Engine, text: s_unitsDrownText);
                         _ = log.ArmyMessages.Add(unitsDrown);
                         log.ArmyIcon = 3;
                     }
@@ -947,14 +946,14 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                         switch (terrainType)
                         {
                             case (sbyte)TerrainType.Lava:
-                                log.ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsBurnedText);
-                                string unitsBurned = AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsBurnedText);
+                                log.ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_unitsBurnedText);
+                                string unitsBurned = AbilityRules.TranslateResourceString(Engine, text: s_unitsBurnedText);
                                 _ = log.ArmyMessages.Add(unitsBurned);
                                 log.ArmyIcon = 0;
                                 break;
                             default:
-                                log.ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsCrushedText);
-                                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsCrushedText);
+                                log.ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_unitsCrushedText);
+                                string translatedText = AbilityRules.TranslateResourceString(Engine, text: s_unitsCrushedText);
                                 _ = log.ArmyMessages.Add(translatedText);
                                 log.ArmyIcon = 2;
                                 break;
@@ -994,7 +993,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:790
     public void Validate()
     {
-        using (GetEngine().StrategicMap.LockGameOverEvent())
+        using (Engine.StrategicMap.LockGameOverEvent())
         using (BeginUpdate())
         {
             for (int i = Units.Count - 1; i >= 0; i--)
@@ -1005,7 +1004,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     if (troop.GetAbilityEnabled(AbilityId.Possessed))
                     {
                         Unit newUnit = new(null) { Holder = CreationHolder() };
-                        newUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(152));
+                        newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(152));
                         troop.Killed();
                         // Army.PAS:801 adds this replacement and does not release it. The original
                         // leaks a refusal. A leak is not game state, so a refusal ends the replacement.
@@ -1035,14 +1034,14 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             _ = (sbyte)troop.UpdateMoraleValue();
             if (troop.GetAbilityEnabled(AbilityId.Leadership) || troop.GetAbilityLevel(AbilityId.Leadership) > 0)
             {
-                GetEngine().GamePack.AbilityControl.GetAbility<LeadershipAbility>(AbilityId.Leadership).ResetExternalSource(troop);
+                Engine.GamePack.AbilityControl.GetAbility<LeadershipAbility>(AbilityId.Leadership).ResetExternalSource(troop);
                 int unitLevel = troop.GetAbilityLevel(AbilityId.Leadership);
                 if (unitLevel > level)
                 {
                     level = unitLevel;
                     // The troop has the ability at this level, so one of its owners holds it.
                     sourceName = troop.GetAbilityOwner(AbilityId.Leadership)!.GetOwnerName();
-                    if (sourceName == AbilityRules.TranslateResourceString(GetEngine(), text: GameText.InherentText))
+                    if (sourceName == AbilityRules.TranslateResourceString(Engine, text: GameText.InherentText))
                     {
                         sourceName = troop.GetName();
                     }
@@ -1057,7 +1056,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 troop = Units[i];
                 if (troop.GetAbilityLevel(AbilityId.Leadership) < level)
                 {
-                    GetEngine().GamePack.AbilityControl.GetAbility<LeadershipAbility>(AbilityId.Leadership).SetExternalSource(troop, level: level.TruncateToByte(), sourceName);
+                    Engine.GamePack.AbilityControl.GetAbility<LeadershipAbility>(AbilityId.Leadership).SetExternalSource(troop, level: level.TruncateToByte(), sourceName);
                 }
             }
         }
@@ -1079,7 +1078,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 UpdateConcealment();
                 UpdateFormation();
                 UpdateIndependentRelation();
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 if (strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Location.IsPlaced)
                 {
                     strategicMap.ScannerIconsChangedRadius(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), radius: 0);
@@ -1100,7 +1099,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (UpdateCount == 0 && Status.Contains(ArmyStatuses.Activated))
         {
-            GetEngine().StrategicMap.NotifyArmyChanged(this);
+            Engine.StrategicMap.NotifyArmyChanged(this);
             _update?.Invoke(this);
         }
     }
@@ -1123,7 +1122,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         _upkeep = 0;
         if (Player is not null)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(Player).Armies.AddChild(this);
+            _ = Engine.StrategicMap.Players.GetPlayers(Player).Armies.AddChild(this);
         }
 
         // { Original treats X = 0 as an unset location. }
@@ -1178,7 +1177,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         {
             if (_unfogRange != 0)
             {
-                _ = GetEngine().StrategicMap.FogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range: _unfogRange);
+                _ = Engine.StrategicMap.FogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range: _unfogRange);
                 _unfogRange = 0;
             }
 
@@ -1193,8 +1192,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
             if (Player is not null)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).Armies.RemoveChild(this);
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                _ = Engine.StrategicMap.Players.GetPlayers(Player).Armies.RemoveChild(this);
+                StrategicMap strategicMap = Engine.StrategicMap;
                 Player player = strategicMap.Players.GetPlayers(Player);
                 strategicMap.Players.GetPlayers(Player).SetArmyUpkeep(player.ArmyUpkeep - _upkeep);
             }
@@ -1253,7 +1252,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:1298
     public void SetPlayer(PlayerId? player)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Players.FindPlayer(player) is null)
         {
             player = PlayerId.Independent;
@@ -1269,16 +1268,16 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     {
                         Player previousPlayer = strategicMap.Players.GetPlayers(Player);
                         strategicMap.Players.GetPlayers(Player).SetArmyUpkeep(previousPlayer.ArmyUpkeep - _upkeep);
-                        _ = GetEngine().StrategicMap.Players.GetPlayers(Player).Armies.RemoveChild(this);
+                        _ = Engine.StrategicMap.Players.GetPlayers(Player).Armies.RemoveChild(this);
                     }
 
                     Player = player;
                     if (Player is not null)
                     {
-                        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                        StrategicMap engineStrategicMap = Engine.StrategicMap;
                         Player newPlayer = engineStrategicMap.Players.GetPlayers(Player);
                         engineStrategicMap.Players.GetPlayers(Player).SetArmyUpkeep(newPlayer.ArmyUpkeep + _upkeep);
-                        _ = GetEngine().StrategicMap.Players.GetPlayers(Player).Armies.AddChild(this);
+                        _ = Engine.StrategicMap.Players.GetPlayers(Player).Armies.AddChild(this);
                     }
 
                     for (int i = Units.Count - 1; i >= 0; i--)
@@ -1288,12 +1287,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
                     if (Location.IsPlaced)
                     {
-                        GetEngine().StrategicMap.ScannerIconsChangedRadius(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), radius: 0);
+                        Engine.StrategicMap.ScannerIconsChangedRadius(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), radius: 0);
                     }
 
-                    if (PlayerIdExtensions.ToOriginal(Player) > 0 && GetEngine().StrategicMap.Day > 0)
+                    if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Day > 0)
                     {
-                        if (GetEngine().StrategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)
+                        if (Engine.StrategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)
                         {
                             SetBehavior(255, behavior: GroupBehavior.Passive);
                         }
@@ -1319,7 +1318,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         {
             if ((selection & 1) != 0)
             {
-                result &= Units[unitIndex].GetImmunityTypes();
+                result &= Units[unitIndex].ImmunityTypes;
             }
 
             selection >>>= 1;
@@ -1353,7 +1352,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         int result;
         if (transport is not null)
         {
-            return transport.GetMovePoints();
+            return transport.MovePoints;
         }
         else
         {
@@ -1365,9 +1364,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     if ((selection & 1) != 0)
                     {
                         Troop troop = listedTroop;
-                        if (troop.GetMovePoints() < result)
+                        if (troop.MovePoints < result)
                         {
-                            result = troop.GetMovePoints();
+                            result = troop.MovePoints;
                         }
                     }
 
@@ -1427,7 +1426,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         MoveTypes result;
         if (transport is not null)
         {
-            return transport.GetMoveTypes();
+            return transport.MoveTypes;
         }
         else
         {
@@ -1436,7 +1435,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             {
                 if ((selection & 1) != 0)
                 {
-                    result |= Units[i].GetMoveTypes();
+                    result |= Units[i].MoveTypes;
                 }
 
                 selection >>>= 1;
@@ -1459,7 +1458,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             {
                 if (((1 << unitIndex) & selection) != 0)
                 {
-                    MoveTypes moves = Units[unitIndex].GetMoveTypes();
+                    MoveTypes moves = Units[unitIndex].MoveTypes;
                     common &= moves;
                     if (moveType is not null)
                     {
@@ -1504,7 +1503,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         }
         else
         {
-            return transport.GetMoveTypes();
+            return transport.MoveTypes;
         }
 
         return result;
@@ -1624,7 +1623,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:1529
     public bool CanPlace(int x, int y, int mapLevel)
     {
-        MapField field = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
+        MapField field = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         bool result = ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
         if (!Status.Contains(ArmyStatuses.Activated))
         {
@@ -1771,7 +1770,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         int result;
         if (Location.IsPlaced)
         {
-            MapField field = GetEngine().StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
+            MapField field = Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
             int unitIndex = 0;
             result = 0;
             while (unitIndex != Units.Count)
@@ -1829,7 +1828,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             int range = _unfogRange;
             if (range != 0)
             {
-                _ = GetEngine().StrategicMap.FogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range);
+                _ = Engine.StrategicMap.FogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range);
                 _unfogRange = 0;
             }
         }
@@ -1840,12 +1839,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (Status.Contains(ArmyStatuses.Activated))
         {
-            for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.GetCount() - 1; playerNumber <= last; playerNumber++)
+            for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
             {
-                if (playerNumber == PlayerIdExtensions.ToOriginal(Player) || GetEngine().StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.Alliance)
+                if (playerNumber == PlayerIdExtensions.ToOriginal(Player) || Engine.StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.Alliance)
                 {
                     int visibilityRange = VisibilityRange();
-                    _ = GetEngine().StrategicMap.ExploreArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), player: PlayerId.FromOriginal((sbyte)playerNumber), range: visibilityRange);
+                    _ = Engine.StrategicMap.ExploreArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), player: PlayerId.FromOriginal((sbyte)playerNumber), range: visibilityRange);
                 }
             }
         }
@@ -1856,7 +1855,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (Status.Contains(ArmyStatuses.Activated))
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             int range = strategicMap.SeatedPlayer is not null && (strategicMap.SeatedPlayer == Player || strategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(strategicMap.SeatedPlayer) == DiplomaticRelation.Alliance)
                 ? VisibilityRange()
                 : 0;
@@ -1873,7 +1872,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 {
                     if (_unfogRange != 0)
                     {
-                        _ = GetEngine().StrategicMap.UnFogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range: _unfogRange);
+                        _ = Engine.StrategicMap.UnFogArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), range: _unfogRange);
                     }
                 }
                 else
@@ -2029,7 +2028,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     }
                 }
 
-                for (int i = list.GetCount() - 1; i >= 0; i--)
+                for (int i = list.Count - 1; i >= 0; i--)
                 {
                     Troop troop = list.GetUnit(i);
                     if (!AddUnit(troop))
@@ -2148,7 +2147,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     int? bestRaceIndex = null;
                     for (int raceIndex = raceArmies.Count - 1; raceIndex >= 0; raceIndex--)
                     {
-                        if (raceArmies.List[raceIndex] is not null && GetEngine().GamePack.RaceResources.GetRaceResource(raceIndex).Alignments.Contains(alignment.ToFlag()))
+                        if (raceArmies.List[raceIndex] is not null && Engine.GamePack.RaceResources.GetRaceResource(raceIndex).Alignments.Contains(alignment.ToFlag()))
                         {
                             // { Original chooses the largest compatible race group. }
                             if (bestRaceIndex is not { } largestRaceIndex || raceArmies.List[largestRaceIndex]!.Units.Count <= raceArmies.List[raceIndex]!.Units.Count)
@@ -2284,7 +2283,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 {
                     relation = IndependentRelation;
                     IndependentRelation = RelationCode.None;
-                    IndependentRelation = GetEngine().StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel)).GetIndependentRelation().TruncateToSByte();
+                    IndependentRelation = Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel)).GetIndependentRelation().TruncateToSByte();
                     if (IndependentRelation >= 0)
                     {
                         relation = IndependentRelation;
@@ -2317,7 +2316,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 if (!isCompatible)
                 {
                     Alignment alignment = Units[unitIndex].GetAlignment();
-                    isCompatible = GetEngine().GamePack.RaceResources.GetRaceResource(relation).Alignments.Contains(alignment.ToFlag());
+                    isCompatible = Engine.GamePack.RaceResources.GetRaceResource(relation).Alignments.Contains(alignment.ToFlag());
                 }
 
                 isSameRace = isCompatible;
@@ -2355,7 +2354,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:2091
     public void Desert(int selection)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         using (strategicMap.LockGameOverEvent())
         {
             DelphiList<Troop> units = [];
@@ -2364,9 +2363,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             log.ArmyView.Setup(this, selection: 255);
             log.Selection = selection;
             log.Player = Player;
-            log.Title = AbilityRules.TranslateResourceString(GetEngine(), text: s_desertionText);
+            log.Title = AbilityRules.TranslateResourceString(Engine, text: s_desertionText);
             log.Triggers = ExecuteTriggers.User;
-            if (strategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Rebellion))
+            if (strategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Rebellion))
             {
                 log.Triggers |= ExecuteTriggers.Event;
                 if (strategicMap.RequestCombatType)
@@ -2375,27 +2374,27 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 }
             }
 
-            if (strategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Rebellion))
+            if (strategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Rebellion))
             {
                 log.Triggers |= ExecuteTriggers.Event | ExecuteTriggers.NewTurn;
             }
 
-            log.Description = AbilityRules.TranslateResourceString(GetEngine(), text: s_leaderOfPartyStepsForwardText);
+            log.Description = AbilityRules.TranslateResourceString(Engine, text: s_leaderOfPartyStepsForwardText);
             log.Text = count == 1
-                ? AbilityRules.TranslateResourceString(GetEngine(), text: s_oneUnitDesertedText)
-                : AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsDesertedFormat), arguments: [count.ToString(CultureInfo.InvariantCulture)]);
+                ? AbilityRules.TranslateResourceString(Engine, text: s_oneUnitDesertedText)
+                : AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsDesertedFormat), arguments: [count.ToString(CultureInfo.InvariantCulture)]);
 
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-            if (engineStrategicMap.Players.GetPlayers(Player).Gems == 0 && engineStrategicMap.Players.GetPlayers(Player).GetUpkeep() > engineStrategicMap.Players.GetPlayers(Player).Income)
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
+            if (engineStrategicMap.Players.GetPlayers(Player).Gems == 0 && engineStrategicMap.Players.GetPlayers(Player).Upkeep > engineStrategicMap.Players.GetPlayers(Player).Income)
             {
                 if (count == 1)
                 {
-                    string desertUnitNoUpkeep = AbilityRules.TranslateResourceString(GetEngine(), text: s_desertUnitNoUpkeepText);
+                    string desertUnitNoUpkeep = AbilityRules.TranslateResourceString(Engine, text: s_desertUnitNoUpkeepText);
                     log.Messages.Text = desertUnitNoUpkeep;
                 }
                 else
                 {
-                    string desertUnitsNoUpkeep = AbilityRules.TranslateResourceString(GetEngine(), text: s_desertUnitsNoUpkeepText);
+                    string desertUnitsNoUpkeep = AbilityRules.TranslateResourceString(Engine, text: s_desertUnitsNoUpkeepText);
                     log.Messages.Text = desertUnitsNoUpkeep;
                 }
             }
@@ -2405,12 +2404,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 {
                     if (count == 1)
                     {
-                        string desertUnitLowMorale = AbilityRules.TranslateResourceString(GetEngine(), text: s_desertUnitLowMoraleText);
+                        string desertUnitLowMorale = AbilityRules.TranslateResourceString(Engine, text: s_desertUnitLowMoraleText);
                         log.Messages.Text = desertUnitLowMorale;
                     }
                     else
                     {
-                        string desertUnitsLowMorale = AbilityRules.TranslateResourceString(GetEngine(), text: s_desertUnitsLowMoraleText);
+                        string desertUnitsLowMorale = AbilityRules.TranslateResourceString(Engine, text: s_desertUnitsLowMoraleText);
                         log.Messages.Text = desertUnitsLowMorale;
                     }
                 }
@@ -2418,12 +2417,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 {
                     if (count == 1)
                     {
-                        string desertUnitLowMoraleSplit = AbilityRules.TranslateResourceString(GetEngine(), text: s_desertUnitLowMoraleSplitText);
+                        string desertUnitLowMoraleSplit = AbilityRules.TranslateResourceString(Engine, text: s_desertUnitLowMoraleSplitText);
                         log.Messages.Text = desertUnitLowMoraleSplit;
                     }
                     else
                     {
-                        string desertUnitsLowMoraleSplit = AbilityRules.TranslateResourceString(GetEngine(), text: s_desertUnitsLowMoraleSplitText);
+                        string desertUnitsLowMoraleSplit = AbilityRules.TranslateResourceString(Engine, text: s_desertUnitsLowMoraleSplitText);
                         log.Messages.Text = desertUnitsLowMoraleSplit;
                     }
                 }
@@ -2465,9 +2464,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 }
             }
 
-            for (int i = 0, last = armies.GetCount() - 1; i <= last; i++)
+            for (int i = 0, last = armies.Count - 1; i <= last; i++)
             {
-                if (AbilityRules.DiplomaticRelation(PlayerId.Independent, armies[i].Army.IndependentRelation, otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: 0, engine: GetEngine()) == DiplomaticRelation.War)
+                if (AbilityRules.DiplomaticRelation(PlayerId.Independent, armies[i].Army.IndependentRelation, otherPlayer: PlayerId.FromOriginal(playerNumber), otherIndependentRelation: 0, engine: Engine) == DiplomaticRelation.War)
                 {
                     armies[i].Army.SetBehavior(255, behavior: GroupBehavior.Raid);
                 }
@@ -2491,7 +2490,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             {
                 Troop troop = Units[i];
                 int unitMorale = troop.MoraleValue;
-                if (troop.GetUnitType() != UnitType.Machine)
+                if (troop.UnitType != UnitType.Machine)
                 {
                     if (unitMorale < morale)
                     {
@@ -2532,7 +2531,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             {
                 int chance = status == PartyStatus.Unrest ? 10 : 50;
 
-                if (chance > GetEngine().StrategicMap.Random(100))
+                if (chance > Engine.StrategicMap.Random(100))
                 {
                     int selection = 0;
                     foreach (Troop troop in Units.Reverse())
@@ -2596,7 +2595,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (player == Player)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerType != PlayerType.Human)
+            if (Engine.StrategicMap.Players.GetPlayers(Player).PlayerType != PlayerType.Human)
             {
                 UpdateGroupBehavior();
             }
@@ -2606,7 +2605,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:2245
     public void NewDay()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Day == 1)
         {
             ResetDestinationPosition();
@@ -2616,7 +2615,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 _ = strategicMap.ExploreArea(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), Player, range: visibilityRange);
                 int visibilityRange2 = VisibilityRange();
                 int trueVisionRange = TrueVisionRange();
-                GetEngine().StrategicMap.UpdatePlayerSeen(Player, Location.X, Location.Y, mapLevel: Location.MapLevel, sightRadius: visibilityRange2, radius: trueVisionRange);
+                Engine.StrategicMap.UpdatePlayerSeen(Player, Location.X, Location.Y, mapLevel: Location.MapLevel, sightRadius: visibilityRange2, radius: trueVisionRange);
             }
 
             InitializeGroupBehavior();
@@ -2628,7 +2627,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (player != Player)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
+            if (Engine.StrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
             {
                 if (!Status.Contains(ArmyStatuses.FullyConcealed))
                 {
@@ -2726,7 +2725,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         {
             log.SetupJoinArmy(this, log.Player, joinMode: JoinMode.Default);
             log.Object = NegotiateObject.Army;
-            log.Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_partyJoinHeaderText);
+            log.Text = AbilityRules.TranslateResourceString(Engine, text: s_partyJoinHeaderText);
             return log.Selection != 0;
         }
 
@@ -2751,32 +2750,32 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                         log.ArmyView.Setup(this, selection);
                         log.Selection = 255;
                         log.Description = "";
-                        log.Title = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.PartyJoinText);
+                        log.Title = AbilityRules.TranslateResourceString(Engine, text: GameText.PartyJoinText);
                         log.Triggers = ExecuteTriggers.User;
                         Hero? hero = Hero(selection, types: HeroTypes.Hero);
                         if (hero is null)
                         {
                             if (joinCount == 1)
                             {
-                                log.Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_oneUnitJoinedText);
-                                string name = GetEngine().StrategicMap.Players.GetPlayers(offer.Player).GetName();
-                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_unitJoinedForcesFormat), arguments: [name]);
+                                log.Text = AbilityRules.TranslateResourceString(Engine, text: s_oneUnitJoinedText);
+                                string name = Engine.StrategicMap.Players.GetPlayers(offer.Player).GetName();
+                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitJoinedForcesFormat), arguments: [name]);
                                 log.Messages.Text = format;
                             }
                             else
                             {
-                                log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsJoinedFormat), arguments: [joinCount.ToString(CultureInfo.InvariantCulture)]);
+                                log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsJoinedFormat), arguments: [joinCount.ToString(CultureInfo.InvariantCulture)]);
                                 int selectionCount = SelectionCount(selection);
-                                string name = GetEngine().StrategicMap.Players.GetPlayers(offer.Player).GetName();
-                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsJoinedForcesFormat), arguments: [selectionCount, name]);
+                                string name = Engine.StrategicMap.Players.GetPlayers(offer.Player).GetName();
+                                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsJoinedForcesFormat), arguments: [selectionCount, name]);
                                 log.Messages.Text = format;
                             }
                         }
                         else
                         {
-                            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_joinedFormat), arguments: [hero.HeroName]);
-                            string name = GetEngine().StrategicMap.Players.GetPlayers(offer.Player).GetName();
-                            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_joinedForcesFormat), arguments: [hero.HeroName, name]);
+                            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_joinedFormat), arguments: [hero.HeroName]);
+                            string name = Engine.StrategicMap.Players.GetPlayers(offer.Player).GetName();
+                            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_joinedForcesFormat), arguments: [hero.HeroName, name]);
                             log.Messages.Text = format;
                         }
 
@@ -2871,15 +2870,15 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:2468
     public void TriggerFireDamage()
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_fireDamageText),
+            ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_fireDamageText),
             // The original asks the hex for its army. While this one crosses the hex of an ally, that can be the
             // other one (deviations.md section 220).
             Player = Player,
         };
-        string fireDamage = AbilityRules.TranslateResourceString(GetEngine(), text: s_fireDamageText);
+        string fireDamage = AbilityRules.TranslateResourceString(Engine, text: s_fireDamageText);
         _ = log.ArmyMessages.Add(fireDamage);
         log.ArmyIcon = 0;
         log.ArmyView.Setup(this, selection: 255);
@@ -2889,7 +2888,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             for (int i = 0, last = Units.Count - 1; i <= last; i++)
             {
                 Troop troop = Units.GetUnit(i);
-                if (!troop.GetImmunityTypes().Contains(DamageTypes.Fire))
+                if (!troop.ImmunityTypes.Contains(DamageTypes.Fire))
                 {
                     int damage = troop.ExecuteDamageRole(4, damage: 4, damageTypes: DamageTypes.Fire);
                     if (damage > troop.GetHitPoints())
@@ -2930,7 +2929,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         int enemyValue = 0;
         int friendlyDamage = 0;
         int enemyDamage = 0;
-        DiplomaticRelations relation = AbilityRules.DiplomaticRelation(info.Player, independentRelation: 0, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: GetEngine()).ToFlag();
+        DiplomaticRelations relation = AbilityRules.DiplomaticRelation(info.Player, independentRelation: 0, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: Engine).ToFlag();
         if (info.FriendlyRelations.Contains(relation) || info.EnemyRelations.Contains(relation))
         {
             int attack;
@@ -2996,14 +2995,14 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:2538
     public void IncomingStorm(StormType storm, int distance, PlayerId? player)
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.StormTypeTexts[(int)storm]),
+            ArmyText = AbilityRules.TranslateResourceString(Engine, text: GameTables.StormTypeTexts[(int)storm]),
             Player = player,
         };
         // { Original appends the storm message. }
-        string stormType = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.StormTypeTexts[(int)storm]);
+        string stormType = AbilityRules.TranslateResourceString(Engine, text: GameTables.StormTypeTexts[(int)storm]);
         _ = log.ArmyMessages.Add(stormType);
         log.ArmyIcon = 2;
         log.ArmyView.Setup(this, selection: 255);
@@ -3044,7 +3043,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 {
                     if (PlayerIdExtensions.ToOriginal(Player) > 0)
                     {
-                        int priority = AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: IndependentRelation, engine: GetEngine()) || info.Mode == AITargetMode.Raid
+                        int priority = AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: IndependentRelation, engine: Engine) || info.Mode == AITargetMode.Raid
                             ? info.Player != PlayerId.Independent && Leader(255) is not null
                                 ? 300
                                 : info.Player != PlayerId.Independent && Hero(255, types: HeroTypes.Hero) is not null ? 100 : 50
@@ -3063,7 +3062,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                             }
                             else
                             {
-                                if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: IndependentRelation, engine: GetEngine()))
+                                if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: IndependentRelation, engine: Engine))
                                 {
                                     data = data with { Priority = 50 };
                                 }
@@ -3081,7 +3080,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 data = data with { Priority = 10 };
                 break;
             case AITargetMode.Recruit:
-                if (info.Player == Player && (Player != PlayerId.Independent || AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: GetEngine()) != DiplomaticRelation.War))
+                if (info.Player == Player && (Player != PlayerId.Independent || AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: Engine) != DiplomaticRelation.War))
                 {
                     data = data with { Priority = data.Priority | 1 };
                 }
@@ -3136,7 +3135,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             return false;
         }
 
-        MapField field = GetEngine().StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
+        MapField field = Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
         return Units.GetUnit(index).ConcealedOnMapField(field) && GetConcealedForPlayer(player);
     }
 

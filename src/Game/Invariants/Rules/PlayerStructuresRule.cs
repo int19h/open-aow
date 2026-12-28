@@ -29,7 +29,7 @@ public sealed class PlayerStructuresRule : InvariantRule
                 continue;
             }
 
-            int count = structures.GetCount();
+            int count = structures.Count;
             for (int i = 0; i < count; i++)
             {
                 EngineObject? child = structures.GetChild(i);
@@ -59,7 +59,7 @@ public sealed class PlayerStructuresRule : InvariantRule
         }
 
         List<InvariantViolation>? missing = null;
-        for (int i = 0; i < control.GetCount(); i++)
+        for (int i = 0; i < control.Count; i++)
         {
             if (control.GetRawChild(i) is PlayerStructure structure
                 && !listed.TryMark(structure.StructureId, value: structure)

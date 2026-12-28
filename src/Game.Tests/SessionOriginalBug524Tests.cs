@@ -227,7 +227,7 @@ public sealed class SessionOriginalBug524Tests
         Player passed = map.Players[PlayerId.Player2];
         current.Status = PlayerStatus.Playing;
         passed.Status = PlayerStatus.Terminated;
-        map.SetCurrentPlayer(PlayerId.Player1);
+        map.CurrentPlayer = PlayerId.Player1;
         map.ConnectionType = PlayerConnectionType.Email;
         map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Email);
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.SeatedPlayer))!.SetValue(map, value: PlayerId.Player2);

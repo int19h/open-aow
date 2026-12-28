@@ -13,7 +13,7 @@ public class FireBreath : CombatSpell
     // CombatSpells.pas:1438
     public FireBreath(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FireBreath)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FireBreathText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.FireBreathText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,

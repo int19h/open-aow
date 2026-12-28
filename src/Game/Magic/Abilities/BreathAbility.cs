@@ -36,14 +36,14 @@ public class BreathAbility : RangedAttackAbility
             // The prefetch that made the command set its target.
             CombatObject target = command.Target!;
             CombatObject? other;
-            for (int i = combat.Sides[(int)target.Side].GetCount() - 1; i >= 0; i--)
+            for (int i = combat.Sides[(int)target.Side].Count - 1; i >= 0; i--)
             {
                 CombatSideIndex side = target.Side;
                 other = combat.Sides[(int)side].GetObjects(i);
-                bool isAffected = other != target && other.GetEnabled() && other.Position >>> 4 == target.Position >>> 4 && other.FastBattleRoundDistance() <= combat.RoundDistance;
+                bool isAffected = other != target && other.IsEnabled && other.Position >>> 4 == target.Position >>> 4 && other.FastBattleRoundDistance() <= combat.RoundDistance;
                 if (isAffected)
                 {
-                    DamageTypes immunityTypes = other.GetImmunityTypes();
+                    DamageTypes immunityTypes = other.ImmunityTypes;
                     isAffected = (DamageTypesRangedAttack & ~immunityTypes) != DamageTypes.None;
                 }
 
@@ -53,11 +53,11 @@ public class BreathAbility : RangedAttackAbility
                 }
             }
 
-            int count = GetEngine().StrategicMap.Random(2) + 1;
+            int count = Engine.StrategicMap.Random(2) + 1;
             while (count != 0 && targets.Count != 0)
             {
                 // The loop above adds objects only.
-                other = targets[GetEngine().StrategicMap.Random(targets.Count)];
+                other = targets[Engine.StrategicMap.Random(targets.Count)];
                 RangedAttackCombatAction action = CreateRangedAttackCombatAction(source, target: other!, attackPenalty: 2);
                 source.Combat.ExecuteCombatAction(action);
                 _ = targets.Remove(other);
@@ -85,14 +85,14 @@ public class BreathAbility : RangedAttackAbility
         {
             Battle combat = attacker.Combat;
             int count = 0;
-            for (int i = combat.Sides[(int)defender.Side].GetCount() - 1; i >= 0; i--)
+            for (int i = combat.Sides[(int)defender.Side].Count - 1; i >= 0; i--)
             {
                 CombatSideIndex side = defender.Side;
                 CombatObject target = combat.Sides[(int)side].GetObjects(i);
-                bool isAffected = target != defender && target.GetEnabled() && target.Position >>> 4 == defender.Position >>> 4 && target.FastBattleRoundDistance() <= combat.RoundDistance;
+                bool isAffected = target != defender && target.IsEnabled && target.Position >>> 4 == defender.Position >>> 4 && target.FastBattleRoundDistance() <= combat.RoundDistance;
                 if (isAffected)
                 {
-                    DamageTypes immunityTypes = target.GetImmunityTypes();
+                    DamageTypes immunityTypes = target.ImmunityTypes;
                     isAffected = (DamageTypesRangedAttack & ~immunityTypes) != DamageTypes.None;
                 }
 

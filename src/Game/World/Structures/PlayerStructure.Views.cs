@@ -9,5 +9,5 @@ public partial class PlayerStructure
     // The panel the owner sees, and every player in debug mode.
     protected virtual StructureView OwnerPanel() => StructureView.Generic;
 
-    protected bool ShownToOwner(PlayerId? viewer) => Player == viewer || GetEngine().Debug;
+    protected bool ShownToOwner(PlayerId? viewer) => Player == viewer || Engine.Debug;
 }

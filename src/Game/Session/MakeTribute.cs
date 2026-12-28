@@ -12,12 +12,12 @@ public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gol
 
     public override int Icon => 48;
 
-    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: MakeTributeText);
+    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.Engine, text: MakeTributeText);
 
     public override string LogText(DiplomaticAction action)
     {
-        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), text: TributeText);
-        return Outcome(action, proposed: subject, subject, accepted: AcceptedLine(subject, engine: action.GetEngine()), otherwise: "");
+        string subject = AbilityRules.TranslateResourceString(action.Engine, text: TributeText);
+        return Outcome(action, proposed: subject, subject, accepted: AcceptedLine(subject, engine: action.Engine), otherwise: "");
     }
 
     public override string LoggedSample => "SFX\\EVENTS\\MESSAGE2.WAV";
@@ -27,7 +27,7 @@ public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gol
 
     public override Verdict CanSend(DiplomaticAction action)
         => Gold == 0 && Mana == 0
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(action.GetEngine(), text: NoGoldManaSpecifiedText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(action.Engine, text: NoGoldManaSpecifiedText))
             : Verdict.Allow;
 
     public override void Sent(DiplomaticAction action) => Deliver(action);
@@ -40,7 +40,7 @@ public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gol
     {
         _ = relation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance
             ? action.Accept()
-            : action.GetEngine().StrategicMap.Random(200) + 50 < Gold + Mana ? action.Accept() : action.Reject();
+            : action.Engine.StrategicMap.Random(200) + 50 < Gold + Mana ? action.Accept() : action.Reject();
     }
 
     internal static string MakeTributeText { get; } = "Make tribute";

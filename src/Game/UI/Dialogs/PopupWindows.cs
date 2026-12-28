@@ -252,7 +252,7 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
             string alliedLine = AbilityRules.Format(alliedVictoryFormat, arguments: new ReadOnlySpan<FormatArg>(ref disabledArgument));
             _ = dialog.RightPageMemo.Items.Add(alliedLine);
         }
-        int count = dialog.UI.Engine.StrategicMap.Players.GetCount();
+        int count = dialog.UI.Engine.StrategicMap.Players.Count;
         string playersOnMapFormat = dialog.UI.Engine.TranslateResourceString(s_playersOnMapFormat);
         FormatArg playerCountArgument = (FormatArg)(count - 1).ToString(CultureInfo.InvariantCulture);
         string playersOnMapLine = AbilityRules.Format(playersOnMapFormat, arguments: new ReadOnlySpan<FormatArg>(ref playerCountArgument));

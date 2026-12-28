@@ -19,24 +19,24 @@ public class RejuvenateTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEve
     public override bool Process(Troop source, int executeCount)
     {
         _ = base.Process(source, executeCount);
-        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        _ = Engine.StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2);
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.TerrainVisible(Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2))
         {
             TwinkleAnimation twinkle = new(null) { Holder = CreationHolder() };
-            twinkle.Setup(GetEngine().GamePack.SpellControl[SpellId.Rejuvenate].CastImages.ImageSequences[0], mode: TwinkleModes.Rotate, count: 100, radius: 64, duration: 50, startDelay: 30);
+            twinkle.Setup(Engine.GamePack.SpellControl[SpellId.Rejuvenate].CastImages.ImageSequences[0], mode: TwinkleModes.Rotate, count: 100, radius: 64, duration: 50, startDelay: 30);
             _ = strategicMap.PlaceHex(twinkle, Location.X, Location.Y, mapLevel: Location.MapLevel);
         }
 
         // Use the map's seated player.
-        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+        StrategicMap engineStrategicMap = Engine.StrategicMap;
         if (engineStrategicMap.SeatedPlayer == source.Player || engineStrategicMap.WatchingTerrain(Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2))
         {
-            _ = GetEngine().GamePack.SpellControl[SpellId.Rejuvenate].CastSounds.Play(0);
+            _ = Engine.GamePack.SpellControl[SpellId.Rejuvenate].CastSounds.Play(0);
         }
 
-        _ = GetEngine().StrategicMap.ChangeTerrain(null, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2, changeTerrain: RejuvenateTerrain, terrainChanged: null);
-        GamePack gamePack = GetEngine().GamePack;
+        _ = Engine.StrategicMap.ChangeTerrain(null, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2, changeTerrain: RejuvenateTerrain, terrainChanged: null);
+        GamePack gamePack = Engine.GamePack;
         gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         // The original event result is zero.
         return false;

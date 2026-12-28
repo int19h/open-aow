@@ -13,7 +13,7 @@ public class CallFlames : CombatSpell
     // CombatSpells.pas:1421
     public CallFlames(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.CallFlames)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CallFlamesText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.CallFlamesText);
         CombatInfo = CombatInfo with
         {
             Attack = 9,

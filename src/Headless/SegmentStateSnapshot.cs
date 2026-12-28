@@ -130,12 +130,12 @@ internal sealed class SegmentStateSnapshot
             seatControls[playerIndex] = new SeatControlSnapshot(
                 connectionMode: connectionMode,
                 hasSavingsBudget: player.AIBudget.DefaultBudgetOrNull is not null);
-            powerSourceCountsBySeat[playerIndex] = player.MagicControl.PowerSources.GetCount();
+            powerSourceCountsBySeat[playerIndex] = player.MagicControl.PowerSources.Count;
             armiesBySeat[playerIndex] = player.ArmyIds();
             aiGroupsBySeat[playerIndex] = player.GroupIds();
             budgetInputsBySeat[playerIndex] = [
                 player.Income,
-                player.GetUpkeep(),
+                player.Upkeep,
                 player.AIBudget.ProductionGoldUpkeep,
                 player.AIBudget.GetBudgetGoldUpkeep(),
                 (int)player.PlayerType,
@@ -215,7 +215,7 @@ internal sealed class SegmentStateSnapshot
         List<int[]> heroControlSlots = [];
         if (map.HeroControl is { } heroControl)
         {
-            int heroControlCount = heroControl.GetCount();
+            int heroControlCount = heroControl.Count;
             for (int slotIndex = 0; slotIndex < heroControlCount; slotIndex++)
             {
                 if (heroControl[slotIndex] is { } hero)
@@ -230,7 +230,7 @@ internal sealed class SegmentStateSnapshot
         List<int[]> troopStates = [];
         if (map.UnitControl is { } unitControl)
         {
-            unitControlOrder = new int[unitControl.GetCount()];
+            unitControlOrder = new int[unitControl.Count];
             for (int unitIndex = 0; unitIndex < unitControlOrder.Length; unitIndex++)
             {
                 Troop troop = unitControl[unitIndex];

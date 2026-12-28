@@ -14,14 +14,14 @@ public class RebuildConstructionControl(CustomNode? owner) : ConstructionControl
     // AoWAb.PAS:5404
     public Structure? GetStructure(Troop troop)
     {
-        MapCoordinate location = troop.GetLocation();
+        MapCoordinate location = troop.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        Structure? result = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<Structure>();
+        Structure? result = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<Structure>();
         if (result is not null)
         {
-            if (!result.GetRazed() || result.Building)
+            if (!result.IsRazed || result.Building)
             {
                 return null;
             }
@@ -40,13 +40,13 @@ public class RebuildConstructionControl(CustomNode? owner) : ConstructionControl
         if (structure is not null)
         {
             string editName = structure.EditName();
-            text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_rebuildFormat), arguments: [editName]);
-            (gold, days) = structure.GetRebuildInfo();
+            text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_rebuildFormat), arguments: [editName]);
+            (gold, days) = structure.RebuildInfo;
         }
         else
         {
-            string structureLocal = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.StructureText);
-            text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_rebuildFormat), arguments: [structureLocal]);
+            string structureLocal = AbilityRules.TranslateResourceString(Engine, text: GameText.StructureText);
+            text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_rebuildFormat), arguments: [structureLocal]);
             gold = 0;
             days = 0;
         }
@@ -57,7 +57,7 @@ public class RebuildConstructionControl(CustomNode? owner) : ConstructionControl
     public override Verdict CanConstruct(Troop troop)
         => GetStructure(troop) is not null
             ? base.CanConstruct(troop)
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_noRazedStructuresText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_noRazedStructuresText));
 
     // AoWAb.PAS:5439
     // CanConstruct has found the structure.

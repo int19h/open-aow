@@ -37,7 +37,7 @@ public class CombatSpellCombatAction(CustomNode? owner) : DamageCombatAction(own
         if (ManaCost != 0 && combat.Status.Contains(CombatStatuses.Executing))
         {
             CombatObject? source = combat.CombatData.FindId(SourceId);
-            GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].CombatCastingDone(source, mana: ManaCost);
+            Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].CombatCastingDone(source, mana: ManaCost);
         }
     }
 
@@ -46,7 +46,7 @@ public class CombatSpellCombatAction(CustomNode? owner) : DamageCombatAction(own
     {
         if (viewer.Time == 0)
         {
-            _ = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].CastSounds.Play(0);
+            _ = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].CastSounds.Play(0);
         }
 
         if (viewer.Delay == viewer.Time)
@@ -63,14 +63,14 @@ public class CombatSpellCombatAction(CustomNode? owner) : DamageCombatAction(own
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == SourceId)
         {
-            Spell spell = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-            GetEngine().CombatFont.SetTextCentered(x + 32, y + 32 + 8, text: spell.SpellName, lockedSurface: surface);
+            Spell spell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
+            Engine.CombatFont.SetTextCentered(x + 32, y + 32 + 8, text: spell.SpellName, lockedSurface: surface);
         }
         else
         {
             if (combatObject.Id == TargetId)
             {
-                _ = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].CastImages.Show(11, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+                _ = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].CastImages.Show(11, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
             }
         }
     }
@@ -82,14 +82,14 @@ public class CombatSpellCombatAction(CustomNode? owner) : DamageCombatAction(own
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == SourceId)
         {
-            Spell spell = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-            GetEngine().CombatFont.SetTextCentered(x + 32, y + 32 + 8, text: spell.SpellName, lockedSurface: surface);
+            Spell spell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
+            Engine.CombatFont.SetTextCentered(x + 32, y + 32 + 8, text: spell.SpellName, lockedSurface: surface);
         }
         else
         {
             if (combatObject.Id == TargetId)
             {
-                _ = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].CastImages.Show(11, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+                _ = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].CastImages.Show(11, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
             }
         }
     }

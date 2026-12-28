@@ -21,7 +21,7 @@ public class LevelTerrainTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenE
         _ = base.Process(source, executeCount);
         PlayDefaultEffects(Location.X, Location.Y, mapLevel: Location.MapLevel);
         LevelTerrain();
-        GamePack gamePack = GetEngine().GamePack;
+        GamePack gamePack = Engine.GamePack;
         gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }
@@ -29,19 +29,19 @@ public class LevelTerrainTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenE
     // GlobalTargetSpells.pas:943
     public void LevelTerrain()
     {
-        MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
+        MapLevel level = Engine.StrategicMap.MapContainer.MapLevels[Location.MapLevel];
         HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 MapField mapField = level.Field[walk.X, walk.Y];
-                if (((GlobalTargetSpell)(object)GetEngine().GamePack.SpellControl[SpellId.LevelTerrain]).ValidTargetMapField(mapField) && mapField.GetArmyHexSprite() is null)
+                if (((GlobalTargetSpell)(object)Engine.GamePack.SpellControl[SpellId.LevelTerrain]).ValidTargetMapField(mapField) && mapField.GetArmyHexSprite() is null)
                 {
-                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
+                    Engine.StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
                     if (mapField.TerrainNumber == TerrainType.Earth.ToOriginal())
                     {
-                        _ = GetEngine().StrategicMap.ChangeTerrain(null, walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: TerrainType.Dirt);
+                        _ = Engine.StrategicMap.ChangeTerrain(null, walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: TerrainType.Dirt);
                     }
                 }
             }

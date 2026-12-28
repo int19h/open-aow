@@ -63,8 +63,10 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         };
         MapObjectResourceList = new MapObjectResourceList(this);
         MapObjectResourceList.SetControlStyle(EngineServices.Stored | EngineServices.Shared);
-        ResourceEditSettings = new ResourceEditSettings(this);
-        ResourceEditSettings.SetControlStyle(EngineServices.Stored | EngineServices.Shared);
+        ResourceEditSettings = new ResourceEditSettings(this)
+        {
+            ControlStyle = EngineServices.Stored | EngineServices.Shared
+        };
         ImageLibraryManager = new ImageLibraryManager(null) { GameEngine = FindEngine() };
         SfxManager = new SfxManager(null);
 
@@ -78,72 +80,72 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         {
             MapObjectClass = typeof(AbstractRoad)
         };
-        ImageLibraryManager.ExecutePathSearch($"{GetEngine().StartupDirectory}IMAGES");
-        SfxManager.ExecutePathSearch($"{GetEngine().StartupDirectory}SFX");
+        ImageLibraryManager.ExecutePathSearch($"{Engine.StartupDirectory}IMAGES");
+        SfxManager.ExecutePathSearch($"{Engine.StartupDirectory}SFX");
         ImageSequences = new ImageSequenceList(ImageLibraryManager, imageLibrary: null);
-        string water = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.WaterText);
+        string water = AbilityRules.TranslateResourceString(Engine, text: GameTables.WaterText);
         _ = TerrainTypes.Add(water);
-        string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_grassText);
+        string translatedText = AbilityRules.TranslateResourceString(Engine, text: s_grassText);
         _ = TerrainTypes.Add(translatedText);
-        string desert = AbilityRules.TranslateResourceString(GetEngine(), text: s_desertText);
+        string desert = AbilityRules.TranslateResourceString(Engine, text: s_desertText);
         _ = TerrainTypes.Add(desert);
-        string snow = AbilityRules.TranslateResourceString(GetEngine(), text: s_snowText);
+        string snow = AbilityRules.TranslateResourceString(Engine, text: s_snowText);
         _ = TerrainTypes.Add(snow);
-        string steppe = AbilityRules.TranslateResourceString(GetEngine(), text: s_steppeText);
+        string steppe = AbilityRules.TranslateResourceString(Engine, text: s_steppeText);
         _ = TerrainTypes.Add(steppe);
-        string wasteland = AbilityRules.TranslateResourceString(GetEngine(), text: s_wastelandText);
+        string wasteland = AbilityRules.TranslateResourceString(Engine, text: s_wastelandText);
         _ = TerrainTypes.Add(wasteland);
-        string ice = AbilityRules.TranslateResourceString(GetEngine(), text: s_iceText);
+        string ice = AbilityRules.TranslateResourceString(Engine, text: s_iceText);
         _ = TerrainTypes.Add(ice);
-        string earth = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.EarthText);
+        string earth = AbilityRules.TranslateResourceString(Engine, text: GameTables.EarthText);
         _ = TerrainTypes.Add(earth);
-        string rock = AbilityRules.TranslateResourceString(GetEngine(), text: s_rockText);
+        string rock = AbilityRules.TranslateResourceString(Engine, text: s_rockText);
         _ = TerrainTypes.Add(rock);
-        string lava = AbilityRules.TranslateResourceString(GetEngine(), text: s_lavaText);
+        string lava = AbilityRules.TranslateResourceString(Engine, text: s_lavaText);
         _ = TerrainTypes.Add(lava);
-        string waterText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.WaterText);
+        string waterText = AbilityRules.TranslateResourceString(Engine, text: GameTables.WaterText);
         _ = TerrainTypes.Add(waterText);
-        string reserved = AbilityRules.TranslateResourceString(GetEngine(), text: s_reservedText);
+        string reserved = AbilityRules.TranslateResourceString(Engine, text: s_reservedText);
         _ = TerrainTypes.Add(reserved);
-        string dirt = AbilityRules.TranslateResourceString(GetEngine(), text: s_dirtText);
+        string dirt = AbilityRules.TranslateResourceString(Engine, text: s_dirtText);
         _ = TerrainTypes.Add(dirt);
-        string iceText = AbilityRules.TranslateResourceString(GetEngine(), text: s_iceText);
+        string iceText = AbilityRules.TranslateResourceString(Engine, text: s_iceText);
         _ = TerrainTypes.Add(iceText);
-        string coast = AbilityRules.TranslateResourceString(GetEngine(), text: s_coastText);
+        string coast = AbilityRules.TranslateResourceString(Engine, text: s_coastText);
         _ = TerrainTypes.Add(coast);
-        string border = AbilityRules.TranslateResourceString(GetEngine(), text: s_borderText);
+        string border = AbilityRules.TranslateResourceString(Engine, text: s_borderText);
         _ = TerrainTypes.Add(border);
-        string mountain = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.MountainText);
+        string mountain = AbilityRules.TranslateResourceString(Engine, text: GameText.MountainText);
         _ = OverlayTypes.Add(mountain);
-        string denseVegetation = AbilityRules.TranslateResourceString(GetEngine(), text: s_denseVegetationText);
+        string denseVegetation = AbilityRules.TranslateResourceString(Engine, text: s_denseVegetationText);
         _ = OverlayTypes.Add(denseVegetation);
-        string hill = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HillText);
+        string hill = AbilityRules.TranslateResourceString(Engine, text: GameText.HillText);
         _ = OverlayTypes.Add(hill);
-        string vegetation = AbilityRules.TranslateResourceString(GetEngine(), text: s_vegetationText);
+        string vegetation = AbilityRules.TranslateResourceString(Engine, text: s_vegetationText);
         _ = OverlayTypes.Add(vegetation);
-        string road = AbilityRules.TranslateResourceString(GetEngine(), text: s_roadText);
+        string road = AbilityRules.TranslateResourceString(Engine, text: s_roadText);
         _ = OverlayTypes.Add(road);
-        string bridge = AbilityRules.TranslateResourceString(GetEngine(), text: HexText.BridgeText);
+        string bridge = AbilityRules.TranslateResourceString(Engine, text: HexText.BridgeText);
         _ = OverlayTypes.Add(bridge);
-        string rubble = AbilityRules.TranslateResourceString(GetEngine(), text: s_rubbleText);
+        string rubble = AbilityRules.TranslateResourceString(Engine, text: s_rubbleText);
         _ = OverlayTypes.Add(rubble);
-        string structure = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.StructureText);
+        string structure = AbilityRules.TranslateResourceString(Engine, text: GameText.StructureText);
         _ = OverlayTypes.Add(structure);
-        string obstacle = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ObstacleText);
+        string obstacle = AbilityRules.TranslateResourceString(Engine, text: GameText.ObstacleText);
         _ = OverlayTypes.Add(obstacle);
-        string lightVegetation = AbilityRules.TranslateResourceString(GetEngine(), text: s_lightVegetationText);
+        string lightVegetation = AbilityRules.TranslateResourceString(Engine, text: s_lightVegetationText);
         _ = OverlayTypes.Add(lightVegetation);
-        string solid = AbilityRules.TranslateResourceString(GetEngine(), text: s_solidText);
+        string solid = AbilityRules.TranslateResourceString(Engine, text: s_solidText);
         _ = OverlayTypes.Add(solid);
-        string none = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoneText);
+        string none = AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText);
         _ = DecorationTypes.Add(none);
-        string rocks = AbilityRules.TranslateResourceString(GetEngine(), text: s_rocksText);
+        string rocks = AbilityRules.TranslateResourceString(Engine, text: s_rocksText);
         _ = DecorationTypes.Add(rocks);
-        string bones = AbilityRules.TranslateResourceString(GetEngine(), text: s_bonesText);
+        string bones = AbilityRules.TranslateResourceString(Engine, text: s_bonesText);
         _ = DecorationTypes.Add(bones);
-        string deadTree = AbilityRules.TranslateResourceString(GetEngine(), text: s_deadTreeText);
+        string deadTree = AbilityRules.TranslateResourceString(Engine, text: s_deadTreeText);
         _ = DecorationTypes.Add(deadTree);
-        string toadstools = AbilityRules.TranslateResourceString(GetEngine(), text: s_toadstoolsText);
+        string toadstools = AbilityRules.TranslateResourceString(Engine, text: s_toadstoolsText);
         _ = DecorationTypes.Add(toadstools);
         PadControl = new PadControl(this);
         SortedSet<TerrainType> enabled = PadControl.TerrainTypes;
@@ -213,12 +215,12 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
     {
         if (persister.Loading)
         {
-            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(GetEngine(), text: s_loadingGamePackText), percent: 0);
+            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(Engine, text: s_loadingGamePackText), percent: 0);
         }
 
         GameEngine engine = persister.Engine();
         SetEngine(engine);
-        PluginControl.Engine = engine;
+        PluginControl.EngineOrNull = engine;
         base.PersistFields(persister);
         Name = persister.String("Name", value: Name);
         persister.Object("MapObjectResourceList", objectValue: MapObjectResourceList);
@@ -226,7 +228,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         persister.Object("PluginControl", objectValue: PluginControl);
         persister.Object("RaceResources", objectValue: RaceResources);
         persister.Object("ItemLibraries", objectValue: ItemLibraries);
-        string path = ExtractFilePath(GetEngine().HssFileName);
+        string path = ExtractFilePath(Engine.HssFileName);
         if (persister.Translating())
         {
             // The translate stream's mode holds text only, under which the original visits the game
@@ -244,12 +246,12 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         {
             _loadedFromDocument = false;
             bool loaded = LoadResource(persister, member: "AbilityControl", resource: AbilityControl, fileName: $"{path}ABILITY.PFS");
-            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(GetEngine(), text: s_loadingUnitsText), percent: 70);
+            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(Engine, text: s_loadingUnitsText), percent: 70);
             loaded = loaded && LoadResource(persister, member: "UnitResources", resource: UnitResources, fileName: $"{path}UNITRES.PFS");
             loaded = loaded && LoadResource(persister, member: "UnitGraphicsResources", resource: UnitGraphicsResources, fileName: $"{path}UNITGFX.PFS");
-            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(GetEngine(), text: s_loadingHeroesText), percent: 80);
+            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(Engine, text: s_loadingHeroesText), percent: 80);
             loaded = loaded && LoadResource(persister, member: "HeroResources", resource: HeroResources, fileName: $"{path}HERORES.PFS");
-            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(GetEngine(), text: s_loadingItemsText), percent: 90);
+            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(Engine, text: s_loadingItemsText), percent: 90);
             loaded = loaded && LoadResource(persister, member: "ItemGraphicsResources", resource: ItemGraphicsResources, fileName: $"{path}ITEMGFX.PFS");
             loaded = loaded && LoadResource(persister, member: "FaceResources", resource: FaceResources, fileName: $"{path}FACERES.PFS");
             loaded = loaded && LoadResource(persister, member: "CombatResources", resource: CombatResources, fileName: $"{path}COMB_RES.PFS", classTable: "tactical");
@@ -260,7 +262,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
                 throw new InvalidOperationException("CRC-CHECK FAILED");
             }
 
-            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(GetEngine(), text: s_gamePackLoadedText), percent: 100);
+            persister.ShowProgress(sender: this, message: AbilityRules.TranslateResourceString(Engine, text: s_gamePackLoadedText), percent: 100);
         }
         else
         {
@@ -304,7 +306,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
         try
         {
-            if (GetEngine().ReadFromFileCrc(fileName, objectValue: resource, progress: null, classTable: classTable))
+            if (Engine.ReadFromFileCrc(fileName, objectValue: resource, progress: null, classTable: classTable))
             {
                 return true;
             }
@@ -321,7 +323,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
     private void SaveResource(IPersister persister, string member, EngineObject resource, string fileName, string classTable = "game")
     {
-        if (!GetEngine().WriteToFileCrc(fileName, objectValue: resource, progress: null, classTable: classTable))
+        if (!Engine.WriteToFileCrc(fileName, objectValue: resource, progress: null, classTable: classTable))
         {
             persister.Object(member, objectValue: resource);
         }
@@ -406,8 +408,8 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
         // Ability.PAS:199. AoWEPACK.dpl 0x5574CC28 masks [smRead, smTextOnly, smPreview] (0x0D), so preview loads skip translation.
         if (persister.Loading && !persister.Preview)
         {
-            string dictionaryFile = $"{GetEngine().StartupDirectory}Dict\\Release.mld";
-            GetEngine().TranslateEngineObjectFromFile(this, fileName: dictionaryFile);
+            string dictionaryFile = $"{Engine.StartupDirectory}Dict\\Release.mld";
+            Engine.TranslateEngineObjectFromFile(this, fileName: dictionaryFile);
         }
     }
 
@@ -440,7 +442,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
     public int RetrieveHssCrc()
     {
         List<int> crCs = [];
-        string path = ExtractFilePath(GetEngine().HssFileName);
+        string path = ExtractFilePath(Engine.HssFileName);
         string setName = FileBoundary.ReadName($"{path}RELEASE.HSS");
         if (_loadedFromDocument)
         {

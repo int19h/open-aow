@@ -17,7 +17,7 @@ public class LevelTerrain : GlobalTargetSpell
     // GlobalTargetSpells.pas:978
     public LevelTerrain(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.LevelTerrain)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_levelTerrainText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_levelTerrainText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Earth;
@@ -39,9 +39,9 @@ public class LevelTerrain : GlobalTargetSpell
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
         LevelTerrainTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
         tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
-        TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+        TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
         tokenControl.AddEvent(tokenEvent);
         return true;
     }

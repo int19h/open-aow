@@ -24,7 +24,7 @@ public class AltarOfDeath(CustomNode? owner) : Altar(owner)
         public override int ResourceUserClassId() => AltarOfDeath.ClassId;
 
         // AltDeath.pas:49
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_altarOfDeathText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_altarOfDeathText);
 
         private static readonly string s_altarOfDeathText = "Altar of Death";
 

@@ -16,7 +16,7 @@ public class ArmyCombineMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent(o
     // MoveT.PAS:2471
     public override bool CanMoveNext()
     {
-        if (MoveIndex == 1 && Path[0].Location.X == Target.X && Path[0].Location.Y == Target.Y && Path[0].Location.MapLevel == Target.MapLevel && ArmyHexSprite.Army.Player == GetEngine().StrategicMap.SeatedPlayer)
+        if (MoveIndex == 1 && Path[0].Location.X == Target.X && Path[0].Location.Y == Target.Y && Path[0].Location.MapLevel == Target.MapLevel && ArmyHexSprite.Army.Player == Engine.StrategicMap.SeatedPlayer)
         {
             ArmyHexSprite? armyHexSprite = GetMapField(Path[0].Location).GetArmyHexSprite();
             if (armyHexSprite is not null && armyHexSprite.Army.Player == ArmyHexSprite.Army.Player)
@@ -41,16 +41,16 @@ public class ArmyCombineMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent(o
         switch (reason)
         {
             case AddUnitsResult.InvalidMoveType:
-                string cannotCombineArmies = AbilityRules.TranslateResourceString(GetEngine(), text: s_cannotCombineArmiesText);
-                GetEngine().StrategicMap.ShowMessage(cannotCombineArmies);
+                string cannotCombineArmies = AbilityRules.TranslateResourceString(Engine, text: s_cannotCombineArmiesText);
+                Engine.StrategicMap.ShowMessage(cannotCombineArmies);
                 break;
             case AddUnitsResult.TooManyUnits:
-                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_cannotCombineArmiesText);
-                GetEngine().StrategicMap.ShowMessage(translatedText);
+                string translatedText = AbilityRules.TranslateResourceString(Engine, text: s_cannotCombineArmiesText);
+                Engine.StrategicMap.ShowMessage(translatedText);
                 break;
             case AddUnitsResult.MultipleTransporters:
-                string cannotCombineTransporters = AbilityRules.TranslateResourceString(GetEngine(), text: s_cannotCombineTransportersText);
-                GetEngine().StrategicMap.ShowMessage(cannotCombineTransporters);
+                string cannotCombineTransporters = AbilityRules.TranslateResourceString(Engine, text: s_cannotCombineTransportersText);
+                Engine.StrategicMap.ShowMessage(cannotCombineTransporters);
                 break;
             case AddUnitsResult.Ok:
             default:

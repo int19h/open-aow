@@ -14,14 +14,14 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
 
     public override string Name(DiplomaticAction action)
     {
-        string name = action.GetEngine().StrategicMap.Players.GetPlayers(action.OtherPlayer).GetName();
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(action.GetEngine(), text: s_suggestWarFormat), arguments: [name]);
+        string name = action.Engine.StrategicMap.Players.GetPlayers(action.OtherPlayer).GetName();
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(action.Engine, text: s_suggestWarFormat), arguments: [name]);
     }
 
     public override string LogText(DiplomaticAction action)
     {
-        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), text: GameText.DeclareWarText);
-        return Outcome(action, proposed: AbilityRules.TranslateResourceString(action.GetEngine(), text: DeclareWarSuggestionText), subject, accepted: AcceptedLine(subject, engine: action.GetEngine()), otherwise: "");
+        string subject = AbilityRules.TranslateResourceString(action.Engine, text: GameText.DeclareWarText);
+        return Outcome(action, proposed: AbilityRules.TranslateResourceString(action.Engine, text: DeclareWarSuggestionText), subject, accepted: AcceptedLine(subject, engine: action.Engine), otherwise: "");
     }
 
     public override int MiddleIcon(DiplomaticAction action)
@@ -33,16 +33,16 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
     public override void Sent(DiplomaticAction action) => Deliver(action);
 
     public override bool LapsesUnanswered(DiplomaticAction action)
-        => Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) != DiplomaticRelation.War;
+        => Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) != DiplomaticRelation.War;
 
     public override void Accepted(DiplomaticAction action)
     {
-        if (Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) != DiplomaticRelation.War)
+        if (Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) != DiplomaticRelation.War)
         {
-            StrategicMap strategicMap = action.GetEngine().StrategicMap;
+            StrategicMap strategicMap = action.Engine.StrategicMap;
             strategicMap.Players.GetPlayers(action.OtherPlayer).PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Target)));
             strategicMap.Players.SetDiplomaticRelation(action.Target, otherPlayer: action.OtherPlayer, relation: DiplomaticRelation.War);
-            DiplomaticAction? war = action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).CreateDiplomaticAction(new DeclareWar(), target: action.OtherPlayer, other: null);
+            DiplomaticAction? war = action.Engine.StrategicMap.Players.GetPlayers(action.Target).CreateDiplomaticAction(new DeclareWar(), target: action.OtherPlayer, other: null);
             if (war is not null)
             {
                 Broadcast(war, excludedPlayer: action.Source, viewer: action.OtherPlayer);
@@ -53,15 +53,15 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
     }
 
     public override DiplomaticActionReaction RejectReaction(DiplomaticAction action)
-        => Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) != DiplomaticRelation.War ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
+        => Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) != DiplomaticRelation.War ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<PlayerId> idealPeace, List<PlayerId> idealWar)
     {
-        _ = Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) == DiplomaticRelation.War
+        _ = Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) == DiplomaticRelation.War
             ? action.Accept()
             : action.OtherPlayer is { } otherPlayer && idealWar.Contains(otherPlayer)
-                ? action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).AIControl.CanDeclareWar(action.OtherPlayer)
-                    ? action.GetEngine().StrategicMap.Random(5) == 1 && action.GetEngine().StrategicMap.Random(550) + 250 < action.EscrowGold + action.EscrowMana
+                ? action.Engine.StrategicMap.Players.GetPlayers(action.Target).AIControl.CanDeclareWar(action.OtherPlayer)
+                    ? action.Engine.StrategicMap.Random(5) == 1 && action.Engine.StrategicMap.Random(550) + 250 < action.EscrowGold + action.EscrowMana
                         ? action.Accept()
                         : action.Reject()
                     : action.Reject()
@@ -70,10 +70,10 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)
     {
-        return player == action.Target && Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) != DiplomaticRelation.War
-? RaceModifier(modifier: Relation(action.Target, second: action.OtherPlayer, engine: action.GetEngine()) == DiplomaticRelation.Alliance
+        return player == action.Target && Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) != DiplomaticRelation.War
+? RaceModifier(modifier: Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) == DiplomaticRelation.Alliance
                 ? -60
-                : -20, other: action.OtherPlayer, raceIndex: raceIndex, engine: action.GetEngine())
+                : -20, other: action.OtherPlayer, raceIndex: raceIndex, engine: action.Engine)
             : 0;
     }
 

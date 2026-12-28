@@ -52,7 +52,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
     public void DrawUnit(int index, int x, int y, ref LockedSurface surface)
     {
         UnitShowInfo info;
-        if (index < Caster.TargetUnits.GetCount())
+        if (index < Caster.TargetUnits.Count)
         {
             Rect oldClip = surface.ClipRectangle;
             Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);

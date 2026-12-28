@@ -127,7 +127,7 @@ internal sealed class FrameDiagnostics : IDisposable
                 }
 
                 MapField field = level.GetField(x, y);
-                for (int i = 0; i < field.GetCount(); i++)
+                for (int i = 0; i < field.Count; i++)
                 {
                     // A field keeps no empty slot below its count.
                     EngineObject child = field.GetChild(i)!;

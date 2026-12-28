@@ -38,7 +38,7 @@ public sealed partial class AIPlayerControl
 
     private void ReportAIActionProcessed(bool ranGroupAction, bool ranStructureAction)
     {
-        if (GetEngine().Hooks.AIActionProcessed is not { } actionProcessed || (!ranGroupAction && !ranStructureAction))
+        if (Engine.Hooks.AIActionProcessed is not { } actionProcessed || (!ranGroupAction && !ranStructureAction))
         {
             return;
         }
@@ -55,7 +55,7 @@ public sealed partial class AIPlayerControl
 
     private void ReportAIActionSeedDraws(int actionKind, int draws)
     {
-        if (actionKind is not (1 or 2) || draws <= 0 || GetEngine().Hooks.AIActionSeedDrawn is not { } seedDrawn)
+        if (actionKind is not (1 or 2) || draws <= 0 || Engine.Hooks.AIActionSeedDrawn is not { } seedDrawn)
         {
             return;
         }
@@ -81,7 +81,7 @@ public sealed partial class AIPlayerControl
         }
 
         int actionKind = ActionKindOf(action);
-        EngineHooks hooks = GetEngine().Hooks;
+        EngineHooks hooks = Engine.Hooks;
         hooks.ActiveAIActionKind = actionKind;
         hooks.ActiveAIActionSeedBefore = strategicMap.DefendersSeed;
         try
@@ -108,7 +108,7 @@ public sealed partial class AIPlayerControl
             return MoveExecutor.Process();
         }
 
-        EngineHooks hooks = GetEngine().Hooks;
+        EngineHooks hooks = Engine.Hooks;
         hooks.ActiveAIActionKind = 1;
         hooks.ActiveAIActionSeedBefore = strategicMap.DefendersSeed;
         try
@@ -134,7 +134,7 @@ public sealed partial class AIPlayerControl
         }
 
         int actionKind = ActionKindOf(Actions.GetActions(index));
-        EngineHooks hooks = GetEngine().Hooks;
+        EngineHooks hooks = Engine.Hooks;
         hooks.ActiveAIActionKind = actionKind;
         hooks.ActiveAIActionSeedBefore = strategicMap.DefendersSeed;
         try
@@ -157,7 +157,7 @@ public sealed partial class AIPlayerControl
     // AI.pas:488. The input callback runs at the native debugger boundary.
     public bool Process(AIExecutor executor, bool tokenControlDone)
     {
-        EngineHooks hooks = GetEngine().Hooks;
+        EngineHooks hooks = Engine.Hooks;
         hooks.BeforeAIPlayerProcess?.Invoke();
         // A directed input that ends the game does it inside the callback, before this test.
         // The turn stops there. The native driver stops inside that call and does not run the
@@ -165,12 +165,12 @@ public sealed partial class AIPlayerControl
         // the hook clear, a terminated map still takes the busy and ready test and the phase
         // switch.
         if (hooks.BeforeAIPlayerProcess is not null
-            && GetEngine().StrategicMap.GameStatus == StrategicMapGameStatus.Terminated)
+            && Engine.StrategicMap.GameStatus == StrategicMapGameStatus.Terminated)
         {
             return false;
         }
 
-        if (Player.GetBusy() || !GetEngine().StrategicMap.TokenManager.PlayerReady(Player.PlayerIndex))
+        if (Player.IsBusy || !Engine.StrategicMap.TokenManager.PlayerReady(Player.PlayerIndex))
         {
             return false;
         }
@@ -179,13 +179,13 @@ public sealed partial class AIPlayerControl
         bool trackActions = hooks.AIActionProcessed is not null || hooks.AIActionSeedDrawn is not null;
         bool ranGroupAction = false;
         bool ranStructureAction = false;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         switch (Phase)
         {
             case AIPlayerProcessPhase.Main:
                 done = false;
                 bool needsEndTurnFallback = false;
-                while (!done && Actions.Count != 0 && !Player.GetBusy() &&
+                while (!done && Actions.Count != 0 && !Player.IsBusy &&
                     strategicMap.TokenManager.PlayerReady(Player.PlayerIndex))
                 {
                     if (MoveExecutor.Status != AIMoveExecutorStatus.Busy)
@@ -240,11 +240,11 @@ public sealed partial class AIPlayerControl
                 }
 
                 ReportAIActionProcessed(ranGroupAction: ranGroupAction, ranStructureAction: ranStructureAction);
-                return !Player.GetBusy() && strategicMap.TokenManager.PlayerReady(Player.PlayerIndex);
+                return !Player.IsBusy && strategicMap.TokenManager.PlayerReady(Player.PlayerIndex);
             case AIPlayerProcessPhase.Loop:
                 done = false;
                 int index = 0;
-                while (!done && index < Actions.Count && !Player.GetBusy() &&
+                while (!done && index < Actions.Count && !Player.IsBusy &&
                     strategicMap.TokenManager.PlayerReady(Player.PlayerIndex))
                 {
                     if (MoveExecutor.Status != AIMoveExecutorStatus.Busy)
@@ -288,7 +288,7 @@ public sealed partial class AIPlayerControl
                 }
 
                 ReportAIActionProcessed(ranGroupAction: ranGroupAction, ranStructureAction: ranStructureAction);
-                return Actions.Count != 0 && !Player.GetBusy() &&
+                return Actions.Count != 0 && !Player.IsBusy &&
                     strategicMap.TokenManager.PlayerReady(Player.PlayerIndex);
             case AIPlayerProcessPhase.None:
             default: return false;
@@ -424,7 +424,7 @@ public sealed partial class AIPlayerControl
         };
         try
         {
-            _ = ProcessActionInCycle(action, strategicMap: GetEngine().StrategicMap, trackActions: false);
+            _ = ProcessActionInCycle(action, strategicMap: Engine.StrategicMap, trackActions: false);
         }
         finally
         {

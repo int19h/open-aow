@@ -214,7 +214,7 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
     }
 
     // Engine.pas:7978
-    public override int GetCount() => _children!.Count;
+    public override int Count => _children!.Count;
 
     // Engine.pas:7983. Reads _children.List[i] (non-owned) and _children[i] (owned), skipping null
     // slots only under KeepIndex and throwing NullReferenceException otherwise. A visit can take more than

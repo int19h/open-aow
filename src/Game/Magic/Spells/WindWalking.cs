@@ -11,7 +11,7 @@ public class WindWalking : UnitSpell
     // UnitSpells.pas:702
     public WindWalking(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.WindWalking)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WindWalkingText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.WindWalkingText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Air;

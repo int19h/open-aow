@@ -541,7 +541,7 @@ public sealed class GlobalEnchantmentLifetimeTests
         using MapScope scope = new();
         scope.Map.SeatedPlayer = PlayerId.Player1;
         Player player = scope.Map.Players.GetPlayers(PlayerId.Player1);
-        player.SetLeader(player.LeaderSetup);
+        player.Leader = player.LeaderSetup;
 
         HatredEnchantment first = new(null, holder: EngineFixture.Engine) { EnchantmentManaUpkeep = 10 };
         GlobalEnchantment second = new(null) { Holder = EngineFixture.Engine, Name = "Second", EnchantmentManaUpkeep = 5 };

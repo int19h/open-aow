@@ -65,7 +65,7 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
 
                 break;
             case Step.RestartOrFinish:
-                Player? player = GetEngine().StrategicMap.Players.GetPlayers(Group.Player);
+                Player? player = Engine.StrategicMap.Players.GetPlayers(Group.Player);
                 if (player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
                 {
                     Enter(Step.FindTargets);
@@ -82,8 +82,8 @@ public class SkirmishAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                     _ = Group.DeleteUnit(Group.Transporter);
                 }
 
-                GroupBehavior randomGroupBehavior = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIControl.GetRandomGroupBehavior();
-                AIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: 0, behavior: randomGroupBehavior);
+                GroupBehavior randomGroupBehavior = Engine.StrategicMap.Players.GetPlayers(Group.Player).AIControl.GetRandomGroupBehavior();
+                AIGroup group = Engine.StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: 0, behavior: randomGroupBehavior);
                 _ = group.AddUnits(Group.Units);
                 Done();
                 break;

@@ -10,7 +10,7 @@ public class EntangledAbility : UnitEnchantmentAbility
     // PassiveAb.pas:620
     public EntangledAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Entangled)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_entangledText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_entangledText);
         SelectionTypes = AbilitySelectionTypes.None;
     }
 
@@ -18,7 +18,7 @@ public class EntangledAbility : UnitEnchantmentAbility
     public override int GetDefense(AbilityOwner? owner) => -2;
 
     // PassiveAb.pas:628
-    public override DurationMode GetDurationMode() => DurationMode.CombatTurn;
+    public override DurationMode DurationMode => DurationMode.CombatTurn;
 
     // PassiveAb.pas:633
     public override int? TotalDuration => 3;

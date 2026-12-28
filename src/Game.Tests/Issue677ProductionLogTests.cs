@@ -26,7 +26,7 @@ public sealed class Issue677ProductionLogTests
         Assert.False(yard.CityControl.UnitProduced());
         Assert.False(yard.CityControl.UnitProduced());
 
-        Assert.Equal(expected: 0, actual: yard.Logbook.GetCount());
+        Assert.Equal(expected: 0, actual: yard.Logbook.Count);
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public sealed class Issue677ProductionLogTests
         Assert.False(yard.CityControl.UnitProduced());
         Assert.False(yard.CityControl.UnitProduced());
 
-        Assert.Equal(expected: 2, actual: yard.Logbook.GetCount());
+        Assert.Equal(expected: 2, actual: yard.Logbook.Count);
         Assert.Contains("produced at", yard.Logbook[0].GetText(), comparisonType: StringComparison.Ordinal);
         Assert.Contains("produced at", yard.Logbook[1].GetText(), comparisonType: StringComparison.Ordinal);
     }
@@ -52,7 +52,7 @@ public sealed class Issue677ProductionLogTests
         bool placed = yard.CityControl.UnitProduced();
 
         Assert.True(placed);
-        Assert.Equal(expected: 1, actual: yard.Logbook.GetCount());
+        Assert.Equal(expected: 1, actual: yard.Logbook.Count);
         Assert.Contains("produced at", yard.Logbook[0].GetText(), comparisonType: StringComparison.Ordinal);
     }
 
@@ -65,7 +65,7 @@ public sealed class Issue677ProductionLogTests
         Assert.False(yard.PlaceControl.UnitProduced());
         Assert.False(yard.PlaceControl.UnitProduced());
 
-        Assert.Equal(expected: 0, actual: yard.Logbook.GetCount());
+        Assert.Equal(expected: 0, actual: yard.Logbook.Count);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class Issue677ProductionLogTests
 
         Assert.False(yard.PlaceControl.UnitProduced());
 
-        Assert.Equal(expected: 1, actual: yard.Logbook.GetCount());
+        Assert.Equal(expected: 1, actual: yard.Logbook.Count);
         Assert.Contains("produced at", yard.Logbook[0].GetText(), comparisonType: StringComparison.Ordinal);
     }
 
@@ -89,7 +89,7 @@ public sealed class Issue677ProductionLogTests
         bool placed = yard.PlaceControl.UnitProduced();
 
         Assert.True(placed);
-        Assert.Equal(expected: 1, actual: yard.Logbook.GetCount());
+        Assert.Equal(expected: 1, actual: yard.Logbook.Count);
         Assert.Contains("produced at", yard.Logbook[0].GetText(), comparisonType: StringComparison.Ordinal);
     }
 
@@ -248,7 +248,7 @@ public sealed class Issue677ProductionLogTests
 
             public override string GetName() => "Walker";
 
-            public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+            public override MoveTypes MoveTypes => MoveTypes.Walking;
 
             public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
@@ -256,7 +256,7 @@ public sealed class Issue677ProductionLogTests
 
             public override Alignment GetAlignment() => default;
 
-            public override UnitType GetUnitType() => default;
+            public override UnitType UnitType => default;
 
             public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 0;
         }

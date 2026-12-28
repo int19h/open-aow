@@ -24,18 +24,18 @@ public class HeroPowerSource(CustomNode? owner) : PowerSource(owner)
     public override int Power() => Hero.GetPowerGeneration();
 
     // Hero.PAS:610
-    public override MapCoordinate GetLocation() => Hero.GetLocation();
+    public override MapCoordinate Location => Hero.Location;
 
     // Hero.PAS:597
     public override void Select()
     {
-        MapCoordinate location = GetLocation();
+        MapCoordinate location = Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         if (location.IsPlaced)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
             if (armyHexSprite is not null)
             {

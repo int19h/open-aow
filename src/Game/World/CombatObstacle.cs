@@ -235,7 +235,7 @@ public class CombatObstacle(CustomNode? owner) : MultiHexMapObject(owner)
         public override int ResourceUserClassId() => CombatObstacle.ClassId;
 
         // CombatObstacle.pas:242
-        public override string ResourceEditName() => $"Combat {AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ObstacleText)}";
+        public override string ResourceEditName() => $"Combat {AbilityRules.TranslateResourceString(Engine, text: GameText.ObstacleText)}";
 
     }
 }

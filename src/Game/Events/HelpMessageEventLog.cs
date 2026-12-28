@@ -14,7 +14,7 @@ public partial class HelpMessageEventLog : EventLog
     public HelpMessageEventLog(CustomNode? owner, EngineObject holder) : base(owner, holder: holder)
     {
         Message = [];
-        HelpFileName = AbilityRules.TranslateResourceString(GetEngine(), text: s_helpText);
+        HelpFileName = AbilityRules.TranslateResourceString(Engine, text: s_helpText);
         Mode = 0;
     }
 

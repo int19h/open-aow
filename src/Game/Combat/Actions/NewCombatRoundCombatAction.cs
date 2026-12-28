@@ -14,7 +14,7 @@ public class NewCombatRoundCombatAction(CustomNode? owner) : CombatAction(owner)
         CombatData combatData = combat.CombatData;
         combatData.Round += 1;
 
-        for (int i = combat.CombatData.GetCount() - 1; i >= 0; i--)
+        for (int i = combat.CombatData.Count - 1; i >= 0; i--)
         {
             combat.CombatData.GetObjects(i).NewRound();
         }

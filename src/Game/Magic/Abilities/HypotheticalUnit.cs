@@ -33,7 +33,7 @@ public class HypotheticalUnit : Troop
     public override int GetResistance() => _resistance;
 
     // Unit.PAS:2597
-    public override int GetHits() => _hits;
+    public override int Hits => _hits;
 
     // Unit.PAS:2599
     public override int GetHitPoints() => _hitPoints;
@@ -42,10 +42,10 @@ public class HypotheticalUnit : Troop
     public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
     // Unit.PAS:2605
-    public override DamageTypes GetImmunityTypes() => _immunityTypes;
+    public override DamageTypes ImmunityTypes => _immunityTypes;
 
     // Unit.PAS:2607
-    public override DamageTypes GetProtectionTypes() => _protectionTypes;
+    public override DamageTypes ProtectionTypes => _protectionTypes;
 
     // Unit.PAS:2539
     public void MakeDefaultLevelUnit(int level)
@@ -58,7 +58,7 @@ public class HypotheticalUnit : Troop
     // A hand-built pack can omit an ability the original registered. The old SetAbilitySet named that id.
     private void AddPackAbility(AbilityId abilityId)
     {
-        Ability ability = GetEngine().GamePack.AbilityControl.FindAbility(abilityId)
+        Ability ability = Engine.GamePack.AbilityControl.FindAbility(abilityId)
             ?? throw new InvalidOperationException($"No ability is registered for {abilityId}.");
         AddOwnAbility(ability);
     }

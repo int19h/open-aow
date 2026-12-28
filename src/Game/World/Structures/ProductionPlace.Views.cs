@@ -6,7 +6,7 @@ namespace Aow.Game.World.Structures;
 
 public partial class ProductionPlace
 {
-    protected override StructureView OwnerPanel() => GetMagicSphere() == MagicSphere.None ? StructureView.Production : StructureView.ProductionIncome;
+    protected override StructureView OwnerPanel() => MagicSphere == MagicSphere.None ? StructureView.Production : StructureView.ProductionIncome;
 
     public override StructureView InfoButton(PlayerId? viewer) => StructureView.ProductionScreen;
 

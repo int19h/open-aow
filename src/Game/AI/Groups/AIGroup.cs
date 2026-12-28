@@ -342,7 +342,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             Troop? leader = Leader;
             if (leader == troop)
             {
-                MapCoordinate leaderLocation = leader.GetLocation();
+                MapCoordinate leaderLocation = leader.Location;
                 int leaderX = leaderLocation.X;
                 int leaderY = leaderLocation.Y;
                 int leaderMapLevel = leaderLocation.MapLevel;
@@ -351,7 +351,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
                 while (index != 0 && Leader is null)
                 {
                     index -= 1;
-                    MapCoordinate unitLocation = Units[index].GetLocation();
+                    MapCoordinate unitLocation = Units[index].Location;
                     int unitX = unitLocation.X;
                     int unitY = unitLocation.Y;
                     int unitMapLevel = unitLocation.MapLevel;
@@ -406,10 +406,10 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     }
 
     // AIGroup.pas:212
-    public virtual int GetGoldBudget() => GoldBudget;
+    public virtual int AvailableGoldBudget => GoldBudget;
 
     // AIGroup.pas:216
-    public virtual int GetManaBudget() => ManaBudget;
+    public virtual int AvailableManaBudget => ManaBudget;
 
     // AIGroup.pas:148
     void IUnitHolder.NotifyChildChanged(Troop child) => NotifyChildChanged(child);
@@ -420,7 +420,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         // { Reach the leader through its field. }
         if (Leader is not null)
         {
-            MapCoordinate leaderLocation = Leader.GetLocation();
+            MapCoordinate leaderLocation = Leader.Location;
             int locationX = leaderLocation.X;
             int locationY = leaderLocation.Y;
             int locationMapLevel = leaderLocation.MapLevel;
@@ -474,7 +474,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         MapCoordinateList locations = [];
         for (int i = Units.Count - 1; i >= 0; i--)
         {
-            MapCoordinate unitLocation = Units.GetUnit(i).GetLocation();
+            MapCoordinate unitLocation = Units.GetUnit(i).Location;
             int x = unitLocation.X;
             int y = unitLocation.Y;
             int mapLevel = unitLocation.MapLevel;
@@ -494,10 +494,10 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     }
 
     // AIGroup.pas:194. The seed is the answer for an empty group and the cap. GetMovePoints returns a field.
-    public int GetMovePointsMin() => Units.Select(static troop => troop.GetMovePoints()).Prepend(50).Min();
+    public int MovePointsMin => Units.Select(static troop => troop.MovePoints).Prepend(50).Min();
 
     // AIGroup.pas:203
-    public int GetMovesMin() => Units.Select(static troop => troop.Moves).Prepend(50).Min();
+    public int MovesMin => Units.Select(static troop => troop.Moves).Prepend(50).Min();
 
     // AIGroup.pas:220
     public void ResetTargetExpense()
@@ -511,7 +511,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     {
         if (GoldBudget > 0 || ManaBudget > 0)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(Player).AIBudget.ReturnExpense(GoldBudget, mana: ManaBudget);
+            _ = Engine.StrategicMap.Players.GetPlayers(Player).AIBudget.ReturnExpense(GoldBudget, mana: ManaBudget);
             GoldBudget = 0;
             ManaBudget = 0;
         }
@@ -522,7 +522,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     {
         int missingGold = gold - GoldBudget;
         int missingMana = mana - ManaBudget;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Player? player = strategicMap.Players.GetPlayers(Player);
         return strategicMap.Players.GetPlayers(Player).AIBudget.RequestBudgetExpense(missingGold, mana: missingMana, budget: player.AIBudget.DefaultBudget, usePool: true);
     }
@@ -534,7 +534,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         if (RequestTargetExpense(gold, mana))
         {
             ReturnTargetExpense();
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             Player? player = strategicMap.Players.GetPlayers(Player);
             result = strategicMap.Players.GetPlayers(Player).AIBudget.BudgetExpenseMade(gold, mana, budget: player.AIBudget.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
             if (result)
@@ -578,7 +578,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             TargetMode = (byte)(mode << 0);
             if (targetType == AIGroupTargetStatus.Execute)
             {
-                int movePointsMin = GetMovePointsMin();
+                int movePointsMin = MovePointsMin;
                 TargetMovePoints -= movePointsMin;
             }
 
@@ -628,7 +628,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             TargetMode = (byte)mode;
             if (targetType == AIGroupTargetStatus.Execute)
             {
-                int movePointsMin = GetMovePointsMin();
+                int movePointsMin = MovePointsMin;
                 TargetMovePoints -= movePointsMin;
             }
             result = MakeTargetExpense(mana: target.TargetMana, gold: target.TargetGold);
@@ -716,7 +716,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             int groupX = groupLocation.X;
             int groupY = groupLocation.Y;
             int groupMapLevel = groupLocation.MapLevel;
-            MapCoordinate troopLocation = troop.GetLocation();
+            MapCoordinate troopLocation = troop.Location;
             int troopX = troopLocation.X;
             int troopY = troopLocation.Y;
             int troopMapLevel = troopLocation.MapLevel;
@@ -739,7 +739,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
         if (playerNumber != -1)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).AIGroups.AddChild(this);
+            _ = Engine.StrategicMap.Players.GetPlayers(playerNumber).AIGroups.AddChild(this);
         }
 
         Leader = Units.FindId(StoredLeaderId);
@@ -759,7 +759,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
         if (playerNumber != -1)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).AIGroups.RemoveChild(this);
+            _ = Engine.StrategicMap.Players.GetPlayers(playerNumber).AIGroups.RemoveChild(this);
         }
     }
 

@@ -31,7 +31,7 @@ public sealed class ForcedTacticalCityTests
 
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         // A stored value can fall to zero, so a fast battle against this unit can end. The constant
         // stands in for a unit record that the other boards never damage.
@@ -47,7 +47,7 @@ public sealed class ForcedTacticalCityTests
             base.SetHitPoints(hitPoints);
         }
 
-        public override int GetHits() => 16;
+        public override int Hits => 16;
 
         // A melee strike with these values damages the defender.
         public override int GetAttack() => 5;
@@ -55,7 +55,7 @@ public sealed class ForcedTacticalCityTests
         public override int GetDamage() => 5;
 
         // Ability 0 is unset, so the move-type scan never reads an empty ability slot. Walking keeps the unit on grass.
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         // The sight check reads ability 64. That slot is empty on this unit, and the range falls back to 4.
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
@@ -80,17 +80,17 @@ public sealed class ForcedTacticalCityTests
     {
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         public override int GetHitPoints() => 16;
 
-        public override int GetHits() => 16;
+        public override int Hits => 16;
 
         public override int GetAttack() => 5;
 
         public override int GetDamage() => 5;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int GetAbilityLevel(AbilityId abilityId) => abilityId == AbilityId.SpellCasting ? 1 : 0;
 
@@ -361,7 +361,7 @@ public sealed class ForcedTacticalCityTests
             return null;
         }
 
-        for (int i = events.GetCount() - 1; i >= 0; i--)
+        for (int i = events.Count - 1; i >= 0; i--)
         {
             if (events[i] is CombatEventLog { Logbook: { } combatLogbook })
             {

@@ -8,23 +8,8 @@ public sealed partial class Dib16Surface
 {
     public Dib16Surface(int width, int height, PixelFormat pixelFormatId)
     {
-        SetPixelFormatId(pixelFormatId);
+        PixelFormatId = pixelFormatId;
         _ = Resize(width, height);
-    }
-
-    internal void SetPixelFormatId(PixelFormat pixelFormat)
-    {
-        if (pixelFormat is not PixelFormat.Rgb555 and not PixelFormat.Rgb565 and not PixelFormat.Argb1555)
-        {
-            throw new NotSupportedException("Pixel format");
-        }
-
-        if (_memoryLocked && pixelFormat != _pixelFormatId)
-        {
-            throw new InvalidOperationException("Pixel format after Lock");
-        }
-
-        _pixelFormatId = pixelFormat;
     }
 
     public override GraphicsResult Resize(int width, int height)

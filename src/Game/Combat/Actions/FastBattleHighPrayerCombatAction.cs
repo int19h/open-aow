@@ -20,7 +20,7 @@ public class FastBattleHighPrayerCombatAction(CustomNode? owner) : MultiTargetCo
             if (combat.CombatData.FindId(targetId) is CombatUnit { Troop.IsRetired: false } target)
             {
                 target.SetHitPoints((target.HitPoints + 5).TruncateToByte());
-                _ = GetEngine().GamePack.AbilityControl[AbilityId.HighPrayerBlessing].Expand(target.Troop);
+                _ = Engine.GamePack.AbilityControl[AbilityId.HighPrayerBlessing].Expand(target.Troop);
             }
         }
     }
@@ -34,7 +34,7 @@ public class FastBattleHighPrayerCombatAction(CustomNode? owner) : MultiTargetCo
         CombatSideIndex side = source.Side;
         CombatSide combatSide = combat.Sides[(int)side];
 
-        for (int i = combatSide.GetCount() - 1; i >= 0; i--)
+        for (int i = combatSide.Count - 1; i >= 0; i--)
         {
             CombatObject target = combatSide.GetObjects(i);
             if (target is CombatUnit { Troop.IsRetired: false } && !target.Status.Contains(CombatObjectStatuses.Destroyed))

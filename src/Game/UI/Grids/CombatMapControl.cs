@@ -186,7 +186,7 @@ public sealed class CombatMapControl : Component
     {
         if (e.Map.EngineClass.ClassId == CombatMap.ClassId)
         {
-            LinkToHexSpriteMap((CombatMap)e.Map, world: e.Map.GetEngine().StrategicMap);
+            LinkToHexSpriteMap((CombatMap)e.Map, world: e.Map.Engine.StrategicMap);
             HexSpriteMapLoaded?.Invoke(this, e: EventArgs.Empty);
         }
         else if (e.Map != _linkedWorld)

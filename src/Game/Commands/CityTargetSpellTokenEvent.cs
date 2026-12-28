@@ -54,5 +54,5 @@ public class CityTargetSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(owne
     // A test for the city asks FindSelectedCity.
     public City GetSelectedCity() => FindSelectedCity()!;
 
-    public City? FindSelectedCity() => GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(_targetLocation).FindNoneTransparentHexSprite<City>();
+    public City? FindSelectedCity() => Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(_targetLocation).FindNoneTransparentHexSprite<City>();
 }

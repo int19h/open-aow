@@ -13,7 +13,7 @@ public class HolyChampion : UnitSpell
     // UnitSpells.pas:497
     public HolyChampion(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HolyChampion)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HolyChampionText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.HolyChampionText);
         BaseManaCost = 5;
         SpellLevel = 2;
         MagicSphere = MagicSphere.Life;
@@ -26,7 +26,7 @@ public class HolyChampion : UnitSpell
     public override bool ValidTargetUnit(Troop source, Troop target)
     {
         bool result = base.ValidTargetUnit(source, target);
-        return result && !target.GetAbilityEnabled(AbilityId.HolyChampion) && !target.GetAbilityEnabled(AbilityId.HolyChampionEnchantment) && GetEngine().GamePack.AbilityControl[AbilityId.HolyChampion].CanExpand(target);
+        return result && !target.GetAbilityEnabled(AbilityId.HolyChampion) && !target.GetAbilityEnabled(AbilityId.HolyChampionEnchantment) && Engine.GamePack.AbilityControl[AbilityId.HolyChampion].CanExpand(target);
     }
 
     // UnitSpells.pas:510

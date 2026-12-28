@@ -75,7 +75,7 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     }
 
     // HXSPRITE.PAS:72
-    public virtual bool GetSelected() => false;
+    public virtual bool IsSelected => false;
 
     // HXSPRITE.PAS:87
     public virtual sbyte HexX => (sbyte)Owner.HexX;
@@ -201,7 +201,7 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
 
     // HXSPRITE.PAS:63
     // A field belongs to a map with an engine, and the engine runs that map.
-    public virtual void Changed() => OwnerOrNull?.Owner.Engine!.HexSpriteMap!.OnHexSpriteChanged(this);
+    public virtual void Changed() => OwnerOrNull?.Owner.Engine.HexSpriteMap!.OnHexSpriteChanged(this);
 
     // HXSPRITE.PAS:563
     public virtual void Activate()
@@ -211,7 +211,7 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     // HXSPRITE.PAS:567
     public virtual void Deactivate()
     {
-        if (GetSelected())
+        if (IsSelected)
         {
             Unselect();
         }
@@ -233,11 +233,11 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     }
 
     // HXSPRITE.PAS:82
-    public virtual int GetBaseHex() => Owner.HexX + (Owner.HexY << 8) + (Owner.Owner.HexLevel << 16);
+    public virtual int BaseHex => Owner.HexX + (Owner.HexY << 8) + (Owner.Owner.HexLevel << 16);
 
     // HXSPRITE.PAS:57
     // A field belongs to a map with an engine, and the engine runs that map.
-    public virtual bool CanSelect(int pixelX, int pixelY) => OwnerOrNull is not null && Owner.Owner.Engine!.HexSpriteMap!.Status.Contains(HexSpriteMapStatuses.Editting);
+    public virtual bool CanSelect(int pixelX, int pixelY) => OwnerOrNull is not null && Owner.Owner.Engine.HexSpriteMap!.Status.Contains(HexSpriteMapStatuses.Editting);
 
     // HXSPRITE.PAS:107
     public virtual void Select()
@@ -787,7 +787,7 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
         }
     }
 
-    public bool Selected => GetSelected();
+    public bool Selected => IsSelected;
 
     // Computed from GetHexX, GetHexY and GetHexLevel. A sprite that stores the position overrides this.
     public virtual MapCoordinate Location

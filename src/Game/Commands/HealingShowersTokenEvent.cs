@@ -37,15 +37,15 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
         _ = base.Process(source, executeCount);
         if (executeCount == 0)
         {
-            _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2);
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            _ = Engine.StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2);
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (source.Player == strategicMap.SeatedPlayer || strategicMap.WatchingTerrain(Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2))
             {
-                _ = GetEngine().GamePack.SpellControl[SpellId.HealingShowers].CastSounds.Play(0);
+                _ = Engine.GamePack.SpellControl[SpellId.HealingShowers].CastSounds.Play(0);
             }
 
             // The original constructs a plain animation and stores it on the event. The later shower uses an image sequence.
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             _animation = new Animation(null, show: ShowAnimation)
             {
                 Holder = CreationHolder(),
@@ -55,14 +55,14 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                 Tag = (engineStrategicMap.ViewWidth & 0xFFFF) | (engineStrategicMap.ViewHeight << 16)
             };
             _animation.Activate();
-            GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
+            Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         }
 
         if (executeCount == 50)
         {
             bool playSound = false;
-            _ = GetEngine().StrategicMap.ChangeTerrain(null, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1, changeTerrain: ChangeTerrain, terrainChanged: null);
-            MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
+            _ = Engine.StrategicMap.ChangeTerrain(null, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1, changeTerrain: ChangeTerrain, terrainChanged: null);
+            MapLevel level = Engine.StrategicMap.MapContainer.MapLevels[Location.MapLevel];
             HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
             while (walk.Radius <= 1)
             {
@@ -77,7 +77,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                             for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
                             {
                                 Troop? troopObject = armyHexSprite.Army.Units.GetUnit(i);
-                                if (troopObject.GetHitPoints() < troopObject.GetHits())
+                                if (troopObject.GetHitPoints() < troopObject.Hits)
                                 {
                                     troopObject.SetHitPoints((sbyte)(troopObject.GetHitPoints() + 5));
                                     isHealed = true;
@@ -95,14 +95,14 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                             {
                                 int hexY = armyHexSprite.HexY;
                                 int hexX = armyHexSprite.HexX;
-                                StrategicMap visibleForPlayerStrategicMap = GetEngine().StrategicMap;
+                                StrategicMap visibleForPlayerStrategicMap = Engine.StrategicMap;
                                 bool isVisible = visibleForPlayerStrategicMap.VisibleForPlayer(hexX, hexY, armyHexSprite.HexLevel, player: visibleForPlayerStrategicMap.SeatedPlayer);
                                 if (isVisible)
                                 {
-                                    bool shouldPlaySound = playSound || (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) == (byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer);
+                                    bool shouldPlaySound = playSound || (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) == (byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer);
                                     if (!shouldPlaySound)
                                     {
-                                        shouldPlaySound = GetEngine().StrategicMap.Watching(hexX, hexY, mapLevel: armyHexSprite.HexLevel, radius: 1);
+                                        shouldPlaySound = Engine.StrategicMap.Watching(hexX, hexY, mapLevel: armyHexSprite.HexLevel, radius: 1);
                                     }
 
                                     playSound = shouldPlaySound;
@@ -114,11 +114,11 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                                 if (isVisible || GateSwitches.EmulateOriginalBugs)
                                 {
                                     ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-                                    animation.SetImageSequence(GetEngine().GamePack.AbilityControl[AbilityId.Healing].ImageSequences.ImageSequences[0]);
+                                    animation.SetImageSequence(Engine.GamePack.AbilityControl[AbilityId.Healing].ImageSequences.ImageSequences[0]);
                                     animation.AnimationLevel = 27;
                                     int armyHexY = armyHexSprite.HexY;
                                     int armyHexX = armyHexSprite.HexX;
-                                    _ = GetEngine().StrategicMap.PlaceHex(animation, armyHexX, armyHexY, mapLevel: armyHexSprite.HexLevel);
+                                    _ = Engine.StrategicMap.PlaceHex(animation, armyHexX, armyHexY, mapLevel: armyHexSprite.HexLevel);
                                 }
                             }
                         }
@@ -133,7 +133,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
 
             if (playSound)
             {
-                _ = GetEngine().GamePack.AbilityControl[AbilityId.Healing].SfxLibrary.Play(0);
+                _ = Engine.GamePack.AbilityControl[AbilityId.Healing].SfxLibrary.Play(0);
             }
         }
         if (executeCount == 80)
@@ -150,13 +150,13 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
     // GlobalTargetSpells.pas:2141
     public void ShowAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.ViewMapLevel == Location.MapLevel)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Location.X, Location.Y);
             pixelX -= pixelXSurface;
             pixelY -= pixelYSurface;
-            int count = GetEngine().Registry.GetDetailLevel() switch
+            int count = Engine.Registry.GetDetailLevel() switch
             {
                 DetailLevel.Low => 50,
                 DetailLevel.High => 160,
@@ -181,7 +181,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                         {
                             int xShift = x - Round(dropIndex * 2 * 0.1);
                             int yShift = y + Round(dropIndex * 10 * 0.1);
-                            _ = GetEngine().GamePack.SpellControl[SpellId.HealingShowers].CastImages.Show(0, pixelX + xShift + 120, pixelY + yShift - 500 + 30, frame: 0, lockedSurface);
+                            _ = Engine.GamePack.SpellControl[SpellId.HealingShowers].CastImages.Show(0, pixelX + xShift + 120, pixelY + yShift - 500 + 30, frame: 0, lockedSurface);
                         }
                     }
                 }

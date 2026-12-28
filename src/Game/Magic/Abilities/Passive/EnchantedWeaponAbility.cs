@@ -7,7 +7,7 @@ namespace Aow.Game.Magic.Abilities.Passive;
 public class EnchantedWeaponAbility : UnitEnchantmentAbility
 {
     // PassiveAb.pas:1073
-    public EnchantedWeaponAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.EnchantedWeapon) => AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_enchantedWeaponText);
+    public EnchantedWeaponAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.EnchantedWeapon) => AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_enchantedWeaponText);
 
     // PassiveAb.pas:1081
     public override int GetAttack(AbilityOwner? owner) => 1;

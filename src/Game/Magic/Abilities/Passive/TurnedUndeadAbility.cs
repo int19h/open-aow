@@ -10,12 +10,12 @@ public class TurnedUndeadAbility : UnitEnchantmentAbility
     // PassiveAb.pas:679
     public TurnedUndeadAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.TurnedUndead)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_turnedUndeadText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_turnedUndeadText);
         SelectionTypes = AbilitySelectionTypes.None;
     }
 
     // PassiveAb.pas:693
-    public override DurationMode GetDurationMode() => DurationMode.CombatTurn;
+    public override DurationMode DurationMode => DurationMode.CombatTurn;
 
     // PassiveAb.pas:698
     public override int? TotalDuration => 3;

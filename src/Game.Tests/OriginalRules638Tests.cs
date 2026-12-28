@@ -93,14 +93,14 @@ public sealed class OriginalRules638Tests
         Troop[] winnerTroops = [.. Enumerable.Range(0, count: winner.Armies.GetCount()).SelectMany(index => winner.Armies.GetArmy(index).Units)];
         foreach (Troop troop in winnerTroops)
         {
-            troop.SetMovePoints(0);
+            troop.MovePoints = 0;
         }
 
         // The map tells about the start when the first walk over all objects is over.
         bool isTurnStarted = false;
         map.TurnStarted += (_, _) => isTurnStarted = true;
         List<bool> areStarted = [];
-        session.Engine.Hooks.BeforeSetGameOverStatus = (_, _) => areStarted.Add(isTurnStarted && winnerTroops.All(static troop => troop.GetMovePoints() == troop.Moves));
+        session.Engine.Hooks.BeforeSetGameOverStatus = (_, _) => areStarted.Add(isTurnStarted && winnerTroops.All(static troop => troop.MovePoints == troop.Moves));
         map.PlayerControl.NewTurn(PlayerId.Player1);
 
         Assert.NotEmpty(areStarted);

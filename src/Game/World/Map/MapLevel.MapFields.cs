@@ -77,7 +77,7 @@ public partial class MapLevel
         bool loading = persister.Loading;
         if (loading)
         {
-            Engine = persister.Engine();
+            EngineOrNull = persister.Engine();
             MapContainer = Owner;
             Map = MapContainer.Map;
         }

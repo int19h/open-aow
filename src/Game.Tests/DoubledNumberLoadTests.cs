@@ -50,8 +50,8 @@ public sealed class DoubledNumberLoadTests
         StrategicMap map = (StrategicMap)session.Engine.HexSpriteMap!;
         map.Activate();
         int[] units = [.. map.UnitControl.Units.Select(static unit => unit.UnitId)];
-        int[] items = [.. Enumerable.Range(0, count: map.ItemControl.GetCount()).Select(index => map.ItemControl[index].ItemId)];
-        int[] structures = [.. Enumerable.Range(0, count: map.StructureControl.GetCount()).Select(index => map.StructureControl[index]!.StructureId)];
+        int[] items = [.. Enumerable.Range(0, count: map.ItemControl.Count).Select(index => map.ItemControl[index].ItemId)];
+        int[] structures = [.. Enumerable.Range(0, count: map.StructureControl.Count).Select(index => map.StructureControl[index]!.StructureId)];
         Assert.Equal((units.Distinct().Count(), items.Distinct().Count(), structures.Distinct().Count()), (units.Length, items.Length, structures.Length));
         Assert.Equal(counts, Counts(map));
 
@@ -74,7 +74,7 @@ public sealed class DoubledNumberLoadTests
         }
     }
 
-    private static (int Units, int Items, int Structures) Counts(StrategicMap map) => (map.UnitControl.GetCount(), map.ItemControl.GetCount(), map.StructureControl.GetCount());
+    private static (int Units, int Items, int Structures) Counts(StrategicMap map) => (map.UnitControl.Count, map.ItemControl.Count, map.StructureControl.Count);
 
     private static string Id(JsonObject value) => (value["Id"] as JsonString)?.Value ?? "";
 

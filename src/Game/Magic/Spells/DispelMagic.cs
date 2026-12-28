@@ -18,7 +18,7 @@ public class DispelMagic : UnitSpell
     // UnitSpells.pas:1000
     public DispelMagic(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DispelMagic)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicText);
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Cosmos;
@@ -38,7 +38,7 @@ public class DispelMagic : UnitSpell
 
         if (chargeMana)
         {
-            action.ManaCost = GetCastingManaWithOriginalSlip();
+            action.ManaCost = CastingManaWithOriginalSlip;
         }
 
         return action;
@@ -70,32 +70,32 @@ public class DispelMagic : UnitSpell
                 Holder = CreationHolder()
             };
             target.ListEnchantments(enchantments);
-            for (int i = enchantments.GetCount() - 1; i >= 0; i--)
+            for (int i = enchantments.Count - 1; i >= 0; i--)
             {
                 int dispelMana = GetDispelMana(source);
                 int chance = enchantments.GetEnchantments(i).DispelChance(dispelMana);
-                if (chance > GetEngine().StrategicMap.Random(100))
+                if (chance > Engine.StrategicMap.Random(100))
                 {
                     count += 1;
                     _ = enchantments.GetEnchantments(i).Dispel();
                 }
             }
 
-            if (source.Player == GetEngine().StrategicMap.SeatedPlayer)
+            if (source.Player == Engine.StrategicMap.SeatedPlayer)
             {
                 if (count > 0)
                 {
-                    string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SpellsSuccessfullyDispelledFormat), args: [count.ToString(CultureInfo.InvariantCulture)]);
-                    GetEngine().StrategicMap.ShowMessage(format);
+                    string format = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SpellsSuccessfullyDispelledFormat), args: [count.ToString(CultureInfo.InvariantCulture)]);
+                    Engine.StrategicMap.ShowMessage(format);
                 }
                 else
                 {
-                    string dispelMagicFailed = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicFailedText);
-                    GetEngine().StrategicMap.ShowMessage(dispelMagicFailed);
+                    string dispelMagicFailed = AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicFailedText);
+                    Engine.StrategicMap.ShowMessage(dispelMagicFailed);
                 }
             }
 
-            result = enchantments.GetCount() > 0;
+            result = enchantments.Count > 0;
             enchantments.Dispose();
         }
         else

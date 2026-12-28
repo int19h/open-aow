@@ -73,7 +73,7 @@ public partial class ArmyEventLog : EventLog
     public override string GetText() => ArmyText;
 
     // Army.PAS:174
-    public override int? LeftIcon => PlayerIdExtensions.ToOriginal(ArmyView.Player) > 0 ? GetEngine().StrategicMap.Players.GetPlayers(ArmyView.Player).PlayerRace : 12;
+    public override int? LeftIcon => PlayerIdExtensions.ToOriginal(ArmyView.Player) > 0 ? Engine.StrategicMap.Players.GetPlayers(ArmyView.Player).PlayerRace : 12;
 
     // Army.PAS:218
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
@@ -81,21 +81,21 @@ public partial class ArmyEventLog : EventLog
         switch (trigger)
         {
             case ExecuteTrigger.User:
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
+                Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                 return true;
             case ExecuteTrigger.Event:
             case ExecuteTrigger.NewTurn:
                 bool showEvent = false;
-                if (GetEngine().StrategicMap.SeatedPlayer == Player || GetEngine().StrategicMap.SeatedPlayer == ArmyView.Player)
+                if (Engine.StrategicMap.SeatedPlayer == Player || Engine.StrategicMap.SeatedPlayer == ArmyView.Player)
                 {
-                    showEvent = showEvent || (GetEngine().StrategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.PartyDamage));
-                    showEvent = showEvent || (GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.PartyDamage));
+                    showEvent = showEvent || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.PartyDamage));
+                    showEvent = showEvent || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.PartyDamage));
                 }
 
                 showEvent = showEvent || _gameOver;
                 if (showEvent)
                 {
-                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
+                    Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                     return true;
                 }
 
@@ -148,6 +148,6 @@ public partial class ArmyEventLog : EventLog
     }
 
     // Army.PAS:212
-    public void ValidateGameOver() => _gameOver = LeaderKilled() || (PartyDestroyed() && GetEngine().StrategicMap.Players.GetPlayers(ArmyView.Player).Armies.GetCount() == 1);
+    public void ValidateGameOver() => _gameOver = LeaderKilled() || (PartyDestroyed() && Engine.StrategicMap.Players.GetPlayers(ArmyView.Player).Armies.GetCount() == 1);
 
 }

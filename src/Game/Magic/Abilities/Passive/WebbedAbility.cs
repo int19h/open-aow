@@ -9,7 +9,7 @@ public class WebbedAbility : DurationAbility
     // PassiveAb.pas:736
     public WebbedAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Webbed)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_webbedText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_webbedText);
         AbilityType = AbilityType.Handicap;
         DurationMode = DurationMode.CombatTurn;
         SelectionTypes = AbilitySelectionTypes.None;

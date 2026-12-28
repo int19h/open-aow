@@ -26,7 +26,7 @@ public readonly struct ItemCollection : IReadOnlyList<Item>
     /// <summary>The list, inventory, worn items or library that holds the items.</summary>
     public ObservableNode Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The item in slot index, read as the original reads the list, without a range check. The
     // holder admits only items. Another class throws, as the cast did. Null stays null.
@@ -51,7 +51,7 @@ public readonly struct ItemCollection : IReadOnlyList<Item>
     // Army.PAS:4622
     public void RegisterItems()
     {
-        GameEngine engine = Holder.GetEngine();
+        GameEngine engine = Holder.Engine;
         for (int i = Count - 1; i >= 0; i--)
         {
             Item? item = this[i];

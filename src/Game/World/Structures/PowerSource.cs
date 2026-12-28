@@ -15,19 +15,19 @@ public class PowerSource(CustomNode? owner) : EngineObject(owner)
     public virtual int Power() => 0;
 
     // Spells.PAS:1790
-    public virtual MapCoordinate GetLocation() => MapCoordinate.None;
+    public virtual MapCoordinate Location => MapCoordinate.None;
 
     // Spells.PAS:1796
     public virtual void CenterToLocation()
     {
-        MapCoordinate location = GetLocation();
+        MapCoordinate location = Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         if (location.IsPlaced)
         {
-            GetEngine().StrategicMap.CenterViewTo(x, y, mapLevel);
-            GetEngine().StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
+            Engine.StrategicMap.CenterViewTo(x, y, mapLevel);
+            Engine.StrategicMap.PlayCenterAnimation(x, y, mapLevel: mapLevel);
         }
     }
 

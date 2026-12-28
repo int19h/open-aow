@@ -49,18 +49,18 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         ExecuteResult result = base.ExecuteTokenEvent(tokenEvent, executor);
         if (tokenEvent.Action == 1 && CanBuy(PlayerId.FromOriginal((sbyte)tokenEvent.Param)).IsAllowed)
         {
-            Player? player = GetEngine().StrategicMap.Players.GetPlayers(tokenEvent.Param);
+            Player? player = Engine.StrategicMap.Players.GetPlayers(tokenEvent.Param);
             if (BuyCost() is { } buyCost)
             {
                 player.SetGems(player.Gems - buyCost);
             }
             // CanBuy refuses a tower without a spell.
             player.MagicControl.Spells.Add(SpellId!.Value);
-            if (PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer) == tokenEvent.Param)
+            if (PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == tokenEvent.Param)
             {
-                Spell? spell = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-                string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_theyTaughtYouSpellFormat), args: [spell.SpellName]);
-                GetEngine().StrategicMap.ShowMessage(format);
+                Spell? spell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
+                string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_theyTaughtYouSpellFormat), args: [spell.SpellName]);
+                Engine.StrategicMap.ShowMessage(format);
             }
         }
 
@@ -71,7 +71,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     public override void NewDay()
     {
         base.NewDay();
-        if (GetEngine().StrategicMap.Day == 1 && (_generateSpell || SpellId is null))
+        if (Engine.StrategicMap.Day == 1 && (_generateSpell || SpellId is null))
         {
             GenerateSettings();
         }
@@ -81,7 +81,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     public override void ArmyPlaced(ArmyHexSprite placedArmySprite)
     {
         base.ArmyPlaced(placedArmySprite);
-        Player? player = GetEngine().StrategicMap.Players.GetPlayers(placedArmySprite.Army.Player);
+        Player? player = Engine.StrategicMap.Players.GetPlayers(placedArmySprite.Army.Player);
         if (player.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 && ValidAITarget(placedArmySprite.Army.Player))
         {
             if (BuyCost() is { } cost)
@@ -94,10 +94,10 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
                 if (group is not null && CanBuy(army.Player).IsAllowed)
                 {
                     group.ReturnTargetExpense();
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
+                    StrategicMap strategicMap = Engine.StrategicMap;
                     Player? playerGems = strategicMap.Players.GetPlayers(army.Player);
                     strategicMap.Players.GetPlayers(army.Player).SetGems(playerGems.Gems - cost);
-                    GetEngine().StrategicMap.Players.GetPlayers(army.Player).MagicControl.Spells.Add(SpellId!.Value);
+                    Engine.StrategicMap.Players.GetPlayers(army.Player).MagicControl.Spells.Add(SpellId!.Value);
                 }
             }
         }
@@ -106,13 +106,13 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     // WizardsTower.pas:107
     public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
-        if (!GetRazed() || Building)
+        if (!IsRazed || Building)
         {
             switch (info.Mode)
             {
                 case AITargetMode.Attack:
                     sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Owner.GetPlayer());
-                    if (fieldPlayerNumber != PlayerIdExtensions.ToOriginal(info.Player) && (fieldPlayerNumber <= 0 || AbilityRules.ValidAttackRelation(info.Player, independentRelation: 0, targetPlayer: PlayerId.FromOriginal(fieldPlayerNumber), targetIndependentRelation: 0, engine: GetEngine())) && ValidAITarget(info.Player))
+                    if (fieldPlayerNumber != PlayerIdExtensions.ToOriginal(info.Player) && (fieldPlayerNumber <= 0 || AbilityRules.ValidAttackRelation(info.Player, independentRelation: 0, targetPlayer: PlayerId.FromOriginal(fieldPlayerNumber), targetIndependentRelation: 0, engine: Engine)) && ValidAITarget(info.Player))
                     {
                         if (data.Priority < 10)
                         {
@@ -143,13 +143,13 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     }
 
     // WizardsTower.pas:96
-    public override bool CanDoubleClick() => CanEnter(GetEngine().StrategicMap.SeatedPlayer);
+    public override bool CanDoubleClick() => CanEnter(Engine.StrategicMap.SeatedPlayer);
 
     // WizardsTower.pas:99
-    public bool ValidAITarget(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 && !GetRazed() && SpellId is { } spellId && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.Spells.IndexOf(spellId) == -1 && GetEngine().GamePack.SpellControl[spellId].CastDuration > 0;
+    public bool ValidAITarget(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 && !IsRazed && SpellId is { } spellId && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.Spells.IndexOf(spellId) == -1 && Engine.GamePack.SpellControl[spellId].CastDuration > 0;
 
     // WizardsTower.pas:163
-    public void GenerateSettings() => SpellId = GetEngine().GamePack.SpellControl.GetRandomSpell(_spellLevel, _spellLevel, spheres: _magicSpheres);
+    public void GenerateSettings() => SpellId = Engine.GamePack.SpellControl.GetRandomSpell(_spellLevel, _spellLevel, spheres: _magicSpheres);
 
     // WizardsTower.pas:174
     public bool CanEnter(PlayerId? player)
@@ -161,7 +161,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     // WizardsTower.pas:182
     public bool Enter()
     {
-        if (CanEnter(GetEngine().StrategicMap.SeatedPlayer))
+        if (CanEnter(Engine.StrategicMap.SeatedPlayer))
         {
             EnterWizardsTowerEventLog log = new(null, holder: CreationHolder()) { Tower = this };
             _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
@@ -174,7 +174,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     }
 
     // WizardsTower.pas:215. A tower with no spell has no price.
-    public int? BuyCost() => SpellId is not null ? GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].ResearchCost : null;
+    public int? BuyCost() => SpellId is not null ? Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))].ResearchCost : null;
 
     // WizardsTower.pas:221
     public Verdict CanBuy(PlayerId? player)
@@ -184,12 +184,12 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
             return new Verdict.Refused();
         }
 
-        Player buyer = GetEngine().StrategicMap.Players.GetPlayers(player);
+        Player buyer = Engine.StrategicMap.Players.GetPlayers(player);
         return buyer.MagicControl.Spells.IndexOf(spellId) != -1
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_spellIsAlreadyResearchedText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_spellIsAlreadyResearchedText))
             : BuyCost() is { } cost && buyer.Gems >= cost
                 ? Verdict.Allow
-                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText));
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText));
     }
 
     // WizardsTower.pas:243
@@ -201,7 +201,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
             return verdict;
         }
 
-        if (GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        if (Engine.StrategicMap.Players.GetPlayers(player).IsBusy)
         {
             return new Verdict.Refused();
         }
@@ -210,7 +210,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         SetupTokenEvent(tokenEvent);
         tokenEvent.Action = 1;
         tokenEvent.Param = PlayerIdExtensions.ToOriginal(player);
-        TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+        TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(player);
         eventControl.AddEvent(tokenEvent);
         return verdict;
     }
@@ -229,7 +229,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => WizardsTower.ClassId;
 
         // WizardsTower.pas:260
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_wizardsTowerText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_wizardsTowerText);
 
         private static readonly string s_wizardsTowerText = "Wizards Tower";
 

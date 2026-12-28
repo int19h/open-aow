@@ -9,7 +9,7 @@ public class HealingWater : UnitSpell
     // UnitSpells.pas:467
     public HealingWater(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HealingWater)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_healingWaterText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_healingWaterText);
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Cosmos;
@@ -21,7 +21,7 @@ public class HealingWater : UnitSpell
     public override bool ValidTargetUnit(Troop source, Troop target)
     {
         bool result = base.ValidTargetUnit(source, target);
-        return result && (target.GetHitPoints() != target.GetHits() || target.GetAbilityEnabled(AbilityId.Burning));
+        return result && (target.GetHitPoints() != target.Hits || target.GetAbilityEnabled(AbilityId.Burning));
     }
 
     // UnitSpells.pas:479
@@ -30,7 +30,7 @@ public class HealingWater : UnitSpell
         if (ValidTargetUnit(source, target))
         {
             _ = target.RemoveAbility(AbilityId.Burning);
-            target.SetHitPoints((sbyte)target.GetHits());
+            target.SetHitPoints((sbyte)target.Hits);
             return true;
         }
         else

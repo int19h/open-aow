@@ -12,7 +12,7 @@ public class GoldRush : CityEnchantmentSpell
     // CitySpells.pas:710
     public GoldRush(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.GoldRush)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.GoldRushText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.GoldRushText);
         CityTargetMode = CityTargetModes.Own;
         BaseManaCost = 1;
         SpellLevel = 4;

@@ -14,9 +14,9 @@ public sealed record ThreatenToAttack : DiplomaticProposal
 
     public override int Icon => 46;
 
-    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: ThreatenToAttackText);
+    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.Engine, text: ThreatenToAttackText);
 
-    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: ThreatText);
+    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.Engine, text: ThreatText);
 
     public override void DefaultMessage(DiplomaticMessageText text, DiplomaticActionReaction reaction, DiplomaticRelation relation)
         => text.Proposing(112);

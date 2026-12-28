@@ -109,7 +109,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
 
     private sealed class StoredHexSprites(MapField mapField) : IChildCollection
     {
-        public int Count => mapField.GetCount();
+        public int Count => mapField.Count;
 
         public IPersistable? Get(int index) => mapField.GetChild(index);
 
@@ -149,7 +149,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     }
 
     // HSEngine.pas:1972
-    public override int GetCount() => StoredCount;
+    public override int Count => StoredCount;
 
     // HSEngine.pas:2226
     // The list stores hex sprites, so the override's EngineObject child always is one.

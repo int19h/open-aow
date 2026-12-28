@@ -53,12 +53,12 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
 
         public Unit NewUnit(string name)
         {
-            UnitResourceList resources = Map.GetEngine().GamePack.UnitResources;
+            UnitResourceList resources = Map.Engine.GamePack.UnitResources;
             for (int i = 0; i < resources.Count; i++)
             {
                 if (resources.GetUnitResource(i) is { } resource)
                 {
-                    Unit unit = new(null) { Holder = Map.GetEngine() };
+                    Unit unit = new(null) { Holder = Map.Engine };
                     unit.SetUnitResource(resource);
                     if (unit.GetName() == name)
                     {
@@ -92,7 +92,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
             battle.InitializeDefaultArmies(attacker.Army, _attackerField.HexX, _attackerField.HexY, mapLevel: _attackerField.HexLevel);
             battle.Initialize();
             battle.Activate();
-            Map.GetEngine().Random.Seed = seed;
+            Map.Engine.Random.Seed = seed;
             while (!battle.Terminated && battle.Round < RoundLimit)
             {
                 battle.ExecuteCombatRound();
@@ -105,9 +105,9 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
             int loggedRounds = battle.Logbook.Actions.Actions.Count(static action => action is Combat.Actions.NewCombatRoundCombatAction);
             int webCount = battle.Logbook.Actions.Actions.Count(static action => action is Combat.Actions.WebCombatAction);
             int hitPointsLeft = 0;
-            for (int i = 0; i < battle.CombatData.GetCount(); i++)
+            for (int i = 0; i < battle.CombatData.Count; i++)
             {
-                if (battle.CombatData.GetObjects(i) is CombatUnit { Side: CombatSideIndex.Defender } unit && unit.GetEnabled())
+                if (battle.CombatData.GetObjects(i) is CombatUnit { Side: CombatSideIndex.Defender } unit && unit.IsEnabled)
                 {
                     hitPointsLeft += unit.HitPoints;
                 }
@@ -124,12 +124,12 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
 
         private ArmyHexSprite Place(PlayerId player, MapField field, IReadOnlyList<Unit> units)
         {
-            ArmyHexSprite sprite = new(null) { Holder = Map.GetEngine() };
+            ArmyHexSprite sprite = new(null) { Holder = Map.Engine };
             sprite.Army.SetPlayer(player);
             foreach (Unit unit in units)
             {
                 Assert.True(sprite.Army.AddUnit(unit));
-                unit.SetMovePoints(unit.Moves);
+                unit.MovePoints = unit.Moves;
             }
 
             sprite.SetOwnerWithoutNotify(field);
@@ -235,7 +235,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
 
         Assert.Equal(viewer.EndPosition, actual: viewer.Position);
         Assert.True(showsTheLine);
-        Assert.Equal(logbook.FinalData.GetCount(), actual: viewer.Combat.CombatData.GetCount());
+        Assert.Equal(logbook.FinalData.Count, actual: viewer.Combat.CombatData.Count);
         viewer.Finalize();
     }
 
@@ -329,7 +329,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
             FoughtBattle fought = field.Fight([field.NewUnit("Leprechaun")], defenders: [field.NewUnit("Leprechaun")], seed: seed, afterRound: battle =>
             {
                 int left = 0;
-                for (int i = 0; i < battle.CombatData.GetCount(); i++)
+                for (int i = 0; i < battle.CombatData.Count; i++)
                 {
                     left += battle.CombatData.GetObjects(i).HitPoints;
                 }

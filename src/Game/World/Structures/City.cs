@@ -43,7 +43,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         };
         _defendersMode = DefendersGenerateMode.Average;
         Race = RandomRace;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: s_noNameText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: s_noNameText);
         UpgradeLevel = 1;
         Overlay = new CityOverlayHexSprite(null)
         {
@@ -99,7 +99,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         if (Visible)
         {
-            _ = GetEngine().StrategicMap.DynamicVisibleHexSprite.RemoveChild(Overlay);
+            _ = Engine.StrategicMap.DynamicVisibleHexSprite.RemoveChild(Overlay);
         }
 
         Overlay.Dispose();
@@ -142,7 +142,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         base.PlayersChangedAfterChildren();
         if (Race >= 0)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (strategicMap.Races.FindRace(Race) is null || !strategicMap.Races.GetRace(Race).Enabled)
             {
                 Race = RandomRace;
@@ -173,18 +173,18 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         pixelYSurface = y - pixelYSurface;
         if (!Mode.Contains(Modes.Razed) || Building)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if ((strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) || !Fogged || !strategicMap.FogEnabled) && _flagId != 63 && (base.Resource.Claimed || (_flagId & 0b0010_0000) == 0))
             {
                 // The engine holds the map that draws the city.
                 PlayerStructureResource cityResource = base.Resource;
                 if (cityResource.FlagType <= 1)
                 {
-                    GetEngine().GamePack.FlagControl.ShowFlag(cityResource.FlagX + pixelXSurface, cityResource.FlagY + pixelYSurface, frameOffset: cityResource.Engine.HexSpriteMap!.Frame + x, _flagId, lockedSurface);
+                    Engine.GamePack.FlagControl.ShowFlag(cityResource.FlagX + pixelXSurface, cityResource.FlagY + pixelYSurface, frameOffset: cityResource.Engine.HexSpriteMap!.Frame + x, _flagId, lockedSurface);
                 }
                 else
                 {
-                    GetEngine().GamePack.FlagControl.ShowStructureFlag(cityResource.FlagX + pixelXSurface, cityResource.FlagY + pixelYSurface, frameOffset: cityResource.Engine.HexSpriteMap!.Frame + x, _flagId, lockedSurface);
+                    Engine.GamePack.FlagControl.ShowStructureFlag(cityResource.FlagX + pixelXSurface, cityResource.FlagY + pixelYSurface, frameOffset: cityResource.Engine.HexSpriteMap!.Frame + x, _flagId, lockedSurface);
                 }
             }
         }
@@ -231,7 +231,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             if (visit.HexNumber == 0)
             {
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 if ((!strategicMap.FogEnabled || !Fogged) && PlayerIdExtensions.ToOriginal(Player) >= 0)
                 {
                     if (Player == PlayerId.Independent)
@@ -285,7 +285,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             => Resource.TerrainList.Terrain[visit.HexNumber].Value is not null
                 && WallType != 0
                 && !Mode.Contains(Modes.WarMode)
-                && !GetRazed()
+                && !IsRazed
                 && this == field.FindNoneTransparentHexSprite(typeof(City))
                 ? (byte)WallType
                 : null;
@@ -320,7 +320,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         UnregisterEnchantments();
         if (Player is not null)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(Player).ProductionControls.Remove(Production);
+            _ = Engine.StrategicMap.Players.GetPlayers(Player).ProductionControls.Remove(Production);
         }
 
         Production.Deactivate();
@@ -359,8 +359,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         LibraryImage? result = GetTopCityActionImage(ActiveOrder);
         result ??= Race != RandomRace
             ? HexLevel == 0
-                ? GetEngine().GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(40)
-                : GetEngine().GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(43)
+                ? Engine.GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(40)
+                : Engine.GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(43)
             : null;
 
         if (Mode.Contains(Modes.Razed))
@@ -378,8 +378,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         LibraryImage? result = GetMiddleCityActionImage(ActiveOrder);
         result ??= Race != RandomRace
             ? HexLevel == 0
-                ? GetEngine().GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(41)
-                : GetEngine().GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(44)
+                ? Engine.GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(41)
+                : Engine.GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(44)
             : null;
 
         if (Mode.Contains(Modes.Razed))
@@ -397,8 +397,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         LibraryImage? result = GetBottomCityActionImage(ActiveOrder);
         result ??= Race >= 0
             ? HexLevel == 0
-                ? GetEngine().GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(42)
-                : GetEngine().GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(45)
+                ? Engine.GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(42)
+                : Engine.GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(45)
             : null;
 
         if (Mode.Contains(Modes.Razed))
@@ -416,7 +416,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1623
     public override void SetRazed(bool isRazed)
     {
-        if (isRazed != GetRazed())
+        if (isRazed != IsRazed)
         {
             Production.ExecuteDeleteProductions();
             if (isRazed)
@@ -436,16 +436,16 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:1618
-    public override bool GetRazed() => Mode.Contains(Modes.Razed);
+    public override bool IsRazed => Mode.Contains(Modes.Razed);
 
     // City.pas:1111
     public override void SetupRazeDefenderAIGroup(UnitUserList armies, UnitUserList units)
     {
-        if (GetEngine().StrategicMap.Random(8) == 0)
+        if (Engine.StrategicMap.Random(8) == 0)
         {
             int unitsToIndependentRelation = UnitList.UnitsToIndependentRelation(units, defaultRelation: 5);
             // The manager registers a class for the refuge behavior, so it makes a group.
-            AIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(PlayerId.Independent, relation: unitsToIndependentRelation, behavior: GroupBehavior.Refuge);
+            AIGroup group = Engine.StrategicMap.AIGroupManager.CreateGroup(PlayerId.Independent, relation: unitsToIndependentRelation, behavior: GroupBehavior.Refuge);
             _ = group.AddUnits(units.Units);
         }
         else
@@ -464,11 +464,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            info = GetEngine().StrategicMap.RetrieveBattleFieldInfo(hexX, hexY, hexLevel, radius: 10, info);
+            info = Engine.StrategicMap.RetrieveBattleFieldInfo(hexX, hexY, hexLevel, radius: 10, info);
             DefenseRequirements requirements = new() { Strength = info.Strength };
             int maximum = Round(Size * 5_000);
-            int minimum = Round((double)(Size * 5_000) * GetEngine().StrategicMap.Players.GetPlayers(player).AIControl.DefenseStrengthMultiplier);
-            Status relation = player != PlayerId.Independent ? GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(player) : Session.Status.Friendly;
+            int minimum = Round((double)(Size * 5_000) * Engine.StrategicMap.Players.GetPlayers(player).AIControl.DefenseStrengthMultiplier);
+            Status relation = player != PlayerId.Independent ? Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(player) : Session.Status.Friendly;
 
             // { Original condition makes this neutral-player adjustment unreachable. }
             if (relation is >= Session.Status.Hostile and <= Session.Status.Neutral && player == Player && Player == PlayerId.Independent)
@@ -509,7 +509,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             bool condition = Player != PlayerId.Independent;
             if (condition)
             {
-                Status playerRelation = GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
+                Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
                 condition = playerRelation is Session.Status.Hostile or Session.Status.Wary;
             }
 
@@ -532,33 +532,33 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         base.NewDay();
         if (Race < 0)
         {
-            if (Race < RandomRace && GetEngine().StrategicMap.GameType == GameType.Campaign)
+            if (Race < RandomRace && Engine.StrategicMap.GameType == GameType.Campaign)
             {
                 // A game of the campaign type runs with the engine's campaign.
                 int historyIndex = FirstHistoryRace - Race;
-                if (historyIndex >= 0 && historyIndex < GetEngine().Campaign!.RaceHistory.Count)
+                if (historyIndex >= 0 && historyIndex < Engine.Campaign!.RaceHistory.Count)
                 {
-                    SetRace(GetEngine().Campaign!.RaceHistory[historyIndex].TruncateToSByte());
+                    SetRace(Engine.Campaign!.RaceHistory[historyIndex].TruncateToSByte());
                 }
                 else
                 {
-                    SetRace(GetEngine().StrategicMap.Races.GetRandomRace() ?? RandomRace);
+                    SetRace(Engine.StrategicMap.Races.GetRandomRace() ?? RandomRace);
                 }
             }
             else
             {
-                SetRace(GetEngine().StrategicMap.Races.GetRandomRace() ?? RandomRace);
+                SetRace(Engine.StrategicMap.Races.GetRandomRace() ?? RandomRace);
             }
         }
 
-        if (GetEngine().StrategicMap.Day == 1)
+        if (Engine.StrategicMap.Day == 1)
         {
             Production.UnitProductions.Clear();
             SetUpgradeLevel(UpgradeLevel);
             GenerateDefenders();
             if (WallType == 3)
             {
-                WallType = GetEngine().StrategicMap.Random(3).TruncateToByte();
+                WallType = Engine.StrategicMap.Random(3).TruncateToByte();
                 UpdateImages();
             }
         }
@@ -566,7 +566,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         CheckRebellion();
         if (Overlay.Mode == CityOverlayHexSprite.OverlayMode.ShowRazeAnimation)
         {
-            Overlay.SetMode(CityOverlayHexSprite.OverlayMode.Idle);
+            Overlay.Mode = CityOverlayHexSprite.OverlayMode.Idle;
         }
     }
 
@@ -581,7 +581,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
         if (player == Player)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)
+            if (Engine.StrategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)
             {
                 UpdateAIMigration();
             }
@@ -615,7 +615,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         UpgradeLevel = 1;
         WallType = 0;
-        SetRace(RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(BuildingPlayer).PlayerRace));
+        SetRace(RaceNumber.ToOriginal(Engine.StrategicMap.Players.GetPlayers(BuildingPlayer).PlayerRace));
         base.BuildingDone();
     }
 
@@ -632,7 +632,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         bool result = base.ExecuteRaze(player);
         if (result)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             int playerRelationValue = strategicMap.Races.GetRace(Race).GetPlayerRelationValue(player);
             strategicMap.Races.GetRace(Race).SetPlayerRelationValue(player, relationValue: playerRelationValue + -30);
         }
@@ -645,7 +645,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         if (Production.Queue.Count == 0)
         {
-            return AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducingMerchandiseText);
+            return AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingMerchandiseText);
         }
         else
         {
@@ -658,9 +658,9 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     public override bool ValidateMap(DelphiStringCollection messages)
     {
         bool result = base.ValidateMap(messages);
-        if (CompareText(b: AbilityRules.TranslateResourceString(GetEngine(), text: s_noNameText), a: Name) == 0 || IsEmpty(Name))
+        if (CompareText(b: AbilityRules.TranslateResourceString(Engine, text: s_noNameText), a: Name) == 0 || IsEmpty(Name))
         {
-            _ = messages.Add($"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WarningText)}: {AbilityRules.TranslateResourceString(GetEngine(), text: s_noNameSpecifiedText)}");
+            _ = messages.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.WarningText)}: {AbilityRules.TranslateResourceString(Engine, text: s_noNameSpecifiedText)}");
             return false;
         }
 
@@ -681,7 +681,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                         int priority = data.Priority;
                         if (PlayerIdExtensions.ToOriginal(Player) > 0)
                         {
-                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: Race, engine: GetEngine()))
+                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: Race, engine: Engine))
                             {
                                 priority = 100 + ((Size - 1) * 10);
                             }
@@ -690,7 +690,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                         {
                             if (Player == PlayerId.Independent)
                             {
-                                Status playerRelation = GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(info.Player);
+                                Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(info.Player);
                                 if (playerRelation is Session.Status.Polite or Session.Status.Friendly)
                                 {
                                     if (JoinAmount(info.Player) is { } amount)
@@ -735,7 +735,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     bool condition = info.Player == Player;
                     if (condition)
                     {
-                        Status playerRelation = GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(info.Player);
+                        Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(info.Player);
                         condition = playerRelation is Session.Status.Polite or Session.Status.Friendly;
                     }
 
@@ -788,10 +788,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:852
-    public override bool CanDoubleClick() => GetEngine().StrategicMap.SeatedPlayer == Player && !GetRazed() && !Building;
+    public override bool CanDoubleClick() => Engine.StrategicMap.SeatedPlayer == Player && !IsRazed && !Building;
 
     // City.pas:1639
-    public override (int Cost, int Time) GetRebuildInfo() => (Size * 25, Size + 1);
+    public override (int Cost, int Time) RebuildInfo => (Size * 25, Size + 1);
 
     // City.pas:1092
     public override void SetPlayer(PlayerId? player)
@@ -803,12 +803,12 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             int removedProduction = -999;
             if (Player is not null)
             {
-                removedProduction = GetEngine().StrategicMap.Players.GetPlayers(Player).ProductionControls.Remove(Production);
+                removedProduction = Engine.StrategicMap.Players.GetPlayers(Player).ProductionControls.Remove(Production);
             }
 
             if (FindEngine()?.Hooks.LoadProbe is { } playerProbe)
             {
-                playerProbe($"city-player day={GetEngine().StrategicMap.Day} city={HexX},{HexY},{HexLevel} from={PlayerIdExtensions.ToOriginal(Player)} to={PlayerIdExtensions.ToOriginal(player)} removed={removedProduction}");
+                playerProbe($"city-player day={Engine.StrategicMap.Day} city={HexX},{HexY},{HexLevel} from={PlayerIdExtensions.ToOriginal(Player)} to={PlayerIdExtensions.ToOriginal(player)} removed={removedProduction}");
             }
 
             base.SetPlayer(player);
@@ -822,10 +822,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             UpdateAIMigration();
             if (Player is not null)
             {
-                int addedProduction = GetEngine().StrategicMap.Players.GetPlayers(Player).ProductionControls.Add(Production);
+                int addedProduction = Engine.StrategicMap.Players.GetPlayers(Player).ProductionControls.Add(Production);
                 if (FindEngine()?.Hooks.LoadProbe is { } addProbe)
                 {
-                    addProbe($"city-add day={GetEngine().StrategicMap.Day} city={HexX},{HexY},{HexLevel} player={PlayerIdExtensions.ToOriginal(Player)} slot={addedProduction}");
+                    addProbe($"city-add day={Engine.StrategicMap.Day} city={HexX},{HexY},{HexLevel} player={PlayerIdExtensions.ToOriginal(Player)} slot={addedProduction}");
                 }
             }
         }
@@ -836,7 +836,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         _flagId = !Status.Contains(MapObjectStatuses.EditMode) && (!Mode.Contains(Modes.Razed) || Building) && !Mode.Contains(Modes.WarMode)
             ? PlayerIdExtensions.ToOriginal(Player) > 0
-                ? (byte)(RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace) + ((UpgradeLevel - 1) * 64))
+                ? (byte)(RaceNumber.ToOriginal(Engine.StrategicMap.Players.GetPlayers(Player).PlayerRace) + ((UpgradeLevel - 1) * 64))
                 : (byte)(32 + ((UpgradeLevel - 1) * 64))
             : (byte)63;
     }
@@ -865,11 +865,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:2214
     public override string GetCombatEventText(Battle combat)
     {
-        if (!GetRazed())
+        if (!IsRazed)
         {
             if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
             {
-                string cityBattleWon = AbilityRules.TranslateResourceString(GetEngine(), text: s_cityBattleWonFormat);
+                string cityBattleWon = AbilityRules.TranslateResourceString(Engine, text: s_cityBattleWonFormat);
                 string name = GetName();
                 return Format(cityBattleWon, args: [name]);
             }
@@ -877,7 +877,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             {
                 if (combat.CombatResult == CombatResult.Defeat)
                 {
-                    string cityBattleLost = AbilityRules.TranslateResourceString(GetEngine(), text: s_cityBattleLostFormat);
+                    string cityBattleLost = AbilityRules.TranslateResourceString(Engine, text: s_cityBattleLostFormat);
                     string name = GetName();
                     return Format(cityBattleLost, args: [name]);
                 }
@@ -885,7 +885,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 {
                     if (combat.CombatResult != CombatResult.CannotBreachWall)
                     {
-                        string cityBattleDrawn = AbilityRules.TranslateResourceString(GetEngine(), text: s_cityBattleDrawnFormat);
+                        string cityBattleDrawn = AbilityRules.TranslateResourceString(Engine, text: s_cityBattleDrawnFormat);
                         string name = GetName();
                         return Format(cityBattleDrawn, args: [name]);
                     }
@@ -899,11 +899,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1062
     public override void StructureCaptured(PlayerId? oldPlayer, PlayerId? newPlayer)
     {
-        if (!GetRazed() && !Building && oldPlayer == PlayerId.Independent && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Status.Contains(MapObjectStatuses.Activated) && !base.Resource.Claimed)
+        if (!IsRazed && !Building && oldPlayer == PlayerId.Independent && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Status.Contains(MapObjectStatuses.Activated) && !base.Resource.Claimed)
         {
             CityProductionEventLog log = new(null, holder: CreationHolder()) { Player = newPlayer };
             string editName = EditName();
-            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.StructureCapturedFormat), args: [editName]);
+            log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.StructureCapturedFormat), args: [editName]);
             log.Location = new MapCoordinate(HexX, HexY, HexLevel);
             EventLog.DistributeLocationEventLog(y: HexY, mapLevel: HexLevel, x: HexX, log: log, player: Player, execute: false);
         }
@@ -915,7 +915,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         MoveAction result = action;
         if (Player == PlayerId.Independent)
         {
-            if (action is MoveAction.Normal or MoveAction.Attack && !GetRazed() && !Mode.Contains(Modes.WarMode))
+            if (action is MoveAction.Normal or MoveAction.Attack && !IsRazed && !Mode.Contains(Modes.WarMode))
             {
                 return JoinAmount(player) is not null ? MoveAction.Negotiate : MoveAction.Attack;
             }
@@ -997,7 +997,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1728
     public override void UpdateIncome()
     {
-        if (!GetRazed() && ActiveAction != CityAction.Migrate && !Building)
+        if (!IsRazed && ActiveAction != CityAction.Migrate && !Building)
         {
             SetIncome(CountDomain.FitByte(checked((GetCropCount() * 2) + (Size * 5))));
             if (ActiveAction is CityAction.None or CityAction.Trade)
@@ -1021,9 +1021,9 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         if (!EditMode)
         {
-            int? count = GetRazed()
+            int? count = IsRazed
                 ? 0
-                : GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
+                : Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
                     ? base.Resource.CropLocations.Count
                     : null;
 
@@ -1046,9 +1046,9 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         if (player != Player && player != PlayerId.Independent)
         {
-            int? race = PlayerIdExtensions.ToOriginal(Player) > 0 ? GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace : GetRace();
+            int? race = PlayerIdExtensions.ToOriginal(Player) > 0 ? Engine.StrategicMap.Players.GetPlayers(Player).PlayerRace : GetRace();
 
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             int playerRelationValue = strategicMap.Races.GetRace(race).GetPlayerRelationValue(player);
             strategicMap.Races.GetRace(race).SetPlayerRelationValue(player, relationValue: playerRelationValue + -5);
         }
@@ -1170,35 +1170,35 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:955
     public void ListEnhancementsInfo(DelphiStringCollection list)
     {
-        _ = list.Add(Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_upgradeLevelFormat), args: [UpgradeLevel.ToString(CultureInfo.InvariantCulture)]));
+        _ = list.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_upgradeLevelFormat), args: [UpgradeLevel.ToString(CultureInfo.InvariantCulture)]));
         if (WallType == 1)
         {
-            _ = list.Add(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WoodenWallText));
+            _ = list.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.WoodenWallText));
         }
 
         if (WallType == 2)
         {
-            _ = list.Add(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.StoneWallText));
+            _ = list.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.StoneWallText));
         }
 
         if (Enchantments.Contains(CityEnchantmentIds.FountainOfLife))
         {
-            _ = list.Add($"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FountainOfLifeText)} {AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.EnchantmentText)}");
+            _ = list.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.FountainOfLifeText)} {AbilityRules.TranslateResourceString(Engine, text: GameTables.EnchantmentText)}");
         }
 
         if (Enchantments.Contains(CityEnchantmentIds.GoldRush))
         {
-            _ = list.Add($"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.GoldRushText)} {AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.EnchantmentText)}");
+            _ = list.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.GoldRushText)} {AbilityRules.TranslateResourceString(Engine, text: GameTables.EnchantmentText)}");
         }
 
         if (Enchantments.Contains(CityEnchantmentIds.AntiMagicShell))
         {
-            _ = list.Add($"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.AntiMagicShellText)} {AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.EnchantmentText)}");
+            _ = list.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.AntiMagicShellText)} {AbilityRules.TranslateResourceString(Engine, text: GameTables.EnchantmentText)}");
         }
 
         if (Enchantments.Contains(CityEnchantmentIds.Warmonger))
         {
-            _ = list.Add($"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WarmongerText)} {AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.EnchantmentText)}");
+            _ = list.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.WarmongerText)} {AbilityRules.TranslateResourceString(Engine, text: GameTables.EnchantmentText)}");
         }
     }
 
@@ -1239,23 +1239,23 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 int hexLevel = armies[i].HexLevel;
                 int hexY = armies[i].HexY;
                 int hexX = armies[i].HexX;
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 if (strategicMap.VisibleForPlayer(hexX, hexY, hexLevel, player: strategicMap.SeatedPlayer))
                 {
                     ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-                    animation.SetImageSequence(GetEngine().GamePack.AbilityControl[AbilityId.Healing].ImageSequences.ImageSequences[0]);
+                    animation.SetImageSequence(Engine.GamePack.AbilityControl[AbilityId.Healing].ImageSequences.ImageSequences[0]);
                     animation.AnimationLevel = 27;
                     int hexLevel2 = armies[i].HexLevel;
                     int hexY2 = armies[i].HexY;
                     int hexX2 = armies[i].HexX;
-                    _ = GetEngine().StrategicMap.PlaceHex(animation, hexX2, hexY2, mapLevel: hexLevel2);
-                    bool condition = playSound || armies[i].Army.Player == GetEngine().StrategicMap.SeatedPlayer;
+                    _ = Engine.StrategicMap.PlaceHex(animation, hexX2, hexY2, mapLevel: hexLevel2);
+                    bool condition = playSound || armies[i].Army.Player == Engine.StrategicMap.SeatedPlayer;
                     if (!condition)
                     {
                         int hexLevel3 = armies[i].HexLevel;
                         int hexY3 = armies[i].HexY;
                         int hexX3 = armies[i].HexX;
-                        condition = GetEngine().StrategicMap.Watching(hexX3, hexY3, mapLevel: hexLevel3, radius: 1);
+                        condition = Engine.StrategicMap.Watching(hexX3, hexY3, mapLevel: hexLevel3, radius: 1);
                     }
 
                     playSound = condition;
@@ -1267,7 +1267,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
         if (playSound)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Healing].SfxLibrary.Play(0);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Healing].SfxLibrary.Play(0);
         }
 
         armies.Dispose();
@@ -1277,7 +1277,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1015
     public void UpdateAIMigration()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Day != 0 && !strategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             if (PlayerIdExtensions.ToOriginal(Player) > 0)
@@ -1308,11 +1308,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                         if (itemRelation.Relation is Session.Status.Polite or Session.Status.Friendly)
                         {
                             MigrationItem itemRace = selection.GetItems(itemIndex);
-                            bool passed = GetEngine().StrategicMap.Players.RaceToPlayer(itemRace.Race) is null;
+                            bool passed = Engine.StrategicMap.Players.RaceToPlayer(itemRace.Race) is null;
                             if (!passed)
                             {
                                 MigrationItem migrationItem = selection.GetItems(itemIndex);
-                                Player? player = GetEngine().StrategicMap.Players.GetPlayers(Player);
+                                Player? player = Engine.StrategicMap.Players.GetPlayers(Player);
                                 passed = migrationItem.Race == player.PlayerRace;
                             }
 
@@ -1324,7 +1324,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                         }
 
                         candidateValue += selection.GetItems(itemIndex).Time;
-                        if (candidateValue > bestValue || (candidateValue == bestValue && GetEngine().StrategicMap.Random(2) == 1))
+                        if (candidateValue > bestValue || (candidateValue == bestValue && Engine.StrategicMap.Random(2) == 1))
                         {
                             bestValue = candidateValue;
                             bestIndex = itemIndex;
@@ -1366,7 +1366,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1081
     public void ValidateAICityAction()
     {
-        bool condition = PlayerIdExtensions.ToOriginal(Player) > 0 && GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerType != PlayerType.Human && ((Modes.WarMode | Modes.Razed) & Mode) == Modes.None;
+        bool condition = PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players.GetPlayers(Player).PlayerType != PlayerType.Human && ((Modes.WarMode | Modes.Razed) & Mode) == Modes.None;
         if (condition)
         {
             CityAction activeAction = ActiveAction;
@@ -1375,7 +1375,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
         if (condition)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             Status playerRelation = strategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
             bool contains = playerRelation is >= Session.Status.Hostile and <= Session.Status.Neutral;
             if (contains)
@@ -1446,13 +1446,13 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
         return level < Size
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_maxUpgradeLevelReachedText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_maxUpgradeLevelReachedText));
     }
 
     // City.pas:1371
     public bool Upgrade(bool queue)
     {
-        if (CanUpgrade(queue).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanUpgrade(queue).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
         {
             ProductionItem item = new(null)
             {
@@ -1498,13 +1498,13 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
         return level != 2
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_maxFortifyLevelReachedText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_maxFortifyLevelReachedText));
     }
 
     // City.pas:1415
     public bool Fortify(bool queue)
     {
-        if (CanFortify(queue).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanFortify(queue).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
         {
             ProductionItem item = new(null)
             {
@@ -1542,7 +1542,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1475
     public bool Trade(bool queue)
     {
-        if (CanTrade(queue).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanTrade(queue).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
         {
             ProductionItem item = new(null)
             {
@@ -1569,7 +1569,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1499
     public bool Loot()
     {
-        if (CanLoot().IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanLoot().IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
         {
             ProductionItem item = new(null)
             {
@@ -1630,7 +1630,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         bool result;
         if (Race != race)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             result = RaceInCity(race, player: Player, strategicMap: strategicMap);
             // The scan starts at the last player and stops before slot 0.
             int otherPlayers = strategicMap.Players.Count - 1;
@@ -1649,7 +1649,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1561
     public bool Migrate(int race)
     {
-        if (CanMigrate(race).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanMigrate(race).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
         {
             ProductionItem item = new(null)
             {
@@ -1675,7 +1675,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 Holder = CreationHolder(),
                 Race = race,
                 Time = time,
-                Relation = GetEngine().StrategicMap.Races.GetRace(race).GetPlayerRelation(Player)
+                Relation = Engine.StrategicMap.Races.GetRace(race).GetPlayerRelation(Player)
             }
             : null;
     }
@@ -1684,9 +1684,9 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     public MigrationList CreateMigrationSelection()
     {
         MigrationList result = new(null) { Holder = CreationHolder() };
-        for (int raceNumber = 0, last = GetEngine().StrategicMap.Races.Count - 1; raceNumber <= last; raceNumber++)
+        for (int raceNumber = 0, last = Engine.StrategicMap.Races.Count - 1; raceNumber <= last; raceNumber++)
         {
-            if (GetEngine().StrategicMap.Races.GetRace(raceNumber).Enabled)
+            if (Engine.StrategicMap.Races.GetRace(raceNumber).Enabled)
             {
                 MigrationItem? item = CreateMigrationItem(raceNumber.TruncateToSByte());
                 if (item is not null && item.Relation is >= Session.Status.Neutral and <= Session.Status.Friendly)
@@ -1709,11 +1709,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         if (Player != PlayerId.Independent)
         {
             CivilStatus status = GetCivilStatus();
-            if (status is CivilStatus.Unruly or CivilStatus.Unrest && !GetRazed())
+            if (status is CivilStatus.Unruly or CivilStatus.Unrest && !IsRazed)
             {
                 int chance = status == CivilStatus.Unruly ? 50 : 10;
 
-                if (chance >= GetEngine().StrategicMap.Random(100))
+                if (chance >= Engine.StrategicMap.Random(100))
                 {
                     _ = MoveArmiesOutOfCity(MoveOutOfCitySelections.None);
                     CityRebellionEventLog log = new(null, holder: CreationHolder())
@@ -1747,7 +1747,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:1681
     public void GenerateDefenders()
     {
-        if (!GetRazed() && _defendersMode != DefendersGenerateMode.None && !Mode.Contains(Modes.WarMode) && Player == PlayerId.Independent)
+        if (!IsRazed && _defendersMode != DefendersGenerateMode.None && !Mode.Contains(Modes.WarMode) && Player == PlayerId.Independent)
         {
             ArmyHSList armies = new(null)
             {
@@ -1756,7 +1756,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             _ = ListArmies(armies);
             if (_defendersMode == DefendersGenerateMode.Random)
             {
-                _defendersMode = (DefendersGenerateMode)(GetEngine().Random.Next(3) + 2);
+                _defendersMode = (DefendersGenerateMode)(Engine.Random.Next(3) + 2);
             }
 
             int defenderValue = (((int)_defendersMode - 2) * 25) + 25;
@@ -1768,11 +1768,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
             if (defenderValue > 0)
             {
-                GetEngine().Random.Seed = GetEngine().StrategicMap.Random(1_048_575);
-                RaceResource? raceResource = GetEngine().GamePack.RaceResources.GetRaceResource(Race);
+                Engine.Random.Seed = Engine.StrategicMap.Random(1_048_575);
+                RaceResource? raceResource = Engine.GamePack.RaceResources.GetRaceResource(Race);
                 int hexLevel = HexLevel;
                 int hexY = HexY;
-                _ = AbilityRules.PlaceRandomUnits(HexX, hexY, mapLevel: hexLevel, player: PlayerId.Independent, unitIndexes: raceResource.UnitIndexes, level: UpgradeLevel, budget: defenderValue, types: UnitTypes.Humanoid | UnitTypes.Creature, engine: GetEngine());
+                _ = AbilityRules.PlaceRandomUnits(HexX, hexY, mapLevel: hexLevel, player: PlayerId.Independent, unitIndexes: raceResource.UnitIndexes, level: UpgradeLevel, budget: defenderValue, types: UnitTypes.Humanoid | UnitTypes.Creature, engine: Engine);
             }
 
             armies.Dispose();
@@ -1783,22 +1783,22 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     public void ListIncomeInfo(DelphiStringCollection names, DelphiStringCollection values)
     {
         int income = Size * 5;
-        _ = names.Add(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.BaseIncomeText));
+        _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.BaseIncomeText));
         _ = values.Add(income.ToString(CultureInfo.InvariantCulture));
         income += GetCropCount() * 2;
         int cropCount = GetCropCount();
-        _ = names.Add(Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_cropFieldsFormat), args: [cropCount.ToString(CultureInfo.InvariantCulture)]));
+        _ = names.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_cropFieldsFormat), args: [cropCount.ToString(CultureInfo.InvariantCulture)]));
         _ = values.Add((GetCropCount() * 2).ToString(CultureInfo.InvariantCulture));
         if (ActiveAction is CityAction.None or CityAction.Trade)
         {
-            _ = names.Add(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducingMerchandiseText));
+            _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingMerchandiseText));
             _ = values.Add(Round(income * 0.25).ToString(CultureInfo.InvariantCulture));
             income += Round(income * 0.25);
         }
 
         if (Enchantments.Contains(CityEnchantmentIds.GoldRush))
         {
-            _ = names.Add(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.GoldRushText));
+            _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.GoldRushText));
             _ = values.Add(income.ToString(CultureInfo.InvariantCulture));
         }
     }
@@ -1818,20 +1818,20 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         if (Player != PlayerId.Independent && Race >= 0)
         {
-            Status playerRelation = GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
-            string status = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.StatusTexts[(int)playerRelation]);
-            _ = list.Add(Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_raceRelationFormat), args: [status]));
+            Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
+            string status = AbilityRules.TranslateResourceString(Engine, text: GameTables.StatusTexts[(int)playerRelation]);
+            _ = list.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_raceRelationFormat), args: [status]));
             if (TerrainType.Value is { } penaltyTerrain && RaceTerrain[Race].Penalty.Contains(penaltyTerrain.ToFlag()))
             {
-                string terrainPenaltyX = AbilityRules.TranslateResourceString(GetEngine(), text: s_terrainPenaltyFormat);
-                string terrainType = GetEngine().GamePack.TerrainTypes[penaltyTerrain.ToOriginal()];
+                string terrainPenaltyX = AbilityRules.TranslateResourceString(Engine, text: s_terrainPenaltyFormat);
+                string terrainType = Engine.GamePack.TerrainTypes[penaltyTerrain.ToOriginal()];
                 _ = list.Add(Format(terrainPenaltyX, args: [terrainType]));
             }
 
             if (TerrainType.Value is { } bonusTerrain && RaceTerrain[Race].Bonus.Contains(bonusTerrain.ToFlag()))
             {
-                string terrainBonusX = AbilityRules.TranslateResourceString(GetEngine(), text: s_terrainBonusFormat);
-                string terrainType = GetEngine().GamePack.TerrainTypes[bonusTerrain.ToOriginal()];
+                string terrainBonusX = AbilityRules.TranslateResourceString(Engine, text: s_terrainBonusFormat);
+                string terrainType = Engine.GamePack.TerrainTypes[bonusTerrain.ToOriginal()];
                 _ = list.Add(Format(terrainBonusX, args: [terrainType]));
             }
 
@@ -1869,19 +1869,19 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             {
                 if (predictor.GetSuperiority() / 4 >= 75)
                 {
-                    string strong = AbilityRules.TranslateResourceString(GetEngine(), text: s_strongText);
-                    _ = list.Add(Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_occupationForcesFormat), args: [strong]));
+                    string strong = AbilityRules.TranslateResourceString(Engine, text: s_strongText);
+                    _ = list.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_occupationForcesFormat), args: [strong]));
                 }
                 else
                 {
-                    string average = AbilityRules.TranslateResourceString(GetEngine(), text: s_averageText);
-                    _ = list.Add(Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_occupationForcesFormat), args: [average]));
+                    string average = AbilityRules.TranslateResourceString(Engine, text: s_averageText);
+                    _ = list.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_occupationForcesFormat), args: [average]));
                 }
             }
             else
             {
-                string weak = AbilityRules.TranslateResourceString(GetEngine(), text: s_weakText);
-                _ = list.Add(Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_occupationForcesFormat), args: [weak]));
+                string weak = AbilityRules.TranslateResourceString(Engine, text: s_weakText);
+                _ = list.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_occupationForcesFormat), args: [weak]));
             }
 
             // The predictor borrows the scope rebels, so it lets go before the list discards them.
@@ -1898,7 +1898,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             Status relation = Mode.Contains(Modes.Anarchy)
                 ? Session.Status.Hostile
-                : GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
+                : Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
 
             int score = relation switch
             {
@@ -2038,7 +2038,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         UpgradeLevel = level;
         if (Race >= 0)
         {
-            RaceResource? raceResource = GetEngine().GamePack.RaceResources.GetRaceResource(Race);
+            RaceResource? raceResource = Engine.GamePack.RaceResources.GetRaceResource(Race);
             foreach (CatalogSlot<int> unitRow in CatalogSequence.Reverse(raceResource.UnitIndexes.Items))
             {
                 int slot = unitRow.Slot;
@@ -2048,7 +2048,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     if (Production.UnitProductions.IndexOf(unitIndex) == -1)
                     {
                         int unitIndexForResource = raceResource.UnitIndexes.Items[slot];
-                        UnitResource? unitResource = GetEngine().GamePack.UnitResources.GetUnitResource(unitIndexForResource);
+                        UnitResource? unitResource = Engine.GamePack.UnitResources.GetUnitResource(unitIndexForResource);
                         int unitLevel = UnitLevelToCityLevel(unitResource.Level);
                         if (unitLevel != -1 && unitLevel <= UpgradeLevel)
                         {
@@ -2094,24 +2094,27 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     }
 
     // City.pas:2234
-    public int GetObtainValue()
+    public int ObtainValue
     {
-        int sizeForUpgrade = Size;
-        int result = UpgradePrices[sizeForUpgrade - 1] * UpgradeLevel;
-        if (WallType == 1)
+        get
         {
-            int sizeForWood = Size;
-            result += WoodWallPrices[sizeForWood - 1];
-        }
+            int sizeForUpgrade = Size;
+            int result = UpgradePrices[sizeForUpgrade - 1] * UpgradeLevel;
+            if (WallType == 1)
+            {
+                int sizeForWood = Size;
+                result += WoodWallPrices[sizeForWood - 1];
+            }
 
-        if (WallType == 2)
-        {
-            int sizeForWood = Size;
-            int sizeForStone = Size;
-            return result + WoodWallPrices[sizeForWood - 1] + StoneWallPrices[sizeForStone - 1];
-        }
+            if (WallType == 2)
+            {
+                int sizeForWood = Size;
+                int sizeForStone = Size;
+                return result + WoodWallPrices[sizeForWood - 1] + StoneWallPrices[sizeForStone - 1];
+            }
 
-        return result;
+            return result;
+        }
     }
 
     // City.pas:2241. The gems for which the city joins the player, and null when it does not join.
@@ -2141,8 +2144,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
             if (canJoin)
             {
-                int quarterObtainValue = GetObtainValue() / 4;
-                Status relation = GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(player);
+                int quarterObtainValue = ObtainValue / 4;
+                Status relation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(player);
                 result += JoinPercentByStatus[(int)relation] * quarterObtainValue / 100;
             }
             else
@@ -2152,7 +2155,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
         else
         {
-            Status playerRelation = GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(player);
+            Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(player);
             result = playerRelation is Session.Status.Polite or Session.Status.Friendly ? 0 : null;
         }
 
@@ -2169,16 +2172,16 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             {
                 request.Object = NegotiateObject.City;
                 string name = GetName();
-                request.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_cityJoinHeaderFormat), args: [name]);
+                request.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_cityJoinHeaderFormat), args: [name]);
                 request.Gold = amount;
                 if (request.Gold == 0)
                 {
-                    string cityFreeJoin = AbilityRules.TranslateResourceString(GetEngine(), text: s_cityFreeJoinText);
+                    string cityFreeJoin = AbilityRules.TranslateResourceString(Engine, text: s_cityFreeJoinText);
                     request.JoinMessage.Text = cityFreeJoin;
                 }
                 else
                 {
-                    string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_cityTributeJoinFormat), args: [request.Gold.ToString(CultureInfo.InvariantCulture)]);
+                    string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_cityTributeJoinFormat), args: [request.Gold.ToString(CultureInfo.InvariantCulture)]);
                     request.JoinMessage.Text = format;
                 }
 
@@ -2203,7 +2206,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             int? amount = JoinAmount(offer.Player);
             if (offer.Offer == NegotiateTokenEvent.NegotiateOffer.OfferBribe && amount <= offer.Gold)
             {
-                if (GetEngine().StrategicMap.Players.GetPlayers(offer.Player).Gems >= offer.Gold)
+                if (Engine.StrategicMap.Players.GetPlayers(offer.Player).Gems >= offer.Gold)
                 {
                     SetPlayer(offer.Player);
                     ArmyHSList armies = new(null)
@@ -2222,15 +2225,15 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     armies.Dispose();
                     LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = Player };
                     string name = GetName();
-                    log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_overthrownFormat), args: [name]);
+                    log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_overthrownFormat), args: [name]);
                     log.SetLocation(level: HexLevel, y: HexY, x: HexX);
                     EventLog.DistributeLocationEventLog(y: HexY, mapLevel: HexLevel, x: HexX, log: log, player: Player, execute: false);
                     offer.Accept();
                 }
                 else
                 {
-                    string notEnoughGold = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText);
-                    GetEngine().StrategicMap.ShowMessage(notEnoughGold);
+                    string notEnoughGold = AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText);
+                    Engine.StrategicMap.ShowMessage(notEnoughGold);
                 }
             }
             else
@@ -2273,7 +2276,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 defenders.Add($"{defender.UnitId}:{RaceNumber.ToOriginal(defender.GetRace())}:{defender.GetAlignment()}");
             }
 
-            combatProbe($"combat-relation day={GetEngine().StrategicMap.Day} cityRace={Race} attacker={PlayerIdExtensions.ToOriginal(player)} relation={result} defenders={string.Join(",", values: defenders)}");
+            combatProbe($"combat-relation day={Engine.StrategicMap.Day} cityRace={Race} attacker={PlayerIdExtensions.ToOriginal(player)} relation={result} defenders={string.Join(",", values: defenders)}");
         }
 
         units.Dispose();
@@ -2303,13 +2306,13 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         if (info.Requests.Contains(BattleFieldInfoRequests.EffectiveStrength) && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
             int strengthPenalty = 5_000;
-            Status playerRelation = GetEngine().StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
+            Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
             if (playerRelation is Session.Status.Hostile or Session.Status.Wary)
             {
                 strengthPenalty *= 2;
             }
 
-            DiplomaticRelation relation = AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: 0, engine: GetEngine());
+            DiplomaticRelation relation = AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: 0, engine: Engine);
             if (info.FriendlyRelations.Contains(relation.ToFlag()))
             {
                 friendlyStrength -= strengthPenalty;
@@ -2327,13 +2330,13 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:2367
     public void UpdateVisibleForSeatedPlayer()
     {
-        bool visible = VisibleForPlayer(GetEngine().StrategicMap.SeatedPlayer);
+        bool visible = VisibleForPlayer(Engine.StrategicMap.SeatedPlayer);
         if (EnchantmentsVisible ^ visible)
         {
             EnchantmentsVisible = visible;
             if (Enchantments != CityEnchantmentIds.None)
             {
-                GetEngine().StrategicMap.GlobalMagicControl.TriggerChangedEvent();
+                Engine.StrategicMap.GlobalMagicControl.TriggerChangedEvent();
             }
         }
     }
@@ -2358,24 +2361,24 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 : null
             : hasRace
                 ? HexLevel == 0
-                    ? GetEngine().GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(image)
-                    : GetEngine().GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(undergroundImage)
+                    ? Engine.GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(image)
+                    : Engine.GamePack.RaceResources.GetRaceResource(Race).ImageLibrary.GetSafe(undergroundImage)
                 : null;
     }
 
     // City.pas:1806
     public void GenerateRebelUnits(UnitList units)
     {
-        int saved = GetEngine().Random.Seed;
-        GetEngine().Random.Seed = (HexX * 10) + GetEngine().StrategicMap.InitialRandomSeed + HexY;
+        int saved = Engine.Random.Seed;
+        Engine.Random.Seed = (HexX * 10) + Engine.StrategicMap.InitialRandomSeed + HexY;
         try
         {
-            _ = RandomUnits.FillWithRandomUnits(GetEngine().GamePack.RaceResources.GetRaceResource(Race).UnitIndexes, units.Units, level: 2, budget: Size * 25, types: UnitTypes.Humanoid | UnitTypes.Creature);
+            _ = RandomUnits.FillWithRandomUnits(Engine.GamePack.RaceResources.GetRaceResource(Race).UnitIndexes, units.Units, level: 2, budget: Size * 25, types: UnitTypes.Humanoid | UnitTypes.Creature);
         }
         finally
         {
             // The source restores the seed only after a fill that works (deviations.md section 274).
-            GetEngine().Random.Seed = saved;
+            Engine.Random.Seed = saved;
         }
     }
 
@@ -2466,7 +2469,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         UnitProduction leftProductionForLevel = leftProduction;
         int leftKey;
-        GamePack gamePack = leftProduction.GetEngine().GamePack;
+        GamePack gamePack = leftProduction.Engine.GamePack;
         if (gamePack.UnitResources.GetUnitResourceOrNull(leftProductionForLevel.UnitIndex) is not null)
         {
             leftKey = gamePack.UnitResources.GetUnitResource(leftProductionForLevel.UnitIndex).Level * 2;

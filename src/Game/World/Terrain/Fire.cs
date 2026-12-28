@@ -99,7 +99,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
     {
         if (_explosionFrame != 0)
         {
-            int frame = GetEngine().StrategicMap.Frame - _explosionFrame;
+            int frame = Engine.StrategicMap.Frame - _explosionFrame;
             // SetupExplosion found the sequence before it set the frame.
             if (frame >= 0 && frame < base.Resource.ImageSequenceList!.GetImageSequence(20)!.TotalSequenceFrames)
             {
@@ -146,7 +146,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
 
     public override void ClearTerrain(MapFieldVisit visit)
     {
-        if (GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             base.ClearTerrain(visit);
         }
@@ -192,10 +192,10 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
     // Structur.PAS:3509
     public override void MakeVisible(VisibilityList visibilityList)
     {
-        if (!Status.Contains(MapObjectStatuses.Visible) && _explosionFrame != 0 && GetEngine().StrategicMap.Frame == _explosionFrame)
+        if (!Status.Contains(MapObjectStatuses.Visible) && _explosionFrame != 0 && Engine.StrategicMap.Frame == _explosionFrame)
         {
             int hexX = HexX;
-            _ = AudioPlayback.PlaySample(AbilityRules.ExplosionSfx[(hexX + GetEngine().StrategicMap.Frame) % 2]);
+            _ = AudioPlayback.PlaySample(AbilityRules.ExplosionSfx[(hexX + Engine.StrategicMap.Frame) % 2]);
         }
 
         base.MakeVisible(visibilityList);
@@ -281,7 +281,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
         // The fire resources of the game set all have image sequences.
         if (base.Resource.ImageSequenceList!.GetImageSequence(20) is not null)
         {
-            _explosionFrame = delay + GetEngine().StrategicMap.Frame;
+            _explosionFrame = delay + Engine.StrategicMap.Frame;
         }
     }
 
@@ -290,12 +290,12 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
 
     // Structur.PAS:3549
     public bool CanDoDamage(UnitUserList units)
-        => units.FindLastIndex(static troop => !troop.GetImmunityTypes().Contains(DamageTypes.Fire)) >= 0;
+        => units.FindLastIndex(static troop => !troop.ImmunityTypes.Contains(DamageTypes.Fire)) >= 0;
 
     // Structur.PAS:3584
     public void ArmyPlaced(ArmyHexSprite armyHexSprite)
     {
-        if (!GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             armyHexSprite.Army.TriggerFireDamage();
         }
@@ -326,11 +326,11 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
                 if (walk.X >= 0 && walk.X < mapLevel.Width && walk.Y >= firstRow && walk.Y < mapLevel.Height)
                 {
                     int chance = MapField.IgnitionChance(mapLevel.GetField(walk.X, walk.Y));
-                    if (chance > GetEngine().StrategicMap.Random(1_000))
+                    if (chance > Engine.StrategicMap.Random(1_000))
                     {
-                        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+                        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
                         int hexLevel = HexLevel;
-                        Fire? fire = GetEngine().GamePack.FireControl.PlaceFire(walk.X, walk.Y, mapLevel: hexLevel, fireType: FireType.Large);
+                        Fire? fire = Engine.GamePack.FireControl.PlaceFire(walk.X, walk.Y, mapLevel: hexLevel, fireType: FireType.Large);
                         if (fire is not null)
                         {
                             fire.Player = Player;
@@ -388,9 +388,9 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
         // FireType
         public override void Dispose()
         {
-            if (EngineOrNull is not null && !GetEngine().GamePack.Status.Contains(HexSpriteSetStatuses.Destroying))
+            if (EngineOrNull is not null && !Engine.GamePack.Status.Contains(HexSpriteSetStatuses.Destroying))
             {
-                GetEngine().GamePack.FireControl.UnregisterFireResource(this);
+                Engine.GamePack.FireControl.UnregisterFireResource(this);
             }
 
             base.Dispose();
@@ -407,14 +407,14 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
         public override void AttachToEngineAfterChildren(GameEngine engine)
         {
             base.AttachToEngineAfterChildren(engine);
-            GetEngine().GamePack.FireControl.RegisterFireResource(this);
+            Engine.GamePack.FireControl.RegisterFireResource(this);
         }
 
         // Structur.PAS:3702
         public override int ResourceUserClassId() => Fire.ClassId;
 
         // Structur.PAS:3692
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.FireText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: GameTables.FireText);
 
     }
 }

@@ -16,7 +16,7 @@ public sealed partial class BattleEffectSprite
         ImageSequence? sequence;
         void SelectSequence(int number)
         {
-            GameEngine gameEngine = GetEngine();
+            GameEngine gameEngine = Engine;
             sequence = AbilityIndex == AbilityId.SpellCasting
                 ? gameEngine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.GetImageSequence(number)
                 : gameEngine.GamePack.AbilityControl[AbilityIndex].ImageSequences.GetImageSequence(number);
@@ -46,12 +46,12 @@ public sealed partial class BattleEffectSprite
                 BattleEffectType.DamDeath => 45,
                 BattleEffectType.None or BattleEffectType.Arrow or BattleEffectType.Rock or BattleEffectType.Comet or BattleEffectType.Touch or BattleEffectType.Breath or BattleEffectType.CometBall or BattleEffectType.Effect or BattleEffectType.FBExplosion or BattleEffectType.ScreenNESW or BattleEffectType.ScreenNS or BattleEffectType.Ray or BattleEffectType.Chain or BattleEffectType.Swarm or BattleEffectType.ScreenSwarm or BattleEffectType.SFOverlay or BattleEffectType.DamCold or BattleEffectType.SacredWrath or BattleEffectType.SWComet or BattleEffectType.Dispel or BattleEffectType.WallSmoke or BattleEffectType.Blood or BattleEffectType.AltArrow or BattleEffectType.Tremors or BattleEffectType.Geyser or BattleEffectType.GeyserWater or BattleEffectType.HailImpact or BattleEffectType.Cloud or BattleEffectType.CloudPuff or BattleEffectType.HitGround or BattleEffectType.HitWater or BattleEffectType.HighPrayer or BattleEffectType.PrayerGlow or BattleEffectType.Resurrect or BattleEffectType.FrostBeam or BattleEffectType.Frost or BattleEffectType.MindDecay or BattleEffectType.DecayLeg or BattleEffectType.ShockWave or BattleEffectType.DecayComet or BattleEffectType.SacFlame or BattleEffectType.Winds or BattleEffectType.SacFire or BattleEffectType.BreathDam or _ => 46,
             };
-            sequence = GetEngine().GamePack.ImageSequences.GetImageSequence(n);
+            sequence = Engine.GamePack.ImageSequences.GetImageSequence(n);
         }
 
         void ShowMovingLoop()
         {
-            GameEngine gameEngine = GetEngine();
+            GameEngine gameEngine = Engine;
             while (sequence is not null)
             {
                 index = sequence.GetFrameIndex(gameEngine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
@@ -304,7 +304,7 @@ public sealed partial class BattleEffectSprite
 
         void ShowAtStartLooped()
         {
-            GameEngine gameEngine = GetEngine();
+            GameEngine gameEngine = Engine;
             while (sequence is not null)
             {
                 index = sequence.GetFrameIndex(gameEngine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
@@ -356,7 +356,7 @@ public sealed partial class BattleEffectSprite
                 alpha = 0;
             }
 
-            GameEngine gameEngine = GetEngine();
+            GameEngine gameEngine = Engine;
             while (sequence is not null)
             {
                 index = sequence.GetFrameIndex(gameEngine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
@@ -482,7 +482,7 @@ public sealed partial class BattleEffectSprite
                 index = 0;
                 int i;
                 int j;
-                GameEngine engine = GetEngine();
+                GameEngine engine = Engine;
                 switch (EffectType)
                 {
                     case BattleEffectType.Arrow:

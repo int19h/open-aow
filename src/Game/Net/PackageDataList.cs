@@ -9,9 +9,6 @@ public sealed class PackageDataList
 {
     private readonly List<MemoryStream> _list = [];
 
-    // NetworkE.pas:883
-    public int GetCount() => _list.Count;
-
     // NetworkE.pas:888
     public MemoryStream this[int index] => _list[index];
 
@@ -37,7 +34,7 @@ public sealed class PackageDataList
     // NetworkE.pas:935
     public void Delete(int index) => _list.RemoveAt(index);
 
-    public int Count => GetCount();
+    public int Count => _list.Count;
 
     public sealed class PackageDataAccessor(PackageDataList target)
     {

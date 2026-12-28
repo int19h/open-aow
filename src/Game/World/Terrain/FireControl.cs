@@ -16,7 +16,7 @@ public sealed class FireControl(GamePack creator)
     {
         List<Fire.Resource> resources = [];
         resources.AddRange(_resources.Where(resource => resource.FireType == fireType));
-        Fire.Resource? result = resources.Count != 0 ? resources[Creator.GetEngine().Random.Next(resources.Count)] : null;
+        Fire.Resource? result = resources.Count != 0 ? resources[Creator.Engine.Random.Next(resources.Count)] : null;
 
         resources.Clear();
         return result;
@@ -30,7 +30,7 @@ public sealed class FireControl(GamePack creator)
         if (resource is not null)
         {
             Fire fire = resource.CreateResourceUser<Fire>();
-            StrategicMap strategicMap = Creator.GetEngine().StrategicMap;
+            StrategicMap strategicMap = Creator.Engine.StrategicMap;
             fire.Player = strategicMap.CurrentPlayer;
             if (!strategicMap.PlaceHex(fire, x, y, mapLevel))
             {

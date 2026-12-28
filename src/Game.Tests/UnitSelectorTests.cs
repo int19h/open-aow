@@ -21,7 +21,7 @@ public sealed class UnitSelectorTests
 
         public override int UnitGraphicsResourceIndex => 0;
 
-        public override int GetHits() => _hits;
+        public override int Hits => _hits;
 
         public override int GetHitPoints() => _hitPoints;
     }

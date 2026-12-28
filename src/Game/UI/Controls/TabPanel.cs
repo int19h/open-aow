@@ -195,16 +195,6 @@ public sealed partial class TabPanel : Control
         return key;
     }
 
-    // AoWTabPanel.pas:85
-    public void SetImageLibraryButton(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryButton)
-        {
-            Valid = false;
-            _imageLibraryButton = value;
-        }
-    }
-
     // AoWTabPanel.pas:94
     public void SetImageLibraryUIndex(int value)
     {
@@ -258,7 +248,18 @@ public sealed partial class TabPanel : Control
     public int Selected { get => _selected; set => SetIndex(value); }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryButton { get => _imageLibraryButton; set => SetImageLibraryButton(value); }
+    public InterfaceImageLibrary? ImageLibraryButton
+    {
+        get => _imageLibraryButton;
+        set
+        {
+            if (value != _imageLibraryButton)
+            {
+                Valid = false;
+                _imageLibraryButton = value;
+            }
+        }
+    }
 
     [Published]
     public int ImageLibraryIndexDown { get => _imageLibraryIndexDown; set => SetILDIndex(value); }

@@ -80,9 +80,6 @@ public abstract class CustomNode : EngineObject, IOwner
     // Engine.pas:594
     public abstract void SetChild(int index, EngineObject? child);
 
-    // Engine.pas:595
-    public abstract int GetCount();
-
     // Engine.pas:2661
     public virtual void PersistChildren(IPersister persister) => persister.Children("Children", children: new NodeChildren(this));
 
@@ -214,7 +211,7 @@ public abstract class CustomNode : EngineObject, IOwner
         base.Dispose();
     }
 
-    public int Count => GetCount();
+    public abstract int Count { get; }
 
     public sealed class ChildrenAccessor(CustomNode target)
     {

@@ -927,7 +927,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 (StrategicMap? map, FileLogRecord? recorded) = UI.Engine.CreatePreviewHsm<StrategicMap>(SaveFileNameEdit.Text, profile: GameProfile.WorldMap, dropped: dropped);
                 if (map is not null)
                 {
-                    int count = map.Players.GetCount();
+                    int count = map.Players.Count;
                     SavedPlayersLabel.Text = (count - 1).ToString(CultureInfo.InvariantCulture);
                     switch (map.MapContainer.Width)
                     {

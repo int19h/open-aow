@@ -665,7 +665,7 @@ public sealed class QuantityWrapTests
     {
         public override int? TotalDuration => 300;
 
-        public override DurationMode GetDurationMode() => DurationMode.CombatTurn;
+        public override DurationMode DurationMode => DurationMode.CombatTurn;
     }
 
     private sealed class OwnerCombat(AbilityOwner owner) : CombatObject(null)

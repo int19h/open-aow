@@ -23,14 +23,14 @@ public class RangedAttackCombatAction(CustomNode? owner) : DamageCombatAction(ow
     }
 
     // AoWAb.PAS:4643
-    public override string GetName() => GetEngine().GamePack.AbilityControl[AbilityId].GetName(null);
+    public override string GetName() => Engine.GamePack.AbilityControl[AbilityId].GetName(null);
 
     // AoWAb.PAS:4647
     public override bool Play(CombatViewer viewer)
     {
         if (viewer.Time == 1)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId].SfxLibrary.Play(0);
+            _ = Engine.GamePack.AbilityControl[AbilityId].SfxLibrary.Play(0);
         }
 
         return base.Play(viewer);
@@ -42,7 +42,7 @@ public class RangedAttackCombatAction(CustomNode? owner) : DamageCombatAction(ow
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == TargetId && viewer.Time != 0)
         {
-            GetEngine().GamePack.AbilityControl[AbilityId].ImageSequences.ShowLooped(40, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+            Engine.GamePack.AbilityControl[AbilityId].ImageSequences.ShowLooped(40, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
         }
     }
 }

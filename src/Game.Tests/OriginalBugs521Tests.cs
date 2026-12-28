@@ -79,15 +79,15 @@ public sealed class OriginalBugs521Tests
     {
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         public override int GetHitPoints() => 10;
 
-        public override int GetHits() => 10;
+        public override int Hits => 10;
 
         public override int UnitGraphicsResourceIndex => 0;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
@@ -96,7 +96,7 @@ public sealed class OriginalBugs521Tests
 
     private sealed class PaidEnchantment(int upkeep) : GlobalEnchantment(null)
     {
-        public override int GetUpkeep() => upkeep;
+        public override int Upkeep => upkeep;
 
         public override string GetName() => $"Upkeep {upkeep}";
     }
@@ -240,8 +240,8 @@ public sealed class OriginalBugs521Tests
         map.Map.TokenManager!.Initialize(map.Map.PlayerCommunicator);
         map.Map.CurrentPlayer = PlayerId.Player1;
         Hero hero = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
-        typeof(Hero).GetProperty(nameof(Hero.CastingSpellId))!.SetValue(hero, value: isCasting ? SpellId.Flood : null);
-        Assert.False(map.Map.Players.GetPlayers(PlayerId.Player1)!.GetBusy());
+        MemberNames.Field(typeof(Hero), name: "_castingSpellId")!.SetValue(hero, value: isCasting ? SpellId.Flood : null);
+        Assert.False(map.Map.Players.GetPlayers(PlayerId.Player1)!.IsBusy);
 
         Assert.Equal(queues, actual: hero.CancelCasting());
         Assert.Equal(queues ? 1 : 0, map.Map.TokenManager!.GetTokenControl(PlayerId.Player1)!.Count);

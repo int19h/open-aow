@@ -24,7 +24,7 @@ public class AltarOfPestilence(CustomNode? owner) : Altar(owner)
         public override int ResourceUserClassId() => AltarOfPestilence.ClassId;
 
         // AltPest.pas:49
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_altarOfPestilenceText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_altarOfPestilenceText);
 
         private static readonly string s_altarOfPestilenceText = "Altar of Pestilence";
 

@@ -9,9 +9,6 @@ public sealed class DisplayModeList
     // GFXE.pas:12629
     internal DisplayModeItem this[int index] => _list[index];
 
-    // GFXE.pas:12634
-    internal int GetCount() => _list.Count;
-
     // GFXE.pas:12611
     public DisplayModeList() => _list = [];
 
@@ -45,6 +42,6 @@ public sealed class DisplayModeList
     }
 
     public ItemsAccessor Items => new(this);
-    public int Count => GetCount();
+    public int Count => _list.Count;
 
 }

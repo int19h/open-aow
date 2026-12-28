@@ -77,7 +77,7 @@ public sealed partial class UnitWindow
             }
 
             UI.UnitWindow.BottomCloseButton.Aligned = false;
-            switch (selectedUnit.GetUnitType())
+            switch (selectedUnit.UnitType)
             {
                 case UnitType.Creature:
                     string creature = UI.Engine.TranslateResourceString(s_creatureText);
@@ -238,7 +238,7 @@ public sealed partial class UnitWindow
                 if (selectedHero.GetCastingPointsMax() > 0)
                 {
                     UI.UnitWindow.ManaLabel.Visible = true;
-                    int castingPoints = selectedHero.GetCastingPoints();
+                    int castingPoints = selectedHero.CastingPoints;
                     int castingPointsMax = selectedHero.GetCastingPointsMax();
                     UI.UnitWindow.ManaLabel.Text = $"{castingPoints.ToString(CultureInfo.InvariantCulture)}/{castingPointsMax.ToString(CultureInfo.InvariantCulture)}";
                     UI.UnitWindow.ManaIcon.Visible = true;
@@ -251,7 +251,7 @@ public sealed partial class UnitWindow
                 UI.UnitWindow.LevelLabel.Text = $"{level} {hLevel.ToString(CultureInfo.InvariantCulture)}";
                 UI.UnitWindow.InfoLeaderPanel.Visible = true;
                 UI.UnitWindow.InfoTextPanel.Visible = false;
-                string nickname = selectedHero.GetNickname();
+                string nickname = selectedHero.Nickname;
                 UI.UnitWindow.UnitNameLabel.Text = $"{selectedHero.HeroName} {nickname}";
             }
 
@@ -431,11 +431,11 @@ public sealed partial class UnitWindow
             if (selectedUnit is not null)
             {
                 int hitPoints = selectedUnit.GetHitPoints();
-                int hits = selectedUnit.GetHits();
+                int hits = selectedUnit.Hits;
                 UI.UnitWindow.UnitHitsLabel.Text = $"{hitPoints.ToString(CultureInfo.InvariantCulture)}/{hits.ToString(CultureInfo.InvariantCulture)}";
                 if (UI.Engine.StrategicMap.CombatMap is null)
                 {
-                    int movePoints = selectedUnit.GetMovePoints();
+                    int movePoints = selectedUnit.MovePoints;
                     int moves = selectedUnit.Moves;
                     UI.UnitWindow.UnitMovesLabel.Text = $"{movePoints.ToString(CultureInfo.InvariantCulture)}/{moves.ToString(CultureInfo.InvariantCulture)}";
                 }
@@ -456,7 +456,7 @@ public sealed partial class UnitWindow
                 UI.UnitWindow.UnitDefenseLabel.Text = defense.ToString(CultureInfo.InvariantCulture);
                 int resistance = selectedUnit.GetResistance();
                 UI.UnitWindow.UnitResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
-                MoveTypes moveTypes = selectedUnit.GetMoveTypes();
+                MoveTypes moveTypes = selectedUnit.MoveTypes;
                 int moveIconIndex = UI.General.MoveTypesToInt32(moveTypes);
                 UI.UnitWindow.UnitMovesIcon.CurrentImage = moveIconIndex;
                 if (selectedUnit.GetManaUpkeep() > 0)
@@ -503,11 +503,11 @@ public sealed partial class UnitWindow
                 UI.UnitWindow.AbilityAbilityList.Items.Clear();
                 UI.UnitWindow.AbilityTypeList.Items.Clear();
                 UI.UnitWindow.AbilitySourceList.Items.Clear();
-                Troop.Morale morale = selectedUnit.GetMorale();
+                Troop.Morale morale = selectedUnit.CurrentMorale;
                 string moraleText = UI.Engine.TranslateResourceString(s_moraleTexts[(int)morale]);
                 string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_moraleFormat), arguments: [moraleText]);
                 MoraleLabel.Text = format;
-                UnitType unitType = selectedUnit.GetUnitType();
+                UnitType unitType = selectedUnit.UnitType;
                 MoraleLabel.Visible = unitType != UnitType.Machine;
                 if (UI.Engine.StrategicMap.CombatMap is null)
                 {

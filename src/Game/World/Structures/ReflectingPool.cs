@@ -45,7 +45,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
         base.Activate();
         if (Player is not null)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(Player).KnownStructures.AddChild(this);
+            _ = Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.AddChild(this);
         }
     }
 
@@ -56,7 +56,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
         DeactivatePoolCentering();
         if (Player is not null)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(Player).KnownStructures.RemoveChild(this);
+            _ = Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.RemoveChild(this);
         }
     }
 
@@ -67,17 +67,17 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
         {
             if (Player is not null)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).KnownStructures.RemoveChild(this);
+                _ = Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.RemoveChild(this);
             }
 
             base.SetPlayer(player);
             if (Player is not null)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).KnownStructures.AddChild(this);
+                _ = Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.AddChild(this);
             }
 
             UpdateReflectingPoolsExploration();
-            if (Player is not null && Player == GetEngine().StrategicMap.SeatedPlayer && GetEngine().StrategicMap.Players.GetPlayers(Player).KnownStructures.Count == 1)
+            if (Player is not null && Player == Engine.StrategicMap.SeatedPlayer && Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.Count == 1)
             {
                 ActivatePoolCentering();
             }
@@ -98,7 +98,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     {
         if (Status.Contains(MapObjectStatuses.PlacedOnMap))
         {
-            int range = Status.Contains(MapObjectStatuses.Activated) && GetEngine().StrategicMap.SeatedPlayer is not null ? PoolVisionPlayer(GetEngine().StrategicMap.SeatedPlayer) ? VisibilityRange() : 0
+            int range = Status.Contains(MapObjectStatuses.Activated) && Engine.StrategicMap.SeatedPlayer is not null ? PoolVisionPlayer(Engine.StrategicMap.SeatedPlayer) ? VisibilityRange() : 0
                 : 0;
 
             if (range != UnfogRange)
@@ -110,7 +110,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                         if (base.Resource.TerrainList.GetTerrain(hexNumber).Value is not null)
                         {
                             (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber);
-                            _ = GetEngine().StrategicMap.FogArea(x, y, Owner.HexLevel, range: UnfogRange);
+                            _ = Engine.StrategicMap.FogArea(x, y, Owner.HexLevel, range: UnfogRange);
                         }
                     }
                 }
@@ -123,7 +123,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                         if (base.Resource.TerrainList.GetTerrain(hexNumber).Value is not null)
                         {
                             (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber);
-                            _ = GetEngine().StrategicMap.UnFogArea(x, y, Owner.HexLevel, range: UnfogRange);
+                            _ = Engine.StrategicMap.UnFogArea(x, y, Owner.HexLevel, range: UnfogRange);
                         }
                     }
                 }
@@ -136,7 +136,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     {
         if (Status.Contains(MapObjectStatuses.PlacedOnMap))
         {
-            for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+            for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
             {
                 if (PoolVisionPlayer(PlayerId.FromOriginal((sbyte)playerNumber)))
                 {
@@ -146,7 +146,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                         {
                             (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber);
                             int visibilityRange = VisibilityRange();
-                            _ = GetEngine().StrategicMap.ExploreArea(x, y, Owner.HexLevel, player: PlayerId.FromOriginal((sbyte)playerNumber), range: visibilityRange);
+                            _ = Engine.StrategicMap.ExploreArea(x, y, Owner.HexLevel, player: PlayerId.FromOriginal((sbyte)playerNumber), range: visibilityRange);
                         }
                     }
                 }
@@ -160,11 +160,11 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     // ReflectingPool.pas:61
     public void ListReflectingPools(PlayerStructureList list)
     {
-        for (int playerNumber = GetEngine().StrategicMap.Players.Count - 1; playerNumber >= 0; playerNumber--)
+        for (int playerNumber = Engine.StrategicMap.Players.Count - 1; playerNumber >= 0; playerNumber--)
         {
-            for (int i = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).KnownStructures.Count - 1; i >= 0; i--)
+            for (int i = Engine.StrategicMap.Players.GetPlayers(playerNumber).KnownStructures.Count - 1; i >= 0; i--)
             {
-                PlayerStructure structure = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).KnownStructures.GetStructure(i);
+                PlayerStructure structure = Engine.StrategicMap.Players.GetPlayers(playerNumber).KnownStructures.GetStructure(i);
                 _ = list.AddChild(structure);
             }
         }
@@ -173,7 +173,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     // ReflectingPool.pas:99
     public void NewFrame(object? sender, EventArgs e)
     {
-        if (GetEngine().StrategicMap.SeatedPlayer == Player)
+        if (Engine.StrategicMap.SeatedPlayer == Player)
         {
             int centerFrame = _centerFrame is { } lastFrame ? lastFrame + 1 : 0;
             _centerFrame = centerFrame;
@@ -193,14 +193,14 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                     int hexLevel = pool.HexLevel;
                     int hexY = pool.HexY;
                     int hexX = pool.HexX;
-                    GetEngine().StrategicMap.CenterViewTo(hexX, hexY, hexLevel);
+                    Engine.StrategicMap.CenterViewTo(hexX, hexY, hexLevel);
                 }
                 else
                 {
                     int hexLevel = HexLevel;
                     int hexY = HexY;
                     int hexX = HexX;
-                    GetEngine().StrategicMap.CenterViewTo(hexX, hexY, hexLevel);
+                    Engine.StrategicMap.CenterViewTo(hexX, hexY, hexLevel);
                     DeactivatePoolCentering();
                 }
 
@@ -218,7 +218,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     {
         DeactivatePoolCentering();
         _centerFrame = 0;
-        GetEngine().StrategicMap.FrameStarted += NewFrame;
+        Engine.StrategicMap.FrameStarted += NewFrame;
     }
 
     // ReflectingPool.pas:134
@@ -234,9 +234,9 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     // ReflectingPool.pas:171
     public void UpdateReflectingPoolsExploration()
     {
-        for (int playerNumber = GetEngine().StrategicMap.Players.Count - 1; playerNumber >= 0; playerNumber--)
+        for (int playerNumber = Engine.StrategicMap.Players.Count - 1; playerNumber >= 0; playerNumber--)
         {
-            Player? player = GetEngine().StrategicMap.Players.GetPlayers(playerNumber);
+            Player? player = Engine.StrategicMap.Players.GetPlayers(playerNumber);
             for (int i = player.KnownStructures.Count - 1; i >= 0; i--)
             {
                 player.KnownStructures.GetStructure(i).UpdateExploration();
@@ -248,7 +248,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     // ReflectingPool.pas:217
     public bool PoolVisionPlayer(PlayerId? player)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         bool result = strategicMap.Players.GetPlayers(player).KnownStructures.Count != 0;
         // The scan starts at the last player and stops before slot 0.
         int otherPlayers = strategicMap.Players.Count - 1;
@@ -260,12 +260,12 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     // ReflectingPool.pas:233
     public void NotifyPlayerChanged(MapField mapField, int distance)
     {
-        for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+        for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             if (PoolVisionPlayer(PlayerId.FromOriginal((sbyte)playerNumber)))
             {
                 int trueVisionRange = TrueVisionRange();
-                GetEngine().StrategicMap.UpdatePlayerSeen(PlayerId.FromOriginal(playerNumber), mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, sightRadius: distance, radius: trueVisionRange);
+                Engine.StrategicMap.UpdatePlayerSeen(PlayerId.FromOriginal(playerNumber), mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, sightRadius: distance, radius: trueVisionRange);
             }
         }
     }
@@ -291,7 +291,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
         public override int ResourceUserClassId() => ReflectingPool.ClassId;
 
         // ReflectingPool.pas:263
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_reflectingPoolText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_reflectingPoolText);
 
         private static readonly string s_reflectingPoolText = "Reflecting Pool";
 

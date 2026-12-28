@@ -36,15 +36,15 @@ public sealed class WorldMapCampaign(CustomNode? owner) : Campaign(owner)
         string result;
         if (auto == CampaignAutoSaveType.ScenarioFinished)
         {
-            result = GetEngine().StrategicMap.MapName;
+            result = Engine.StrategicMap.MapName;
             if (Faction == 0)
             {
-                result = $"{result}_{AbilityRules.TranslateResourceString(GetEngine(), text: s_wonText)}";
+                result = $"{result}_{AbilityRules.TranslateResourceString(Engine, text: s_wonText)}";
             }
             else
             {
                 // { Original uses Won for both factions. }
-                result = $"{result}-{AbilityRules.TranslateResourceString(GetEngine(), text: s_wonText)}";
+                result = $"{result}-{AbilityRules.TranslateResourceString(Engine, text: s_wonText)}";
             }
 
             // The campaign autosave takes the extension the host writes (own-formats.md 4.2).

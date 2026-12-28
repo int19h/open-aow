@@ -89,7 +89,7 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     // The units of the executor stand on the field that their entries name, so the field has their army.
                     settings.SetupArmy(armyHexSprite!, selection: armySelection);
                     settings.SetDestinationPosition(Executor.Destination);
-                    GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+                    Engine.StrategicMap.MoveControl.ProcessMove(settings);
                     AdjacentArmy adjacent = new(_adjacentArmies);
                     adjacent.Path.Assign(settings.Path);
                     adjacent.Moves = armyHexSprite!.Army.Moves(armySelection);

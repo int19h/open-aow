@@ -35,14 +35,14 @@ public class SingleTargetCombatAction(CustomNode? owner) : CombatAction(owner)
         {
             if (combatObject.Id == SourceId)
             {
-                ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 2).Show(x + 15, y + 18, lockedSurface: surface);
+                ImageDraw.Required(Engine.GamePack.CombatImages, index: 2).Show(x + 15, y + 18, lockedSurface: surface);
             }
         }
         else
         {
             if (combatObject.Id == TargetId)
             {
-                ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 2).Show(x + 15, y + 18, lockedSurface: surface);
+                ImageDraw.Required(Engine.GamePack.CombatImages, index: 2).Show(x + 15, y + 18, lockedSurface: surface);
             }
         }
 
@@ -51,14 +51,14 @@ public class SingleTargetCombatAction(CustomNode? owner) : CombatAction(owner)
         {
             if (combatObject.Id == TargetId)
             {
-                ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 3).Show(x + 15, y + 18, lockedSurface: surface);
+                ImageDraw.Required(Engine.GamePack.CombatImages, index: 3).Show(x + 15, y + 18, lockedSurface: surface);
             }
         }
         else
         {
             if (combatObject.Id == SourceId)
             {
-                ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 3).Show(x + 15, y + 18, lockedSurface: surface);
+                ImageDraw.Required(Engine.GamePack.CombatImages, index: 3).Show(x + 15, y + 18, lockedSurface: surface);
             }
         }
     }

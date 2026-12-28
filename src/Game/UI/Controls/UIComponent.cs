@@ -19,8 +19,26 @@ namespace Aow.Game.UI.Controls;
 // SurfaceValid
 public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 {
-    public Color Color { get; private set; }
-    public Color SelectedColor { get; private set; }
+    public Color Color
+    {
+        get;
+        set
+        {
+            field = value;
+            IsDrawn = false;
+        }
+    }
+
+    public Color SelectedColor
+    {
+        get;
+        set
+        {
+            field = value;
+            IsDrawn = false;
+        }
+    }
+
     public bool Valid { get; set; }
     public bool Aligned { get; set; }
     public bool Sized { get; set; }
@@ -1009,20 +1027,6 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         }
     }
 
-    // AoWComp.pas:629
-    public virtual void SetColor(Color value)
-    {
-        Color = value;
-        IsDrawn = false;
-    }
-
-    // AoWComp.pas:635
-    public virtual void SetSelectedColor(Color value)
-    {
-        SelectedColor = value;
-        IsDrawn = false;
-    }
-
     // AoWComp.pas:641
     public virtual void DrawSurface(Surface? surface)
     {
@@ -1091,8 +1095,8 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
     protected internal void SetWinHeightWithoutInvalidate(int value) => _winHeight = value;
 
-    public Color TextColor { get => Color; set => SetColor(value); }
-    public Color TextSelectedColor { get => SelectedColor; set => SetSelectedColor(value); }
+    public Color TextColor { get => Color; set => Color = value; }
+    public Color TextSelectedColor { get => SelectedColor; set => SelectedColor = value; }
     public UIComponent? OwnerComponent { get => _ownerComponent; set => SetOwner(value); }
     public Alignment Alignment { get; } = new();
     public bool Masked { get; set; }

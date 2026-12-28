@@ -8,9 +8,6 @@ public sealed class PaletteManager
 {
     internal List<LibraryImagePalette> Palettes { get; }
 
-    // ImageLib.pas:6984
-    internal int GetCount() => Palettes.Count;
-
     // ImageLib.pas:6971
     public PaletteManager() => Palettes = [];
 
@@ -63,5 +60,5 @@ public sealed class PaletteManager
         }
     }
 
-    public int Count => GetCount();
+    public int Count => Palettes.Count;
 }

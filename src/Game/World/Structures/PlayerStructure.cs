@@ -47,7 +47,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Structur.PAS:2331
     public virtual void PlayersChangedAfterChildren()
     {
-        if (GetEngine().StrategicMap.Players.NumberOfPlayers < PlayerIdExtensions.ToOriginal(Player))
+        if (Engine.StrategicMap.Players.NumberOfPlayers < PlayerIdExtensions.ToOriginal(Player))
         {
             SetPlayer(PlayerId.Independent);
         }
@@ -69,13 +69,13 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         pixelXSurface = pixelX - pixelXSurface;
         pixelYSurface = pixelY - pixelYSurface;
-        if (_flagId != 63 && (!GetEngine().StrategicMap.FogEnabled || !Fogged))
+        if (_flagId != 63 && (!Engine.StrategicMap.FogEnabled || !Fogged))
         {
             // The engine holds the map that draws the structure.
             PlayerStructureResource playerStructureResource = Resource;
             if (playerStructureResource.FlagType <= 1)
             {
-                GetEngine().GamePack.FlagControl.ShowFlag(playerStructureResource.FlagX + pixelXSurface, playerStructureResource.FlagY + pixelYSurface, frameOffset: playerStructureResource.Engine.HexSpriteMap!.Frame + pixelX, _flagId, lockedSurface);
+                Engine.GamePack.FlagControl.ShowFlag(playerStructureResource.FlagX + pixelXSurface, playerStructureResource.FlagY + pixelYSurface, frameOffset: playerStructureResource.Engine.HexSpriteMap!.Frame + pixelX, _flagId, lockedSurface);
             }
             else
             {
@@ -90,7 +90,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (visit.HexNumber == 0 && Resource.TerrainList.Terrain[visit.HexNumber].Value is not null)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (!strategicMap.FogEnabled || !Fogged)
             {
                 if (PlayerIdExtensions.ToOriginal(Player) >= 0)
@@ -140,7 +140,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             if (condition)
             {
                 int trueVisionRange = TrueVisionRange();
-                GetEngine().StrategicMap.UpdatePlayerSeen(Player, visit.Field.HexX, visit.Field.HexY, mapLevel: visit.Field.HexLevel, sightRadius: radius, radius: trueVisionRange);
+                Engine.StrategicMap.UpdatePlayerSeen(Player, visit.Field.HexX, visit.Field.HexY, mapLevel: visit.Field.HexLevel, sightRadius: radius, radius: trueVisionRange);
             }
         }
     }
@@ -150,7 +150,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         if (PlayerIdExtensions.ToOriginal(Player) > 0)
         {
             PlayerId? targetPlayer = player.NormalizeOptional();
-            if (PlayerIdExtensions.ToOriginal(Player) == PlayerIdExtensions.ToOriginal(targetPlayer) || GetEngine().StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
+            if (PlayerIdExtensions.ToOriginal(Player) == PlayerIdExtensions.ToOriginal(targetPlayer) || Engine.StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
             {
                 int visibilityRange = VisibilityRange();
                 if (radius <= visibilityRange)
@@ -168,7 +168,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         if (PlayerIdExtensions.ToOriginal(Player) > 0)
         {
             PlayerId? targetPlayer = player.NormalizeOptional();
-            if (PlayerIdExtensions.ToOriginal(Player) == PlayerIdExtensions.ToOriginal(targetPlayer) || GetEngine().StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
+            if (PlayerIdExtensions.ToOriginal(Player) == PlayerIdExtensions.ToOriginal(targetPlayer) || Engine.StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
             {
                 int trueVisionRange = TrueVisionRange();
                 if (radius <= trueVisionRange)
@@ -197,7 +197,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     public virtual int? GetWallType(MapField field, MapFieldVisit visit) => null;
 
     public virtual PlayerId? GetFieldPlayer(MapFieldVisit visit)
-        => Resource.TerrainList.Terrain[visit.HexNumber].Value is not null && !GetRazed() && Player.NormalizeOptional() is { } player
+        => Resource.TerrainList.Terrain[visit.HexNumber].Value is not null && !IsRazed && Player.NormalizeOptional() is { } player
             ? player == PlayerId.Independent ? (Resource.Claimed ? PlayerId.Independent : null) : player
             : null;
 
@@ -216,7 +216,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (Resource.TerrainList.Terrain[info.HexNumber].Value is not null)
         {
-            if (!GetRazed() && Player is not null && ((MoveControl)info.Sender).Player != Player && info.MoveOverCode != 1)
+            if (!IsRazed && Player is not null && ((MoveControl)info.Sender).Player != Player && info.MoveOverCode != 1)
             {
                 return new HexSpriteMoveOnResult(MovePoints.Impassable, Done: true);
             }
@@ -228,7 +228,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Structur.PAS:2313
     public override int CanMoveOver(in HexSpriteSenderInfo info)
     {
-        return Resource.TerrainList.Terrain[info.HexNumber].Value is not null && (!GetRazed() || Building)
+        return Resource.TerrainList.Terrain[info.HexNumber].Value is not null && (!IsRazed || Building)
             ? Player == PlayerId.Independent ? ((MoveControl)info.Sender).Player == Player || !Resource.Claimed ? 1 : 0
                 : ((MoveControl)info.Sender).Player == Player || Player is null ? 1 : 0
             : 1;
@@ -243,7 +243,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         RegisterVictoryLocations();
         if (Player is not null)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(Player).Structures.AddChild(this);
+            _ = Engine.StrategicMap.Players.GetPlayers(Player).Structures.AddChild(this);
         }
     }
 
@@ -252,7 +252,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (Player is not null)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(Player).Structures.RemoveChild(this);
+            _ = Engine.StrategicMap.Players.GetPlayers(Player).Structures.RemoveChild(this);
         }
 
         UnregisterVictoryLocations();
@@ -273,7 +273,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     public override void NewDay()
     {
         base.NewDay();
-        if (GetEngine().StrategicMap.Day == 1 && PlayerIdExtensions.ToOriginal(Player) > 0)
+        if (Engine.StrategicMap.Day == 1 && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
             UpdateExploration();
             UpdatePlayerSeen();
@@ -339,7 +339,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Structur.PAS:2352
     public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
-        if (GetRazed() && !Building)
+        if (IsRazed && !Building)
         {
             return data;
         }
@@ -347,9 +347,9 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         switch (info.Mode)
         {
             case AITargetMode.Attack:
-                if (info.Player != Player && !GetRazed())
+                if (info.Player != Player && !IsRazed)
                 {
-                    if (Player == PlayerId.Independent || AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: GetEngine()))
+                    if (Player == PlayerId.Independent || AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: Engine))
                     {
                         int defaultAITargetPriority = DefaultAITargetPriority;
                         data = data with { Priority = defaultAITargetPriority };
@@ -377,7 +377,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (player != Player)
         {
-            if (GetRazed() && !Building)
+            if (IsRazed && !Building)
             {
                 return;
             }
@@ -385,10 +385,10 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             ProductionPriority = 0;
             if (Player is not null)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).Structures.RemoveChild(this);
+                _ = Engine.StrategicMap.Players.GetPlayers(Player).Structures.RemoveChild(this);
             }
 
-            if (GetEngine().StrategicMap.Day > 0)
+            if (Engine.StrategicMap.Day > 0)
             {
                 StructureCaptured(Player, player);
             }
@@ -401,27 +401,27 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;
-            GetEngine().StrategicMap.ScannerIconsChangedRadius(hexX, hexY, hexLevel, radius: hexNumberToRadius);
+            Engine.StrategicMap.ScannerIconsChangedRadius(hexX, hexY, hexLevel, radius: hexNumberToRadius);
             UpdateFlagId();
             FogChanged();
             int hexLevel2 = HexLevel;
             int hexY2 = HexY;
             int hexX2 = HexX;
-            GetEngine().StrategicMap.NotifyPlayerChanged(hexX2, hexY2, mapLevel: hexLevel2);
+            Engine.StrategicMap.NotifyPlayerChanged(hexX2, hexY2, mapLevel: hexLevel2);
             if (Player is not null)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).Structures.AddChild(this);
+                _ = Engine.StrategicMap.Players.GetPlayers(Player).Structures.AddChild(this);
             }
 
-            if (PlayerIdExtensions.ToOriginal(Player) > 0 && GetEngine().StrategicMap.VictoryCondition == StrategicMapVictoryCondition.CaptureLocations)
+            if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.VictoryCondition == StrategicMapVictoryCondition.CaptureLocations)
             {
-                for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+                for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                 {
                     if (_victoryLocations.ItemOrDefault(playerNumber, defaultValue: false))
                     {
-                        if (playerNumber == PlayerIdExtensions.ToOriginal(Player) || (GetEngine().StrategicMap.AlliedVictory && GetEngine().StrategicMap.Players.GetDiplomaticRelation(Player, otherPlayer: PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.Alliance))
+                        if (playerNumber == PlayerIdExtensions.ToOriginal(Player) || (Engine.StrategicMap.AlliedVictory && Engine.StrategicMap.Players.GetDiplomaticRelation(Player, otherPlayer: PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.Alliance))
                         {
-                            GetEngine().StrategicMap.Players.GetPlayers(playerNumber).CheckCaptureLocations();
+                            Engine.StrategicMap.Players.GetPlayers(playerNumber).CheckCaptureLocations();
                         }
                     }
                 }
@@ -442,7 +442,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         _flagId = !Status.Contains(MapObjectStatuses.EditMode)
             ? PlayerIdExtensions.ToOriginal(Player) > 0
-                ? (byte)RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace)
+                ? (byte)RaceNumber.ToOriginal(Engine.StrategicMap.Players.GetPlayers(Player).PlayerRace)
                 : Resource.Claimed ? (byte)32 : (byte)63
             : (byte)63;
     }
@@ -450,7 +450,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Underground, or an owner above zero under an enemy Water Mastery.
     protected bool UndergroundOrEnemyWaterMastery() => HexLevel != 0
         || (PlayerIdExtensions.ToOriginal(Player) > 0
-            && GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery));
+            && Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery));
 
     // Structur.PAS:2208
     public virtual int VisibilityRange()
@@ -483,7 +483,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             return;
         }
 
-        int range = Status.Contains(MapObjectStatuses.Activated) && Player is not null && GetEngine().StrategicMap.SeatedPlayer is not null && (GetEngine().StrategicMap.SeatedPlayer == Player || GetEngine().StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(GetEngine().StrategicMap.SeatedPlayer) == DiplomaticRelation.Alliance)
+        int range = Status.Contains(MapObjectStatuses.Activated) && Player is not null && Engine.StrategicMap.SeatedPlayer is not null && (Engine.StrategicMap.SeatedPlayer == Player || Engine.StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(Engine.StrategicMap.SeatedPlayer) == DiplomaticRelation.Alliance)
             ? VisibilityRange()
             : 0;
 
@@ -496,7 +496,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                     if (Resource.TerrainList.Terrain[hexNumber].Value is not null)
                     {
                         (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber);
-                        _ = GetEngine().StrategicMap.FogArea(x, y, Owner.HexLevel, range: UnfogRange);
+                        _ = Engine.StrategicMap.FogArea(x, y, Owner.HexLevel, range: UnfogRange);
                     }
                 }
             }
@@ -509,7 +509,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                     if (Resource.TerrainList.Terrain[hexNumber].Value is not null)
                     {
                         (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber);
-                        _ = GetEngine().StrategicMap.UnFogArea(x, y, Owner.HexLevel, range: UnfogRange);
+                        _ = Engine.StrategicMap.UnFogArea(x, y, Owner.HexLevel, range: UnfogRange);
                     }
                 }
             }
@@ -521,9 +521,9 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (Status.Contains(MapObjectStatuses.PlacedOnMap) && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
-            for (int player = 1, last = GetEngine().StrategicMap.Players.Count - 1; player <= last; player++)
+            for (int player = 1, last = Engine.StrategicMap.Players.Count - 1; player <= last; player++)
             {
-                if (player == PlayerIdExtensions.ToOriginal(Player) || GetEngine().StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)player)) == DiplomaticRelation.Alliance)
+                if (player == PlayerIdExtensions.ToOriginal(Player) || Engine.StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)player)) == DiplomaticRelation.Alliance)
                 {
                     for (int hexNumber = 0, lastI = Resource.TerrainList.Count - 1; hexNumber <= lastI; hexNumber++)
                     {
@@ -531,7 +531,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                         {
                             (int x, int y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: hexNumber);
                             int visibilityRange = VisibilityRange();
-                            _ = GetEngine().StrategicMap.ExploreArea(x, y, Owner.HexLevel, player: PlayerId.FromOriginal((sbyte)player), range: visibilityRange);
+                            _ = Engine.StrategicMap.ExploreArea(x, y, Owner.HexLevel, player: PlayerId.FromOriginal((sbyte)player), range: visibilityRange);
                         }
                     }
                 }
@@ -552,12 +552,12 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Original leaves the result unchanged for a razed structure.
     public virtual string GetCombatEventText(Battle combat)
     {
-        if (!GetRazed())
+        if (!IsRazed)
         {
             if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
             {
                 string editName = EditName();
-                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.StructureCapturedFormat), arguments: [editName]);
+                return AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.StructureCapturedFormat), arguments: [editName]);
             }
             else
             {
@@ -571,11 +571,11 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Structur.PAS:2094
     public virtual void StructureCaptured(PlayerId? oldPlayer, PlayerId? newPlayer)
     {
-        if (!GetRazed() && !Building && oldPlayer == PlayerId.Independent && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Status.Contains(MapObjectStatuses.Activated) && !Resource.Claimed)
+        if (!IsRazed && !Building && oldPlayer == PlayerId.Independent && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Status.Contains(MapObjectStatuses.Activated) && !Resource.Claimed)
         {
             LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = newPlayer };
             string editName = EditName();
-            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.StructureCapturedFormat), arguments: [editName]);
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.StructureCapturedFormat), arguments: [editName]);
             log.Location = new MapCoordinate(HexX, HexY, HexLevel);
             EventLog.DistributeLocationEventLog(y: HexY, mapLevel: HexLevel, x: HexX, log: log, player: Player, execute: false);
         }
@@ -584,7 +584,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Structur.PAS:2363
     public virtual MoveAction GetMoveAction(PlayerId? player, MoveAction action)
     {
-        return player != Player && !GetRazed() && (Player != PlayerId.Independent || Resource.Claimed)
+        return player != Player && !IsRazed && (Player != PlayerId.Independent || Resource.Claimed)
             ? MoveAction.Attack
             : action;
     }
@@ -647,11 +647,11 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             _victoryLocations.SetGrowing(player.Value, value: value, fill: false);
             if (value)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(player).RegisterVictoryLocation(this);
+                Engine.StrategicMap.Players.GetPlayers(player).RegisterVictoryLocation(this);
             }
             else
             {
-                GetEngine().StrategicMap.Players.GetPlayers(player).UnregisterVictoryLocation(this);
+                Engine.StrategicMap.Players.GetPlayers(player).UnregisterVictoryLocation(this);
             }
 
             Update();
@@ -665,7 +665,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         {
             if (_victoryLocations.ItemOrDefault(playerNumber, defaultValue: false))
             {
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 if (strategicMap.Players.FindPlayer(playerNumber) is not null)
                 {
                     strategicMap.Players.GetPlayers(playerNumber).RegisterVictoryLocation(this);
@@ -683,9 +683,9 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         for (int playerNumber = 1, last = _victoryLocations.Count - 1; playerNumber <= last; playerNumber++)
         {
-            if (_victoryLocations.ItemOrDefault(playerNumber, defaultValue: false) && GetEngine().StrategicMap.Players.FindPlayer(playerNumber) is not null)
+            if (_victoryLocations.ItemOrDefault(playerNumber, defaultValue: false) && Engine.StrategicMap.Players.FindPlayer(playerNumber) is not null)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(playerNumber).UnregisterVictoryLocation(this);
+                Engine.StrategicMap.Players.GetPlayers(playerNumber).UnregisterVictoryLocation(this);
             }
         }
     }
@@ -706,7 +706,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                     int hexLevel = HexLevel;
                     int visibilityRange = VisibilityRange();
                     int trueVisionRange = TrueVisionRange();
-                    GetEngine().StrategicMap.UpdatePlayerSeen(Player, x, y, mapLevel: hexLevel, sightRadius: visibilityRange, radius: trueVisionRange);
+                    Engine.StrategicMap.UpdatePlayerSeen(Player, x, y, mapLevel: hexLevel, sightRadius: visibilityRange, radius: trueVisionRange);
                 }
             }
         }

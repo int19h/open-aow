@@ -56,7 +56,7 @@ public class RaceList : ControlStyleNode, IChildList<Race>, IChildSlotLimit
         int? result;
         if (races.Count != 0)
         {
-            int random = GetEngine().Random.Next(races.Count);
+            int random = Engine.Random.Next(races.Count);
             // The index is below the count.
             result = races.List[random]!.RaceIndex;
         }
@@ -94,10 +94,10 @@ public class RaceList : ControlStyleNode, IChildList<Race>, IChildSlotLimit
     // Ability.PAS:423
     public void Update()
     {
-        foreach (CatalogSlot<RaceResource> raceRow in CatalogSequence.Forward<RaceResource>(GetEngine().GamePack.RaceResources))
+        foreach (CatalogSlot<RaceResource> raceRow in CatalogSequence.Forward<RaceResource>(Engine.GamePack.RaceResources))
         {
             int raceIndex = raceRow.Slot;
-            if (GetEngine().GamePack.RaceResources.FindRaceResource(raceIndex) is not null)
+            if (Engine.GamePack.RaceResources.FindRaceResource(raceIndex) is not null)
             {
                 if (FindRace(raceIndex) is null)
                 {

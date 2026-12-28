@@ -11,25 +11,9 @@ namespace Aow.Game.Draw.Images;
 // to Color, -1 for none). A character without an image is 5 pixels wide
 public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibrary(owner)
 {
-
     private Color _color;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private int _fontColorPaletteIndex = -1;
-
-    // ImageLib.pas:6266
-    internal void SetFontColorPaletteIndex(int value)
-    {
-        if (value > 255)
-        {
-            value = 255;
-        }
-
-        if (value < 0)
-        {
-            value = -1;
-        }
-
-        _fontColorPaletteIndex = value;
-    }
 
     // ImageLib.pas:6291
     public override void LoadFromStream(Stream stream)
@@ -175,5 +159,22 @@ public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibr
     public Color Color { get => _color; set => SetColor(value); }
 
     [Published]
-    public int FontColorPaletteIndex { get => _fontColorPaletteIndex; set => SetFontColorPaletteIndex(value); }
+    public int FontColorPaletteIndex
+    {
+        get => _fontColorPaletteIndex;
+        set
+        {
+            if (value > 255)
+            {
+                value = 255;
+            }
+
+            if (value < 0)
+            {
+                value = -1;
+            }
+
+            _fontColorPaletteIndex = value;
+        }
+    }
 }

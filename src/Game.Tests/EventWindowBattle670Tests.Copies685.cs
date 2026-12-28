@@ -94,7 +94,7 @@ public sealed partial class EventWindowBattle670Tests
             {
                 Unit unit = OneArmyPerHex682Tests.NewUnit(map, name: "Red Dragon");
                 Assert.True(own.Army.AddUnit(unit));
-                unit.SetMovePoints(unit.Moves);
+                unit.MovePoints = unit.Moves;
             }
 
             Attack(map, attacker: own, target: enemy, selection: 255);

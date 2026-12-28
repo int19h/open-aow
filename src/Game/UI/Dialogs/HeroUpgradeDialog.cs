@@ -106,15 +106,15 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:257
     public void UpdateStatistics()
     {
-        int inherentAttack = Hero.GetInherentAttack();
+        int inherentAttack = Hero.InherentAttack;
         AttackBaseLabel.Text = inherentAttack.ToString(CultureInfo.InvariantCulture);
-        int inherentDefense = Hero.GetInherentDefense();
+        int inherentDefense = Hero.InherentDefense;
         DefenseBaseLabel.Text = inherentDefense.ToString(CultureInfo.InvariantCulture);
-        int inherentDamage = Hero.GetInherentDamage();
+        int inherentDamage = Hero.InherentDamage;
         DamageBaseLabel.Text = inherentDamage.ToString(CultureInfo.InvariantCulture);
         int inherentResistance = Hero.InherentResistance;
         ResistanceBaseLabel.Text = inherentResistance.ToString(CultureInfo.InvariantCulture);
-        int hits = Hero.GetHits();
+        int hits = Hero.Hits;
         HitsBaseLabel.Text = hits.ToString(CultureInfo.InvariantCulture);
         int moves = Hero.Moves;
         MovesBaseLabel.Text = moves.ToString(CultureInfo.InvariantCulture);
@@ -124,15 +124,15 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         ResistanceAddedLabel.Text = (EditedHero.UnitResistance - Hero.UnitResistance).ToString(CultureInfo.InvariantCulture);
         HitsAddedLabel.Text = (EditedHero.UnitHits - Hero.UnitHits).ToString(CultureInfo.InvariantCulture);
         MovesAddedLabel.Text = (EditedHero.UnitMoves - Hero.UnitMoves).ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentAttack = EditedHero.GetInherentAttack();
+        int fEditedHeroInherentAttack = EditedHero.InherentAttack;
         AttackValueLabel.Text = fEditedHeroInherentAttack.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentDefense = EditedHero.GetInherentDefense();
+        int fEditedHeroInherentDefense = EditedHero.InherentDefense;
         DefenseValueLabel.Text = fEditedHeroInherentDefense.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentDamage = EditedHero.GetInherentDamage();
+        int fEditedHeroInherentDamage = EditedHero.InherentDamage;
         DamageValueLabel.Text = fEditedHeroInherentDamage.ToString(CultureInfo.InvariantCulture);
         int fEditedHeroInherentResistance = EditedHero.InherentResistance;
         ResistanceValueLabel.Text = fEditedHeroInherentResistance.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroHits = EditedHero.GetHits();
+        int fEditedHeroHits = EditedHero.Hits;
         HitsValueLabel.Text = fEditedHeroHits.ToString(CultureInfo.InvariantCulture);
         int fEditedHeroMoves = EditedHero.Moves;
         MovesValueLabel.Text = fEditedHeroMoves.ToString(CultureInfo.InvariantCulture);
@@ -193,7 +193,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     {
         AvailableAbilitiesList.Items.Clear();
         AvailableAbilitiesCostList.Items.Clear();
-        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(UI.Engine.GamePack.AbilityControl.Abilities, first: 1, last: UI.Engine.GamePack.AbilityControl.GetCount() - 1))
+        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(UI.Engine.GamePack.AbilityControl.Abilities, first: 1, last: UI.Engine.GamePack.AbilityControl.Count - 1))
         {
             int abilityIndex = abilityRow.Slot;
             Ability? ability = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(abilityIndex)];
@@ -507,7 +507,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     {
         if (ValidateHero())
         {
-            if (!UI.Engine.StrategicMap.Players.GetPlayers(Hero.Player).GetBusy())
+            if (!UI.Engine.StrategicMap.Players.GetPlayers(Hero.Player).IsBusy)
             {
                 HeroUpgradeTokenEvent eventValue = new(null) { Holder = UI.Engine };
                 eventValue.Setup(Hero);

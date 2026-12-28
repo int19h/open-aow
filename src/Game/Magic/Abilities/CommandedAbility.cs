@@ -35,7 +35,7 @@ public class CommandedAbility : AdjustableAbility
         CommandedAbilityData? data = GetData(combatObject.AbilityOwner!);
         if (data is not null && combatObject is CombatUnit combatUnit)
         {
-            GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(data.CommandAbilityId).Uncommand(combatUnit);
+            Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(data.CommandAbilityId).Uncommand(combatUnit);
         }
     }
 

@@ -113,7 +113,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                         settings.ArmyHexSprite = ArmyHexSprite;
                         settings.Selection = Selection;
                         settings.MovePointTable = MovePointTable;
-                        GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+                        Engine.StrategicMap.MoveControl.ProcessMove(settings);
                         for (int i = Targets.Count - 1; i >= 0; i--)
                         {
                             if (settings.GetMovePointsMapCoordinate(Targets.GetTargets(i).Location) == 16777215)
@@ -146,7 +146,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             case Step.ReturnToPost:
                 if (Group.GuardLocation != Location)
                 {
-                    MapField mapField = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(Group.GuardLocation);
+                    MapField mapField = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(Group.GuardLocation);
                     if (mapField.GetPlayer() is null || mapField.GetPlayer() == Group.Player)
                     {
                         SetupME();

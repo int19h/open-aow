@@ -20,7 +20,7 @@ public class ResearchSpellAIPlayerAction(CustomNode? owner) : AIPlayerAction(own
             SpellList spells = new();
             List<ResearchChoice> choices = [];
             Control.Player.MagicControl.ListResearchSpells(spells, spellTypes: SpellTypes.Combat | SpellTypes.Unit | SpellTypes.Global);
-            for (int i = 0, last = spells.GetCount() - 1; i <= last; i++)
+            for (int i = 0, last = spells.Count - 1; i <= last; i++)
             {
                 // The magic control lists only spells.
                 int weight = (spells[i]!.CastDuration * 100) + 100;
@@ -37,8 +37,8 @@ public class ResearchSpellAIPlayerAction(CustomNode? owner) : AIPlayerAction(own
 
             if (choices.Count != 0)
             {
-                GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
-                int index = choices.PickWeightedIndex(weight: choice => choice.Value, bonus: 0, generator: GetEngine().Random);
+                Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+                int index = choices.PickWeightedIndex(weight: choice => choice.Value, bonus: 0, generator: Engine.Random);
                 ResearchChoice pickedChoice = choices[index];
                 _ = Control.Player.MagicControl.ExecuteResearchSpell(SpellId.FromOriginal(pickedChoice.Spell.Value));
             }

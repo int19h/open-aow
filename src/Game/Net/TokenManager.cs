@@ -39,10 +39,10 @@ public sealed class TokenManager : IDisposable
     {
         ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         TokenPackageDistributor.SetPC(communicator);
-        if (communicator.PlayerCommunicationControl.GetCount() > 0)
+        if (communicator.PlayerCommunicationControl.Count > 0)
         {
             ClearPlayers();
-            for (int playerNumber = 0, last = communicator.PlayerCommunicationControl.GetCount() - 1; playerNumber <= last; playerNumber++)
+            for (int playerNumber = 0, last = communicator.PlayerCommunicationControl.Count - 1; playerNumber <= last; playerNumber++)
             {
                 CreatePlayer(PlayerId.FromOriginal(playerNumber));
             }
@@ -62,7 +62,7 @@ public sealed class TokenManager : IDisposable
         if (PlayerIdExtensions.ToOriginal(player) < _tokenControls.Count && _tokenControls[PlayerIdExtensions.ToOriginal(player)] is not null)
         {
             // The test above found the control.
-            bool isBusy = TokenExecutor.SystemEvents.Count != 0 || _tokenControls[PlayerIdExtensions.ToOriginal(player)]!.GetCount() != 0;
+            bool isBusy = TokenExecutor.SystemEvents.Count != 0 || _tokenControls[PlayerIdExtensions.ToOriginal(player)]!.Count != 0;
             if (!isBusy)
             {
                 TokenControl? tokenControl = _tokenControls[PlayerIdExtensions.ToOriginal(player)];
@@ -118,9 +118,6 @@ public sealed class TokenManager : IDisposable
         TokenExecutor.Dispose();
     }
 
-    // NetworkE.pas:1623
-    public int GetCount() => _tokenControls.Count;
-
     // NetworkE.pas:1710. The map creates a control for every player it has, so the readers read on. A
     // player without one still answers null, as the original does.
     public TokenControl GetTokenControl(PlayerId? player) => (PlayerIdExtensions.ToOriginal(player) < _tokenControls.Count ? _tokenControls[PlayerIdExtensions.ToOriginal(player)] : null)!;
@@ -131,7 +128,7 @@ public sealed class TokenManager : IDisposable
     public TokenExecutor TokenExecutor { get; }
     public TokenPackageDistributor TokenPackageDistributor { get; }
     public GameEngine? Owner { get; }
-    public int Count => GetCount();
+    public int Count => _tokenControls.Count;
 
     public sealed class TokenControlsAccessor(TokenManager target)
     {

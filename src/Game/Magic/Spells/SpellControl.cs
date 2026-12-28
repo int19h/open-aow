@@ -39,7 +39,7 @@ public sealed class SpellControl(CustomNode? owner) : EngineObject(owner)
     }
 
     // Spells.PAS:597
-    public int GetCount() => RegisteredSpells.Count;
+    public int Count => RegisteredSpells.Count;
 
     // Spells.PAS:601. The rules ask for spells the pack registers, so the readers read on. An id past
     // the list and an empty slot still answer null, as the original does. A reader that asks whether
@@ -171,6 +171,6 @@ public sealed class SpellControl(CustomNode? owner) : EngineObject(owner)
             }
         }
 
-        return candidates.Count != 0 ? candidates[GetEngine().StrategicMap.Random(candidates.Count)] : null;
+        return candidates.Count != 0 ? candidates[Engine.StrategicMap.Random(candidates.Count)] : null;
     }
 }

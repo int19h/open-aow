@@ -10,7 +10,7 @@ public class SummonFireElemental : SummonSpell
     // SummonSpells.pas:392
     public SummonFireElemental(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SummonFireElemental)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_summonFireElementalText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_summonFireElementalText);
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Fire;

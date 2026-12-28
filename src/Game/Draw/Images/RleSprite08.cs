@@ -85,12 +85,15 @@ public sealed class RleSprite08(CustomImageLibrary? owner) : Image08(owner), ILi
     }
 
     // ImageLib.pas:7553
-    public override Rect GetVisualDimensions()
+    public override Rect VisualDimensions
     {
-        int left = Xshift + RleLeft;
-        int top = Yshift + RleTop;
-        Rect dimensions = new() { Left = left, Right = left + RleWidth, Top = top, Bottom = top + RleHeight };
-        return dimensions;
+        get
+        {
+            int left = Xshift + RleLeft;
+            int top = Yshift + RleTop;
+            Rect dimensions = new() { Left = left, Right = left + RleWidth, Top = top, Bottom = top + RleHeight };
+            return dimensions;
+        }
     }
 
     // ImageLib.pas:7561

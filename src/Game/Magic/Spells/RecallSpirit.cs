@@ -14,7 +14,7 @@ public class RecallSpirit : CombatSpell
     // CombatSpells.pas:1975
     public RecallSpirit(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.RecallSpirits)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_recallSpiritText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_recallSpiritText);
         CombatInfo = CombatInfo with
         {
             Attack = 0,
@@ -38,7 +38,7 @@ public class RecallSpirit : CombatSpell
         };
         if (chargeMana)
         {
-            action.ManaCost = GetCastingManaWithOriginalSlip();
+            action.ManaCost = CastingManaWithOriginalSlip;
         }
 
         return action;

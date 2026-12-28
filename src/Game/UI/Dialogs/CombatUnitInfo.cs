@@ -65,7 +65,7 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
     {
         if (UI.General.CombatUnit is not null)
         {
-            bool condition = UI.General.CombatUnit.Unit.GetPlayer() == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0 && drawItem < UI.General.CombatUnit.CombatAbilityCount;
+            bool condition = UI.General.CombatUnit.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0 && drawItem < UI.General.CombatUnit.CombatAbilityCount;
             if (condition)
             {
                 CombatAbilityRef ability = UI.General.CombatUnit.Abilities[drawItem];
@@ -128,7 +128,7 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
     {
         if (UI.General.CombatUnit is not null)
         {
-            if (UI.General.CombatUnit.Unit.GetPlayer() == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints != 0 && UnitAbilityList.HoverItem < UI.General.CombatUnit.CombatAbilityCount)
+            if (UI.General.CombatUnit.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints != 0 && UnitAbilityList.HoverItem < UI.General.CombatUnit.CombatAbilityCount)
             {
                 CombatAbilityRef ability = UI.General.CombatUnit.Abilities[UnitAbilityList.HoverItem];
                 CombatMode combatMode = UI.Engine.GamePack.AbilityControl[ability.Ability].GetCombatMode(UI.General.CombatUnit.Unit.Troop);

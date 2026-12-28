@@ -42,10 +42,10 @@ public class UnitSpellCombatAction(CustomNode? owner) : CombatAction(owner)
                 : ParticipantStatus.Run;
 
     protected override void ExecuteCore(Battle combat)
-        => GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))).ExecuteCombatAction(combat, action: this);
+        => Engine.GamePack.SpellControl.GetSpell<UnitSpell>(Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))).ExecuteCombatAction(combat, action: this);
 
     protected override void ExecuteSourceOnlyCore(Battle combat)
-        => GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))).ExecuteCombatCastingDone(combat, action: this);
+        => Engine.GamePack.SpellControl.GetSpell<UnitSpell>(Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))).ExecuteCombatCastingDone(combat, action: this);
 
     // Spells.PAS:1115
     public override bool Play(CombatViewer viewer)

@@ -16,10 +16,10 @@ public partial class ProductionPlaceEventLog(CustomNode? owner, EngineObject hol
         if (trigger == ExecuteTrigger.User)
         {
             ProductionPlace? place = GetProductionPlace();
-            if (place is not null && GetEngine().StrategicMap.SeatedPlayer == place.Player)
+            if (place is not null && Engine.StrategicMap.SeatedPlayer == place.Player)
             {
-                GetEngine().StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: true, done);
+                Engine.StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
+                Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: true, done);
             }
         }
 
@@ -27,6 +27,6 @@ public partial class ProductionPlaceEventLog(CustomNode? owner, EngineObject hol
     }
 
     // PrdPlace.pas:739
-    public ProductionPlace? GetProductionPlace() => GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindNoneTransparentHexSprite<ProductionPlace>();
+    public ProductionPlace? GetProductionPlace() => Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindNoneTransparentHexSprite<ProductionPlace>();
 
 }

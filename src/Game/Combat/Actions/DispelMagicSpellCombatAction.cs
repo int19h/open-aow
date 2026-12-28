@@ -35,7 +35,7 @@ public class DispelMagicSpellCombatAction(CustomNode? owner) : DispelMagicCombat
     {
         if (ManaCost != 0 && combat.Status.Contains(CombatStatuses.Executing))
         {
-            GamePack gamePack = GetEngine().GamePack;
+            GamePack gamePack = Engine.GamePack;
             if (SpellId is SpellId spellId && gamePack.SpellControl[spellId] is Spell spell)
             {
                 CombatUnit? source = combat.CombatData.FindId<CombatUnit>(SourceId);

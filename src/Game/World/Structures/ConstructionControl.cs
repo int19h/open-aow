@@ -16,8 +16,8 @@ public class ConstructionControl(CustomNode? owner) : EngineObject(owner)
     public virtual Verdict CanConstruct(Troop troop)
     {
         int gold = GetInfo(troop).Gold;
-        return GetEngine().StrategicMap.Players.GetPlayers(troop.Player).Gems < gold
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText))
+        return Engine.StrategicMap.Players.GetPlayers(troop.Player).Gems < gold
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText))
             : Verdict.Allow;
     }
 

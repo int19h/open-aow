@@ -248,16 +248,6 @@ public sealed partial class MenuBar : Control
         return key;
     }
 
-    // AOWMenuBar.pas:89
-    public void SetImageLibraryButton(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryButton)
-        {
-            Valid = false;
-            _imageLibraryButton = value;
-        }
-    }
-
     // AOWMenuBar.pas:131
     public void SetImageLibraryUIndex(int value)
     {
@@ -285,7 +275,18 @@ public sealed partial class MenuBar : Control
     public int Selected { get; set; }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryButton { get => _imageLibraryButton; set => SetImageLibraryButton(value); }
+    public InterfaceImageLibrary? ImageLibraryButton
+    {
+        get => _imageLibraryButton;
+        set
+        {
+            if (value != _imageLibraryButton)
+            {
+                Valid = false;
+                _imageLibraryButton = value;
+            }
+        }
+    }
 
     [Published]
     public int ImageLibraryIndexDown { get => _imageLibraryIndexDown; set => SetILDIndex(value); }

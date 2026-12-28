@@ -9,7 +9,7 @@ public class PassWallAbility : AdjustableAbility
     // PassiveAb.pas:937
     public PassWallAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.PassWall)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_passWallText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_passWallText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.HeadItem | AbilitySelectionTypes.TorsoItem | AbilitySelectionTypes.DefenseItem | AbilitySelectionTypes.RingItem;
     }
 

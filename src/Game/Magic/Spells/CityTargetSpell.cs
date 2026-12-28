@@ -30,8 +30,8 @@ public class CityTargetSpell : Spell
         if (CanActivate(source).IsAllowed)
         {
             _source = source;
-            SetupTargetSelection(source, GetEngine().StrategicMap.TargetSelection);
-            GetEngine().StrategicMap.TargetSelection.Activate();
+            SetupTargetSelection(source, Engine.StrategicMap.TargetSelection);
+            Engine.StrategicMap.TargetSelection.Activate();
             return true;
         }
         else
@@ -81,7 +81,7 @@ public class CityTargetSpell : Spell
     {
         bool playSound = false;
         int hexLevel = targetCity.HexLevel;
-        MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(hexLevel);
+        MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(hexLevel);
         int hexY = targetCity.HexY;
         int hexX = targetCity.HexX;
         HexNumberWalkData walk = new(hexX, hexY, radius: 0);
@@ -89,7 +89,7 @@ public class CityTargetSpell : Spell
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height && targetCity.Resource.TerrainList.Used[walk.HexNumber])
             {
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 bool isVisible = source.Player == strategicMap.SeatedPlayer;
                 if (!isVisible)
                 {
@@ -101,12 +101,12 @@ public class CityTargetSpell : Spell
                 {
                     // { Original passes the city layer before the radius. }
                     ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-                    animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId].CastImages.ImageSequences[0]);
+                    animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId].CastImages.ImageSequences[0]);
                     animation.FrameCounter = PresentationRandom.Draw(5);
                     animation.AnimationLevel = 27;
                     int targetCityHexLevel = targetCity.HexLevel;
-                    _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: targetCityHexLevel);
-                    StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                    _ = Engine.StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: targetCityHexLevel);
+                    StrategicMap engineStrategicMap = Engine.StrategicMap;
                     bool isWatched = source.Player == engineStrategicMap.SeatedPlayer;
                     if (!isWatched)
                     {
@@ -126,7 +126,7 @@ public class CityTargetSpell : Spell
 
         if (playSound)
         {
-            _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(0);
+            _ = Engine.GamePack.SpellControl[SpellId].CastSounds.Play(0);
         }
     }
 
@@ -135,15 +135,15 @@ public class CityTargetSpell : Spell
     {
         targetSelection.Initialize(source);
         targetSelection.TargetMode |= TargetSelectionModes.ValidateDistance | TargetSelectionModes.ExternalFloater;
-        string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_selectTargetCityForOnMapFormat), args: [SpellName]);
+        string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_selectTargetCityForOnMapFormat), args: [SpellName]);
         targetSelection.Text.Text = format;
         targetSelection.Title = SpellName;
-        targetSelection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
-        GamePack gamePack = GetEngine().GamePack;
+        targetSelection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
+        GamePack gamePack = Engine.GamePack;
         targetSelection.SourceImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[20].GetPreviewImage();
         targetSelection.ValidTargetImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[21].GetPreviewImage();
         targetSelection.InvalidTargetImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[22].GetPreviewImage();
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
@@ -162,7 +162,7 @@ public class CityTargetSpell : Spell
     // CitySpells.pas:359
     public virtual bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
-        if (GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             return false;
         }
@@ -173,7 +173,7 @@ public class CityTargetSpell : Spell
             return false;
         }
 
-        GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player).AddEvent(tokenEvent);
+        Engine.StrategicMap.TokenManager.GetTokenControl(source.Player).AddEvent(tokenEvent);
         return true;
     }
 
@@ -181,14 +181,14 @@ public class CityTargetSpell : Spell
     public virtual bool ValidTargetCity(Troop source, City targetCity)
     {
         bool result = (CityTargetMode.Contains(CityTargetModes.Own) && targetCity.Player == source.Player) || (CityTargetMode.Contains(CityTargetModes.Enemy) && targetCity.Player != source.Player);
-        result = result && (!targetCity.GetRazed() || CityTargetMode.Contains(CityTargetModes.Razed));
+        result = result && (!targetCity.IsRazed || CityTargetMode.Contains(CityTargetModes.Razed));
         if (result && CityTargetMode.Contains(CityTargetModes.SkipSource))
         {
-            MapCoordinate location = source.GetLocation();
+            MapCoordinate location = source.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
-            City? found = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<City>();
+            City? found = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<City>();
             return targetCity != found;
         }
 
@@ -208,7 +208,7 @@ public class CityTargetSpell : Spell
     // CitySpells.pas:351
     public virtual bool SetupTokenEvent(CityTargetSpellTokenEvent tokenEvent, Troop source, int x, int y, int mapLevel)
     {
-        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
         tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), mapLevel.TruncateToSByte());
         tokenEvent.TargetPlayer = tokenEvent.GetSelectedCity().Player;
         return true;
@@ -217,7 +217,7 @@ public class CityTargetSpell : Spell
     // CitySpells.pas:262
     public bool ValidateTarget(TargetSelectionControl targetSelection, sbyte x, sbyte y, sbyte mapLevel)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MapLevel level = strategicMap.MapContainer.GetMapLevel(mapLevel);
         if (_source is { IsInPlay: true } source && x >= 0 && y >= 0 && x < level.Width && y < level.Height)
         {

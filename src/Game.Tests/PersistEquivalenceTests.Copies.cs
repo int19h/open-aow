@@ -168,7 +168,7 @@ public sealed partial class PersistEquivalenceTests
             new CombatUnit(null) { Holder = EngineFixture.Engine, Id = 5, Position = 2 }.SetOwner(expected.CombatObjects);
             CombatData viaTree = new(null) { Holder = EngineFixture.Engine };
             viaTree.Assign(data, engine: EngineFixture.Engine);
-            Assert.Equal(1, viaTree.CombatObjects.GetCount());
+            Assert.Equal(1, viaTree.CombatObjects.Count);
             _ = Assert.IsType<CombatUnit>(viaTree.CombatObjects.GetChild(0));
             EqualBytes(Image(expected), actual: Image(viaTree), label: "CombatData with a tactical battle unit");
             Discard(expected);

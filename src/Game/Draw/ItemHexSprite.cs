@@ -47,7 +47,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     // Army.PAS:5321
     public virtual void StartDayAfterChildren()
     {
-        if (GetEngine().StrategicMap.Day == 1)
+        if (Engine.StrategicMap.Day == 1)
         {
             GenerateItems();
         }
@@ -76,8 +76,8 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     // Army.PAS:5287
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        GameEngine engine = GetEngine();
-        if (!GetSelected() || (engine.StrategicMap.Frame & 0b0110) != 0b0110)
+        GameEngine engine = Engine;
+        if (!IsSelected || (engine.StrategicMap.Frame & 0b0110) != 0b0110)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             ImageDraw.Required(engine.GamePack.GeneralImages, index: 0).Show(pixelX - pixelXSurface, pixelY - pixelYSurface, lockedSurface);
@@ -92,15 +92,15 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     }
 
     // Army.PAS:5260
-    public override bool CanSelect(int pixelX, int pixelY) => Owner.FogCount != 0 || !GetEngine().StrategicMap.FogEnabled;
+    public override bool CanSelect(int pixelX, int pixelY) => Owner.FogCount != 0 || !Engine.StrategicMap.FogEnabled;
 
     // Army.PAS:5255
-    public override string EditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ItemBagText);
+    public override string EditName() => AbilityRules.TranslateResourceString(Engine, text: GameText.ItemBagText);
 
     // Army.PAS:5228
     public void ItemsChanged(object sender)
     {
-        if (Items.Count == 0 && (_generateMode == ItemHexSpriteGenerateMode.UserDefined || GetEngine().StrategicMap.Day > 0))
+        if (Items.Count == 0 && (_generateMode == ItemHexSpriteGenerateMode.UserDefined || Engine.StrategicMap.Day > 0))
         {
             Dispose();
         }
@@ -115,7 +115,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     {
         if (_generateMode != ItemHexSpriteGenerateMode.UserDefined)
         {
-            GameEngine engine = GetEngine();
+            GameEngine engine = Engine;
             engine.Random.Seed = engine.StrategicMap.Random(16777215);
             Items.SetChangedHandler(null);
             if (_generateMode == ItemHexSpriteGenerateMode.Random)

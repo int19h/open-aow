@@ -60,9 +60,6 @@ public class LibraryImage : Persistent, ILibraryImageClass
         }
     }
 
-    // ImageLib.pas:1883
-    public virtual Palette? GetPalette() => null;
-
     // ImageLib.pas:1888
     public virtual Palette? RemapPalette => null;
 
@@ -102,7 +99,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
     public virtual void SetHeight(int height) => _height = height;
 
     // ImageLib.pas:1640
-    public virtual Rect GetVisualDimensions() => new() { Left = 0, Right = _width, Top = 0, Bottom = _height };
+    public virtual Rect VisualDimensions => new() { Left = 0, Right = _width, Top = 0, Bottom = _height };
 
     // ImageLib.pas:1702
     public virtual void ReadImageData(Stream stream)
@@ -659,7 +656,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
     public string FileName { get; protected set; } = "";
     public int FileIndex { get => _fileIndex; protected set => _fileIndex = value; }
     public ShowInfo ShowInfo { get => ShowInfoValue; internal set => SetDefaultShowInfo(value); }
-    public Palette? Palette => GetPalette();
+    public virtual Palette? Palette => null;
 
     public static void WriteImageToStream(LibraryImage? image, Stream stream)
     {

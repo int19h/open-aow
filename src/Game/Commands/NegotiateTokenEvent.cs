@@ -73,7 +73,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         executor.ReportValidated(this, isValid: isValid);
         if (isValid)
         {
-            _ = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel)
+            _ = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel)
                 .Ask<INegotiationParty, bool>((party, visit) => party.IncomingNegotiateOffer(this, visit: visit));
         }
 
@@ -104,7 +104,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         return true;
     }
 
-    private bool CanPay() => GetEngine().StrategicMap.Players.GetPlayers(Player).Gems >= Gold;
+    private bool CanPay() => Engine.StrategicMap.Players.GetPlayers(Player).Gems >= Gold;
 
     private MoveArmyTokenEvent? CreateMove(MoveAction action)
     {
@@ -134,7 +134,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
             result = true;
         }
 
-        return result && Location.IsPlaced && (byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetPlayer()) == (byte)PlayerIdExtensions.ToOriginal(_ownerPlayer);
+        return result && Location.IsPlaced && (byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetPlayer()) == (byte)PlayerIdExtensions.ToOriginal(_ownerPlayer);
     }
 
     // Diplomacy.pas:192
@@ -154,12 +154,12 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
             }
         }
 
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Player? player = strategicMap.Players.GetPlayers(Player);
         strategicMap.Players.GetPlayers(Player).SetGems(player.Gems - Gold);
         if (EventLogId != -1)
         {
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             EventLog? log = engineStrategicMap.Players.GetPlayers(Player).EventLogbook.FindId(EventLogId);
             if (log is not null)
             {
@@ -197,7 +197,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         }
 
         prepared = null;
-        _ = GetEngine().StrategicMap.TokenManager.TokenExecutor.InsertExecuteEvent(move);
+        _ = Engine.StrategicMap.TokenManager.TokenExecutor.InsertExecuteEvent(move);
     }
 
     public enum NegotiateOffer : byte

@@ -29,5 +29,5 @@ public sealed class PbemPlayerSettings : EngineObject
     }
 
     // Player.PAS:256
-    public void SetGame(EngineObject game) => EmailGame.Assign(game, engine: GetEngine());
+    public void SetGame(EngineObject game) => EmailGame.Assign(game, engine: Engine);
 }

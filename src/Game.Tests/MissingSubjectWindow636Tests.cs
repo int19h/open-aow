@@ -59,7 +59,7 @@ public sealed class MissingSubjectWindow636Tests
         }
 
         private Hero FindFreeHero()
-            => Enumerable.Range(0, count: Map.HeroControl.GetCount()).Select(index => Map.HeroControl[index]).First(listed => listed is not Magic.Abilities.Leader && listed.Owner is null);
+            => Enumerable.Range(0, count: Map.HeroControl.Count).Select(index => Map.HeroControl[index]).First(listed => listed is not Magic.Abilities.Leader && listed.Owner is null);
 
         /// <summary>A hero of the save who joins the army of the leader.</summary>
         public Hero AddHero()
@@ -73,7 +73,7 @@ public sealed class MissingSubjectWindow636Tests
         public Hero AddLoneHero()
         {
             Hero hero = FindFreeHero();
-            MapCoordinate location = Leader.GetLocation();
+            MapCoordinate location = Leader.Location;
             Assert.NotNull(hero.Place(location.X, location.Y, mapLevel: location.MapLevel, player: PlayerId.Player1, mode: UnitPlaceModes.ScanArea | UnitPlaceModes.CreateNewArmy));
             return hero;
         }
@@ -325,7 +325,7 @@ public sealed class MissingSubjectWindow636Tests
     {
         using Windows windows = new();
         Hero hero = windows.AddHero();
-        MemberNames.Field(typeof(Hero), name: nameof(Hero.CastingSpellId))!.SetValue(hero, value: SpellId.Bless);
+        MemberNames.Field(typeof(Hero), name: "_castingSpellId")!.SetValue(hero, value: SpellId.Bless);
         MemberNames.Field(typeof(Hero), name: nameof(Hero.CastingManaValue))!.SetValue(hero, value: 5);
         MemberNames.Field(typeof(Hero), name: nameof(Hero.CastingProgress))!.SetValue(hero, value: 5);
         Assert.True(hero.CastingReady());
@@ -369,7 +369,7 @@ public sealed class MissingSubjectWindow636Tests
     {
         using Windows windows = new();
         Hero hero = windows.AddHero();
-        City city = Enumerable.Range(0, count: windows.Map.StructureControl.GetCount()).Select(index => windows.Map.StructureControl[index]).OfType<City>().First();
+        City city = Enumerable.Range(0, count: windows.Map.StructureControl.Count).Select(index => windows.Map.StructureControl[index]).OfType<City>().First();
         city.SetRazed(true);
         StructureTokenEvent order = city.CreateTokenEvent();
         city.SetupTokenEvent(order);

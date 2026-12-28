@@ -82,7 +82,7 @@ public sealed class ArmyLock685Tests
             Assert.True(first.Owner == army, userMessage: place);
             Assert.True(!isThrown || unit.Owner == army, userMessage: place);
             Assert.True(unit.Owner is not Army { UpdateCount: not 0 }, userMessage: place);
-            for (int i = 0; i < armies.GetCount(); i++)
+            for (int i = 0; i < armies.Count; i++)
             {
                 Assert.True(armies[i].Army is { UpdateCount: 0, Units.Count: 1 } deserters && deserters.Player == PlayerId.Independent, userMessage: place);
                 Assert.True(unit.Owner == armies[i].Army, userMessage: place);
@@ -90,7 +90,7 @@ public sealed class ArmyLock685Tests
 
             if (!isFailed)
             {
-                Assert.Equal(1, armies.GetCount());
+                Assert.Equal(1, armies.Count);
                 break;
             }
 
@@ -143,16 +143,19 @@ public sealed class ArmyLock685Tests
 
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         public override int GetHitPoints() => 16;
 
-        public override int GetHits() => 16;
+        public override int Hits => 16;
 
-        public override MoveTypes GetMoveTypes()
+        public override MoveTypes MoveTypes
         {
-            Ask();
-            return MoveTypes.Walking;
+            get
+            {
+                Ask();
+                return MoveTypes.Walking;
+            }
         }
 
         public override int? GetRace()

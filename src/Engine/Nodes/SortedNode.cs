@@ -44,7 +44,7 @@ public class SortedNode(CustomNode? owner) : CustomNode(owner)
     }
 
     // Engine.pas:1508
-    public override int GetCount() => StoredCount;
+    public override int Count => StoredCount;
 
     // Engine.pas:1520
     public virtual void Grow() => Resize(Capacity + 2);

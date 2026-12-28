@@ -33,9 +33,9 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
         if (visit.HexNumber == 0 && ability.StrikeReach.HasFlag(StrikeTargets.Structures))
         {
             AbilityCombatInfo abilityInfo = ability.GetCombatInfo(strike.Attacker.Troop, info: default);
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
             int defense = GetDefense();
-            int executeDamageRole = AbilityRules.ExecuteDamageRole(abilityInfo.Damage, attackDefense: abilityInfo.Attack - defense, engine: GetEngine());
+            int executeDamageRole = AbilityRules.ExecuteDamageRole(abilityInfo.Damage, attackDefense: abilityInfo.Attack - defense, engine: Engine);
             SetHitPoints(HitPoints - executeDamageRole);
         }
     }
@@ -51,9 +51,9 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
             }
 
             SpellCombatInfo spellInfo = spell.GetCombatInfo(strike.Attacker.Troop);
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
             int defense = GetDefense();
-            int executeDamageRole = AbilityRules.ExecuteDamageRole(spellInfo.Damage, attackDefense: spellInfo.Attack - defense, engine: GetEngine());
+            int executeDamageRole = AbilityRules.ExecuteDamageRole(spellInfo.Damage, attackDefense: spellInfo.Attack - defense, engine: Engine);
             SetHitPoints(HitPoints - executeDamageRole);
             if (strike.SingleImpactSound)
             {
@@ -67,9 +67,9 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
     {
         if (visit.HexNumber == 0)
         {
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
             int defense = GetDefense();
-            int executeDamageRole = AbilityRules.ExecuteDamageRole(TacticalTables.TacticalBattleDamage[1], attackDefense: TacticalTables.TacticalBattleAttack[1] - defense, engine: GetEngine());
+            int executeDamageRole = AbilityRules.ExecuteDamageRole(TacticalTables.TacticalBattleDamage[1], attackDefense: TacticalTables.TacticalBattleAttack[1] - defense, engine: Engine);
             SetHitPoints(HitPoints - executeDamageRole);
         }
     }
@@ -95,16 +95,16 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
     public override void Activate()
     {
         base.Activate();
-        if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!Engine.CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             _playSound = true;
             bool isRazed = false;
-            GameEngine engine = GetEngine();
+            GameEngine engine = Engine;
             MapCoordinate battleLocation = engine.BattleLocation;
             PlayerStructure? structure = engine.StrategicMap.MapContainer.GetMapLevel(battleLocation.MapLevel).GetField(battleLocation.X, battleLocation.Y).FindNoneTransparentHexSprite<PlayerStructure>();
             if (structure is not null)
             {
-                isRazed = structure.GetRazed();
+                isRazed = structure.IsRazed;
             }
 
             if (isRazed)
@@ -158,12 +158,12 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
         {
             if (hitPoints == 0)
             {
-                if (_playSound && GetEngine().CombatMap.PlaySounds)
+                if (_playSound && Engine.CombatMap.PlaySounds)
                 {
                     _ = AudioPlayback.PlaySample("SFX\\HIT_DEATH\\D_WOODLG.WAV");
                 }
 
-                BattleEffectSprite effect = GetEngine().CombatMap.AddEffect(BattleEffectType.WallSmoke);
+                BattleEffectSprite effect = Engine.CombatMap.AddEffect(BattleEffectType.WallSmoke);
                 Point3D point = new();
                 effect.Path.Add(point);
                 (point.X, point.Y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
@@ -172,7 +172,7 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
             }
             else
             {
-                if (_playSound && GetEngine().CombatMap.PlaySounds)
+                if (_playSound && Engine.CombatMap.PlaySounds)
                 {
                     _ = AudioPlayback.PlaySample("SFX\\HIT_DEATH\\D_WOODMD.WAV");
                 }

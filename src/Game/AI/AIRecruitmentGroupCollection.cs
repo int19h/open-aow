@@ -15,7 +15,7 @@ public readonly struct AIRecruitmentGroupCollection : IReadOnlyList<AIRecruitmen
     /// <summary>The list that holds the recruitment groups.</summary>
     public AIRecruitmentGroupList Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The group in slot index, read as the original reads the list, without a range check. The
     // list admits only recruitment groups.

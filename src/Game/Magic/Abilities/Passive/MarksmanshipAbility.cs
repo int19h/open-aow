@@ -10,7 +10,7 @@ public class MarksmanshipAbility : MultiLevelAbility
     // PassiveAb.pas:1384
     public MarksmanshipAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Marksmanship)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_marksmanshipText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_marksmanshipText);
         AbilityType = AbilityType.Enhancement;
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.HeadItem | AbilitySelectionTypes.TorsoItem | AbilitySelectionTypes.DefenseItem | AbilitySelectionTypes.RingItem | AbilitySelectionTypes.Editor;
         MaxLevel = 4;
@@ -26,11 +26,11 @@ public class MarksmanshipAbility : MultiLevelAbility
     {
         return level switch
         {
-            0 => AbilityRules.TranslateResourceString(GetEngine(), text: s_marksmanshipText),
-            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_marksmanshipText)} I",
-            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_marksmanshipText)} II",
-            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_marksmanshipText)} III",
-            4 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_marksmanshipText)} IV",
+            0 => AbilityRules.TranslateResourceString(Engine, text: s_marksmanshipText),
+            1 => $"{AbilityRules.TranslateResourceString(Engine, text: s_marksmanshipText)} I",
+            2 => $"{AbilityRules.TranslateResourceString(Engine, text: s_marksmanshipText)} II",
+            3 => $"{AbilityRules.TranslateResourceString(Engine, text: s_marksmanshipText)} III",
+            4 => $"{AbilityRules.TranslateResourceString(Engine, text: s_marksmanshipText)} IV",
             _ => "",
         };
     }

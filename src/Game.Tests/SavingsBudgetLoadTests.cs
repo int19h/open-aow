@@ -23,7 +23,7 @@ public sealed class SavingsBudgetLoadTests
         player.AIBudget.AttachToEngineAfterChildren(EngineFixture.Engine);
 
         Assert.Null(player.AIBudget.DefaultBudgetOrNull);
-        Assert.Equal(0, player.AIBudget.Budgets.GetCount());
+        Assert.Equal(0, player.AIBudget.Budgets.Count);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class SavingsBudgetLoadTests
         player.AIBudget.AttachToEngineAfterChildren(EngineFixture.Engine);
 
         Assert.Same(savings, player.AIBudget.DefaultBudget);
-        Assert.Equal(1, player.AIBudget.Budgets.GetCount());
+        Assert.Equal(1, player.AIBudget.Budgets.Count);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class SavingsBudgetLoadTests
         player.AIBudget.AttachToEngineAfterChildren(EngineFixture.Engine);
 
         _ = Assert.IsType<AISavingsBudget>(player.AIBudget.DefaultBudget);
-        Assert.Equal(1, player.AIBudget.Budgets.GetCount());
+        Assert.Equal(1, player.AIBudget.Budgets.Count);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public sealed class SavingsBudgetLoadTests
         player.AIBudget.AttachToEngineAfterChildren(EngineFixture.Engine);
 
         Assert.Null(player.AIBudget.DefaultBudgetOrNull);
-        Assert.Equal(0, player.AIBudget.Budgets.GetCount());
+        Assert.Equal(0, player.AIBudget.Budgets.Count);
     }
 
     private static Player Cpu() => new(null) { Holder = EngineFixture.Engine, PlayerType = PlayerType.Cpu1 };

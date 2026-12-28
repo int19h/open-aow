@@ -10,7 +10,7 @@ public class BurningAbility : DurationAbility
     // PassiveAb.pas:756
     public BurningAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Burning)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_burningText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_burningText);
         AbilityType = AbilityType.Handicap;
         DurationMode = DurationMode.CombatTurn;
         SelectionTypes = AbilitySelectionTypes.None;
@@ -34,7 +34,7 @@ public class BurningAbility : DurationAbility
 
                 if (combatObject.AbilityOwner is Troop troop)
                 {
-                    if (HitChance.HitRole(4 - troop.GetResistance(), engine: GetEngine()))
+                    if (HitChance.HitRole(4 - troop.GetResistance(), engine: Engine))
                     {
                         _ = combatObject.ExecuteDamage(1);
                     }

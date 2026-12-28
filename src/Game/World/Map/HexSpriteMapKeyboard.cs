@@ -37,7 +37,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
         {
             case HexSpriteMapKeyboardMode.Default:
                 int translatedKey = key;
-                switch (GetEngine().Language)
+                switch (Engine.Language)
                 {
                     case (byte)GameSettings.Language.French:
                         switch (key)
@@ -104,76 +104,76 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                     switch (translatedKey)
                     {
                         case 79:
-                            GetEngine().StrategicMap.ShowIndependentMoves = !GetEngine().StrategicMap.ShowIndependentMoves;
-                            if (GetEngine().StrategicMap.ShowIndependentMoves)
+                            Engine.StrategicMap.ShowIndependentMoves = !Engine.StrategicMap.ShowIndependentMoves;
+                            if (Engine.StrategicMap.ShowIndependentMoves)
                             {
-                                string observeEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_observeEnabledText);
-                                GetEngine().StrategicMap.ShowMessage(observeEnabled);
+                                string observeEnabled = AbilityRules.TranslateResourceString(Engine, text: s_observeEnabledText);
+                                Engine.StrategicMap.ShowMessage(observeEnabled);
                             }
                             else
                             {
-                                string observeDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_observeDisabledText);
-                                GetEngine().StrategicMap.ShowMessage(observeDisabled);
+                                string observeDisabled = AbilityRules.TranslateResourceString(Engine, text: s_observeDisabledText);
+                                Engine.StrategicMap.ShowMessage(observeDisabled);
                             }
 
                             break;
                         case 78:
                         case 188:
-                            _ = GetEngine().StrategicMap.SelectNextArmy();
+                            _ = Engine.StrategicMap.SelectNextArmy();
                             break;
                         case 80:
                         case 190:
-                            _ = GetEngine().StrategicMap.SelectPreviousArmy();
+                            _ = Engine.StrategicMap.SelectPreviousArmy();
                             break;
                         case 72:
-                            _ = GetEngine().StrategicMap.SelectNextHero();
+                            _ = Engine.StrategicMap.SelectNextHero();
                             break;
                         case 77:
-                            GetEngine().StrategicMap.SelectedArmy.ExecuteMove();
+                            Engine.StrategicMap.SelectedArmy.ExecuteMove();
                             break;
                         case 68:
-                            GetEngine().StrategicMap.SelectedArmy.TurnDone();
+                            Engine.StrategicMap.SelectedArmy.TurnDone();
                             break;
                         case 71:
-                            GetEngine().StrategicMap.SelectedArmy.ToggleGuard();
+                            Engine.StrategicMap.SelectedArmy.ToggleGuard();
                             break;
                         case 76:
-                            GetEngine().StrategicMap.CenterOnLeader(GetEngine().StrategicMap.SeatedPlayer, select: true, animate: false);
+                            Engine.StrategicMap.CenterOnLeader(Engine.StrategicMap.SeatedPlayer, select: true, animate: false);
                             break;
                         case 67:
                             if (!shift.Contains(ShiftStates.Control))
                             {
-                                GetEngine().StrategicMap.SelectedArmy.Center();
+                                Engine.StrategicMap.SelectedArmy.Center();
                             }
 
                             break;
                         case 82:
-                            if (GetEngine().Debug)
+                            if (Engine.Debug)
                             {
-                                GetEngine().OutputDebugString($"Random Seed: {GetEngine().StrategicMap.DefendersSeed.ToString(CultureInfo.InvariantCulture)}");
+                                Engine.OutputDebugString($"Random Seed: {Engine.StrategicMap.DefendersSeed.ToString(CultureInfo.InvariantCulture)}");
                             }
 
                             break;
                         case 83:
-                            if (!shift.Contains(ShiftStates.Control) && GetEngine().Registry.GetDebugMode())
+                            if (!shift.Contains(ShiftStates.Control) && Engine.Registry.GetDebugMode())
                             {
                                 RunDefaultTest();
                             }
 
                             break;
                         case 65:
-                            if (GetEngine().Registry.Developer && GetEngine().StrategicMap.Players.GetPlayers(GetEngine().StrategicMap.SeatedPlayer).PlayerType != PlayerType.Human)
+                            if (Engine.Registry.Developer && Engine.StrategicMap.Players.GetPlayers(Engine.StrategicMap.SeatedPlayer).PlayerType != PlayerType.Human)
                             {
-                                StrategicMap strategicMap = GetEngine().StrategicMap;
+                                StrategicMap strategicMap = Engine.StrategicMap;
                                 _ = strategicMap.AIExecutor.ActivatePlayer(strategicMap.SeatedPlayer);
                             }
 
                             break;
                         case 73:
-                            if (GetEngine().Debug)
+                            if (Engine.Debug)
                             {
                                 HeapStatus heapStatus = new(unchecked((int)GC.GetTotalMemory(false)));
-                                GetEngine().StrategicMap.ShowMessage($"Allocated Memory: {heapStatus.TotalAllocated.ToString(CultureInfo.InvariantCulture)}");
+                                Engine.StrategicMap.ShowMessage($"Allocated Memory: {heapStatus.TotalAllocated.ToString(CultureInfo.InvariantCulture)}");
                             }
 
                             break;
@@ -199,9 +199,9 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                     isComplete = CompareText(_cheatText, s_cheatNames[cheatIndex]) == 0;
                 }
 
-                if (isComplete && GetEngine().StrategicMap.SeatedPlayer is not null && !GetEngine().StrategicMap.Players.GetPlayers(GetEngine().StrategicMap.SeatedPlayer).GetBusy())
+                if (isComplete && Engine.StrategicMap.SeatedPlayer is not null && !Engine.StrategicMap.Players.GetPlayers(Engine.StrategicMap.SeatedPlayer).IsBusy)
                 {
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
+                    StrategicMap strategicMap = Engine.StrategicMap;
                     CheatTokenEvent cheat = new(null)
                     {
                         Holder = CreationHolder(),
@@ -228,7 +228,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
         }
 
         string[] commandLine = Environment.GetCommandLineArgs();
-        if (key == 67 && ((ShiftStates.Shift | ShiftStates.Control) & shift) == (ShiftStates.Shift | ShiftStates.Control) && commandLine.Length > 1 && CompareText(commandLine[1], "beatrix") == 0 && GetEngine().StrategicMap.ConnectionType is not PlayerConnectionType.Network and not PlayerConnectionType.Email && !GetEngine().Demo)
+        if (key == 67 && ((ShiftStates.Shift | ShiftStates.Control) & shift) == (ShiftStates.Shift | ShiftStates.Control) && commandLine.Length > 1 && CompareText(commandLine[1], "beatrix") == 0 && Engine.StrategicMap.ConnectionType is not PlayerConnectionType.Network and not PlayerConnectionType.Email && !Engine.Demo)
         {
             _ = AudioPlayback.PlaySample("SFX\\ATTACK\\MAGICB02.WAV");
             Mode = HexSpriteMapKeyboardMode.Cheat;
@@ -247,7 +247,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
     {
         string fileName = $"autosave{FileBoundary.WriteExtension(DocumentKind.Save)}";
         // { Original saves the autosave file. }
-        GetEngine().SaveHsm($"{GetEngine().StartupDirectory}Save\\{fileName}", progress: null, profile: GameProfile.WorldMap);
+        Engine.SaveHsm($"{Engine.StartupDirectory}Save\\{fileName}", progress: null, profile: GameProfile.WorldMap);
     }
 
     private static readonly string s_observeEnabledText = "Observe enabled";

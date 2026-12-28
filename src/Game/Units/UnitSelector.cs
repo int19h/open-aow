@@ -22,7 +22,13 @@ public class UnitSelector : IDisposable
     public PlayerId? Player { get; private set; } = PlayerId.Independent;
     public string Caption { get; set; } = "";
     public UnitUserList Units { get; }
-    public int Selection { get; private set; }
+
+    public int Selection
+    {
+        get;
+        set => field = value & Selectable;
+    }
+
     public bool IsCanceled { get; }
     public int Selectable { get; private set; }
 
@@ -42,9 +48,6 @@ public class UnitSelector : IDisposable
         IsDisposed = true;
     }
 
-    // Ability.PAS:605
-    public virtual void SetSelection(int selection) => Selection = selection & Selectable;
-
     // Ability.PAS:656
     public virtual bool CanSelectUnit(Troop troop) => true;
 
@@ -61,7 +64,7 @@ public class UnitSelector : IDisposable
         _ = Units.AddUnits(units);
         Units.SortUnits();
         // { Original accumulates FSelectable rather than clearing it on a new setup. }
-        for (int i = Units.GetCount() - 1; i >= 0; i--)
+        for (int i = Units.Count - 1; i >= 0; i--)
         {
             // { The original hard-casts to TUnit, which a hero passes through to the virtual calls. }
             if (CanSelectUnit(Units.GetUnit(i)))
@@ -74,7 +77,7 @@ public class UnitSelector : IDisposable
     // Ability.PAS:623
     public virtual Verdict CanSelect()
         => Selection == 0
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Creator.GetEngine(), text: GameText.NoUnitSelectedText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Creator.Engine, text: GameText.NoUnitSelectedText))
             : Verdict.Allow;
 
     // Ability.PAS:651

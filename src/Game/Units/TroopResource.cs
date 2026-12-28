@@ -10,7 +10,7 @@ namespace Aow.Game.Units;
 // UnitGraphicsResourceIndex
 public class TroopResource(CustomNode? owner) : EngineResource(owner), IEditorDropTarget, IEditorPlacement
 {
-    public int UnitGraphicsResourceIndex { get; private set; }
+    public int UnitGraphicsResourceIndex { get; set; }
 
     // UnitRes.PAS:37
     public override void PersistFields(IPersister persister)
@@ -43,22 +43,19 @@ public class TroopResource(CustomNode? owner) : EngineResource(owner), IEditorDr
     // UnitRes.PAS:19
     public virtual LibraryImage? GetPreviewImage()
     {
-        UnitGraphicsResource? resource = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResourceOrNull(UnitGraphicsResourceIndex);
+        UnitGraphicsResource? resource = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResourceOrNull(UnitGraphicsResourceIndex);
         return resource?.GetCellImage();
     }
 
     // UnitRes.PAS:9
     public virtual LibraryImage? GetFace()
     {
-        UnitGraphicsResource? resource = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResourceOrNull(UnitGraphicsResourceIndex);
+        UnitGraphicsResource? resource = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResourceOrNull(UnitGraphicsResourceIndex);
         return resource?.GetFaceImage();
     }
 
     // UnitRes.PAS:5
     public virtual int GetObtainValue() => 0;
-
-    // UnitRes.PAS:33
-    public void SetUnitGraphicsResourceIndex(int index) => UnitGraphicsResourceIndex = index;
 
     // UnitRes.PAS:62
     public override string ResourceEditName() => "Unit";

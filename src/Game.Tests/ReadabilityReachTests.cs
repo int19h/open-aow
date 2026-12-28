@@ -137,7 +137,7 @@ public sealed class ReadabilityReachTests
             cast.SetOwner(casts);
             SetEnum(action, name: "_step", enumName: "CastBestSpell");
             action.ProcessStates();
-            Assert.Equal(0, casts.GetCount());
+            Assert.Equal(0, casts.Count);
         }
         finally
         {
@@ -231,7 +231,7 @@ public sealed class ReadabilityReachTests
             object candidate = Activator.CreateInstance(productionType, production, 0, 10)
                 ?? throw new MissingMethodException(productionType.Name, methodName: ".ctor");
             _ = list.GetType().GetMethod("Add")!.Invoke(list, parameters: [candidate]);
-            Assert.False(player.GetBusy());
+            Assert.False(player.IsBusy);
             _ = action.Process();
             Assert.Contains(expectedSubstring: "candidates=0:10:0", actualString: string.Join(separator: "\n", values: seen));
         }
@@ -356,7 +356,7 @@ public sealed class ReadabilityReachTests
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
     }
 
     // Moves stays below 32, so the damaged-bit read is the one that decides the round.

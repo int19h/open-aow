@@ -15,7 +15,7 @@ public class Entangle : CombatSpell
     // CombatSpells.pas:1352
     public Entangle(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Entangle)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.EntangleText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.EntangleText);
         CombatInfo = CombatInfo with
         {
             Attack = 7,
@@ -32,13 +32,13 @@ public class Entangle : CombatSpell
         EntangleSpellCombatAction action = new(null) { Holder = CreationHolder(), SourceId = source.Id, TargetId = target.Id, SpellId = SpellId };
         if (chargeMana)
         {
-            action.ManaCost = GetCastingManaWithOriginalSlip();
+            action.ManaCost = CastingManaWithOriginalSlip;
         }
 
         if (!target.GetAbilityEnabled(AbilityId.Flying) && !target.GetAbilityEnabled(AbilityId.Entangled))
         {
             int resistance = target.GetResistance();
-            action.Succeeded = HitChance.HitRole(CombatInfo.Attack - resistance, engine: GetEngine());
+            action.Succeeded = HitChance.HitRole(CombatInfo.Attack - resistance, engine: Engine);
         }
 
         return action;

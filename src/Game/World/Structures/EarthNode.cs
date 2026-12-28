@@ -13,7 +13,7 @@ public partial class EarthNode(CustomNode? owner) : ProductionPlace(owner)
     public new const int ClassId = 132_302;
 
     // EarthNode.pas:39
-    public override MagicSphere GetMagicSphere() => MagicSphere.Earth;
+    public override MagicSphere MagicSphere => MagicSphere.Earth;
 
     public new class Resource : ProductionPlaceResource
     {
@@ -31,7 +31,7 @@ public partial class EarthNode(CustomNode? owner) : ProductionPlace(owner)
         public override int ResourceUserClassId() => EarthNode.ClassId;
 
         // EarthNode.pas:50
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_earthNodeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_earthNodeText);
 
         private static readonly string s_earthNodeText = "Earth Node";
 

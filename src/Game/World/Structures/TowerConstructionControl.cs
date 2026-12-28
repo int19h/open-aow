@@ -14,15 +14,15 @@ public class TowerConstructionControl(CustomNode? owner) : StructureConstruction
     // Tower.pas:139
     public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
-        string tower = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TowerText);
-        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.BuildFormat), args: [tower]);
+        string tower = AbilityRules.TranslateResourceString(Engine, text: GameText.TowerText);
+        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.BuildFormat), args: [tower]);
         return (text, Gold: 50, Days: 2);
     }
 
     // Tower.pas:146
     public override Verdict CanConstruct(Troop troop)
     {
-        MapCoordinate location = troop.GetLocation();
+        MapCoordinate location = troop.Location;
         _ = location.X;
         _ = location.Y;
         int mapLevel = location.MapLevel;
@@ -32,13 +32,13 @@ public class TowerConstructionControl(CustomNode? owner) : StructureConstruction
         }
         else
         {
-            string tower = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TowerText);
-            return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotBuildUndergroundFormat), args: [tower]));
+            string tower = AbilityRules.TranslateResourceString(Engine, text: GameText.TowerText);
+            return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CannotBuildUndergroundFormat), args: [tower]));
         }
     }
 
     // Tower.pas:133
-    public override StructureResource? StructureResource(Troop troop) => GetEngine().GamePack.MapObjectResourceList.FindChild<StructureResource>(Tower.Resource.ClassId);
+    public override StructureResource? StructureResource(Troop troop) => Engine.GamePack.MapObjectResourceList.FindChild<StructureResource>(Tower.Resource.ClassId);
 
     // Tower.pas:130
     public override int Id() => 3;

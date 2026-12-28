@@ -59,7 +59,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
     public void ChooseCombatSpellTarget(CombatSpellCaster caster)
     {
         LastRefusal = null;
-        GameEngine? engine = caster.GetEngine();
+        GameEngine? engine = caster.Engine;
         StrategicMap? map = engine?.StrategicMap;
         UnitControl? units = map?.UnitControl;
         if (engine is null || map is null || units is null || map.Combat is not Battle battle)
@@ -163,7 +163,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
 
     private void ChooseDisjunction(DisjunctionSpellCaster disjunction)
     {
-        GameEngine? engine = disjunction.GetEngine();
+        GameEngine? engine = disjunction.Engine;
         StrategicMap? map = engine?.StrategicMap;
         UnitControl? units = map?.UnitControl;
         GlobalMagicControl? globals = map?.GlobalMagicControl;
@@ -206,7 +206,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
 
     private static CombatUnit? FindCombatUnit(Battle battle, Troop troop)
     {
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is CombatUnit unit && ReferenceEquals(unit.Troop, troop))
             {
@@ -317,7 +317,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
         SpellCombatInfo info = spell.GetCombatInfo(source: source.Troop);
         bool wantsCorpse = spell is AnimateDead or RecallSpirit;
         CombatObject? fallback = null;
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             CombatObject candidate = battle.CombatData.GetObjects(i);
             if (!AcceptsTarget(candidate, source: source, spell: spell, battle: battle, info: info, wantsCorpse: wantsCorpse))
@@ -356,7 +356,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
                 return false;
             }
         }
-        else if (!candidate.GetEnabled())
+        else if (!candidate.IsEnabled)
         {
             return false;
         }

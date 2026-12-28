@@ -11,7 +11,7 @@ public partial class WallCrushingAbility
     {
         // The prefetch that made the command set its target.
         CombatObject target = command.Target!;
-        if (target.GetEnabled())
+        if (target.IsEnabled)
         {
             DamageCombatAction action = CreateDamageCombatAction(source, target, attack: 6, damage: 6, damageTypes: DamageTypes.Wall);
             source.Combat.ExecuteCombatAction(action);

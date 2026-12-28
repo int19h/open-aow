@@ -81,7 +81,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 else
                 {
                     CombatResult = CombatResult.CannotInflictDamage;
-                    header = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotInflictDamageText);
+                    header = AbilityRules.TranslateResourceString(Engine, text: GameText.CannotInflictDamageText);
                     SetLogbookHeader(header);
                 }
             }
@@ -92,7 +92,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         }
         else
         {
-            header = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotBreachWallText);
+            header = AbilityRules.TranslateResourceString(Engine, text: GameText.CannotBreachWallText);
             SetLogbookHeader(header);
             CombatResult = CombatResult.CannotBreachWall;
         }
@@ -104,12 +104,12 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
     public int GetRoundDistanceMax()
     {
         int result = 0;
-        int index = CombatData.GetCount();
+        int index = CombatData.Count;
         while (index != 0)
         {
             index -= 1;
             CombatObject combatObject = CombatData.GetObjects(index);
-            if (combatObject.GetEnabled())
+            if (combatObject.IsEnabled)
             {
                 if (result < combatObject.FastBattleRoundDistance())
                 {
@@ -166,18 +166,18 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
     // in StrikeAbility.FastBattleGetDamageValues, and TouchAbility.CanTouch).
     private bool AttackerReachesBehindWall()
     {
-        AbilityTypeList abilities = GetEngine().GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+        AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         foreach (CombatObject source in Sides[(int)CombatSideIndex.Attacker])
         {
             // A locked unit takes no command in the round (ExecuteCombatRound).
-            if (source is not CombatUnit sourceUnit || !source.GetEnabled() || source.GetLocked())
+            if (source is not CombatUnit sourceUnit || !source.IsEnabled || source.GetLocked())
             {
                 continue;
             }
 
             foreach (CombatObject target in Sides[(int)CombatSideIndex.Defender])
             {
-                if (target is not CombatUnit || !target.GetEnabled())
+                if (target is not CombatUnit || !target.IsEnabled)
                 {
                     continue;
                 }
@@ -217,15 +217,15 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
     private bool CanCastSpellBehindWall(CombatUnit source, CombatObject target, WallSituation situation)
     {
         Troop troop = source.Troop;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (strategicMap.Players.GetPlayers(troop.Player).PlayerType == PlayerType.Human && troop.GetCastingSpellId() is not null)
+        StrategicMap strategicMap = Engine.StrategicMap;
+        if (strategicMap.Players.GetPlayers(troop.Player).PlayerType == PlayerType.Human && troop.CastingSpellId is not null)
         {
             return false;
         }
 
         PlayerMagicControl magic = strategicMap.Players.GetPlayers(troop.Player).MagicControl;
-        SpellControl spells = GetEngine().GamePack.SpellControl;
-        if (magic.GetCheatEnabled())
+        SpellControl spells = Engine.GamePack.SpellControl;
+        if (magic.CanCheat)
         {
             foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(spells.RegisteredSpells))
             {
@@ -246,7 +246,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
             {
                 Spell? spell = spells[magic.Spells[i]];
                 if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat)
-                    && troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed)
+                    && troop.CanCastSpellInstantly(spell.SpellId, mana: spell.CastingManaWithOriginalSlip).IsAllowed)
                 {
                     AbilityDamageValues values = spell.FastBattleGetDamageValues(source, target: target, wallSituation: situation, values: default);
                     if (values.SourceDamage > 0)
@@ -266,26 +266,26 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
     /// </summary>
     internal void CommandStarted(FastBattleCommand command)
         => _hasDecidingCommand |= command.Target is { CombatValue: not 0 }
-            || GetEngine().GamePack.AbilityControl[command.AbilityId].FastBattleCanDecide(command);
+            || Engine.GamePack.AbilityControl[command.AbilityId].FastBattleCanDecide(command);
 
     private BattleTally CountTally()
     {
         CombatData data = CombatData;
         int hitPoints = 0;
-        for (int i = data.GetCount() - 1; i >= 0; i--)
+        for (int i = data.Count - 1; i >= 0; i--)
         {
             CombatObject combatObject = data.GetObjects(i);
-            if (combatObject.GetEnabled())
+            if (combatObject.IsEnabled)
             {
                 hitPoints += combatObject.HitPoints;
             }
         }
 
         return new BattleTally(
-            AttackerCount: Sides[(int)CombatSideIndex.Attacker].Count(static combatObject => combatObject.GetEnabled()),
-            DefenderCount: Sides[(int)CombatSideIndex.Defender].Count(static combatObject => combatObject.GetEnabled()),
+            AttackerCount: Sides[(int)CombatSideIndex.Attacker].Count(static combatObject => combatObject.IsEnabled),
+            DefenderCount: Sides[(int)CombatSideIndex.Defender].Count(static combatObject => combatObject.IsEnabled),
             HitPoints: hitPoints,
-            Mana: GetEngine().StrategicMap.Players.Sum(static player => player.MagicControl.Mana));
+            Mana: Engine.StrategicMap.Players.Sum(static player => player.MagicControl.Mana));
     }
 
     // The original goes on for as long as a unit does something, so a Spider Queen that webs one Battering Ram
@@ -338,7 +338,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         actions.Replace(roundStarts[firstRound], count: roundStarts[endRound] - roundStarts[firstRound], replacement: header);
     }
 
-    private string FormatRound(string round) => AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_roundFormat), arguments: [round]);
+    private string FormatRound(string round) => AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_roundFormat), arguments: [round]);
 
     // AIGroup.pas:7268
     public void ExecuteCombatRound()
@@ -354,11 +354,11 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         {
             NewTurn(CombatData.TurnOrder[playerIndex]);
             objects.Clear();
-            int index = CombatData.GetCount() - 1;
+            int index = CombatData.Count - 1;
             for (; index >= 0; index -= 1)
             {
                 CombatObject combatObject = CombatData.GetObjects(index);
-                if (combatObject.CombatPlayer == CombatData.CurrentPlayer && combatObject.GetEnabled() && !combatObject.GetLocked() && !combatObject.Status.Contains(CombatObjectStatuses.TurnDone))
+                if (combatObject.CombatPlayer == CombatData.CurrentPlayer && combatObject.IsEnabled && !combatObject.GetLocked() && !combatObject.Status.Contains(CombatObjectStatuses.TurnDone))
                 {
                     _ = objects.Add(combatObject);
                 }
@@ -371,7 +371,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 while (index != 0)
                 {
                     index -= 1;
-                    if (objects.GetObject(index).GetEnabled())
+                    if (objects.GetObject(index).IsEnabled)
                     {
                         if (objects.GetObject(index).FastBattleExecute(moveCost))
                         {

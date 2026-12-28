@@ -62,14 +62,17 @@ public class CombatWall : CombatObject
     public override int GetResistance() => 3;
 
     // Combat.pas:1746
-    public override DamageTypes GetImmunityTypes()
+    public override DamageTypes ImmunityTypes
     {
-        DamageTypes result = DamageTypes.Wall;
-        return AllDamageTypes & ~result;
+        get
+        {
+            DamageTypes result = DamageTypes.Wall;
+            return AllDamageTypes & ~result;
+        }
     }
 
     // Combat.pas:1740
-    public override int GetHits() => _wallType == 2 ? 10 : 5;
+    public override int Hits => _wallType == 2 ? 10 : 5;
 
     // Combat.pas:1743
     public override int HitPoints => _hitPoints.TruncateToSByte();
@@ -100,15 +103,15 @@ public class CombatWall : CombatObject
         switch (_wallType)
         {
             case 1:
-                ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 21).Show(x + 15, y + 5, lockedSurface: surface);
+                ImageDraw.Required(Engine.GamePack.CombatImages, index: 21).Show(x + 15, y + 5, lockedSurface: surface);
                 break;
             case 2:
-                ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 22).Show(x + 15, y + 5, lockedSurface: surface);
+                ImageDraw.Required(Engine.GamePack.CombatImages, index: 22).Show(x + 15, y + 5, lockedSurface: surface);
                 break;
             default:
                 break;
         }
-        HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: GetHits(), hitPoints: _hitPoints.TruncateToSByte()), x: x, y: y - 10, surface: surface, engine: GetEngine());
+        HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(hits: Hits, hitPoints: _hitPoints.TruncateToSByte()), x: x, y: y - 10, surface: surface, engine: Engine);
     }
 
     // Combat.pas:1773
@@ -134,7 +137,7 @@ public class CombatWall : CombatObject
     {
         Id = id;
         _wallType = wallType;
-        _hitPoints = GetHits().TruncateToByte();
+        _hitPoints = Hits.TruncateToByte();
         SetCombatPlayer(combatPlayerIndex);
     }
 }

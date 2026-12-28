@@ -127,12 +127,12 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
     public void TriggerArmyDamage(ArmyHexSprite army)
     {
         int damaged = 0;
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_unholyGroundDamageText),
+            ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_unholyGroundDamageText),
         };
-        string unholyGroundDamage = AbilityRules.TranslateResourceString(GetEngine(), text: s_unholyGroundDamageText);
+        string unholyGroundDamage = AbilityRules.TranslateResourceString(Engine, text: s_unholyGroundDamageText);
         _ = log.ArmyMessages.Add(unholyGroundDamage);
         log.ArmyIcon = 2;
         Army? armyLocal = army.Army;
@@ -186,7 +186,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
     // UnHolyG.pas:142
     public void ArmyPlaced(ArmyHexSprite army)
     {
-        if (!GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             TriggerArmyDamage(army);
         }
@@ -201,7 +201,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         // The original asks "above 0", so the overlay 0, a mountain, does not come back either.
         if (overlay is { } kept and not OverlayType.Mountain)
         {
-            GetEngine().StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TryGetTerrain(), overlayType: kept);
+            Engine.StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TryGetTerrain(), overlayType: kept);
         }
     }
 
@@ -227,7 +227,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
     // UnHolyG.pas:169
     public bool CanDoDamage(UnitCollection units)
         => units.FindLastIndex(static troop =>
-            !troop.GetImmunityTypes().Contains(DamageTypes.Death)
+            !troop.ImmunityTypes.Contains(DamageTypes.Death)
             && troop.GetAlignment() != Alignment.Unaligned
             && AlignmentTables.PureGoodAlignments.Contains(troop.GetAlignment().ToFlag())
             && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
@@ -238,9 +238,9 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         int hexLevel = animation.HexLevel;
         int hexY = animation.HexY;
         int hexX = animation.HexX;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MapField field = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
-        if (this == field.FindOwnedChild(ClassId) && GetEngine().AnimationDetail != 0 && animation.FrameCounter == 0)
+        if (this == field.FindOwnedChild(ClassId) && Engine.AnimationDetail != 0 && animation.FrameCounter == 0)
         {
             bool condition = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == animation.Tag;
             if (!condition)
@@ -253,7 +253,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
 
             if (condition)
             {
-                _ = GetEngine().GamePack.SpellControl[SpellId.EvilWoods].CastSounds.Play(0);
+                _ = Engine.GamePack.SpellControl[SpellId.EvilWoods].CastSounds.Play(0);
             }
         }
     }
@@ -264,7 +264,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         int hexLevel = animation.HexLevel;
         int hexY = animation.HexY;
         int hexX = animation.HexX;
-        MapField field = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
+        MapField field = Engine.StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
         if (this == field.FindOwnedChild(ClassId) && frameCounter == 9)
         {
             Mode &= ~UnholySummonings.Summoning;
@@ -283,7 +283,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         public override int ResourceUserClassId() => UnholyGround.ClassId;
 
         // UnHolyG.pas:273
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_unholyGroundText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_unholyGroundText);
 
         private static readonly string s_unholyGroundText = "Unholy Ground";
 

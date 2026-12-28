@@ -17,7 +17,7 @@ public class FreezeWater : GlobalTargetSpell
     // GlobalTargetSpells.pas:710
     public FreezeWater(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FreezeWater)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_freezeWaterText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_freezeWaterText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Water;
@@ -39,9 +39,9 @@ public class FreezeWater : GlobalTargetSpell
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
         FreezeWaterTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
         tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
-        TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+        TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
         tokenControl.AddEvent(tokenEvent);
         return true;
     }

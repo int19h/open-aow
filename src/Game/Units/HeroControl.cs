@@ -19,7 +19,7 @@ namespace Aow.Game.Units;
 public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
 {
     // Hero.PAS:2413
-    public HeroControl(CustomNode? owner) : base(owner) => _heroes = new HeroList(null) { Holder = CreationHolder() };
+    public HeroControl(CustomNode? owner) : base(owner) => Heroes = new HeroList(null) { Holder = CreationHolder() };
 
     public event EventHandler? Changed;
 
@@ -27,10 +27,8 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
 
     public event EventHandler<HeroEventArgs>? HeroChanged;
 
-    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
-    private readonly HeroList _heroes;
-
-    internal HeroList Heroes => _heroes;
+    [field: SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
+    internal HeroList Heroes { get; }
 
     // The stored hero order of a load. ApplyStoredLoad writes it after activation.
     private int[]? _pendingHeroOrder;
@@ -39,19 +37,19 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     public override void Dispose()
     {
         BeginUpdate().KeepRaised();
-        for (int i = _heroes.GetCount() - 1; i >= 0; i--)
+        for (int i = Heroes.Count - 1; i >= 0; i--)
         {
-            Hero hero = _heroes[i];
+            Hero hero = Heroes[i];
             UnregisterHero(hero);
             // An army, a battle, or a holder pin still ends this hero. The control list is not a holder.
             // Retire leaves the dispose to the last open operation pin.
-            if (!hero.IsDisposed && !HeroList.HasLiveHolder(hero, listBeingCleared: _heroes))
+            if (!hero.IsDisposed && !HeroList.HasLiveHolder(hero, listBeingCleared: Heroes))
             {
                 hero.RetireForLeavePlay();
             }
         }
 
-        _heroes.Dispose();
+        Heroes.Dispose();
         HeroChanged = null;
         Changed = null;
         base.Dispose();
@@ -61,20 +59,20 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Heroes", objectValue: _heroes);
+        persister.Object("Heroes", objectValue: Heroes);
         // Hero.PAS:2440. AoWEPACK.dpl 0x5578A364 masks [smRead, smSetupCompare, smCompare] (0x61), so the translate stream sets Registered too.
         if (persister.Loading || persister.Translating())
         {
-            for (int i = _heroes.GetCount() - 1; i >= 0; i--)
+            for (int i = Heroes.Count - 1; i >= 0; i--)
             {
-                _heroes.GetHero(i).Registered = true;
+                Heroes.GetHero(i).Registered = true;
             }
         }
 
-        int[] heroIds = new int[_heroes.GetCount()];
+        int[] heroIds = new int[Heroes.Count];
         for (int index = 0; index < heroIds.Length; index++)
         {
-            heroIds[index] = _heroes[index].UnitId;
+            heroIds[index] = Heroes[index].UnitId;
         }
 
         _pendingHeroOrder = persister.PortIdList("HeroOrder", liveIds: heroIds);
@@ -91,9 +89,9 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
         }
 
         StoredOrder.MoveToFront(
-            count: _heroes.GetCount(),
-            idAt: index => _heroes[index].UnitId,
-            move: _heroes.MoveChild,
+            count: Heroes.Count,
+            idAt: index => Heroes[index].UnitId,
+            move: Heroes.MoveChild,
             storedIds: order);
     }
 
@@ -120,11 +118,11 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
             return;
         }
 
-        for (int i = _heroes.GetCount() - 1; i >= 0; i--)
+        for (int i = Heroes.Count - 1; i >= 0; i--)
         {
-            if (_heroes[i].Owner is null)
+            if (Heroes[i].Owner is null)
             {
-                visit(_heroes[i]);
+                visit(Heroes[i]);
             }
         }
     }
@@ -161,38 +159,38 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     public void UpdateLibraryHeroes()
     {
         using HeldLock update = BeginUpdate();
-        for (int i = _heroes.GetCount() - 1; i >= 0; i--)
+        for (int i = Heroes.Count - 1; i >= 0; i--)
         {
-            _heroes[i].UpdateFromLibrary();
+            Heroes[i].UpdateFromLibrary();
         }
     }
 
     // Hero.PAS:2458
-    public Hero this[int index] => _heroes[index];
+    public Hero this[int index] => Heroes[index];
 
     // Hero.PAS:2461
-    public int GetCount() => _heroes.GetCount();
+    public int Count => Heroes.Count;
 
-    internal EngineObject? GetRawChild(int index) => _heroes.GetChild(index);
+    internal EngineObject? GetRawChild(int index) => Heroes.GetChild(index);
 
     // Hero.PAS:2464
-    public Hero? FindId(int id) => _heroes.FindHero(id);
+    public Hero? FindId(int id) => Heroes.FindHero(id);
 
     // Hero.PAS:2467
-    public int IndexOf(Hero hero) => _heroes.IndexOfChild(hero);
+    public int IndexOf(Hero hero) => Heroes.IndexOfChild(hero);
 
     // Hero.PAS:2470
     public int IndexOfLibrary(string libraryName, LibraryId? libraryId)
-        => _heroes.FindLastIndex((libraryName, libraryId), match: static (sought, hero) =>
+        => Heroes.FindLastIndex((libraryName, libraryId), match: static (sought, hero) =>
             hero.LibraryId == sought.libraryId && CompareText(hero.GetLibraryName(), sought.libraryName) == 0);
 
     // Hero.PAS:2483
     public void ValidateLibraryHeroes()
     {
-        for (int i = _heroes.GetCount() - 1; i >= 0; i--)
+        for (int i = Heroes.Count - 1; i >= 0; i--)
         {
-            Hero hero = _heroes[i];
-            if (hero is not null && hero.LibraryId is not null && GetEngine().GamePack.HeroLibraries.FindHero(hero.LibraryName, hero.LibraryId) is null)
+            Hero hero = Heroes[i];
+            if (hero is not null && hero.LibraryId is not null && Engine.GamePack.HeroLibraries.FindHero(hero.LibraryName, hero.LibraryId) is null)
             {
                 if (hero.Owner is null)
                 {
@@ -209,9 +207,9 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     // Hero.PAS:2495
     public void Activate()
     {
-        for (int i = _heroes.GetCount() - 1; i >= 0; i--)
+        for (int i = Heroes.Count - 1; i >= 0; i--)
         {
-            Hero hero = _heroes[i];
+            Hero hero = Heroes[i];
             if (!hero.UnitStatus.Contains(UnitStatuses.Activated) && hero.Owner is null)
             {
                 hero.Activate();
@@ -222,9 +220,9 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     // Hero.PAS:2505
     public void Deactivate()
     {
-        for (int i = _heroes.GetCount() - 1; i >= 0; i--)
+        for (int i = Heroes.Count - 1; i >= 0; i--)
         {
-            Hero hero = _heroes[i];
+            Hero hero = Heroes[i];
             if (hero.UnitStatus.Contains(UnitStatuses.Activated) && hero.Owner is null)
             {
                 hero.Deactivate();
@@ -238,7 +236,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
         if (!hero.Registered)
         {
             hero.Registered = true;
-            _ = _heroes.AddChild(hero);
+            _ = Heroes.AddChild(hero);
             NotifyChanged();
             return true;
         }
@@ -254,7 +252,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
         if (hero.Registered)
         {
             hero.Registered = false;
-            _ = _heroes.RemoveChild(hero);
+            _ = Heroes.RemoveChild(hero);
             NotifyChanged();
         }
     }
@@ -262,7 +260,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     // Hero.PAS:2528
     public void NotifyHeroChanged(Hero hero)
     {
-        if (!GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Destroying))
+        if (!Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Destroying))
         {
             EventHandler<HeroEventArgs>? handlers = HeroChanged;
             EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(HeroChanged));
@@ -272,7 +270,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
 
     // Hero.PAS:2545
     public int GetMinFreeHeroLevel()
-        => _heroes.Where(static hero => !hero.HeroStatus.Contains(HeroStatuses.Died) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0)
+        => Heroes.Where(static hero => !hero.HeroStatus.Contains(HeroStatuses.Died) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0)
             .Select(static hero => hero.GetLevel())
             .Prepend(30)
             .Min();
@@ -280,9 +278,9 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     // Hero.PAS:2557
     public void ListDeadHeroes(HeroList list)
     {
-        for (int i = _heroes.Count - 1; i >= 0; i--)
+        for (int i = Heroes.Count - 1; i >= 0; i--)
         {
-            Hero hero = _heroes[i];
+            Hero hero = Heroes[i];
             if (hero.HeroStatus.Contains(HeroStatuses.Died))
             {
                 _ = list.AddChild(hero);

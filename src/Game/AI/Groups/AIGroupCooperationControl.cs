@@ -69,7 +69,7 @@ public class AIGroupCooperationControl : AIGroupTask
         switch (_step)
         {
             case Step.Cooperate:
-                GetEngine().StrategicMap.AIExecutor.UseProcessTime(500);
+                Engine.StrategicMap.AIExecutor.UseProcessTime(500);
                 _ = _control.RecruitmentGroups.Validate(_control);
                 int index = 0;
                 while (!Complete && index != _control.RecruitmentGroups.Count)
@@ -111,7 +111,7 @@ public class AIGroupCooperationControl : AIGroupTask
         IEnumerable<AIRecruitmentGroup> groups = GateSwitches.EmulateOriginalBugs ? Groups.Skip(1) : Groups;
         return Math.Max(groups.Select(static recruit =>
         {
-            int moves = recruit.Group.GetMovesMin();
+            int moves = recruit.Group.MovesMin;
             return moves > 0 ? (recruit.MovePoints - 1) / moves : -1;
         }).DefaultIfEmpty(-1).Max(), val2: -1);
     }
@@ -209,7 +209,7 @@ public class AIGroupCooperationControl : AIGroupTask
             {
                 location = group.Group.GetLocation();
                 int otherStrength = group.Group.Units.GetStrengthMax(AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 AIGroup otherGroup = group.Group;
                 int otherAdvantage = -GetBattleFieldStrengthAdvantage(strategicMap, location, player: otherGroup.Player, relation: otherGroup.IndependentRelation, units: otherGroup.Units, friendlyRadius: 1, enemyRadius: 10, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
 
@@ -225,8 +225,8 @@ public class AIGroupCooperationControl : AIGroupTask
                 int threshold = Round((double)group.PathStrength * _pathStrengthFactor);
                 if (strength < threshold && strength >= otherAdvantage)
                 {
-                    int moves = group.Group.GetMovePointsMin();
-                    int ownMoves = _control.Group.GetMovePointsMin();
+                    int moves = group.Group.MovePointsMin;
+                    int ownMoves = _control.Group.MovePointsMin;
                     if (ownMoves < moves)
                     {
                         moves = ownMoves;

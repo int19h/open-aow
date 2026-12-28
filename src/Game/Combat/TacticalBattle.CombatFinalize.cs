@@ -31,7 +31,7 @@ public sealed partial class TacticalBattle
                 return;
             }
 
-            for (int i = 0; i < CombatData.Players.GetCount(); i++)
+            for (int i = 0; i < CombatData.Players.Count; i++)
             {
                 PlayerId? player = CombatData.Players[i].Player;
                 if (strategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)

@@ -21,11 +21,11 @@ internal static class HeroArrival
     /// </summary>
     internal static List<Hero>? ListWithRoom(Spell spell, Troop source, Predicate<Hero> isWanted)
     {
-        MapCoordinate location = source.GetLocation();
-        HeroControl control = spell.GetEngine().StrategicMap.HeroControl;
+        MapCoordinate location = source.Location;
+        HeroControl control = spell.Engine.StrategicMap.HeroControl;
         List<Hero> heroes = [];
         bool isRefused = false;
-        for (int i = control.GetCount() - 1; i >= 0; i--)
+        for (int i = control.Count - 1; i >= 0; i--)
         {
             Hero hero = control[i];
             if (isWanted(hero))
@@ -50,14 +50,14 @@ internal static class HeroArrival
     /// </summary>
     internal static List<Hero>? ListDeadWithRoom(Spell spell, Troop source)
     {
-        int levelMaximum = spell.GetEngine().StrategicMap.Players.GetPlayers(source.Player).BaseHeroJoinLevel + 2;
+        int levelMaximum = spell.Engine.StrategicMap.Players.GetPlayers(source.Player).BaseHeroJoinLevel + 2;
         return ListWithRoom(spell, source, isWanted: hero => hero.HeroStatus.Contains(HeroStatuses.Died) && hero is not Leader && hero.GetLevel() <= levelMaximum);
     }
 
     /// <summary>Places a hero that the list with room named. The placing takes the first hex that the list found.</summary>
     internal static ArmyHexSprite Place(Hero hero, Troop source)
     {
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         return hero.Place(location.X, location.Y, mapLevel: location.MapLevel, player: PlayerId.Independent, mode: PlaceMode)
             ?? throw new InvalidOperationException("The free hex near the caster refused the hero.");
     }
@@ -68,7 +68,7 @@ internal static class HeroArrival
     /// <summary>Tells the caster's player that no hex can take the hero.</summary>
     internal static void ShowNoRoom(Spell spell, Troop source)
     {
-        StrategicMap strategicMap = spell.GetEngine().StrategicMap;
+        StrategicMap strategicMap = spell.Engine.StrategicMap;
         if (strategicMap.SeatedPlayer == source.Player)
         {
             strategicMap.ShowMessage(NoRoomText(spell));
@@ -76,5 +76,5 @@ internal static class HeroArrival
     }
 
     private static string NoRoomText(Spell spell)
-        => AbilityRules.TranslateResourceString(spell.GetEngine(), text: GameText.NoSummonLocationFoundText);
+        => AbilityRules.TranslateResourceString(spell.Engine, text: GameText.NoSummonLocationFoundText);
 }
