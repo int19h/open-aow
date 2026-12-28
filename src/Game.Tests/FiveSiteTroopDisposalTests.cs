@@ -1376,7 +1376,6 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(summonedDefender.ExpandAbility(AbilityId.Stunned));
         DurationAbilityData stunnedData = summonedDefender.GetAbilityData<DurationAbilityData>(AbilityId.Stunned);
         stunnedData.Duration = 1;
-        stunnedData.PlayerIndex = new CombatPlayerId(2);
 
         using FastBattle battle = new(null) { Holder = EngineFixture.Engine };
         Assert.True(battle.Setup(
@@ -1396,6 +1395,7 @@ public sealed class FiveSiteTroopDisposalTests
 
         CombatUnit? defenderUnit = FindCombatUnit(battle, troop: summonedDefender);
         Assert.NotNull(defenderUnit);
+        stunnedData.PlayerIndex = battle.CombatData.DefenderPlayer;
 
         // Retire via the real RemoveAbility(Summoned) path while battle holds the troop pinned.
         Assert.True(summonedDefender.RemoveAbility(AbilityId.Summoned));
@@ -1403,7 +1403,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.False(summonedDefender.IsDisposed);
 
         // NewTurn skips TriggerNewCombatTurn so Stunned duration stays untouched and is not removed.
-        defenderUnit.NewTurn(new CombatPlayerId(2));
+        defenderUnit.NewTurn(battle.CombatData.DefenderPlayer);
         Assert.True(summonedDefender.GetAbilityEnabled(AbilityId.Stunned));
         Assert.Equal(1, stunnedData.Duration);
 
