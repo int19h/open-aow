@@ -259,9 +259,9 @@ public sealed partial class ScannerWindow : ILayoutModule
         Scanner.TileBoxWidth = -1;
         Scanner.TileBoxHeight = -1;
         Scanner.HighLights = true;
-        Scanner.Buildings = true;
-        Scanner.Armies = true;
-        Scanner.Naturals = true;
+        Scanner.AreBuildingsShown = true;
+        Scanner.AreArmiesShown = true;
+        Scanner.AreNaturalsShown = true;
         Scanner.TileBoxChanged += (_, _) => ScannerChangeTileBox();
         Scanner.MapDrawSteps = 5;
         Scanner.ImageLibraryIndexFrame = 20;

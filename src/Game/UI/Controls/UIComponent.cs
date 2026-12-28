@@ -19,7 +19,7 @@ namespace Aow.Game.UI.Controls;
 // SurfaceValid
 public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 {
-    public Color Color
+    public virtual Color Color
     {
         get;
         set
@@ -29,7 +29,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         }
     }
 
-    public Color SelectedColor
+    public virtual Color SelectedColor
     {
         get;
         set

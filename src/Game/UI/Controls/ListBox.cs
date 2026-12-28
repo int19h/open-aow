@@ -612,7 +612,7 @@ public partial class ListBox : Control
     public int Selected { get => _selected; set => SetIndex(value); }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryFrame
+    public virtual InterfaceImageLibrary? ImageLibraryFrame
     {
         get => _imageLibraryFrame;
         set

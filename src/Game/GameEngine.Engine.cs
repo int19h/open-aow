@@ -604,7 +604,7 @@ public partial class GameEngine : OwningNode
     public EngineObjectEditorList Editors { get; }
     public ControlStyleNode ControlNode { get; }
 
-    public string StartupDirectory
+    public virtual string StartupDirectory
     {
         get => _startupDirectory;
         set => _startupDirectory = value;

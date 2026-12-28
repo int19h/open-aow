@@ -23,7 +23,7 @@ public class UnitSelector : IDisposable
     public string Caption { get; set; } = "";
     public UnitUserList Units { get; }
 
-    public int Selection
+    public virtual int Selection
     {
         get;
         set => field = value & Selectable;

@@ -1101,7 +1101,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public int ViewWidthHex { get; private set; }
     public int ViewHeightHex { get; private set; }
 
-    public PlayerId? CurrentPlayer { get; set; } = PlayerId.Independent;
+    public virtual PlayerId? CurrentPlayer { get; set; } = PlayerId.Independent;
 
     public PlayerId? SeatedPlayer { get; set; } = PlayerId.Independent;
 

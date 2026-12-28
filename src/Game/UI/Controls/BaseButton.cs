@@ -234,7 +234,7 @@ public class BaseButton(Component? owner) : Control(owner)
     public int BorderHeightSelected { get; set; }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryButton
+    public virtual InterfaceImageLibrary? ImageLibraryButton
     {
         get => _imageLibraryButton;
         set
@@ -249,7 +249,7 @@ public class BaseButton(Component? owner) : Control(owner)
     }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryIcon
+    public virtual InterfaceImageLibrary? ImageLibraryIcon
     {
         get => _imageLibraryIcon;
         set

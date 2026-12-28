@@ -402,7 +402,7 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     public InterfaceImageLibrary? ImageLibraryTileBack { get => _imageLibraryTileBack; set => SetImageLibraryBack(value); }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryLineBack
+    public virtual InterfaceImageLibrary? ImageLibraryLineBack
     {
         get => _imageLibraryLineBack;
         set
@@ -416,7 +416,7 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     }
 
     [Published]
-    public InterfaceImageLibrary? ThumbImage
+    public virtual InterfaceImageLibrary? ThumbImage
     {
         get => _thumbImage;
         set
@@ -430,7 +430,7 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     }
 
     [Published]
-    public InterfaceImageLibrary? ThumbStrip
+    public virtual InterfaceImageLibrary? ThumbStrip
     {
         get => _thumbStrip;
         set

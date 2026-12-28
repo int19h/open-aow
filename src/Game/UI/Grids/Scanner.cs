@@ -719,7 +719,7 @@ public sealed class Scanner(Component owner) : Control(owner)
     public bool HighLights { get; set; }
 
     [Published]
-    public bool Buildings
+    public bool AreBuildingsShown
     {
         get => _buildings;
         set
@@ -734,7 +734,7 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     [Published]
-    public bool Armies
+    public bool AreArmiesShown
     {
         get => _armies;
         set
@@ -749,7 +749,7 @@ public sealed class Scanner(Component owner) : Control(owner)
     }
 
     [Published]
-    public bool Naturals
+    public bool AreNaturalsShown
     {
         get => _naturals;
         set
