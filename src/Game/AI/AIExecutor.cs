@@ -74,7 +74,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
         {
             _players.Add(driven);
             Status |= AIExecutorStatuses.Enabled;
-            GetEngine().StrategicMap.Players.GetPlayers(driven).AIControl.Activate(this);
+            Engine.StrategicMap.Players.GetPlayers(driven).AIControl.Activate(this);
             Player ??= player;
 
             return true;
@@ -90,7 +90,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     {
         if (player is { } driven && _players.Remove(driven))
         {
-            GetEngine().StrategicMap.Players.GetPlayers(driven).AIControl.Deactivate();
+            Engine.StrategicMap.Players.GetPlayers(driven).AIControl.Deactivate();
             if (_players.Count == 0)
             {
                 Player = null;
@@ -102,10 +102,10 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     // AI.pas:644
     public void TokenControlDoneEvent(object? sender, EventArgs e)
     {
-        if (Status.Contains(AIExecutorStatuses.Enabled) && !GetEngine().Hooks.SuppressAI && GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous)
+        if (Status.Contains(AIExecutorStatuses.Enabled) && !Engine.Hooks.SuppressAI && Engine.StrategicMap.PlayMode == PlayMode.Simultaneous)
         {
             _tokenControlDone = true;
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (strategicMap.CurrentPlayer == PlayerId.Independent && strategicMap.CombatMap is null)
             {
                 CaptureTokenCycles(5);
@@ -135,7 +135,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     {
         Assert(!Status.Contains(AIExecutorStatuses.TokenLocked), message: "", file: "AI.pas", line: 937);
         Status |= AIExecutorStatuses.TokenLocked;
-        GetEngine().StrategicMap.TokenManager.TokenExecutor.Lock();
+        Engine.StrategicMap.TokenManager.TokenExecutor.Lock();
         _tokenCycle = 0;
         _tokenCycles = cycles;
     }
@@ -145,7 +145,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     {
         Assert(Status.Contains(AIExecutorStatuses.TokenLocked), message: "", file: "AI.pas", line: 947);
         Status &= ~AIExecutorStatuses.TokenLocked;
-        GetEngine().StrategicMap.TokenManager.TokenExecutor.Unlock();
+        Engine.StrategicMap.TokenManager.TokenExecutor.Unlock();
     }
 
     // AI.pas:952
@@ -153,7 +153,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     {
         if (Status.Contains(AIExecutorStatuses.Enabled) && LockCount == 0)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             Status |= AIExecutorStatuses.Executing;
             strategicMap.SynchronizeBegin();
             _processTimeUsed = 0;
@@ -166,7 +166,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
                 switch (strategicMap.PlayMode)
                 {
                     case PlayMode.Turn:
-                        if (!strategicMap.Players.GetPlayers(Player).GetBusy() && strategicMap.TokenManager.PlayerReady(Player))
+                        if (!strategicMap.Players.GetPlayers(Player).IsBusy && strategicMap.TokenManager.PlayerReady(Player))
                         {
                             ProcessCycles += 1;
                             _ = strategicMap.Players.GetPlayers(Player).AIControl.Process(this, _tokenControlDone);
@@ -182,7 +182,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
                             int unfinishedPlayerCount = 0;
                             while (!done && ProcessTimeLeft > 0 && Status.Contains(AIExecutorStatuses.Enabled) && unfinishedPlayerCount < _players.Count)
                             {
-                                done = GetEngine().StrategicMap.Players.GetPlayers(Player).AIControl.Process(this, _tokenControlDone);
+                                done = Engine.StrategicMap.Players.GetPlayers(Player).AIControl.Process(this, _tokenControlDone);
                                 if (done)
                                 {
                                     _playerProcessCycles += 1;
@@ -194,7 +194,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
                                 }
 
                                 _tokenControlDone = false;
-                                if (!done || GetEngine().StrategicMap.Players.GetPlayers(Player).AIControl.GetProcessCyclesMax() <= _playerProcessCycles)
+                                if (!done || Engine.StrategicMap.Players.GetPlayers(Player).AIControl.ProcessCyclesMax <= _playerProcessCycles)
                                 {
                                     int index = Player is { } current ? _players.IndexOf(current) : -1;
                                     index += 1;
@@ -241,7 +241,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
             }
             finally
             {
-                GetEngine().StrategicMap.SynchronizeEnd();
+                Engine.StrategicMap.SynchronizeEnd();
                 Status &= ~AIExecutorStatuses.Executing;
             }
         }

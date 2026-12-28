@@ -78,7 +78,7 @@ public sealed class ThrowingCastTests
         Leader leader = new(null) { Holder = EngineFixture.Engine };
         leader.SetOwnerWithoutNotify(player.Heroes);
         player.Leader = leader;
-        (int x, int y, int level) = player.GetLeaderLocation();
+        (int x, int y, int level) = player.LeaderLocation;
         Assert.Equal((sbyte)-1, (sbyte)x);
         Assert.Equal((sbyte)-1, (sbyte)y);
         Assert.Equal((sbyte)-1, (sbyte)level);
@@ -90,7 +90,7 @@ public sealed class ThrowingCastTests
             Location = new MapCoordinate(4, 6, 1)
         };
         leader.SetOwnerWithoutNotify(army);
-        (x, y, level) = player.GetLeaderLocation();
+        (x, y, level) = player.LeaderLocation;
         Assert.Equal((sbyte)4, (sbyte)x);
         Assert.Equal((sbyte)6, (sbyte)y);
         Assert.Equal((sbyte)1, (sbyte)level);
@@ -109,7 +109,7 @@ public sealed class ThrowingCastTests
         {
             UnitSelectionActivation info = (UnitSelectionActivation)e.Activation;
             source = info.UnitSelector!.SourceUnit!.UnitId;
-            count = info.UnitSelector.Units.GetCount();
+            count = info.UnitSelector.Units.Count;
         };
         HealingAbility ability = new(null, holder: EngineFixture.Engine);
         Assert.True(ability.Activate(troop).IsAllowed);
@@ -398,7 +398,7 @@ public sealed class ThrowingCastTests
         UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine };
         Exception error = Record.Exception(() => spell.SetupUnitSelectionControl(caster, source, targets: source.OwnerUnits));
         Assert.Null(error);
-        Assert.Equal(2, caster.TargetUnits.GetCount());
+        Assert.Equal(2, caster.TargetUnits.Count);
 
         Army army = new(null)
         {
@@ -410,6 +410,6 @@ public sealed class ThrowingCastTests
         UnitSpellCaster listed = new(null) { Holder = EngineFixture.Engine };
         error = Record.Exception(() => spell.SetupUnitSelectionControl(listed, source, targets: source.OwnerUnits));
         Assert.Null(error);
-        Assert.Equal(2, listed.TargetUnits.GetCount());
+        Assert.Equal(2, listed.TargetUnits.Count);
     }
 }

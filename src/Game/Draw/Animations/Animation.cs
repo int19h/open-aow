@@ -30,7 +30,21 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
 
     public int FrameCounter { get; set; }
 
-    public Rect Dimensions { get; internal set; }
+    private protected Rect StoredDimensions { get; set; }
+
+    // Animation.pas:255
+    public Rect Dimensions
+    {
+        get => StoredDimensions;
+        set
+        {
+            if (_state.Contains(States.Placed))
+            {
+                throw new InvalidOperationException("Cannot change dimensions when object is places");
+            }
+            StoredDimensions = value;
+        }
+    }
 
     private readonly ShowAnimationEvent? _show = show;
 
@@ -52,7 +66,7 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        Dimensions = persister.Record<RectImage, Rect>(name: "Dimensions", value: Dimensions);
+        StoredDimensions = persister.Record<RectImage, Rect>(name: "Dimensions", value: StoredDimensions);
         Location = persister.Coordinate(name: "Location", value: Location, width: CoordinateWidth.Byte);
         FrameCounter = persister.Int32("FrameCounter", value: FrameCounter);
     }
@@ -71,7 +85,7 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
     }
 
     // Animation.pas:250
-    public override bool GetSelected() => _state.Contains(States.Selected);
+    public override bool IsSelected => _state.Contains(States.Selected);
 
     // Animation.pas:261
     public override sbyte HexX => checked((sbyte)Location.X);
@@ -275,14 +289,6 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
 
     // Animation.pas:148
     public void NewFrameEvent(object? sender, EventArgs e) => NewFrame();
-
-    // Animation.pas:255
-    public void SetDimensions(Rect dimensions)
-    {
-        Dimensions = !_state.Contains(States.Placed)
-            ? dimensions
-            : throw new InvalidOperationException("Cannot change dimensions when object is places");
-    }
 
     // Animation.pas:159
     public virtual AnimationControlModes AnimationControlMode() => AnimationControlModes.LinkToNewFrame | AnimationControlModes.FixedVisible | AnimationControlModes.LinkToOnDestroy;

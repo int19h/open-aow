@@ -226,7 +226,7 @@ public static class FileBoundary
             GameFileResult result;
             try
             {
-                result = GameBoundary.PrepareSave(TreeWriter.Write(root, factory: new EnginePersistableFactory(root.GetEngine(), progress: progress)), className: NameTable.Stored(root.GetType()), fileName: fileName, use: profile, validators: FormatMapping.Validators, headerName: headerName);
+                result = GameBoundary.PrepareSave(TreeWriter.Write(root, factory: new EnginePersistableFactory(root.Engine, progress: progress)), className: NameTable.Stored(root.GetType()), fileName: fileName, use: profile, validators: FormatMapping.Validators, headerName: headerName);
             }
             catch (ConversionException error)
             {

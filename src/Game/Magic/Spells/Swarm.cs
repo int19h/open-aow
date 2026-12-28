@@ -13,7 +13,7 @@ public class Swarm : CombatSpell
     // CombatSpells.pas:1455
     public Swarm(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Swarm)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_swarmText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_swarmText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,

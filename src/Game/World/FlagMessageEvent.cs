@@ -31,13 +31,13 @@ public class FlagMessageEvent(CustomNode? owner) : FlagEvent(owner)
     // log destination below (issue 335, second-engine ownership).
     public override bool Trigger(PlayerId? player)
     {
-        if (GetEngine().StrategicMap.SeatedPlayer == player)
+        if (Engine.StrategicMap.SeatedPlayer == player)
         {
             FlagMessageEventLog log = new(null, holder: CreationHolder()) { HelpFileName = _helpFileName };
             string text = _message.Text;
             log.Message.Text = text;
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             strategicMap.TriggerExecuteEventLog(log, isImmediate: TriggerMode == FlagEventTriggerMode.Instant, done: null);
         }
 
@@ -53,7 +53,7 @@ public class FlagMessageEvent(CustomNode? owner) : FlagEvent(owner)
         public override int ResourceUserClassId() => FlagMessageEvent.ClassId;
 
         // FlagEvents.pas:223
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_flagMessageEventText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_flagMessageEventText);
 
         private static readonly string s_flagMessageEventText = "Flag Message Event";
     }

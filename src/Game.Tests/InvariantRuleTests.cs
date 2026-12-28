@@ -322,7 +322,7 @@ public sealed class InvariantRuleTests
         _ = world.PlaceArmy(x: 0, y: 0, player: PlayerId.Player1);
         Dungeon dungeon = new(null) { Holder = EngineFixture.Engine };
         world.Map.StructureControl.Register(dungeon);
-        DefendersArmy defenders = dungeon.GetDefenders();
+        DefendersArmy defenders = dungeon.Defenders;
         defenders.Player = PlayerId.Independent;
         defenders.Status |= ArmyStatuses.Activated;
         _ = world.Map.Players[PlayerId.Independent].Armies.AddChild(defenders);
@@ -340,7 +340,7 @@ public sealed class InvariantRuleTests
         _ = world.PlaceArmy(x: 0, y: 0, player: PlayerId.Player1);
         Dungeon dungeon = new(null) { Holder = EngineFixture.Engine };
         world.Map.StructureControl.Register(dungeon);
-        DefendersArmy defenders = dungeon.GetDefenders();
+        DefendersArmy defenders = dungeon.Defenders;
         defenders.Player = PlayerId.Independent;
         defenders.Status |= ArmyStatuses.Activated;
 
@@ -559,7 +559,7 @@ public sealed class InvariantRuleTests
         _ = world.PlaceArmy(x: 0, y: 0, player: PlayerId.Player1);
         Dungeon dungeon = new(null!) { Holder = EngineFixture.Engine };
         world.Map.StructureControl!.Register(dungeon);
-        DefendersArmy defenders = dungeon.GetDefenders();
+        DefendersArmy defenders = dungeon.Defenders;
         defenders.Player = PlayerId.Independent;
         defenders.Status |= ArmyStatuses.Activated;
         _ = world.Map.Players[PlayerId.Independent].Armies.AddChild(defenders);
@@ -616,7 +616,7 @@ public sealed class InvariantRuleTests
         _ = world.PlaceArmy(x: 0, y: 0, player: PlayerId.Player1);
         Dungeon dungeon = new(null) { Holder = EngineFixture.Engine };
         world.Map.StructureControl.Register(dungeon);
-        DefendersArmy defenders = dungeon.GetDefenders();
+        DefendersArmy defenders = dungeon.Defenders;
         defenders.Player = PlayerId.Independent;
         defenders.Status |= ArmyStatuses.Activated;
         _ = world.Map.Players[PlayerId.Independent].Armies.AddChild(defenders);
@@ -1739,7 +1739,7 @@ public sealed class InvariantRuleTests
         {
             Unit unit = new(null) { Holder = EngineFixture.Engine, UnitResource = _resource, Player = player, UnitId = _nextUnitId++ };
             unit.SetHitPoints(3);
-            unit.SetMovePoints(10);
+            unit.MovePoints = 10;
             return unit;
         }
 
@@ -1747,13 +1747,13 @@ public sealed class InvariantRuleTests
         {
             Unit unit = new WalkingUnit(null) { Holder = EngineFixture.Engine, UnitResource = _resource, Player = player, UnitId = _nextUnitId++ };
             unit.SetHitPoints(3);
-            unit.SetMovePoints(10);
+            unit.MovePoints = 10;
             return unit;
         }
 
         private sealed class WalkingUnit(CustomNode? owner) : Unit(owner)
         {
-            public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+            public override MoveTypes MoveTypes => MoveTypes.Walking;
         }
 
         public void Register(Troop troop)

@@ -71,7 +71,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         Player? playerGems = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
         TreasuryLabel.Text = playerGems.Gems.ToString(CultureInfo.InvariantCulture);
-        int upkeep = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetUpkeep();
+        int upkeep = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Upkeep;
         Player? playerIncome = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
         NetIncomeLabel.Text = (playerIncome.Income - upkeep).ToString(CultureInfo.InvariantCulture);
         Player? player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
@@ -139,7 +139,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         CityRelationList.Items.Clear();
         CityActionList.Items.Clear();
         CityEnchantmentList.Items.Clear();
-        for (int i = 0, last = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Structures.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Structures.Count - 1; i <= last; i++)
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
             PlayerStructure structure = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Structures.GetStructure(i);
@@ -191,7 +191,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     {
         PlaceNameList.Items.Clear();
         PlaceActionList.Items.Clear();
-        for (int i = 0, last = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Structures.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Structures.Count - 1; i <= last; i++)
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
             PlayerStructure place = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Structures.GetStructure(i);
@@ -223,7 +223,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                     string name = unit.GetName();
                     _ = HeroNameList.Items.AddObject(name, item: army);
                     int hitPoints = unit.GetHitPoints();
-                    int hits = unit.GetHits();
+                    int hits = unit.Hits;
                     _ = HeroHealthList.Items.AddObject($"{hitPoints.ToString(CultureInfo.InvariantCulture)}/{hits.ToString(CultureInfo.InvariantCulture)}", item: hero);
                     int level = hero.GetLevel();
                     _ = HeroLevelList.Items.Add(level.ToString(CultureInfo.InvariantCulture));
@@ -315,7 +315,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             _ = unit.Show(drawRectangle.Left - ((uPreviewImage.Width - (drawRectangle.Right - drawRectangle.Left)) / 2), drawRectangle.Top - ((previewImage.Height - (Unit1List.ItemHeight - 10)) / 2), lockedSurface, info: UI.General.UnitShowInfo);
             Gauge gauge = UnitGauge;
             gauge.Visible = true;
-            gauge.Max = unit.GetHits();
+            gauge.Max = unit.Hits;
             gauge.Position = unit.GetHitPoints();
             gauge.WinLeft = drawRectangle.Left - PartyListPanel.AbsoluteLeft + 5;
             gauge.WinWidth = drawRectangle.Right - drawRectangle.Left - 10;

@@ -42,7 +42,7 @@ public sealed class EngineRandomTests
         second.Random.Seed = 22;
         using RaceList races = new(null) { Holder = second };
         int expected = new DelphiRandomGenerator { Seed = 22 }.Next(1_000);
-        Assert.Equal(expected, races.GetEngine().Random.Next(1_000));
+        Assert.Equal(expected, races.Engine.Random.Next(1_000));
         Assert.Equal(11, EngineFixture.Engine.Random.Seed);
     }
 

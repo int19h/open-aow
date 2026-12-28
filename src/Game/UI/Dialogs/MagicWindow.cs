@@ -657,7 +657,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
                 window.SpellClassLabel.Text = $"{magicSphere}, {level} {spell.SpellLevel.ToString(CultureInfo.InvariantCulture)}";
                 string castingCost = window.UI.Engine.TranslateResourceString(GameText.CastingCostText);
                 string mana = window.UI.Engine.TranslateResourceString(GameText.ManaText);
-                window.SpellCostLabel.Text = $"{castingCost}: {spell.GetCastingManaWithOriginalSlip().ToString(CultureInfo.InvariantCulture)} {mana}";
+                window.SpellCostLabel.Text = $"{castingCost}: {spell.CastingManaWithOriginalSlip.ToString(CultureInfo.InvariantCulture)} {mana}";
                 StrategicMap engineStrategicMap = window.UI.Engine.StrategicMap;
                 int turns = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).MagicControl.GetResearchTurnsLeft();
                 if (turns < 999)
@@ -705,7 +705,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
                 Player? player = window.UI.Engine.StrategicMap.Players.GetPlayers(enchantmentPlayerIndex.PlayerIndex);
                 // Every player above the independents has a leader, and a leader that fell stays with his player.
                 _ = window.GlobalNameList.Items.Add(player.Leader!.HeroName);
-                int upkeep = control.Enchantments.GetEnchantments(i).GetUpkeep();
+                int upkeep = control.Enchantments.GetEnchantments(i).Upkeep;
                 _ = window.GlobalUpkeepList.Items.Add(upkeep.ToString(CultureInfo.InvariantCulture));
             }
         }

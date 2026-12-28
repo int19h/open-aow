@@ -42,7 +42,7 @@ public sealed class RandomBattleMapGenerator
             _resources[i] = list;
         }
 
-        GamePack gamePack = Creator.GetEngine().GamePack;
+        GamePack gamePack = Creator.Engine.GamePack;
         foreach (CatalogSlot<MapObjectResource> resourceRow in CatalogSequence.Forward<MapObjectResource>(gamePack.CombatResources))
         {
             if (resourceRow.Entry is CombatTerrain.Resource combatTerrain)
@@ -90,13 +90,13 @@ public sealed class RandomBattleMapGenerator
         bool isTerrainRandom = combat is null || !(isSiteCombat || combat.ExplorationSite == 2);
 
         _randomTerrain = isTerrainRandom;
-        Creator.GetEngine().BattleLocation = new MapCoordinate(x, y, MapLevel: mapLevel);
+        Creator.Engine.BattleLocation = new MapCoordinate(x, y, MapLevel: mapLevel);
         int rowSeed = TacticalArithmetic.Multiply(y, right: 128, procedure: "TRndTacHsm.RandomMap");
         int mapSeed = TacticalArithmetic.Add(rowSeed, right: x, procedure: "TRndTacHsm.RandomMap");
         int levelSeed = TacticalArithmetic.Multiply(mapLevel, right: 16_384, procedure: "TRndTacHsm.RandomMap");
         int positionSeed = TacticalArithmetic.Add(mapSeed, right: levelSeed, procedure: "TRndTacHsm.RandomMap");
-        int seed = TacticalArithmetic.Add(positionSeed, right: Creator.GetEngine().StrategicMap.InitialRandomSeed, procedure: "TRndTacHsm.RandomMap");
-        DelphiRandomGenerator generator = Creator.GetEngine().Random;
+        int seed = TacticalArithmetic.Add(positionSeed, right: Creator.Engine.StrategicMap.InitialRandomSeed, procedure: "TRndTacHsm.RandomMap");
+        DelphiRandomGenerator generator = Creator.Engine.Random;
         generator.Seed = seed;
         int i = 0;
         int j;
@@ -104,7 +104,7 @@ public sealed class RandomBattleMapGenerator
         for (; i <= 6; i += 1)
         {
             (j, k) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: i);
-            StrategicMap strategicMap = Creator.GetEngine().StrategicMap;
+            StrategicMap strategicMap = Creator.Engine.StrategicMap;
             MapField mapField = strategicMap.MapContainer.MapLevels[mapLevel].Field[j, k];
             _terrain[i] = mapField.TerrainNumber;
             int combatTerrainTag = strategicMap.MapContainer.MapLevels[mapLevel].Field[j, k].GetCombatTerrainTag();
@@ -134,7 +134,7 @@ public sealed class RandomBattleMapGenerator
         }
 
         string fileName = "TCMaps\\";
-        StrategicMap engineStrategicMap = Creator.GetEngine().StrategicMap;
+        StrategicMap engineStrategicMap = Creator.Engine.StrategicMap;
         Structure? structure = engineStrategicMap.MapContainer.MapLevels[mapLevel].Field[x, y].FindNoneTransparentHexSprite<Structure>();
         HexBridge? bridge = null;
         if (structure is null)
@@ -148,7 +148,7 @@ public sealed class RandomBattleMapGenerator
             CombatMapSite site = new(isSiteCombat, randomTerrain: isTerrainRandom, (direction, kind) =>
             {
                 (j, k) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: direction);
-                return Creator.GetEngine().StrategicMap.MapContainer.MapLevels[mapLevel].Field[j, k].FindNoneTransparentHexSprite(kind) is not null;
+                return Creator.Engine.StrategicMap.MapContainer.MapLevels[mapLevel].Field[j, k].FindNoneTransparentHexSprite(kind) is not null;
             });
             fileName += structure.CombatMapName(site);
             isTerrainRandom = site.RandomTerrain;
@@ -196,31 +196,31 @@ public sealed class RandomBattleMapGenerator
         }
 
         fileName += ".HSM";
-        string fullName = FileBoundary.ReadName(Creator.GetEngine().StartupDirectory + fileName);
+        string fullName = FileBoundary.ReadName(Creator.Engine.StartupDirectory + fileName);
         if (combat is null)
         {
-            (GameMap? map, FileLogRecord? record) = Creator.GetEngine().LoadHsmMap(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
+            (GameMap? map, FileLogRecord? record) = Creator.Engine.LoadHsmMap(fullName, edit: false, progress: null, profile: GameProfile.TacticalMap);
             if (map is null)
             {
                 FileDialogWindow.PresentRecordedFailure(fullName, recorded: record);
                 return null;
             }
         }
-        else if (!Creator.GetEngine().StrategicMap.InitializeCombatMap(combat, fileName))
+        else if (!Creator.Engine.StrategicMap.InitializeCombatMap(combat, fileName))
         {
             return null;
         }
 
-        CombatMap combatMap = Creator.GetEngine().CombatMap;
+        CombatMap combatMap = Creator.Engine.CombatMap;
         combatMap.SetCombat(combat);
         combatMap.SetExplorationEnabled(isSiteCombat);
-        Creator.GetEngine().CombatMap.SetFogEnabled(false);
+        Creator.Engine.CombatMap.SetFogEnabled(false);
         if (combat is not null)
         {
             PlaceCombatUnits();
         }
 
-        using HeldLock? mapChangedLock = isTerrainRandom ? Creator.GetEngine().CombatMap.LockMapChangedEvent() : null;
+        using HeldLock? mapChangedLock = isTerrainRandom ? Creator.Engine.CombatMap.LockMapChangedEvent() : null;
         if (isTerrainRandom)
         {
             shapeBuffer = new byte[3_770];
@@ -286,7 +286,7 @@ public sealed class RandomBattleMapGenerator
                             break;
                     }
 
-                    if (Creator.GetEngine().CombatMap.MapContainer.MapLevels[0].Field[column, row].GetDecorationType() == 9)
+                    if (Creator.Engine.CombatMap.MapContainer.MapLevels[0].Field[column, row].GetDecorationType() == 9)
                     {
                         j = shape switch
                         {
@@ -304,9 +304,9 @@ public sealed class RandomBattleMapGenerator
                             int markerX;
                             int markerY;
                             (markerX, markerY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: j);
-                            if (Creator.GetEngine().StrategicMap.MapContainer.MapLevels[mapLevel].Field[markerX, markerY].FindOwnedChild(World.Terrain.Crop.ClassId) is null)
+                            if (Creator.Engine.StrategicMap.MapContainer.MapLevels[mapLevel].Field[markerX, markerY].FindOwnedChild(World.Terrain.Crop.ClassId) is null)
                             {
-                                Creator.GetEngine().CombatMap.ClearTerrain(column, row, mapLevel: 0, radius: 0, terrainType: null);
+                                Creator.Engine.CombatMap.ClearTerrain(column, row, mapLevel: 0, radius: 0, terrainType: null);
                             }
                         }
                     }
@@ -316,7 +316,7 @@ public sealed class RandomBattleMapGenerator
                 }
             }
 
-            StrategicMap mapContainerStrategicMap = Creator.GetEngine().StrategicMap;
+            StrategicMap mapContainerStrategicMap = Creator.Engine.StrategicMap;
             if (mapContainerStrategicMap.MapContainer.MapLevels[mapLevel].Field[x, y].OverlayType == OverlayType.Road)
             {
                 i = 0;
@@ -369,7 +369,7 @@ public sealed class RandomBattleMapGenerator
                             int weightIndex = TacticalArithmetic.Subtract(shape, right: 1, procedure: "TRndTacHsm.RandomMap");
                             if (_tags[tagIndex] != 127 && weights[weightIndex] == 4)
                             {
-                                _ = Creator.GetEngine().GamePack.CombatRoads.Place(Creator.GetEngine().CombatMap.MapContainer, column.TruncateToSByte(), row.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Grass);
+                                _ = Creator.Engine.GamePack.CombatRoads.Place(Creator.Engine.CombatMap.MapContainer, column.TruncateToSByte(), row.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Grass);
                                 int cellIndex = TacticalArithmetic.Add(row * 65, right: column, procedure: "TRndTacHsm.RandomMap");
                                 terrainBuffer[cellIndex] = 251;
                             }
@@ -450,7 +450,7 @@ public sealed class RandomBattleMapGenerator
                             }
                         }
 
-                        hasUnit = Creator.GetEngine().CombatMap.MapContainer.MapLevels[0].Field[column * 2, row].FindChild(TacticalBattleUnitHexSprite.ClassId) is not null;
+                        hasUnit = Creator.Engine.CombatMap.MapContainer.MapLevels[0].Field[column * 2, row].FindChild(TacticalBattleUnitHexSprite.ClassId) is not null;
                         if (hasUnit || Blocked(column * 2, row, first: 0, last: 2))
                         {
                             if ((hasUnit || Blocked(column * 2, row, first: 4, last: 8)) && (hasUnit || Blocked(column * 2, row, first: 9, last: 17)))
@@ -603,7 +603,7 @@ public sealed class RandomBattleMapGenerator
                         }
 
                         int hexXForUnit = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                        hasUnit = Creator.GetEngine().CombatMap.MapContainer.MapLevels[0].Field[hexXForUnit, row].FindChild(TacticalBattleUnitHexSprite.ClassId) is not null;
+                        hasUnit = Creator.Engine.CombatMap.MapContainer.MapLevels[0].Field[hexXForUnit, row].FindChild(TacticalBattleUnitHexSprite.ClassId) is not null;
                         int hexXForBlocked = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
                         if (hasUnit || Blocked(hexXForBlocked, row, first: 0, last: 2))
                         {
@@ -711,7 +711,7 @@ public sealed class RandomBattleMapGenerator
                         j = terrainBuffer[cellIndex];
                         if (j == 17)
                         {
-                            Creator.GetEngine().CombatMap.MapContainer.MapLevels[0].Field[column, row].SetTerrain(TerrainType.Earth);
+                            Creator.Engine.CombatMap.MapContainer.MapLevels[0].Field[column, row].SetTerrain(TerrainType.Earth);
                         }
                         else
                         {
@@ -722,7 +722,7 @@ public sealed class RandomBattleMapGenerator
                                 continue;
                             }
 
-                            Creator.GetEngine().CombatMap.MapContainer.MapLevels[0].Field[column, row].SetTerrain(TerrainType.FromOriginal(terrainSample));
+                            Creator.Engine.CombatMap.MapContainer.MapLevels[0].Field[column, row].SetTerrain(TerrainType.FromOriginal(terrainSample));
                             if (j is > 0 and < 19)
                             {
                                 int terrainIndexForResourceCount = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
@@ -734,7 +734,7 @@ public sealed class RandomBattleMapGenerator
                                     int random = generator.Next(_resources[resourceIndexForRoll].Count);
                                     int terrainIndexForPlace = TacticalArithmetic.Subtract(i, right: 1, procedure: "TRndTacHsm.RandomMap");
                                     int resourceIndexForPlace = TacticalArithmetic.Add(_terrain[terrainIndexForPlace] * 19, right: j, procedure: "TRndTacHsm.RandomMap");
-                                    _ = _resources[resourceIndexForPlace][random].PlaceResourceUser(Creator.GetEngine().CombatMap, column.TruncateToSByte(), row.TruncateToSByte(), 0);
+                                    _ = _resources[resourceIndexForPlace][random].PlaceResourceUser(Creator.Engine.CombatMap, column.TruncateToSByte(), row.TruncateToSByte(), 0);
                                 }
                             }
                         }
@@ -746,14 +746,14 @@ public sealed class RandomBattleMapGenerator
             {
                 for (int column = 6; column <= 58; column++)
                 {
-                    Creator.GetEngine().CombatMap.MapContainer.MapLevels[0].Field[column, row].TerrainChanged();
+                    Creator.Engine.CombatMap.MapContainer.MapLevels[0].Field[column, row].TerrainChanged();
                 }
             }
 
             terrainBuffer = default;
         }
 
-        return Creator.GetEngine().CombatMap;
+        return Creator.Engine.CombatMap;
     }
 
     // AoWTC.pas:4519
@@ -771,14 +771,14 @@ public sealed class RandomBattleMapGenerator
         {
             units.Clear();
             i = 0;
-            CombatMap combatMap = Creator.GetEngine().CombatMap;
-            int last = combatMap.Combat.CombatData.GetCount() - 1;
+            CombatMap combatMap = Creator.Engine.CombatMap;
+            int last = combatMap.Combat.CombatData.Count - 1;
             TacticalBattleUnit? unit;
             for (; i <= last; i += 1)
             {
                 if (combatMap.Combat.CombatData.GetObjects(i) is CombatUnit)
                 {
-                    if (combatMap.Combat.CombatData.GetObjects(i).GetEnabled())
+                    if (combatMap.Combat.CombatData.GetObjects(i).IsEnabled)
                     {
                         if (combatMap.Combat.CombatData.GetObjects(i).Position >>> 4 == position)
                         {
@@ -801,7 +801,7 @@ public sealed class RandomBattleMapGenerator
                             {
                                 if (unit.Side == CombatSideIndex.Defender)
                                 {
-                                    if (Creator.GetEngine().StrategicMap.MapContainer.MapLevels[combatMap.Combat.CombatData.Location.MapLevel].Field[combatMap.Combat.CombatData.Location.X, combatMap.Combat.CombatData.Location.Y].FindNoneTransparentHexSprite(typeof(City)) is not null)
+                                    if (Creator.Engine.StrategicMap.MapContainer.MapLevels[combatMap.Combat.CombatData.Location.MapLevel].Field[combatMap.Combat.CombatData.Location.X, combatMap.Combat.CombatData.Location.Y].FindNoneTransparentHexSprite(typeof(City)) is not null)
                                     {
                                     }
                                 }
@@ -840,10 +840,10 @@ public sealed class RandomBattleMapGenerator
             }
         }
 
-        CombatMap engineCombatMap = Creator.GetEngine().CombatMap;
+        CombatMap engineCombatMap = Creator.Engine.CombatMap;
         if (engineCombatMap.PositionStatus[0] != 1)
         {
-            StrategicMap strategicMap = Creator.GetEngine().StrategicMap;
+            StrategicMap strategicMap = Creator.Engine.StrategicMap;
             if (strategicMap.MapContainer.MapLevels[engineCombatMap.Combat.CombatData.Location.MapLevel].Field[engineCombatMap.Combat.CombatData.Location.X, engineCombatMap.Combat.CombatData.Location.Y].FindNoneTransparentHexSprite(typeof(City)) is not null && engineCombatMap.Combat.CombatData.WallType != 0)
             {
                 position = 1;
@@ -867,23 +867,23 @@ public sealed class RandomBattleMapGenerator
         }
 
         position = 0;
-        int lastAttackerIndex = engineCombatMap.Combat.Sides[(int)CombatSideIndex.Attacker].GetCount() - 1;
+        int lastAttackerIndex = engineCombatMap.Combat.Sides[(int)CombatSideIndex.Attacker].Count - 1;
         for (; position <= lastAttackerIndex; position += 1)
         {
-            if (Creator.GetEngine().CombatMap.Combat.Sides[(int)CombatSideIndex.Attacker].GetObjects(position).GetEnabled())
+            if (Creator.Engine.CombatMap.Combat.Sides[(int)CombatSideIndex.Attacker].GetObjects(position).IsEnabled)
             {
                 direction = SetupUnit(CombatSideIndex.Attacker, index: position, direction);
             }
         }
 
         position = 0;
-        int lastDefenderIndex = Creator.GetEngine().CombatMap.Combat.Sides[(int)CombatSideIndex.Defender].GetCount() - 1;
+        int lastDefenderIndex = Creator.Engine.CombatMap.Combat.Sides[(int)CombatSideIndex.Defender].Count - 1;
         for (; position <= lastDefenderIndex; position += 1)
         {
-            CombatMap getObjectsCombatMap = Creator.GetEngine().CombatMap;
+            CombatMap getObjectsCombatMap = Creator.Engine.CombatMap;
             if (getObjectsCombatMap.Combat.Sides[(int)CombatSideIndex.Defender].GetObjects(position) is CombatUnit)
             {
-                if (getObjectsCombatMap.Combat.Sides[(int)CombatSideIndex.Defender].GetObjects(position).GetEnabled())
+                if (getObjectsCombatMap.Combat.Sides[(int)CombatSideIndex.Defender].GetObjects(position).IsEnabled)
                 {
                     direction = SetupUnit(CombatSideIndex.Defender, index: position, direction);
                 }
@@ -894,7 +894,7 @@ public sealed class RandomBattleMapGenerator
             // The third group of eight positions is for items. One of the two dungeon maps has none, and
             // there the items lie at the places of the defenders (deviations.md section 171).
             int itemPositionGroup = 2;
-            int itemPlaceCount = Math.Min(Creator.GetEngine().CombatMap.UnitPositions.Positions.Count - 16, 8);
+            int itemPlaceCount = Math.Min(Creator.Engine.CombatMap.UnitPositions.Positions.Count - 16, 8);
             if (itemPlaceCount <= 0)
             {
                 itemPositionGroup = 1;
@@ -908,9 +908,9 @@ public sealed class RandomBattleMapGenerator
             }
 
             position = 0;
-            while (position < Items.GetCount())
+            while (position < Items.Count)
             {
-                i = Creator.GetEngine().Random.Next(itemPlaceCount);
+                i = Creator.Engine.Random.Next(itemPlaceCount);
                 j = i - 1;
                 if (j < 0)
                 {
@@ -927,7 +927,7 @@ public sealed class RandomBattleMapGenerator
                 }
 
                 used[i] = true;
-                CombatMap getUnitPositionCombatMap = Creator.GetEngine().CombatMap;
+                CombatMap getUnitPositionCombatMap = Creator.Engine.CombatMap;
                 j = getUnitPositionCombatMap.UnitPositions.GetUnitPosition(itemPositionGroup, index: i).Location.X;
                 temporary = getUnitPositionCombatMap.UnitPositions.GetUnitPosition(itemPositionGroup, index: i).Location.Y;
                 // More items than places share a hex. A second sprite there replaces the first one, which hands
@@ -957,7 +957,7 @@ public sealed class RandomBattleMapGenerator
     public int SetupUnit(CombatSideIndex side, int index, int direction)
     {
         TacticalBattleUnitHexSprite unitHexSprite = new(null) { Holder = Creator.CreationHolder() };
-        CombatMap combatMap = Creator.GetEngine().CombatMap;
+        CombatMap combatMap = Creator.Engine.CombatMap;
         unitHexSprite.Initialize(combatMap.Combat.Sides[(int)side].GetObjects<TacticalBattleUnit>(index));
         if (unitHexSprite.Unit.PositionGroup == _homePosition)
         {
@@ -1087,7 +1087,7 @@ public sealed class RandomBattleMapGenerator
         }
         while (!(slot != 8 && targetHexSprite is null));
         _ = combatMap.PlaceHex(unitHexSprite, hexX, hexY, mapLevel: 0);
-        CombatMap engineCombatMap = Creator.GetEngine().CombatMap;
+        CombatMap engineCombatMap = Creator.Engine.CombatMap;
         if (HexGeometry.DeltaHexToHexNumber(engineCombatMap.Combat.CombatData.Location.X, engineCombatMap.Combat.CombatData.Location.Y, engineCombatMap.Combat.CombatData.AttackerLocation.X, engineCombatMap.Combat.CombatData.AttackerLocation.Y) == position && engineCombatMap.Players.GetPlayers(unitHexSprite.Unit.CombatPlayer!.Value).LastX == 0)
         {
             int unitHexX = unitHexSprite.HexX;

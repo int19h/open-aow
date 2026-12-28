@@ -101,7 +101,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     // (deviations.md section 120).
     private MapLevel? DestinationLevel(CaveEntrance entrance)
     {
-        MapContainer container = GetEngine().StrategicMap.MapContainer;
+        MapContainer container = Engine.StrategicMap.MapContainer;
         int? level = entrance switch
         {
             CaveEntrance.Up => HexLevel - 1,
@@ -274,7 +274,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         for (int unitIndex = 0, last = units.Count - 1; unitIndex <= last; unitIndex++)
         {
             Troop? troop = units.GetUnit(unitIndex);
-            if (troop.MovePointCost(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()) <= troop.GetMovePoints())
+            if (troop.MovePointCost(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()) <= troop.MovePoints)
             {
                 result = (result + (1 << unitIndex)).TruncateToByte();
             }
@@ -318,12 +318,12 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             _ = path.AddMapCoordinate(mapLevel: HexLevel, y: HexY, x: HexX);
             int hexY3 = HexY;
             int hexX = HexX;
-            MapField field = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY3, destinationMapLevel);
+            MapField field = Engine.StrategicMap.MapContainer.GetField(hexX, hexY3, destinationMapLevel);
             bool condition = field.GetMoveAction(armyHexSprite.Army.Player) != MoveAction.Attack || PlayerIdExtensions.ToOriginal(field.GetPlayer()) <= 0;
             if (!condition)
             {
                 sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
-                DiplomaticRelation diplomaticRelation = GetEngine().StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: PlayerId.FromOriginal(player));
+                DiplomaticRelation diplomaticRelation = Engine.StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: PlayerId.FromOriginal(player));
                 condition = diplomaticRelation is DiplomaticRelation.War or DiplomaticRelation.Unknown;
             }
 
@@ -331,13 +331,13 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             {
                 if (PlayerIdExtensions.ToOriginal(field.GetPlayer()) > -1 && field.GetPlayer() != armyHexSprite.Army.Player)
                 {
-                    if (!GetEngine().StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player).GetBusy())
+                    if (!Engine.StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player).IsBusy)
                     {
                         // { Original passes action before mode. }
                         TokenEvent? eventValue = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, selection, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
                         if (eventValue is not null)
                         {
-                            GetEngine().StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(eventValue);
+                            Engine.StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(eventValue);
                             result = true;
                         }
                         else
@@ -355,22 +355,22 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
                     result = ArmyHexSprite.MoveArmy(armyHexSprite, selection, path, mode: ArmyMoveModes.None, force: false);
                 }
 
-                if (result && (byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player))
+                if (result && (byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player))
                 {
-                    GetEngine().StrategicMap.ViewLevel(destinationMapLevel);
-                    GetEngine().StrategicMap.SelectedArmy.Select(armyHexSprite);
+                    Engine.StrategicMap.ViewLevel(destinationMapLevel);
+                    Engine.StrategicMap.SelectedArmy.Select(armyHexSprite);
                 }
             }
             else
             {
                 // { Original only warns the seated player. }
-                if (armyHexSprite.Army.Player == GetEngine().StrategicMap.SeatedPlayer)
+                if (armyHexSprite.Army.Player == Engine.StrategicMap.SeatedPlayer)
                 {
                     sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
-                    Player? playerPlayerRace = GetEngine().StrategicMap.Players.GetPlayers(player);
-                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[playerPlayerRace.RequiredRace]);
-                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
-                    GetEngine().StrategicMap.ShowMessage(messageText);
+                    Player? playerPlayerRace = Engine.StrategicMap.Players.GetPlayers(player);
+                    string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[playerPlayerRace.RequiredRace]);
+                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
+                    Engine.StrategicMap.ShowMessage(messageText);
                 }
 
                 result = false;
@@ -394,7 +394,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             if (CanEnterSelection(armyHexSprite.Army.Units) != armyHexSprite.Army.ValidateSelection(255))
             {
                 EnterCaveEventLog log = new(null, holder: CreationHolder()) { Cave = this };
-                string splitOnEnterCaveWarning = AbilityRules.TranslateResourceString(GetEngine(), text: s_splitOnEnterCaveWarningText);
+                string splitOnEnterCaveWarning = AbilityRules.TranslateResourceString(Engine, text: s_splitOnEnterCaveWarningText);
                 log.Message.Text = splitOnEnterCaveWarning;
                 log.Buttons = MessageEventLogButtons.YesNo;
                 _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
@@ -428,7 +428,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => Cave.ClassId;
 
         // Cave.pas:433
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_caveText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_caveText);
 
         private static readonly string s_caveText = "Cave";
 

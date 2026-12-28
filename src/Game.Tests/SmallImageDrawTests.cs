@@ -82,7 +82,7 @@ public sealed class SmallImageDrawTests
             StrategicMap map = form.UI.Engine.StrategicMap;
             Hero leader = map.Players.GetPlayers(map.SeatedPlayer)!.Leader!;
             Army army = (Army)leader.Owner!;
-            foreach (Hero hero in Enumerable.Range(0, count: map.HeroControl.GetCount()).Select(index => map.HeroControl[index]).Where(static listed => listed is not Leader && listed.Owner is null).Take(3).ToArray())
+            foreach (Hero hero in Enumerable.Range(0, count: map.HeroControl.Count).Select(index => map.HeroControl[index]).Where(static listed => listed is not Leader && listed.Owner is null).Take(3).ToArray())
             {
                 Assert.True(army.AddUnit(hero));
             }

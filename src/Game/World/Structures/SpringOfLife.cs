@@ -46,7 +46,7 @@ public partial class SpringOfLife(CustomNode? owner) : Structure(owner)
             _ = armyHexSprite.Army.Units.GetUnit(i).ExpandAbility(AbilityId.NaturesBlessing);
         }
 
-        StrategicMap watchMap = GetEngine().StrategicMap;
+        StrategicMap watchMap = Engine.StrategicMap;
         bool isWatched = armyHexSprite.Army.Player == watchMap.SeatedPlayer;
         if (!isWatched)
         {
@@ -64,12 +64,12 @@ public partial class SpringOfLife(CustomNode? owner) : Structure(owner)
         int hexLevel2 = HexLevel;
         int hexY2 = HexY;
         int hexX2 = HexX;
-        StrategicMap animationMap = GetEngine().StrategicMap;
+        StrategicMap animationMap = Engine.StrategicMap;
         if (animationMap.Visible(hexX2, hexY2, mapLevel: hexLevel2, radius: 0))
         {
             SpringOfLifeAnimation animation = new(null, show: ShowBlessingAnimation) { Holder = CreationHolder() };
             Rect dimensions = new(-16, -8, 32, 40);
-            animation.SetDimensions(dimensions);
+            animation.Dimensions = dimensions;
             animation.AnimationLevel = 27;
             int hexLevel = HexLevel;
             int hexY = HexY;
@@ -89,7 +89,7 @@ public partial class SpringOfLife(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => SpringOfLife.ClassId;
 
         // Spring.pas:126
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_springOfLifeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_springOfLifeText);
 
         private static readonly string s_springOfLifeText = "Spring of Life";
 

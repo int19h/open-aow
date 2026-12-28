@@ -140,7 +140,7 @@ internal static class ClassRegistry
         _ = LibraryImageClass.Register<LibraryImage>();
         _ = EngineClass.Register(EngineObject.ClassId, static owner => new DataPackage(owner));
         _ = EngineClass.Register(EngineObject.ClassId, static owner => new PlayerCommunicationSettings(owner));
-        _ = EngineClass.Register(EngineObject.ClassId, static owner => new PlayerCommunicator(owner));
+        _ = EngineClass.Register(EngineObject.ClassId, static (owner, holder) => new PlayerCommunicator(owner, engine: holder.Engine));
         _ = EngineClass.Register(TokenEvent.ClassId, static owner => new TokenEvent(owner));
         _ = EngineClass.Register(TokenEventList.ClassId, static owner => new TokenEventList(owner));
         _ = EngineClass.Register(Sfx.ClassId, static owner => new Sfx(owner));

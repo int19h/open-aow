@@ -13,7 +13,7 @@ public class Stoning : CombatSpell
     // CombatSpells.pas:1587
     public Stoning(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Stoning)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_stoningText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_stoningText);
         CombatInfo = CombatInfo with
         {
             Attack = 5,

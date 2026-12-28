@@ -14,7 +14,7 @@ public class AnimateDead : CombatSpell
     // CombatSpells.pas:2046
     public AnimateDead(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AnimateDead)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_animateDeadText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_animateDeadText);
         CombatInfo = CombatInfo with
         {
             Attack = 0,
@@ -38,7 +38,7 @@ public class AnimateDead : CombatSpell
         };
         if (chargeMana)
         {
-            action.ManaCost = GetCastingManaWithOriginalSlip();
+            action.ManaCost = CastingManaWithOriginalSlip;
         }
 
         return action;

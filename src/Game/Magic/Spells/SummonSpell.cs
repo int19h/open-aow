@@ -30,7 +30,7 @@ public class SummonSpell : Spell
     {
         if (AIBasePriority is { } priority)
         {
-            bool canCast = AIRequestCastSpellExpense(upkeep: AIUpkeepPriority, source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
+            bool canCast = AIRequestCastSpellExpense(upkeep: AIUpkeepPriority, source: source, budget: CastingManaWithOriginalSlip, mana: ManaUpkeep);
             canCast = canCast && source.CanCastSpell(SpellId).IsAllowed;
             if (canCast)
             {
@@ -47,14 +47,14 @@ public class SummonSpell : Spell
     {
         if (source.CanCastSpell(SpellId).IsAllowed)
         {
-            _ = AICastSpellExpenseMade(upkeep: AIUpkeepPriority, source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
+            _ = AICastSpellExpenseMade(upkeep: AIUpkeepPriority, source: source, budget: CastingManaWithOriginalSlip, mana: ManaUpkeep);
+            if (source.CanCastSpellInstantly(SpellId, mana: CastingManaWithOriginalSlip).IsAllowed)
             {
                 return Activate(source);
             }
             else
             {
-                if (source.GetCastingSpellId() != SpellId)
+                if (source.CastingSpellId != SpellId)
                 {
                     _ = source.ExecuteStartCasting(SpellId);
                     return true;
@@ -77,9 +77,9 @@ public class SummonSpell : Spell
         if (CanActivate(source).IsAllowed)
         {
             SummonSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             SetupSummonSpellTokenEvent(tokenEvent);
-            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
             tokenControl.AddEvent(tokenEvent);
             return true;
         }
@@ -92,13 +92,13 @@ public class SummonSpell : Spell
     protected UnitReference GetUnitReference(string name)
     {
         CatalogKey key = new(CatalogKey.BaseModId, Name: name);
-        return new UnitReference(key, resource: GetEngine().GamePack.UnitResources.Find(key));
+        return new UnitReference(key, resource: Engine.GamePack.UnitResources.Find(key));
     }
 
     // SummonSpells.pas:261
     public virtual void SetupSummonSpellTokenEvent(SummonSpellTokenEvent tokenEvent)
     {
-        int random = GetEngine().Random.Next(UnitIndices.Count);
+        int random = Engine.Random.Next(UnitIndices.Count);
         // A spell without units draws Random(0), which is 0, and reads the list default past the end, -1 unless a load stored another.
         UnitReference unit = UnitIndices.GetUnit(random);
         tokenEvent.UnitIndices.Items.Add(unit);
@@ -110,8 +110,8 @@ public class SummonSpell : Spell
         get
         {
             // A spell without units reads the list default past the end, -1 unless a load stored another.
-            UnitReference unit = UnitIndices.GetUnit(0).Resolve(GetEngine().GamePack.UnitResources);
-            return GetEngine().GamePack.AbilityControl.GetAbility<SummonedAbility>(AbilityId.Summoned).UnitToAIUpkeepPriority(unit.Resource!);
+            UnitReference unit = UnitIndices.GetUnit(0).Resolve(Engine.GamePack.UnitResources);
+            return Engine.GamePack.AbilityControl.GetAbility<SummonedAbility>(AbilityId.Summoned).UnitToAIUpkeepPriority(unit.Resource!);
         }
     }
 

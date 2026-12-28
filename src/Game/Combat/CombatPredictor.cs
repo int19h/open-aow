@@ -330,7 +330,7 @@ public sealed class CombatPredictor : IDisposable
             Work = 0;
         }
 
-        Creator.GetEngine().StrategicMap.AIExecutor.UseProcessTime(work * 58);
+        Creator.Engine.StrategicMap.AIExecutor.UseProcessTime(work * 58);
         CombatResult result = (CombatResult)Result;
         Invalid = 0;
         return result;
@@ -499,7 +499,7 @@ public sealed class CombatPredictor : IDisposable
             WallCombatant wall = new(null) { Holder = Creator.CreationHolder() };
             wall.MarkPredictorOwned();
             wall.SetWallType(wallType);
-            wall.Hits = (wall.Hits + 5).TruncateToSByte();
+            wall.SetHits((wall.Hits + 5).TruncateToSByte());
             wall.HitPoints = (wall.HitPoints + 5).TruncateToSByte();
             _wall = AddUnit(wall, side: 1, behindWall: 0);
         }
@@ -524,7 +524,7 @@ public sealed class CombatPredictor : IDisposable
     // CombatPredictor.pas:790
     public void InitializeAdjacentOpponents(byte playerNumber, int relation, int x, int y, int mapLevel)
     {
-        GameEngine engine = Creator.GetEngine();
+        GameEngine engine = Creator.Engine;
         MapLevel level = engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
         PlayerId? defendingPlayer = level.GetField(x, y).GetPlayer().NormalizeOptional();
         int defenderRelation = level.GetField(x, y).GetIndependentRelation();

@@ -14,7 +14,7 @@ public class TerminateCombatTokenEvent(CustomNode? owner) : TokenEvent(owner)
     // CombatTE.pas:152
     public override ExecuteResult Execute(TokenExecutor executor)
     {
-        GetEngine().StrategicMap.DestroyCombat();
+        Engine.StrategicMap.DestroyCombat();
         return ExecuteResult.Done;
     }
 }

@@ -17,7 +17,7 @@ public class Tornado : GlobalTargetSpell
     // GlobalTargetSpells.pas:1798
     public Tornado(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Tornado)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TornadoText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.TornadoText);
         AboveGroundOnly = true;
     }
 
@@ -32,11 +32,11 @@ public class Tornado : GlobalTargetSpell
     // GlobalTargetSpells.pas:1865
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
+        StrategicMap strategicMap = Engine.StrategicMap;
+        if (!strategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             TornadoTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
             ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
             if (armyHexSprite is not null)
@@ -58,7 +58,7 @@ public class Tornado : GlobalTargetSpell
     // GlobalTargetSpells.pas:1806
     public bool ValidWarpLocation(ArmyHexSprite armyHexSprite, int x, int y, int mapLevel)
     {
-        MapField mapField = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
+        MapField mapField = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         bool result = mapField.GetArmyHexSprite() is null && mapField.GetPlayer() is null;
         return result
             ? mapField.Ask<IFieldHazard, bool>((hazard, visit) => hazard.Endangers(armyHexSprite, visit: visit)) is null
@@ -74,7 +74,7 @@ public class Tornado : GlobalTargetSpell
         int hexY = armyHexSprite.HexY;
         int hexX = armyHexSprite.HexX;
         HexNumberWalkData walk = new(hexX, hexY, radius: 10);
-        MapLevel mapLevel = GetEngine().StrategicMap.MapContainer.MapLevels[armyHexSprite.HexLevel];
+        MapLevel mapLevel = Engine.StrategicMap.MapContainer.MapLevels[armyHexSprite.HexLevel];
         MapField mapField;
         while (walk.Radius < 15)
         {
@@ -95,7 +95,7 @@ public class Tornado : GlobalTargetSpell
         MapCoordinate result = MapCoordinate.None;
         while (locations.Count != 0 && !found)
         {
-            int index = GetEngine().Random.Next(locations.Count);
+            int index = Engine.Random.Next(locations.Count);
             // The index is below the count, and the list holds no empty slot.
             mapField = locations[index]!;
             if (ValidWarpLocation(armyHexSprite, mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel.TruncateToSByte()))

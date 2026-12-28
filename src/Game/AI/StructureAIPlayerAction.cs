@@ -22,8 +22,8 @@ public class StructureAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner)
         _ = base.Activate();
         if (PlayerIdExtensions.ToOriginal(Control.Player.PlayerIndex) > 0)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
-            for (int i = 0, last = strategicMap.StructureControl.GetCount() - 1; i <= last; i++)
+            StrategicMap strategicMap = Engine.StrategicMap;
+            for (int i = 0, last = strategicMap.StructureControl.Count - 1; i <= last; i++)
             {
                 // The index is below the count.
                 _structures.Add(strategicMap.StructureControl[i]!);
@@ -41,11 +41,11 @@ public class StructureAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner)
     public override bool Process()
     {
         bool waiting = false;
-        while (!waiting && _structures.Count != 0 && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0 && !Control.Player.GetBusy())
+        while (!waiting && _structures.Count != 0 && Engine.StrategicMap.AIExecutor.ProcessTimeLeft > 0 && !Control.Player.IsBusy)
         {
             // The work on an earlier entry can end a later one.
             Structure structure = _structures[^1];
-            if (GetEngine().StrategicMap.StructureControl.Contains(structure))
+            if (Engine.StrategicMap.StructureControl.Contains(structure))
             {
                 waiting = structure.ExecuteAI(Control.Player.PlayerIndex, Phase);
             }

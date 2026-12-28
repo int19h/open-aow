@@ -46,7 +46,7 @@ public sealed class BattleAIFailureTests(ITestOutputHelper output)
                 HasNextPlayer |= combat.CurrentCombatPlayer != player;
             }
 
-            if (_isOver || !combat.EndTurnPending || !combat.GetEngine().StrategicMap.TokenManager.PlayerReady(combat.CurrentPlayer) || Field<int>(ai, name: "_currentMove") != Step || (Step != 0 && ai.Status != BattleAI.AIStatus.Busy))
+            if (_isOver || !combat.EndTurnPending || !combat.Engine.StrategicMap.TokenManager.PlayerReady(combat.CurrentPlayer) || Field<int>(ai, name: "_currentMove") != Step || (Step != 0 && ai.Status != BattleAI.AIStatus.Busy))
             {
                 return;
             }
@@ -97,7 +97,7 @@ public sealed class BattleAIFailureTests(ITestOutputHelper output)
             Plant = _ => isPlanted = true,
         };
 
-        PlayFailedPlan(turn, message: "Error during Create Unit List", beforeAttack: siege => siege.Map.GetEngine().DebugMessageWritten += (_, e) =>
+        PlayFailedPlan(turn, message: "Error during Create Unit List", beforeAttack: siege => siege.Map.Engine.DebugMessageWritten += (_, e) =>
         {
             if (isPlanted && e.Info.Text.StartsWith("AI found", comparisonType: StringComparison.Ordinal))
             {
@@ -174,7 +174,7 @@ public sealed class BattleAIFailureTests(ITestOutputHelper output)
                 moves.Add(failing);
                 unit = failing.UnitHexSprite.Unit;
                 movePointsBefore = unit.MovePoints;
-                Assert.Equal(1, actual: ai.Creator.GetEngine().CombatMap.Round);
+                Assert.Equal(1, actual: ai.Creator.Engine.CombatMap.Round);
                 Assert.True(movePointsBefore > 1);
                 MemberNames.Field(typeof(BattleAI), name: "_minMoves")!.SetValue(ai, value: 1);
                 return true;
@@ -210,7 +210,7 @@ public sealed class BattleAIFailureTests(ITestOutputHelper output)
             Step = 5,
             Plant = ai =>
             {
-                CombatMap combat = ai.Creator.GetEngine().CombatMap;
+                CombatMap combat = ai.Creator.Engine.CombatMap;
                 Assert.NotEmpty(Field<List<BattleAIMove>>(ai, name: "_moves"));
                 // The camera follows the units of the seated player.
                 MemberNames.Field(typeof(CombatMap), name: "SeatedCombatPlayer")!.SetValue(combat, value: combat.CurrentCombatPlayer);
@@ -218,7 +218,7 @@ public sealed class BattleAIFailureTests(ITestOutputHelper output)
                 {
                     combat.SetCenterViewHandler(null);
                     hasFailed = true;
-                    Assert.False(combat.GetEngine().StrategicMap.TokenManager.PlayerReady(combat.CurrentPlayer));
+                    Assert.False(combat.Engine.StrategicMap.TokenManager.PlayerReady(combat.CurrentPlayer));
                     throw new InvalidOperationException("planted");
                 });
                 return true;
@@ -311,14 +311,14 @@ public sealed class BattleAIFailureTests(ITestOutputHelper output)
     // The last hex before the friend on the hero's path from the given row, as step 4 finds it.
     private static (int X, int Y)? CoverHex(CombatMap combat, TacticalBattleUnit hero, int sourceY, TacticalBattleUnit friend)
     {
-        using CombatMoveControlSettings settings = new(null) { Holder = combat.GetEngine() };
+        using CombatMoveControlSettings settings = new(null) { Holder = combat.Engine };
         settings.SetSourcePosition(hero.UnitHexSprite.HexX, sourceY, level: 0);
         settings.SetDestinationPosition(friend.UnitHexSprite.HexX, friend.UnitHexSprite.HexY, level: 0);
         settings.ArmyHexSprite = hero.UnitHexSprite;
         settings.MoveFlags = CombatMoveModes.Melee | CombatMoveModes.Move | CombatMoveModes.Wall;
         MovePointTable table = hero.Troop.CreateMovePointTable();
         settings.MovePointTable = table;
-        settings.Player = hero.GetPlayer();
+        settings.Player = hero.Player;
         combat.MoveControl.ProcessMove(settings);
         return settings.Path.Count > 2 ? (settings.Path[1].Location.X, settings.Path[1].Location.Y) : null;
     }

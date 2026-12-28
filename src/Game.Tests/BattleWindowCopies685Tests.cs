@@ -49,7 +49,7 @@ public sealed class BattleWindowCopies685Tests(ITestOutputHelper output)
         }
 
         EventLogbook book = board.Map.Players.GetPlayers(PlayerId.Player1).EventLogbook;
-        CombatLogbook logbook = Enumerable.Range(0, count: book.GetCount()).Select(index => book[index]).OfType<CombatEventLog>().Last().Logbook;
+        CombatLogbook logbook = Enumerable.Range(0, count: book.Count).Select(index => book[index]).OfType<CombatEventLog>().Last().Logbook;
         Assert.InRange(logbook.Actions.Count, low: 3, high: 1_000);
         string before = DescribeMap(board.Map);
 
@@ -156,14 +156,14 @@ public sealed class BattleWindowCopies685Tests(ITestOutputHelper output)
             return unit;
         }
 
-        Hero hero = casualty == Casualty.Leader ? new Leader(null) { Holder = map.GetEngine(), Player = player } : new Hero(null) { Holder = map.GetEngine() };
+        Hero hero = casualty == Casualty.Leader ? new Leader(null) { Holder = map.Engine, Player = player } : new Hero(null) { Holder = map.Engine };
         hero.HeroName = $"{casualty} 685";
         hero.SetHeroResourceIndex(0);
         hero.SetLevel(5);
         hero.UpdateSettings();
         hero.SetHitPoints(1);
         hero.Activate();
-        Item[] items = [.. Enumerable.Range(0, count: 2).Select(index => new Item(null) { Holder = map.GetEngine(), ItemId = FirstItemId + index, Name = $"Item {index} of 685" })];
+        Item[] items = [.. Enumerable.Range(0, count: 2).Select(index => new Item(null) { Holder = map.Engine, ItemId = FirstItemId + index, Name = $"Item {index} of 685" })];
         Assert.True(hero.AutoPlaceItem(items[0]));
         items[1].SetArrayOwner(hero.Inventory, index: 0);
         return hero;

@@ -31,7 +31,7 @@ public class TerminatePlayerTokenEvent(CustomNode? owner) : TokenEvent(owner)
     // MoveT.PAS:3255
     public override ExecuteResult Execute(TokenExecutor executor)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.Players.GetPlayers(Player).PlayerType = PlayerType.Cpu3;
         // Only a player who leaves a network game sends this event, and such a game has the control.
         RemotePlayerCommunicationControl remotePlayerCommunicationControl = (RemotePlayerCommunicationControl)strategicMap.PlayerCommunicator.PlayerCommunicationControl;
@@ -44,22 +44,22 @@ public class TerminatePlayerTokenEvent(CustomNode? owner) : TokenEvent(owner)
             strategicMap.PlayerControl.EndTurn(Player);
         }
 
-        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+        StrategicMap engineStrategicMap = Engine.StrategicMap;
         engineStrategicMap.Players.Update();
         if (engineStrategicMap.SeatedPlayer != Player)
         {
             MessageEventLog log = new(null, holder: CreationHolder()) { Buttons = MessageEventLogButtons.Ok, Layout = MessageEventLogLayout.Normal };
-            string name = GetEngine().StrategicMap.Players.GetPlayers(Player).GetName();
-            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_leftGameFormat), arguments: [name]);
+            string name = Engine.StrategicMap.Players.GetPlayers(Player).GetName();
+            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_leftGameFormat), arguments: [name]);
             _ = log.Message.Add(format);
             // { Append the departure message, as in the original. }
-            GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
+            Engine.StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
         }
         else
         {
             ExitGameCallBack? callback = ExitCallback;
             ExitCallback = null;
-            GetEngine().StrategicMap.ExecuteExitGame();
+            Engine.StrategicMap.ExecuteExitGame();
             callback?.Invoke(ExitMode, hasExited: true);
         }
 

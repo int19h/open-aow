@@ -17,7 +17,7 @@ public readonly struct AIGroupProductionLocationCollection : IReadOnlyList<AIGro
     /// <summary>The list that holds the locations.</summary>
     public AIGroupProductionLocationList Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The location in slot index, read as the original reads the list, without a range check.
     // The list admits only production locations.

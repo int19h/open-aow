@@ -34,22 +34,22 @@ public class HealingTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override ExecuteResult Execute(TokenExecutor executor)
     {
         _ = base.Execute(executor);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Troop? source = strategicMap.UnitControl.FindUnit(SourceId);
         Troop? target = strategicMap.UnitControl.FindUnit(TargetId);
         if (source is not null && (byte)PlayerIdExtensions.ToOriginal(source.Player) == (byte)PlayerIdExtensions.ToOriginal(SourcePlayer) && target is not null && (byte)PlayerIdExtensions.ToOriginal(target.Player) == (byte)PlayerIdExtensions.ToOriginal(TargetPlayer))
         {
-            HealingAbility ability = GetEngine().GamePack.AbilityControl.GetAbility<HealingAbility>(AbilityId.Healing);
+            HealingAbility ability = Engine.GamePack.AbilityControl.GetAbility<HealingAbility>(AbilityId.Healing);
             if (ability.GetEnabled(source))
             {
                 ability.SetEnabled(source, isEnabled: false);
                 _ = ability.HealUnit(target);
-                MapCoordinate location = target.GetLocation();
+                MapCoordinate location = target.Location;
                 int x = location.X;
                 int y = location.Y;
                 int mapLevel = location.MapLevel;
-                _ = GetEngine().StrategicMap.ValidateObservation(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(SourcePlayer)), x, y, mapLevel, radius: 0);
-                StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                _ = Engine.StrategicMap.ValidateObservation(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(SourcePlayer)), x, y, mapLevel, radius: 0);
+                StrategicMap engineStrategicMap = Engine.StrategicMap;
                 if (engineStrategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
                 {
                     ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
@@ -57,7 +57,7 @@ public class HealingTokenEvent(CustomNode? owner) : TokenEvent(owner)
                     _ = engineStrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
                 }
 
-                StrategicMap toOriginalStrategicMap = GetEngine().StrategicMap;
+                StrategicMap toOriginalStrategicMap = Engine.StrategicMap;
                 if ((byte)PlayerIdExtensions.ToOriginal(toOriginalStrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(SourcePlayer) || toOriginalStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
                 {
                     _ = ability.SfxLibrary.Play(0);

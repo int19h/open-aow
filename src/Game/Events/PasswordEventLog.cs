@@ -12,8 +12,8 @@ public partial class PasswordEventLog : EventLog
     public PasswordEventLog(CustomNode? owner, EngineObject holder) : base(owner, holder: holder)
     {
         Password = "";
-        Prompt = AbilityRules.TranslateResourceString(GetEngine(), text: s_enterPasswordText);
-        Title = AbilityRules.TranslateResourceString(GetEngine(), text: s_passwordVerificationText);
+        Prompt = AbilityRules.TranslateResourceString(Engine, text: s_enterPasswordText);
+        Title = AbilityRules.TranslateResourceString(Engine, text: s_passwordVerificationText);
         PressedButton = PressedEventLogButton.None;
     }
 

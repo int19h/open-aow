@@ -124,19 +124,19 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
     // PoisonP.pas:105
     public bool CanDoDamage(UnitUserList units)
         => units.FindLastIndex(static troop =>
-            !troop.GetImmunityTypes().Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
+            !troop.ImmunityTypes.Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
 
     // PoisonP.pas:120
     public void TriggerArmyDamage(ArmyHexSprite armyHexSprite)
     {
         int count = 0;
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonPlantDamageText),
+            ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_poisonPlantDamageText),
             Player = armyHexSprite.Army.Player,
         };
-        string poisonPlantDamage = AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonPlantDamageText);
+        string poisonPlantDamage = AbilityRules.TranslateResourceString(Engine, text: s_poisonPlantDamageText);
         _ = log.ArmyMessages.Add(poisonPlantDamage);
         log.ArmyIcon = 1;
         log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
@@ -144,7 +144,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         for (int i = 0, last = units.Count - 1; i <= last; i++)
         {
             Troop? troop = units.GetUnit(i);
-            if (!troop.GetImmunityTypes().Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying))
+            if (!troop.ImmunityTypes.Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying))
             {
                 int damage = troop.ExecuteDamageRole(4, damage: 3, damageTypes: DamageTypes.Poison);
                 if (damage > troop.GetHitPoints())
@@ -185,7 +185,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
     // PoisonP.pas:168
     public void ArmyPlaced(ArmyHexSprite armyHexSprite)
     {
-        if (PoisonPlantActive() && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (PoisonPlantActive() && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             TriggerArmyDamage(armyHexSprite);
         }
@@ -200,7 +200,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         // The original asks "above 0", so the overlay 0, a mountain, does not come back either.
         if (originalOverlay is { } kept and not OverlayType.Mountain)
         {
-            GetEngine().StrategicMap.PlaceTerrain(mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, terrainType: mapField.TryGetTerrain(), overlayType: kept);
+            Engine.StrategicMap.PlaceTerrain(mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, terrainType: mapField.TryGetTerrain(), overlayType: kept);
         }
     }
 
@@ -232,9 +232,9 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         int hexLevel = animation.HexLevel;
         int hexY = animation.HexY;
         int hexX = animation.HexX;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MapField mapField = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
-        if (this == mapField.FindOwnedChild(ClassId) && GetEngine().AnimationDetail != 0 && animation.FrameCounter == 0)
+        if (this == mapField.FindOwnedChild(ClassId) && Engine.AnimationDetail != 0 && animation.FrameCounter == 0)
         {
             bool condition = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == animation.Tag;
             if (!condition)
@@ -247,7 +247,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
 
             if (condition)
             {
-                _ = GetEngine().GamePack.SpellControl[SpellId.PoisonPlants].CastSounds.Play(0);
+                _ = Engine.GamePack.SpellControl[SpellId.PoisonPlants].CastSounds.Play(0);
             }
         }
     }
@@ -258,7 +258,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         int hexLevel = animation.HexLevel;
         int hexY = animation.HexY;
         int hexX = animation.HexX;
-        MapField field = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
+        MapField field = Engine.StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
         if (this == field.FindOwnedChild(ClassId) && frameCounter == 9)
         {
             PlantStatus &= ~PoisonPlantStatuses.Summoning;
@@ -277,7 +277,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         public override int ResourceUserClassId() => PoisonPlant.ClassId;
 
         // PoisonP.pas:288
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonPlantText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_poisonPlantText);
 
         private static readonly string s_poisonPlantText = "Poison Plant";
 

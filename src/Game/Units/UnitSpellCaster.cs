@@ -31,7 +31,7 @@ public partial class UnitSpellCaster : SpellCaster
     // Spells.PAS:947
     public override Verdict CanCast()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (Source is not Hero hero)
         {
             return new Verdict.Refused();
@@ -39,10 +39,10 @@ public partial class UnitSpellCaster : SpellCaster
 
         if (SelectionMask == 0)
         {
-            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoUnitSelectedText));
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NoUnitSelectedText));
         }
 
-        if (strategicMap.Players.GetPlayers(hero.Player).MagicControl.GetCheatEnabled())
+        if (strategicMap.Players.GetPlayers(hero.Player).MagicControl.CanCheat)
         {
             return Verdict.Allow;
         }
@@ -53,14 +53,14 @@ public partial class UnitSpellCaster : SpellCaster
             // The token charges nothing for the first successful target and one current
             // per-target cost for each later one. The gate credits that current cost, so
             // it asks for the same amount.
-            mana -= hero.CastingMana(GetEngine().GamePack.SpellControl[CasterSpellId]);
+            mana -= hero.CastingMana(Engine.GamePack.SpellControl[CasterSpellId]);
         }
 
-        return mana > hero.GetCastingPoints()
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughChannelingPointsText))
+        return mana > hero.CastingPoints
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughChannelingPointsText))
             : mana <= strategicMap.Players.GetPlayers(hero.Player).MagicControl.Mana
                 ? Verdict.Allow
-                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughManaText));
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughManaText));
     }
 
     // Spells.PAS:981
@@ -83,7 +83,7 @@ public partial class UnitSpellCaster : SpellCaster
                     }
                 }
 
-                result = GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).CastSpell(source, targets);
+                result = Engine.GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).CastSpell(source, targets);
             }
             else
             {
@@ -120,7 +120,7 @@ public partial class UnitSpellCaster : SpellCaster
     public void SetSelection(int selection)
     {
         int validSelection = selection;
-        validSelection = GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).ValidateUnitSelection(ListedSource, targets: TargetUnits, selection: validSelection);
+        validSelection = Engine.GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).ValidateUnitSelection(ListedSource, targets: TargetUnits, selection: validSelection);
         SelectionMask = validSelection;
     }
 }

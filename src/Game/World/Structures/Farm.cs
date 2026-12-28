@@ -55,24 +55,24 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
     }
 
     // Farm.pas:59
-    public override bool GetRazed() => Mode.Contains(Modes.Razed);
+    public override bool IsRazed => Mode.Contains(Modes.Razed);
 
     // Farm.pas:76
     public override string GetCurrentActivityText()
     {
         int income = GetIncome();
-        return Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducingIncomeFormat), args: [income.ToString(CultureInfo.InvariantCulture)]);
+        return Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingIncomeFormat), args: [income.ToString(CultureInfo.InvariantCulture)]);
     }
 
     // Farm.pas:111
     public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
-        if (!GetRazed() || Building)
+        if (!IsRazed || Building)
         {
             switch (info.Mode)
             {
                 case AITargetMode.Attack:
-                    if (info.Player != Player && !GetRazed())
+                    if (info.Player != Player && !IsRazed)
                     {
                         int priority = data.Priority;
                         if (Player == PlayerId.Independent)
@@ -81,9 +81,9 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
                         }
                         else
                         {
-                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: GetEngine()))
+                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: Engine))
                             {
-                                priority = 50 - (GetEngine().StrategicMap.Players.GetPlayers(info.Player).Income / 2);
+                                priority = 50 - (Engine.StrategicMap.Players.GetPlayers(info.Player).Income / 2);
                                 if (priority < 25)
                                 {
                                     priority = 25;
@@ -130,9 +130,9 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
     {
         if (!EditMode && Status.Contains(MapObjectStatuses.Activated))
         {
-            int? count = GetRazed() || TerrainType.Value is Map.TerrainType.Wasteland
+            int? count = IsRazed || TerrainType.Value is Map.TerrainType.Wasteland
                 ? 0
-                : GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
+                : Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
                     ? base.Resource.CropLocations.Count
                     : null;
 
@@ -171,7 +171,7 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
         public override int ResourceUserClassId() => Farm.ClassId;
 
         // Farm.pas:146
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_farmText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_farmText);
 
         private static readonly string s_farmText = "Farm";
 

@@ -22,7 +22,7 @@ public class SyncTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override ExecuteResult Execute(TokenExecutor executor)
     {
         ExecuteResult result = base.Execute(executor);
-        if (executor.GetSyncValue() != SyncValue)
+        if (executor.SyncValue != SyncValue)
         {
             executor.ReportSyncError(executor);
         }

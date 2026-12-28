@@ -18,7 +18,7 @@ public class ConcealArea : Spell
     // GlobalSpells.pas:286
     public ConcealArea(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ConcealArea)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_concealAreaText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_concealAreaText);
         SpellType = SpellType.Global;
         BaseManaCost = 5;
         SpellLevel = 1;
@@ -30,19 +30,19 @@ public class ConcealArea : Spell
     {
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
         CastingDone(source, mana: tokenEvent.EventMana);
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        if (source.Player == GetEngine().StrategicMap.SeatedPlayer)
+        if (source.Player == Engine.StrategicMap.SeatedPlayer)
         {
             ConcealAreaHexSprite conceal = new(null) { Holder = CreationHolder() };
             conceal.StartAnimation(x, y, layer: mapLevel, radius: 14);
         }
 
-        for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+        for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             MapLevel level = strategicMap.MapContainer.MapLevels[mapLevel];
             LocationTextEventLog? log;
             if (strategicMap.Players.GetDiplomaticRelation(source.Player, otherPlayer: PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.War && playerNumber != PlayerIdExtensions.ToOriginal(source.Player))
@@ -54,7 +54,7 @@ public class ConcealArea : Spell
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                     {
                         MapField mapField = level.GetField(walk.X, walk.Y);
-                        if (mapField.GetExplored(PlayerId.FromOriginal(playerNumber)) && !GetEngine().StrategicMap.VisibleForPlayer(walk.X, walk.Y, mapLevel, player: PlayerId.FromOriginal((sbyte)playerNumber)))
+                        if (mapField.GetExplored(PlayerId.FromOriginal(playerNumber)) && !Engine.StrategicMap.VisibleForPlayer(walk.X, walk.Y, mapLevel, player: PlayerId.FromOriginal((sbyte)playerNumber)))
                         {
                             mapField.SetExplored(PlayerId.FromOriginal(playerNumber), isExplored: false);
                             if (log is null)
@@ -64,9 +64,9 @@ public class ConcealArea : Spell
                                     Location = new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel),
                                     Player = source.Player,
                                 };
-                                string concealArea = AbilityRules.TranslateResourceString(GetEngine(), text: s_concealAreaText);
-                                log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), args: [concealArea]);
-                                EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                                string concealArea = AbilityRules.TranslateResourceString(Engine, text: s_concealAreaText);
+                                log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), args: [concealArea]);
+                                EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
                                 logbook.AddEvent(log);
                             }
                         }
@@ -77,16 +77,16 @@ public class ConcealArea : Spell
             }
             else
             {
-                if (GetEngine().StrategicMap.VisibleForPlayer(x, y, mapLevel, player: PlayerId.FromOriginal((sbyte)playerNumber)))
+                if (Engine.StrategicMap.VisibleForPlayer(x, y, mapLevel, player: PlayerId.FromOriginal((sbyte)playerNumber)))
                 {
                     log = new LocationTextEventLog(null, holder: CreationHolder())
                     {
                         Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel),
                         Player = source.Player,
                     };
-                    string concealArea = AbilityRules.TranslateResourceString(GetEngine(), text: s_concealAreaText);
-                    log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), args: [concealArea]);
-                    EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                    string concealArea = AbilityRules.TranslateResourceString(Engine, text: s_concealAreaText);
+                    log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), args: [concealArea]);
+                    EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
                     logbook.AddEvent(log);
                 }
             }
@@ -96,7 +96,7 @@ public class ConcealArea : Spell
     }
 
     // GlobalSpells.pas:297
-    public override bool Enabled => GetEngine().StrategicMap.ExplorationEnabled;
+    public override bool IsEnabled => Engine.StrategicMap.ExplorationEnabled;
 
     // GlobalSpells.pas:368
     public override Verdict CanActivate(Troop source)
@@ -105,7 +105,7 @@ public class ConcealArea : Spell
         if (verdict.IsAllowed)
         {
             bool isAtWar = false;
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             for (int playerNumber = 1, last = strategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
             {
                 isAtWar = isAtWar || strategicMap.Players.GetPlayers(source.Player).DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.War;
@@ -113,8 +113,8 @@ public class ConcealArea : Spell
 
             if (!isAtWar)
             {
-                string concealArea = AbilityRules.TranslateResourceString(GetEngine(), text: s_concealAreaText);
-                return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_warRelationIsRequiredFormat), args: [concealArea]));
+                string concealArea = AbilityRules.TranslateResourceString(Engine, text: s_concealAreaText);
+                return new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_warRelationIsRequiredFormat), args: [concealArea]));
             }
         }
 
@@ -125,11 +125,11 @@ public class ConcealArea : Spell
     public override bool Activate(Troop source)
     {
         _ = base.Activate(source);
-        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             SpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
+            TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
             tokenControl.AddEvent(tokenEvent);
             return true;
         }

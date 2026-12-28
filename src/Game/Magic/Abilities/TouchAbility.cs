@@ -25,10 +25,10 @@ public class TouchAbility : AdjustableAbility
     public override void FastBattlePrefetchCombatCommands(FastBattleCommandList commands)
     {
         AbilityDamageValues values = default;
-        for (int i = 0, last = commands.TargetSide.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
         {
             CombatObject target = commands.TargetSide.GetObjects(i);
-            if (target.GetEnabled() && CanTouch(commands.Source, target) && FastBattleValidRoundDistance(commands.Source, target))
+            if (target.IsEnabled && CanTouch(commands.Source, target) && FastBattleValidRoundDistance(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
                 if (values.SourceDamage != 0)
@@ -67,9 +67,9 @@ public class TouchAbility : AdjustableAbility
     // AoWAb.PAS:1892
     public virtual bool CombatTouchRole(CombatUnit source, CombatObject target)
     {
-        bool result = HitChance.HitRole(source.GetAttack() - target.GetDefense(), engine: GetEngine());
+        bool result = HitChance.HitRole(source.GetAttack() - target.GetDefense(), engine: Engine);
         int attack = GetTouchAttack(GetLevel(source.Troop));
-        return result && attack != -10 && result && HitChance.HitRole(attack - target.GetResistance(), engine: GetEngine());
+        return result && attack != -10 && result && HitChance.HitRole(attack - target.GetResistance(), engine: Engine);
     }
 
     // AoWAb.PAS:1904

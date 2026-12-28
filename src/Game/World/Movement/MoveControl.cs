@@ -106,7 +106,7 @@ public partial class MoveControl(GameMap owner)
                     MovePointsLimit = Settings.MovePointsMax;
                 }
 
-                Map.GetEngine().StrategicMap.AIExecutor.UseProcessTime(MovePointsLimit);
+                Map.Engine.StrategicMap.AIExecutor.UseProcessTime(MovePointsLimit);
             }
 
             Settings.SetMovePoints(Source.X, Source.Y, Source.MapLevel, movePoints: 0);
@@ -123,7 +123,7 @@ public partial class MoveControl(GameMap owner)
             }
 
             pathFindingStep.Owner = Settings.SubMoves;
-            Map.GetEngine().StrategicMap.AIExecutor.UseProcessTime(100);
+            Map.Engine.StrategicMap.AIExecutor.UseProcessTime(100);
         }
         else
         {
@@ -144,7 +144,7 @@ public partial class MoveControl(GameMap owner)
             {
                 try
                 {
-                    Assert(settings.GetEngine().Demo || settings.Status != MoveControlSettingsStatus.Processed, message: "", file: "MoveT.PAS", line: 1541);
+                    Assert(settings.Engine.Demo || settings.Status != MoveControlSettingsStatus.Processed, message: "", file: "MoveT.PAS", line: 1541);
                     do
                     {
                     }
@@ -355,7 +355,7 @@ public partial class MoveControl(GameMap owner)
             int processed = _processedCount;
             ProcessHex(MapLevel.GetField(x, y), direction, count: count - 1);
             processed = _processedCount - processed;
-            Map.GetEngine().StrategicMap.AIExecutor.UseProcessTime(Round((double)((double)processed / 430) * 1_000));
+            Map.Engine.StrategicMap.AIExecutor.UseProcessTime(Round((double)((double)processed / 430) * 1_000));
         }
 
         return pathFindingStep.MovePointLines.Count == 0;

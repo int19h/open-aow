@@ -31,7 +31,7 @@ public class WebCombatAction(CustomNode? owner) : SingleTargetCombatAction(owner
         {
             // The action names an object of the battle, which keeps its objects until it ends.
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Webbed].Expand(target.Troop);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Webbed].Expand(target.Troop);
             if (!GateSwitches.EmulateOriginalBugs)
             {
                 // As Entangle does it. The original leaves the first attacking player there (deviations.md section 231).
@@ -47,7 +47,7 @@ public class WebCombatAction(CustomNode? owner) : SingleTargetCombatAction(owner
     {
         if (viewer.Time == 0)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Web].SfxLibrary.Play(0);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Web].SfxLibrary.Play(0);
         }
 
         if (viewer.Delay == viewer.Time)
@@ -64,7 +64,7 @@ public class WebCombatAction(CustomNode? owner) : SingleTargetCombatAction(owner
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == TargetId)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Web].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Web].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
         }
     }
 

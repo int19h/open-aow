@@ -9,7 +9,7 @@ public class WallClimbingAbility : AdjustableAbility
     // PassiveAb.pas:922
     public WallClimbingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.WallClimbing)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_wallClimbingText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_wallClimbingText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.HeadItem | AbilitySelectionTypes.TorsoItem | AbilitySelectionTypes.DefenseItem | AbilitySelectionTypes.RingItem | AbilitySelectionTypes.Editor;
     }
 

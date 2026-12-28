@@ -82,7 +82,7 @@ public sealed class CombatViewer : IDisposable
                 Logbook = logbook;
                 Position = 0;
                 Time = -1;
-                Combat.CombatData.Assign(logbook.InitialData, engine: Creator.GetEngine());
+                Combat.CombatData.Assign(logbook.InitialData, engine: Creator.Engine);
                 Combat.Activate();
                 active = true;
                 Delay = _speed;
@@ -159,7 +159,7 @@ public sealed class CombatViewer : IDisposable
             if (position > 0 && position <= Logbook.Actions.Count)
             {
                 Combat.Deactivate();
-                Combat.CombatData.Assign(Logbook.InitialData, engine: Creator.GetEngine());
+                Combat.CombatData.Assign(Logbook.InitialData, engine: Creator.Engine);
                 Combat.Activate();
                 Position = 0;
                 while (position > Position)
@@ -177,14 +177,14 @@ public sealed class CombatViewer : IDisposable
                 {
                     Position = 0;
                     Combat.Deactivate();
-                    Combat.CombatData.Assign(Logbook.InitialData, engine: Creator.GetEngine());
+                    Combat.CombatData.Assign(Logbook.InitialData, engine: Creator.Engine);
                     Combat.Activate();
                 }
                 else
                 {
                     Position = EndPosition;
                     Combat.Deactivate();
-                    Combat.CombatData.Assign(Logbook.FinalData, engine: Creator.GetEngine());
+                    Combat.CombatData.Assign(Logbook.FinalData, engine: Creator.Engine);
                     Combat.Activate();
                 }
             }

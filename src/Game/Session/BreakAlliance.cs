@@ -14,9 +14,9 @@ public sealed record BreakAlliance : DiplomaticProposal
 
     public override int Icon => 8;
 
-    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: GameText.BreakAllianceText);
+    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.Engine, text: GameText.BreakAllianceText);
 
-    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: AllianceBrokenText);
+    public override string LogText(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.Engine, text: AllianceBrokenText);
 
     public override void DefaultMessage(DiplomaticMessageText text, DiplomaticActionReaction reaction, DiplomaticRelation relation)
         => text.Proposing(109);
@@ -24,19 +24,19 @@ public sealed record BreakAlliance : DiplomaticProposal
     public override void Sent(DiplomaticAction action)
     {
         action.ApplyRelationModifiers();
-        action.GetEngine().StrategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.Peace);
-        if (action.Source == action.GetEngine().StrategicMap.SeatedPlayer)
+        action.Engine.StrategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.Peace);
+        if (action.Source == action.Engine.StrategicMap.SeatedPlayer)
         {
-            string allianceBroken = AbilityRules.TranslateResourceString(action.GetEngine(), text: AllianceBrokenText);
-            action.GetEngine().StrategicMap.ShowMessage(allianceBroken);
+            string allianceBroken = AbilityRules.TranslateResourceString(action.Engine, text: AllianceBrokenText);
+            action.Engine.StrategicMap.ShowMessage(allianceBroken);
         }
 
         Broadcast(action, excludedPlayer: null, viewer: action.Target);
     }
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)
-        => player == action.Source && Relation(action.Source, second: action.Target, engine: action.GetEngine()) == DiplomaticRelation.Alliance
-            ? RaceModifier(action.Target, raceIndex: raceIndex, modifier: -40, engine: action.GetEngine())
+        => player == action.Source && Relation(action.Source, second: action.Target, engine: action.Engine) == DiplomaticRelation.Alliance
+            ? RaceModifier(action.Target, raceIndex: raceIndex, modifier: -40, engine: action.Engine)
             : 0;
 
     internal static string AllianceBrokenText { get; } = "Alliance broken";

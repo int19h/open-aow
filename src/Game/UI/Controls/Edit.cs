@@ -32,6 +32,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     public event EventHandler? FocusLost;
     [Published]
     public event EventHandler? ReturnPressed;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private int _imageLibraryIndex;
     private int _cursorPosition;
 
@@ -297,31 +298,11 @@ public sealed partial class Edit(Component? owner) : Control(owner)
         return key;
     }
 
-    // AoWEdit.pas:119
-    public void SetImageLibraryEdit(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryEdit)
-        {
-            Valid = false;
-            _imageLibraryEdit = value;
-        }
-    }
-
     // AoWEdit.pas:113
     public void SetGText(string value)
     {
         base.Text = value;
         Sized = false;
-    }
-
-    // AoWEdit.pas:128
-    public void SetImageLibraryIndex(int value)
-    {
-        if (value != _imageLibraryIndex)
-        {
-            _imageLibraryIndex = value;
-            Valid = false;
-        }
     }
 
     [Published]
@@ -340,10 +321,32 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     public bool Editable { get; set; } = true;
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryEdit { get => _imageLibraryEdit; set => SetImageLibraryEdit(value); }
+    public InterfaceImageLibrary? ImageLibraryEdit
+    {
+        get => _imageLibraryEdit;
+        set
+        {
+            if (value != _imageLibraryEdit)
+            {
+                Valid = false;
+                _imageLibraryEdit = value;
+            }
+        }
+    }
 
     [Published]
-    public int ImageLibraryIndex { get => _imageLibraryIndex; set => SetImageLibraryIndex(value); }
+    public int ImageLibraryIndex
+    {
+        get => _imageLibraryIndex;
+        set
+        {
+            if (value != _imageLibraryIndex)
+            {
+                _imageLibraryIndex = value;
+                Valid = false;
+            }
+        }
+    }
 
     [Published]
     public int PassWordChar { get; set; }

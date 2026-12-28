@@ -16,7 +16,7 @@ public class EnchantedRoads : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:571
     public EnchantedRoads(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.EnchantedRoads)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.EnchantedRoadsText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.EnchantedRoadsText);
         SpellType = SpellType.Global;
         BaseManaCost = 1;
         SpellLevel = 3;
@@ -29,22 +29,22 @@ public class EnchantedRoads : GlobalEnchantmentSpell
     public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+        _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         Animation animation = new(null, show: ShowAnimation)
         {
             Holder = CreationHolder(),
             AnimationLevel = 27
 ,
-            AnimationMap = GetEngine().StrategicMap
+            AnimationMap = Engine.StrategicMap
         };
         animation.Activate();
         TwinkleAnimation twinkle = new(null) { Holder = CreationHolder() };
-        twinkle.Setup(GetEngine().GamePack.SpellControl[SpellId.EnchantedRoads].CastImages.ImageSequences[0], mode: TwinkleModes.Rotate, count: 50, radius: 64, duration: 50, startDelay: 30);
-        _ = GetEngine().StrategicMap.PlaceHex(twinkle, x, y, mapLevel: mapLevel);
+        twinkle.Setup(Engine.GamePack.SpellControl[SpellId.EnchantedRoads].CastImages.ImageSequences[0], mode: TwinkleModes.Rotate, count: 50, radius: 64, duration: 50, startDelay: 30);
+        _ = Engine.StrategicMap.PlaceHex(twinkle, x, y, mapLevel: mapLevel);
         _ = CastSounds.Play(0);
         CastingDone(source, mana: tokenEvent.EventMana);
         return false;
@@ -55,7 +55,7 @@ public class EnchantedRoads : GlobalEnchantmentSpell
 
     public void ShowAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface surface)
     {
-        StrategicMap? map = GetEngine().StrategicMap;
+        StrategicMap? map = Engine.StrategicMap;
         MapLevel level = map.MapContainer.GetMapLevel(map.ViewMapLevel);
         int maxX = map.ViewHexX + map.ViewWidthHex - 1, maxY = map.ViewHexY + map.ViewHeightHex - 1;
         for (int x = map.ViewHexX; x <= maxX; x++)

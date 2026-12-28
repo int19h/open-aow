@@ -7,7 +7,7 @@ namespace Aow.Game.Magic.Abilities.Passive;
 public class BlessedEnchantment : UnitEnchantmentAbility
 {
     // PassiveAb.pas:1211
-    public BlessedEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Blessed) => AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_blessedText);
+    public BlessedEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Blessed) => AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_blessedText);
 
     // PassiveAb.pas:1219
     public override int GetDefense(AbilityOwner? owner) => 1;
@@ -21,7 +21,7 @@ public class BlessedEnchantment : UnitEnchantmentAbility
         // { Original assumes the ability data and enchantment exist. }
         UnitEnchantmentAbilityData unitEnchantmentAbilityData = owner.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId);
         return unitEnchantmentAbilityData.Enchantment.Source == Enchantment.MasterySource
-            ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.LifeMasteryText)
+            ? AbilityRules.TranslateResourceString(Engine, text: GameText.LifeMasteryText)
             : base.GetSourceName(owner);
     }
 

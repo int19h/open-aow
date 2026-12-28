@@ -37,7 +37,7 @@ internal sealed class NamedImageLibrary
         {
             _library = IsEmpty(FileName)
                 ? null
-                : resource.GetEngine().GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: FileName);
+                : resource.Engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: FileName);
             _isOpened = true;
         }
 

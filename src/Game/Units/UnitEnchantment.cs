@@ -38,24 +38,24 @@ public class UnitEnchantment : Enchantment
     // AoWAb.PAS:804
     public override string GetName()
     {
-        StrategicMap? strategicMap = GetEngine().StrategicMapOrNull;
+        StrategicMap? strategicMap = Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
             Troop? source = strategicMap.UnitControl.FindUnit(UnitId);
             return source is not null
-                ? GetEngine().GamePack.AbilityControl[EnchantmentAbilityId].GetName(source)
-                : GetEngine().GamePack.AbilityControl[EnchantmentAbilityId].GetName(null);
+                ? Engine.GamePack.AbilityControl[EnchantmentAbilityId].GetName(source)
+                : Engine.GamePack.AbilityControl[EnchantmentAbilityId].GetName(null);
         }
         else
         {
-            return GetEngine().GamePack.AbilityControl[EnchantmentAbilityId].GetName(null);
+            return Engine.GamePack.AbilityControl[EnchantmentAbilityId].GetName(null);
         }
     }
 
     // AoWAb.PAS:831
     public override string GetBinding()
     {
-        Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
+        Troop? source = Engine.StrategicMap.UnitControl.FindUnit(UnitId);
         return source is not null ? source.GetName() : "";
     }
 
@@ -64,37 +64,40 @@ public class UnitEnchantment : Enchantment
     {
         get
         {
-            Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
+            Troop? source = Engine.StrategicMap.UnitControl.FindUnit(UnitId);
             return source is not null
-                ? GetEngine().GamePack.AbilityControl.GetAbility<UnitEnchantmentAbility>(EnchantmentAbilityId).GetAIUpkeepPriority(source)
+                ? Engine.GamePack.AbilityControl.GetAbility<UnitEnchantmentAbility>(EnchantmentAbilityId).GetAIUpkeepPriority(source)
                 : 0;
         }
     }
 
     // AoWAb.PAS:859
-    public override MapCoordinate GetLocation()
+    public override MapCoordinate Location
     {
-        Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
-        return source is not null ? source.GetLocation() : MapCoordinate.None;
+        get
+        {
+            Troop? source = Engine.StrategicMap.UnitControl.FindUnit(UnitId);
+            return source is not null ? source.Location : MapCoordinate.None;
+        }
     }
 
     // AoWAb.PAS:874
     public override bool Dispel()
     {
-        Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
+        Troop? source = Engine.StrategicMap.UnitControl.FindUnit(UnitId);
         return source is not null && source.RemoveAbility(EnchantmentAbilityId);
     }
 
     // AoWAb.PAS:842
     public override void Select()
     {
-        MapCoordinate location = GetLocation();
+        MapCoordinate location = Location;
         int hexX = location.X;
         int hexY = location.Y;
         int hexLevel = location.MapLevel;
         if (location.IsPlaced)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (strategicMap.Visible(hexX, hexY, mapLevel: hexLevel, radius: 0))
             {
                 ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel).GetArmyHexSprite();
@@ -106,8 +109,8 @@ public class UnitEnchantment : Enchantment
             else
             {
                 string binding = GetBinding();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsOutOfSightFormat), arguments: [binding]);
-                GetEngine().StrategicMap.ShowMessage(format);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsOutOfSightFormat), arguments: [binding]);
+                Engine.StrategicMap.ShowMessage(format);
             }
         }
     }

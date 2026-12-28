@@ -17,7 +17,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
     public DeathMasteryEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DeathMasteryText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: GameText.DeathMasteryText);
         EnchantmentType = GlobalEnchantmentType.None;
         DispelMana = 175;
     }
@@ -28,7 +28,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
         int playerValue = PlayerIdExtensions.ToOriginal(player);
         if (playerValue != 0)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(playerValue).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery))
+            if (Engine.StrategicMap.Players.GetPlayers(playerValue).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery))
             {
                 NewTurn(player.NormalizeOptional());
             }
@@ -43,7 +43,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
     {
         _ = base.Deactivate(player);
         // { Original doubles Life. }
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.GlobalMagicControl.DecrementDoubleSphereManaCount(MagicSphere.Life);
         Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
         strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.DeathMastery);
@@ -55,8 +55,8 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
     public override Verdict CanActivate(PlayerId? player)
     {
         Verdict verdict = base.CanActivate(player);
-        return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+        return verdict.IsAllowed && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery)
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
 
@@ -65,7 +65,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
     {
         _ = base.Activate(player);
         // { Original doubles Life. }
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(MagicSphere.Life);
         Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
         strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments | PlayerEnchantmentTypes.DeathMastery);
@@ -77,7 +77,7 @@ public class DeathMasteryEnchantment : GlobalEnchantment, ITurnCycle
     {
         byte[] flags = [];
         int mask = MapField.ExploredFlag(player);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         for (int mapLevel = 0, last = strategicMap.MapContainer.LevelCount - 1; mapLevel <= last; mapLevel++)
         {
             MapLevel level = strategicMap.MapContainer.GetMapLevel(mapLevel);

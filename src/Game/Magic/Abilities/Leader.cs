@@ -38,7 +38,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
         StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
         if (strategicMap is not null && strategicMap.Players.FindPlayer(Player) is not null && this == strategicMap.Players.GetPlayers(Player).Leader)
         {
-            strategicMap.Players.GetPlayers(Player).SetLeader(null);
+            strategicMap.Players.GetPlayers(Player).Leader = null;
         }
 
         base.Dispose();
@@ -63,15 +63,15 @@ public class Leader(CustomNode? owner) : Hero(owner)
     public override void PlayersChangedAfterChildren()
     {
         base.PlayersChangedAfterChildren();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         SetSpherePicksMax(strategicMap.SphereCount);
-        if (strategicMap.Players.GetCount() > PlayerIdExtensions.ToOriginal(Player))
+        if (strategicMap.Players.Count > PlayerIdExtensions.ToOriginal(Player))
         {
             // { reload FPlayer }
             if (strategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).PlayerRace != Race)
             {
                 Player player = strategicMap.Players.GetPlayers(Player);
-                SetHeroResourceIndex(GetEngine().GamePack.HeroResources.Find(player.PlayerRace, heroType: HeroType.HeroLeader));
+                SetHeroResourceIndex(Engine.GamePack.HeroResources.Find(player.PlayerRace, heroType: HeroType.HeroLeader));
                 Changed();
             }
         }
@@ -136,7 +136,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
         bool result = base.CanActivate();
         if (result)
         {
-            Leader? leader = GetEngine().StrategicMap.Players.GetPlayers(Player).Leader;
+            Leader? leader = Engine.StrategicMap.Players.GetPlayers(Player).Leader;
             if (leader is not null && !CompatibleHero(leader))
             {
                 return false;
@@ -154,11 +154,11 @@ public class Leader(CustomNode? owner) : Hero(owner)
         LibraryId = null;
         if (Player == PlayerId.Independent)
         {
-            Player = GetEngine().StrategicMap.Players.RaceToPlayer(Race);
+            Player = Engine.StrategicMap.Players.RaceToPlayer(Race);
         }
 
         base.Activate();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Players.FindPlayer(Player) is not null)
         {
             Leader? leader = strategicMap.Players.GetPlayers(Player).Leader;
@@ -177,7 +177,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
                 }
 
                 // { Original silently swallows this duplicate-leader exception. }
-                GetEngine().StrategicMap.Players.GetPlayers(Player).SetLeader(this);
+                Engine.StrategicMap.Players.GetPlayers(Player).Leader = this;
                 Changed();
             }
             else
@@ -237,28 +237,30 @@ public class Leader(CustomNode? owner) : Hero(owner)
     public override void Killed()
     {
         ThrowIfDisposed();
-        if (UnitStatus.Contains(UnitStatuses.Activated) && GetEngine().StrategicMap.Combat is null)
+        if (UnitStatus.Contains(UnitStatuses.Activated) && Engine.StrategicMap.Combat is null)
         {
-            GetEngine().StrategicMap.GameOver(Player, status: GameOverStatus.Lost);
+            Engine.StrategicMap.GameOver(Player, status: GameOverStatus.Lost);
         }
 
         base.Killed();
     }
 
     // Hero.PAS:2787
-    public override string GetNickname()
+    public override string Nickname
     {
-        StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
-        return strategicMap is not null ? strategicMap.GameType != GameType.Campaign ? "" : Nickname : "";
-    }
-
-    // Hero.PAS:2795
-    public override void SetNickname(string nickname)
-    {
-        StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
-        if (strategicMap is not null && strategicMap.GameType == GameType.Campaign)
+        get
         {
-            base.SetNickname(nickname);
+            StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
+            return strategicMap is not null ? strategicMap.GameType != GameType.Campaign ? "" : base.Nickname : "";
+        }
+        // Hero.PAS:2795
+        set
+        {
+            StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
+            if (strategicMap is not null && strategicMap.GameType == GameType.Campaign)
+            {
+                base.Nickname = value;
+            }
         }
     }
 
@@ -266,7 +268,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
     public override void SetHeroResourceIndex(int heroResourceIndex)
     {
         base.SetHeroResourceIndex(heroResourceIndex);
-        if (HeroResourceOrNull is not null && FindEngine()?.StrategicMapOrNull is not null && GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (HeroResourceOrNull is not null && FindEngine()?.StrategicMapOrNull is not null && Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             HeroName = HeroResource.Name;
         }
@@ -293,7 +295,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
     }
 
     // Hero.PAS:2824
-    public bool CanAddSphere(MagicSphere sphere) => _spheres.Count < SpherePicksMax && sphere != MagicSphere.Cosmos && (!GetEngine().Demo || GetSpherePicks(sphere) < 2) && GetSpherePicks(sphere) != 4 && (sphere != MagicSphere.Fire || GetSpherePicks(MagicSphere.Water) == 0) && (sphere != MagicSphere.Water || GetSpherePicks(MagicSphere.Fire) == 0) && (sphere != MagicSphere.Life || GetSpherePicks(MagicSphere.Death) == 0) && (sphere != MagicSphere.Death || GetSpherePicks(MagicSphere.Life) == 0) && (sphere != MagicSphere.Earth || GetSpherePicks(MagicSphere.Air) == 0) && (sphere != MagicSphere.Air || GetSpherePicks(MagicSphere.Earth) == 0);
+    public bool CanAddSphere(MagicSphere sphere) => _spheres.Count < SpherePicksMax && sphere != MagicSphere.Cosmos && (!Engine.Demo || GetSpherePicks(sphere) < 2) && GetSpherePicks(sphere) != 4 && (sphere != MagicSphere.Fire || GetSpherePicks(MagicSphere.Water) == 0) && (sphere != MagicSphere.Water || GetSpherePicks(MagicSphere.Fire) == 0) && (sphere != MagicSphere.Life || GetSpherePicks(MagicSphere.Death) == 0) && (sphere != MagicSphere.Death || GetSpherePicks(MagicSphere.Life) == 0) && (sphere != MagicSphere.Earth || GetSpherePicks(MagicSphere.Air) == 0) && (sphere != MagicSphere.Air || GetSpherePicks(MagicSphere.Earth) == 0);
 
     // Hero.PAS:2842
     public bool AddSphere(MagicSphere sphere)

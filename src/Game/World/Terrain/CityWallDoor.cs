@@ -22,7 +22,7 @@ public class CityWallDoor(CustomNode? owner) : CityWall(owner)
     // CityWall.pas:431
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        CombatMap statusCombatMap = GetEngine().CombatMap;
+        CombatMap statusCombatMap = Engine.CombatMap;
         if (statusCombatMap.Status.Contains(HexSpriteMapStatuses.Editting) || statusCombatMap.CombatOrNull is null)
         {
             base.Show(pixelXSurface, pixelYSurface, lockedSurface);
@@ -31,7 +31,7 @@ public class CityWallDoor(CustomNode? owner) : CityWall(owner)
         {
             int hexY = HexY;
             int hexX = HexX;
-            CombatMap doorCombatMap = GetEngine().CombatMap;
+            CombatMap doorCombatMap = Engine.CombatMap;
             TacticalBattleUnitHexSprite? unitHexSprite = doorCombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
             if (unitHexSprite is not null)
             {
@@ -45,7 +45,7 @@ public class CityWallDoor(CustomNode? owner) : CityWall(owner)
             if (!isOpen)
             {
                 CombatPlayerId combatPlayerIndex = doorCombatMap.Combat.CombatData.Players.IndexOfPlayer(doorCombatMap.CurrentPlayer)!.Value;
-                isOpen = GetEngine().CombatMap.Combat.CombatData.Players.GetPlayers(combatPlayerIndex).SideIndex != 1 && unitHexSprite is null;
+                isOpen = Engine.CombatMap.Combat.CombatData.Players.GetPlayers(combatPlayerIndex).SideIndex != 1 && unitHexSprite is null;
             }
 
             if (isOpen)

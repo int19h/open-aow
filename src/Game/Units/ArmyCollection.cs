@@ -17,10 +17,10 @@ public readonly struct ArmyCollection : IReadOnlyList<Army>
     /// <summary>The list that holds the armies.</summary>
     public ArmyList Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // Callers of the original list ask for the count by method.
-    public int GetCount() => Holder.GetCount();
+    public int GetCount() => Holder.Count;
 
     // Player.PAS:6. The army in slot index, read as the original reads the list, without a range
     // check.

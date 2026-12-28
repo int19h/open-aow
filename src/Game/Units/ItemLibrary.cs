@@ -24,7 +24,7 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
     int IChildSink<Item>.AddChild(Item child) => AddChild(child);
 
     // Army.PAS:4596
-    public MapCoordinate GetLocation() => MapCoordinate.None;
+    public MapCoordinate Location => MapCoordinate.None;
 
     public string Name { get; set; } = "";
 
@@ -111,7 +111,7 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
     public string GetName()
     {
         string result = Name;
-        return IsEmpty(result) ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SystemText) : result;
+        return IsEmpty(result) ? AbilityRules.TranslateResourceString(Engine, text: GameText.SystemText) : result;
     }
 
     // Army.PAS:4897
@@ -147,10 +147,10 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
     }
 
     // Army.PAS:4957
-    public void LoadFromFile(string fileName, ICollection<DroppedObject>? dropped = null) => GetEngine().ReadFromFile(fileName, this, progress: null, profile: GameProfile.ItemList, dropped: dropped);
+    public void LoadFromFile(string fileName, ICollection<DroppedObject>? dropped = null) => Engine.ReadFromFile(fileName, this, progress: null, profile: GameProfile.ItemList, dropped: dropped);
 
     // Army.PAS:4962
-    public void SaveToFile(string fileName) => GetEngine().WriteToFile(fileName, this, progress: null, profile: GameProfile.ItemList);
+    public void SaveToFile(string fileName) => Engine.WriteToFile(fileName, this, progress: null, profile: GameProfile.ItemList);
 
     Item IReadOnlyList<Item>.this[int index] => Items[index];
 }

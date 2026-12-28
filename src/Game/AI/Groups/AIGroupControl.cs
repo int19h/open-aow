@@ -169,7 +169,7 @@ public class AIGroupControl : EngineObject
     // points made progress, so its count starts again.
     private void RecordFailedMove()
     {
-        int movePoints = Group.Units.Sum(static troop => troop.GetMovePoints());
+        int movePoints = Group.Units.Sum(static troop => troop.MovePoints);
         _failedMoveCount = _movePointsAtFailedMove == movePoints ? _failedMoveCount + 1 : 1;
         _movePointsAtFailedMove = movePoints;
     }
@@ -195,7 +195,7 @@ public class AIGroupControl : EngineObject
             Location = new MapCoordinate((sbyte)locationX, (sbyte)locationY, (sbyte)locationMapLevel);
             if (Location.IsPlaced)
             {
-                ArmyHexSprite = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(Location).GetArmyHexSprite();
+                ArmyHexSprite = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(Location).GetArmyHexSprite();
                 (Army, Selection) = RetrieveGroupArmy(Location.X, Location.Y, mapLevel: Location.MapLevel);
                 UpdateGroupChanges();
                 return true;
@@ -232,7 +232,7 @@ public class AIGroupControl : EngineObject
             while (!found && index != 0)
             {
                 index -= 1;
-                MapCoordinate strayLocation = Group.Units.GetUnit(index).GetLocation();
+                MapCoordinate strayLocation = Group.Units.GetUnit(index).Location;
                 x = strayLocation.X;
                 y = strayLocation.Y;
                 mapLevel = strayLocation.MapLevel;
@@ -242,12 +242,12 @@ public class AIGroupControl : EngineObject
             if (found)
             {
                 GroupBehavior behavior = Group.GroupClass.Behavior;
-                AIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior);
+                AIGroup group = Engine.StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior);
                 group.Status |= AIGroupStatuses.Split;
                 index = Group.Units.Count - 1;
                 for (; index >= 0; index -= 1)
                 {
-                    MapCoordinate unitLocation = Group.Units.GetUnit(index).GetLocation();
+                    MapCoordinate unitLocation = Group.Units.GetUnit(index).Location;
                     int unitX = unitLocation.X;
                     int unitY = unitLocation.Y;
                     int unitMapLevel = unitLocation.MapLevel;
@@ -276,7 +276,7 @@ public class AIGroupControl : EngineObject
     public virtual void Activate()
     {
         Restart();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MoveExecutor = strategicMap.Players.GetPlayers(Group.Player).AIControl.MoveExecutor;
         strategicMap.AIExecutor.UseProcessTime(100);
         _status |= Statuses.Activated;
@@ -330,7 +330,7 @@ public class AIGroupControl : EngineObject
     // AIGroup.pas:1124
     public virtual void ExecuteME(int x, int y, int mapLevel)
     {
-        MapField field = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
+        MapField field = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         if (field.GetPlayer() is not null && field.GetPlayer() != Group.Player)
         {
             MoveExecutor.Mode |= AIMoveExecutorModes.Adjacent | AIMoveExecutorModes.Attack;
@@ -370,7 +370,7 @@ public class AIGroupControl : EngineObject
             for (int i = Group.Units.Count - 1; i >= 0; i--)
             {
                 Troop? troop = Group.Units.GetUnit(i);
-                _immunityTypes = troop.GetImmunityTypes() & _immunityTypes;
+                _immunityTypes = troop.ImmunityTypes & _immunityTypes;
                 MovePointTable troopTable = troop.CreateMovePointTable();
                 MovePointTable groupTable = MovePointTable;
                 groupTable.Maximize(troopTable);
@@ -394,14 +394,14 @@ public class AIGroupControl : EngineObject
     // The army on the field, and the units of the group in it. A field without an army has no selection.
     public (Army? Army, int Selection) RetrieveGroupArmy(int x, int y, int mapLevel)
     {
-        Army? army = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite()?.Army;
+        Army? army = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite()?.Army;
         return (army, army?.GetGroupSelection(Group.GroupId) ?? 0);
     }
 
     // AIGroup.pas:1059
     public void CombineIdleGroups()
     {
-        Player? player = GetEngine().StrategicMap.Players.GetPlayers(Group.Player);
+        Player? player = Engine.StrategicMap.Players.GetPlayers(Group.Player);
         for (int i = player.AIGroups.Count - 1; i >= 0; i--)
         {
             AIGroup group = player.AIGroups.GetGroups(i);
@@ -457,7 +457,7 @@ public class AIGroupControl : EngineObject
     public void SetupCP(AIGroupControlTarget target)
     {
         ResetCP();
-        if (GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location).GetMoveAction(Group.Player) != MoveAction.Negotiate)
+        if (Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location).GetMoveAction(Group.Player) != MoveAction.Negotiate)
         {
             CombatPredictor.InitializeAdjacentOpponents((byte)PlayerIdExtensions.ToOriginal(Group.Player), relation: Group.IndependentRelation.TruncateToByte(), target.Location.X, target.Location.Y, mapLevel: target.Location.MapLevel);
         }
@@ -530,7 +530,7 @@ public class AIGroupControl : EngineObject
             try
             {
                 bool busy = false;
-                while (!busy && !Group.Status.Contains(AIGroupStatuses.Done) && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft >= 0 && MoveExecutor.Status != AIMoveExecutorStatus.Busy)
+                while (!busy && !Group.Status.Contains(AIGroupStatuses.Done) && Engine.StrategicMap.AIExecutor.ProcessTimeLeft >= 0 && MoveExecutor.Status != AIMoveExecutorStatus.Busy)
                 {
                     if (_aiGroupTask is not null)
                     {
@@ -538,7 +538,7 @@ public class AIGroupControl : EngineObject
                         if (!busy)
                         {
                             DeactivatePlugin();
-                            if (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft >= 0 && !Group.Status.Contains(AIGroupStatuses.Done))
+                            if (Engine.StrategicMap.AIExecutor.ProcessTimeLeft >= 0 && !Group.Status.Contains(AIGroupStatuses.Done))
                             {
                                 MainProcessStates(looped);
                             }
@@ -579,13 +579,13 @@ public class AIGroupControl : EngineObject
     public Troop? FindAvailableTransporter()
     {
         List<TransporterCandidate> list = [];
-        Player? player = GetEngine().StrategicMap.Players.GetPlayers(Group.Player);
+        Player? player = Engine.StrategicMap.Players.GetPlayers(Group.Player);
         for (int i = 0, last = player.Armies.Count - 1; i <= last; i++)
         {
             Troop? troop = player.Armies.GetArmy(i).Transporter(255);
             if (troop is not null && (troop.Group is null || troop.Group.EngineClass.ClassId == TransportAIGroup.ClassId))
             {
-                MapCoordinate troopLocation = troop.GetLocation();
+                MapCoordinate troopLocation = troop.Location;
                 int locationX = troopLocation.X;
                 int locationY = troopLocation.Y;
                 int locationMapLevel = troopLocation.MapLevel;

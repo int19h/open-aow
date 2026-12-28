@@ -13,7 +13,7 @@ public sealed class UnitPositionControl(CustomNode? owner) : EngineObject(owner)
     {
         int mapLevel = drop.Level;
         (int x, int y) = HexGeometry.PixelToHex(drop.PixelX, vertical: drop.PixelY);
-        CombatMap combatMap = GetEngine().CombatMap;
+        CombatMap combatMap = Engine.CombatMap;
         if (combatMap.MapContainer.GetField(x, y, mapLevel).TerrainNumber != TerrainType.Border.ToOriginal())
         {
             if (combatMap.MapContainer.GetField(x, y, mapLevel).FindOwnedChild<UnitPositionHexSprite>(UnitPositionHexSprite.ClassId) is null)

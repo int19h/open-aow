@@ -24,39 +24,39 @@ public class UnholyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellT
     {
         _ = base.Process(source, executeCount);
         CreateUnholyGround(source);
-        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1);
-        GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
+        _ = Engine.StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1);
+        Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }
 
     // UnHolyG.pas:293
     public void CreateUnholyGround(Troop source)
     {
-        MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
+        MapLevel level = Engine.StrategicMap.MapContainer.MapLevels[Location.MapLevel];
         HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         // The pack of the game holds this resource.
-        UnholyGround.Resource resource = GetEngine().GamePack.MapObjectResourceList.FindChild<UnholyGround.Resource>(UnholyGround.Resource.ClassId)!;
+        UnholyGround.Resource resource = Engine.GamePack.MapObjectResourceList.FindChild<UnholyGround.Resource>(UnholyGround.Resource.ClassId)!;
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 MapField mapField = level.GetField(walk.X, walk.Y);
-                if (GetEngine().GamePack.SpellControl.GetSpell<GlobalTargetSpell>(SpellId.EvilWoods).ValidTargetMapField(mapField) && mapField.GetArmyHexSprite() is null)
+                if (Engine.GamePack.SpellControl.GetSpell<GlobalTargetSpell>(SpellId.EvilWoods).ValidTargetMapField(mapField) && mapField.GetArmyHexSprite() is null)
                 {
                     mapField.RestoreTerrain();
                     UnholyGround ground = resource.CreateResourceUser<UnholyGround>();
-                    ground.Duration = CountDomain.FitSignedDuration(3 + ((GetEngine().StrategicMap.Random(11) - 5) / 5));
+                    ground.Duration = CountDomain.FitSignedDuration(3 + ((Engine.StrategicMap.Random(11) - 5) / 5));
                     ground.Player = source.Player;
                     ground.OriginalOverlay = mapField.OverlayType;
-                    GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
-                    if (GetEngine().StrategicMap.PlaceHex(ground, walk.X, walk.Y, mapLevel: Location.MapLevel))
+                    Engine.StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
+                    if (Engine.StrategicMap.PlaceHex(ground, walk.X, walk.Y, mapLevel: Location.MapLevel))
                     {
                         ground.Mode = UnholySummonings.Summoning;
                         ImageSequenceAnimation animation = new(null, show: ground.ShowSummonAnimation, newFrame: ground.NewFrameSummonAnimation) { Holder = CreationHolder() };
-                        animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.EvilWoods].CastImages.ImageSequences[0]);
-                        animation.FrameCounter = -GetEngine().StrategicMap.Random(15);
+                        animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.EvilWoods].CastImages.ImageSequences[0]);
+                        animation.FrameCounter = -Engine.StrategicMap.Random(15);
                         animation.Tag = PlayerIdExtensions.ToOriginal(source.Player);
-                        _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
+                        _ = Engine.StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
                     }
                     else
                     {

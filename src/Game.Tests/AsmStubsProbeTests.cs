@@ -183,8 +183,8 @@ public sealed class AsmStubsProbeTests
         {
             mine.State = i.TruncateToByte();
             teleport.State = (Teleport.States)(ulong)i;
-            AddNumber(lines, label: $"Mine.TMine.GetRazed_{Decrement(i)}", value: mine.GetRazed() ? 1 : 0);
-            AddNumber(lines, label: $"Teleport.TTeleport.GetRazed_{Decrement(i)}", value: teleport.GetRazed() ? 1 : 0);
+            AddNumber(lines, label: $"Mine.TMine.GetRazed_{Decrement(i)}", value: mine.IsRazed ? 1 : 0);
+            AddNumber(lines, label: $"Teleport.TTeleport.GetRazed_{Decrement(i)}", value: teleport.IsRazed ? 1 : 0);
         }
 
         return lines;

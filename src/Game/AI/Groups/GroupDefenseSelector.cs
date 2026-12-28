@@ -47,8 +47,8 @@ public sealed class GroupDefenseSelector : IDisposable
     {
         bool result = false;
         MapCoordinate location = new((sbyte)x, (sbyte)y, (sbyte)mapLevel);
-        DefensePriority priority = (DefensePriority)Creator.GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).GetDefensePriority();
-        Player? defendingPlayer = Creator.GetEngine().StrategicMap.Players.GetPlayers(player);
+        DefensePriority priority = (DefensePriority)Creator.Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).GetDefensePriority();
+        Player? defendingPlayer = Creator.Engine.StrategicMap.Players.GetPlayers(player);
         for (int i = defendingPlayer.AIGroups.Count - 1; i >= 0; i--)
         {
             AIGroup group = defendingPlayer.AIGroups.GetGroups(i);
@@ -112,7 +112,7 @@ public sealed class GroupDefenseSelector : IDisposable
         ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         DefenseRequirements strengths = default;
         Defenders.Clear();
-        MapLevel level = Creator.GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = Creator.Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
         DefenseLocation = MapCoordinate.None;
         UnitUserList candidates = new(null)
         {
@@ -213,7 +213,7 @@ public sealed class GroupDefenseSelector : IDisposable
             result = Defenders.Count == 0;
         }
 
-        Creator.GetEngine().StrategicMap.AIExecutor.UseProcessTime(30);
+        Creator.Engine.StrategicMap.AIExecutor.UseProcessTime(30);
         return result;
     }
 

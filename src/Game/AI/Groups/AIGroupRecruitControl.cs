@@ -73,7 +73,7 @@ public class AIGroupRecruitControl : AIGroupTask
         switch (_step)
         {
             case Step.Recruit:
-                GetEngine().StrategicMap.AIExecutor.UseProcessTime(500);
+                Engine.StrategicMap.AIExecutor.UseProcessTime(500);
                 int index = 0;
                 _ = _control.RecruitmentGroups.Validate(_control);
                 while (!Complete && index != _control.RecruitmentGroups.Count)
@@ -120,7 +120,7 @@ public class AIGroupRecruitControl : AIGroupTask
     // AIGroup.pas:2119
     public bool UsefulRecruitUnit(Troop troop)
     {
-        bool result = troop.Moves > _movesMin && (troop.GetMoveTypes() & _moveTypes) != MoveTypes.None;
+        bool result = troop.Moves > _movesMin && (troop.MoveTypes & _moveTypes) != MoveTypes.None;
         if (result)
         {
             result = _remainingStrength > 0 && troop.GetStrengthMax(_damageTypes) > 0;
@@ -207,8 +207,8 @@ public class AIGroupRecruitControl : AIGroupTask
             if (!result)
             {
                 return Mode != AIGroupRecruitControlMode.ForceRecruit
-                    ? group.Group.GetMovePointsMin() >= group.MovePoints
-                    : group.Group.GetMovePointsMin() + 20 >= group.MovePoints;
+                    ? group.Group.MovePointsMin >= group.MovePoints
+                    : group.Group.MovePointsMin + 20 >= group.MovePoints;
             }
         }
         else

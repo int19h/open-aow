@@ -32,7 +32,7 @@ public class EntangleCombatAction(CustomNode? owner) : SingleTargetCombatAction(
             // The action names two objects of the battle, which keeps its objects until it ends.
             CombatUnit source = combat.CombatData.FindId<CombatUnit>(SourceId)!;
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Entangled].Expand(target.Troop);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Entangled].Expand(target.Troop);
             UnitEnchantmentAbilityData? data = target.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.Entangled);
             data?.EnchantmentPlayerIndex = source.CombatPlayer;
         }
@@ -43,7 +43,7 @@ public class EntangleCombatAction(CustomNode? owner) : SingleTargetCombatAction(
     {
         if (viewer.Time == 0)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Entangle].SfxLibrary.Play(0);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Entangle].SfxLibrary.Play(0);
         }
 
         if (viewer.Delay == viewer.Time)
@@ -60,7 +60,7 @@ public class EntangleCombatAction(CustomNode? owner) : SingleTargetCombatAction(
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == TargetId)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Entangle].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Entangle].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
         }
     }
 

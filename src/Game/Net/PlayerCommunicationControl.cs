@@ -56,9 +56,6 @@ public class PlayerCommunicationControl
     /// <summary>The settings of the player, or null when the index is out of range.</summary>
     public PlayerCommunicationSettings? FindPlayer(int index) => GetPlayers(index);
 
-    // NetworkE.pas:511
-    public int GetCount() => PlayerCommunicationSettingsList.Count;
-
     // NetworkE.pas:522
     public bool Setup(int count)
     {
@@ -77,7 +74,7 @@ public class PlayerCommunicationControl
             systemId,
             match: static (sought, settings) => settings.SystemId == sought);
 
-    public int Count => GetCount();
+    public int Count => PlayerCommunicationSettingsList.Count;
 
     public sealed class PlayersAccessor(PlayerCommunicationControl target)
     {

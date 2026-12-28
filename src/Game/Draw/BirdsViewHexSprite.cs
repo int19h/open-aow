@@ -22,7 +22,7 @@ public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprit
     // GlobalSpells.pas:451
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         if (engine.StrategicMap.ViewMapLevel == _layer)
         {
             _frame += 1;
@@ -65,7 +65,7 @@ public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprit
         _y = y;
         _layer = layer;
         _frame = 0;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         _ = engine.GamePack.SpellControl[SpellId.BirdsView].CastSounds.Play(0);
         HexNumberWalkData walk = new(x, y, radius: 0);
         StrategicMap strategicMap = engine.StrategicMap;

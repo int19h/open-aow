@@ -200,7 +200,7 @@ public sealed class Day1LeaderRemovalTests
         lastJoin.SetValue(player, value: 10_000);
         lastEmerge.SetValue(player, value: 10_000);
         HashSet<EventLog> previous = [];
-        for (int index = 0; index < player.EventLogbook.GetCount(); index++)
+        for (int index = 0; index < player.EventLogbook.Count; index++)
         {
             _ = previous.Add(player.EventLogbook[index]);
         }
@@ -216,7 +216,7 @@ public sealed class Day1LeaderRemovalTests
         }
 
         HeroEmergeEventLog? offer = null;
-        for (int index = player.EventLogbook.GetCount() - 1; index >= 0; index--)
+        for (int index = player.EventLogbook.Count - 1; index >= 0; index--)
         {
             if (player.EventLogbook[index] is HeroEmergeEventLog log && !previous.Contains(log))
             {
@@ -236,7 +236,7 @@ public sealed class Day1LeaderRemovalTests
             Player = player.PlayerIndex,
         };
         _ = player.Heroes.AddChild(leader);
-        player.SetLeader(leader);
+        player.Leader = leader;
         return leader;
     }
 

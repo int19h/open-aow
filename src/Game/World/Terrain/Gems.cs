@@ -35,7 +35,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
     // Gems.pas:93
     public virtual void StartDayAfterChildren()
     {
-        if (GetEngine().StrategicMap.Day == 1)
+        if (Engine.StrategicMap.Day == 1)
         {
             GenerateGemsAmount();
         }
@@ -73,19 +73,19 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
     {
         if (_generateMode == GemsGenerateMode.Random)
         {
-            _generateMode = (GemsGenerateMode)(GetEngine().StrategicMap.Random(3) + 1);
+            _generateMode = (GemsGenerateMode)(Engine.StrategicMap.Random(3) + 1);
         }
 
         switch (_generateMode)
         {
             case GemsGenerateMode.Low:
-                _amount = GetEngine().StrategicMap.Random(25) + 25;
+                _amount = Engine.StrategicMap.Random(25) + 25;
                 break;
             case GemsGenerateMode.Normal:
-                _amount = GetEngine().StrategicMap.Random(25) + 50;
+                _amount = Engine.StrategicMap.Random(25) + 50;
                 break;
             case GemsGenerateMode.High:
-                _amount = GetEngine().StrategicMap.Random(50) + 100;
+                _amount = Engine.StrategicMap.Random(50) + 100;
                 break;
             case GemsGenerateMode.UserDefined:
             case GemsGenerateMode.Random:
@@ -129,7 +129,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
     {
         if (armyHexSprite.Army.Player != PlayerId.Independent)
         {
-            StrategicMap watchMap = GetEngine().StrategicMap;
+            StrategicMap watchMap = Engine.StrategicMap;
             bool isWatched = watchMap.SeatedPlayer == armyHexSprite.Army.Player;
             if (!isWatched)
             {
@@ -144,13 +144,13 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
                 _ = AudioPlayback.PlaySample("SFX\\EVENTS\\GOLD.WAV");
             }
 
-            Player? player = GetEngine().StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player);
+            Player? player = Engine.StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player);
             player.SetGems(player.Gems + _amount);
 
             LocationTextEventLog log = new(null, holder: CreationHolder());
-            StrategicMap eventLogMap = GetEngine().StrategicMap;
+            StrategicMap eventLogMap = Engine.StrategicMap;
             log.Player = armyHexSprite.Army.Player;
-            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_goldFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
+            log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_goldFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
             log.SetLocation(level: HexLevel, y: HexY, x: HexX);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             EventLogbook logbook = eventLogMap.Players.GetPlayers(armyHexSprite.Army.Player).EventLogbook;
@@ -171,7 +171,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
         public override int ResourceUserClassId() => Gems.ClassId;
 
         // Gems.pas:134
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_goldText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_goldText);
 
         private static readonly string s_goldText = "Gold";
 

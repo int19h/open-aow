@@ -26,8 +26,8 @@ public class GlobalEnchantmentEventLog(CustomNode? owner, EngineObject holder) :
         get
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(EnchantmentPlayer);
-            return playerNumber > 0 && GetEngine().StrategicMap.Players.GetCount() > playerNumber
-                ? GetEngine().StrategicMap.Players.GetPlayers(EnchantmentPlayer).PlayerRace
+            return playerNumber > 0 && Engine.StrategicMap.Players.Count > playerNumber
+                ? Engine.StrategicMap.Players.GetPlayers(EnchantmentPlayer).PlayerRace
                 : 12;
         }
     }

@@ -9,6 +9,7 @@ public sealed partial class Dib16Surface : Surface
     private int _height;
     private byte[]? _bits;
     private int _pitch;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private PixelFormat _pixelFormatId;
 
     // GFXE.pas:6991
@@ -20,5 +21,22 @@ public sealed partial class Dib16Surface : Surface
     // GFXE.pas:7001
     public override PixelFormat GetPixelFormatId() => _pixelFormatId;
 
-    public new PixelFormat PixelFormatId { get => _pixelFormatId; set => SetPixelFormatId(value); }
+    public new PixelFormat PixelFormatId
+    {
+        get => _pixelFormatId;
+        set
+        {
+            if (value is not PixelFormat.Rgb555 and not PixelFormat.Rgb565 and not PixelFormat.Argb1555)
+            {
+                throw new NotSupportedException("Pixel format");
+            }
+
+            if (_memoryLocked && value != _pixelFormatId)
+            {
+                throw new InvalidOperationException("Pixel format after Lock");
+            }
+
+            _pixelFormatId = value;
+        }
+    }
 }

@@ -22,7 +22,7 @@ public readonly struct AIGroupCollection : IReadOnlyList<AIGroup>
     /// <summary>The list or manager that holds the groups.</summary>
     public OwningNode Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The group in slot index, read as the original reads the list, without a range check. The
     // holder admits only groups.

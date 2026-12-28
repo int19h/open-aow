@@ -134,9 +134,9 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     string name = targetUnit.GetName();
                     UI.CombatUnitInfo.TargetUnitLabel.Text = name;
                     int hitPoints = targetUnit.GetHitPoints();
-                    int hits = targetUnit.GetHits();
+                    int hits = targetUnit.Hits;
                     UI.CombatUnitInfo.TargetHitsLabel.Text = $"{hitPoints.ToString(CultureInfo.InvariantCulture)}/{hits.ToString(CultureInfo.InvariantCulture)}";
-                    int movePoints = targetUnit.GetMovePoints();
+                    int movePoints = targetUnit.MovePoints;
                     int moves = targetUnit.Moves;
                     UI.CombatUnitInfo.TargetMovesLabel.Text = $"{movePoints.ToString(CultureInfo.InvariantCulture)}/{moves.ToString(CultureInfo.InvariantCulture)}";
                     int attack = targetUnit.GetAttack();
@@ -147,7 +147,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     UI.CombatUnitInfo.TargetDefenseLabel.Text = defense.ToString(CultureInfo.InvariantCulture);
                     int resistance = targetUnit.GetResistance();
                     UI.CombatUnitInfo.TargetResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
-                    MoveTypes moveTypes = targetUnit.GetMoveTypes();
+                    MoveTypes moveTypes = targetUnit.MoveTypes;
                     int moveIconIndex = UI.General.MoveTypesToInt32(moveTypes);
                     UI.CombatUnitInfo.TargetMovesIcon.SetCurrent(moveIconIndex);
                     targetUnit.ListAbilities(UI.CombatUnitInfo.TargetAbilityList.Items);
@@ -244,7 +244,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.UnitManaGauge.Visible = true;
                     int castingPointsMax = hero.GetCastingPointsMax();
                     window.UnitManaGauge.Max = castingPointsMax;
-                    int castingPoints = hero.GetCastingPoints();
+                    int castingPoints = hero.CastingPoints;
                     window.UnitManaGauge.Position = castingPoints;
                 }
                 Panel unitFrame = window.UnitFramePanel;
@@ -266,7 +266,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.CombatAbilityPanel.Visible = false;
                     window.TargetSelectPanel.Visible = false;
                     int hitPoints = fTroop.GetHitPoints();
-                    int hits = fTroop.GetHits();
+                    int hits = fTroop.Hits;
                     window.UnitHitsLabel.Text = $"{hitPoints.ToString(CultureInfo.InvariantCulture)}/{hits.ToString(CultureInfo.InvariantCulture)}";
                     int moves = fTroop.Moves;
                     window.UnitMovesLabel.Text = $"{window.UI.General.CombatUnit.Unit.MovePoints.ToString(CultureInfo.InvariantCulture)}/{moves.ToString(CultureInfo.InvariantCulture)}";
@@ -278,7 +278,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.UnitDefenseLabel.Text = defense.ToString(CultureInfo.InvariantCulture);
                     int resistance = fTroop.GetResistance();
                     window.UnitResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
-                    MoveTypes moveTypes = fTroop.GetMoveTypes();
+                    MoveTypes moveTypes = fTroop.MoveTypes;
                     int moveIconIndex = window.UI.General.MoveTypesToInt32(moveTypes);
                     window.UnitMovesIcon.SetCurrent(moveIconIndex);
                     window.UI.General.CombatUnit.ListAbilities((DelphiStringCollection)(object)window.UnitAbilityList.Items, types: null, sources: null);
@@ -423,7 +423,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                 window.UnitNameMemo.Items.Clear();
                 string unitName = fTroop.GetName();
                 _ = window.UnitNameMemo.Items.Add(unitName);
-                int maximumHits = fTroop.GetHits();
+                int maximumHits = fTroop.Hits;
                 window.UnitHitsGauge.Max = maximumHits;
                 int currentHitPoints = fTroop.GetHitPoints();
                 window.UnitHitsGauge.Position = currentHitPoints;

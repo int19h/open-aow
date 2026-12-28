@@ -16,7 +16,7 @@ public readonly struct MoveTargetCollection : IReadOnlyList<MoveTarget>
     /// <summary>The list that holds the targets.</summary>
     public MoveTargetList Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The target in slot index, read as the original reads the list, without a range check. The
     // list admits only move targets, so the cast never fails.

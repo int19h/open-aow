@@ -82,7 +82,7 @@ public sealed class PresentationRandomTests
             "TurnButton.CheckMouseDown",
             "GameMapMouse.Down",
             "MainForm.MouseDown",
-            "HexSpriteMapViewer.SetSceneL",
+            "HexSpriteMapViewer.SetHexSpriteMap",
             "ClassRegistry.Register",
             "WorldMap.SpheresDone",
             "CampaignJoinDialog.LeaderCustomized",
@@ -706,7 +706,7 @@ public sealed class PresentationRandomTests
                 {
                     using ArmyHSList armies = new(null) { Holder = engine };
                     _ = city.ListArmies(armies);
-                    for (int armyIndex = 0; armyIndex < armies.GetCount(); armyIndex++)
+                    for (int armyIndex = 0; armyIndex < armies.Count; armyIndex++)
                     {
                         ArmyHexSprite army = armies[armyIndex];
                         int direction = HexGeometry.DeltaHexToHexNumber(city.HexX, city.HexY, army.HexX, army.HexY);
@@ -1041,7 +1041,7 @@ public sealed class PresentationRandomTests
     {
         public int Result { get; private set; }
 
-        protected override void ExecuteCore(Battle combat) => Result = combat.GetEngine().StrategicMap.Random(100);
+        protected override void ExecuteCore(Battle combat) => Result = combat.Engine.StrategicMap.Random(100);
 
         public override bool Play(CombatViewer viewer)
         {
@@ -1054,14 +1054,14 @@ public sealed class PresentationRandomTests
     {
         public int Result { get; private set; }
 
-        protected override void ExecuteCore(Battle combat) => Result = GetEngine().Random.Next(100);
+        protected override void ExecuteCore(Battle combat) => Result = Engine.Random.Next(100);
     }
 
     private sealed class SlowCombatAction() : CombatAction(null!)
     {
         public int Result { get; private set; }
 
-        protected override void ExecuteCore(Battle combat) => Result = combat.GetEngine().StrategicMap.Random(100);
+        protected override void ExecuteCore(Battle combat) => Result = combat.Engine.StrategicMap.Random(100);
 
         public override bool Play(CombatViewer viewer)
         {
@@ -1078,7 +1078,7 @@ public sealed class PresentationRandomTests
     {
         protected override void ExecuteCore(Battle combat)
         {
-            _ = GetEngine().Random.Next(100);
+            _ = Engine.Random.Next(100);
             throw new InvalidOperationException("replay");
         }
     }
@@ -1091,7 +1091,7 @@ public sealed class PresentationRandomTests
 
         public override bool GenerateRazeDefenders(PlayerId? player, UnitList units)
         {
-            GetEngine().Random.Seed = 98_765;
+            Engine.Random.Seed = 98_765;
             return false;
         }
     }

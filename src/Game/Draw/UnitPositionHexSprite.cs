@@ -51,7 +51,7 @@ public sealed class UnitPositionHexSprite(CustomNode? owner) : SingleHexSprite(o
     public override void Activate()
     {
         base.Activate();
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         CombatMap combatMap = engine.CombatMap;
         if (combatMap.Status.Contains(HexSpriteMapStatuses.Editting) && TakeFreePosition(combatMap))
         {
@@ -73,7 +73,7 @@ public sealed class UnitPositionHexSprite(CustomNode? owner) : SingleHexSprite(o
     {
         if (Activated() && Owner.Owner.Map.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            GameEngine engine = GetEngine();
+            GameEngine engine = Engine;
             // The battle can be over before the position goes.
             if (engine.CombatMapOrNull is not { } combatMap)
             {
@@ -101,7 +101,7 @@ public sealed class UnitPositionHexSprite(CustomNode? owner) : SingleHexSprite(o
     }
 
     // AoWTC.pas:5068
-    public override bool CanPlace(MapContainer map, int hexX, int hexY, int hexLevel) => map.GetField(hexX, hexY, hexLevel).FindOwnedChild(ClassId) is null && TakeFreePosition(GetEngine().CombatMap);
+    public override bool CanPlace(MapContainer map, int hexX, int hexY, int hexLevel) => map.GetField(hexX, hexY, hexLevel).FindOwnedChild(ClassId) is null && TakeFreePosition(Engine.CombatMap);
 
     // The search moves the marker to the place where it ended, also when no place is free.
     private bool TakeFreePosition(CombatMap combatMap)

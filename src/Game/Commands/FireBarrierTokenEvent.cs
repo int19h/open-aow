@@ -21,7 +21,7 @@ public class FireBarrierTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
     {
         _ = base.Process(source, executeCount);
         CreateFireBarrier();
-        GamePack gamePack = GetEngine().GamePack;
+        GamePack gamePack = Engine.GamePack;
         gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }
@@ -29,15 +29,15 @@ public class FireBarrierTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
     // GlobalTargetSpells.pas:842
     public void CreateFireBarrier()
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
-        MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        MapLevel level = Engine.StrategicMap.MapContainer.MapLevels[Location.MapLevel];
         HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 MapField mapField = level.Field[walk.X, walk.Y];
-                GamePack gamePack = GetEngine().GamePack;
+                GamePack gamePack = Engine.GamePack;
                 if (((GlobalTargetSpell)(object)gamePack.SpellControl[SpellId.FireBarrier]).ValidTargetMapField(mapField) && mapField.GetArmyHexSprite() is null)
                 {
                     Fire? fire = gamePack.FireControl.PlaceFire(walk.X, walk.Y, mapLevel: Location.MapLevel, fireType: FireType.Large);

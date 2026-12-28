@@ -12,7 +12,7 @@ public class SeduceAbility : CommandAbility
     // AoWAb.PAS:5372
     public SeduceAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Seduce)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_seduceText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_seduceText);
         CommandedAbilityId = AbilityId.Seduced;
         SelectionTypes = AbilitySelectionTypes.Unit;
     }
@@ -21,10 +21,10 @@ public class SeduceAbility : CommandAbility
     public override int GetTouchAttack(int level) => 4;
 
     // AoWAb.PAS:5389
-    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && target is CombatUnit combatUnit && combatUnit.Troop.Gender == UnitGender.Male && combatUnit.Troop.GetUnitType() == UnitType.Humanoid;
+    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && target is CombatUnit combatUnit && combatUnit.Troop.Gender == UnitGender.Male && combatUnit.Troop.UnitType == UnitType.Humanoid;
 
     // AoWAb.PAS:5384
-    public override bool CanTouchUnit(Troop source, Troop target) => base.CanTouchUnit(source, target) && target.Gender == UnitGender.Male && target.GetUnitType() == UnitType.Humanoid;
+    public override bool CanTouchUnit(Troop source, Troop target) => base.CanTouchUnit(source, target) && target.Gender == UnitGender.Male && target.UnitType == UnitType.Humanoid;
 
     private static readonly string s_seduceText = "Seduce";
 }

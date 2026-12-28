@@ -104,7 +104,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
     public int GetDiplomaticRelationCount(PlayerId? player, DiplomaticRelations relations)
     {
         int result = 0;
-        for (int otherPlayerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; otherPlayerNumber <= last; otherPlayerNumber++)
+        for (int otherPlayerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; otherPlayerNumber <= last; otherPlayerNumber++)
         {
             if (otherPlayerNumber != PlayerIdExtensions.ToOriginal(player))
             {
@@ -159,13 +159,13 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
                 this[PlayerIdExtensions.ToOriginal(otherPlayer)].SetValidAttackPlayer(player, attacks: false);
             }
 
-            GetEngine().StrategicMap.OnDiplomaticRelationsChanged(this);
+            Engine.StrategicMap.OnDiplomaticRelationsChanged(this);
             for (int playerNumber = Count - 1; playerNumber >= 1; playerNumber--)
             {
                 this[playerNumber].MagicControl.UpdateEnemyEnchantments();
             }
 
-            GetEngine().StrategicMap.UpdateVisibility();
+            Engine.StrategicMap.UpdateVisibility();
         }
     }
 
@@ -209,25 +209,28 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
     public Player? FindPlayer(PlayerId? player) => GetPlayers(player);
 
     // Player.PAS:1559
-    public bool GetActivePlayersAllied()
+    public bool AreActivePlayersAllied
     {
-        bool result = true;
-        int index = ActivePlayers.Count;
-        while (result && index != 0)
+        get
         {
-            index -= 1;
-            int otherIndex = ActivePlayers.Count;
-            while (result && otherIndex != 0)
+            bool result = true;
+            int index = ActivePlayers.Count;
+            while (result && index != 0)
             {
-                otherIndex -= 1;
-                if (otherIndex != index)
+                index -= 1;
+                int otherIndex = ActivePlayers.Count;
+                while (result && otherIndex != 0)
                 {
-                    result = GetDiplomaticRelation(ActivePlayers[otherIndex], otherPlayer: ActivePlayers[index]) == DiplomaticRelation.Alliance;
+                    otherIndex -= 1;
+                    if (otherIndex != index)
+                    {
+                        result = GetDiplomaticRelation(ActivePlayers[otherIndex], otherPlayer: ActivePlayers[index]) == DiplomaticRelation.Alliance;
+                    }
                 }
             }
-        }
 
-        return result;
+            return result;
+        }
     }
 
     // Player.PAS:1577
@@ -349,7 +352,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         }
 
         int? defaultRaceIndex = null;
-        GamePack gamePack = GetEngine().GamePack;
+        GamePack gamePack = Engine.GamePack;
         foreach (CatalogSlot<RaceResource> raceRow in CatalogSequence.Forward<RaceResource>(gamePack.RaceResources))
         {
             if (raceRow.Entry is not null)
@@ -415,7 +418,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
     // Player.PAS:1498
     public void Update()
     {
-        if (GetEngine().StrategicMap.PlayerCommunicator.PlayerCommunicationControlOrNull is null)
+        if (Engine.StrategicMap.PlayerCommunicator.PlayerCommunicationControlOrNull is null)
         {
             return;
         }
@@ -437,7 +440,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
                 ActivePlayers.Add(playerId);
             }
 
-            if (player.GetLocal())
+            if (player.IsLocal)
             {
                 _localControlledPlayers.Add(playerId);
                 if (player.PlayerType == PlayerType.Human)

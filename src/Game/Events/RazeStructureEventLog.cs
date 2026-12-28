@@ -15,7 +15,7 @@ public class RazeStructureEventLog(CustomNode? owner, EngineObject holder) : Mes
     // (Structure)
     public override bool Yes()
     {
-        _ = Structure.RazeWithoutConfirmation(GetEngine().StrategicMap.SeatedPlayer);
+        _ = Structure.RazeWithoutConfirmation(Engine.StrategicMap.SeatedPlayer);
         return true;
     }
 }

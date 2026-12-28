@@ -35,7 +35,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
     // ManaCrystals.pas:118
     public virtual void StartDayAfterChildren()
     {
-        if (GetEngine().StrategicMap.Day == 1)
+        if (Engine.StrategicMap.Day == 1)
         {
             GenerateManaCrystalsAmount();
         }
@@ -76,19 +76,19 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
     {
         if (_size == 4)
         {
-            _size = (GetEngine().StrategicMap.Random(3) + 1).TruncateToByte();
+            _size = (Engine.StrategicMap.Random(3) + 1).TruncateToByte();
         }
 
         switch (_size)
         {
             case 1:
-                _amount = GetEngine().StrategicMap.Random(25) + 25;
+                _amount = Engine.StrategicMap.Random(25) + 25;
                 break;
             case 2:
-                _amount = GetEngine().StrategicMap.Random(25) + 50;
+                _amount = Engine.StrategicMap.Random(25) + 50;
                 break;
             case 3:
-                _amount = GetEngine().StrategicMap.Random(50) + 100;
+                _amount = Engine.StrategicMap.Random(50) + 100;
                 break;
             default:
                 break;
@@ -125,7 +125,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
             return;
         }
 
-        StrategicMap watchMap = GetEngine().StrategicMap;
+        StrategicMap watchMap = Engine.StrategicMap;
         bool isWatched = (byte)PlayerIdExtensions.ToOriginal(watchMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player);
         if (!isWatched)
         {
@@ -140,13 +140,13 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
             _ = AudioPlayback.PlaySample("SFX\\EVENTS\\MANA.WAV");
         }
 
-        Player? player = GetEngine().StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player);
+        Player? player = Engine.StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player);
         player.MagicControl.SetMana(player.MagicControl.Mana + _amount);
 
         LocationTextEventLog log = new(null, holder: CreationHolder());
-        StrategicMap eventLogMap = GetEngine().StrategicMap;
+        StrategicMap eventLogMap = Engine.StrategicMap;
         log.Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player));
-        log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_manaCrystalsFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
+        log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_manaCrystalsFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
         log.SetLocation(level: HexLevel, y: HexY, x: HexX);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
         EventLogbook logbook = eventLogMap.Players.GetPlayers(armyHexSprite.Army.Player).EventLogbook;
@@ -175,7 +175,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         public override int ResourceUserClassId() => ManaCrystals.ClassId;
 
         // ManaCrystals.pas:165
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_manaCrystalsText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_manaCrystalsText);
 
         private static readonly string s_manaCrystalsText = "Mana Crystals";
 

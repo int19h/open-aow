@@ -15,7 +15,7 @@ public class Watcher : GlobalTargetSpell
     // GlobalTargetSpells.pas:1498
     public Watcher(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Watcher)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_watcherText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_watcherText);
         AboveGroundOnly = false;
     }
 
@@ -30,11 +30,11 @@ public class Watcher : GlobalTargetSpell
     // GlobalTargetSpells.pas:1506
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
+        StrategicMap strategicMap = Engine.StrategicMap;
+        if (!strategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             WatcherTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
             TokenControl tokenControl = strategicMap.TokenManager.GetTokenControl(source.Player);
             tokenControl.AddEvent(tokenEvent);

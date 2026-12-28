@@ -73,7 +73,7 @@ public partial class MoveControl
             _ = path.AddMapCoordinate(currentField.HexX, currentField.HexY, currentField.HexLevel);
         }
 
-        StrategicMap strategicMap = Map.GetEngine().StrategicMap;
+        StrategicMap strategicMap = Map.Engine.StrategicMap;
         if (strategicMap.AIExecutor.Status.Contains(AIExecutorStatuses.Executing))
         {
             strategicMap.AIExecutor.UseProcessTime(path.Count);

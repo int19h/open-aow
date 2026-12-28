@@ -9,7 +9,7 @@ public class NaturesBlessingAbility : DurationAbility
     // PassiveAb.pas:514
     public NaturesBlessingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.NaturesBlessing)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_naturesBlessingText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_naturesBlessingText);
         AbilityType = AbilityType.Enchantment;
         SelectionTypes = AbilitySelectionTypes.None;
         DurationMode = DurationMode.Day;
@@ -30,7 +30,7 @@ public class NaturesBlessingAbility : DurationAbility
         bool result = base.Expand(owner);
         if (owner is Troop troop)
         {
-            troop.SetHitPoints((sbyte)troop.GetHits());
+            troop.SetHitPoints((sbyte)troop.Hits);
         }
 
         return result;

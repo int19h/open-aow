@@ -33,25 +33,25 @@ public class EndTurnTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override ExecuteResult Execute(TokenExecutor executor)
     {
         _ = base.Execute(executor);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Day == Day)
         {
             if (Mode == EndTurnTokenEventMode.EndTurn && !strategicMap.Players.GetPlayers(Player).SingleProcessCycle)
             {
                 strategicMap.PlayerControl.EndTurn(Player);
-                StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                StrategicMap engineStrategicMap = Engine.StrategicMap;
                 if (engineStrategicMap.PlayMode == PlayMode.Simultaneous && engineStrategicMap.Players.GetPlayers(Player).PlayerRace is not null)
                 {
                     Player player = engineStrategicMap.Players.GetPlayers(Player);
-                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[player.RequiredRace]);
-                    string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_finishedTheirTurnText);
-                    GetEngine().StrategicMap.ShowMessage($"{raceNamesPlural} {translatedText}");
+                    string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[player.RequiredRace]);
+                    string translatedText = AbilityRules.TranslateResourceString(Engine, text: s_finishedTheirTurnText);
+                    Engine.StrategicMap.ShowMessage($"{raceNamesPlural} {translatedText}");
                 }
             }
 
             if (Mode == EndTurnTokenEventMode.CancelEndTurn)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(Player).SetEndTurn(false);
+                Engine.StrategicMap.Players.GetPlayers(Player).SetEndTurn(false);
             }
 
             return ExecuteResult.Done;

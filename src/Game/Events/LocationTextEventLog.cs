@@ -36,10 +36,7 @@ public class LocationTextEventLog(CustomNode? owner, EngineObject holder) : Text
         return false;
     }
 
-    // EventLog.pas:737
-    public void SetLocation(MapCoordinate location) => Location = location;
-
     public void SetLocation(int x, int y, int level)
-        => SetLocation(new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)level));
+        => Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)level);
 
 }

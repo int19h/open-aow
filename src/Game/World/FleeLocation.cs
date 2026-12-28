@@ -38,7 +38,7 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
     // The original asks for the player at the move and at the highlight, and for the side at the move cost. An ally of
     // the defender left the battle there (deviations.md section 224).
     internal static bool IsExitOf(TacticalBattleUnit unit) => GateSwitches.EmulateOriginalBugs
-        ? unit.CombatPlayer != unit.GetEngine().CombatMap.Combat.CombatData.DefenderPlayer
+        ? unit.CombatPlayer != unit.Engine.CombatMap.Combat.CombatData.DefenderPlayer
         : unit.Side == CombatSideIndex.Attacker;
 
     // FleeLoc.pas:120
@@ -60,7 +60,7 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
     public override void Activate()
     {
         base.Activate();
-        CombatMap combatMap = GetEngine().CombatMap;
+        CombatMap combatMap = Engine.CombatMap;
         combatMap.FrameStarted += NewFrame;
         _highlighted = combatMap.Status.Contains(HexSpriteMapStatuses.Editting);
         _alpha = _highlighted ? 50 : 0;
@@ -94,7 +94,7 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
             if (oldHex is not null)
             {
                 oldHex.Dispose();
-                _ = GetEngine().GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: 0, terrainType: TerrainType.Grass);
+                _ = Engine.GamePack.CombatHexes.Place(Engine.CombatMap.MapContainer, hexX, hexY, mapLevel: 0, terrainType: TerrainType.Grass);
             }
         }
 
@@ -105,7 +105,7 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
     public void NewFrame(object? sender, EventArgs e)
     {
         bool isHighlighted = false;
-        CombatMap combatMap = GetEngine().CombatMap;
+        CombatMap combatMap = Engine.CombatMap;
         if (combatMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             isHighlighted = true;

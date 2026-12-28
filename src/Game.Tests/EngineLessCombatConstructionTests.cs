@@ -17,7 +17,7 @@ public sealed class EngineLessCombatConstructionTests
     public void TargetSelectionOnAnEngineLessCreatorThrowsAtItsFirstEngineRead()
     {
         DetachedNode creator = new();
-        Assert.Null(creator.GetEngine());
+        Assert.Null(creator.Engine);
         TargetSelectionControl selection = new(creator);
         Assert.Same(creator, selection.Creator);
         _ = Assert.Throws<NullReferenceException>(() => selection.Initialize(creator));
@@ -28,7 +28,7 @@ public sealed class EngineLessCombatConstructionTests
     public void GeneratorOnAnEngineLessCreatorThrowsAtConstruction()
     {
         DetachedNode creator = new();
-        Assert.Null(creator.GetEngine());
+        Assert.Null(creator.Engine);
         _ = Assert.Throws<NullReferenceException>(() => new RandomBattleMapGenerator(creator));
     }
 }

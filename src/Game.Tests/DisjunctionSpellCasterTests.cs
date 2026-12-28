@@ -28,8 +28,10 @@ public sealed class DisjunctionSpellCasterTests
     [InlineData(1_000, 75)]
     public void TheChanceIsClampedToTheDialogRange(int requested, int expected)
     {
-        DisjunctionSpellCaster caster = new(null);
-        caster.SetDispelChance(requested);
+        DisjunctionSpellCaster caster = new(null)
+        {
+            DispelChance = requested
+        };
         Assert.Equal(expected, caster.DispelChance);
     }
 }

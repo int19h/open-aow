@@ -28,45 +28,45 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override ExecuteResult Execute(TokenExecutor executor)
     {
         _ = base.Execute(executor);
-        if (PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer) == executor.ActiveTokenControlIndex)
+        if (PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == executor.ActiveTokenControlIndex)
         {
             if (executor.ExecuteCount == 0)
             {
                 string fileName = ExtractFileName(FileName);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_savingGameFormat), arguments: [fileName]);
-                GetEngine().StrategicMap.ShowMessage(format);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_savingGameFormat), arguments: [fileName]);
+                Engine.StrategicMap.ShowMessage(format);
                 return ExecuteResult.Retry;
             }
             else
             {
                 string fileName = ExtractFileName(FileName);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.GameSavedFormat), arguments: [fileName]);
-                GetEngine().StrategicMap.ShowMessage(format);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.GameSavedFormat), arguments: [fileName]);
+                Engine.StrategicMap.ShowMessage(format);
                 try
                 {
-                    GetEngine().StrategicMap.DisableTurnTimer();
-                    if (GetEngine().Campaign is not null)
+                    Engine.StrategicMap.DisableTurnTimer();
+                    if (Engine.Campaign is not null)
                     {
-                        GetEngine().SaveCampaign(FileName);
+                        Engine.SaveCampaign(FileName);
                         // The test above found the campaign.
-                        GetEngine().Campaign!.FileName = FileName;
+                        Engine.Campaign.FileName = FileName;
                     }
                     else
                     {
-                        GetEngine().SaveHsm(FileName, progress: null, profile: GameProfile.WorldMap);
-                        GetEngine().StrategicMap.FileName = FileName;
+                        Engine.SaveHsm(FileName, progress: null, profile: GameProfile.WorldMap);
+                        Engine.StrategicMap.FileName = FileName;
                     }
                 }
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_errorSavingFormat), arguments: [RtlHost.Files.HostPath(FileName)]);
-                    GetEngine().StrategicMap.ShowMessage(formattedText);
+                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_errorSavingFormat), arguments: [RtlHost.Files.HostPath(FileName)]);
+                    Engine.StrategicMap.ShowMessage(formattedText);
                 }
                 finally
                 {
                     // The original leaves the timer disabled on failure (deviations.md section 99).
-                    GetEngine().StrategicMap.EnableTurnTimer();
+                    Engine.StrategicMap.EnableTurnTimer();
                 }
 
                 return ExecuteResult.Done;

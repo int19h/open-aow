@@ -37,12 +37,12 @@ public class PossessCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
             for (int i = 0; i <= 2; i++)
             {
-                GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).ResetCommandedUnits(target);
+                Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).ResetCommandedUnits(target);
             }
 
             for (int i = 0; i <= 2; i++)
             {
-                GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).Uncommand(target);
+                Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).Uncommand(target);
             }
 
             if (!GateSwitches.EmulateOriginalBugs)
@@ -51,7 +51,7 @@ public class PossessCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
                 // units that the old body took (deviations.md section 233).
                 foreach (AbilityId commandAbilityId in AbilityRules.CommandAbilityIds)
                 {
-                    GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(commandAbilityId).ResetCommandedUnits(source);
+                    Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(commandAbilityId).ResetCommandedUnits(source);
                 }
             }
 
@@ -78,16 +78,16 @@ public class PossessCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
             {
                 foreach (AbilityId commandAbilityId in AbilityRules.CommandAbilityIds)
                 {
-                    GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(commandAbilityId).CarryCommand(oldUnit, to: newUnit);
+                    Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(commandAbilityId).CarryCommand(oldUnit, to: newUnit);
                 }
             }
 
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Possessed].Expand(source.Troop);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Possessed].Expand(source.Troop);
             PossessedAbilityData? data;
             int experience;
             if (oldUnit.GetAbilityEnabled(AbilityId.Possessed))
             {
-                data = GetEngine().GamePack.AbilityControl.GetAbility<PossessedAbility>(AbilityId.Possessed).GetData(oldUnit);
+                data = Engine.GamePack.AbilityControl.GetAbility<PossessedAbility>(AbilityId.Possessed).GetData(oldUnit);
                 experience = data is not null ? data.SourceExperience : 0;
             }
             else
@@ -95,7 +95,7 @@ public class PossessCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
                 experience = oldUnit.GetExperience();
             }
 
-            data = GetEngine().GamePack.AbilityControl.GetAbility<PossessedAbility>(AbilityId.Possessed).GetData(source.Troop);
+            data = Engine.GamePack.AbilityControl.GetAbility<PossessedAbility>(AbilityId.Possessed).GetData(source.Troop);
             data?.SourceExperience = source.Troop.UnitLevel + experience;
         }
     }
@@ -105,7 +105,7 @@ public class PossessCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
     {
         if (viewer.Time == 0)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Possess].SfxLibrary.Play(0);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Possess].SfxLibrary.Play(0);
         }
 
         if (viewer.Delay == viewer.Time)
@@ -122,7 +122,7 @@ public class PossessCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == SourceId || combatObject.Id == TargetId)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Possess].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Possess].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
         }
     }
 

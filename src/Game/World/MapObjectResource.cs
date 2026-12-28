@@ -33,7 +33,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     public override int ClassVersion() => 1;
 
     // MAPOBJ.PAS:400. Before the activation message the resource reaches the engine as any node does.
-    public override GameEngine GetEngine() => EngineOrNull ?? base.GetEngine();
+    public override GameEngine Engine => EngineOrNull ?? base.Engine;
 
     // MAPOBJ.PAS:470
     public override void PersistFields(IPersister persister)
@@ -73,7 +73,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     // MAPOBJ.PAS:620
     public virtual void AttachToEngineAfterChildren(GameEngine engine)
     {
-        Engine = engine;
+        EngineOrNull = engine;
         ImageLibrary.GameEngine = engine;
         if (ImageSequenceList is not null)
         {
@@ -269,8 +269,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     // The engine activates every resource of its game set before the rules read one. A reader that runs
     // before the activation asks EngineOrNull.
     [AllowNull]
-    public GameEngine Engine { get; private set; }
-    public GameEngine? EngineOrNull => Engine;
+    public GameEngine? EngineOrNull { get; private set; }
     public int ShowPriorityOffset { get; private set; }
     public ImageLibrary ImageLibrary { get; }
     public ImageSequenceList? ImageSequenceList { get; set; }

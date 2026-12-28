@@ -18,7 +18,7 @@ public sealed class TacticalBattlePlayer(CustomNode? owner) : CombatPlayer(owner
     public void SetAuto(bool auto)
     {
         Auto = auto;
-        CombatMap combatMap = GetEngine().CombatMap;
+        CombatMap combatMap = Engine.CombatMap;
         if (combatMap.SeatedCombatPlayer == _index && combatMap.SeatedCombatPlayer == combatMap.CurrentCombatPlayer)
         {
             combatMap.AI.Reset();

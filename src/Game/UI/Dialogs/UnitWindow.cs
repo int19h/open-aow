@@ -193,7 +193,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             }
 
             // The condition holds only with a combat unit.
-            bool test = condition && UI.General.CombatUnit!.Unit.GetPlayer() == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
+            bool test = condition && UI.General.CombatUnit!.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
             if (test)
             {
                 CombatMode combatMode = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.CombatUnit!.Unit.Troop);
@@ -275,7 +275,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             }
 
             // The condition holds only with a combat unit.
-            bool test = condition && UI.General.CombatUnit!.Unit.GetPlayer() == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
+            bool test = condition && UI.General.CombatUnit!.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
             if (test)
             {
                 object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
@@ -548,7 +548,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         // A dead hero has no player, and nobody moves his items.
         if (UI.General.SelectedUnit is { Player: not null })
         {
-            if (!UI.Engine.StrategicMap.Players.GetPlayers(UI.General.SelectedUnit.Player).GetBusy())
+            if (!UI.Engine.StrategicMap.Players.GetPlayers(UI.General.SelectedUnit.Player).IsBusy)
             {
                 if (button == MouseButton.Right)
                 {

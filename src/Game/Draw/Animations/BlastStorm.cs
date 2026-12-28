@@ -36,7 +36,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
 
     // Storms.pas:358
     public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel)
-        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType(), x, y, mapLevel, innerRadius: 0, outerRadius: 4, engine: GetEngine());
+        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType(), x, y, mapLevel, innerRadius: 0, outerRadius: 4, engine: Engine);
 
     // Storms.pas:349
     public override void UpdateTargetSelection(TargetSelectionControl selection)
@@ -55,7 +55,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
         Rect dimensions = default;
         base.InitializeStorm(player, x, y, mapLevel);
         string stormFileName = StormFileName();
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         _stormImages = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: stormFileName);
         if (Visible)
         {
@@ -68,7 +68,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
         dimensions.Right = stormImage.Width >>> 1;
         dimensions.Top = -(stormImage.Height >>> 1);
         dimensions.Bottom = stormImage.Height >>> 1;
-        SetDimensions(dimensions);
+        Dimensions = dimensions;
         StrategicMap strategicMap = engine.StrategicMap;
         _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 4);
         StrategicMap engineStrategicMap = engine.StrategicMap;
@@ -83,7 +83,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
     // Storms.pas:312
     public override bool UpdateStorm()
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         NewFrame();
         if (FrameCounter == 8)
         {

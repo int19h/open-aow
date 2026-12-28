@@ -32,7 +32,7 @@ public class OverlayObject(CustomNode? owner) : FixedImageLibraryTerrainMapObjec
         public override int ResourceUserClassId() => OverlayObject.ClassId;
 
         // OverlayObject.pas:39
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_overlayObjectText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_overlayObjectText);
 
         private static readonly string s_overlayObjectText = "Overlay Object";
 

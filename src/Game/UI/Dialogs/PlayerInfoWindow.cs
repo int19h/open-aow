@@ -88,7 +88,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         {
             object? objectValue = EventList.Items.Objects[drawItem];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            Color textColor = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].GetTextColor();
+            Color textColor = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].TextColor;
             EventList.TextColor = textColor;
         }
     }
@@ -152,7 +152,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader is not null)
         {
-            (int x, int y, int mapLevel) = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation();
+            (int x, int y, int mapLevel) = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).LeaderLocation;
             if (x > -1)
             {
                 strategicMap.CenterViewTo(x, y, mapLevel);
@@ -178,7 +178,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader is not null)
         {
-            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation().X >= 0)
+            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).LeaderLocation.X >= 0)
             {
                 Player? player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
                 UI.General.SelectedUnit = player.Leader;

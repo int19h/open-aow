@@ -29,33 +29,33 @@ public class CombatFlowControlTokenEvent(CustomNode? owner) : TokenEvent(owner)
         // has closed the request.
         if (Mode.Contains(CombatFlowControlModes.UnlockAIExecutor))
         {
-            GetEngine().StrategicMap.CloseCombatRequest(isBattleWanted: Mode.Contains(CombatFlowControlModes.ActivateTacticalBattle));
+            Engine.StrategicMap.CloseCombatRequest(isBattleWanted: Mode.Contains(CombatFlowControlModes.ActivateTacticalBattle));
             return ExecuteResult.Done;
         }
 
         if (Mode.Contains(CombatFlowControlModes.SetAutoSwitch))
         {
-            GetEngine().StrategicMap.TokenManager.TokenExecutor.HoldTokenControl = false;
+            Engine.StrategicMap.TokenManager.TokenExecutor.HoldTokenControl = false;
         }
 
         if (Mode.Contains(CombatFlowControlModes.LockAIExecutor))
         {
-            GetEngine().StrategicMap.AIExecutor.Lock();
+            Engine.StrategicMap.AIExecutor.Lock();
         }
 
         if (Mode.Contains(CombatFlowControlModes.ActivateTacticalBattle))
         {
-            GetEngine().StrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(Player);
+            Engine.StrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(Player);
         }
 
         if (Mode.Contains(CombatFlowControlModes.EnableTurnTimer))
         {
-            GetEngine().StrategicMap.EnableTurnTimer();
+            Engine.StrategicMap.EnableTurnTimer();
         }
 
         if (Mode.Contains(CombatFlowControlModes.DisableTurnTimer))
         {
-            GetEngine().StrategicMap.DisableTurnTimer();
+            Engine.StrategicMap.DisableTurnTimer();
         }
 
         return ExecuteResult.Done;

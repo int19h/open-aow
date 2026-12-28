@@ -199,7 +199,7 @@ public partial class CustomDisplay : Component
         try
         {
             result = DisplayControllerError.Ok;
-            if (ActiveDisplayController is not null && ActiveDisplayController.GetStatus().Contains(DisplayControllerStatuses.Visible))
+            if (ActiveDisplayController is not null && ActiveDisplayController.Status.Contains(DisplayControllerStatuses.Visible))
             {
                 Blitting?.Invoke(this, e: EventArgs.Empty);
 
@@ -263,7 +263,7 @@ public partial class CustomDisplay : Component
     // DisplayC.pas:1755
     public DisplayControllerError DeactivateDisplayController()
     {
-        if (ActiveDisplayController is not null && ActiveDisplayController.GetStatus().Contains(DisplayControllerStatuses.Activated))
+        if (ActiveDisplayController is not null && ActiveDisplayController.Status.Contains(DisplayControllerStatuses.Activated))
         {
             DisplayControllerDeactivated?.Invoke(this, e: new DisplayControllerEventArgs(ActiveDisplayController));
 
@@ -274,7 +274,16 @@ public partial class CustomDisplay : Component
         return DisplayControllerError.Ok;
     }
 
-    public int Cursor => GetCursor();
+    public int Cursor
+    {
+        get;
+        internal set
+        {
+            field = value;
+            HostOrNull?.ShowSystemCursor(value != -1);
+        }
+    }
+
     public DisplayController? ActiveDisplayController { get; private set; }
     protected internal DisplayOptions Options { get; }
     protected internal BufferingScheme BufferingScheme { get => _bufferingScheme; set => SetBufferingScheme(value); }

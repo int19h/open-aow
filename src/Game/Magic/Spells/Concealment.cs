@@ -11,7 +11,7 @@ public class Concealment : UnitSpell
     // UnitSpells.pas:577
     public Concealment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Concealment)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ConcealmentText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.ConcealmentText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Earth;

@@ -9,7 +9,7 @@ public class HolyFear : DurationAbility
     // PassiveAb.pas:816
     public HolyFear(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.HolyFear)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_holyFearText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_holyFearText);
         AbilityType = AbilityType.Handicap;
         SelectionTypes = AbilitySelectionTypes.None;
         DurationMode = DurationMode.Day;
@@ -21,7 +21,7 @@ public class HolyFear : DurationAbility
         // { Original assumes the ability data exists. }
         DurationAbilityData? durationAbilityData = GetData(owner);
         return durationAbilityData!.Source == 1
-            ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.LifeMasteryText)
+            ? AbilityRules.TranslateResourceString(Engine, text: GameText.LifeMasteryText)
             : base.GetSourceName(owner);
     }
 

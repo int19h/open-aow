@@ -40,13 +40,13 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
 
     // Storms.pas:487
     public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel)
-        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Lightning, x, y, mapLevel, innerRadius: 0, outerRadius: 1, engine: GetEngine());
+        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Lightning, x, y, mapLevel, innerRadius: 0, outerRadius: 1, engine: Engine);
 
     // Storms.pas:478
     public override void UpdateTargetSelection(TargetSelectionControl selection)
     {
         base.UpdateTargetSelection(selection);
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         // { Original adds to the map selection, without clearing its existing hexes. }
         for (int i = 0, last = HexGeometry.RadiusToHexNumber(2) - 1; i <= last; i++)
         {
@@ -59,7 +59,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
     {
         Rect dimensions = default;
         base.InitializeStorm(player, x, y, mapLevel);
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         _stormImages = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "EFFECTS\\LIGHTN.ILB");
         if (Visible)
         {
@@ -72,7 +72,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
         dimensions.Right = stormImage.Width >>> 1;
         dimensions.Top = -stormImage.Height + 32;
         dimensions.Bottom = 32;
-        SetDimensions(dimensions);
+        Dimensions = dimensions;
         StrategicMap strategicMap = engine.StrategicMap;
         _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 2);
         _ = PlaceHex(engine.StrategicMap.MapContainer, x, y, mapLevel);
@@ -89,7 +89,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
         }
         if (_stormImages.Count == FrameCounter)
         {
-            GameEngine engine = GetEngine()!;
+            GameEngine engine = Engine!;
             AbilityRules.TriggerStormDamage(mapLevel: HexLevel, y: HexY, storm: StormType.Lightning, x: HexX, innerRadius: 0, outerRadius: 1, player: engine.StrategicMap.CurrentPlayer, engine: engine);
             return false;
         }
@@ -108,6 +108,6 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:424
-    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.LightningStormText);
+    public override string Name() => AbilityRules.TranslateResourceString(Engine, text: GameTables.LightningStormText);
 
 }

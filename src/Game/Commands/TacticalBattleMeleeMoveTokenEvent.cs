@@ -34,7 +34,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                     {
                         result = MoveStatus.Moving;
                         Unit.UnitHexSprite.CancelMove();
-                        CombatMap combatMap = GetEngine().CombatMap;
+                        CombatMap combatMap = Engine.CombatMap;
                         bool isExplored = !combatMap.ExplorationEnabled;
                         if (!isExplored)
                         {
@@ -52,7 +52,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
 
                         PathStep pathY = Path[0];
                         PathStep pathX = Path[0];
-                        TacticalBattleUnitHexSprite? hexSprite = GetEngine().CombatMap.MapContainer.MapLevels[0].GetField(pathX.Location.X, pathY.Location.Y).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
+                        TacticalBattleUnitHexSprite? hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(pathX.Location.X, pathY.Location.Y).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                         PreviousUnit = hexSprite?.Unit;
 
                         if (PreviousUnitOrNull is null)
@@ -69,7 +69,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                             }
                             else
                             {
-                                Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.StepUp);
+                                Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.StepUp;
                                 int hexY = Unit.UnitHexSprite.HexY;
                                 int previousUnitHexY = PreviousUnit.UnitHexSprite.HexY;
                                 int hexX = Unit.UnitHexSprite.HexX;
@@ -120,7 +120,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                         {
                             if (Strike.Damage > 0)
                             {
-                                Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Hit);
+                                Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.Hit;
                                 TacticalBattleUnit.MakeHitBlood(Unit, Strike.Damage);
                                 int hexY = Unit.UnitHexSprite.HexY;
                                 (x, y) = HexGeometry.HexToPixel(Unit.UnitHexSprite.HexX, hexY);
@@ -148,7 +148,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                             {
                                 if (Strike.Damage > 0)
                                 {
-                                    PreviousUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Hit);
+                                    PreviousUnit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.Hit;
                                     TacticalBattleUnit.MakeHitBlood(PreviousUnit, Strike.Damage);
                                     int hexY = PreviousUnit.UnitHexSprite.HexY;
                                     (x, y) = HexGeometry.HexToPixel(PreviousUnit.UnitHexSprite.HexX, hexY);
@@ -189,11 +189,11 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                             strike = _meleeRound!.GetMeleeStrike(_strikeIndex - 1);
                             if (strike.Side == CombatSideIndex.Attacker && PreviousUnit.UnitHexSprite.ActionDone)
                             {
-                                GetEngine().CombatMap.Combat.ExecuteCombatAction(Strike);
-                                if (!PreviousUnit.GetEnabled())
+                                Engine.CombatMap.Combat.ExecuteCombatAction(Strike);
+                                if (!PreviousUnit.IsEnabled)
                                 {
                                     Step = TokenStep.End;
-                                    Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.StepBack);
+                                    Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.StepBack;
                                 }
                                 else
                                 {
@@ -204,8 +204,8 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                             {
                                 if (Unit.UnitHexSprite.ActionDone)
                                 {
-                                    GetEngine().CombatMap.Combat.ExecuteCombatAction(Strike);
-                                    if (Unit.GetEnabled())
+                                    Engine.CombatMap.Combat.ExecuteCombatAction(Strike);
+                                    if (Unit.IsEnabled)
                                     {
                                         NextStrike();
                                     }
@@ -280,7 +280,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                 {
                     Unit.MovePoints = 0;
                     Unit.UnitHexSprite.Unselect();
-                    CombatMap engineCombatMap = GetEngine().CombatMap;
+                    CombatMap engineCombatMap = Engine.CombatMap;
                     if (Unit.CombatPlayer == engineCombatMap.CurrentCombatPlayer)
                     {
                         int hexX = Unit.UnitHexSprite.HexX;
@@ -340,37 +340,23 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
         else
         {
             Step = TokenStep.End;
-            Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.StepBack);
+            Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.StepBack;
         }
     }
 
     // CombatTE.pas:602
     public void ExecuteStrike()
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         Strike = _meleeRound!.CreateStrikeCombatAction(_strikeIndex);
         MeleeRound.Strike strike = _meleeRound!.GetMeleeStrike(_strikeIndex);
         if (strike.Side == CombatSideIndex.Attacker)
         {
-            if (Strike.Damage == 0)
-            {
-                Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.MeleeMiss);
-            }
-            else
-            {
-                Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.MeleeHit);
-            }
+            Unit.UnitHexSprite.Action = Strike.Damage == 0 ? TacticalBattleUnitHexSprite.SpriteAction.MeleeMiss : TacticalBattleUnitHexSprite.SpriteAction.MeleeHit;
         }
         else
         {
-            if (Strike.Damage == 0)
-            {
-                PreviousUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.MeleeMiss);
-            }
-            else
-            {
-                PreviousUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.MeleeHit);
-            }
+            PreviousUnit.UnitHexSprite.Action = Strike.Damage == 0 ? TacticalBattleUnitHexSprite.SpriteAction.MeleeMiss : TacticalBattleUnitHexSprite.SpriteAction.MeleeHit;
         }
 
         _strikeIndex++;

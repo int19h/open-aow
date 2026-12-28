@@ -39,7 +39,7 @@ public sealed class EventLogbook : EngineObject
     }
 
     // EventLog.pas:538
-    public int GetCount() => _events.GetCount();
+    public int Count => _events.Count;
 
     // EventLog.pas:541 and EventLog.pas:544, the OnChanged property of the logbook, which reads
     // and writes the handler of its event list. A handler joins and leaves the list's event.
@@ -96,7 +96,7 @@ public sealed class EventLogbook : EngineObject
     // EventLog.pas:600
     public void AddEvent(EventLog log)
     {
-        Assert(GetEngine().StrategicMap.Synchronized, message: "", file: "EventLog.pas", line: 704);
+        Assert(Engine.StrategicMap.Synchronized, message: "", file: "EventLog.pas", line: 704);
         log.SetOwner(_events);
         log.Id = CreateUniqueId();
         log.NotifyLogged(this);

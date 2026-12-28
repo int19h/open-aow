@@ -30,7 +30,7 @@ public sealed class AIGroupControlTarget(CustomNode? owner) : EngineObject(owner
 
     // AIGroup.pas:655
     public bool Validate(AIGroupControl control)
-        => Location.IsPlaced && GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetAITarget(control, Info) is not null;
+        => Location.IsPlaced && Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetAITarget(control, Info) is not null;
 
     // AIGroup.pas:666
     public int TargetGold => Data.Cost;

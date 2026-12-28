@@ -12,7 +12,7 @@ public class PestilenceStormSpell : StormSpell
     // Storms.pas:999
     public PestilenceStormSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Pestilence)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_pestilenceText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_pestilenceText);
         BaseManaCost = 5;
         SpellLevel = 3;
         MagicSphere = MagicSphere.Death;

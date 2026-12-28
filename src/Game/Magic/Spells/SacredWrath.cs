@@ -13,7 +13,7 @@ public class SacredWrath : CombatSpell
     // CombatSpells.pas:1649
     public SacredWrath(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SacredWrath)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_sacredWrathText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_sacredWrathText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,

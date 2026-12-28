@@ -236,7 +236,7 @@ internal static class TacticalArithmetic
         bool enabled;
         try
         {
-            enabled = unit.GetEnabled();
+            enabled = unit.IsEnabled;
         }
         catch (Exception error)
         {

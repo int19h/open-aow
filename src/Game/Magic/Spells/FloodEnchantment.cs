@@ -40,7 +40,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     public FloodEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FloodText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: GameText.FloodText);
         EnchantmentType = GlobalEnchantmentType.Flood;
         FloodControl = new FloodControl(null) { Holder = CreationHolder() };
         DispelMana = 100;
@@ -74,7 +74,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
         string result = base.GetName();
         if (Removed)
         {
-            return $"{result} ({LowerCase(DurationText.FormatDaysLeftString(GetEngine(), days: RestoreDays ?? CountDomain.StoredForEver))})";
+            return $"{result} ({LowerCase(DurationText.FormatDaysLeftString(Engine, days: RestoreDays ?? CountDomain.StoredForEver))})";
         }
         else
         {
@@ -89,7 +89,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     }
 
     // GlobalEnchantmentSpells.pas:1276
-    public override int GetUpkeep() => !Removed ? base.GetUpkeep() : 0;
+    public override int Upkeep => !Removed ? base.Upkeep : 0;
 
     // GlobalEnchantmentSpells.pas:1245
     public override int GetAIUpkeepPriority() => 500;
@@ -97,7 +97,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     // GlobalEnchantmentSpells.pas:1328
     public override Verdict CanDeactivate(PlayerId? player)
         => Removed
-            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_alreadyRemovedFormat), args: [Name]))
+            ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(Engine, text: s_alreadyRemovedFormat), args: [Name]))
             : base.CanDeactivate(player);
 
     // GlobalEnchantmentSpells.pas:1338
@@ -107,11 +107,11 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
         {
             DispelPlayer = PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(player));
             Removed = true;
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             RestoreDays = CountDomain.FitSteppingSigned(strategicMap.PlayMode == PlayMode.Simultaneous ? 2 : 1);
 
             strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.Update();
-            GetEngine().StrategicMap.GlobalMagicControl.Update();
+            Engine.StrategicMap.GlobalMagicControl.Update();
             return true;
         }
         else
@@ -132,7 +132,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     // GlobalEnchantmentSpells.pas:1260
     public int DaysBeforeActive()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         return strategicMap.PlayMode == PlayMode.Simultaneous && TurnsActive < 2
             ? 2 - TurnsActive
             : strategicMap.PlayMode == PlayMode.Turn && TurnsActive == 0 ? 1 : 0;
@@ -144,7 +144,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
         if (!Removed)
         {
             TurnsActive += 1;
-            if (GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous)
+            if (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous)
             {
                 if (TurnsActive is > 1 and < 4)
                 {
@@ -154,7 +154,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
                 {
                     if (TurnsActive == 4)
                     {
-                        if (GetEngine().StrategicMap.Random(2) == 1)
+                        if (Engine.StrategicMap.Random(2) == 1)
                         {
                             FloodControl.Flood();
                         }
@@ -163,7 +163,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
             }
             else
             {
-                if (GetEngine().StrategicMap.PlayMode == PlayMode.Turn)
+                if (Engine.StrategicMap.PlayMode == PlayMode.Turn)
                 {
                     if (TurnsActive < 3)
                     {
@@ -173,7 +173,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
                     {
                         if (TurnsActive == 3)
                         {
-                            if (GetEngine().StrategicMap.Random(2) == 1)
+                            if (Engine.StrategicMap.Random(2) == 1)
                             {
                                 FloodControl.Flood();
                             }

@@ -16,7 +16,7 @@ public class TurnUndead : CombatSpell
     // CombatSpells.pas:888
     public TurnUndead(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.TurnUndead)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.TurnUndeadText);
         DamageMode = 1;
         CombatInfo = CombatInfo with
         {
@@ -34,10 +34,10 @@ public class TurnUndead : CombatSpell
         TurnUndeadSpellCombatAction action = new(null) { Holder = CreationHolder(), SpellId = SpellId, SourceId = source.Id, TargetId = target.Id };
         if (chargeMana)
         {
-            action.ManaCost = GetCastingManaWithOriginalSlip();
+            action.ManaCost = CastingManaWithOriginalSlip;
         }
 
-        if (target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated)))
+        if (target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated)))
         {
             action.Generate(source, target, CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes, DamageMode);
         }
@@ -48,7 +48,7 @@ public class TurnUndead : CombatSpell
     // CombatSpells.pas:922
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values)
     {
-        return target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
+        return target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
             ? base.FastBattleGetDamageValues(source, target, wallSituation, values)
             : default;
     }

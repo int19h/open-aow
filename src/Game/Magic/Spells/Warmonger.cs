@@ -12,7 +12,7 @@ public class Warmonger : CityEnchantmentSpell
     // CitySpells.pas:751
     public Warmonger(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Warmonger)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WarmongerText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.WarmongerText);
         CityTargetMode = CityTargetModes.Own;
         EnchantmentId = CityEnchantmentId.Warmonger;
         CastDuration = 30;

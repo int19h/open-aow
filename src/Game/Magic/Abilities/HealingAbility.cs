@@ -17,7 +17,7 @@ public class HealingAbility : TouchAbility
     // AoWAb.PAS:3616
     public HealingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Healing)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_healingText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_healingText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.UseItem | AbilitySelectionTypes.Editor;
         AbilityType = AbilityType.Enhancement;
     }
@@ -31,7 +31,7 @@ public class HealingAbility : TouchAbility
         }
         else
         {
-            string used = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.UsedText);
+            string used = AbilityRules.TranslateResourceString(Engine, text: GameText.UsedText);
             return $"{AbilityName} ({LowerCase(used)})";
         }
     }
@@ -56,10 +56,10 @@ public class HealingAbility : TouchAbility
     public override void FastBattlePrefetchCombatCommands(FastBattleCommandList commands)
     {
         AbilityDamageValues values = default;
-        for (int i = 0, last = commands.SourceSide.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = commands.SourceSide.Count - 1; i <= last; i++)
         {
             CombatObject target = commands.SourceSide.GetObjects(i);
-            if (target.GetEnabled() && CanTouch(commands.Source, target))
+            if (target.IsEnabled && CanTouch(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
                 if (values.SourceDamage != 0)
@@ -105,10 +105,10 @@ public class HealingAbility : TouchAbility
         if (verdict.IsAllowed)
         {
             Troop? troop = owner as Troop;
-            string healing = AbilityRules.TranslateResourceString(GetEngine(), text: s_healingText);
+            string healing = AbilityRules.TranslateResourceString(Engine, text: s_healingText);
             HealingUnitSelector selector = new(this)
             {
-                Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SelectUnitFormat), arguments: [healing]),
+                Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectUnitFormat), arguments: [healing]),
             };
             UnitSelectionActivation activation = new(null)
             {
@@ -135,7 +135,7 @@ public class HealingAbility : TouchAbility
                 throw;
             }
 
-            GetEngine().StrategicMap.OnAbilityActivated(activation);
+            Engine.StrategicMap.OnAbilityActivated(activation);
         }
 
         return verdict;
@@ -156,9 +156,9 @@ public class HealingAbility : TouchAbility
     // AoWAb.PAS:3707
     public override int GetDamageValue(Troop attacker, Troop defender)
     {
-        if (!defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (!defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
-            int result = defender.GetHits() - defender.GetHitPoints();
+            int result = defender.Hits - defender.GetHitPoints();
             if (result > 5)
             {
                 result = 5;
@@ -173,9 +173,9 @@ public class HealingAbility : TouchAbility
     // AoWAb.PAS:3718
     public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
-        if (wallSituation == WallSituation.None && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (wallSituation == WallSituation.None && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
-            int lostHitPoints = Math.Min(defender.GetHits() - defender.GetHitPoints(), 5);
+            int lostHitPoints = Math.Min(defender.Hits - defender.GetHitPoints(), 5);
             return new AbilityDamageValues(
                 SourceDamage: lostHitPoints * 100,
                 SourceCost: lostHitPoints,
@@ -217,7 +217,7 @@ public class HealingAbility : TouchAbility
     {
         bool result = base.CanTouch(source, target);
         return result
-            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() is UnitType.Humanoid or UnitType.Creature && (target.GetHits() != target.HitPoints || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Panicked))
+            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (target.Hits != target.HitPoints || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Panicked))
             : result;
     }
 
@@ -227,8 +227,8 @@ public class HealingAbility : TouchAbility
         bool result = base.CanTouchUnit(source, target);
         if (result)
         {
-            UnitType unitType = target.GetUnitType();
-            return unitType is UnitType.Humanoid or UnitType.Creature && (target.GetHits() != target.GetHitPoints() || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Panicked));
+            UnitType unitType = target.UnitType;
+            return unitType is UnitType.Humanoid or UnitType.Creature && (target.Hits != target.GetHitPoints() || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Panicked));
         }
 
         return result;
@@ -250,7 +250,7 @@ public class HealingAbility : TouchAbility
     // AoWAb.PAS:3675
     public int GetHealHitPoints(CombatObject target)
     {
-        int result = target.GetHits() - target.HitPoints;
+        int result = target.Hits - target.HitPoints;
         return result > 5 ? 5 : result;
     }
 
@@ -261,7 +261,7 @@ public class HealingAbility : TouchAbility
     // Draws the random value the touch event used to draw, then builds the action.
     public override CombatAction CreateTouchMoveCombatAction(CombatUnit source, CombatUnit target)
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         return CreateHealingCombatAction(source, target: target);
     }
 
@@ -277,9 +277,9 @@ public class HealingAbility : TouchAbility
     public bool HealUnit(Troop troop)
     {
         bool result = false;
-        if (troop.GetHits() != troop.GetHitPoints())
+        if (troop.Hits != troop.GetHitPoints())
         {
-            int hitPoints = troop.GetHits() - troop.GetHitPoints();
+            int hitPoints = troop.Hits - troop.GetHitPoints();
             if (hitPoints > 5)
             {
                 hitPoints = 5;

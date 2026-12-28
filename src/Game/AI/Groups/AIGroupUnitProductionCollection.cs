@@ -14,7 +14,7 @@ public readonly struct AIGroupUnitProductionCollection : IReadOnlyList<AIGroupUn
     /// <summary>The list that holds the productions.</summary>
     public AIGroupUnitProductionList Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The production in slot index, read as the original reads the list, without a range check.
     // The list admits only unit productions.

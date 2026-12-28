@@ -105,7 +105,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
 
         Spell? spell = UI.Engine.GamePack.SpellControl[SpellId.Disjunction];
         int? mana = Caster.GetMana();
-        int spellMana = spell.GetCastingManaWithOriginalSlip();
+        int spellMana = spell.CastingManaWithOriginalSlip;
         // A missing enchantment has no mana. The line shows the spell cost alone (deviations.md section 160).
         // The original-bug switch still draws the old "-1" total, which is the spell cost minus one.
         int total = mana is { } present ? spellMana + present : spellMana - 1;
@@ -141,7 +141,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
             // Without a caster the window closes at its next update.
             if (!Location.IsPlaced && Caster.Source is { } source)
             {
-                Location = source.GetLocation();
+                Location = source.Location;
             }
 
             UpdateChance();
@@ -198,7 +198,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:106
     public void ChanceSliderChange()
     {
-        Caster.SetDispelChance(ChanceSlider.Position);
+        Caster.DispelChance = ChanceSlider.Position;
         UpdateChance();
     }
 

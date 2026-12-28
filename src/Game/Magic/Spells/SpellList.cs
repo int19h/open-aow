@@ -12,10 +12,10 @@ public sealed class SpellList
     private readonly DelphiList<Spell> _spells;
 
     // Spells.PAS:705
-    public Spell? this[int index] => index >= 0 && index < GetCount() ? _spells[index] : null;
+    public Spell? this[int index] => index >= 0 && index < Count ? _spells[index] : null;
 
     // Spells.PAS:712
-    public int GetCount() => _spells.Count;
+    public int Count => _spells.Count;
 
     // Spells.PAS:716
     public void Add(Spell spell) => _spells.Add(spell);

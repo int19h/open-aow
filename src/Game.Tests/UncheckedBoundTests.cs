@@ -22,7 +22,7 @@ public sealed class UncheckedBoundTests
     {
         public WalkingUnit() : base(null) => Holder = EngineFixture.Engine;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int Moves => 4;
     }
@@ -31,7 +31,7 @@ public sealed class UncheckedBoundTests
     {
         public NoMoveUnit() : base(null) => Holder = EngineFixture.Engine;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.None;
+        public override MoveTypes MoveTypes => MoveTypes.None;
     }
 
     // An army that stands on one field without a hex sprite.
@@ -47,19 +47,19 @@ public sealed class UncheckedBoundTests
         // The storm writes the hit points, so the value changes after construction.
         private int _hitPoints = 20;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Flying | MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Flying | MoveTypes.Walking;
 
         public override int GetHitPoints() => _hitPoints;
 
         public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
-        public override int GetHits() => 20;
+        public override int Hits => 20;
 
         public override bool GetAbilityEnabled(AbilityId abilityId) => false;
 
-        public override DamageTypes GetImmunityTypes() => DamageTypes.None;
+        public override DamageTypes ImmunityTypes => DamageTypes.None;
 
-        public override DamageTypes GetProtectionTypes() => DamageTypes.None;
+        public override DamageTypes ProtectionTypes => DamageTypes.None;
     }
 
     // Any field that reaches the validity test fails the test and names the field.

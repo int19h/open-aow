@@ -129,7 +129,7 @@ public sealed class AIUncheckedIndexTests
         harness.Map.AIExecutor.Process();
         harness.Map.AIExecutor.Process();
 
-        Assert.Equal(0, harness.Tokens.GetCount());
+        Assert.Equal(0, harness.Tokens.Count);
         Assert.Equal(0, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(2, throwing.Deactivations);
         _ = Assert.IsType<InvalidOperationException>(Assert.Single(harness.Errors).Error);
@@ -155,7 +155,7 @@ public sealed class AIUncheckedIndexTests
         Assert.Equal(1, later.Deactivations);
         Assert.Equal(0, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, throwing.Deactivations);
-        Assert.Equal(0, harness.Tokens.GetCount());
+        Assert.Equal(0, harness.Tokens.Count);
         _ = Assert.IsType<InvalidOperationException>(Assert.Single(harness.Errors).Error);
         Assert.Equal(1, harness.Dialogs);
     }
@@ -276,7 +276,7 @@ public sealed class AIUncheckedIndexTests
         Assert.Equal(0, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, later.Runs);
         Assert.Equal(1, later.Deactivations);
-        Assert.Equal(0, harness.Tokens.GetCount());
+        Assert.Equal(0, harness.Tokens.Count);
         LogLine errorLine = Assert.Single(harness.Errors);
         _ = Assert.IsType<InvalidOperationException>(errorLine.Error);
         Assert.Contains("ActivateThrowingAIPlayerAction.Activate", errorLine.Text, comparisonType: StringComparison.Ordinal);
@@ -300,7 +300,7 @@ public sealed class AIUncheckedIndexTests
         Assert.Equal(0, harness.Actions.IndexOfChild(throwing));
         Assert.Equal(1, later.Runs);
         Assert.Equal(1, later.Deactivations);
-        Assert.Equal(0, harness.Tokens.GetCount());
+        Assert.Equal(0, harness.Tokens.Count);
         LogLine errorLine = Assert.Single(harness.Errors);
         _ = Assert.IsType<InvalidOperationException>(errorLine.Error);
         Assert.Contains("DeactivateThrowingAIPlayerAction.Deactivate", errorLine.Text, comparisonType: StringComparison.Ordinal);
@@ -351,8 +351,8 @@ public sealed class AIUncheckedIndexTests
         Assert.Equal(PlayerId.Player1, map.AIExecutor.Player);
         communication.SetConnectionMode(mode: ConnectionMode.Remote, index: PlayerId.Player1);
         communication.SetConnectionMode(mode: ConnectionMode.Remote, index: PlayerId.Player2);
-        Assert.True(map.Players.GetPlayers(PlayerId.Player1).GetBusy());
-        Assert.True(map.Players.GetPlayers(PlayerId.Player2).GetBusy());
+        Assert.True(map.Players.GetPlayers(PlayerId.Player1).IsBusy);
+        Assert.True(map.Players.GetPlayers(PlayerId.Player2).IsBusy);
         map.AIExecutor.CaptureTokenCycles(5);
 
         map.AIExecutor.Process();
@@ -445,7 +445,7 @@ public sealed class AIUncheckedIndexTests
 
         public void AssertOneEndTurnToken()
         {
-            Assert.Equal(1, Tokens.GetCount());
+            Assert.Equal(1, Tokens.Count);
             EndTurnTokenEvent endTurn = Assert.IsType<EndTurnTokenEvent>(Tokens[0]);
             Assert.Equal(PlayerId.Player1, endTurn.Player);
             Assert.Equal(EndTurnTokenEventMode.EndTurn, endTurn.Mode);

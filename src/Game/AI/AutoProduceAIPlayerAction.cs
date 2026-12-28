@@ -39,7 +39,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                     Player player = Control.Player;
                     if (player.PlayerIndex != PlayerId.Independent)
                     {
-                        if (FindAvailableTransporter() is null && !ProducingTransporter() && GetEngine().StrategicMap.Day > 5)
+                        if (FindAvailableTransporter() is null && !ProducingTransporter() && Engine.StrategicMap.Day > 5)
                         {
                             AIBudget? budget = player.AIBudget.Budgets.FindChild<AIBudget>(AITransporterBudget.ClassId);
                             if (budget is null)
@@ -118,7 +118,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
 
                 break;
             case Step.Produce:
-                while (!IsDone && _step == Step.Produce && !Control.Player.GetBusy())
+                while (!IsDone && _step == Step.Produce && !Control.Player.IsBusy)
                 {
                     int index = 0;
                     int priority = Round(_productions[0].Priority * 0.8);
@@ -132,10 +132,10 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                         string candidates = string.Join(
                             separator: ",",
                             values: _productions.Select(candidate => $"{candidate.ProductionIndex}:{candidate.Priority}:{candidate.Control.Settings.Unit?.UnitId ?? 0}"));
-                        productionProbe($"auto-produce day={GetEngine().StrategicMap.Day} seat={PlayerIdExtensions.ToOriginal(Control.Player.PlayerIndex)} threshold={priority} range={index + 1} candidates={candidates}");
+                        productionProbe($"auto-produce day={Engine.StrategicMap.Day} seat={PlayerIdExtensions.ToOriginal(Control.Player.PlayerIndex)} threshold={priority} range={index + 1} candidates={candidates}");
                     }
 
-                    index = GetEngine().StrategicMap.Random(index + 1);
+                    index = Engine.StrategicMap.Random(index + 1);
                     AutoProduction production = _productions[index];
                     _ = ExecuteProduce(production.Control, index: production.ProductionIndex);
                     _productions.RemoveAt(index);
@@ -232,9 +232,9 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
     // AI.pas:1290. Null when the unit carries nobody or has no strength.
     public int? TransporterPriority(int unitIndex)
     {
-        UnitResource? resource = GetEngine().GamePack.UnitResources.GetUnitResourceOrNull(unitIndex);
+        UnitResource? resource = Engine.GamePack.UnitResources.GetUnitResourceOrNull(unitIndex);
         int result;
-        if (resource is not null && resource.GetTransportCapacity() != 0)
+        if (resource is not null && resource.TransportCapacity != 0)
         {
             Unit unit = new(null)
             {
@@ -276,8 +276,8 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                         if (control.UnitProductions.GetItem(productionIndex).UnitIndex != -1 && !control.UnitProductions.GetItem(productionIndex).Researched)
                         {
                             UnitProduction? unitProduction = control.UnitProductions.GetItem(productionIndex);
-                            UnitResource? resource = GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex);
-                            if (resource.GetTransportCapacity() != 0)
+                            UnitResource? resource = Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex);
+                            if (resource.TransportCapacity != 0)
                             {
                                 int unitResearchMana = control.UnitResearchMana(productionIndex);
                                 int unitResearchGold = control.UnitResearchGold(productionIndex);
@@ -287,7 +287,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                                     int x = location.X;
                                     int y = location.Y;
                                     int mapLevel = location.MapLevel;
-                                    PlayerStructure? structure = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<PlayerStructure>();
+                                    PlayerStructure? structure = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<PlayerStructure>();
                                     if (TransporterPriority(control.UnitProductions.GetItem(productionIndex).UnitIndex) is { } priority)
                                     {
                                         if (structure is not null && structure.ProductionPriority > 0)
@@ -348,8 +348,8 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                         if (control.UnitProductions.GetItem(productionIndex).UnitIndex != -1 && control.UnitProductions.GetItem(productionIndex).Researched)
                         {
                             UnitProduction? unitProduction = control.UnitProductions.GetItem(productionIndex);
-                            UnitResource? resource = GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex);
-                            if (resource.GetTransportCapacity() != 0)
+                            UnitResource? resource = Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex);
+                            if (resource.TransportCapacity != 0)
                             {
                                 int unitProductionMana = control.UnitProductionMana(productionIndex);
                                 int unitProductionGold = control.UnitProductionGold(productionIndex);
@@ -365,7 +365,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                                         int x = location.X;
                                         int y = location.Y;
                                         int mapLevel = location.MapLevel;
-                                        PlayerStructure? structure = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<PlayerStructure>();
+                                        PlayerStructure? structure = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<PlayerStructure>();
                                         if (TransporterPriority(control.UnitProductions.GetItem(productionIndex).UnitIndex) is { } priority)
                                         {
                                             if (structure is not null && structure.ProductionPriority > 0)
@@ -456,8 +456,8 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                 if (control.UnitProductions.GetItem(j).UnitIndex != -1 && control.UnitProductions.GetItem(j).Researched)
                 {
                     UnitProduction? unitProduction = control.UnitProductions.GetItem(j);
-                    UnitResource? resource = GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex);
-                    result = result || resource.GetTransportCapacity() != 0;
+                    UnitResource? resource = Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex);
+                    result = result || resource.TransportCapacity != 0;
                 }
             }
         }
@@ -503,10 +503,10 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                 if (control.Queue.GetItem(0).Order is ResearchSpell)
                 {
                     UnitProduction? unitProduction = control.UnitProductions.GetItem(control.Settings.UnitProductionIndex);
-                    UnitResource? resource = GetEngine().GamePack.UnitResources.GetUnitResourceOrNull(unitProduction.UnitIndex);
+                    UnitResource? resource = Engine.GamePack.UnitResources.GetUnitResourceOrNull(unitProduction.UnitIndex);
                     if (resource is not null)
                     {
-                        result = resource.GetTransportCapacity() != 0;
+                        result = resource.TransportCapacity != 0;
                     }
                 }
             }

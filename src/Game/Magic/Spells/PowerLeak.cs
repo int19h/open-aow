@@ -17,7 +17,7 @@ public class PowerLeak : GlobalEnchantmentSpell
     public PowerLeak(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.PowerLeak)
     {
         SpellType = SpellType.Global;
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.PowerLeakText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.PowerLeakText);
         BaseManaCost = 1;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Cosmos;
@@ -29,14 +29,14 @@ public class PowerLeak : GlobalEnchantmentSpell
     public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+        _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         TwinkleAnimation animation = new(null) { Holder = CreationHolder() };
-        animation.Setup(GetEngine().GamePack.SpellControl[SpellId.PowerLeak].CastImages.ImageSequences[0], mode: TwinkleModes.Implode, count: 100, radius: 64, duration: 50, startDelay: 30);
-        _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
+        animation.Setup(Engine.GamePack.SpellControl[SpellId.PowerLeak].CastImages.ImageSequences[0], mode: TwinkleModes.Implode, count: 100, radius: 64, duration: 50, startDelay: 30);
+        _ = Engine.StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
         _ = CastSounds.Play(0);
         CastingDone(source, mana: tokenEvent.EventMana);
         return false;

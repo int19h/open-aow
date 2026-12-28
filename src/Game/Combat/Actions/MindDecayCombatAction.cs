@@ -22,15 +22,15 @@ public class MindDecayCombatAction(CustomNode? owner) : ExclusiveCombatSpellComb
             source.SetExperience(source.Experience + target.Level);
             for (int i = 0; i <= 2; i++)
             {
-                GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).ResetCommandedUnits(target);
+                Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).ResetCommandedUnits(target);
             }
 
             for (int i = 0; i <= 2; i++)
             {
-                GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).Uncommand(target);
+                Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).Uncommand(target);
             }
 
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Decay].Expand(target.Troop);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Decay].Expand(target.Troop);
             target.SetCombatPlayer(source.CombatPlayer);
         }
     }

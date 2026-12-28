@@ -13,12 +13,12 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
 
     public override int Icon => 10;
 
-    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.GetEngine(), text: ProposeAllianceText);
+    public override string Name(DiplomaticAction action) => AbilityRules.TranslateResourceString(action.Engine, text: ProposeAllianceText);
 
     public override string LogText(DiplomaticAction action)
     {
-        string subject = AbilityRules.TranslateResourceString(action.GetEngine(), text: AllianceProposalText);
-        return Outcome(accepted: action.Source == action.GetEngine().StrategicMap.SeatedPlayer ? AcceptedLine(subject, engine: action.GetEngine()) : AbilityRules.TranslateResourceString(action.GetEngine(), text: MadeAllianceText), action: action, proposed: subject, subject: subject, otherwise: subject);
+        string subject = AbilityRules.TranslateResourceString(action.Engine, text: AllianceProposalText);
+        return Outcome(accepted: action.Source == action.Engine.StrategicMap.SeatedPlayer ? AcceptedLine(subject, engine: action.Engine) : AbilityRules.TranslateResourceString(action.Engine, text: MadeAllianceText), action: action, proposed: subject, subject: subject, otherwise: subject);
     }
 
     public override string LoggedSample => "SFX\\EVENTS\\MESSAGE2.WAV";
@@ -29,31 +29,31 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
     public override void Sent(DiplomaticAction action) => Deliver(action);
 
     public override bool LapsesUnanswered(DiplomaticAction action)
-        => Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Alliance;
+        => Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.Alliance;
 
     public override void Accepted(DiplomaticAction action)
     {
-        action.GetEngine().StrategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.Alliance);
+        action.Engine.StrategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.Alliance);
         Broadcast(action, excludedPlayer: null, viewer: action.Source);
         RemoveTargetLog(action);
     }
 
     public override DiplomaticActionReaction RejectReaction(DiplomaticAction action)
-        => Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Alliance ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
+        => Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.Alliance ? DiplomaticActionReaction.Reject : DiplomaticActionReaction.Ignore;
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<PlayerId> idealPeace, List<PlayerId> idealWar)
     {
-        if (action.GetEngine().StrategicMap.Players.GetPlayers(action.Target).AIControl.CanProposeAlliance(action.Source))
+        if (action.Engine.StrategicMap.Players.GetPlayers(action.Target).AIControl.CanProposeAlliance(action.Source))
         {
-            StrategicMap strategicMap = action.GetEngine().StrategicMap;
-            action.GetEngine().Random.Seed = (strategicMap.InitialRandomSeed + strategicMap.Day + PlayerIdExtensions.ToOriginal(action.Source) + PlayerIdExtensions.ToOriginal(action.Target)) >>> 2;
+            StrategicMap strategicMap = action.Engine.StrategicMap;
+            action.Engine.Random.Seed = (strategicMap.InitialRandomSeed + strategicMap.Day + PlayerIdExtensions.ToOriginal(action.Source) + PlayerIdExtensions.ToOriginal(action.Target)) >>> 2;
             int chance = ((action.EscrowGold + action.EscrowMana) / 25) + 30;
             if (chance > 60)
             {
                 chance = 60;
             }
 
-            _ = action.GetEngine().Random.Next(100) < chance ? action.Accept() : action.Reject();
+            _ = action.Engine.Random.Next(100) < chance ? action.Accept() : action.Reject();
         }
         else
         {
@@ -63,17 +63,17 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)
     {
-        if (Relation(action.Source, second: action.Target, engine: action.GetEngine()) != DiplomaticRelation.Alliance)
+        if (Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.Alliance)
         {
-            int modifier = Relation(action.Source, second: action.Target, engine: action.GetEngine()) == DiplomaticRelation.War ? 30 : 20;
+            int modifier = Relation(action.Source, second: action.Target, engine: action.Engine) == DiplomaticRelation.War ? 30 : 20;
             if (player == action.Source)
             {
-                return RaceModifier(action.Target, raceIndex: raceIndex, modifier: modifier, engine: action.GetEngine());
+                return RaceModifier(action.Target, raceIndex: raceIndex, modifier: modifier, engine: action.Engine);
             }
 
             if (player == action.Target)
             {
-                return RaceModifier(action.Source, raceIndex: raceIndex, modifier: modifier, engine: action.GetEngine());
+                return RaceModifier(action.Source, raceIndex: raceIndex, modifier: modifier, engine: action.Engine);
             }
         }
 

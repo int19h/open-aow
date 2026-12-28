@@ -15,7 +15,7 @@ public readonly struct CombatActionCollection : IReadOnlyList<CombatAction>
     /// <summary>The list that holds the actions.</summary>
     public CombatActionList Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The action in slot index, read as the original reads the list, without a range check. The
     // list admits only combat actions, so the read never fails.

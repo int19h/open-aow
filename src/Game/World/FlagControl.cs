@@ -30,7 +30,7 @@ public class FlagControl : ControlStyleObject
         Flags = gameSet.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "Flags.ILB");
         _raceResources = gameSet.RaceResources;
 
-        SetControlStyle(ControlStyles.FixedChild);
+        ControlStyle = ControlStyles.FixedChild;
     }
 
     // PlayerC.PAS:1927

@@ -26,7 +26,7 @@ public sealed class SpellDataFileTests
 
         List<int> registered = [];
         List<string> differences = [];
-        for (int id = 0; id < control.GetCount(); id++)
+        for (int id = 0; id < control.Count; id++)
         {
             if (control[SpellId.FromInt32(id)] is not { } spell)
             {

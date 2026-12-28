@@ -89,7 +89,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             }
             else
             {
-                if (GetEngine().StrategicMap.Day > 5)
+                if (Engine.StrategicMap.Day > 5)
                 {
                     fortifyBudget = new AICityFortifyBudget(null)
                     {
@@ -186,7 +186,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
                     int unitIndex = city.Production.UnitProductions.GetItem(j).UnitIndex;
                     if (unitIndex != -1)
                     {
-                        isValid = isValid || (GetEngine().GamePack.UnitResources.GetUnitResource(unitIndex).Level == city.UpgradeLevel && !city.Production.UnitProductions.GetItem(j).Researched && city.ResearchCost(j) <= researchBudget.Gold + upgradeBudget.Gold);
+                        isValid = isValid || (Engine.GamePack.UnitResources.GetUnitResource(unitIndex).Level == city.UpgradeLevel && !city.Production.UnitProductions.GetItem(j).Researched && city.ResearchCost(j) <= researchBudget.Gold + upgradeBudget.Gold);
                     }
                 }
 
@@ -208,9 +208,9 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
                 index += 1;
             }
 
-            index = GetEngine().StrategicMap.Random(index + 1);
+            index = Engine.StrategicMap.Random(index + 1);
             city = cities[index].City;
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
             if (cities[index].City.Production.FindOptimalResearchProduction(null, gold: researchBudget.Gold + upgradeBudget.Gold) is { } productionIndex)
             {
                 city.Production.ExecuteDeleteProductions();
@@ -354,7 +354,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
     public bool ValidFortifyCity(City city)
     {
         bool canFortify = city.CanFortify(false).IsAllowed;
-        canFortify = (canFortify && city.WallType == 0) || (city.WallType == 1 && city.Size > 2 && city.UpgradeLevel > 1 && GetEngine().StrategicMap.Day >= 30);
+        canFortify = (canFortify && city.WallType == 0) || (city.WallType == 1 && city.Size > 2 && city.UpgradeLevel > 1 && Engine.StrategicMap.Day >= 30);
         bool result = canFortify;
         if (result)
         {
@@ -373,7 +373,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
     }
 
     // City.pas:3009
-    public bool ValidFortifyBudgetCity(City city) => city.WallType == 0 || (city.WallType == 1 && city.Size > 2 && city.UpgradeLevel > 1 && GetEngine().StrategicMap.Day >= 30);
+    public bool ValidFortifyBudgetCity(City city) => city.WallType == 0 || (city.WallType == 1 && city.Size > 2 && city.UpgradeLevel > 1 && Engine.StrategicMap.Day >= 30);
 
     // City.pas:3015
     public bool FortifyCity(AIBudget budget)

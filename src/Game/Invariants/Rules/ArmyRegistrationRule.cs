@@ -27,7 +27,7 @@ public sealed class ArmyRegistrationRule : InvariantRule
                 continue;
             }
 
-            int count = list.GetCount();
+            int count = list.Count;
             for (int i = 0; i < count; i++)
             {
                 if (list.GetChild(i) is Army army)
@@ -74,7 +74,7 @@ public sealed class ArmyRegistrationRule : InvariantRule
                 continue;
             }
 
-            int count = list.GetCount();
+            int count = list.Count;
             for (int i = 0; i < count; i++)
             {
                 if (list.GetChild(i) is Army army)

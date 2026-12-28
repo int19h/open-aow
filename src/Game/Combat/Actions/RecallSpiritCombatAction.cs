@@ -25,7 +25,7 @@ public class RecallSpiritCombatAction(CustomNode? owner) : ExclusiveCombatSpellC
             CombatUnit source = combat.CombatData.FindId<CombatUnit>(SourceId)!;
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
             Unit newUnit = new(null) { Holder = CreationHolder() };
-            newUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(130));
+            newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(130));
             newUnit.SetPlayer(source.Troop.Player);
             _ = newUnit.ExpandAbility(AbilityId.CombatResurrected);
             newUnit.Activate();

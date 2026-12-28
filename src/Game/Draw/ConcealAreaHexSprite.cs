@@ -24,7 +24,7 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
     // GlobalSpells.pas:244
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         StrategicMap strategicMap = engine.StrategicMap;
         if (strategicMap.ViewMapLevel == _layer)
         {
@@ -80,7 +80,7 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
         _y = y;
         _layer = layer;
         _frame = 0;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         _ = engine.GamePack.SpellControl[SpellId.ConcealArea].CastSounds.Play(0);
         StrategicMap strategicMap = engine.StrategicMap;
         _ = strategicMap.DynamicFixedVisibleHexSprite.AddChild(this);

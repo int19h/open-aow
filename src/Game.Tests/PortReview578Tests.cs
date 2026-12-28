@@ -40,17 +40,17 @@ public sealed class PortReview578Tests
 
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         public override int GetHitPoints() => _hitPoints;
 
         public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
-        public override int GetHits() => 10;
+        public override int Hits => 10;
 
         public override int UnitGraphicsResourceIndex => 0;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
@@ -341,7 +341,7 @@ public sealed class PortReview578Tests
 
         map.Selection.SelectLocation(48, 4, mapLevel: 0);
 
-        Assert.Equal(0, map.Selection.GetCount());
+        Assert.Equal(0, map.Selection.Count);
     }
 
     // Item 3 class search: AowHexSpriteMapMouse.DoubleClick guards HexY == -1 before GetField.
@@ -361,7 +361,7 @@ public sealed class PortReview578Tests
         map.Mouse.DoubleClick();
 
         Assert.Null(map.Mouse.Capture);
-        Assert.Equal(0, map.Selection.GetCount());
+        Assert.Equal(0, map.Selection.Count);
     }
 
     // Item 3 class search: SelectedArmy Shift-click guards HexY == -1 before GetField.
@@ -510,7 +510,7 @@ public sealed class PortReview578Tests
 
             // MapName proves CustMaps.mld ran on the day-0 load.
             Assert.Equal("Translated Blade", loadedMap.MapName);
-            Assert.Equal(1, loadedMap.ItemControl!.GetCount());
+            Assert.Equal(1, loadedMap.ItemControl!.Count);
             Assert.Equal("Ancient Blade", loadedMap.ItemControl[0].Name);
         }
         finally
@@ -585,7 +585,7 @@ public sealed class PortReview578Tests
 
             using HealingShowersTokenEvent hiddenCast = new(null) { Holder = EngineFixture.Engine };
             hiddenCast.Initialize(SpellId.HealingShowers, playerIndex: PlayerId.Player1, sourceId: 0, mana: 0);
-            hiddenCast.SetLocation(new MapCoordinate(2, 2, 0));
+            hiddenCast.Location = new MapCoordinate(2, 2, 0);
             _ = hiddenCast.Process(visibleUnit, executeCount: 50);
 
             Assert.Equal(6, hiddenUnit.GetHitPoints());
@@ -593,7 +593,7 @@ public sealed class PortReview578Tests
 
             using HealingShowersTokenEvent visibleCast = new(null) { Holder = EngineFixture.Engine };
             visibleCast.Initialize(SpellId.HealingShowers, playerIndex: PlayerId.Player1, sourceId: 0, mana: 0);
-            visibleCast.SetLocation(new MapCoordinate(16, 2, 0));
+            visibleCast.Location = new MapCoordinate(16, 2, 0);
             _ = visibleCast.Process(visibleUnit, executeCount: 50);
 
             Assert.Equal(6, visibleUnit.GetHitPoints());

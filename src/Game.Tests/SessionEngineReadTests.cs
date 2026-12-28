@@ -36,11 +36,11 @@ public sealed class SessionEngineReadTests
         using MapScope scope = new();
         PlayerMagicControl control = new(null);
         _ = control.PowerSources.AddChild(new PowerSource(null));
-        Assert.Null(control.GetEngine());
+        Assert.Null(control.Engine);
 
         control.Dispose();
 
-        Assert.Equal(0, control.PowerSources.GetCount());
+        Assert.Equal(0, control.PowerSources.Count);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class SessionEngineReadTests
     {
         using MapScope scope = new();
         Player player = new(null) { PlayerIndex = PlayerId.Player1 };
-        Assert.Null(player.GetEngine());
+        Assert.Null(player.Engine);
 
         player.ValidateLeader();
 
@@ -60,12 +60,12 @@ public sealed class SessionEngineReadTests
     {
         using MapScope scope = new();
         CampaignTransferSettings settings = new(null);
-        Assert.Null(settings.GetEngine());
+        Assert.Null(settings.Engine);
 
         settings.Retrieve();
 
         Assert.Null(settings.Leader);
-        Assert.Equal(0, settings.Heroes.GetCount());
+        Assert.Equal(0, settings.Heroes.Count);
     }
 
     // Player.PAS:1188 holds a new action through CreationHolder, a load takes the engine of its
@@ -92,11 +92,11 @@ public sealed class SessionEngineReadTests
         _ = EngineFixture.Engine.StoreEngineObject(memory, objectValue: created, progress: null);
         memory.Position = 0;
         DiplomaticAction loaded = Assert.IsType<DiplomaticAction>(EngineFixture.Engine.RetrieveEngineObject(memory, progress: null));
-        DiplomaticAction copied = created.Copy<DiplomaticAction>(created.GetEngine());
+        DiplomaticAction copied = created.Copy<DiplomaticAction>(created.Engine);
 
         foreach (DiplomaticAction action in new[] { created, loaded, copied })
         {
-            Assert.Same(EngineFixture.Engine, action.GetEngine());
+            Assert.Same(EngineFixture.Engine, action.Engine);
             Assert.Equal(-40, new BreakAlliance().RelationModifier(action, player: PlayerId.Player1, raceIndex: source.RequiredRace));
             Assert.True(new OfferPeace().LapsesUnanswered(action));
             Assert.Equal(DiplomaticActionReaction.Reject, new OfferPeace().RejectReaction(action));

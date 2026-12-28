@@ -12,7 +12,7 @@ public class Haste : UnitSpell
     public Haste(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Haste)
     {
         SpellControlTypes = SpellControlTypes.Global | SpellControlTypes.Combat;
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HasteText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.HasteText);
         BaseManaCost = 5;
         ManaUpkeep = 2;
         SpellLevel = 1;

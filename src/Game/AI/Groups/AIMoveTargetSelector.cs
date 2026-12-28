@@ -175,13 +175,13 @@ public sealed class AIMoveTargetSelector : EngineObject
         {
             List<int> gaps = [];
             MoveTarget target = _bufferedTargets.GetTarget(0);
-            MapCoordinate transporterLocation = _transporter.GetLocation();
+            MapCoordinate transporterLocation = _transporter.Location;
             int locationX = transporterLocation.X;
             int locationY = transporterLocation.Y;
             int locationMapLevel = transporterLocation.MapLevel;
             MapCoordinate location = new((sbyte)locationX, (sbyte)locationY, (sbyte)locationMapLevel);
             bool isValid;
-            if (ListMovementGaps(GetEngine().StrategicMap, path: target.MovePath, table: MovePointTable, starts: gaps, ends: null) != 0)
+            if (ListMovementGaps(Engine.StrategicMap, path: target.MovePath, table: MovePointTable, starts: gaps, ends: null) != 0)
             {
                 _settings.Reset();
                 _settings.Player = TargetInfo.Player;
@@ -203,7 +203,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                     int positionForX = gaps[gapIndex];
                     PathStep stepForX = target.MovePath[positionForX];
                     _settings.SetDestinationPosition(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel);
-                    isValid = GetEngine().StrategicMap.MoveControl.CanMove(_settings, mode: CanMoveModes.Fast) != -1;
+                    isValid = Engine.StrategicMap.MoveControl.CanMove(_settings, mode: CanMoveModes.Fast) != -1;
                 }
             }
             else
@@ -256,18 +256,18 @@ public sealed class AIMoveTargetSelector : EngineObject
                 mustYield = false;
                 break;
             case Step.WalkMoveFields:
-                _ = GetEngine().StrategicMap.MoveControl.Activate(_settings);
+                _ = Engine.StrategicMap.MoveControl.Activate(_settings);
                 bool processing = true;
                 try
                 {
-                    while (GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0 && processing)
+                    while (Engine.StrategicMap.AIExecutor.ProcessTimeLeft > 0 && processing)
                     {
-                        processing = GetEngine().StrategicMap.MoveControl.Process();
+                        processing = Engine.StrategicMap.MoveControl.Process();
                     }
                 }
                 finally
                 {
-                    GetEngine().StrategicMap.MoveControl.Deactivate();
+                    Engine.StrategicMap.MoveControl.Deactivate();
                 }
 
                 mustYield = processing;
@@ -302,7 +302,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                             if (Mode.Contains(AIMoveTargetSelectorModes.CreateMovePaths))
                             {
                                 target.MovePath = [];
-                                GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, mapLevel: field.HexLevel);
+                                Engine.StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, mapLevel: field.HexLevel);
                                 mustStore = target.MovePath.Count != 0;
                             }
 
@@ -375,16 +375,16 @@ public sealed class AIMoveTargetSelector : EngineObject
                 mustYield = false;
                 break;
             case Step.WalkTransportFields:
-                _ = GetEngine().StrategicMap.MoveControl.Activate(_settings);
+                _ = Engine.StrategicMap.MoveControl.Activate(_settings);
                 try
                 {
-                    while (GetEngine().StrategicMap.MoveControl.Process() && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0)
+                    while (Engine.StrategicMap.MoveControl.Process() && Engine.StrategicMap.AIExecutor.ProcessTimeLeft > 0)
                     {
                     }
                 }
                 finally
                 {
-                    GetEngine().StrategicMap.MoveControl.Deactivate();
+                    Engine.StrategicMap.MoveControl.Deactivate();
                 }
 
                 if (_settings.Status != MoveControlSettingsStatus.Processing)
@@ -424,7 +424,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                                 Data = data,
                                 MovePath = [],
                             };
-                            GetEngine().StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, mapLevel: field.HexLevel);
+                            Engine.StrategicMap.MoveControl.CalculatePath(_settings, path: target.MovePath, field.HexX, field.HexY, mapLevel: field.HexLevel);
                             _ = _bufferedTargets.AddChild(target);
                             found = true;
                         }
@@ -461,7 +461,7 @@ public sealed class AIMoveTargetSelector : EngineObject
         try
         {
             bool mustYield = false;
-            while (!mustYield && !IsDone && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0)
+            while (!mustYield && !IsDone && Engine.StrategicMap.AIExecutor.ProcessTimeLeft > 0)
             {
                 mustYield = ProcessStates();
             }

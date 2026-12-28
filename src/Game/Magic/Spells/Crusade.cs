@@ -20,7 +20,7 @@ public class Crusade : Spell
     // GlobalSpells.pas:1302
     public Crusade(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Crusade)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_crusadeText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_crusadeText);
         SpellType = SpellType.Global;
         BaseManaCost = 0;
         SpellLevel = 4;
@@ -32,13 +32,13 @@ public class Crusade : Spell
     {
         if (executeCount == 0)
         {
-            MapCoordinate location = source.GetLocation();
+            MapCoordinate location = source.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
-            _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+            _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             WorldEffectHexSprite worldEffectHexSprite = strategicMap.AddEffect(WorldEffectType.Crusade);
             worldEffectHexSprite.X = pixelX + 16;
             worldEffectHexSprite.Y = pixelY + 16;
@@ -53,11 +53,11 @@ public class Crusade : Spell
                 party = new ArmyHexSprite(null) { Holder = CreationHolder() };
                 party.Army.SetPlayer(PlayerId.Independent);
                 count = 1;
-                unitIndex = GetEngine().StrategicMap.Random(1);
+                unitIndex = Engine.StrategicMap.Random(1);
                 for (int j = 0; j <= count - 1; j++)
                 {
                     newUnit = new Unit(null) { Holder = CreationHolder() };
-                    newUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(LargeUnitResourceIds[unitIndex]));
+                    newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(LargeUnitResourceIds[unitIndex]));
                     _ = newUnit.ExpandAbility(AbilityId.Crusader);
                     _ = party.Army.AddUnit(newUnit);
                     newUnit.EndCreationHold();
@@ -74,12 +74,12 @@ public class Crusade : Spell
                 {
                     party = new ArmyHexSprite(null) { Holder = CreationHolder() };
                     party.Army.SetPlayer(PlayerId.Independent);
-                    count = GetEngine().StrategicMap.Random(3) + 4;
+                    count = Engine.StrategicMap.Random(3) + 4;
                     for (int j = 0; j <= count - 1; j++)
                     {
                         newUnit = new Unit(null) { Holder = CreationHolder() };
-                        unitIndex = GetEngine().StrategicMap.Random(2);
-                        newUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(FootUnitResourceIds[unitIndex]));
+                        unitIndex = Engine.StrategicMap.Random(2);
+                        newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(FootUnitResourceIds[unitIndex]));
                         _ = newUnit.ExpandAbility(AbilityId.Crusader);
                         _ = party.Army.AddUnit(newUnit);
                         newUnit.EndCreationHold();
@@ -93,7 +93,7 @@ public class Crusade : Spell
 
                 party = new ArmyHexSprite(null) { Holder = CreationHolder() };
                 party.Army.SetPlayer(PlayerId.Independent);
-                unitIndex = GetEngine().StrategicMap.Random(3);
+                unitIndex = Engine.StrategicMap.Random(3);
                 count = 2;
                 if (unitIndex == 2)
                 {
@@ -103,7 +103,7 @@ public class Crusade : Spell
                 for (int j = 0; j <= count - 1; j++)
                 {
                     newUnit = new Unit(null) { Holder = CreationHolder() };
-                    newUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(MountedUnitResourceIds[unitIndex]));
+                    newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(MountedUnitResourceIds[unitIndex]));
                     _ = newUnit.ExpandAbility(AbilityId.Crusader);
                     _ = party.Army.AddUnit(newUnit);
                     newUnit.EndCreationHold();
@@ -115,8 +115,8 @@ public class Crusade : Spell
                 }
             }
 
-            GetEngine().GamePack.SpellControl[SpellId].CastingDone(source, mana: tokenEvent.EventMana);
-            _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(0);
+            Engine.GamePack.SpellControl[SpellId].CastingDone(source, mana: tokenEvent.EventMana);
+            _ = Engine.GamePack.SpellControl[SpellId].CastSounds.Play(0);
         }
 
         return false;
@@ -126,11 +126,11 @@ public class Crusade : Spell
     public override bool Activate(Troop source)
     {
         _ = base.Activate(source);
-        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             SpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
+            TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
             tokenControl.AddEvent(tokenEvent);
             return true;
         }
@@ -143,12 +143,12 @@ public class Crusade : Spell
     // GlobalSpells.pas:1313
     public bool PlaceParty(Troop source, ArmyHexSprite party)
     {
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         int radiusToHexNumber = HexGeometry.RadiusToHexNumber(5);
-        (int targetX, int targetY) = HexGeometry.CenterHexNumberToHex(hexNumber: GetEngine().StrategicMap.Random(radiusToHexNumber), hexX: x, hexY: y);
+        (int targetX, int targetY) = HexGeometry.CenterHexNumberToHex(hexNumber: Engine.StrategicMap.Random(radiusToHexNumber), hexX: x, hexY: y);
         if (party.Place(targetX.TruncateToSByte(), targetY.TruncateToSByte(), mapLevel, mode: ArmyPlaceModes.Safe | ArmyPlaceModes.ScanArea))
         {
             party.Activate();
@@ -156,10 +156,10 @@ public class Crusade : Spell
             int hexLevel = party.HexLevel;
             int hexY = party.HexY;
             int hexX = party.HexX;
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (strategicMap.Watching(hexX, hexY, mapLevel: hexLevel, radius: 0))
             {
-                GamePack gamePack = GetEngine().GamePack;
+                GamePack gamePack = Engine.GamePack;
                 if (gamePack.SpellControl[SpellId.WarpParty].CastImages.GetImageSequence(0) is not null)
                 {
                     // { Original uses Warp Party's images for Crusade parties. }

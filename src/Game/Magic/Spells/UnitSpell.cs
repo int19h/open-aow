@@ -46,7 +46,7 @@ public class UnitSpell : Spell
     {
         if (AIValue is not null && source.Owner is Army)
         {
-            bool canCast = AIRequestCastSpellExpense(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: 0);
+            bool canCast = AIRequestCastSpellExpense(source, budget: CastingManaWithOriginalSlip, mana: ManaUpkeep, upkeep: 0);
             canCast = canCast && source.Owner is Army;
             canCast = canCast && source.CanCastSpell(SpellId).IsAllowed;
             if (canCast && AIRetrieveOptimalTargetUnit(source, targets: source.OwnerUnits) is { } best)
@@ -64,8 +64,8 @@ public class UnitSpell : Spell
     {
         if (source.CanCastSpell(SpellId).IsAllowed)
         {
-            _ = AICastSpellExpenseMade(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: 0);
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
+            _ = AICastSpellExpenseMade(source, budget: CastingManaWithOriginalSlip, mana: ManaUpkeep, upkeep: 0);
+            if (source.CanCastSpellInstantly(SpellId, mana: CastingManaWithOriginalSlip).IsAllowed)
             {
                 if (source.Owner is IHeroHolder)
                 {
@@ -74,10 +74,10 @@ public class UnitSpell : Spell
                 else if (AIRetrieveOptimalTargetUnit(source, targets: source.OwnerUnits) is { } best)
                 {
                     UnitSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-                    tokenEvent.Initialize(SpellId, source, targets: null, mana: GetCastingManaWithOriginalSlip());
+                    tokenEvent.Initialize(SpellId, source, targets: null, mana: CastingManaWithOriginalSlip);
                     tokenEvent.TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player));
                     tokenEvent.TargetUnitIds.Add(best.Troop.UnitId);
-                    TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+                    TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
                     tokenControl.AddEvent(tokenEvent);
                     return true;
                 }
@@ -88,7 +88,7 @@ public class UnitSpell : Spell
             }
             else
             {
-                if (source.GetCastingSpellId() != SpellId)
+                if (source.CastingSpellId != SpellId)
                 {
                     _ = source.ExecuteStartCasting(SpellId);
                     return true;
@@ -116,17 +116,17 @@ public class UnitSpell : Spell
                 if (source.Owner is IHeroHolder)
                 {
                     using UnitUserList empty = new(null) { Holder = CreationHolder() };
-                    GetEngine().LocalInput.ChooseSpellTargets(CreateCaster(source, targets: empty.Units));
+                    Engine.LocalInput.ChooseSpellTargets(CreateCaster(source, targets: empty.Units));
                 }
                 else
                 {
-                    GetEngine().LocalInput.ChooseSpellTargets(CreateCaster(source, targets: source.OwnerUnits));
+                    Engine.LocalInput.ChooseSpellTargets(CreateCaster(source, targets: source.OwnerUnits));
                 }
             }
             else
             {
-                SetupTargetSelection(source, control: GetEngine().StrategicMap.TargetSelection);
-                GetEngine().StrategicMap.TargetSelection.Activate();
+                SetupTargetSelection(source, control: Engine.StrategicMap.TargetSelection);
+                Engine.StrategicMap.TargetSelection.Activate();
             }
 
             return true;
@@ -149,7 +149,7 @@ public class UnitSpell : Spell
             UnitSpellCombatAction action = new(null) { Holder = CreationHolder(), SpellId = SpellId, SourceId = source.Id, TargetId = target.Id };
             if (chargeMana)
             {
-                action.Mana = GetCastingManaWithOriginalSlip();
+                action.Mana = CastingManaWithOriginalSlip;
             }
 
             return action;
@@ -170,9 +170,9 @@ public class UnitSpell : Spell
     // Spells.PAS:1228
     public virtual int ValidateUnitSelection(Troop? source, UnitUserList targets, int selection)
     {
-        int count = targets.GetCount();
+        int count = targets.Count;
         selection &= SelectionMasks[count];
-        for (int unitIndex = 0, last = targets.GetCount() - 1; unitIndex <= last; unitIndex++)
+        for (int unitIndex = 0, last = targets.Count - 1; unitIndex <= last; unitIndex++)
         {
             if ((selection & (1 << unitIndex)) != 0)
             {
@@ -205,7 +205,7 @@ public class UnitSpell : Spell
         caster.TargetUnits.SortUnits();
         caster.AllowMultipleTargets = AllowMultipleTargets;
         caster.ValidSelection = 0;
-        for (int unitIndex = caster.TargetUnits.GetCount() - 1; unitIndex >= 0; unitIndex--)
+        for (int unitIndex = caster.TargetUnits.Count - 1; unitIndex >= 0; unitIndex--)
         {
             if (ValidTargetUnit(source, target: caster.TargetUnits.GetUnit(unitIndex)))
             {
@@ -218,8 +218,8 @@ public class UnitSpell : Spell
     public virtual bool CastSpell(Troop source, UnitUserList targets)
     {
         ResetTargetSelection();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
+        StrategicMap strategicMap = Engine.StrategicMap;
+        if (!strategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             UnitSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             tokenEvent.Initialize(mana: source.CastingMana(this), spellId: SpellId, source: source, targets: targets);
@@ -239,7 +239,7 @@ public class UnitSpell : Spell
     // Spells.PAS:1346
     public virtual void TargetPartySelected(Troop source, ArmyHexSprite party)
     {
-        IPlayerInput input = GetEngine().LocalInput;
+        IPlayerInput input = Engine.LocalInput;
         input.ChooseSpellTargets(CreateCaster(source, targets: party.Army.Units));
     }
 
@@ -285,7 +285,7 @@ public class UnitSpell : Spell
             {
                 if (action.Mana != 0 && combat.Status.Contains(CombatStatuses.Executing))
                 {
-                    GetEngine().GamePack.SpellControl[SpellId].CombatCastingDone(source, action.Mana);
+                    Engine.GamePack.SpellControl[SpellId].CombatCastingDone(source, action.Mana);
                 }
             }
         }
@@ -297,7 +297,7 @@ public class UnitSpell : Spell
         CombatObject? source = combat.CombatData.FindId(action.SourceId);
         if (source is CombatUnit && action.Mana != 0 && combat.Status.Contains(CombatStatuses.Executing))
         {
-            GetEngine().GamePack.SpellControl[SpellId].CombatCastingDone(source, mana: action.Mana);
+            Engine.GamePack.SpellControl[SpellId].CombatCastingDone(source, mana: action.Mana);
         }
     }
 
@@ -317,7 +317,7 @@ public class UnitSpell : Spell
         List<SpellTarget> list = [];
         for (int i = 0, last = targets.Count - 1; i <= last; i++)
         {
-            if (ValidTargetUnit(source, target: targets.GetUnit(i)) && targets.GetUnit(i).GetUnitType() != UnitType.Machine)
+            if (ValidTargetUnit(source, target: targets.GetUnit(i)) && targets.GetUnit(i).UnitType != UnitType.Machine)
             {
                 int targetPriority = targets.GetUnit(i).UnitLevel + (AIValue ?? OriginalNoAIValue);
                 list.Add(new SpellTarget(targets.GetUnit(i), Priority: targetPriority));
@@ -336,7 +336,7 @@ public class UnitSpell : Spell
     // Spells.PAS:1269
     public bool OnValidateTarget(TargetSelectionControl control, sbyte x, sbyte y, sbyte mapLevel)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (control.Source is Troop { IsInPlay: true } source)
         {
             if (strategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
@@ -367,7 +367,7 @@ public class UnitSpell : Spell
                 case TargetSelectionChange.Selected:
                     if (control.Target.IsPlaced)
                     {
-                        ArmyHexSprite? party = GetEngine().StrategicMap.MapContainer.GetField(control.Target.X, control.Target.Y, control.Target.MapLevel).GetArmyHexSprite();
+                        ArmyHexSprite? party = Engine.StrategicMap.MapContainer.GetField(control.Target.X, control.Target.Y, control.Target.MapLevel).GetArmyHexSprite();
                         if (party is not null && ValidTargetParty(source, party))
                         {
                             TargetPartySelected(source, party);
@@ -390,7 +390,7 @@ public class UnitSpell : Spell
     // Spells.PAS:1310
     public void ResetTargetSelection()
     {
-        TargetSelectionControl targetSelectionControl = GetEngine().StrategicMap.TargetSelection;
+        TargetSelectionControl targetSelectionControl = Engine.StrategicMap.TargetSelection;
         targetSelectionControl.Changed -= TargetSelection_Changed;
         targetSelectionControl.Deactivate();
     }
@@ -410,18 +410,18 @@ public class UnitSpell : Spell
             control.Range = 0;
         }
 
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         control.SourceLocation = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
         control.Changed += TargetSelection_Changed;
         control.SetValidateTargetHandler(OnValidateTarget);
-        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_selectTargetPartyFormat), arguments: [SpellName]);
+        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_selectTargetPartyFormat), arguments: [SpellName]);
         control.Text.Text = format;
         control.Title = SpellName;
-        control.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
-        GamePack gamePack = GetEngine().GamePack;
+        control.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
+        GamePack gamePack = Engine.GamePack;
         control.SourceImage = gamePack.SpellControl[SpellId].CastImages.GetImageSequence(20)!.GetPreviewImage();
         control.ValidTargetImage = gamePack.SpellControl[SpellId].CastImages.GetImageSequence(21)!.GetPreviewImage();
         control.InvalidTargetImage = gamePack.SpellControl[SpellId].CastImages.GetImageSequence(22)!.GetPreviewImage();

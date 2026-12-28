@@ -82,7 +82,7 @@ public class AIRecruitmentGroupFinder : AIGroupTask
     // AIGroup.pas:1998
     public void RecruitGroupFoundEvent(MoveTarget target)
     {
-        ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(target.Location.X, target.Location.Y, target.Location.MapLevel).GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(target.Location.X, target.Location.Y, target.Location.MapLevel).GetArmyHexSprite();
         if (armyHexSprite is not null)
         {
             for (int i = armyHexSprite.Army.Units.Count - 1; i >= 0; i--)
@@ -100,7 +100,7 @@ public class AIRecruitmentGroupFinder : AIGroupTask
                     };
                     if (_mode.Contains(Modes.CalculateMovePathBfs))
                     {
-                        group.PathStrength = AbilityRules.GetMovePathBattleFieldStrength(_control.Group.Player, _control.Group.IndependentRelation, target.MovePath, _targetRange, _range, _step, engine: GetEngine());
+                        group.PathStrength = AbilityRules.GetMovePathBattleFieldStrength(_control.Group.Player, _control.Group.IndependentRelation, target.MovePath, _targetRange, _range, _step, engine: Engine);
                     }
 
                     _control.RecruitmentGroupFoundEvent(group);

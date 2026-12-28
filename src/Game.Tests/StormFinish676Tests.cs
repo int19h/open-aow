@@ -43,7 +43,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         Hero caster = PlaceCaster(map);
-        Cast(map, caster, spellId: SpellId.FireStorm, target: caster.GetLocation());
+        Cast(map, caster, spellId: SpellId.FireStorm, target: caster.Location);
         RunStorm(form, report, caster);
         Assert.True(caster.HasLeftGame, userMessage: report.ToString());
         AssertWindowsOpen(form, report);
@@ -57,7 +57,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         PlayerId human = map.SeatedPlayer!.Value;
         Hero caster = PlaceCaster(map);
         Leader leader = map.Players.GetPlayers(human).Leader!;
-        MapCoordinate place = leader.GetLocation();
+        MapCoordinate place = leader.Location;
         _ = report.AppendLine($"leader at {place}");
         leader.SetHitPoints(1);
         Cast(map, caster, spellId: SpellId.FireStorm, target: place with { MapLevel = 0 });
@@ -80,7 +80,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         map.Players.GetPlayers(human).MagicControl.CheatEnabled = true;
         Leader leader = map.Players.GetPlayers(human).Leader!;
         leader.SetHitPoints(1);
-        Cast(map, caster: leader, spellId: SpellId.FireStorm, target: leader.GetLocation());
+        Cast(map, caster: leader, spellId: SpellId.FireStorm, target: leader.Location);
         RunStorm(form, report, caster: leader);
         Assert.True(leader.HasLeftGame, userMessage: report.ToString());
         Run(form, count: 5);
@@ -94,7 +94,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         Hero caster = PlaceCaster(map);
-        MapCoordinate place = caster.GetLocation();
+        MapCoordinate place = caster.Location;
         FailingTarget failing = new() { Holder = map };
         Assert.True(map.PlaceHex(failing, place.X, place.Y, mapLevel: 0));
         Cast(map, caster, spellId: SpellId.IceStorm, target: place);
@@ -117,7 +117,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
         Hero caster = PlaceCaster(map);
-        MapCoordinate place = caster.GetLocation();
+        MapCoordinate place = caster.Location;
         foreach (SpellId spellId in new[] { SpellId.FireStorm, SpellId.IceStorm, SpellId.DeathStorm, SpellId.DivineStorm, SpellId.LightningStorm, SpellId.Pestilence })
         {
             foreach (int frameCount in new[] { -1, 0, 5, 100 })
@@ -171,7 +171,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
         Hero caster = PlaceCaster(map);
-        Cast(map, caster, spellId: SpellId.IceStorm, target: caster.GetLocation());
+        Cast(map, caster, spellId: SpellId.IceStorm, target: caster.Location);
         Run(form, count: 5);
         QueueWindow(map, reported: static () => { });
         Note(form, report, label: "in the storm");
@@ -198,7 +198,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
         Hero caster = PlaceCaster(map);
-        MapCoordinate place = caster.GetLocation();
+        MapCoordinate place = caster.Location;
         foreach (SpellId spellId in new[] { SpellId.FireStorm, SpellId.IceStorm, SpellId.DeathStorm, SpellId.DivineStorm, SpellId.LightningStorm, SpellId.Pestilence })
         {
             Storm storm = ui.Engine.GamePack.SpellControl.GetSpell<StormSpell>(spellId).CreateStorm();
@@ -294,10 +294,10 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         StrategicMap map = form.UI.Engine.StrategicMap;
         PlaySimultaneously(form);
         Hero caster = PlaceCaster(map);
-        MapCoordinate target = caster.GetLocation();
+        MapCoordinate target = caster.Location;
         caster.SetHitPoints(100);
         WaitingEvent waiting = AddWaitingEvent(form);
-        StormSpell spell = map.GetEngine().GamePack.SpellControl.GetSpell<StormSpell>(SpellId.LightningStorm);
+        StormSpell spell = map.Engine.GamePack.SpellControl.GetSpell<StormSpell>(SpellId.LightningStorm);
         Assert.True(spell.Activate(caster));
         Click(map, target);
         Assert.False(map.TargetSelection.Status.Contains(TargetSelectionStatuses.Activated));
@@ -496,7 +496,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
                 {
                     foreach (MapCoordinate place in burning)
                     {
-                        Assert.NotNull(map.GetEngine().GamePack.FireControl.PlaceFire(place.X, place.Y, mapLevel: place.MapLevel, fireType: FireType.Large));
+                        Assert.NotNull(map.Engine.GamePack.FireControl.PlaceFire(place.X, place.Y, mapLevel: place.MapLevel, fireType: FireType.Large));
                     }
 
                     throw new InvalidOperationException("no move");
@@ -837,7 +837,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         };
         Cross(map, army, move: failing, start, middle, target);
         Run(form, count: 100);
-        MapCoordinate place = walker.GetLocation();
+        MapCoordinate place = walker.Location;
         _ = report.AppendLine($"start {Describe(map, location: start)} middle {Describe(map, location: middle)} walker at {place} {Describe(map, location: place)}");
         Assert.Equal(1, actual: failing.StopCount);
         Assert.Equal($"{ally}/1/None", actual: Describe(map, location: start));
@@ -870,7 +870,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
             _ = PlaceArmyAt(map, player: PlayerId.Independent, place: target);
         }
 
-        map.GetEngine().Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
+        map.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
         MoveArmyTokenEvent move = isCombat ? new CrossingCombatMove() { Holder = map, OnTheWay = Block } : new CrossingMove() { Holder = map, OnTheWay = Block };
         Cross(map, army, move: move, start, middle, target);
         Run(form, count: 200);
@@ -1058,7 +1058,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         Hero caster = PlaceCaster(map);
-        MapCoordinate location = caster.GetLocation();
+        MapCoordinate location = caster.Location;
         (GlobalTargetSpellTokenEvent TokenEvent, SpellId SpellId)[] spells =
         [
             (new TornadoTokenEvent(null) { Holder = map }, SpellId.Tornado),
@@ -1069,7 +1069,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         foreach ((GlobalTargetSpellTokenEvent tokenEvent, SpellId spellId) in spells)
         {
             tokenEvent.Initialize(spellId, playerIndex: caster.Player, sourceId: caster.UnitId, mana: 0);
-            tokenEvent.SetLocation(location);
+            tokenEvent.Location = location;
             Assert.True(tokenEvent.Process(caster, executeCount: 0));
             Assert.True(map.DynamicFixedVisibleHexSprite.Count > countBefore);
             tokenEvent.Dispose();
@@ -1193,7 +1193,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     // The first visible hex that takes the pad of the altar and has free grass in its range.
     private static AltarOfIce PlaceAltar(StrategicMap map)
     {
-        AltarOfIce.Resource resource = map.GetEngine().GamePack.MapObjectResourceList.FindChild<AltarOfIce.Resource>(AltarOfIce.Resource.ClassId)!;
+        AltarOfIce.Resource resource = map.Engine.GamePack.MapObjectResourceList.FindChild<AltarOfIce.Resource>(AltarOfIce.Resource.ClassId)!;
         MapLevel level = map.MapContainer.GetMapLevel(0);
         (int grassX, int grassY) = FindFreeGrass(map);
         for (int y = 6; y < level.Height - 6; y++)
@@ -1330,7 +1330,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         PlayerId human = map.SeatedPlayer!.Value;
         map.Players.GetPlayers(human).MagicControl.CheatEnabled = true;
         Hero hero = new(null) { Holder = map, Player = human, HeroName = "Caster" };
-        hero.SetHeroResourceIndex(Enumerable.Range(1, count: 50).First(index => map.GetEngine().GamePack.HeroResources.GetHeroResource(index) is not null));
+        hero.SetHeroResourceIndex(Enumerable.Range(1, count: 50).First(index => map.Engine.GamePack.HeroResources.GetHeroResource(index) is not null));
         _ = PlaceArmy(map, player: human, troop: hero);
         hero.SetHitPoints(1);
         return hero;
@@ -1338,7 +1338,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
 
     private static void Cast(StrategicMap map, Hero caster, SpellId spellId, MapCoordinate target)
     {
-        StormSpell spell = map.GetEngine().GamePack.SpellControl.GetSpell<StormSpell>(spellId);
+        StormSpell spell = map.Engine.GamePack.SpellControl.GetSpell<StormSpell>(spellId);
         Assert.True(spell.ExecuteStormSpell(caster, target.X, target.Y, mapLevel: target.MapLevel));
     }
 
@@ -1436,14 +1436,14 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
 
     private static Unit NewWalker(StrategicMap map, PlayerId player)
     {
-        UnitResourceList resources = map.GetEngine().GamePack.UnitResources;
+        UnitResourceList resources = map.Engine.GamePack.UnitResources;
         for (int i = 0; i < resources.Count; i++)
         {
             if (resources.GetUnitResourceOrNull(i) is { } resource)
             {
                 Unit unit = new(null) { Holder = map, Player = player };
                 unit.SetUnitResource(resource);
-                if (unit.GetMoveTypes() == MoveTypes.Walking)
+                if (unit.MoveTypes == MoveTypes.Walking)
                 {
                     return unit;
                 }

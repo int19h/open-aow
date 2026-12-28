@@ -98,7 +98,7 @@ public class OwningNode : CustomNode
     }
 
     // Engine.pas:2879. The base constructor and the disposal of a half-built node ask for the count before the list exists.
-    public override int GetCount() => _children?.Count ?? 0;
+    public override int Count => _children?.Count ?? 0;
 
     // Engine.pas:2819
     public override void DestroyAllChildren()

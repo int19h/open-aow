@@ -44,7 +44,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
     // GlobalEnchantmentSpells.pas:1090
     public void Setup()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Width = strategicMap.MapContainer.Width;
         Height = strategicMap.MapContainer.Height;
         sbyte[] originalTerrain = OriginalTerrain;
@@ -56,7 +56,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
     // GlobalEnchantmentSpells.pas:1098
     public void Flood()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         using HeldLock mapChangedLock = strategicMap.LockMapChangedEventUntilRedraw();
         MapLevel mapLevel = strategicMap.MapContainer.GetMapLevel(0);
         // Issue 518 (docs/specs/deviations.md section 25): a neighbour off the level is skipped. The
@@ -126,7 +126,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
     // GlobalEnchantmentSpells.pas:1160
     public void Restore()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         using HeldLock mapChangedLock = strategicMap.LockMapChangedEventUntilRedraw();
         MapLevel mapLevel = strategicMap.MapContainer.GetMapLevel(0);
         int index;
@@ -150,7 +150,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
             }
         }
 
-        MapObjectResourceList resources = GetEngine().GamePack.MapObjectResourceList;
+        MapObjectResourceList resources = Engine.GamePack.MapObjectResourceList;
         DelphiList<MapObjectResource> candidates = [];
         for (int y = 1, last = mapLevel.Height - 1; y <= last; y++)
         {
@@ -163,7 +163,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
                     mapField = mapLevel.GetField(x, y);
                     if ((byte)overlay is 4 or 5)
                     {
-                        _ = GetEngine().GamePack.RoadControl.Place(GetEngine().StrategicMap.MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: mapField.TryGetTerrain());
+                        _ = Engine.GamePack.RoadControl.Place(Engine.StrategicMap.MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: mapField.TryGetTerrain());
                     }
                     else
                     {
@@ -180,7 +180,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
                         if (candidates.Count != 0)
                         {
                             // The index is below the count, and the list holds no empty slot.
-                            _ = candidates[GetEngine().StrategicMap.Random(candidates.Count)]!.PlaceResourceUser(GetEngine().StrategicMap, x.TruncateToSByte(), y.TruncateToSByte(), 0);
+                            _ = candidates[Engine.StrategicMap.Random(candidates.Count)]!.PlaceResourceUser(Engine.StrategicMap, x.TruncateToSByte(), y.TruncateToSByte(), 0);
                         }
                     }
                 }

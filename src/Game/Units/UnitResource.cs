@@ -142,9 +142,9 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
     // UnitRes.PAS:188
     public override bool DropUnit(int hexX, int hexY, int hexLevel)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         PlayerId? player = strategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
-            ? strategicMap.MapContainer.GetField(hexX, hexY, hexLevel).GetPlayer() ?? GetEngine().StrategicMap.EditorPlayer
+            ? strategicMap.MapContainer.GetField(hexX, hexY, hexLevel).GetPlayer() ?? Engine.StrategicMap.EditorPlayer
             : null;
 
         Unit unit = new(null) { Holder = CreationHolder() };
@@ -158,13 +158,16 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
     public override int GetObtainValue() => ObtainValue;
 
     // UnitRes.PAS:102
-    public MoveTypes GetMoveTypes() => Abilities[(int)Unit.Rank.None].GetAbilityMoveTypesAll();
+    public MoveTypes MoveTypes => Abilities[(int)Unit.Rank.None].AbilityMoveTypesAll;
 
     // UnitRes.PAS:111
-    public int GetTransportCapacity()
+    public int TransportCapacity
     {
-        int result = GetEngine().GamePack.AbilityControl[AbilityId.Transport].GetLevel(Abilities[(int)Unit.Rank.None]).TruncateToByte();
-        return result < _transportCapacity ? _transportCapacity : result;
+        get
+        {
+            int result = Engine.GamePack.AbilityControl[AbilityId.Transport].GetLevel(Abilities[(int)Unit.Rank.None]).TruncateToByte();
+            return result < _transportCapacity ? _transportCapacity : result;
+        }
     }
 
     // UnitRes.PAS:141

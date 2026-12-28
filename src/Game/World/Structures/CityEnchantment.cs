@@ -35,7 +35,7 @@ public class CityEnchantment : GlobalEnchantment
     public CityEnchantment(CustomNode? owner) : base(owner) => EnchantmentMode &= ~(GlobalEnchantmentModes.TrueGlobal | GlobalEnchantmentModes.Owned);
 
     // City.pas:2762
-    public override string GetName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_cityEnchantmentIdTexts[(int)CityEnchantmentId]);
+    public override string GetName() => AbilityRules.TranslateResourceString(Engine, text: s_cityEnchantmentIdTexts[(int)CityEnchantmentId]);
 
     // City.pas:2739
     public override MapCoordinate GetLocation() => new(X: EnchantmentLocation.X, Y: EnchantmentLocation.Y, MapLevel: EnchantmentLocation.MapLevel);
@@ -72,7 +72,7 @@ public class CityEnchantment : GlobalEnchantment
     public City GetCity() => FindCity()!;
 
     /// <summary>The city at the location of the enchantment, or null when none stands there.</summary>
-    public City? FindCity() => GetEngine().StrategicMap.MapContainer.GetField(EnchantmentLocation.X, EnchantmentLocation.Y, EnchantmentLocation.MapLevel).FindNoneTransparentHexSprite<City>();
+    public City? FindCity() => Engine.StrategicMap.MapContainer.GetField(EnchantmentLocation.X, EnchantmentLocation.Y, EnchantmentLocation.MapLevel).FindNoneTransparentHexSprite<City>();
 
     private static readonly ImmutableArray<string> s_cityEnchantmentIdTexts = [GameText.FountainOfLifeText, GameText.GoldRushText, GameText.AntiMagicShellText, GameText.WarmongerText];
 

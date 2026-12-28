@@ -239,7 +239,8 @@ public sealed class QueryFold2Tests
     {
         public override Alignment GetAlignment() => alignment;
         public override bool GetAbilityEnabled(AbilityId abilityId) => flying && abilityId == AbilityId.Flying;
-        public override DamageTypes GetImmunityTypes() => immunity;
+
+        public override DamageTypes ImmunityTypes => immunity;
     }
 
     private sealed class FaceTroop(CustomNode? owner) : Troop(owner)

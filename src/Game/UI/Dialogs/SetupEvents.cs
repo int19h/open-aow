@@ -60,7 +60,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     // aowSetupEvents.pas:84
     public void UpdatePlayerName(string name)
     {
-        if (SetupControl.GetRemote() && DirectPlay.Connected)
+        if (SetupControl.IsRemote && DirectPlay.Connected)
         {
             DirectPlay.PlayerName = name;
         }
@@ -242,7 +242,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     {
         UI.General.Manager.Aligned = false;
         UI.ScenarioSetup.ScenarioSetupPanel.Visible = false;
-        if (SetupControl.GetRemote())
+        if (SetupControl.IsRemote)
         {
             UI.SynchronizeDialog.Window.Visible = true;
         }
@@ -278,7 +278,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     {
         if (UI.ScenarioSetup.SetupControlOrNull is not null)
         {
-            if (UI.ScenarioSetup.SetupControl.GetHost())
+            if (UI.ScenarioSetup.SetupControl.IsHost)
             {
                 UI.ScenarioSetup.SetupControl.DisconnectPlayer(id);
             }

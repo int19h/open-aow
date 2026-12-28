@@ -1,4 +1,5 @@
 // Translated from AoWE.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
 
 using Aow.Game.World.Map;
@@ -15,6 +16,7 @@ public sealed class MoveSettings(CustomNode? owner) : EngineObject(owner)
     public int MovePoints { get; set; }
     public int Moves { get; set; }
 
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and the property getter multiplies it by the remaining path length.")]
     private readonly int _priority = 1;
 
     public int Selection { get; set; }
@@ -25,5 +27,5 @@ public sealed class MoveSettings(CustomNode? owner) : EngineObject(owner)
     public MapCoordinate MoveLocation => Path.Count > MovePosition && MovePosition >= 0 ? Path.List[MovePosition].Location : MapCoordinate.None;
 
     // Structur.PAS:4034
-    public int GetMovePrio() => (Path.Count - MovePosition) * _priority;
+    public int MovePrio => (Path.Count - MovePosition) * _priority;
 }

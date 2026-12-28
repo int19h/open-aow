@@ -124,7 +124,7 @@ public sealed class InvariantWorld
             return result;
         }
 
-        int count = players.GetCount();
+        int count = players.Count;
         for (int i = 0; i < count; i++)
         {
             if (players.GetChild(i) is Player player)
@@ -144,7 +144,7 @@ public sealed class InvariantWorld
             return result;
         }
 
-        int count = manager.GetCount();
+        int count = manager.Count;
         for (int i = 0; i < count; i++)
         {
             if (manager.GetChild(i) is AIGroup group)
@@ -196,12 +196,12 @@ public sealed class InvariantWorld
             return result;
         }
 
-        for (int i = 0; i < structures.GetCount(); i++)
+        for (int i = 0; i < structures.Count; i++)
         {
             EngineObject? child = structures.GetRawChild(i);
             if (child is ExplorationSite site)
             {
-                result.Add((site, site.GetDefenders()));
+                result.Add((site, site.Defenders));
             }
 
             if (child is Dungeon dungeon)

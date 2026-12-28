@@ -74,12 +74,15 @@ public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryIm
     }
 
     // ImageLib.pas:2928
-    public override Rect GetVisualDimensions()
+    public override Rect VisualDimensions
     {
-        int left = Xshift + _spriteX;
-        int top = Yshift + _spriteY;
-        Rect dimensions = new() { Left = left, Right = left + _spriteWidth, Top = top, Bottom = top + _spriteHeight };
-        return dimensions;
+        get
+        {
+            int left = Xshift + _spriteX;
+            int top = Yshift + _spriteY;
+            Rect dimensions = new() { Left = left, Right = left + _spriteWidth, Top = top, Bottom = top + _spriteHeight };
+            return dimensions;
+        }
     }
 
     // ImageLib.pas:2936

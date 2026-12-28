@@ -9,7 +9,7 @@ public class Remedy : UnitSpell
     // UnitSpells.pas:424
     public Remedy(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Remedy)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_remedyText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_remedyText);
         BaseManaCost = 5;
         SpellLevel = 1;
         MagicSphere = MagicSphere.Cosmos;
@@ -21,7 +21,7 @@ public class Remedy : UnitSpell
     public override bool ValidTargetUnit(Troop source, Troop target)
     {
         bool result = base.ValidTargetUnit(source, target);
-        return result && (target.GetHitPoints() != target.GetHits() || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.Stunned) || target.GetAbilityEnabled(AbilityId.Panicked) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Cursed) || target.GetAbilityEnabled(AbilityId.Burning));
+        return result && (target.GetHitPoints() != target.Hits || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.Stunned) || target.GetAbilityEnabled(AbilityId.Panicked) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Cursed) || target.GetAbilityEnabled(AbilityId.Burning));
     }
 
     // UnitSpells.pas:436
@@ -30,9 +30,9 @@ public class Remedy : UnitSpell
         if (ValidTargetUnit(source, target))
         {
             int hitPoints = target.GetHitPoints() + 5;
-            if (hitPoints > target.GetHits())
+            if (hitPoints > target.Hits)
             {
-                hitPoints = target.GetHits();
+                hitPoints = target.Hits;
             }
 
             target.SetHitPoints((sbyte)hitPoints);

@@ -57,7 +57,7 @@ public sealed class AbilityControl : EngineObject
     }
 
     // Ability.PAS:2061
-    public int GetCount() => Abilities.Count;
+    public int Count => Abilities.Count;
 
     // Ability.PAS:2078
     public void RegisterAbility(Ability ability)

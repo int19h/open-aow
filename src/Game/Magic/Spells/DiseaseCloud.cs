@@ -13,7 +13,7 @@ public class DiseaseCloud : CombatSpell
     // CombatSpells.pas:1146
     public DiseaseCloud(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DiseaseCloud)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_diseaseCloudText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_diseaseCloudText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,

@@ -160,7 +160,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
         TerrainMapObjectResource? result;
         if (candidates.Count != 0)
         {
-            int random = Resource.GetEngine().Random.Next(candidates.Count);
+            int random = Resource.Engine.Random.Next(candidates.Count);
             result = candidates.List[random];
         }
         else

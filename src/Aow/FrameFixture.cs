@@ -420,10 +420,10 @@ internal sealed class FrameFixture
             if (CurrentMap() is { } world)
             {
                 List<object> heroes = [];
-                for (int i = 0; i < world.HeroControl.GetCount(); i++)
+                for (int i = 0; i < world.HeroControl.Count; i++)
                 {
                     Hero hero = world.HeroControl[i];
-                    MapCoordinate coordinate1 = hero.GetLocation();
+                    MapCoordinate coordinate1 = hero.Location;
                     sbyte x = checked((sbyte)coordinate1.X);
                     sbyte y = checked((sbyte)coordinate1.Y);
                     sbyte level = checked((sbyte)coordinate1.MapLevel);
@@ -451,7 +451,7 @@ internal sealed class FrameFixture
                 {
                     List<object> players = [];
                     List<object> cities = [];
-                    for (int playerIndex = 0; playerIndex < world.Players.GetCount(); playerIndex++)
+                    for (int playerIndex = 0; playerIndex < world.Players.Count; playerIndex++)
                     {
                         Player player = world.Players.GetPlayers(playerIndex);
                         players.Add(new { index = playerIndex, units = player.GetUnitCount(), gold = player.Gems });
@@ -478,7 +478,7 @@ internal sealed class FrameFixture
                 HexSpriteMapViewer viewer = form.UI.MapWindow.MapViewer;
                 List<object> units = [];
                 CombatData data = combatMap.Combat.CombatData;
-                for (int i = 0; i < data.GetCount(); i++)
+                for (int i = 0; i < data.Count; i++)
                 {
                     if (data.GetObjects(i) is TacticalBattleUnit unit && unit.UnitHexSpriteOrNull is { } sprite)
                     {
@@ -489,7 +489,7 @@ internal sealed class FrameFixture
                             FCombatPlayer = unit.CombatPlayer?.Index ?? -1,
                             FMovePoints = unit.MovePoints,
                             status = (ulong)unit.Status,
-                            hits = (sbyte)unit.Troop.GetHits(),
+                            hits = (sbyte)unit.Troop.Hits,
                             hit_points = (sbyte)unit.Troop.GetHitPoints(),
                             hx = sprite.HexX,
                             hy = sprite.HexY,

@@ -7,5 +7,5 @@ public sealed class HeroResourceAbilityOwner(CustomNode? owner) : AbilityOwner(o
 {
 
     // Army.PAS:6128
-    public override AbilitySelectionTypes GetAbilitySelectionTypes() => AbilitySelectionTypes.Unit | AbilitySelectionTypes.Editor;
+    public override AbilitySelectionTypes AbilitySelectionTypes => AbilitySelectionTypes.Unit | AbilitySelectionTypes.Editor;
 }

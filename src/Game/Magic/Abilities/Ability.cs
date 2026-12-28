@@ -207,7 +207,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
                 AbilityId = AbilityId,
                 Unit = owner as Troop,
             };
-            GetEngine().StrategicMap.OnAbilityActivated(info);
+            Engine.StrategicMap.OnAbilityActivated(info);
         }
 
         return verdict;
@@ -230,7 +230,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
                 Unit = owner as Troop,
             };
             // A combat activation comes from the battle map.
-            GetEngine().StrategicMap.CombatMap!.OnAbilityActivated(info);
+            Engine.StrategicMap.CombatMap!.OnAbilityActivated(info);
         }
 
         return verdict;
@@ -323,7 +323,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         }
 
         AbilityType abilityType = GetAbilityType();
-        _ = text.Add($"Type: {AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.AbilityTypeTexts[(int)abilityType])}");
+        _ = text.Add($"Type: {AbilityRules.TranslateResourceString(Engine, text: GameTables.AbilityTypeTexts[(int)abilityType])}");
         if (GetAttack(null) != 0)
         {
             _ = text.Add($"Attack modifier: {GetAttack(null).ToString(CultureInfo.InvariantCulture)}");
@@ -353,7 +353,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
         if (GetCombatMode(null) != CombatMode.None)
         {
             CombatMode combatMode = GetCombatMode(null);
-            _ = text.Add($"Combat mode: {AbilityRules.TranslateResourceString(GetEngine(), text: s_combatModeTexts[(int)combatMode])}");
+            _ = text.Add($"Combat mode: {AbilityRules.TranslateResourceString(Engine, text: s_combatModeTexts[(int)combatMode])}");
         }
 
         if (mode.Contains(AbilityInfoModes.Statistics))
@@ -387,7 +387,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
                             damageNames += ",";
                         }
 
-                        damageNames += AbilityRules.TranslateResourceString(GetEngine(), text: s_damageTypeTexts[(int)damageType]);
+                        damageNames += AbilityRules.TranslateResourceString(Engine, text: s_damageTypeTexts[(int)damageType]);
                     }
                 }
 
@@ -419,7 +419,7 @@ public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owne
     // Ability.PAS:1445
     public virtual EngineClass? AbilityDataClass() => default;
 
-    public virtual bool CanExpand(AbilityOwner owner) => !owner.HasOwnAbility(AbilityId) && (owner.GetAbilitySelectionTypes() & SelectionTypes) != default;
+    public virtual bool CanExpand(AbilityOwner owner) => !owner.HasOwnAbility(AbilityId) && (owner.AbilitySelectionTypes & SelectionTypes) != default;
     public virtual int ExpandCost(AbilityOwner owner) => SkillPointCost;
 
     public virtual bool Remove(AbilityOwner owner)

@@ -47,18 +47,18 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
         }
         else
         {
-            Hero? hero = GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(UnitId);
+            Hero? hero = Engine.StrategicMap.UnitControl.FindUnit<Hero>(UnitId);
             if (hero is not null)
             {
                 if (hero.Player == Player)
                 {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_alreadyJoinedFormat), arguments: [hero.HeroName]);
-                    GetEngine().StrategicMap.ShowWarning(format);
+                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_alreadyJoinedFormat), arguments: [hero.HeroName]);
+                    Engine.StrategicMap.ShowWarning(format);
                 }
                 else
                 {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_doesNotWantToJoinAnymoreFormat), arguments: [hero.HeroName]);
-                    GetEngine().StrategicMap.ShowWarning(format);
+                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_doesNotWantToJoinAnymoreFormat), arguments: [hero.HeroName]);
+                    Engine.StrategicMap.ShowWarning(format);
                 }
             }
 
@@ -71,10 +71,10 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
     // Hero.PAS:203
     public override void ViewLocation()
     {
-        Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
+        Troop? troop = Engine.StrategicMap.UnitControl.FindUnit(UnitId);
         if (troop is not null)
         {
-            MapCoordinate location = troop.GetLocation();
+            MapCoordinate location = troop.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
@@ -90,22 +90,22 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
     {
         Player = player;
         UnitId = hero.UnitId;
-        _emergeDay = GetEngine().StrategicMap.Day;
+        _emergeDay = Engine.StrategicMap.Day;
         _mode = mode;
         string name = hero.HeroName;
-        if (!IsEmpty(hero.GetNickname()))
+        if (!IsEmpty(hero.Nickname))
         {
-            _ = $"{name} {hero.GetNickname()}";
+            _ = $"{name} {hero.Nickname}";
         }
 
         // { Original builds Name but formats the message from FHeroName instead. }
-        _text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_offersToJoinFormat), arguments: [hero.HeroName]);
+        _text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_offersToJoinFormat), arguments: [hero.HeroName]);
     }
 
     // Hero.PAS:214
     public HeroJoinEventLog? CreateHeroJoinEventLog()
     {
-        Hero? hero = GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(UnitId);
+        Hero? hero = Engine.StrategicMap.UnitControl.FindUnit<Hero>(UnitId);
         HeroJoinEventLog result;
         if (hero is not null && hero.Player == PlayerId.Independent && hero.OfferToJoin(Player) && hero.ArmyOwner is { } army)
         {
@@ -115,13 +115,13 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
                 case HeroJoinMode.Emerged:
                     result.SetupJoinArmy(army, Player, result.JoinMode);
                     result.FirstUnitId = hero.UnitId;
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_heroEmergedOfferFormat), arguments: [hero.HeroName, LocationName, result.Gold]);
+                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_heroEmergedOfferFormat), arguments: [hero.HeroName, LocationName, result.Gold]);
                     result.JoinMessage.Text = format;
                     break;
                 case HeroJoinMode.Resurrected:
                     result.SetupJoinArmy(army, Player, result.JoinMode);
                     result.FirstUnitId = hero.UnitId;
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_heroResurrectedOfferFormat), arguments: [hero.HeroName, result.Gold]);
+                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_heroResurrectedOfferFormat), arguments: [hero.HeroName, result.Gold]);
                     result.JoinMessage.Text = formattedText;
                     break;
                 default:

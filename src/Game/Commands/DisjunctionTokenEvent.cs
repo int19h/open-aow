@@ -34,7 +34,7 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
     public override bool Validate(Hero source)
     {
         bool result = base.Validate(source);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         int index = strategicMap.GlobalMagicControl.IndexOfId(EnchantmentId);
         result = result && index != -1;
         if (result)
@@ -52,45 +52,45 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
     public override bool Process(Troop source, int executeCount)
     {
         _ = base.Process(source, executeCount);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         int index = strategicMap.GlobalMagicControl.IndexOfId(EnchantmentId);
         GlobalEnchantment enchantment = strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(index);
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         _ = strategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         TwinkleAnimation twinkle = new(null) { Holder = CreationHolder() };
-        twinkle.Setup(GetEngine().GamePack.SpellControl[SpellId.Disjunction].CastImages.ImageSequences[0], mode: TwinkleModes.Expand | TwinkleModes.Explode, count: EventMana + 50, radius: 192, duration: 50, startDelay: 30);
-        _ = GetEngine().StrategicMap.PlaceHex(twinkle, x, y, mapLevel: mapLevel);
-        _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
+        twinkle.Setup(Engine.GamePack.SpellControl[SpellId.Disjunction].CastImages.ImageSequences[0], mode: TwinkleModes.Expand | TwinkleModes.Explode, count: EventMana + 50, radius: 192, duration: 50, startDelay: 30);
+        _ = Engine.StrategicMap.PlaceHex(twinkle, x, y, mapLevel: mapLevel);
+        _ = Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
         int mana = Round((double)(enchantment.DispelMana * 0.02) * DispelChance);
-        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+        StrategicMap engineStrategicMap = Engine.StrategicMap;
         Player? player = engineStrategicMap.Players.GetPlayers(source.Player);
         engineStrategicMap.Players.GetPlayers(source.Player).MagicControl.SetMana(player.MagicControl.Mana - mana);
-        if (GetEngine().StrategicMap.Random(100) < DispelChance)
+        if (Engine.StrategicMap.Random(100) < DispelChance)
         {
-            if (GetEngine().StrategicMap.SeatedPlayer == source.Player)
+            if (Engine.StrategicMap.SeatedPlayer == source.Player)
             {
                 string name = enchantment.GetName();
-                string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_successfullyDispelledFormat), args: [name]);
-                GetEngine().StrategicMap.ShowMessage(format);
+                string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_successfullyDispelledFormat), args: [name]);
+                Engine.StrategicMap.ShowMessage(format);
             }
 
-            _ = GetEngine().StrategicMap.GlobalMagicControl.ExecuteDispelEnchantment(source.Player, EnchantmentId);
+            _ = Engine.StrategicMap.GlobalMagicControl.ExecuteDispelEnchantment(source.Player, EnchantmentId);
         }
         else
         {
-            if (GetEngine().StrategicMap.SeatedPlayer == source.Player)
+            if (Engine.StrategicMap.SeatedPlayer == source.Player)
             {
                 // { Original formats this message with an unused enchantment-name argument. }
                 string name = enchantment.GetName();
-                string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicFailedText), args: [name]);
-                GetEngine().StrategicMap.ShowMessage(format);
+                string format = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicFailedText), args: [name]);
+                Engine.StrategicMap.ShowMessage(format);
             }
         }
 
-        GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
+        Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }
 

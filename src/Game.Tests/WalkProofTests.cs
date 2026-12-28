@@ -68,7 +68,7 @@ public sealed class WalkProofTests
             _slots[index] = child;
         }
 
-        public override int GetCount() => _slots.Count;
+        public override int Count => _slots.Count;
 
         public override int AddChild(EngineObject? child)
         {

@@ -69,20 +69,20 @@ public partial class ArmyInfoEventLog : EventLog
             switch (trigger)
             {
                 case ExecuteTrigger.User:
-                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
+                    Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                     return true;
                 case ExecuteTrigger.NewTurn:
-                    if (GetEngine().StrategicMap.SeatedPlayer == Player || GetEngine().StrategicMap.SeatedPlayer == ArmyView.Player)
+                    if (Engine.StrategicMap.SeatedPlayer == Player || Engine.StrategicMap.SeatedPlayer == ArmyView.Player)
                     {
-                        GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
+                        Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                         return true;
                     }
 
                     break;
                 case ExecuteTrigger.Event:
-                    if (GetEngine().StrategicMap.ConnectionType == PlayerConnectionType.Local && (GetEngine().StrategicMap.SeatedPlayer == Player || GetEngine().StrategicMap.SeatedPlayer == ArmyView.Player))
+                    if (Engine.StrategicMap.ConnectionType == PlayerConnectionType.Local && (Engine.StrategicMap.SeatedPlayer == Player || Engine.StrategicMap.SeatedPlayer == ArmyView.Player))
                     {
-                        GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
+                        Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                         return true;
                     }
                     else

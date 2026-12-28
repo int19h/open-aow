@@ -67,7 +67,7 @@ public class AIGroupWanderControl : AIGroupTask
                     moveControlSettings.Selection = control.Selection;
                     moveControlSettings.MovePointTable = control.MovePointTable;
                     moveControlSettings.Mode |= MoveModes.LogProcessedMapFields;
-                    GetEngine().StrategicMap.MoveControl.ProcessMove(_moveSettings);
+                    Engine.StrategicMap.MoveControl.ProcessMove(_moveSettings);
                 }
 
                 {
@@ -122,7 +122,7 @@ public class AIGroupWanderControl : AIGroupTask
                     index = 0;
                     while (fields.Count != 0 && field is null)
                     {
-                        index = GetEngine().StrategicMap.Random(Round(fields.Count * 0.1) + 1);
+                        index = Engine.StrategicMap.Random(Round(fields.Count * 0.1) + 1);
                         field = fields[index].Field;
                         if (field.GetPlayer() is not null)
                         {

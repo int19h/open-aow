@@ -14,6 +14,7 @@ public sealed partial class HeroInventory
 
     private Hero? HeroOrNull => Hero;
 
-    public override GameEngine GetEngine() => HeroOrNull is not null ? Hero.GetEngine() : base.GetEngine();
-    public MapCoordinate GetLocation() => Hero.GetLocation();
+    public override GameEngine Engine => HeroOrNull is not null ? Hero.Engine : base.Engine;
+
+    public MapCoordinate Location => Hero.Location;
 }

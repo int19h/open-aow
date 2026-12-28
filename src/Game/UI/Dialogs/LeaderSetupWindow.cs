@@ -190,15 +190,15 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         Setup.OriginalLeader.Assign(Leader, UI.Engine);
         Leader leader = Setup.OriginalLeader;
         LeaderNameLabel.Text = leader.HeroName;
-        int inherentAttack = leader.GetInherentAttack();
+        int inherentAttack = leader.InherentAttack;
         UnitAttackLabel.Text = inherentAttack.ToString(CultureInfo.InvariantCulture);
-        int inherentDefense = leader.GetInherentDefense();
+        int inherentDefense = leader.InherentDefense;
         UnitDefenseLabel.Text = inherentDefense.ToString(CultureInfo.InvariantCulture);
-        int inherentDamage = leader.GetInherentDamage();
+        int inherentDamage = leader.InherentDamage;
         UnitDamageLabel.Text = inherentDamage.ToString(CultureInfo.InvariantCulture);
         int inherentResistance = leader.InherentResistance;
         UnitResistanceLabel.Text = inherentResistance.ToString(CultureInfo.InvariantCulture);
-        int hits = leader.GetHits();
+        int hits = leader.Hits;
         UnitHitsLabel.Text = hits.ToString(CultureInfo.InvariantCulture);
         int moves = leader.Moves;
         UnitMovesLabel.Text = moves.ToString(CultureInfo.InvariantCulture);
@@ -236,15 +236,15 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         ResistanceAddedLabel.Text = Leader.UnitResistance.ToString(CultureInfo.InvariantCulture);
         HitsAddedLabel.Text = Leader.UnitHits.ToString(CultureInfo.InvariantCulture);
         MovesAddedLabel.Text = Leader.UnitMoves.ToString(CultureInfo.InvariantCulture);
-        int inherentAttack = Leader.GetInherentAttack();
+        int inherentAttack = Leader.InherentAttack;
         AttackValueLabel.Text = inherentAttack.ToString(CultureInfo.InvariantCulture);
-        int inherentDefense = Leader.GetInherentDefense();
+        int inherentDefense = Leader.InherentDefense;
         DefenseValueLabel.Text = inherentDefense.ToString(CultureInfo.InvariantCulture);
-        int inherentDamage = Leader.GetInherentDamage();
+        int inherentDamage = Leader.InherentDamage;
         DamageValueLabel.Text = inherentDamage.ToString(CultureInfo.InvariantCulture);
         int inherentResistance = Leader.InherentResistance;
         ResistanceValueLabel.Text = inherentResistance.ToString(CultureInfo.InvariantCulture);
-        int hits = Leader.GetHits();
+        int hits = Leader.Hits;
         HitsValueLabel.Text = hits.ToString(CultureInfo.InvariantCulture);
         int moves = Leader.Moves;
         MovesValueLabel.Text = moves.ToString(CultureInfo.InvariantCulture);
@@ -668,7 +668,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(0);
         int previousFace = UI.Engine.GamePack.FaceResources.PreviousFace(Leader.FaceIndex);
-        Leader.SetFaceIndex(previousFace);
+        Leader.FaceIndex = previousFace;
         UI.TitleWindow.MainWindow.IsDrawn = false;
     }
 
@@ -677,7 +677,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(0);
         int nextFace = UI.Engine.GamePack.FaceResources.NextFace(Leader.FaceIndex);
-        Leader.SetFaceIndex(nextFace);
+        Leader.FaceIndex = nextFace;
         UI.TitleWindow.MainWindow.IsDrawn = false;
     }
 
@@ -929,7 +929,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
             case 1:
                 {
                     Leader leader = Leader;
-                    leader.SetNickname("");
+                    leader.Nickname = "";
                     leader.HeroName = "";
                     UpdateLeader();
                 }
@@ -968,9 +968,9 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
             case 1:
                 {
                     Leader leader = Leader;
-                    leader.SetNickname(Setup.Leader.GetNickname());
+                    leader.Nickname = Setup.Leader.Nickname;
                     leader.HeroName = Setup.Leader.HeroName;
-                    leader.SetFaceIndex(Setup.Leader.FaceIndex);
+                    leader.FaceIndex = Setup.Leader.FaceIndex;
                     UpdateLeader();
                 }
 

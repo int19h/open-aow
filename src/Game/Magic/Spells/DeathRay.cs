@@ -13,7 +13,7 @@ public class DeathRay : CombatSpell
     // CombatSpells.pas:1130
     public DeathRay(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DeathRay)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_deathRayText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_deathRayText);
         CombatInfo = CombatInfo with
         {
             Attack = 8,

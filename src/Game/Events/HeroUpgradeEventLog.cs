@@ -34,18 +34,18 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
     // Hero.PAS:66
     public override string GetText()
     {
-        Hero? hero = GetEngine().StrategicMap.UnitControl.FindUnit<Hero>(UnitId);
+        Hero? hero = Engine.StrategicMap.UnitControl.FindUnit<Hero>(UnitId);
         if (hero is not null)
         {
             if (NewLevel - OldLevel == 1)
             {
                 string name = hero.GetName();
-                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.MadeLevelFormat), arguments: [name]);
+                return AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.MadeLevelFormat), arguments: [name]);
             }
             else
             {
                 string name = hero.GetName();
-                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.MadeLevelsFormat), arguments: [name, (NewLevel - OldLevel)]);
+                return AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.MadeLevelsFormat), arguments: [name, (NewLevel - OldLevel)]);
             }
         }
 
@@ -55,7 +55,7 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
     // Hero.PAS:76
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         UnitControl unitControl = strategicMap.UnitControl;
         Hero? hero = unitControl.FindUnit<Hero>(UnitId);
         if (hero is not null && strategicMap.SeatedPlayer == hero.Player)
@@ -63,21 +63,21 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
             if (hero.UpgradePending)
             {
                 bool executeNow = trigger == ExecuteTrigger.User;
-                executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
-                executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
+                executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
+                executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
                 return executeNow && base.Execute(isImmediate, trigger, done);
             }
             else
             {
-                if (GetEngine().StrategicMap.Players.GetPlayers(hero.Player).Day == UpgradeDay)
+                if (Engine.StrategicMap.Players.GetPlayers(hero.Player).Day == UpgradeDay)
                 {
-                    string canOnlyUpgradeHeroOnce = AbilityRules.TranslateResourceString(GetEngine(), text: s_canOnlyUpgradeHeroOnceText);
-                    GetEngine().StrategicMap.ShowWarning(canOnlyUpgradeHeroOnce);
+                    string canOnlyUpgradeHeroOnce = AbilityRules.TranslateResourceString(Engine, text: s_canOnlyUpgradeHeroOnceText);
+                    Engine.StrategicMap.ShowWarning(canOnlyUpgradeHeroOnce);
                 }
                 else
                 {
-                    string canOnlyUpgradeOnTheDayALevelIsMade = AbilityRules.TranslateResourceString(GetEngine(), text: s_canOnlyUpgradeOnDayLevelIsMadeText);
-                    GetEngine().StrategicMap.ShowWarning(canOnlyUpgradeOnTheDayALevelIsMade);
+                    string canOnlyUpgradeOnTheDayALevelIsMade = AbilityRules.TranslateResourceString(Engine, text: s_canOnlyUpgradeOnDayLevelIsMadeText);
+                    Engine.StrategicMap.ShowWarning(canOnlyUpgradeOnTheDayALevelIsMade);
                 }
 
                 return false;
@@ -90,15 +90,15 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
     }
 
     public override bool IsDueAfterBattle(PlayerId? seat, bool hasFallen)
-        => base.IsDueAfterBattle(seat, hasFallen) && GetEngine().StrategicMap.UnitControl.FindUnitInPlay<Hero>(UnitId) is { UpgradePending: true } hero && hero.Player == seat;
+        => base.IsDueAfterBattle(seat, hasFallen) && Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(UnitId) is { UpgradePending: true } hero && hero.Player == seat;
 
     // Hero.PAS:102
     public override void ViewLocation()
     {
-        Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
+        Troop? troop = Engine.StrategicMap.UnitControl.FindUnit(UnitId);
         if (troop is not null)
         {
-            MapCoordinate location = troop.GetLocation();
+            MapCoordinate location = troop.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;

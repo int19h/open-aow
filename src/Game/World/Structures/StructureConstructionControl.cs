@@ -28,7 +28,7 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
     // Structur.PAS:3201
     public override bool Construct(Troop troop)
     {
-        if (CanConstruct(troop).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(troop.Player).GetBusy())
+        if (CanConstruct(troop).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(troop.Player).IsBusy)
         {
             ConstructStructureTokenEvent tokenEvent = new(null)
             {
@@ -37,7 +37,7 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
                 Player = troop.Player,
                 ControlId = Id(),
             };
-            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(troop.Player);
+            TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(troop.Player);
             tokenControl.AddEvent(tokenEvent);
             return true;
         }
@@ -52,11 +52,11 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
     {
         bool result = true;
         StructureResource? resource = StructureResource(troop);
-        MapCoordinate location = troop.GetLocation();
+        MapCoordinate location = troop.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
         HexNumberWalkData walk = new(x, y, radius: 0);
         // Every construction control that runs names a resource of the game set.
         while (resource!.TerrainList.Count > walk.HexNumber && result)
@@ -82,7 +82,7 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
 
         return result
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_cannotBuildOnCurrentLocationText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_cannotBuildOnCurrentLocationText));
     }
 
     // Structur.PAS:3158

@@ -1534,7 +1534,7 @@ public sealed class FileDialogPreviewErrorTests
             previousStartup = PointStartupAtTheSaveParent();
             SetupControl control = run.Ui.SetupEvents.SetupControl;
             control.Settings.HostRemoteId = 4;
-            Assert.False(control.GetHost());
+            Assert.False(control.IsHost);
             run.Dialog.Mode = 2;
             run.Dialog.FileNameEdit.Text = "drop.oasg";
             int shownBefore = run.Shown.Count;
@@ -1595,7 +1595,7 @@ public sealed class FileDialogPreviewErrorTests
             _ = setName.Invoke(obj: EngineFixture.Engine, parameters: [heldSetFileName]);
             RtlHost.Files = new SecondOpenFails(previousFiles, name: "crc.oasg", failAfter: 1);
             SetupControl control = run.Ui.SetupEvents.SetupControl;
-            Assert.True(control.GetHost());
+            Assert.True(control.IsHost);
             run.Dialog.Mode = 2;
             run.Dialog.FileNameEdit.Text = "crc.oasg";
             int shownBefore = run.Shown.Count;

@@ -20,7 +20,7 @@ public partial class ArmyCombatMoveTokenEvent
         if (TestModeSelectsTactical())
         {
             _combatType = CombatType.Tactical;
-            GetEngine().Hooks.TacticalSelections++;
+            Engine.Hooks.TacticalSelections++;
         }
         MapField field = GetMapField(Path[0].Location);
         int defenderPlayerNumber = PlayerIdExtensions.ToOriginal(field.GetPlayer());
@@ -74,11 +74,11 @@ public partial class ArmyCombatMoveTokenEvent
         }
 
         ArmyHexSprite.CancelMove();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         CombatResult combatResult;
         using (strategicMap.LockGameOverEvent())
         {
-            Battle combat = _combatType == CombatType.Fast ? strategicMap.CreateCombat(FastBattle.ClassId) : GetEngine().StrategicMap.CreateCombat(TacticalBattle.ClassId);
+            Battle combat = _combatType == CombatType.Fast ? strategicMap.CreateCombat(FastBattle.ClassId) : Engine.StrategicMap.CreateCombat(TacticalBattle.ClassId);
 
             try
             {
@@ -112,12 +112,12 @@ public partial class ArmyCombatMoveTokenEvent
                     {
                         // The battle creates its logbook in its constructor.
                         DistributeCombatEvent(combat.Logbook, execute: true);
-                        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                        StrategicMap engineStrategicMap = Engine.StrategicMap;
                         if (engineStrategicMap.RequestCombatType && PlayerIdExtensions.ToOriginal(engineStrategicMap.SeatedPlayer) == defenderPlayerNumber)
                         {
                             UserEventLog log = new(null, holder: CreationHolder()) { Data = this };
                             // MoveT.PAS:2939 does these three after the trigger. deviations.md section 88.
-                            StrategicMap lockStrategicMap = GetEngine().StrategicMap;
+                            StrategicMap lockStrategicMap = Engine.StrategicMap;
                             lockStrategicMap.AIExecutor.Lock();
                             _hotSeatGameOverLock = lockStrategicMap.LockGameOverEvent();
                             _combatMode = ArmyCombatMoveTokenEventMode.RestoringHotSeat;
@@ -158,21 +158,21 @@ public partial class ArmyCombatMoveTokenEvent
                         PathStep stepForLevel = Path[0];
                         PathStep stepForY = Path[0];
                         PathStep stepForX = Path[0];
-                        StrategicMap visibleForPlayerStrategicMap = GetEngine().StrategicMap;
+                        StrategicMap visibleForPlayerStrategicMap = Engine.StrategicMap;
                         isVisible = visibleForPlayerStrategicMap.VisibleForPlayer(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel, player: visibleForPlayerStrategicMap.SeatedPlayer);
                     }
 
                     if (isVisible)
                     {
                         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-                        animation.SetImageSequence(GetEngine().GamePack.ImageSequences.ImageSequences[22]);
+                        animation.SetImageSequence(Engine.GamePack.ImageSequences.ImageSequences[22]);
                         PathStep stepForLevel = Path[0];
                         PathStep stepForY = Path[0];
                         PathStep stepForX = Path[0];
-                        _ = GetEngine().StrategicMap.PlaceHex(animation, stepForX.Location.X, stepForY.Location.Y, mapLevel: stepForLevel.Location.MapLevel);
+                        _ = Engine.StrategicMap.PlaceHex(animation, stepForX.Location.X, stepForY.Location.Y, mapLevel: stepForLevel.Location.MapLevel);
                     }
 
-                    GetEngine().StrategicMap.DestroyCombat();
+                    Engine.StrategicMap.DestroyCombat();
                 }
             }
             catch
@@ -227,11 +227,11 @@ public partial class ArmyCombatMoveTokenEvent
                             PathStep stepForLevel = Path[MoveIndex];
                             PathStep stepForY = Path[MoveIndex];
                             PathStep stepForX = Path[MoveIndex];
-                            _ = armyHexSprite.PlacePrivate(GetEngine().StrategicMap.MapContainer, stepForX.Location.X, stepForY.Location.Y, hexLevel: stepForLevel.Location.MapLevel);
-                            if (ArmyHexSprite.GetSelected())
+                            _ = armyHexSprite.PlacePrivate(Engine.StrategicMap.MapContainer, stepForX.Location.X, stepForY.Location.Y, hexLevel: stepForLevel.Location.MapLevel);
+                            if (ArmyHexSprite.IsSelected)
                             {
-                                GetEngine().StrategicMap.Selection.UnselectLocation();
-                                GetEngine().StrategicMap.Selection.SelectLocationHexSprite(armyHexSprite);
+                                Engine.StrategicMap.Selection.UnselectLocation();
+                                Engine.StrategicMap.Selection.SelectLocationHexSprite(armyHexSprite);
                             }
                         }
                     }

@@ -293,7 +293,7 @@ public sealed class EqualPrioritySpriteOrderTests
         try
         {
             EngineFixture.Engine.ReadTree(tree, objectValue: loaded, progress: null);
-            int[] days = new int[loaded.GetCount()];
+            int[] days = new int[loaded.Count];
             for (int index = 0; index < days.Length; index++)
             {
                 days[index] = ((FrozenWaterHexSprite)loaded.GetChild(index)!).DaysRemaining;

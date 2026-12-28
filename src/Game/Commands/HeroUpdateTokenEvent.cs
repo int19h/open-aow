@@ -33,7 +33,7 @@ public class HeroUpdateTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override ExecuteResult Execute(TokenExecutor? executor)
     {
         bool hasSucceeded = false;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Troop? troop = strategicMap.UnitControl.FindUnit(UnitId);
         if (troop is null)
         {

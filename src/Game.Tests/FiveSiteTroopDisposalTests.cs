@@ -325,7 +325,7 @@ public sealed class FiveSiteTroopDisposalTests
         using DisposalWorld world = new();
         (Army army, Unit unit) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
         Player player = world.Map.Players[PlayerId.Player1];
-        int eventCount = player.EventLogbook.GetCount();
+        int eventCount = player.EventLogbook.Count;
 
         // In play a terrain change runs inside a token, so the map is synchronized for the event log.
         world.Map.SynchronizeBegin();
@@ -343,8 +343,8 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(unit.IsRetired);
         Assert.True(army.IsDisposed);
         Assert.Null(world.Field(2, 2).GetArmyHexSprite());
-        Assert.Equal(eventCount + 1, player.EventLogbook.GetCount());
-        ArmyEventLog log = Assert.IsType<ArmyEventLog>(player.EventLogbook[player.EventLogbook.GetCount() - 1]);
+        Assert.Equal(eventCount + 1, player.EventLogbook.Count);
+        ArmyEventLog log = Assert.IsType<ArmyEventLog>(player.EventLogbook[^1]);
         Assert.Equal("Units Crushed", log.ArmyText);
         Assert.Equal(2, log.ArmyIcon);
     }
@@ -458,7 +458,7 @@ public sealed class FiveSiteTroopDisposalTests
 
         CombatUnit? sourceUnit = null;
         CombatUnit? targetUnit = null;
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is CombatUnit candidate)
             {
@@ -506,7 +506,7 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.Null(summonedDefender.Owner);
             Assert.False(summonedDefender.GetAbilityEnabled(AbilityId.Summoned));
             Assert.True(targetUnit.Status.Contains(CombatObjectStatuses.Destroyed));
-            Assert.False(targetUnit.GetEnabled());
+            Assert.False(targetUnit.IsEnabled);
             Assert.True(sourceUnit.Experience > experienceBefore);
             Assert.Equal(0, destroyedNotifications);
 
@@ -1120,7 +1120,7 @@ public sealed class FiveSiteTroopDisposalTests
         battle.Activate();
 
         CombatUnit? retiredCombatUnit = null;
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is CombatUnit candidate && ReferenceEquals(candidate.Troop, defenderRetired))
             {
@@ -1151,7 +1151,7 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.True(defenderRetired.IsRetired);
             Assert.False(defenderRetired.IsDisposed);
             Assert.False(retiredCombatUnit.Status.Contains(CombatObjectStatuses.Destroyed));
-            Assert.False(retiredCombatUnit.GetEnabled());
+            Assert.False(retiredCombatUnit.IsEnabled);
             Assert.Equal(0, destroyedNotifications);
 
             // Party updates and reassignment skip non-null SetOwner for a retired troop.
@@ -1166,7 +1166,7 @@ public sealed class FiveSiteTroopDisposalTests
 
             Assert.True(defenderRetired.IsDisposed);
             Assert.Equal(1, destroyedNotifications);
-            Assert.Equal(0, battle.CombatData.GetCount());
+            Assert.Equal(0, battle.CombatData.Count);
         }
         finally
         {
@@ -1337,7 +1337,7 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.True(summonedDefender.IsRetired);
             Assert.False(summonedDefender.IsDisposed);
             Assert.False(summonedCombatUnit.Status.Contains(CombatObjectStatuses.Destroyed));
-            Assert.False(summonedCombatUnit.GetEnabled());
+            Assert.False(summonedCombatUnit.IsEnabled);
             Assert.Equal(0, destroyedNotifications);
 
             battle.Deactivate();
@@ -1346,7 +1346,7 @@ public sealed class FiveSiteTroopDisposalTests
 
             Assert.True(summonedDefender.IsDisposed);
             Assert.Equal(1, destroyedNotifications);
-            Assert.Equal(0, battle.CombatData.GetCount());
+            Assert.Equal(0, battle.CombatData.Count);
         }
         finally
         {
@@ -2345,7 +2345,7 @@ public sealed class FiveSiteTroopDisposalTests
         ProbeDestroyedCallbackAbility probeAbility = new(EngineFixture.Engine, onDestroyed: destroyedObject =>
         {
             callbackRan = true;
-            enabledInCallback = destroyedObject.GetEnabled();
+            enabledInCallback = destroyedObject.IsEnabled;
             CombatUnit destroyedUnit = Assert.IsAssignableFrom<CombatUnit>(destroyedObject);
             nestedDoDamageResult = capturedSource!.DoDamage(destroyedUnit, damage: 5);
             nestedDispelDamageResult = capturedSource.DoDispelledSummonDamage(destroyedUnit, damage: 5);
@@ -2526,7 +2526,7 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.Null(unregisteredHero.Owner);
             Assert.Equal(1, unitDestroyed);
             Assert.Equal(1, heroDestroyed);
-            Assert.Equal(0, list.GetCount());
+            Assert.Equal(0, list.Count);
         }
         finally
         {
@@ -2593,14 +2593,14 @@ public sealed class FiveSiteTroopDisposalTests
                 Assert.True(nonOwned.IsRetired);
                 Assert.False(nonOwned.IsDisposed);
                 Assert.Null(nonOwned.Owner);
-                Assert.Equal(1, list.GetCount());
+                Assert.Equal(1, list.Count);
                 Assert.Equal(0, nonOwnedDestroyed);
 
                 // Non-owned slot in list is omitted on save while waiting on list's holder pin.
                 ObjectNode listTree = TreeWriter.Write(list, factory: factory);
                 using UnitUserList reloadedList = new(null) { Holder = EngineFixture.Engine };
                 TreeReader.Read(listTree, objectValue: reloadedList, factory: factory);
-                Assert.Equal(0, reloadedList.GetCount());
+                Assert.Equal(0, reloadedList.Count);
 
                 // Writing and reading listOwned itself while the outer pin holds preserves the real
                 // post-RemoveAbility fields and resets runtime-only UnitStatus and Retired state.
@@ -5157,7 +5157,7 @@ public sealed class FiveSiteTroopDisposalTests
         };
         unit.SetUnitResource(resource);
         unit.SetHitPoints(5);
-        unit.SetMovePoints(16);
+        unit.MovePoints = 16;
 
         ArmyHexSprite? sprite = unit.Place(2, 2, mapLevel: 0, player: PlayerId.Player1, mode: UnitPlaceModes.ScanArea);
 
@@ -5262,7 +5262,7 @@ public sealed class FiveSiteTroopDisposalTests
         army.Status |= ArmyStatuses.Activated;
         world.Map.Players[PlayerId.Player2].Leader = leader;
         Assert.Same(army, leader.Owner);
-        MapCoordinate leaderLocation = leader.GetLocation();
+        MapCoordinate leaderLocation = leader.Location;
         Assert.Equal(2, leaderLocation.X);
         Assert.Equal(2, leaderLocation.Y);
         Assert.Equal(0, leaderLocation.MapLevel);
@@ -5305,14 +5305,14 @@ public sealed class FiveSiteTroopDisposalTests
             Unit source = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player2, UnitId = 8_200 };
             source.SetUnitResource(WalkingResource());
             source.SetHitPoints(5);
-            source.SetMovePoints(16);
+            source.MovePoints = 16;
             Assert.True(transfer.Units.AddUnit(source));
             transfer.SelectedUnits.Add(0);
 
             Hero sourceHero = NewUnregisteredHero(unitId: 8_201);
             Assert.True(sourceHero.ExpandAbility(AbilityId.Walking));
             sourceHero.SetHitPoints(5);
-            sourceHero.SetMovePoints(16);
+            sourceHero.MovePoints = 16;
             _ = transfer.Heroes.AddChild(sourceHero);
             transfer.SelectedHeroes.Add(0);
             Item sourceItem = new(null) { Holder = EngineFixture.Engine, ItemType = ItemType.Head, Name = "Transfer helm", ItemId = sourceHero.UnitId };
@@ -5884,7 +5884,7 @@ public sealed class FiveSiteTroopDisposalTests
         site.SetResource(siteResource);
         SetStoredHex(site, x: 2, y: 1);
         site.SetOwner(world.Field(2, 1));
-        DefendersArmy defenders = site.GetDefenders();
+        DefendersArmy defenders = site.Defenders;
         Unit survivor = AddIndependentDefender(defenders, unitId: 40);
         Unit killed = AddIndependentDefender(defenders, unitId: 41);
         Assert.Equal(2, defenders.Units.Count);
@@ -5955,7 +5955,7 @@ public sealed class FiveSiteTroopDisposalTests
         site.SetResource(siteResource);
         SetStoredHex(site, x: 2, y: 1);
         site.SetOwner(world.Field(2, 1));
-        DefendersArmy defenders = site.GetDefenders();
+        DefendersArmy defenders = site.Defenders;
         Unit refused = AddIndependentDefender(defenders, unitId: 42);
 
         using FastBattle battle = new(null!) { Holder = EngineFixture.Engine };
@@ -6026,8 +6026,8 @@ public sealed class FiveSiteTroopDisposalTests
         int terrain = field.TerrainNumber;
         int overlay = field.OverlayType.ToOriginal();
         Assert.True(boat.GetTransporter());
-        Assert.Equal(MoveTypes.None, boat.GetMoveTypes() & MoveTypes.Walking);
-        Assert.Equal(MoveTypes.Swimming, boat.GetMoveTypes() & MoveTypes.Swimming);
+        Assert.Equal(MoveTypes.None, boat.MoveTypes & MoveTypes.Walking);
+        Assert.Equal(MoveTypes.Swimming, boat.MoveTypes & MoveTypes.Swimming);
         Assert.False(boat.ValidTerrain(terrain, overlayType: overlay));
         Assert.True(walker.ValidTerrain(terrain, overlayType: overlay));
         Assert.False(destination.CanAddUnit(boat));
@@ -6210,7 +6210,7 @@ public sealed class FiveSiteTroopDisposalTests
             Assert.True(abilities.ExpandAbility(AbilityId.Transport));
         }
 
-        Assert.Equal(4, resource.GetTransportCapacity());
+        Assert.Equal(4, resource.TransportCapacity);
         Unit boat = new(null)
         {
             Holder = EngineFixture.Engine,
@@ -6219,7 +6219,7 @@ public sealed class FiveSiteTroopDisposalTests
         };
         boat.SetUnitResource(resource);
         boat.SetHitPoints(5);
-        boat.SetMovePoints(16);
+        boat.MovePoints = 16;
         world.JoinCounted(source, troop: boat);
         return boat;
     }
@@ -6248,7 +6248,7 @@ public sealed class FiveSiteTroopDisposalTests
         };
         unit.SetUnitResource(EngineFixture.Engine.GamePack.UnitResources.GetUnitResource(0));
         unit.SetHitPoints(5);
-        unit.SetMovePoints(16);
+        unit.MovePoints = 16;
         Assert.True(defenders.AddUnit(unit));
         return unit;
     }
@@ -6314,7 +6314,7 @@ public sealed class FiveSiteTroopDisposalTests
     private static List<Troop> BattleTroops(CombatData data)
     {
         List<Troop> troops = [];
-        for (int i = 0; i < data.GetCount(); i++)
+        for (int i = 0; i < data.Count; i++)
         {
             if (data.GetObjects(i) is CombatUnit { Troop: { } troop })
             {
@@ -6417,7 +6417,7 @@ public sealed class FiveSiteTroopDisposalTests
 
     private static CombatUnit? FindCombatUnit(Battle battle, Troop troop)
     {
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is CombatUnit candidate && ReferenceEquals(candidate.Troop, troop))
             {
@@ -6461,7 +6461,7 @@ public sealed class FiveSiteTroopDisposalTests
 
     private sealed class LifeMasteryPlace(CustomNode owner) : ProductionPlace(owner)
     {
-        public override MagicSphere GetMagicSphere() => MagicSphere.Life;
+        public override MagicSphere MagicSphere => MagicSphere.Life;
 
         // Stored hex 0,0 is border in this test. HexLevel otherwise requires an owner.
         public override sbyte HexLevel => 0;
@@ -6700,7 +6700,7 @@ public sealed class FiveSiteTroopDisposalTests
             unit.SetUnitResource(_unitResource);
             _ = unit.ExpandAbility(AbilityId.Walking);
             unit.SetHitPoints(5);
-            unit.SetMovePoints(16);
+            unit.MovePoints = 16;
             JoinInPlay(army, troop: unit);
             return unit;
         }
@@ -6718,7 +6718,7 @@ public sealed class FiveSiteTroopDisposalTests
             };
             hero.SetHeroResourceIndex(_heroResourceIndex);
             hero.SetHitPoints(10);
-            hero.SetMovePoints(40);
+            hero.MovePoints = 40;
             JoinInPlay(army, troop: hero);
             _ = Map.HeroControl.RegisterHero(hero);
             _ = Map.Players[player].Heroes.AddChild(hero);
@@ -6737,11 +6737,11 @@ public sealed class FiveSiteTroopDisposalTests
             };
             leader.SetHeroResourceIndex(_heroResourceIndex);
             leader.SetHitPoints(12);
-            leader.SetMovePoints(40);
+            leader.MovePoints = 40;
             JoinInPlay(army, troop: leader);
             _ = Map.HeroControl.RegisterHero(leader);
             _ = Map.Players[player].Heroes.AddChild(leader);
-            Map.Players[player].SetLeader(leader);
+            Map.Players[player].Leader = leader;
             return leader;
         }
 
@@ -6772,7 +6772,7 @@ public sealed class FiveSiteTroopDisposalTests
             };
             hero.SetHeroResourceIndex(_heroResourceIndex);
             hero.SetHitPoints(10);
-            hero.SetMovePoints(40);
+            hero.MovePoints = 40;
             JoinInPlay(army, troop: hero);
             return hero;
         }

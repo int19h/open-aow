@@ -197,8 +197,8 @@ public sealed class SurfaceRectangleTests
         Rect region = new(3, 4, 643, 484);
         displayController.SetPrimarySurfaceRegion(region);
         sdl.SetPrimarySurfaceRegion(region);
-        Assert.Equal(region, displayController.GetPrimarySurfaceRegion());
-        Assert.Equal(region, sdl.GetPrimarySurfaceRegion());
+        Assert.Equal(region, displayController.PrimarySurfaceRegion);
+        Assert.Equal(region, sdl.PrimarySurfaceRegion);
         Assert.Equal(region, displayController.PrimarySurfaceRegion);
     }
 

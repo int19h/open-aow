@@ -33,8 +33,8 @@ public class ChangeGlobalMagicTokenEvent(CustomNode? owner) : TokenEvent(owner)
         _ = base.Execute(executor);
         bool hasSucceeded = Mode switch
         {
-            ChangeGlobalMagicTokenEventMode.DispelEnchantment => GetEngine().StrategicMap.GlobalMagicControl.ExecuteDispelEnchantment(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(PlayerIndex)), EnchantmentId),
-            ChangeGlobalMagicTokenEventMode.RemoveEnchantment => GetEngine().StrategicMap.GlobalMagicControl.ExecuteRemoveEnchantment(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(PlayerIndex)), EnchantmentId),
+            ChangeGlobalMagicTokenEventMode.DispelEnchantment => Engine.StrategicMap.GlobalMagicControl.ExecuteDispelEnchantment(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(PlayerIndex)), EnchantmentId),
+            ChangeGlobalMagicTokenEventMode.RemoveEnchantment => Engine.StrategicMap.GlobalMagicControl.ExecuteRemoveEnchantment(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(PlayerIndex)), EnchantmentId),
             _ => false,
         };
         if (hasSucceeded)

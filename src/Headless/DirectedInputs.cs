@@ -121,7 +121,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
     public bool HasTurnInputs => spell is not null || dispel is not null || endEnchantment is not null || leaderAttack is not null || captureLocations != 0;
 
     private Spell RequireRegisteredSpell(SpellId spellId, string option)
-        => map.GetEngine().GamePack.SpellControl.FindSpell(spellId) is { } registered
+        => map.Engine.GamePack.SpellControl.FindSpell(spellId) is { } registered
             ? registered
             : throw new InvalidOperationException($"{option} spell {spellId} is not registered");
 
@@ -138,7 +138,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
 
         if (leaderAttack is not null)
         {
-            for (int i = 1; i < map.Players.GetCount(); i++)
+            for (int i = 1; i < map.Players.Count; i++)
             {
                 if (map.Players.GetPlayers(i).Leader is Leader hero && !hero.HeroStatus.Contains(HeroStatuses.Died))
                 {
@@ -195,7 +195,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
 
         if (leaderAttack is not null)
         {
-            for (int i = 1; i < map.Players.GetCount(); i++)
+            for (int i = 1; i < map.Players.Count; i++)
             {
                 if (map.Players.GetPlayers(i).Leader is Leader hero && !hero.HeroStatus.Contains(HeroStatuses.Died))
                 {
@@ -396,7 +396,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             return;
         }
 
-        map.GetEngine().Hooks.TokenEventExecuted += OnTokenExecuted;
+        map.Engine.Hooks.TokenEventExecuted += OnTokenExecuted;
         _dispelManaSampleArmed = true;
     }
 
@@ -475,7 +475,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         bool activateReason = !string.IsNullOrEmpty(verdict.Text);
         bool canCast = false;
         bool cast = false;
-        bool busy = player.GetBusy();
+        bool busy = player.IsBusy;
         int? dispelMana = null;
         if (canActivate)
         {
@@ -485,8 +485,8 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
                 CasterSpellId = dispelSpell,
                 CasterUnit = hero,
                 Enchantment = target,
+                DispelChance = 75
             };
-            caster.SetDispelChance(75);
             if (caster.GetMana() is { } mana)
             {
                 dispelMana = mana;
@@ -574,7 +574,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         ArmyHexSprite? sprite = army.GetArmyHexSprite();
         MapCoordinate here = army.Location;
         MapCoordinate there = targetArmy.Location;
-        bool busy = player.GetBusy();
+        bool busy = player.IsBusy;
         int selection = target.WholeArmy ? (1 << army.Units.Count) - 1 : 1 << slot;
         bool moved = sprite is not null && slot < 8 && army.Units.Count <= 8 && !busy
             && ArmyHexSprite.MoveArmyMapCoordinate(sprite, selection: selection, there.X, there.Y, mapLevel: there.MapLevel, force: false);
@@ -636,7 +636,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             return;
         }
 
-        bool busy = player.GetBusy();
+        bool busy = player.IsBusy;
         bool accepted = false;
         if (!busy && endEnchantment == "remove")
         {
@@ -667,11 +667,11 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
     }
 
     // Both selections read the level of a leader that the filter above has seen.
-    private int SelectCaster() => Enumerable.Range(1, count: map.Players.GetCount() - 1)
+    private int SelectCaster() => Enumerable.Range(1, count: map.Players.Count - 1)
         .Where(playerNumber => map.Players.GetPlayers(playerNumber).Leader is not null)
         .OrderBy(playerNumber => (byte)map.Players.GetPlayers(playerNumber).Leader!.Level).ThenBy(playerNumber => playerNumber).Last();
 
-    private int SelectDispeller() => Enumerable.Range(1, count: map.Players.GetCount() - 1)
+    private int SelectDispeller() => Enumerable.Range(1, count: map.Players.Count - 1)
         .Where(playerNumber => playerNumber != _caster && map.Players.GetPlayers(playerNumber).Leader is Leader hero && !hero.HeroStatus.Contains(HeroStatuses.Died))
         .OrderBy(playerNumber => (byte)map.Players.GetPlayers(playerNumber).Leader!.Level).ThenBy(playerNumber => -playerNumber).Last();
 
@@ -742,7 +742,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             started,
             reason = hasReason,
             player = _caster,
-            player_busy = player.GetBusy(),
+            player_busy = player.IsBusy,
             current_player = map.CurrentPlayer,
             casting_points = (sbyte)hero.CastingPoints,
             casting_max = (sbyte)hero.GetCastingPointsMax(),
@@ -757,7 +757,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
     private void EquipItems()
     {
         ItemControl control = map.ItemControl;
-        for (int index = 1; index < map.Players.GetCount(); index++)
+        for (int index = 1; index < map.Players.Count; index++)
         {
             Leader? hero = map.Players.GetPlayers(index).Leader;
             if (hero is null)
@@ -830,7 +830,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
 
         StructureControl control = map.StructureControlOrNull ?? throw new InvalidOperationException("the map has no structure control");
         int locationCount = 0;
-        for (int index = 0; index < control.GetCount(); index++)
+        for (int index = 0; index < control.Count; index++)
         {
             if (control[index] is not PlayerStructure structure || !structure.GetVictoryLocation(playerId))
             {

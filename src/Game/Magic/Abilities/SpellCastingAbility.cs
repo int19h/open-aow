@@ -15,7 +15,7 @@ public class SpellCastingAbility : MultiLevelAbility
     // AoWAb.PAS:4439
     public SpellCastingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.SpellCasting)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_spellCastingText);
         AbilityType = AbilityType.Enhancement;
         MaxLevel = 5;
         // Level 0 has no cost. The first write grows the list and fills level 0 with 0, as TIntegerList.Put does.
@@ -37,23 +37,23 @@ public class SpellCastingAbility : MultiLevelAbility
         if (source is CombatUnit sourceUnit)
         {
             CombatPlayer combatPlayer = combat.CombatData.Players.GetPlayers(source.CombatPlayer!.Value);
-            if (GetEngine().StrategicMap.Players.GetPlayers(combatPlayer.Player).PlayerType != PlayerType.Human || sourceUnit.Troop.GetCastingSpellId() is null)
+            if (Engine.StrategicMap.Players.GetPlayers(combatPlayer.Player).PlayerType != PlayerType.Human || sourceUnit.Troop.CastingSpellId is null)
             {
                 CombatSideIndex side = source.Side;
                 CombatSideIndex opponentSide = source.OpponentSide;
                 if (combat.Sides[(int)side].Strength < combat.Sides[(int)opponentSide].Strength * 2 || source.HitPoints < 10 || (combat.CombatData.WallType != 0 && !combat.CombatData.WallBreached && CanCastBreachWallSpell(sourceUnit.Troop)))
                 {
-                    sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(commands.Source.GetPlayer());
-                    PlayerMagicControl magic = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
+                    sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(commands.Source.Player);
+                    PlayerMagicControl magic = Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
                     Spell? spell;
-                    if (!magic.GetCheatEnabled())
+                    if (!magic.CanCheat)
                     {
                         for (int i = magic.Spells.Count - 1; i >= 0; i--)
                         {
-                            spell = GetEngine().GamePack.SpellControl.FindSpell(magic.Spells[i]);
+                            spell = Engine.GamePack.SpellControl.FindSpell(magic.Spells[i]);
                             if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat))
                             {
-                                if (sourceUnit.Troop.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip()).IsAllowed)
+                                if (sourceUnit.Troop.CanCastSpellInstantly(spell.SpellId, mana: spell.CastingManaWithOriginalSlip).IsAllowed)
                                 {
                                     spell.FastBattlePrefetchCombatCommands(commands);
                                 }
@@ -62,10 +62,10 @@ public class SpellCastingAbility : MultiLevelAbility
                     }
                     else
                     {
-                        foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(GetEngine().GamePack.SpellControl.RegisteredSpells))
+                        foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(Engine.GamePack.SpellControl.RegisteredSpells))
                         {
                             int spellId = spellRow.Slot;
-                            spell = GetEngine().GamePack.SpellControl.FindSpell(SpellId.FromInt32(spellId));
+                            spell = Engine.GamePack.SpellControl.FindSpell(SpellId.FromInt32(spellId));
                             if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat))
                             {
                                 spell.FastBattlePrefetchCombatCommands(commands);
@@ -83,7 +83,7 @@ public class SpellCastingAbility : MultiLevelAbility
     public override bool FastBattleExecuteCombatCommand(FastBattleUnit source, FastBattleCommand command)
     {
         FastBattleSpellCommand spellCommand = (FastBattleSpellCommand)command;
-        return GetEngine().GamePack.SpellControl[spellCommand.SpellId].FastBattleExecuteCombatCommand(source, command: spellCommand);
+        return Engine.GamePack.SpellControl[spellCommand.SpellId].FastBattleExecuteCombatCommand(source, command: spellCommand);
     }
 
     // AoWAb.PAS:4479
@@ -97,7 +97,7 @@ public class SpellCastingAbility : MultiLevelAbility
         {
             if (owner is Troop troop && FindEngine()?.StrategicMapOrNull is not null)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(troop.Player).MagicControl.Update();
+                Engine.StrategicMap.Players.GetPlayers(troop.Player).MagicControl.Update();
             }
         }
 
@@ -126,14 +126,14 @@ public class SpellCastingAbility : MultiLevelAbility
         damageValues = default;
         if (attacker is CombatUnit attackerUnit)
         {
-            sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(attacker.GetPlayer());
-            PlayerMagicControl magic = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
+            sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(attacker.Player);
+            PlayerMagicControl magic = Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
             Troop source = attackerUnit.Troop;
             AbilityDamageValues spellDamageValues = default;
             for (int i = magic.Spells.Count - 1; i >= 0; i--)
             {
-                Spell? spell = GetEngine().GamePack.SpellControl.FindSpell(magic.Spells[i]);
-                if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && source.GetCastingPointsMax() >= spell.GetCastingManaWithOriginalSlip())
+                Spell? spell = Engine.GamePack.SpellControl.FindSpell(magic.Spells[i]);
+                if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && source.GetCastingPointsMax() >= spell.CastingManaWithOriginalSlip)
                 {
                     spellDamageValues = spell.FastBattleGetDamageValues(attacker, target: defender, wallSituation, values: spellDamageValues);
                     if (damageValues.SourceDamage < spellDamageValues.SourceDamage)
@@ -153,14 +153,14 @@ public class SpellCastingAbility : MultiLevelAbility
         damageValues = default;
         if (attacker is CombatUnit attackerUnit)
         {
-            sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(attacker.GetPlayer());
-            PlayerMagicControl magic = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
+            sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(attacker.Player);
+            PlayerMagicControl magic = Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
             Troop source = attackerUnit.Troop;
             AbilityDamageValues spellDamageValues = default;
             for (int i = magic.Spells.Count - 1; i >= 0; i--)
             {
-                Spell? spell = GetEngine().GamePack.SpellControl.FindSpell(magic.Spells[i]);
-                if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && source.GetCastingPoints() >= spell.GetCastingManaWithOriginalSlip())
+                Spell? spell = Engine.GamePack.SpellControl.FindSpell(magic.Spells[i]);
+                if (spell is not null && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && source.CastingPoints >= spell.CastingManaWithOriginalSlip)
                 {
                     spellDamageValues = spell.FastBattleGetDamageValues(attacker, target: defender, wallSituation: WallSituation.None, values: spellDamageValues);
                     if (damageValues.SourceDamage < spellDamageValues.SourceDamage)
@@ -179,12 +179,12 @@ public class SpellCastingAbility : MultiLevelAbility
     {
         return level switch
         {
-            0 => AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText),
-            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} I",
-            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} II",
-            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} III",
-            4 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} IV",
-            5 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCastingText)} V",
+            0 => AbilityRules.TranslateResourceString(Engine, text: s_spellCastingText),
+            1 => $"{AbilityRules.TranslateResourceString(Engine, text: s_spellCastingText)} I",
+            2 => $"{AbilityRules.TranslateResourceString(Engine, text: s_spellCastingText)} II",
+            3 => $"{AbilityRules.TranslateResourceString(Engine, text: s_spellCastingText)} III",
+            4 => $"{AbilityRules.TranslateResourceString(Engine, text: s_spellCastingText)} IV",
+            5 => $"{AbilityRules.TranslateResourceString(Engine, text: s_spellCastingText)} V",
             _ => "",
         };
     }
@@ -195,13 +195,13 @@ public class SpellCastingAbility : MultiLevelAbility
         bool result;
         if (troop is Hero hero)
         {
-            PlayerMagicControl magic = GetEngine().StrategicMap.Players.GetPlayers(troop.Player).MagicControl;
-            result = magic.GetCheatEnabled();
+            PlayerMagicControl magic = Engine.StrategicMap.Players.GetPlayers(troop.Player).MagicControl;
+            result = magic.CanCheat;
             int spellIndex = magic.Spells.Count;
             while (!result && spellIndex != 0)
             {
                 spellIndex -= 1;
-                Spell? spell = GetEngine().GamePack.SpellControl.FindSpell(magic.Spells[spellIndex]);
+                Spell? spell = Engine.GamePack.SpellControl.FindSpell(magic.Spells[spellIndex]);
                 if (spell is not null && spell.SpellType == SpellType.Combat)
                 {
                     bool canBreachWall = spell.GetCombatInfo(troop).DamageTypes.Contains(DamageTypes.Wall);

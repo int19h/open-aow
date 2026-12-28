@@ -18,7 +18,7 @@ public class CallHero : Spell
     // GlobalSpells.pas:1184
     public CallHero(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.CallHero)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_callHeroText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_callHeroText);
         SpellType = SpellType.Global;
         BaseManaCost = 0;
         SpellLevel = 2;
@@ -29,7 +29,7 @@ public class CallHero : Spell
     public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
@@ -45,13 +45,13 @@ public class CallHero : Spell
         {
             if (hero.Owner is null)
             {
-                hero.SetHitPoints((sbyte)hero.GetHits());
+                hero.SetHitPoints((sbyte)hero.Hits);
             }
 
             ArmyHexSprite armyHexSprite = HeroArrival.Place(hero, source);
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             bool showSource = strategicMap.SeatedPlayer == source.Player || strategicMap.VisibleForPlayer(x, y, mapLevel, player: strategicMap.SeatedPlayer);
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             bool isTargetVisible = engineStrategicMap.SeatedPlayer == source.Player;
             if (!isTargetVisible)
             {
@@ -65,18 +65,18 @@ public class CallHero : Spell
             ImageSequenceAnimation animation;
             if (showSource)
             {
-                GamePack gamePack = GetEngine().GamePack;
+                GamePack gamePack = Engine.GamePack;
                 if (gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
                 {
                     animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                     animation.SetImageSequence(gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0));
-                    _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
+                    _ = Engine.StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
                 }
             }
 
             if (showTarget)
             {
-                GamePack engineGamePack = GetEngine().GamePack;
+                GamePack engineGamePack = Engine.GamePack;
                 if (engineGamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
                 {
                     animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
@@ -84,11 +84,11 @@ public class CallHero : Spell
                     int hexLevel = armyHexSprite.HexLevel;
                     int hexY = armyHexSprite.HexY;
                     int hexX = armyHexSprite.HexX;
-                    _ = GetEngine().StrategicMap.PlaceHex(animation, hexX, hexY, mapLevel: hexLevel);
+                    _ = Engine.StrategicMap.PlaceHex(animation, hexX, hexY, mapLevel: hexLevel);
                 }
             }
 
-            StrategicMap centerViewToStrategicMap = GetEngine().StrategicMap;
+            StrategicMap centerViewToStrategicMap = Engine.StrategicMap;
             if (centerViewToStrategicMap.SeatedPlayer == source.Player)
             {
                 int hexLevel = armyHexSprite.HexLevel;
@@ -101,10 +101,10 @@ public class CallHero : Spell
                 int hexLevel = armyHexSprite.HexLevel;
                 int hexY = armyHexSprite.HexY;
                 int hexX = armyHexSprite.HexX;
-                _ = GetEngine().StrategicMap.ValidateObservation(source.Player, hexX, hexY, hexLevel, radius: 0);
+                _ = Engine.StrategicMap.ValidateObservation(source.Player, hexX, hexY, hexLevel, radius: 0);
             }
 
-            StrategicMap watchingStrategicMap = GetEngine().StrategicMap;
+            StrategicMap watchingStrategicMap = Engine.StrategicMap;
             bool isWatched = watchingStrategicMap.SeatedPlayer == source.Player || watchingStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0);
             if (!isWatched)
             {
@@ -116,20 +116,20 @@ public class CallHero : Spell
 
             if (isWatched)
             {
-                _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(0);
+                _ = Engine.GamePack.SpellControl[SpellId].CastSounds.Play(0);
             }
         }
         else
         {
-            if (GetEngine().StrategicMap.SeatedPlayer == source.Player)
+            if (Engine.StrategicMap.SeatedPlayer == source.Player)
             {
-                string noHeroAnsweredYourCall = AbilityRules.TranslateResourceString(GetEngine(), text: s_noHeroAnsweredYourCallText);
-                GetEngine().StrategicMap.ShowMessage(noHeroAnsweredYourCall);
-                _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(0);
+                string noHeroAnsweredYourCall = AbilityRules.TranslateResourceString(Engine, text: s_noHeroAnsweredYourCallText);
+                Engine.StrategicMap.ShowMessage(noHeroAnsweredYourCall);
+                _ = Engine.GamePack.SpellControl[SpellId].CastSounds.Play(0);
             }
         }
 
-        GetEngine().GamePack.SpellControl[SpellId].CastingDone(source, mana: tokenEvent.EventMana);
+        Engine.GamePack.SpellControl[SpellId].CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }
 
@@ -161,11 +161,11 @@ public class CallHero : Spell
     // GlobalSpells.pas:1195
     public override bool Activate(Troop source)
     {
-        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             SpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
-            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
+            TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
             tokenControl.AddEvent(tokenEvent);
             return true;
         }
@@ -192,8 +192,8 @@ public class CallHero : Spell
         Hero? result;
         if (heroes.Count != 0)
         {
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
-            int index = heroes.PickWeightedIndex(weight: calledHero => calledHero.Weight, bonus: 0, generator: GetEngine().Random);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+            int index = heroes.PickWeightedIndex(weight: calledHero => calledHero.Weight, bonus: 0, generator: Engine.Random);
             result = heroes[index].Hero;
         }
         else

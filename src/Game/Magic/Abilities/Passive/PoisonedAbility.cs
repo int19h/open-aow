@@ -9,7 +9,7 @@ public class PoisonedAbility : DurationAbility
     // PassiveAb.pas:571
     public PoisonedAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Poisoned)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonedText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_poisonedText);
         AbilityType = AbilityType.Handicap;
         DurationMode = DurationMode.Day;
         SelectionTypes = AbilitySelectionTypes.None;

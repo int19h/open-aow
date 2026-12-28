@@ -50,16 +50,16 @@ public class CityEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellI
     {
         if (AIPriority != NoAIPriority)
         {
-            MapCoordinate location = source.GetLocation();
+            MapCoordinate location = source.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
-            City? targetCity = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<City>();
+            City? targetCity = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<City>();
             bool isAffordable = targetCity is not null;
             if (isAffordable)
             {
                 // The condition says that the city is there.
-                isAffordable = AIRequestCastSpellExpense(upkeep: targetCity!.AICityEnchantmentUpkeepPriority(EnchantmentId), source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
+                isAffordable = AIRequestCastSpellExpense(upkeep: targetCity!.AICityEnchantmentUpkeepPriority(EnchantmentId), source: source, budget: CastingManaWithOriginalSlip, mana: ManaUpkeep);
             }
 
             bool canCast = isAffordable;
@@ -83,21 +83,21 @@ public class CityEnchantmentSpell(CustomNode? owner, EngineObject holder, SpellI
     // CitySpells.pas:623
     public override bool AIExecuteCastSpellAction(Troop source)
     {
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        City? targetCity = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<City>();
+        City? targetCity = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindNoneTransparentHexSprite<City>();
         if (targetCity is not null && ValidTargetCity(source, targetCity) && source.CanCastSpell(SpellId).IsAllowed)
         {
-            _ = AICastSpellExpenseMade(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: AIBudget);
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
+            _ = AICastSpellExpenseMade(source, budget: CastingManaWithOriginalSlip, mana: ManaUpkeep, upkeep: AIBudget);
+            if (source.CanCastSpellInstantly(SpellId, mana: CastingManaWithOriginalSlip).IsAllowed)
             {
                 return TargetSelected(source, x, y, mapLevel);
             }
             else
             {
-                if (source.GetCastingSpellId() != SpellId)
+                if (source.CastingSpellId != SpellId)
                 {
                     _ = source.ExecuteStartCasting(SpellId);
                     return true;

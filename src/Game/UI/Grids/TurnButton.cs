@@ -12,6 +12,7 @@ namespace Aow.Game.UI.Grids;
 public sealed partial class TurnButton(Component? owner) : Control(owner)
 {
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private ImageLibrary? _imageLibrary;
     private int _animationPhase;
     private int _frameOffset = 11;
@@ -172,11 +173,12 @@ public sealed partial class TurnButton(Component? owner) : Control(owner)
         }
     }
 
-    // TurnButton.pas:73
-    public void SetImageLibrary(ImageLibrary? value) => _imageLibrary = value ?? null;
-
     [Published]
-    public ImageLibrary? ImageLibrary { get => _imageLibrary; set => SetImageLibrary(value); }
+    public ImageLibrary? ImageLibrary
+    {
+        get => _imageLibrary;
+        set => _imageLibrary = value ?? null;
+    }
 
     [Published]
     public int CurrentPlayer { get; set; }

@@ -31,14 +31,14 @@ public partial class CityRebellionEventLog(CustomNode? owner, EngineObject holde
     }
 
     // City.pas:2689
-    public override string GetText() => DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_cityRebellionFormat), args: [CityName]);
+    public override string GetText() => DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_cityRebellionFormat), args: [CityName]);
 
     // City.pas:2699
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         bool showEvent = trigger == ExecuteTrigger.User;
-        showEvent = showEvent || (GetEngine().StrategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
-        showEvent = showEvent || (GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
+        showEvent = showEvent || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
+        showEvent = showEvent || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
         return showEvent && base.Execute(isImmediate, trigger, done);
     }
 

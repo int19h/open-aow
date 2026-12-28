@@ -33,10 +33,10 @@ public class CommandAbility : TouchAbility
             distance += 2;
         }
 
-        for (int i = 0, last = commands.TargetSide.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
         {
             CombatObject target = commands.TargetSide.GetObjects(i);
-            if (target.GetEnabled() && target.FastBattleRoundDistance() <= distance && CanTouch(commands.Source, target))
+            if (target.IsEnabled && target.FastBattleRoundDistance() <= distance && CanTouch(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
                 if (values.SourceDamage != 0)
@@ -105,7 +105,7 @@ public class CommandAbility : TouchAbility
     // AoWAb.PAS:5213
     public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
-        if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)) && defender.GetUnitType() != UnitType.Machine)
+        if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)) && defender.UnitType != UnitType.Machine)
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             int hitPoints = defender.GetHitPoints();
@@ -168,10 +168,10 @@ public class CommandAbility : TouchAbility
     public override void CombatDone(CombatObject combatObject) => combatObject.AbilityOwner!.RemoveAbilityDataId(AbilityId);
 
     // AoWAb.PAS:5176
-    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() != UnitType.Machine && !target.GetAbilityEnabled(AbilityId.Possessed);
+    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.UnitType != UnitType.Machine && !target.GetAbilityEnabled(AbilityId.Possessed);
 
     // AoWAb.PAS:5184
-    public override bool CanTouchUnit(Troop source, Troop target) => base.CanTouchUnit(source, target) && target.GetUnitType() != UnitType.Machine;
+    public override bool CanTouchUnit(Troop source, Troop target) => base.CanTouchUnit(source, target) && target.UnitType != UnitType.Machine;
 
     // AoWAb.PAS:5110
     public virtual void Command(CombatUnit source, CombatUnit target)
@@ -179,7 +179,7 @@ public class CommandAbility : TouchAbility
         // { The returned class is consumed by its constructor. }
         Uncommand(target);
         // { Inline the returned class receiver. }
-        CommandedAbility commandedAbility = GetEngine().GamePack.AbilityControl.GetAbility<CommandedAbility>(CommandedAbilityId);
+        CommandedAbility commandedAbility = Engine.GamePack.AbilityControl.GetAbility<CommandedAbility>(CommandedAbilityId);
         CommandedAbilityData targetData = commandedAbility.AbilityDataClass().Create<CommandedAbilityData>(null, holder: CreationHolder());
         targetData.AbilityId = CommandedAbilityId;
         targetData.CommandAbilityId = AbilityId;
@@ -208,7 +208,7 @@ public class CommandAbility : TouchAbility
     {
         if (from.GetAbilityEnabled(CommandedAbilityId) && from.FindAbilityData<CommandedAbilityData>(CommandedAbilityId) is { } data)
         {
-            to.AddOwnAbility(GetEngine().GamePack.AbilityControl[CommandedAbilityId]);
+            to.AddOwnAbility(Engine.GamePack.AbilityControl[CommandedAbilityId]);
             to.AddAbilityData(new CommandedAbilityData(null)
             {
                 Holder = CreationHolder(),
@@ -223,7 +223,7 @@ public class CommandAbility : TouchAbility
     // AoWAb.PAS:5259. Draws the random value the touch event used to draw, then builds the action.
     public override CombatAction CreateTouchMoveCombatAction(CombatUnit source, CombatUnit target)
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         return CreateCommandCombatAction(source, target: target);
     }
 
@@ -263,7 +263,7 @@ public class CommandAbility : TouchAbility
         Troop troopOwner = target.Troop;
         if (troopOwner.GetAbilityEnabled(CommandedAbilityId))
         {
-            CommandedAbilityData? data = GetEngine().GamePack.AbilityControl.GetAbility<CommandedAbility>(CommandedAbilityId).GetData(troopOwner);
+            CommandedAbilityData? data = Engine.GamePack.AbilityControl.GetAbility<CommandedAbility>(CommandedAbilityId).GetData(troopOwner);
             // The original reads the data before its test (AoWAb.PAS:5361). An item or an edited unit gives the
             // ability without its data (deviations.md section 142).
             CombatUnit? source = null;
@@ -273,7 +273,7 @@ public class CommandAbility : TouchAbility
                 target.SetCombatPlayer(data.OriginalCombatPlayer);
             }
 
-            _ = GetEngine().GamePack.AbilityControl[CommandedAbilityId].Remove(target.Troop);
+            _ = Engine.GamePack.AbilityControl[CommandedAbilityId].Remove(target.Troop);
             if (source is not null)
             {
                 CommandAbilityData? sourceData = GetData(source.Troop);

@@ -35,7 +35,7 @@ public sealed partial class StrategicMap
 
     public void StartTokenEventLogging()
     {
-        if (TokenEventLogging || GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (TokenEventLogging || Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             return;
         }
@@ -44,7 +44,7 @@ public sealed partial class StrategicMap
         {
             try
             {
-                _tokenLog = RtlHost.Files.Open($"{GetEngine().StartupDirectory}Debug\\SYNC_LOG{PixelFormats.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture)}.TXT", mode: FileOpenMode.Create);
+                _tokenLog = RtlHost.Files.Open($"{Engine.StartupDirectory}Debug\\SYNC_LOG{PixelFormats.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture)}.TXT", mode: FileOpenMode.Create);
             }
             catch (IOException error)
             {
@@ -57,12 +57,12 @@ public sealed partial class StrategicMap
             WriteTokenLog($"Map Session: {MapName}");
             // An empty list has no local player to log. Under the switch the log names player 0
             // (deviations.md section 31).
-            PlayerId? localHuman = GetEngine().StrategicMap.Players.FirstLocalHuman();
+            PlayerId? localHuman = Engine.StrategicMap.Players.FirstLocalHuman();
             if (localHuman is not null)
             {
                 int playerNumber = PlayerIdExtensions.ToOriginal(localHuman);
                 WriteTokenLog($"Local Player: {playerNumber.ToString(CultureInfo.InvariantCulture)}");
-                WriteTokenLog($"Local Race: {AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[GetEngine().StrategicMap.Players.GetPlayers(localHuman).RequiredRace])}");
+                WriteTokenLog($"Local Race: {AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[Engine.StrategicMap.Players.GetPlayers(localHuman).RequiredRace])}");
             }
             TokenEventLogging = true;
         }
@@ -100,7 +100,7 @@ public sealed partial class StrategicMap
 
         if (TokenEventLogging && TokenManager.TokenExecutor.ExecuteCount == 0)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             WriteTokenLog($"{token.GetType().Name} (P:{TokenManager.TokenExecutor.ActiveTokenControlIndex.ToString(CultureInfo.InvariantCulture)}/T:{token.TokenCounter.ToString(CultureInfo.InvariantCulture)}/S:{DefendersSeed.ToString(CultureInfo.InvariantCulture)}/D:{strategicMap.Day.ToString(CultureInfo.InvariantCulture)}/AIPC:{strategicMap.AIExecutor.ProcessCycles.ToString(CultureInfo.InvariantCulture)}", flush: true);
         }
     }
@@ -112,7 +112,7 @@ public sealed partial class StrategicMap
             WriteTokenLog(message);
         }
 
-        GetEngine().OutputDebugString(message);
+        Engine.OutputDebugString(message);
     }
 
     // Asks the player to ignore the failure. Null says that the player chose to ignore all of them before, and

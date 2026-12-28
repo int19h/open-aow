@@ -40,7 +40,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
     {
         if (visit.HexNumber == 0 && destination.HexX == Destination.X && destination.HexY == Destination.Y && destination.HexLevel == Destination.MapLevel)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             bool isVisible = !strategicMap.FogEnabled;
             if (!isVisible)
             {
@@ -50,7 +50,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                 isVisible = strategicMap.VisibleForPlayer(hexX, hexY, hexLevel, player: strategicMap.SeatedPlayer);
             }
 
-            if (isVisible || GetEngine().StrategicMap.VisibleForPlayer(Destination.X, Destination.Y, Destination.MapLevel, player: GetEngine().StrategicMap.SeatedPlayer))
+            if (isVisible || Engine.StrategicMap.VisibleForPlayer(Destination.X, Destination.Y, Destination.MapLevel, player: Engine.StrategicMap.SeatedPlayer))
             {
                 _ = AudioPlayback.PlaySample("SFX\\PLACES\\TELEPORT.WAV");
             }
@@ -64,7 +64,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
     {
         if (info.HexNumber == 0 && !State.Contains(States.Razed))
         {
-            MapField destinationField = GetEngine().StrategicMap.MapContainer.GetField(Destination.X, Destination.Y, Destination.MapLevel);
+            MapField destinationField = Engine.StrategicMap.MapContainer.GetField(Destination.X, Destination.Y, Destination.MapLevel);
             ((MoveControl)info.Sender).ExecuteExternalMove(info.MapField, target: destinationField, movePoints: 0);
         }
     }
@@ -106,7 +106,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
     {
         if (Destination.X == 0 || Destination.Y == 0)
         {
-            _ = messages.Add($"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WarningText)}: {AbilityRules.TranslateResourceString(GetEngine(), text: s_invalidLocationSpecifiedText)}");
+            _ = messages.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.WarningText)}: {AbilityRules.TranslateResourceString(Engine, text: s_invalidLocationSpecifiedText)}");
             return false;
         }
         else
@@ -119,22 +119,22 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
     public void ShowTeleportAnimations()
     {
         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-        animation.SetImageSequence(GetEngine().GamePack.ImageSequences.ImageSequences[13]);
+        animation.SetImageSequence(Engine.GamePack.ImageSequences.ImageSequences[13]);
         int hexLevel = HexLevel;
         int hexY = HexY;
         int hexX = HexX;
-        _ = GetEngine().StrategicMap.PlaceHex(animation, hexX, hexY, mapLevel: hexLevel);
+        _ = Engine.StrategicMap.PlaceHex(animation, hexX, hexY, mapLevel: hexLevel);
         animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
-        animation.SetImageSequence(GetEngine().GamePack.ImageSequences.ImageSequences[12]);
-        _ = GetEngine().StrategicMap.PlaceHex(animation, Destination.X, Destination.Y, mapLevel: Destination.MapLevel);
+        animation.SetImageSequence(Engine.GamePack.ImageSequences.ImageSequences[12]);
+        _ = Engine.StrategicMap.PlaceHex(animation, Destination.X, Destination.Y, mapLevel: Destination.MapLevel);
     }
 
     // Teleport.pas:185
     public bool CanTeleportArmy(ArmyHexSprite armyHexSprite)
     {
-        if (Destination.MapLevel >= 0 && Destination.MapLevel < GetEngine().StrategicMap.MapContainer.LevelCount && Destination.X >= 0 && Destination.X < GetEngine().StrategicMap.MapContainer.Width && Destination.Y >= 0 && Destination.Y < GetEngine().StrategicMap.MapContainer.Height)
+        if (Destination.MapLevel >= 0 && Destination.MapLevel < Engine.StrategicMap.MapContainer.LevelCount && Destination.X >= 0 && Destination.X < Engine.StrategicMap.MapContainer.Width && Destination.Y >= 0 && Destination.Y < Engine.StrategicMap.MapContainer.Height)
         {
-            MapField field = GetEngine().StrategicMap.MapContainer.GetField(Destination.X, Destination.Y, Destination.MapLevel);
+            MapField field = Engine.StrategicMap.MapContainer.GetField(Destination.X, Destination.Y, Destination.MapLevel);
             if (armyHexSprite.Army.ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()))
             {
                 ArmyHexSprite? otherArmy = field.GetArmyHexSprite();
@@ -168,12 +168,12 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                 MovePath path = [];
                 _ = path.AddMapCoordinate(Destination.X, Destination.Y, Destination.MapLevel);
                 _ = path.AddMapCoordinate(mapLevel: HexLevel, y: HexY, x: HexX);
-                MapField field = GetEngine().StrategicMap.MapContainer.GetField(Destination.X, Destination.Y, Destination.MapLevel);
+                MapField field = Engine.StrategicMap.MapContainer.GetField(Destination.X, Destination.Y, Destination.MapLevel);
                 bool canEnter = field.GetMoveAction(armyHexSprite.Army.Player) != MoveAction.Attack || PlayerIdExtensions.ToOriginal(field.GetPlayer()) <= 0;
                 if (!canEnter)
                 {
                     sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
-                    DiplomaticRelation diplomaticRelation = GetEngine().StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: PlayerId.FromOriginal(fieldPlayerNumber));
+                    DiplomaticRelation diplomaticRelation = Engine.StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: PlayerId.FromOriginal(fieldPlayerNumber));
                     canEnter = diplomaticRelation is DiplomaticRelation.War or DiplomaticRelation.Unknown;
                 }
 
@@ -181,13 +181,13 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                 {
                     if (PlayerIdExtensions.ToOriginal(field.GetPlayer()) > -1 && field.GetPlayer() != armyHexSprite.Army.Player)
                     {
-                        if (!GetEngine().StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player).GetBusy())
+                        if (!Engine.StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player).IsBusy)
                         {
                             // { Original passes action before mode. }
                             TokenEvent? tokenEvent = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, selection: 255, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
                             if (tokenEvent is not null)
                             {
-                                GetEngine().StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(tokenEvent);
+                                Engine.StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(tokenEvent);
                                 result = true;
                             }
                             else
@@ -205,19 +205,19 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                         result = ArmyHexSprite.MoveArmy(armyHexSprite, selection: 255, path, mode: ArmyMoveModes.None, force: false);
                     }
 
-                    if (result && (byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player))
+                    if (result && (byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player))
                     {
-                        GetEngine().StrategicMap.CenterViewTo(Destination.X, Destination.Y, Destination.MapLevel);
-                        GetEngine().StrategicMap.SelectedArmy.Select(armyHexSprite);
+                        Engine.StrategicMap.CenterViewTo(Destination.X, Destination.Y, Destination.MapLevel);
+                        Engine.StrategicMap.SelectedArmy.Select(armyHexSprite);
                     }
                 }
                 else
                 {
                     sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
-                    Player? fieldPlayer = GetEngine().StrategicMap.Players.GetPlayers(fieldPlayerNumber);
-                    string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[fieldPlayer.RequiredRace]);
-                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
-                    GetEngine().StrategicMap.ShowMessage(messageText);
+                    Player? fieldPlayer = Engine.StrategicMap.Players.GetPlayers(fieldPlayerNumber);
+                    string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[fieldPlayer.RequiredRace]);
+                    string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
+                    Engine.StrategicMap.ShowMessage(messageText);
                     result = false;
                 }
             }
@@ -235,7 +235,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
     }
 
     // Teleport.pas:108
-    public override bool GetRazed() => State.Contains(States.Razed);
+    public override bool IsRazed => State.Contains(States.Razed);
 
     private static readonly string s_invalidLocationSpecifiedText = "invalid location specified";
 
@@ -270,7 +270,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => Teleport.ClassId;
 
         // Teleport.pas:302
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: TeleportText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: TeleportText);
 
         internal static string TeleportText { get; } = "Teleport";
 

@@ -31,7 +31,7 @@ public sealed class Issue716VictorySaveTests
         independent.Status = PlayerStatus.Idle;
         winner.PlayerType = PlayerType.Human;
         winner.Status = PlayerStatus.Playing;
-        winner.SetLeader(new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Amy" });
+        winner.Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Amy" };
         other.PlayerType = PlayerType.Cpu1;
         other.Status = PlayerStatus.Playing;
         // The map opened with two players, and its communication list matches that count. The added

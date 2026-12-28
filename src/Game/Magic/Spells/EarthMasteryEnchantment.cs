@@ -20,7 +20,7 @@ public class EarthMasteryEnchantment : GlobalEnchantment
     public EarthMasteryEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.EarthMasteryText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: GameText.EarthMasteryText);
         EnchantmentType = GlobalEnchantmentType.None;
         DispelMana = 175;
     }
@@ -32,7 +32,7 @@ public class EarthMasteryEnchantment : GlobalEnchantment
     public override bool Deactivate(PlayerId? player)
     {
         _ = base.Deactivate(player);
-        Player playerLocal = GetEngine().StrategicMap.Players.GetPlayers(PlayerIndex);
+        Player playerLocal = Engine.StrategicMap.Players.GetPlayers(PlayerIndex);
         PlayerMagicControl playerMagicControl = playerLocal.MagicControl;
         playerMagicControl.SetActiveEnchantments(playerMagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.EarthMastery);
 
@@ -45,7 +45,7 @@ public class EarthMasteryEnchantment : GlobalEnchantment
         }
 
         // { Original doubles Air. }
-        GetEngine().StrategicMap.GlobalMagicControl.DecrementDoubleSphereManaCount(MagicSphere.Air);
+        Engine.StrategicMap.GlobalMagicControl.DecrementDoubleSphereManaCount(MagicSphere.Air);
         return true;
     }
 
@@ -53,8 +53,8 @@ public class EarthMasteryEnchantment : GlobalEnchantment
     public override Verdict CanActivate(PlayerId? player)
     {
         Verdict verdict = base.CanActivate(player);
-        return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EarthMastery)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [Name]))
+        return verdict.IsAllowed && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EarthMastery)
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [Name]))
             : verdict;
     }
 
@@ -63,7 +63,7 @@ public class EarthMasteryEnchantment : GlobalEnchantment
     {
         _ = base.Activate(player);
         // { Original doubles Air. }
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(MagicSphere.Air);
         Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
         PlayerMagicControl playerMagicControl = playerLocal.MagicControl;

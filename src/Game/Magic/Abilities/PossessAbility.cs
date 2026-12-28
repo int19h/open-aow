@@ -19,7 +19,7 @@ public class PossessAbility : TouchAbility
 
     public PossessAbility(CustomNode? owner, EngineObject holder, AbilityId abilityId) : base(owner, holder: holder, abilityId: abilityId)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_possessText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_possessText);
         SelectionTypes = AbilitySelectionTypes.Unit;
     }
 
@@ -46,7 +46,7 @@ public class PossessAbility : TouchAbility
     // AoWAb.PAS:2673
     public override int GetDamageValue(Troop attacker, Troop defender)
     {
-        if (CanTouchUnit(attacker, target: defender) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (CanTouchUnit(attacker, target: defender) && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             return Round((double)((double)defender.GetHitPoints() * probability) * 200);
@@ -60,7 +60,7 @@ public class PossessAbility : TouchAbility
     // AoWAb.PAS:2686
     public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
-        if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender) && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             int hitPoints = defender.GetHitPoints();
@@ -107,20 +107,20 @@ public class PossessAbility : TouchAbility
     public override int GetTouchAttack(int level) => 5;
 
     // AoWAb.PAS:2646
-    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && source is CombatUnit && target is CombatUnit targetUnit && !target.GetAbilityEnabled(AbilityId.Possess) && targetUnit.Troop.GetUnitType() != UnitType.Machine && targetUnit.Troop is not Leader;
+    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && source is CombatUnit && target is CombatUnit targetUnit && !target.GetAbilityEnabled(AbilityId.Possess) && targetUnit.Troop.UnitType != UnitType.Machine && targetUnit.Troop is not Leader;
 
     // AoWAb.PAS:2656
     public override bool CanTouchUnit(Troop source, Troop target)
     {
         bool result = base.CanTouchUnit(source, target);
         // { Original excludes humanoids here, but machines in CanTouch. }
-        return result && !target.GetAbilityEnabled(AbilityId.Possess) && target.GetUnitType() != UnitType.Humanoid && target is not Leader;
+        return result && !target.GetAbilityEnabled(AbilityId.Possess) && target.UnitType != UnitType.Humanoid && target is not Leader;
     }
 
     // AoWAb.PAS:2640. Draws the random value the touch event used to draw, then builds the action.
     public override CombatAction CreateTouchMoveCombatAction(CombatUnit source, CombatUnit target)
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         return CreatePossessCombatAction(source, target: target);
     }
 

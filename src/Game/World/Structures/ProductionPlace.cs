@@ -32,7 +32,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     {
         ProductionControl = CreateProductionControl();
         ProductionControl.ProductionPlace = this;
-        if (GetMagicSphere() == MagicSphere.None)
+        if (MagicSphere == MagicSphere.None)
         {
             _incomeSource = new PlayerStructureIncomeSource(null) { Holder = CreationHolder() };
             _incomeSource.Setup(this);
@@ -91,19 +91,19 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         ProductionControl.Activate();
         if (Player is not null)
         {
-            if (GetMagicSphere() == MagicSphere.None)
+            if (MagicSphere == MagicSphere.None)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).ProductionControls.Add(ProductionControl);
+                _ = Engine.StrategicMap.Players.GetPlayers(Player).ProductionControls.Add(ProductionControl);
             }
 
             if (_powerSource is not null)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
+                _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
             }
 
             if (_incomeSource is not null)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(Player).RegisterIncomeSource(_incomeSource);
+                Engine.StrategicMap.Players.GetPlayers(Player).RegisterIncomeSource(_incomeSource);
             }
         }
     }
@@ -113,19 +113,19 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     {
         if (Player is not null)
         {
-            if (GetMagicSphere() == MagicSphere.None)
+            if (MagicSphere == MagicSphere.None)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).ProductionControls.Remove(ProductionControl);
+                _ = Engine.StrategicMap.Players.GetPlayers(Player).ProductionControls.Remove(ProductionControl);
             }
 
             if (_powerSource is not null)
             {
-                _ = GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
+                _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
             }
 
             if (_incomeSource is not null)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(Player).UnregisterIncomeSource(_incomeSource);
+                Engine.StrategicMap.Players.GetPlayers(Player).UnregisterIncomeSource(_incomeSource);
             }
         }
 
@@ -152,13 +152,13 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     }
 
     // PrdPlace.pas:388
-    public override bool GetRazed() => RazedState == 1;
+    public override bool IsRazed => RazedState == 1;
 
     // PrdPlace.pas:655
     public override void NewDay()
     {
         base.NewDay();
-        if (GetEngine().StrategicMap.Day == 1)
+        if (Engine.StrategicMap.Day == 1)
         {
             if (Player == PlayerId.Independent)
             {
@@ -189,12 +189,12 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         if (ProductionControl.Queue.Count == 0)
         {
             return PlayerIdExtensions.ToOriginal(Player) > 0
-                ? GetMagicSphere() != MagicSphere.None
-                    ? GetPower() != 0 ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.GeneratingExtraPowerText) : "-"
+                ? MagicSphere != MagicSphere.None
+                    ? GetPower() != 0 ? AbilityRules.TranslateResourceString(Engine, text: GameText.GeneratingExtraPowerText) : "-"
                     : BaseIncome != 0
-                        ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducingMerchandiseText)
-                        : AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoneText)
-                : LowerCase(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoneText));
+                        ? AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingMerchandiseText)
+                        : AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText)
+                : LowerCase(AbilityRules.TranslateResourceString(Engine, text: GameText.NoneText));
         }
         else
         {
@@ -206,7 +206,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     // PrdPlace.pas:607
     public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
-        if (!GetRazed())
+        if (!IsRazed)
         {
             switch (info.Mode)
             {
@@ -220,9 +220,9 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                         }
                         else
                         {
-                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: GetEngine()))
+                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: Engine))
                             {
-                                Player? player = GetEngine().StrategicMap.Players.GetPlayers(info.Player);
+                                Player? player = Engine.StrategicMap.Players.GetPlayers(info.Player);
                                 data = data with { Priority = Math.Clamp(50 + (player.Income / 2), 25, 75) };
                             }
                         }
@@ -262,17 +262,17 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         base.Update();
         if (_incomeSource is not null && PlayerIdExtensions.ToOriginal(Player) >= 0)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(Player).UpdateIncome();
+            Engine.StrategicMap.Players.GetPlayers(Player).UpdateIncome();
         }
 
         if (_powerSource is not null && PlayerIdExtensions.ToOriginal(Player) >= 0)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.Update();
+            Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.Update();
         }
     }
 
     // PrdPlace.pas:294
-    public override bool CanDoubleClick() => GetEngine().StrategicMap.SeatedPlayer == Player && GetMagicSphere() == MagicSphere.None;
+    public override bool CanDoubleClick() => Engine.StrategicMap.SeatedPlayer == Player && MagicSphere == MagicSphere.None;
 
     // PrdPlace.pas:586
     public override void SetPlayer(PlayerId? player)
@@ -284,17 +284,17 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
             {
                 if (_powerSource is not null)
                 {
-                    _ = GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
+                    _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
                 }
 
                 if (_incomeSource is not null)
                 {
-                    GetEngine().StrategicMap.Players.GetPlayers(Player).UnregisterIncomeSource(_incomeSource);
+                    Engine.StrategicMap.Players.GetPlayers(Player).UnregisterIncomeSource(_incomeSource);
                 }
 
-                if (GetMagicSphere() == MagicSphere.None)
+                if (MagicSphere == MagicSphere.None)
                 {
-                    _ = GetEngine().StrategicMap.Players.GetPlayers(Player).ProductionControls.Remove(ProductionControl);
+                    _ = Engine.StrategicMap.Players.GetPlayers(Player).ProductionControls.Remove(ProductionControl);
                 }
             }
 
@@ -303,17 +303,17 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
             {
                 if (_powerSource is not null)
                 {
-                    _ = GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
+                    _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
                 }
 
                 if (_incomeSource is not null)
                 {
-                    GetEngine().StrategicMap.Players.GetPlayers(Player).RegisterIncomeSource(_incomeSource);
+                    Engine.StrategicMap.Players.GetPlayers(Player).RegisterIncomeSource(_incomeSource);
                 }
 
-                if (GetMagicSphere() == MagicSphere.None)
+                if (MagicSphere == MagicSphere.None)
                 {
-                    _ = GetEngine().StrategicMap.Players.GetPlayers(Player).ProductionControls.Add(ProductionControl);
+                    _ = Engine.StrategicMap.Players.GetPlayers(Player).ProductionControls.Add(ProductionControl);
                 }
             }
         }
@@ -324,7 +324,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     public override int GetIncome()
     {
         int income = BaseIncome;
-        if (GetMagicSphere() == MagicSphere.None)
+        if (MagicSphere == MagicSphere.None)
         {
             if (ProductionControl.Status != ProductionControlStatus.Producing || ProductionControl.Queue.GetItem(0).Order is Trade)
             {
@@ -347,11 +347,11 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     public override int GetPower()
     {
         // { The original tests msCosmos, rather than msNone, here. }
-        if (PlayerIdExtensions.ToOriginal(Player) > 0 && GetMagicSphere() != MagicSphere.Cosmos && !GetRazed() && !Building)
+        if (PlayerIdExtensions.ToOriginal(Player) > 0 && MagicSphere != MagicSphere.Cosmos && !IsRazed && !Building)
         {
-            MagicSphere magicSphere = GetMagicSphere();
+            MagicSphere magicSphere = MagicSphere;
             // Every player above the independents has a leader.
-            int result = GetEngine().StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere);
+            int result = Engine.StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere);
             return result != 0 ? (result * PowerPerSpherePick) + BaseNodePower : 0;
         }
         else
@@ -363,11 +363,11 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     // PrdPlace.pas:543
     public override void StructureCaptured(PlayerId? oldPlayer, PlayerId? newPlayer)
     {
-        if (!GetRazed() && !Building && oldPlayer == PlayerId.Independent && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Status.Contains(MapObjectStatuses.Activated) && !Resource.Claimed)
+        if (!IsRazed && !Building && oldPlayer == PlayerId.Independent && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Status.Contains(MapObjectStatuses.Activated) && !Resource.Claimed)
         {
             ProductionPlaceEventLog log = new(null, holder: CreationHolder()) { Player = newPlayer };
             string editName = EditName();
-            log.Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.StructureCapturedFormat), args: [editName]);
+            log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.StructureCapturedFormat), args: [editName]);
             log.Location = new MapCoordinate(HexX, HexY, HexLevel);
             EventLog.DistributeLocationEventLog(y: HexY, x: HexX, log: log, player: Player, mapLevel: HexLevel, execute: false);
         }
@@ -383,7 +383,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         {
             if (_defenderLevel == 4)
             {
-                _defenderLevel = (GetEngine().StrategicMap.Random(3) + 1).TruncateToByte();
+                _defenderLevel = (Engine.StrategicMap.Random(3) + 1).TruncateToByte();
             }
 
             int budget = ((_defenderLevel - 2) * 25) + 25;
@@ -395,8 +395,8 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
 
             if (budget > 0)
             {
-                GetEngine().Random.Seed = GetEngine().StrategicMap.Random(1_048_575);
-                if (Resource.Defenders.GetRandomCollection(GetEngine().Random) is { } collectionIndex)
+                Engine.Random.Seed = Engine.StrategicMap.Random(1_048_575);
+                if (Resource.Defenders.GetRandomCollection(Engine.Random) is { } collectionIndex)
                 {
                     UnitIndexList unitIndexes = new();
                     UnitIndexListCollection unitIndexListCollection = Resource.Defenders;
@@ -406,7 +406,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                     }
 
                     int hexY = HexY;
-                    _ = AbilityRules.PlaceRandomUnits(HexX, hexY, mapLevel: HexLevel, player: PlayerId.Independent, unitIndexes: unitIndexes, level: 4, budget: budget, types: UnitTypes.Humanoid | UnitTypes.Creature, engine: GetEngine());
+                    _ = AbilityRules.PlaceRandomUnits(HexX, hexY, mapLevel: HexLevel, player: PlayerId.Independent, unitIndexes: unitIndexes, level: 4, budget: budget, types: UnitTypes.Humanoid | UnitTypes.Creature, engine: Engine);
                     armyHexSprite = Owner.GetArmyHexSprite();
                     if (armyHexSprite is not null && armyHexSprite.Army.Player == PlayerId.Independent)
                     {
@@ -421,20 +421,20 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     public virtual int BaseIncome => RazedState != 1 && !Building ? 10 : 0;
 
     // PrdPlace.pas:303
-    public virtual MagicSphere GetMagicSphere() => MagicSphere.None;
+    public virtual MagicSphere MagicSphere => MagicSphere.None;
 
     // PrdPlace.pas:403
     public virtual void ListIncomeInfo(DelphiStringCollection names, DelphiStringCollection values)
     {
-        if (GetMagicSphere() == MagicSphere.None)
+        if (MagicSphere == MagicSphere.None)
         {
             if (BaseIncome > 0)
             {
-                _ = names.Add(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.BaseIncomeText));
+                _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.BaseIncomeText));
                 _ = values.Add(BaseIncome.ToString(CultureInfo.InvariantCulture));
                 if (ProductionControl.Status != ProductionControlStatus.Producing || (ProductionControl.Queue.GetItem(0).Order is Trade && BaseIncome > 0))
                 {
-                    _ = names.Add(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducingMerchandiseText));
+                    _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingMerchandiseText));
                     _ = values.Add(Round(BaseIncome * 0.25).ToString(CultureInfo.InvariantCulture));
                 }
             }
@@ -443,26 +443,26 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         {
             if (PlayerIdExtensions.ToOriginal(Player) > 0)
             {
-                MagicSphere magicSphere = GetMagicSphere();
+                MagicSphere magicSphere = MagicSphere;
                 // Every player above the independents has a leader.
-                int picks = GetEngine().StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere);
+                int picks = Engine.StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere);
                 // The rows add up to GetPower. The original leaves out the base and shows extra power for a
                 // place that produces nothing, which GetPower does not give (deviations.md section 172).
                 bool hasPower = GetPower() != 0;
                 if (hasPower && !GateSwitches.EmulateOriginalBugs)
                 {
-                    _ = names.Add(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.BaseIncomeText));
+                    _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.BaseIncomeText));
                     _ = values.Add(BaseNodePower.ToString(CultureInfo.InvariantCulture));
                 }
 
-                MagicSphere magicSphereForText = GetMagicSphere();
-                string magicSphereText = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.MagicSphereTexts[(int)magicSphereForText]);
-                _ = names.Add(Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_sphereCountFormat), args: [picks.ToString(CultureInfo.InvariantCulture), LowerCase(magicSphereText)]));
+                MagicSphere magicSphereForText = MagicSphere;
+                string magicSphereText = AbilityRules.TranslateResourceString(Engine, text: GameTables.MagicSphereTexts[(int)magicSphereForText]);
+                _ = names.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_sphereCountFormat), args: [picks.ToString(CultureInfo.InvariantCulture), LowerCase(magicSphereText)]));
                 int spherePower = hasPower || GateSwitches.EmulateOriginalBugs ? picks * PowerPerSpherePick : 0;
                 _ = values.Add(spherePower.ToString(CultureInfo.InvariantCulture));
                 if (GateSwitches.EmulateOriginalBugs && (ProductionControl.Status != ProductionControlStatus.Producing || ProductionControl.Queue.GetItem(0).Order is Trade))
                 {
-                    _ = names.Add(AbilityRules.TranslateResourceString(GetEngine(), text: s_extraPowerText));
+                    _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: s_extraPowerText));
                     _ = values.Add(Round(picks * PowerPerSpherePick * 0.25).ToString(CultureInfo.InvariantCulture));
                 }
             }
@@ -472,7 +472,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     // PrdPlace.pas:306
     public void MasterySpellCast(PlayerId player, MagicSphere sphere)
     {
-        if (sphere == GetMagicSphere() && PlayerIdExtensions.ToOriginal(Player) > 0)
+        if (sphere == MagicSphere && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
             int? masteryUnit = sphere switch
             {
@@ -487,7 +487,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
             if (masteryUnit is { } unitIndex)
             {
                 Unit unit = new(null) { Holder = CreationHolder() };
-                unit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(unitIndex));
+                unit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(unitIndex));
                 unit.SetPlayer(Player);
                 int hexY = HexY;
                 ArmyHexSprite? armyHexSprite = unit.Place(HexX, hexY, mapLevel: HexLevel, Player, mode: UnitPlaceModes.ScanArea);
@@ -503,11 +503,11 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
 
                     int armyHexSpriteHexY = armyHexSprite.HexY;
                     int hexX = armyHexSprite.HexX;
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
+                    StrategicMap strategicMap = Engine.StrategicMap;
                     if (strategicMap.Visible(hexX, armyHexSpriteHexY, mapLevel: armyHexSprite.HexLevel, radius: 0))
                     {
                         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-                        animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.SummonFireElemental].CastImages.GetImageSequence(0));
+                        animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.SummonFireElemental].CastImages.GetImageSequence(0));
                         int hexY2 = HexY;
                         int hexX2 = HexX;
                         _ = strategicMap.PlaceHex(animation, hexX2, hexY2, mapLevel: HexLevel);
@@ -534,22 +534,22 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     // PrdPlace.pas:499
     public Verdict CanTrade(bool isQueued)
     {
-        MagicSphere magicSphere = GetMagicSphere();
+        MagicSphere magicSphere = MagicSphere;
         if (magicSphere == MagicSphere.None)
         {
             return BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused();
         }
 
         // The owner asks this for its own node, and an owner has a leader.
-        return GetEngine().StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere) > 0
+        return Engine.StrategicMap.Players.GetPlayers(Player).Leader!.GetSpherePicks(magicSphere) > 0
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_youCannotChannelPowerFromThisNodeText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_youCannotChannelPowerFromThisNodeText));
     }
 
     // PrdPlace.pas:511
     public bool Trade(bool isQueued)
     {
-        if (CanTrade(isQueued).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanTrade(isQueued).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
         {
             ProductionItem item = new(null)
             {
@@ -571,7 +571,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     public void ResetProductions()
     {
         ProductionControl.UnitProductions.Clear();
-        if (GetMagicSphere() == MagicSphere.None)
+        if (MagicSphere == MagicSphere.None)
         {
             // Unit lists live on the production resource. Another resource throws, as the old cast did.
             ProductionPlaceResource resource = GetResource<ProductionPlaceResource>();

@@ -145,28 +145,31 @@ public class EngineObject : IDisposable, IPersistable, IOwned, IAddressed
     // Every node of a running game reaches the engine, so the return is not null and its readers
     // read on. The walk of a node that has no owner, no holder and no remembered engine still ends
     // at null. A reader that runs for such a node asks FindEngine.
-    public virtual GameEngine GetEngine()
+    public virtual GameEngine Engine
     {
-        if (s_engineDepth > MaxEngineDepth)
+        get
         {
-            // The walk loops, and each caller in the loop goes on to its next source.
-            return null!;
-        }
+            if (s_engineDepth > MaxEngineDepth)
+            {
+                // The walk loops, and each caller in the loop goes on to its next source.
+                return null!;
+            }
 
-        s_engineDepth++;
-        try
-        {
-            // Null is left to FindEngine and to the walk itself, as the comment above says.
-            return WalkEngine()!;
-        }
-        finally
-        {
-            s_engineDepth--;
+            s_engineDepth++;
+            try
+            {
+                // Null is left to FindEngine and to the walk itself, as the comment above says.
+                return WalkEngine()!;
+            }
+            finally
+            {
+                s_engineDepth--;
+            }
         }
     }
 
-    /// <summary>The engine this node reaches, or null when it reaches none. The same walk as <see cref="GetEngine"/>.</summary>
-    public GameEngine? FindEngine() => GetEngine();
+    /// <summary>The engine this node reaches, or null when it reaches none. The same walk as <see cref="Engine"/>.</summary>
+    public GameEngine? FindEngine() => Engine;
 
     // The base walk, without this node's override. A holder that is the engine answers itself.
     private GameEngine? WalkEngine()

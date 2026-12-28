@@ -13,7 +13,7 @@ public class ColdBreath : CombatSpell
     // CombatSpells.pas:1241
     public ColdBreath(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ColdBreath)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ColdBreathText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.ColdBreathText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,

@@ -42,9 +42,9 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 : ability.StrikeReach.HasFlag(StrikeTargets.StoneWalls)))
         {
             AbilityCombatInfo abilityInfo = ability.GetCombatInfo(strike.Attacker.Troop, info: default);
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
             int defense = GetDefense();
-            int executeDamageRole = AbilityRules.ExecuteDamageRole(abilityInfo.Damage, attackDefense: abilityInfo.Attack - defense, engine: GetEngine());
+            int executeDamageRole = AbilityRules.ExecuteDamageRole(abilityInfo.Damage, attackDefense: abilityInfo.Attack - defense, engine: Engine);
             SetHitPoints(HitPoints - executeDamageRole);
         }
     }
@@ -63,9 +63,9 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
             }
 
             SpellCombatInfo spellInfo = spell.GetCombatInfo(strike.Attacker.Troop);
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
             int defense = GetDefense();
-            int executeDamageRole = AbilityRules.ExecuteDamageRole(spellInfo.Damage, attackDefense: spellInfo.Attack - defense, engine: GetEngine());
+            int executeDamageRole = AbilityRules.ExecuteDamageRole(spellInfo.Damage, attackDefense: spellInfo.Attack - defense, engine: Engine);
             SetHitPoints(HitPoints - executeDamageRole);
             if (strike.SingleImpactSound)
             {
@@ -79,9 +79,9 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
     {
         if (visit.HexNumber == 0 && WallType == 1)
         {
-            GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16_777_215);
+            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
             int defense = GetDefense();
-            int executeDamageRole = AbilityRules.ExecuteDamageRole(TacticalTables.TacticalBattleDamage[1], attackDefense: TacticalTables.TacticalBattleAttack[1] - defense, engine: GetEngine());
+            int executeDamageRole = AbilityRules.ExecuteDamageRole(TacticalTables.TacticalBattleDamage[1], attackDefense: TacticalTables.TacticalBattleAttack[1] - defense, engine: Engine);
             SetHitPoints(HitPoints - executeDamageRole);
         }
     }
@@ -160,18 +160,18 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
     public override void Activate()
     {
         base.Activate();
-        if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!Engine.CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             bool isRazed = false;
             _playSound = true;
-            StrategicMap strategicMap = GetEngine().StrategicMap;
-            MapCoordinate battleLocation = GetEngine().BattleLocation;
+            StrategicMap strategicMap = Engine.StrategicMap;
+            MapCoordinate battleLocation = Engine.BattleLocation;
             MapField field = strategicMap.MapContainer.GetMapLevel(battleLocation.MapLevel).GetField(battleLocation.X, battleLocation.Y);
             City? city = field.FindNoneTransparentHexSprite<City>();
             if (city is not null)
             {
                 WallType = city.WallType;
-                isRazed = city.GetRazed();
+                isRazed = city.IsRazed;
                 _flagId = OriginalFlag.Of(city.Player, strategicMap);
             }
             else
@@ -180,7 +180,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 if (tower is not null)
                 {
                     WallType = 1;
-                    isRazed = tower.GetRazed();
+                    isRazed = tower.IsRazed;
                     _flagId = OriginalFlag.Of(tower.Player, strategicMap);
                 }
                 else
@@ -194,7 +194,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 RemoveFromMap();
                 int hexY = HexY;
                 int hexX = HexX;
-                UpdateMapFields(GetEngine().CombatMap.MapContainer.GetMapLevel(0), hexX, hexY);
+                UpdateMapFields(Engine.CombatMap.MapContainer.GetMapLevel(0), hexX, hexY);
                 Dispose();
             }
             else
@@ -208,7 +208,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                     SetHitPoints(TacticalTables.WallMaxHitPoints[WallType - 1]);
                 }
 
-                GetEngine().CombatMap.Walls.Add(this);
+                Engine.CombatMap.Walls.Add(this);
             }
         }
         else
@@ -256,14 +256,14 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
         {
             if (hitPoints == 0)
             {
-                CombatMap combatMap = GetEngine().CombatMap;
+                CombatMap combatMap = Engine.CombatMap;
                 combatMap.Combat.CombatData.WallBreached = true;
                 if (_playSound && combatMap.PlaySounds)
                 {
                     _ = AudioPlayback.PlaySample("SFX\\HIT_DEATH\\D_WOODLG.WAV");
                 }
 
-                BattleEffectSprite effect = GetEngine().CombatMap.AddEffect(BattleEffectType.WallSmoke);
+                BattleEffectSprite effect = Engine.CombatMap.AddEffect(BattleEffectType.WallSmoke);
                 Point3D point = new();
                 effect.Path.Add(point);
                 (point.X, point.Y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
@@ -272,7 +272,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
             }
             else
             {
-                if (_playSound && GetEngine().CombatMap.PlaySounds)
+                if (_playSound && Engine.CombatMap.PlaySounds)
                 {
                     _ = AudioPlayback.PlaySample("SFX\\HIT_DEATH\\D_WOODMD.WAV");
                 }
@@ -296,7 +296,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
         pixelYSurface = surfaceY;
         int hexY = HexY;
         int hexX = HexX;
-        int terrainOffset = GetEngine().CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber switch
+        int terrainOffset = Engine.CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber switch
         {
             3 => 10,
             5 or 7 or 12 => 20,
@@ -314,20 +314,20 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 switch (sequence.Layer)
                 {
                     case 7:
-                        imageIndex = sequence.GetFrameIndex(GetEngine().CombatMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
+                        imageIndex = sequence.GetFrameIndex(Engine.CombatMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
                         if (imageIndex != -1)
                         {
-                            if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
+                            if (!Engine.CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
                             {
                                 int hexX2 = HexX;
                                 int hexY2 = HexY;
-                                int shiftedFrame = TacticalArithmetic.Add(hexX2, right: GetEngine().StrategicMap.Frame, procedure: "TCityWall.Show");
+                                int shiftedFrame = TacticalArithmetic.Add(hexX2, right: Engine.StrategicMap.Frame, procedure: "TCityWall.Show");
                                 int frameOffset = TacticalArithmetic.Add(shiftedFrame, right: hexY2 * 100, procedure: "TCityWall.Show");
                                 int sequenceY = TacticalArithmetic.Add(pixelYSurface, right: sequence.OffsetY, procedure: "TCityWall.Show");
                                 int flagY = TacticalArithmetic.Add(sequenceY, right: 16, procedure: "TCityWall.Show");
                                 int shiftedX = TacticalArithmetic.Add(pixelXSurface, right: 21, procedure: "TCityWall.Show");
                                 int flagX = TacticalArithmetic.Add(shiftedX, right: sequence.OffsetX, procedure: "TCityWall.Show");
-                                GetEngine().GamePack.FlagControl.ShowFlag(flagX, flagY, frameOffset: frameOffset, flagId: (byte)_flagId, lockedSurface, showBase: false);
+                                Engine.GamePack.FlagControl.ShowFlag(flagX, flagY, frameOffset: frameOffset, flagId: (byte)_flagId, lockedSurface, showBase: false);
                             }
                         }
 

@@ -11,7 +11,7 @@ public sealed class AIPlayerActionManager(CustomNode? owner) : EngineObject(owne
     private readonly DelphiList<AIPlayerActionClass> _registeredClasses = [];
 
     // AI.pas:48
-    public int GetCount() => _registeredClasses.Count;
+    public int Count => _registeredClasses.Count;
 
     // AI.pas:53
     // Only classes are registered, so every slot below the count holds one.

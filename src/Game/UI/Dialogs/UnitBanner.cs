@@ -33,9 +33,9 @@ public sealed partial class UnitBanner(UIContext ui) : UIModule(ui)
             UnitNameLabel.Text = name;
             BannerMenu.Aligned = false;
             int hitPoints = UI.General.SelectedUnit.GetHitPoints();
-            int hits = UI.General.SelectedUnit.GetHits();
+            int hits = UI.General.SelectedUnit.Hits;
             HitsLabel.Text = $"{hitPoints.ToString(CultureInfo.InvariantCulture)}/{hits.ToString(CultureInfo.InvariantCulture)}";
-            int movePoints = UI.General.SelectedUnit.GetMovePoints();
+            int movePoints = UI.General.SelectedUnit.MovePoints;
             int moves = UI.General.SelectedUnit.Moves;
             MovesLabel.Text = $"{movePoints.ToString(CultureInfo.InvariantCulture)}/{moves.ToString(CultureInfo.InvariantCulture)}";
             int attack = UI.General.SelectedUnit.GetAttack();
@@ -46,7 +46,7 @@ public sealed partial class UnitBanner(UIContext ui) : UIModule(ui)
             DefenseLabel.Text = defense.ToString(CultureInfo.InvariantCulture);
             int resistance = UI.General.SelectedUnit.GetResistance();
             ResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
-            MoveTypes moveTypes = UI.General.SelectedUnit.GetMoveTypes();
+            MoveTypes moveTypes = UI.General.SelectedUnit.MoveTypes;
             int moveIconIndex = UI.General.MoveTypesToInt32(moveTypes);
             MovesIcon.CurrentImage = moveIconIndex;
             AbilityList.Items.Clear();

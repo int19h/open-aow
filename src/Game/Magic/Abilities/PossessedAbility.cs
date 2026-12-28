@@ -15,7 +15,7 @@ public class PossessedAbility : PossessAbility
     // AoWAb.PAS:2562
     public PossessedAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Possessed)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_possessedText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_possessedText);
         AbilityType = AbilityType.Enchantment;
         SelectionTypes = AbilitySelectionTypes.None;
     }
@@ -62,13 +62,13 @@ public class PossessedAbility : PossessAbility
                 // The units that the body took return, as for every other commander that dies (deviations.md section 233).
                 foreach (AbilityId commandAbilityId in AbilityRules.CommandAbilityIds)
                 {
-                    GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(commandAbilityId).ResetCommandedUnits(combatUnit);
+                    Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(commandAbilityId).ResetCommandedUnits(combatUnit);
                 }
             }
 
             combatUnit.SetStatus(combatUnit.Status & ~CombatObjectStatuses.Destroyed);
             Unit newUnit = new(null) { Holder = CreationHolder() };
-            newUnit.SetUnitResource(GetEngine().GamePack.UnitResources.GetUnitResource(152));
+            newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(152));
             PossessedAbilityData? data = GetData(combatUnit.Troop);
             if (data is not null)
             {
@@ -84,7 +84,7 @@ public class PossessedAbility : PossessAbility
             {
                 foreach (AbilityId commandAbilityId in AbilityRules.CommandAbilityIds)
                 {
-                    GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(commandAbilityId).CarryCommand(combatUnit.Troop, to: newUnit);
+                    Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(commandAbilityId).CarryCommand(combatUnit.Troop, to: newUnit);
                 }
             }
 

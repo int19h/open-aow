@@ -63,7 +63,7 @@ public sealed class AIMoveExecutorUnit(CustomNode? owner) : EngineObject(owner)
         {
             if (Status == AIMoveExecutorUnitStatus.Moving)
             {
-                MapCoordinate troopLocation = Troop.GetLocation();
+                MapCoordinate troopLocation = Troop.Location;
                 int locationX = troopLocation.X;
                 int locationY = troopLocation.Y;
                 int locationMapLevel = troopLocation.MapLevel;

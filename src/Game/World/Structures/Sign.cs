@@ -49,7 +49,7 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
     public override void Select()
     {
         base.Select();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (!strategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             SetTextSeen(strategicMap.SeatedPlayer, seen: true);
@@ -77,17 +77,17 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
     public bool CanChangeText()
     {
         ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
-        return armyHexSprite is not null && (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) == (byte)PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer);
+        return armyHexSprite is not null && (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) == (byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer);
     }
 
     // Sign.pas:134
     public bool ChangeText(PlayerId? player, DelphiStringCollection text)
     {
-        if (!GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy() && CanChangeText())
+        if (!Engine.StrategicMap.Players.GetPlayers(player).IsBusy && CanChangeText())
         {
             UpdateSignTokenEvent tokenEvent = new(null) { Holder = CreationHolder(), Location = new MapCoordinate(HexX, HexY, HexLevel) };
             tokenEvent.Text.Assign(text);
-            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+            TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(player);
             tokenControl.AddEvent(tokenEvent);
             return true;
         }
@@ -119,17 +119,17 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
                 int index = structure.ImageIndex;
                 int offset = structure.Owner.HexX + (structure.Owner.HexY * 16);
                 // Show takes every structure. This resource draws a sign, and another kind fails here.
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 bool isAnimated = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) < 0 || !((Sign)structure).HasSeenText(strategicMap.SeatedPlayer);
                 ImageSequence? sequence = index < ImageSequenceList.Count ? ImageSequenceList.List[index] : null;
 
                 while (sequence is not null)
                 {
-                    int imageIndex = isAnimated ? sequence.GetFrameIndex(GetEngine().StrategicMap.Frame, offset) : sequence.GetUnloopedFrameIndex(0);
+                    int imageIndex = isAnimated ? sequence.GetFrameIndex(Engine.StrategicMap.Frame, offset) : sequence.GetUnloopedFrameIndex(0);
 
                     if (imageIndex != -1)
                     {
-                        if (structure.GetSelected() && (GetEngine().StrategicMap.Frame & 0b0110) == 0b0110)
+                        if (structure.IsSelected && (Engine.StrategicMap.Frame & 0b0110) == 0b0110)
                         {
                             ImageDraw.Required(sequence.ImageLibrary, index: imageIndex).ShowTransparent(x + sequence.OffsetX, y + sequence.OffsetY, lockedSurface);
                         }
@@ -145,7 +145,7 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
         }
 
         // Sign.pas:162
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_signText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_signText);
 
         private static readonly string s_signText = "Sign";
     }

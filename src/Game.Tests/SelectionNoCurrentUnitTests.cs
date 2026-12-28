@@ -32,7 +32,7 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.Same(selection, arena.Map.Mouse.Capture);
         arena.Click(x: 8, y: 8, shift: ShiftStates.Shift);
         Assert.Null(arena.Map.Mouse.Capture);
-        Assert.Equal(0, selection.MoveSettingsList.GetCount());
+        Assert.Equal(0, selection.MoveSettingsList.Count);
         Assert.Null(selection.CurrentMove);
         arena.Click(x: 10, y: 8, shift: ShiftStates.None);
         Assert.Same(second, selection.TacticalBattleUnitHexSprite);
@@ -49,7 +49,7 @@ public sealed class SelectionNoCurrentUnitTests
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
         Assert.Same(first, selection.TacticalBattleUnitHexSprite);
         arena.Click(x: 8, y: 8, shift: ShiftStates.Control);
-        Assert.Equal(1, selection.MoveSettingsList.GetCount());
+        Assert.Equal(1, selection.MoveSettingsList.Count);
         Assert.Equal(0, selection.CurrentMove);
         Assert.Same(first, selection.TacticalBattleUnitHexSprite);
         arena.Click(x: 10, y: 8, shift: ShiftStates.None);
@@ -66,7 +66,7 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.Same(first, selection.TacticalBattleUnitHexSprite);
         arena.Click(x: 8, y: 8, shift: ShiftStates.Control);
         arena.Click(x: 8, y: 8, shift: ShiftStates.Shift);
-        Assert.Equal(0, selection.MoveSettingsList.GetCount());
+        Assert.Equal(0, selection.MoveSettingsList.Count);
         Assert.Null(selection.CurrentMove);
         Assert.Null(arena.Map.Mouse.Capture);
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
@@ -200,9 +200,9 @@ public sealed class SelectionNoCurrentUnitTests
         arena.SetTerrain(x: 8, y: 8, terrain: TerrainType.Water);
         TacticalBattleUnit unit = first.UnitOrNull ?? throw new InvalidOperationException("Unit is null.");
         _ = unit.ExecuteDamage(49);
-        Assert.False(unit.GetEnabled());
+        Assert.False(unit.IsEnabled);
         Assert.Null(first.Owner);
-        Assert.Equal(0, selection.MoveSettingsList.GetCount());
+        Assert.Equal(0, selection.MoveSettingsList.Count);
         Assert.Null(selection.CurrentMove);
         Assert.Null(arena.Map.Mouse.Capture);
         arena.Click(x: 10, y: 8, shift: ShiftStates.None);
@@ -218,12 +218,12 @@ public sealed class SelectionNoCurrentUnitTests
         CombatUnitSelectionControl selection = arena.Map.UnitSelection;
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
         arena.Click(x: 10, y: 8, shift: ShiftStates.Shift);
-        Assert.Equal(2, selection.MoveSettingsList.GetCount());
+        Assert.Equal(2, selection.MoveSettingsList.Count);
         Assert.Null(selection.CurrentMove);
         arena.SetTerrain(x: 8, y: 8, terrain: TerrainType.Water);
         TacticalBattleUnit unit = first.UnitOrNull ?? throw new InvalidOperationException("Unit is null.");
         _ = unit.ExecuteDamage(49);
-        Assert.Equal(1, selection.MoveSettingsList.GetCount());
+        Assert.Equal(1, selection.MoveSettingsList.Count);
         Assert.Equal(0, selection.CurrentMove);
         Assert.Same(second, selection.TacticalBattleUnitHexSprite);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
@@ -237,7 +237,7 @@ public sealed class SelectionNoCurrentUnitTests
         TacticalBattleUnitHexSprite unit = arena.PlaceUnit(x: 8, y: 8);
         CombatUnitSelectionControl selection = arena.Map.UnitSelection;
         arena.DragRectangle(startX: 6, startY: 6, endX: 12, endY: 10);
-        Assert.Equal(1, selection.MoveSettingsList.GetCount());
+        Assert.Equal(1, selection.MoveSettingsList.Count);
         Assert.Equal(0, selection.CurrentMove);
         Assert.Same(unit, selection.TacticalBattleUnitHexSprite);
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
@@ -254,7 +254,7 @@ public sealed class SelectionNoCurrentUnitTests
         _ = arena.PlaceUnit(x: 10, y: 8);
         CombatUnitSelectionControl selection = arena.Map.UnitSelection;
         arena.DragRectangle(startX: 6, startY: 6, endX: 12, endY: 10);
-        Assert.Equal(2, selection.MoveSettingsList.GetCount());
+        Assert.Equal(2, selection.MoveSettingsList.Count);
         Assert.Null(selection.CurrentMove);
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Same(selection, arena.Map.Mouse.Capture);
@@ -293,7 +293,7 @@ public sealed class SelectionNoCurrentUnitTests
         _ = arena.PlaceUnit(x: 9, y: 9);
         CombatUnitSelectionControl selection = arena.Map.UnitSelection;
         arena.DragRectangle(startX: 6, startY: 6, endX: 12, endY: 10);
-        Assert.Equal(3, selection.MoveSettingsList.GetCount());
+        Assert.Equal(3, selection.MoveSettingsList.Count);
         Assert.Null(selection.CurrentMove);
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Same(selection, arena.Map.Mouse.Capture);
@@ -566,7 +566,7 @@ public sealed class SelectionNoCurrentUnitTests
     {
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         private int _hitPoints = 10;
 
@@ -574,11 +574,11 @@ public sealed class SelectionNoCurrentUnitTests
 
         public override void SetHitPoints(sbyte hitPoints) => _hitPoints = hitPoints;
 
-        public override int GetHits() => _hitPoints;
+        public override int Hits => _hitPoints;
 
         public override int UnitGraphicsResourceIndex => 0;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 

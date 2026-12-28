@@ -25,7 +25,7 @@ public partial class Battle
         }
 
         TeardownSequence deaths = new();
-        for (int i = CombatData.GetCount() - 1; i >= 0; i--)
+        for (int i = CombatData.Count - 1; i >= 0; i--)
         {
             if (CombatData.GetObjects(i) is CombatUnit { CombatOrNull: not null, TroopOrNull: { IsRetired: false, IsDisposed: false } troop } unit)
             {
@@ -131,7 +131,7 @@ public partial class Battle
 
     private MapField? FindField(MapCoordinate location)
     {
-        MapContainer container = GetEngine().StrategicMap.MapContainer;
+        MapContainer container = Engine.StrategicMap.MapContainer;
         return location.X >= 0 && location.Y >= 0 && location.MapLevel >= 0 && location.X < container.Width && location.Y < container.Height && location.MapLevel < container.LevelCount
             ? container.GetField(location.X, location.Y, location.MapLevel)
             : null;
@@ -141,7 +141,7 @@ public partial class Battle
     private void ReturnUnits()
     {
         TeardownSequence returning = new();
-        for (int i = CombatData.GetCount() - 1; i >= 0; i--)
+        for (int i = CombatData.Count - 1; i >= 0; i--)
         {
             if (CombatData.GetObjects(i) is CombatUnit { CombatOrNull: not null, TroopOrNull: { IsRetired: false, IsDisposed: false } troop } unit
                 && !unit.Status.Contains(CombatObjectStatuses.Destroyed)
@@ -178,8 +178,8 @@ public partial class Battle
 
     private void ReturnUnit(CombatUnit unit, Troop troop)
     {
-        PlayerId? player = unit.GetPlayer();
-        if (player is not null && GetEngine().StrategicMap.Players.GetPlayers(player).GameOverStatus == GameOverStatus.Lost)
+        PlayerId? player = unit.Player;
+        if (player is not null && Engine.StrategicMap.Players.GetPlayers(player).GameOverStatus == GameOverStatus.Lost)
         {
             player = PlayerId.Independent;
         }
@@ -198,7 +198,7 @@ public partial class Battle
             ArmyHexSprite placed = new(null) { Holder = CreationHolder() };
             returning.Step("give the army its player", step: () => placed.Army.SetPlayer(player));
             returning.Step("take the unit into a new army", step: () => placed.Army.TakeBack(troop));
-            returning.Step("place the new army", step: () => _ = placed.PlacePrivate(GetEngine().StrategicMap.MapContainer, field.HexX, field.HexY, hexLevel: field.HexLevel));
+            returning.Step("place the new army", step: () => _ = placed.PlacePrivate(Engine.StrategicMap.MapContainer, field.HexX, field.HexY, hexLevel: field.HexLevel));
         }
 
         if (IsOnMap(troop))
@@ -214,7 +214,7 @@ public partial class Battle
     private MapField? FindPlace(MapCoordinate location, PlayerId? player, Troop troop, bool isAtHome)
     {
         HexNumberWalkData walk = new(location.X, location.Y, radius: 0);
-        MapContainer container = GetEngine().StrategicMap.MapContainer;
+        MapContainer container = Engine.StrategicMap.MapContainer;
         int scanRadius = Math.Max(container.Width, container.Height);
         while (walk.Radius <= scanRadius)
         {

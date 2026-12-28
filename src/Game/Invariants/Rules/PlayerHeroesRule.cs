@@ -25,7 +25,7 @@ public sealed class PlayerHeroesRule : InvariantRule
         {
             Player player = world.Players[slot];
             HeroList heroes = player.Heroes;
-            int count = heroes.GetCount();
+            int count = heroes.Count;
             for (int i = 0; i < count; i++)
             {
                 EngineObject? child = heroes.GetChild(i);
@@ -59,7 +59,7 @@ public sealed class PlayerHeroesRule : InvariantRule
         }
 
         List<InvariantViolation>? missing = null;
-        for (int i = 0; i < control.GetCount(); i++)
+        for (int i = 0; i < control.Count; i++)
         {
             if (control.GetRawChild(i) is Hero hero
                 && !listed.TryMark(hero.UnitId, value: hero)

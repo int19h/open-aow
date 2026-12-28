@@ -18,7 +18,7 @@ public class DispelMagicAbility : TouchAbility
     // AoWAb.PAS:4040
     public DispelMagicAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.DispelMagic)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.UseItem | AbilitySelectionTypes.Editor;
         AbilityType = AbilityType.Enhancement;
     }
@@ -28,7 +28,7 @@ public class DispelMagicAbility : TouchAbility
     {
         string result = GetLevelName(GetLevel(owner));
         return owner is not null && !GetEnabled(owner)
-            ? $"{result} ({LowerCase(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.UsedText))})"
+            ? $"{result} ({LowerCase(AbilityRules.TranslateResourceString(Engine, text: GameText.UsedText))})"
             : result;
     }
 
@@ -80,10 +80,10 @@ public class DispelMagicAbility : TouchAbility
     public override void FastBattlePrefetchCombatCommands(FastBattleCommandList commands)
     {
         AbilityDamageValues values = default;
-        for (int i = 0, last = commands.SourceSide.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = commands.SourceSide.Count - 1; i <= last; i++)
         {
             CombatObject target = commands.SourceSide.GetObjects(i);
-            if (target.GetEnabled() && CanTouch(commands.Source, target))
+            if (target.IsEnabled && CanTouch(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
                 if (values.SourceDamage != 0)
@@ -134,10 +134,10 @@ public class DispelMagicAbility : TouchAbility
         if (verdict.IsAllowed)
         {
             Troop? troop = owner as Troop;
-            string dispelMagic = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText);
+            string dispelMagic = AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicText);
             DispelMagicAbilityUnitSelector selector = new(this)
             {
-                Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SelectUnitFormat), arguments: [dispelMagic]),
+                Caption = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectUnitFormat), arguments: [dispelMagic]),
             };
             UnitSelectionActivation activation = new(null)
             {
@@ -164,14 +164,14 @@ public class DispelMagicAbility : TouchAbility
                 throw;
             }
 
-            GetEngine().StrategicMap.OnAbilityActivated(activation);
+            Engine.StrategicMap.OnAbilityActivated(activation);
         }
 
         return verdict;
     }
 
     // AoWAb.PAS:4139
-    public override bool CanExpand(AbilityOwner owner) => (owner.GetAbilitySelectionTypes() & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < 3;
+    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < 3;
 
     // AoWAb.PAS:4135
     public override int ExpandCost(AbilityOwner owner) => 5;
@@ -242,9 +242,9 @@ public class DispelMagicAbility : TouchAbility
     public override int GetDamageValue(Troop attacker, Troop defender)
     {
         // { Original evaluates dispelling with the healing hit-point formula. }
-        if (!defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (!defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
-            int result = defender.GetHits() - defender.GetHitPoints();
+            int result = defender.Hits - defender.GetHitPoints();
             if (result > 5)
             {
                 result = 5;
@@ -260,9 +260,9 @@ public class DispelMagicAbility : TouchAbility
     public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
         // { Original evaluates dispelling with the healing hit-point formula. }
-        if (wallSituation == WallSituation.None && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (wallSituation == WallSituation.None && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
-            int lostHitPoints = Math.Min(defender.GetHits() - defender.GetHitPoints(), 5);
+            int lostHitPoints = Math.Min(defender.Hits - defender.GetHitPoints(), 5);
             return new AbilityDamageValues(
                 SourceDamage: lostHitPoints * 100,
                 SourceCost: lostHitPoints,
@@ -299,7 +299,7 @@ public class DispelMagicAbility : TouchAbility
     {
         bool result = base.CanTouch(source, target);
         return result
-            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.CanDispelEnchantment(source.GetPlayer())
+            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.CanDispelEnchantment(source.Player)
             : result;
     }
 
@@ -327,10 +327,10 @@ public class DispelMagicAbility : TouchAbility
     {
         return level switch
         {
-            0 => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText),
-            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText)} I",
-            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText)} II",
-            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DispelMagicText)} III",
+            0 => AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicText),
+            1 => $"{AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicText)} I",
+            2 => $"{AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicText)} II",
+            3 => $"{AbilityRules.TranslateResourceString(Engine, text: GameText.DispelMagicText)} III",
             _ => "",
         };
     }
@@ -342,7 +342,7 @@ public class DispelMagicAbility : TouchAbility
     // Draws the random value the touch event used to draw, then builds the action.
     public override CombatAction CreateTouchMoveCombatAction(CombatUnit source, CombatUnit target)
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         return CreateCombatAction(source, target: target);
     }
 

@@ -16,7 +16,7 @@ public readonly struct EventLogCollection : IReadOnlyList<EventLog>
     /// <summary>The list that holds the logs.</summary>
     public EventLogList Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The log in slot index, read as the original reads the list, without a range check. The
     // list admits only event logs. A child of another class throws, the same way the cast did.

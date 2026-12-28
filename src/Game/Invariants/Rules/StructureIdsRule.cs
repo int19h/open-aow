@@ -19,7 +19,7 @@ public sealed class StructureIdsRule : InvariantRule
 
         Dictionary<int, Structure> byId = [];
         KeyedReferenceSet<int, Structure>? collisions = null;
-        for (int i = 0; i < control.GetCount(); i++)
+        for (int i = 0; i < control.Count; i++)
         {
             EngineObject? child = control.GetRawChild(i);
             if (child is not Structure structure)

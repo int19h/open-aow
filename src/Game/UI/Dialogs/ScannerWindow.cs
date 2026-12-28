@@ -46,7 +46,7 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     // AoWSWindow.pas:61
     public void ArmyCheckChange(CheckBox sender)
     {
-        Scanner.SetArmies(ArmyCheckBox.Checked);
+        Scanner.AreArmiesShown = ArmyCheckBox.Checked;
         if (sender.Checked)
         {
             UI.General.PlayButtonSound(1);
@@ -60,7 +60,7 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     // AoWSWindow.pas:67
     public void BuildingCheckChange(CheckBox sender)
     {
-        Scanner.SetBuildings(BuildingCheckBox.Checked);
+        Scanner.AreBuildingsShown = BuildingCheckBox.Checked;
         if (sender.Checked)
         {
             UI.General.PlayButtonSound(1);
@@ -74,7 +74,7 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     // AoWSWindow.pas:73
     public void NaturalCheckChange(CheckBox sender)
     {
-        Scanner.SetNaturals(NaturalCheckBox.Checked);
+        Scanner.AreNaturalsShown = NaturalCheckBox.Checked;
         if (sender.Checked)
         {
             UI.General.PlayButtonSound(1);
@@ -108,8 +108,8 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
         {
             UI.ScannerWindow.Scanner.SetTWidth(UI.MapWindow.MapViewer.SceneWidth / 32);
             UI.ScannerWindow.Scanner.SetTHeight(UI.MapWindow.MapViewer.SceneHeight / 32);
-            UI.ScannerWindow.Scanner.SetTLeft((UI.MapWindow.MapViewer.SceneX / 32) - 6);
-            UI.ScannerWindow.Scanner.SetTTop((UI.MapWindow.MapViewer.SceneY / 32) - 6);
+            UI.ScannerWindow.Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
+            UI.ScannerWindow.Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
         }
     }
 

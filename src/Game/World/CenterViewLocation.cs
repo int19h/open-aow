@@ -14,7 +14,7 @@ public class CenterViewLocation(CustomNode? owner) : MapObject(owner)
     // CenterViewLoc.pas:80
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        if (GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (Engine.CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             base.Show(pixelXSurface, pixelYSurface, lockedSurface);
         }
@@ -26,9 +26,9 @@ public class CenterViewLocation(CustomNode? owner) : MapObject(owner)
         base.Activate();
         if (!EditMode)
         {
-            GetEngine().CombatMap.CenterViewLocation?.Dispose();
+            Engine.CombatMap.CenterViewLocation?.Dispose();
 
-            GetEngine().CombatMap.CenterViewLocation = this;
+            Engine.CombatMap.CenterViewLocation = this;
         }
     }
 

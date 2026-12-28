@@ -6,9 +6,6 @@ public sealed class BlendTableList
 {
     private readonly List<BlendTable> _list;
 
-    // GFXE.pas:9642
-    internal int GetCount() => _list.Count;
-
     // GFXE.pas:9656
     internal BlendTable this[int index] => _list[index];
 
@@ -27,7 +24,7 @@ public sealed class BlendTableList
     // GFXE.pas:9661
     public void Add(BlendTable table) => _list.Add(table);
 
-    public int Count => GetCount();
+    public int Count => _list.Count;
 
     public sealed class TablesAccessor(BlendTableList target)
     {

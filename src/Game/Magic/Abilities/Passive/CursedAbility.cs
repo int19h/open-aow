@@ -9,7 +9,7 @@ public class CursedAbility : DurationAbility
     // PassiveAb.pas:981
     public CursedAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Cursed)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_cursedText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_cursedText);
         SelectionTypes = AbilitySelectionTypes.None;
         DurationMode = DurationMode.Day;
     }
@@ -25,7 +25,7 @@ public class CursedAbility : DurationAbility
     {
         DurationAbilityData? data = GetData(owner);
         return data is not null && data.Source == 1
-            ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DeathMasteryText)
+            ? AbilityRules.TranslateResourceString(Engine, text: GameText.DeathMasteryText)
             : base.GetSourceName(owner);
     }
 

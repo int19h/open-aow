@@ -152,7 +152,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
         {
             if (Frame >= 0)
             {
-                GameEngine engine = GetEngine();
+                GameEngine engine = Engine;
                 switch (EffectType)
                 {
                     case WorldEffectType.EMParticle:
@@ -211,7 +211,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
     public override void Activate()
     {
         base.Activate();
-        GetEngine().StrategicMap.FrameStarted += NewFrame;
+        Engine.StrategicMap.FrameStarted += NewFrame;
         Frame = -1;
     }
 
@@ -237,7 +237,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
             float vz;
             float speed;
             float z;
-            GameEngine engine = GetEngine();
+            GameEngine engine = Engine;
             switch (EffectType)
             {
                 case WorldEffectType.Hatred:

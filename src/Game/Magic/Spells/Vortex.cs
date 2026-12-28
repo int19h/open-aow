@@ -16,7 +16,7 @@ public class Vortex : GlobalTargetSpell
     // GlobalTargetSpells.pas:2069
     public Vortex(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Vortex)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.VortexText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.VortexText);
         AboveGroundOnly = false;
     }
 
@@ -32,11 +32,11 @@ public class Vortex : GlobalTargetSpell
     // GlobalTargetSpells.pas:2100
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
+        StrategicMap strategicMap = Engine.StrategicMap;
+        if (!strategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             VortexTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
             ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
             if (armyHexSprite is not null)
@@ -60,7 +60,7 @@ public class Vortex : GlobalTargetSpell
     {
         if (targetSelection.Target.IsPlaced)
         {
-            MapField mapField = GetEngine().StrategicMap.MapContainer.MapLevels[targetSelection.Target.MapLevel].GetField(targetSelection.Target.X, targetSelection.Target.Y);
+            MapField mapField = Engine.StrategicMap.MapContainer.MapLevels[targetSelection.Target.MapLevel].GetField(targetSelection.Target.X, targetSelection.Target.Y);
             return mapField.TerrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater;
         }
         else
@@ -74,7 +74,7 @@ public class Vortex : GlobalTargetSpell
     {
         if (x != -1)
         {
-            MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[mapLevel];
+            MapLevel level = Engine.StrategicMap.MapContainer.MapLevels[mapLevel];
             MapField field = level.GetField(x, y);
             return field.TerrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater;
         }

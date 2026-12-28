@@ -24,7 +24,7 @@ public class AltarOfLife(CustomNode? owner) : Altar(owner)
         public override int ResourceUserClassId() => AltarOfLife.ClassId;
 
         // AltLife.pas:49
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_altarOfLifeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_altarOfLifeText);
 
         private static readonly string s_altarOfLifeText = "Altar of Life";
 

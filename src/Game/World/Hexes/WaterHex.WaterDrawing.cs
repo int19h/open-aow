@@ -15,7 +15,7 @@ public partial class WaterHex
         pixelX = pixelX - pixelXSurface - 8;
         pixelY -= pixelYSurface;
         // { Original uses the shared engine settings and the Flood enchantment. }
-        if (GetEngine().AnimationDetail != 0 && (Owner.FogCount != 0 || !Owner.Owner.Map.FogEnabled))
+        if (Engine.AnimationDetail != 0 && (Owner.FogCount != 0 || !Owner.Owner.Map.FogEnabled))
         {
             _animationFrame = (_animationFrame + 1).TruncateToSByte();
             if (_animationFrame >= 0)
@@ -24,11 +24,11 @@ public partial class WaterHex
                 if (_animationFrame == 0)
                 {
                     // { Original tests the Flood enchantment. }
-                    _animationIndex = GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.Flood)
-                        ? OpenSides == 0 && PresentationRandom.Draw(300) == 0 && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
+                    _animationIndex = Engine.StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.Flood)
+                        ? OpenSides == 0 && PresentationRandom.Draw(300) == 0 && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
                             ? (byte)(PresentationRandom.Draw(10) + 30)
                             : PresentationRandom.Draw(10) < 3 ? (byte)(PresentationRandom.Draw(9) + 50) : (byte)(PresentationRandom.Draw(10) + 20)
-                        : OpenSides == 0 && PresentationRandom.Draw(700) == 0 && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
+                        : OpenSides == 0 && PresentationRandom.Draw(700) == 0 && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting)
                             ? (byte)(PresentationRandom.Draw(10) + 30)
                             : (byte)(PresentationRandom.Draw(10) + 20);
                 }
@@ -55,7 +55,7 @@ public partial class WaterHex
 
                 if (!isShowing)
                 {
-                    _animationFrame = GetEngine().AnimationDetail == 1 ? (-20 - PresentationRandom.Draw(25)).TruncateToSByte() : (-10 - PresentationRandom.Draw(25)).TruncateToSByte();
+                    _animationFrame = Engine.AnimationDetail == 1 ? (-20 - PresentationRandom.Draw(25)).TruncateToSByte() : (-10 - PresentationRandom.Draw(25)).TruncateToSByte();
                 }
             }
         }

@@ -109,7 +109,7 @@ public class NormalAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(ow
 
                 break;
             case Step.RestartOrFinish:
-                Player? player = GetEngine().StrategicMap.Players.GetPlayers(Group.Player);
+                Player? player = Engine.StrategicMap.Players.GetPlayers(Group.Player);
                 if (player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
                 {
                     Enter(Step.SplitDefense);

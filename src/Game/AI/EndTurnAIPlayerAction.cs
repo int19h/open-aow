@@ -15,7 +15,7 @@ public class EndTurnAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), I
     {
         if (!Control.Player.SingleProcessCycle)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             EndTurnTokenEvent tokenEvent = new(null)
             {
                 Holder = CreationHolder(),

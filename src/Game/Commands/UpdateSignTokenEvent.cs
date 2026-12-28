@@ -30,12 +30,12 @@ public class UpdateSignTokenEvent(CustomNode? owner) : TokenEvent(owner)
     // Sign.pas:214
     public override ExecuteResult Execute(TokenExecutor executor)
     {
-        Sign? sign = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindOwnedChild<Sign>(Sign.ClassId);
+        Sign? sign = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindOwnedChild<Sign>(Sign.ClassId);
         if (sign is not null)
         {
             sign.SetText(Text);
             sign.ClearTextSeen();
-            sign.SetTextSeen(GetEngine().StrategicMap.CurrentPlayer, seen: true);
+            sign.SetTextSeen(Engine.StrategicMap.CurrentPlayer, seen: true);
             return ExecuteResult.Done;
         }
         else

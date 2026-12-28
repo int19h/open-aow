@@ -18,7 +18,7 @@ public class WarpParty : Spell
     // GlobalSpells.pas:632
     public WarpParty(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.WarpParty)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_warpPartyText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_warpPartyText);
         SpellType = SpellType.Global;
         BaseManaCost = 1;
         SpellLevel = 2;
@@ -29,7 +29,7 @@ public class WarpParty : Spell
     public override bool Activate(Troop source)
     {
         _ = base.Activate(source);
-        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             // Without an army the source has no party to move.
             if (source.ArmyOwner is not Army armyOwner)
@@ -38,15 +38,15 @@ public class WarpParty : Spell
             }
 
             WarpPartyTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             tokenEvent.ArmyId = armyOwner.CreateId(255);
             // The army of a unit that casts on the map has its sprite there.
             MapCoordinate warpLocation = CalculateWarpLocation(armyOwner.GetArmyHexSprite()!);
             tokenEvent.WarpLocation = warpLocation;
-            GetEngine().StrategicMap.SelectedArmy.Unselect();
+            Engine.StrategicMap.SelectedArmy.Unselect();
             if (tokenEvent.WarpLocation != MapCoordinate.None)
             {
-                GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player).AddEvent(tokenEvent);
+                Engine.StrategicMap.TokenManager.GetTokenControl(source.Player).AddEvent(tokenEvent);
                 return true;
             }
         }
@@ -57,7 +57,7 @@ public class WarpParty : Spell
     // GlobalSpells.pas:643
     public bool ValidTarget(ArmyHexSprite armyHexSprite, int x, int y, int mapLevel)
     {
-        MapField field = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
+        MapField field = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         bool result = field.GetArmyHexSprite() is null && field.GetPlayer() is null;
         return result
             ? field.Ask<IFieldHazard, bool>((hazard, visit) => hazard.Endangers(armyHexSprite, visit: visit)) is null
@@ -73,7 +73,7 @@ public class WarpParty : Spell
         int hexY = armyHexSprite.HexY;
         int hexX = armyHexSprite.HexX;
         HexNumberWalkData walk = new(hexX, hexY, radius: 10);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MapLevel level = strategicMap.MapContainer.MapLevels[armyHexSprite.HexLevel];
         MapField field;
         while (walk.Radius < 20)
@@ -118,7 +118,7 @@ public class WarpParty : Spell
         MapCoordinate result = MapCoordinate.None;
         while (candidates.Count != 0 && !found)
         {
-            int candidateIndex = GetEngine().Random.Next(candidates.Count);
+            int candidateIndex = Engine.Random.Next(candidates.Count);
             // The index is below the count, and the list holds no empty slot.
             field = candidates[candidateIndex]!;
             if (field.GetArmyHexSprite() is null && field.GetPlayer() is null)

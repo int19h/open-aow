@@ -20,15 +20,46 @@ public sealed class Scanner(Component owner) : Control(owner)
     private ImageLibrary? _fogImageLibrary;
     private ImageLibrary? _objectsImageLibrary;
 
-    public int TTop { get; private set; } = -1;
+    private int _tTop = -1;
+
+    // Scanner.pas:350
+    public int TTop
+    {
+        get => _tTop;
+        set
+        {
+            if (value != _tTop)
+            {
+                IsDrawn = false;
+                _tTop = value;
+            }
+        }
+    }
 
     private int _tHeight = -1;
 
-    public int TLeft { get; private set; } = -1;
+    private int _tLeft = -1;
+
+    // Scanner.pas:341
+    public int TLeft
+    {
+        get => _tLeft;
+        set
+        {
+            if (value != _tLeft)
+            {
+                IsDrawn = false;
+                _tLeft = value;
+            }
+        }
+    }
 
     private int _tWidth = -1;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private bool _buildings;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private bool _armies;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private bool _naturals;
     [Published]
     public event EventHandler? TileBoxChanged;
@@ -240,8 +271,8 @@ public sealed class Scanner(Component owner) : Control(owner)
             int mapY = (Y - Window.AbsoluteTop - WinTop) * _mapHeight / _drawableHeight;
             int oldLeft = TLeft;
             int oldTop = TTop;
-            TLeft = X - (_tWidth / 2);
-            TTop = mapY - (_tHeight / 2);
+            _tLeft = X - (_tWidth / 2);
+            _tTop = mapY - (_tHeight / 2);
             if (TTop != oldTop || oldLeft != TLeft)
             {
                 IsDrawn = false;
@@ -277,8 +308,8 @@ public sealed class Scanner(Component owner) : Control(owner)
                 int oldTop = TTop;
                 int mapX = (x - Window.AbsoluteLeft - WinLeft) * _mapWidth / WinWidth;
                 int mapY = (y - Window.AbsoluteTop - WinTop) * _mapHeight / _drawableHeight;
-                TLeft = mapX - (_tWidth / 2);
-                TTop = mapY - (_tHeight / 2);
+                _tLeft = mapX - (_tWidth / 2);
+                _tTop = mapY - (_tHeight / 2);
                 if (TTop != oldTop || TLeft != oldLeft)
                 {
                     IsDrawn = false;
@@ -287,16 +318,6 @@ public sealed class Scanner(Component owner) : Control(owner)
             }
 
             RaiseMouseMove(shift, x, y);
-        }
-    }
-
-    // Scanner.pas:142
-    public void SetImageLibraryFrame(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryFrame)
-        {
-            Valid = false;
-            _imageLibraryFrame = value;
         }
     }
 
@@ -320,44 +341,11 @@ public sealed class Scanner(Component owner) : Control(owner)
         }
     }
 
-    // Scanner.pas:160
-    public void SetArmies(bool value)
-    {
-        if (value != _armies)
-        {
-            _armies = value;
-            SetObDrawn(false);
-            IsDrawn = false;
-        }
-    }
-
-    // Scanner.pas:170
-    public void SetBuildings(bool value)
-    {
-        if (value != _buildings)
-        {
-            _buildings = value;
-            SetObDrawn(false);
-            IsDrawn = false;
-        }
-    }
-
-    // Scanner.pas:180
-    public void SetNaturals(bool value)
-    {
-        if (value != _naturals)
-        {
-            _naturals = value;
-            SetObDrawn(false);
-            IsDrawn = false;
-        }
-    }
-
     // Scanner.pas:190
     public void SetLevel(MapLevel value)
     {
         Level = value;
-        _engine = value.GetEngine();
+        _engine = value.Engine;
         if (_engine.StrategicMap.CombatMap is not null)
         {
             _mapWidth = Level.Width - 16;
@@ -459,26 +447,6 @@ public sealed class Scanner(Component owner) : Control(owner)
         }
     }
 
-    // Scanner.pas:341
-    public void SetTLeft(int value)
-    {
-        if (value != TLeft)
-        {
-            IsDrawn = false;
-            TLeft = value;
-        }
-    }
-
-    // Scanner.pas:350
-    public void SetTTop(int value)
-    {
-        if (value != TTop)
-        {
-            IsDrawn = false;
-            TTop = value;
-        }
-    }
-
     // Scanner.pas:359
     public void SetTWidth(int value)
     {
@@ -506,7 +474,7 @@ public sealed class Scanner(Component owner) : Control(owner)
         if (_map is not null)
         {
             Level = _map.MapContainer.GetMapLevel(0);
-            _engine = _map.GetEngine();
+            _engine = _map.Engine;
             if (_engine.StrategicMap.CombatMap is not null)
             {
                 _mapWidth = Level.Width - 16;
@@ -736,10 +704,10 @@ public sealed class Scanner(Component owner) : Control(owner)
     public ImageLibrary? ImageLibraryObjects { get => _objectsImageLibrary; set => SetObjectImageLibrary(value); }
 
     [Published]
-    public int TileBoxTop { get => TTop; set => SetTTop(value); }
+    public int TileBoxTop { get => TTop; set => TTop = value; }
 
     [Published]
-    public int TileBoxLeft { get => TLeft; set => SetTLeft(value); }
+    public int TileBoxLeft { get => TLeft; set => TLeft = value; }
 
     [Published]
     public int TileBoxWidth { get => _tWidth; set => SetTWidth(value); }
@@ -751,19 +719,66 @@ public sealed class Scanner(Component owner) : Control(owner)
     public bool HighLights { get; set; }
 
     [Published]
-    public bool Buildings { get => _buildings; set => SetBuildings(value); }
+    public bool AreBuildingsShown
+    {
+        get => _buildings;
+        set
+        {
+            if (value != _buildings)
+            {
+                _buildings = value;
+                SetObDrawn(false);
+                IsDrawn = false;
+            }
+        }
+    }
 
     [Published]
-    public bool Armies { get => _armies; set => SetArmies(value); }
+    public bool AreArmiesShown
+    {
+        get => _armies;
+        set
+        {
+            if (value != _armies)
+            {
+                _armies = value;
+                SetObDrawn(false);
+                IsDrawn = false;
+            }
+        }
+    }
 
     [Published]
-    public bool Naturals { get => _naturals; set => SetNaturals(value); }
+    public bool AreNaturalsShown
+    {
+        get => _naturals;
+        set
+        {
+            if (value != _naturals)
+            {
+                _naturals = value;
+                SetObDrawn(false);
+                IsDrawn = false;
+            }
+        }
+    }
 
     [Published]
     public int MapDrawSteps { get => _steps; set => SetSteps(value); }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryFrame { get => _imageLibraryFrame; set => SetImageLibraryFrame(value); }
+    public InterfaceImageLibrary? ImageLibraryFrame
+    {
+        get => _imageLibraryFrame;
+        set
+        {
+            if (value != _imageLibraryFrame)
+            {
+                Valid = false;
+                _imageLibraryFrame = value;
+            }
+        }
+    }
 
     [Published]
     public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetILFIndex(value); }

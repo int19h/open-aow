@@ -13,7 +13,7 @@ public class SacrificialFlame : CombatSpell
     // CombatSpells.pas:1934
     public SacrificialFlame(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SacrificialFlame)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_sacrificialFlameText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_sacrificialFlameText);
         CombatInfo = CombatInfo with
         {
             Attack = 8,

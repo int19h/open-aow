@@ -971,7 +971,7 @@
         "SortedNode.Sorted": false,
         "SortedNode.StoredCount": 0
       },
-      "GameMap.Engine": null,
+      "GameMap.EngineOrNull": null,
       "GameMap.ExplorationEnabled": true,
       "GameMap.FPS": 30,
       "GameMap.FileName": "",
@@ -2100,7 +2100,7 @@
         "SortedNode.Sorted": false,
         "SortedNode.StoredCount": 0
       },
-      "GameMap.Engine": null,
+      "GameMap.EngineOrNull": null,
       "GameMap.ExplorationEnabled": true,
       "GameMap.FPS": 30,
       "GameMap.FileName": "",
@@ -3229,7 +3229,7 @@
         "SortedNode.Sorted": false,
         "SortedNode.StoredCount": 0
       },
-      "GameMap.Engine": null,
+      "GameMap.EngineOrNull": null,
       "GameMap.ExplorationEnabled": true,
       "GameMap.FPS": 30,
       "GameMap.FileName": "",
@@ -4358,7 +4358,7 @@
         "SortedNode.Sorted": false,
         "SortedNode.StoredCount": 0
       },
-      "GameMap.Engine": null,
+      "GameMap.EngineOrNull": null,
       "GameMap.ExplorationEnabled": true,
       "GameMap.FPS": 30,
       "GameMap.FileName": "",
@@ -5489,7 +5489,7 @@
         "SortedNode.Sorted": false,
         "SortedNode.StoredCount": 0
       },
-      "GameMap.Engine": null,
+      "GameMap.EngineOrNull": null,
       "GameMap.ExplorationEnabled": true,
       "GameMap.FPS": 30,
       "GameMap.FileName": "",
@@ -6620,7 +6620,7 @@
         "SortedNode.Sorted": false,
         "SortedNode.StoredCount": 0
       },
-      "GameMap.Engine": null,
+      "GameMap.EngineOrNull": null,
       "GameMap.ExplorationEnabled": true,
       "GameMap.FPS": 30,
       "GameMap.FileName": "",
@@ -7751,7 +7751,7 @@
         "SortedNode.Sorted": false,
         "SortedNode.StoredCount": 0
       },
-      "GameMap.Engine": null,
+      "GameMap.EngineOrNull": null,
       "GameMap.ExplorationEnabled": true,
       "GameMap.FPS": 30,
       "GameMap.FileName": "",
@@ -8882,7 +8882,7 @@
         "SortedNode.Sorted": false,
         "SortedNode.StoredCount": 0
       },
-      "GameMap.Engine": null,
+      "GameMap.EngineOrNull": null,
       "GameMap.ExplorationEnabled": true,
       "GameMap.FPS": 30,
       "GameMap.FileName": "",

@@ -72,7 +72,7 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 bool isActive = Group.Player != PlayerId.Independent;
                 if (!isActive)
                 {
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
+                    StrategicMap strategicMap = Engine.StrategicMap;
                     StrategicMapIndependentAIMode independentAIMode = strategicMap.IndependentAIMode;
                     isActive = strategicMap.Random(3) < (int)independentAIMode;
                 }
@@ -82,7 +82,7 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                     {
                         _ = finder.Setup(this);
-                        int movePointsMin = Group.GetMovePointsMin();
+                        int movePointsMin = Group.MovePointsMin;
                         finder.Selector.MovePointsMax = movePointsMin;
                     });
                     Enter(Step.MoveToTarget);

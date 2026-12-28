@@ -13,7 +13,7 @@ public class UnholyChampion : UnitSpell
     // UnitSpells.pas:537
     public UnholyChampion(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.UnholyChampion)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.UnholyChampionText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.UnholyChampionText);
         BaseManaCost = 5;
         SpellLevel = 2;
         MagicSphere = MagicSphere.Death;
@@ -26,7 +26,7 @@ public class UnholyChampion : UnitSpell
     public override bool ValidTargetUnit(Troop source, Troop target)
     {
         bool result = base.ValidTargetUnit(source, target);
-        return result && !target.GetAbilityEnabled(AbilityId.UnholyChampion) && !target.GetAbilityEnabled(AbilityId.UnholyChampionEnchantment) && GetEngine().GamePack.AbilityControl[AbilityId.UnholyChampion].CanExpand(target);
+        return result && !target.GetAbilityEnabled(AbilityId.UnholyChampion) && !target.GetAbilityEnabled(AbilityId.UnholyChampionEnchantment) && Engine.GamePack.AbilityControl[AbilityId.UnholyChampion].CanExpand(target);
     }
 
     // UnitSpells.pas:550

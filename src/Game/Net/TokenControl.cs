@@ -55,7 +55,7 @@ public sealed class TokenControl : IDisposable
                 {
                     if (executor.ChecksSync)
                     {
-                        SyncTokenEvent syncEvent = new(null) { Holder = _tokenManager!.Owner, SyncValue = executor.GetSyncValue() };
+                        SyncTokenEvent syncEvent = new(null) { Holder = _tokenManager!.Owner, SyncValue = executor.SyncValue };
                         Events.Insert(0, tokenEvent: syncEvent);
                     }
 
@@ -161,9 +161,6 @@ public sealed class TokenControl : IDisposable
     // NetworkE.pas:1228
     public TokenEvent this[int index] => Events[index];
 
-    // NetworkE.pas:1233
-    public int GetCount() => Events.Count;
-
     // NetworkE.pas:1246
     public bool Local()
     {
@@ -214,5 +211,5 @@ public sealed class TokenControl : IDisposable
     public PlayerId? Player { get; } = PlayerId.Independent;
     public bool Active { get; set; }
     public bool IsDisposed { get; private set; }
-    public int Count => GetCount();
+    public int Count => Events.Count;
 }

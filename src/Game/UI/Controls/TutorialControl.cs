@@ -29,7 +29,7 @@ public sealed class TutorialControl(CustomNode? owner) : EngineObject(owner)
     // AoWHSMap.PAS:16
     public void ShowMessage(int id, bool immediate, bool onceOnly, bool showsDuringBattle = false)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.GameType == GameType.Tutorial && strategicMap.TextControl.FindId(id) is not null)
         {
             if (onceOnly && _shownMessages.IndexOf(id) != -1)
@@ -38,11 +38,11 @@ public sealed class TutorialControl(CustomNode? owner) : EngineObject(owner)
             }
 
             TutorialMessageEventLog log = new(null, holder: CreationHolder());
-            TextControlItem? idLocal = GetEngine().StrategicMap.TextControl.FindId(id);
+            TextControlItem? idLocal = Engine.StrategicMap.TextControl.FindId(id);
             // The method tests the message number before it makes the log.
             log.Message.Assign(idLocal!.Text);
             log.ShowsDuringBattle = showsDuringBattle;
-            GetEngine().StrategicMap.TriggerExecuteEventLog(log, isImmediate: immediate, done: null);
+            Engine.StrategicMap.TriggerExecuteEventLog(log, isImmediate: immediate, done: null);
             _shownMessages.Add(id);
         }
     }

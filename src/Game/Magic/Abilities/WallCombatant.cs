@@ -13,41 +13,43 @@ public class WallCombatant(CustomNode? owner) : Troop(owner)
     private WallType _wallType;
 
     public int HitPoints { get; set; }
-    public int Hits { get; set; }
+
+    private int _hits;
+
+    public void SetHits(int value) => _hits = value;
+
+    public override int Hits => _hits;
 
     // Unit.PAS:2510
     public override int GetDefense() => 0;
-
-    // Unit.PAS:2518
-    public override int GetHits() => Hits;
 
     // Unit.PAS:2514
     public override int GetHitPoints() => HitPoints;
 
     // Unit.PAS:2503
-    public override DamageTypes GetImmunityTypes() => AbilityRules.AllDamageTypesForWallImmunity & ~AbilityRules.WallDamageTypes;
+    public override DamageTypes ImmunityTypes => AbilityRules.AllDamageTypesForWallImmunity & ~AbilityRules.WallDamageTypes;
 
     // Unit.PAS:2522
     public override string GetName()
     {
         return _wallType switch
         {
-            WallType.Wood => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WoodenWallText),
-            WallType.Stone => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.StoneWallText),
-            WallType.None => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.UndefinedText),
+            WallType.Wood => AbilityRules.TranslateResourceString(Engine, text: GameText.WoodenWallText),
+            WallType.Stone => AbilityRules.TranslateResourceString(Engine, text: GameText.StoneWallText),
+            WallType.None => AbilityRules.TranslateResourceString(Engine, text: GameText.UndefinedText),
             _ => "",
         };
     }
 
     // Unit.PAS:2530
-    public override UnitType GetUnitType() => UnitType.Machine;
+    public override UnitType UnitType => UnitType.Machine;
 
     // Unit.PAS:2494
     public void SetWallType(WallType wallType)
     {
         _wallType = wallType;
-        Hits = _wallType == WallType.Stone ? 10 : 5;
+        _hits = _wallType == WallType.Stone ? 10 : 5;
 
-        HitPoints = Hits;
+        HitPoints = _hits;
     }
 }

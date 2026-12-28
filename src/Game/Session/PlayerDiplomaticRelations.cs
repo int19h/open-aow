@@ -57,7 +57,7 @@ public sealed class PlayerDiplomaticRelations : EngineObject, IEngineAttachment
             Player.LegacyNewRelations.Clear();
         }
 
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Day == 0 && !strategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             for (int playerNumber = 1, last = strategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
@@ -94,7 +94,7 @@ public sealed class PlayerDiplomaticRelations : EngineObject, IEngineAttachment
     {
         // The first relation set for a player grows the list, and the gap takes the list default, as TByteList.Put does.
         _relations.SetGrowing(PlayerIdExtensions.ToOriginal(player), value: (byte)relation, fill: _relationsDefault);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (!strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && strategicMap.Day > 0)
         {
             GetHistory(player).Add(relation, strategicMap.Day);
@@ -107,12 +107,12 @@ public sealed class PlayerDiplomaticRelations : EngineObject, IEngineAttachment
     // Player.PAS:119
     public void ValidateHistory()
     {
-        while (_history.Count + 1 < GetEngine().StrategicMap.Players.Count)
+        while (_history.Count + 1 < Engine.StrategicMap.Players.Count)
         {
             new DiplomaticRelationHistoryList(null) { Holder = CreationHolder() }.Owner = _history;
         }
 
-        while (_history.Count + 1 > GetEngine().StrategicMap.Players.Count)
+        while (_history.Count + 1 > Engine.StrategicMap.Players.Count)
         {
             int count = _history.Count;
             _history.Children[count - 1]?.Dispose();

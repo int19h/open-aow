@@ -10,5 +10,5 @@ internal interface IItemHolder
 {
     ItemCollection Items { get; }
 
-    MapCoordinate GetLocation();
+    MapCoordinate Location { get; }
 }

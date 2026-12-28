@@ -62,7 +62,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
         ImageSequence? sequence;
         if (SequenceIndex > -1)
         {
-            sequence = GetEngine().GamePack.ImageSequences.GetImageSequence(SequenceIndex);
+            sequence = Engine.GamePack.ImageSequences.GetImageSequence(SequenceIndex);
             while (sequence is not null)
             {
                 frame = sequence.GetUnloopedFrameIndex(_sequenceFrame);
@@ -104,7 +104,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
 
         int hexY = HexY;
         int hexX = HexX;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         CombatMap combatMap = engine.CombatMap;
         if (combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null)
         {
@@ -150,7 +150,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
 
         int hexY = HexY;
         int hexX = HexX;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         if (engine.CombatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(TacticalBattleUnitHexSprite.ClassId) is null)
         {
             int hexY2 = HexY;
@@ -177,17 +177,17 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
                 engine.Random.Seed = engine.StrategicMap.Random(16_777_215);
                 // Animate Dead has an action for every corpse.
                 CombatAction animateAction = engine.GamePack.SpellControl[SpellId.AnimateDead].CreateCombatAction(caster, target: Unit, chargeMana: false)!;
-                GetEngine().CombatMap.Combat.ExecuteCombatAction(animateAction);
+                Engine.CombatMap.Combat.ExecuteCombatAction(animateAction);
             }
             else if (spellId == SpellId.RecallSpirits)
             {
                 engine.Random.Seed = engine.StrategicMap.Random(16_777_215);
                 // Recall Spirits has an action for every corpse.
                 CombatAction raiseAction = engine.GamePack.SpellControl[SpellId.RecallSpirits].CreateCombatAction(caster, target: Unit, chargeMana: false)!;
-                GetEngine().CombatMap.Combat.ExecuteCombatAction(raiseAction);
+                Engine.CombatMap.Combat.ExecuteCombatAction(raiseAction);
             }
 
-            if (Unit.GetEnabled())
+            if (Unit.IsEnabled)
             {
                 TacticalBattleUnitHexSprite unitHexSprite = new(null) { Holder = CreationHolder() };
                 unitHexSprite.Initialize(Unit);
@@ -207,7 +207,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
         base.Activate();
         if (SequenceIndex > -1)
         {
-            GetEngine().CombatMap.FrameStarted += NewFrame;
+            Engine.CombatMap.FrameStarted += NewFrame;
         }
 
         _sequenceFrame = -1;
@@ -224,7 +224,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
     // AoWTC.pas:3978
     public void NewFrame(object? sender, EventArgs e)
     {
-        ImageSequence sequence = GetEngine().GamePack.ImageSequences.ImageSequences[SequenceIndex];
+        ImageSequence sequence = Engine.GamePack.ImageSequences.ImageSequences[SequenceIndex];
         int totalSequenceFrames = sequence.TotalSequenceFrames;
         if (_sequenceFrame + 1 < totalSequenceFrames)
         {

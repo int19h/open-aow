@@ -193,7 +193,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void GoldSliderChange()
     {
         CampaignTransferSettings campaignTransferSettings = TransferSettings;
-        campaignTransferSettings.SetSelectedTransferGold(GoldSlider.Position);
+        campaignTransferSettings.SelectedTransferGold = GoldSlider.Position;
 
         UpdateControls();
     }
@@ -202,7 +202,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
     public void ManaSliderChange()
     {
         CampaignTransferSettings campaignTransferSettings = TransferSettings;
-        campaignTransferSettings.SetSelectedTransferMana(ManaSlider.Position);
+        campaignTransferSettings.SelectedTransferMana = ManaSlider.Position;
 
         UpdateControls();
     }

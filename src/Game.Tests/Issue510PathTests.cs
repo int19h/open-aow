@@ -134,7 +134,7 @@ public sealed class Issue510PathTests
         using DriveScope scope = new();
         Assert.True(scope.Map.AIExecutor.ActivatePlayer(PlayerId.Player1));
         scope.MarkRemote();
-        Assert.True(scope.Map.Players.GetPlayers(PlayerId.Player1).GetBusy());
+        Assert.True(scope.Map.Players.GetPlayers(PlayerId.Player1).IsBusy);
 
         scope.Cycle();
 
@@ -156,7 +156,7 @@ public sealed class Issue510PathTests
         Assert.True(scope.Map.AIExecutor.ActivatePlayer(PlayerId.Player1));
         Assert.True(scope.Map.AIExecutor.ActivatePlayer(PlayerId.Player2));
         scope.MarkRemote();
-        Assert.True(scope.Map.Players.GetPlayers(PlayerId.Independent).GetBusy());
+        Assert.True(scope.Map.Players.GetPlayers(PlayerId.Independent).IsBusy);
 
         scope.Cycle();
         scope.Cycle();

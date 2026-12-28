@@ -21,7 +21,7 @@ public class TurnUndeadCombatAction(CustomNode? owner) : DamageCombatAction(owne
             CombatUnit source = combat.CombatData.FindId<CombatUnit>(SourceId)!;
             if (combat.CombatData.FindId(TargetId) is CombatUnit { Troop.IsRetired: false } target && !target.Status.Contains(CombatObjectStatuses.Destroyed))
             {
-                _ = GetEngine().GamePack.AbilityControl[AbilityId.TurnedUndead].Expand(target.Troop);
+                _ = Engine.GamePack.AbilityControl[AbilityId.TurnedUndead].Expand(target.Troop);
                 UnitEnchantmentAbilityData? data = target.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.TurnedUndead);
 
                 data?.EnchantmentPlayerIndex = source.CombatPlayer;
@@ -35,7 +35,7 @@ public class TurnUndeadCombatAction(CustomNode? owner) : DamageCombatAction(owne
         bool result = base.Play(viewer);
         if (viewer.Time == 0)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.TurnUndead].SfxLibrary.Play(0);
+            _ = Engine.GamePack.AbilityControl[AbilityId.TurnUndead].SfxLibrary.Play(0);
         }
 
         return result;
@@ -47,7 +47,7 @@ public class TurnUndeadCombatAction(CustomNode? owner) : DamageCombatAction(owne
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == TargetId)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.TurnUndead].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+            _ = Engine.GamePack.AbilityControl[AbilityId.TurnUndead].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
         }
     }
 

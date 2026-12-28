@@ -55,12 +55,12 @@ public sealed partial class ImageLibraryFont
 
     internal void SetColor(Color value)
     {
-        if (_fontColorPaletteIndex >= 0 && PaletteManager.Palettes.Count != 0)
+        if (FontColorPaletteIndex >= 0 && PaletteManager.Palettes.Count != 0)
         {
             LibraryImagePalette palette = PaletteManager.Palettes[0];
-            palette.Palette[_fontColorPaletteIndex] =
+            palette.Palette[FontColorPaletteIndex] =
                 new((uint)PixelFormats.Color2PixelInfo(value, palette.Palette.PixelFormatId, palette: null));
-            palette.RemapPaletteValue?[_fontColorPaletteIndex] =
+            palette.RemapPaletteValue?[FontColorPaletteIndex] =
                     new((uint)PixelFormats.Color2PixelInfo(value, palette.RemapPaletteValue.PixelFormatId, palette: null));
         }
         _color = value;

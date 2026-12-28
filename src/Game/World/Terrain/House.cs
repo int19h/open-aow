@@ -21,10 +21,10 @@ public class House(CustomNode? owner) : CombatStructure(owner)
     public override void Activate()
     {
         base.Activate();
-        if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!Engine.CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
-            MapCoordinate battleLocation = GetEngine().BattleLocation;
+            StrategicMap strategicMap = Engine.StrategicMap;
+            MapCoordinate battleLocation = Engine.BattleLocation;
             PlayerStructure? structure = strategicMap.MapContainer.GetMapLevel(battleLocation.MapLevel).GetField(battleLocation.X, battleLocation.Y).FindNoneTransparentHexSprite<PlayerStructure>();
             if (structure is not null)
             {
@@ -47,10 +47,10 @@ public class House(CustomNode? owner) : CombatStructure(owner)
         int terrainOffset;
         if (HitPoints == 0)
         {
-            sequence = GetEngine().GamePack.ImageSequences.GetImageSequence(50);
+            sequence = Engine.GamePack.ImageSequences.GetImageSequence(50);
             int hexY = HexY;
             int hexX = HexX;
-            terrainOffset = GetEngine().CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber switch
+            terrainOffset = Engine.CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber switch
             {
                 3 => 1,
                 5 or 7 or 12 => 2,
@@ -81,7 +81,7 @@ public class House(CustomNode? owner) : CombatStructure(owner)
         {
             int hexY = HexY;
             int hexX = HexX;
-            terrainOffset = GetEngine().CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber switch
+            terrainOffset = Engine.CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber switch
             {
                 3 => 20,
                 5 or 7 or 12 => 40,
@@ -97,27 +97,27 @@ public class House(CustomNode? owner) : CombatStructure(owner)
                     switch (sequence.Layer)
                     {
                         case 7:
-                            imageIndex = sequence.GetFrameIndex(GetEngine().CombatMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
+                            imageIndex = sequence.GetFrameIndex(Engine.CombatMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
                             if (imageIndex != -1)
                             {
-                                if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
+                                if (!Engine.CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
                                 {
                                     int hexX2 = HexX;
                                     int hexY2 = HexY;
-                                    int shiftedFrame = TacticalArithmetic.Add(hexX2, right: GetEngine().StrategicMap.Frame, procedure: "THouse.Show");
+                                    int shiftedFrame = TacticalArithmetic.Add(hexX2, right: Engine.StrategicMap.Frame, procedure: "THouse.Show");
                                     int frameOffset = TacticalArithmetic.Add(shiftedFrame, right: hexY2 * 100, procedure: "THouse.Show");
                                     int sequenceY = TacticalArithmetic.Add(pixelYSurface, right: sequence.OffsetY, procedure: "THouse.Show");
                                     int flagY = TacticalArithmetic.Add(sequenceY, right: 16, procedure: "THouse.Show");
                                     int shiftedX = TacticalArithmetic.Add(pixelXSurface, right: 21, procedure: "THouse.Show");
                                     int flagX = TacticalArithmetic.Add(shiftedX, right: sequence.OffsetX, procedure: "THouse.Show");
-                                    GetEngine().GamePack.FlagControl.ShowStructureFlag(flagX, flagY, frameOffset: frameOffset, flagId: (byte)_flagId, lockedSurface, showBase: false);
+                                    Engine.GamePack.FlagControl.ShowStructureFlag(flagX, flagY, frameOffset: frameOffset, flagId: (byte)_flagId, lockedSurface, showBase: false);
                                 }
                             }
 
                             break;
                         default:
                             {
-                                imageIndex = sequence.GetFrameIndex(GetEngine().CombatMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
+                                imageIndex = sequence.GetFrameIndex(Engine.CombatMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
                                 if (imageIndex != -1)
                                 {
                                     int imageY = TacticalArithmetic.Add(pixelYSurface, right: sequence.OffsetY, procedure: "THouse.Show");
@@ -151,7 +151,7 @@ public class House(CustomNode? owner) : CombatStructure(owner)
             {
                 do
                 {
-                    int imageIndex = sequence.GetFrameIndex(GetEngine().CombatMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
+                    int imageIndex = sequence.GetFrameIndex(Engine.CombatMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
                     if (imageIndex != -1)
                     {
                         int imageY = TacticalArithmetic.Add(pixelYSurface, right: sequence.OffsetY, procedure: "THouse.ShowShadow");

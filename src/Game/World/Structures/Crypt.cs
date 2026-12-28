@@ -21,7 +21,7 @@ public partial class Crypt(CustomNode? owner) : ItemExplorationSite(owner)
         public override int ResourceUserClassId() => Crypt.ClassId;
 
         // Crypt.pas:37
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_cryptText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_cryptText);
 
         private static readonly string s_cryptText = "Crypt";
 

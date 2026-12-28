@@ -85,7 +85,7 @@ public class StructureResource : FixedImageLibraryTerrainMapObjectResource
             return;
         }
 
-        if (structure.GetSelected() && (GetEngine().StrategicMap.Frame & 0b0110) == 0b0110)
+        if (structure.IsSelected && (Engine.StrategicMap.Frame & 0b0110) == 0b0110)
         {
             int index = structure.ImageIndex;
             int offset = structure.Owner.HexX + (structure.Owner.HexY * 16);
@@ -94,7 +94,7 @@ public class StructureResource : FixedImageLibraryTerrainMapObjectResource
                 ImageSequence? sequence = ImageSequenceList.List[index];
                 while (sequence is not null)
                 {
-                    int frameIndex = sequence.GetFrameIndex(GetEngine().StrategicMap.Frame, offset);
+                    int frameIndex = sequence.GetFrameIndex(Engine.StrategicMap.Frame, offset);
                     if (frameIndex != -1)
                     {
                         LibraryImage frameImage = ImageDraw.Required(sequence.ImageLibrary, index: frameIndex);

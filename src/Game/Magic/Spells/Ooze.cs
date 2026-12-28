@@ -14,7 +14,7 @@ public class Ooze : CombatSpell
     // CombatSpells.pas:1619
     public Ooze(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Ooze)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_oozeText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_oozeText);
         CombatInfo = CombatInfo with
         {
             Attack = 0,
@@ -28,8 +28,8 @@ public class Ooze : CombatSpell
     // CombatSpells.pas:1635
     public override AbilityDamageValues GetCombatDamageValues(CombatObject source, CombatObject target)
     {
-        _ = target.GetProtectionTypes();
-        _ = target.GetImmunityTypes();
+        _ = target.ProtectionTypes;
+        _ = target.ImmunityTypes;
         int resistance = target.GetResistance();
         float hitRoleProbability = HitChance.HitRoleProbability(CombatInfo.Attack - resistance);
         return new AbilityDamageValues(

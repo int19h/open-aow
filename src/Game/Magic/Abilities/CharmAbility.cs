@@ -12,7 +12,7 @@ public class CharmAbility : CommandAbility
     // AoWAb.PAS:5339
     public CharmAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Charm)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_charmText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_charmText);
         CommandedAbilityId = AbilityId.Charmed;
     }
 
@@ -20,10 +20,10 @@ public class CharmAbility : CommandAbility
     public override int GetTouchAttack(int level) => 5;
 
     // AoWAb.PAS:5355
-    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && target is CombatUnit combatUnit && combatUnit.Troop.GetUnitType() == UnitType.Humanoid && combatUnit.Troop.GetRace() != 11 && !combatUnit.Troop.GetAbilityEnabled(AbilityId.Animated);
+    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && target is CombatUnit combatUnit && combatUnit.Troop.UnitType == UnitType.Humanoid && combatUnit.Troop.GetRace() != 11 && !combatUnit.Troop.GetAbilityEnabled(AbilityId.Animated);
 
     // AoWAb.PAS:5350
-    public override bool CanTouchUnit(Troop source, Troop target) => base.CanTouchUnit(source, target) && target.GetUnitType() == UnitType.Humanoid && target.GetRace() != 11 && !target.GetAbilityEnabled(AbilityId.Animated);
+    public override bool CanTouchUnit(Troop source, Troop target) => base.CanTouchUnit(source, target) && target.UnitType == UnitType.Humanoid && target.GetRace() != 11 && !target.GetAbilityEnabled(AbilityId.Animated);
 
     private static readonly string s_charmText = "Charm";
 }

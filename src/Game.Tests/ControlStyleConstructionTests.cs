@@ -55,7 +55,7 @@ public sealed class ControlStyleConstructionTests
                 _ = settings.Editors.AddObject("Editor", item: IntegerObjects.IntToObject(17));
             }
 
-            direct.SetControlStyle(EngineServices.Stored | EngineServices.Shared);
+            direct.ControlStyle = EngineServices.Stored | EngineServices.Shared;
             copy = direct.Copy(engine);
             Assert.IsType(type, @object: copy);
             Assert.Null(copy.Owner);
@@ -158,7 +158,7 @@ public sealed class ControlStyleConstructionTests
             try
             {
                 RtlHost.Files = Files;
-                EngineFixture.Engine.SetStartupDirectory(_root + Path.DirectorySeparatorChar);
+                EngineFixture.Engine.StartupDirectory = _root + Path.DirectorySeparatorChar;
                 AudioHost.BaseSoundEnginePath = _root + Path.DirectorySeparatorChar;
                 ImageLibraries.BaseImageLibraryPath = _root + Path.DirectorySeparatorChar;
                 LegacyApplication.Application.ExeName = Path.Combine(_root, "fixture.exe");
@@ -208,7 +208,7 @@ public sealed class ControlStyleConstructionTests
 
         private void RestoreFiles()
         {
-            EngineFixture.Engine.SetStartupDirectory(_previousStartup);
+            EngineFixture.Engine.StartupDirectory = _previousStartup;
             AudioHost.BaseSoundEnginePath = _previousSoundPath;
             ImageLibraries.BaseImageLibraryPath = _previousImagePath;
             LegacyApplication.Application.ExeName = _previousExecutable;

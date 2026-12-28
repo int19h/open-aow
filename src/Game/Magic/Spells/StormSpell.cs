@@ -25,7 +25,7 @@ public class StormSpell : Spell
     // Storms.pas:888
     public override void AIPrefetchCastSpellActions(Troop source, AICastSpellActionList actions)
     {
-        if (AIRequestCastSpellExpense(source, budget: GetCastingManaWithOriginalSlip(), mana: 0, upkeep: 0))
+        if (AIRequestCastSpellExpense(source, budget: CastingManaWithOriginalSlip, mana: 0, upkeep: 0))
         {
             if (AICastSpellPriority(source) is { } priority)
             {
@@ -43,10 +43,10 @@ public class StormSpell : Spell
         bool result;
         if (AICastSpellPriority(source) is not null)
         {
-            _ = AICastSpellExpenseMade(source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep, upkeep: 0);
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
+            _ = AICastSpellExpenseMade(source, budget: CastingManaWithOriginalSlip, mana: ManaUpkeep, upkeep: 0);
+            if (source.CanCastSpellInstantly(SpellId, mana: CastingManaWithOriginalSlip).IsAllowed)
             {
-                MapCoordinate location = source.GetLocation();
+                MapCoordinate location = source.Location;
                 int x = location.X;
                 int y = location.Y;
                 int mapLevel = location.MapLevel;
@@ -65,7 +65,7 @@ public class StormSpell : Spell
             }
             else
             {
-                if (source.GetCastingSpellId() != SpellId)
+                if (source.CastingSpellId != SpellId)
                 {
                     _ = source.ExecuteStartCasting(SpellId);
                     return true;
@@ -90,13 +90,13 @@ public class StormSpell : Spell
         Verdict verdict = base.CanActivate(source);
         if (verdict.IsAllowed)
         {
-            MapCoordinate location = source.GetLocation();
+            MapCoordinate location = source.Location;
             _ = location.X;
             _ = location.Y;
             int mapLevel = location.MapLevel;
             if (mapLevel != 0)
             {
-                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotCastSpellInUndergroundText));
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.CannotCastSpellInUndergroundText));
             }
         }
 
@@ -110,31 +110,31 @@ public class StormSpell : Spell
         if (CanActivate(source).IsAllowed)
         {
             _source = source;
-            MapCoordinate location = source.GetLocation();
+            MapCoordinate location = source.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
-            TargetSelectionControl selection = GetEngine().StrategicMap.TargetSelection;
+            TargetSelectionControl selection = Engine.StrategicMap.TargetSelection;
             _targetStorm = CreateStorm();
             // The original names the spell as the source, so the selection does not end with the caster
             // (deviations.md section 141).
             selection.Initialize(source);
             selection.TargetMode |= TargetSelectionModes.ValidateDistance | TargetSelectionModes.ExternalFloater;
             selection.SourceLocation = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
-            GetEngine().StrategicMap.MakeVisible(x, y, mapLevel, radius: 5);
+            Engine.StrategicMap.MakeVisible(x, y, mapLevel, radius: 5);
             string name = _targetStorm.Name();
-            string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SelectTargetLocationForOnMapFormat), args: [name]);
+            string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), args: [name]);
             selection.Text.Text = format;
             selection.Title = SpellName;
-            selection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
+            selection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
             selection.Range = 12;
             selection.Changed += TargetSelection_Changed;
-            GamePack gamePack = GetEngine().GamePack;
+            GamePack gamePack = Engine.GamePack;
             selection.SourceImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[20].GetPreviewImage();
             selection.ValidTargetImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[21].GetPreviewImage();
             selection.InvalidTargetImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[22].GetPreviewImage();
             selection.Activate();
-            _targetStorm.UpdateTargetSelection(GetEngine().StrategicMap.TargetSelection);
+            _targetStorm.UpdateTargetSelection(Engine.StrategicMap.TargetSelection);
             return true;
         }
         else
@@ -149,11 +149,11 @@ public class StormSpell : Spell
     // Storms.pas:768
     public virtual bool ExecuteStormSpell(Troop source, int x, int y, int mapLevel)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (!strategicMap.Players.GetPlayers(source.Player).GetBusy())
+        StrategicMap strategicMap = Engine.StrategicMap;
+        if (!strategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             StormSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             tokenEvent.Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
             TokenControl tokenEventControl = strategicMap.TokenManager.GetTokenControl(source.Player);
             tokenEventControl.AddEvent(tokenEvent);
@@ -172,7 +172,7 @@ public class StormSpell : Spell
         if (CanActivate(source).IsAllowed)
         {
             result = null;
-            MapCoordinate location = source.GetLocation();
+            MapCoordinate location = source.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
@@ -182,7 +182,7 @@ public class StormSpell : Spell
                 if (storm.GetBestTarget(source.Player, x, y, mapLevel, range: 12) is (_, { } info))
                 {
                     int damage = info.EnemyDamage - info.FriendlyDamage;
-                    if ((double)(GetCastingManaWithOriginalSlip() * 0.75) < damage)
+                    if ((double)(CastingManaWithOriginalSlip * 0.75) < damage)
                     {
                         result = (damage * 5) + 750;
                     }

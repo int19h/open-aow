@@ -21,7 +21,7 @@ public sealed class ClassFamilyTests
     // A map object's owner is a field. This one answers the engine the editor lookup reads.
     private sealed class EngineField(GameEngine engine) : EngineFixture.RecordingField
     {
-        public override GameEngine GetEngine() => engine;
+        public override GameEngine Engine => engine;
     }
 
     private sealed class UnregisteredAction(CustomNode owner) : AIPlayerAction(owner);
@@ -128,7 +128,7 @@ public sealed class ClassFamilyTests
         using AIPlayerActionManager manager = new(null) { Holder = EngineFixture.Engine };
         AIPlayerActionClass[] classes = [AIPlayerActionClass.Of<EndTurnAIPlayerAction>(), AIPlayerActionClass.Of<InitializeAIPlayerAction>(), AIPlayerActionClass.Of<GroupControlLoopAIPlayerAction>()];
         manager.RegisterClasses(classes);
-        Assert.Equal(3, manager.GetCount());
+        Assert.Equal(3, manager.Count);
         List<AIPlayerActionClass> registered = [.. Enumerable.Range(0, count: 3).Select(manager.GetRegisteredClasses)];
         foreach (AIPlayerActionClass c in classes)
         {

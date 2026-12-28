@@ -37,7 +37,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                 for (int i = 0, last = arenaTokenEvent.UnitIds.Count - 1; i <= last; i++)
                 {
                     int unitId = arenaTokenEvent.UnitIds[i];
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
+                    StrategicMap strategicMap = Engine.StrategicMap;
                     Troop? troop = strategicMap.UnitControl.FindUnitInPlay(unitId);
                     if (troop is not null && UnitTrainCost(troop) is { } unitTrainCost)
                     {
@@ -47,17 +47,17 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                     }
                 }
 
-                if (PlayerIdExtensions.ToOriginal(GetEngine().StrategicMap.SeatedPlayer) == tokenEvent.Param)
+                if (PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == tokenEvent.Param)
                 {
                     if (arenaTokenEvent.UnitIds.Count == 1)
                     {
-                        string oneUnitTrained = AbilityRules.TranslateResourceString(GetEngine(), text: s_oneUnitTrainedText);
-                        GetEngine().StrategicMap.ShowMessage(oneUnitTrained);
+                        string oneUnitTrained = AbilityRules.TranslateResourceString(Engine, text: s_oneUnitTrainedText);
+                        Engine.StrategicMap.ShowMessage(oneUnitTrained);
                     }
                     else
                     {
-                        string format = Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_unitsTrainedFormat), args: [arenaTokenEvent.UnitIds.Count.ToString(CultureInfo.InvariantCulture)]);
-                        GetEngine().StrategicMap.ShowMessage(format);
+                        string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsTrainedFormat), args: [arenaTokenEvent.UnitIds.Count.ToString(CultureInfo.InvariantCulture)]);
+                        Engine.StrategicMap.ShowMessage(format);
                     }
                 }
             }
@@ -67,7 +67,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     }
 
     // Arena.pas:98
-    public override bool CanDoubleClick() => CanEnter(GetEngine().StrategicMap.SeatedPlayer);
+    public override bool CanDoubleClick() => CanEnter(Engine.StrategicMap.SeatedPlayer);
 
     // Arena.pas:101. A hero, a gold-rank unit and a missing troop have no training price.
     public int? UnitTrainCost(Troop? troop)
@@ -113,7 +113,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             {
                 index -= 1;
                 int unitId = unitIds[index];
-                Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnitInPlay(unitId);
+                Troop? troop = Engine.StrategicMap.UnitControl.FindUnitInPlay(unitId);
                 if (troop is not null)
                 {
                     if (UnitTrainCost(troop) is { } cost)
@@ -133,13 +133,13 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
 
             return !isTrainable
                 ? new Verdict.Refused()
-                : GetEngine().StrategicMap.Players.GetPlayers(player).Gems >= totalCost
+                : Engine.StrategicMap.Players.GetPlayers(player).Gems >= totalCost
                     ? Verdict.Allow
-                    : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText));
+                    : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText));
         }
         else
         {
-            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NoUnitSelectedText));
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NoUnitSelectedText));
         }
     }
 
@@ -152,7 +152,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             return verdict;
         }
 
-        if (GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        if (Engine.StrategicMap.Players.GetPlayers(player).IsBusy)
         {
             return new Verdict.Refused();
         }
@@ -163,7 +163,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
         tokenEvent.UnitIds.AddRange(units);
         tokenEvent.Param = PlayerIdExtensions.ToOriginal(player);
         tokenEvent.Action = 1;
-        TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+        TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(player);
         eventControl.AddEvent(tokenEvent);
         return verdict;
     }
@@ -178,7 +178,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     // Arena.pas:223
     public bool Enter()
     {
-        if (CanEnter(GetEngine().StrategicMap.SeatedPlayer))
+        if (CanEnter(Engine.StrategicMap.SeatedPlayer))
         {
             EnterArenaEventLog log = new(null, holder: CreationHolder()) { Arena = this };
             // CanEnter has found the army.
@@ -216,7 +216,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
         public override int ResourceUserClassId() => Arena.ClassId;
 
         // Arena.pas:250
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_arenaText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_arenaText);
 
         private static readonly string s_arenaText = "Arena";
 

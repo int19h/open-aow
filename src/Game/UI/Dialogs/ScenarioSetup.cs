@@ -146,16 +146,16 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         ScenarioSetupPanel.Visible = true;
         ChatMemo.Items.Clear();
         ChatEdit.Text = "";
-        bool remote = SetupControl.GetRemote();
+        bool remote = SetupControl.IsRemote;
         ChatFogImage.Visible = !remote;
         ChatMemo.CaptureInput = remote;
         ChatEdit.CaptureInput = remote;
-        if (SetupControl.GetHost() && IsEmpty(SetupControl.Settings.MapName))
+        if (SetupControl.IsHost && IsEmpty(SetupControl.Settings.MapName))
         {
             PickMap();
         }
 
-        if (SetupControl.GetRemote())
+        if (SetupControl.IsRemote)
         {
             TacticalCombatComboBox.Visible = true;
             TacticalCombatLabel.Visible = true;
@@ -229,9 +229,9 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         try
         {
             UI.General.PlayButtonSound(0);
-            if (SetupControl.GetRemote())
+            if (SetupControl.IsRemote)
             {
-                if (SetupControl.GetHost())
+                if (SetupControl.IsHost)
                 {
                     SetupSettings settings = SetupControl.Settings;
                     int remotePlayerIndex = settings.RemotePlayers.FindIndex(
@@ -528,7 +528,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             PlayerList.Selected = index;
             PingList.Selected = index;
             PreferredRaceList.Selected = index;
-            bool condition = SetupControl.GetHost() && ObjectToInt(PlayerList.Items.Objects[PlayerList.Selected]) != SetupControl.RemotePlayer.RemoteId;
+            bool condition = SetupControl.IsHost && ObjectToInt(PlayerList.Items.Objects[PlayerList.Selected]) != SetupControl.RemotePlayer.RemoteId;
             EjectButton.Visible = condition;
             object? objectValue = PlayerList.Items.Objects[PlayerList.Selected];
             bool canSetHostRemoteId = SetupControl.CanSetHostRemoteId(ObjectToInt(objectValue));
@@ -591,11 +591,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
 
             setup.UpdateTurnLimit();
             setup.UpdateTurnTime();
-            bool condition = setup.SetupControl.GetHost() && setup.SetupControl.GetPlayerSetupValid();
+            bool condition = setup.SetupControl.IsHost && setup.SetupControl.GetPlayerSetupValid();
             setup.StartButton.Visible = condition;
-            bool host = setup.SetupControl.GetHost();
+            bool host = setup.SetupControl.IsHost;
             setup.PickScenarioButton.Visible = host;
-            bool fSetupControlHost = setup.SetupControl.GetHost();
+            bool fSetupControlHost = setup.SetupControl.IsHost;
             setup.SettingsFogPanel.Visible = !fSetupControlHost;
             setup.RestartSettingsFogPanel.Visible = !setup.SettingsFogPanel.Visible && setup.SetupControl.Settings.MapDay != 0;
             setup.LeadersOnMapCheckBox.Checked = setup.SetupControl.Settings.LeadersOnMap;
@@ -605,9 +605,9 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             setup.AlwaysViewTacticalCombatCheckBox.Visible = setup.TacticalCombatComboBox.Visible && setup.SetupControl.Settings.TacticalBattleAvailability != 0;
             setup.AlwaysViewTacticalCombatCheckBox.Checked = setup.SetupControl.Settings.AlwaysViewTacticalBattle;
             setup.AlwaysViewTacticalCombatLabel.Visible = setup.AlwaysViewTacticalCombatCheckBox.Visible;
-            bool remote = setup.SetupControl.GetRemote();
+            bool remote = setup.SetupControl.IsRemote;
             setup.PreferredRaceLabel.Visible = remote;
-            bool fSetupControlRemote = setup.SetupControl.GetRemote();
+            bool fSetupControlRemote = setup.SetupControl.IsRemote;
             setup.PreferredRaceComboBox.Visible = fSetupControlRemote;
             if (setup.PreferredRaceComboBox.Visible)
             {
@@ -658,7 +658,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide11), playerBox: setup.Side11PlayerComboBox, behaviorBox: setup.Side11BehaviorComboBox, icon: setup.Side11PlayerIcon, playerName: setup.Side11PlayerLabel, info: setup.Side11InfoLabel, fog: setup.Side11FogPanel);
             int settingsIndexForSide12 = control.Settings.IndexOfRace(11);
             UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide12), playerBox: setup.Side12PlayerComboBox, behaviorBox: setup.Side12BehaviorComboBox, icon: setup.Side12PlayerIcon, playerName: setup.Side12PlayerLabel, info: setup.Side12InfoLabel, fog: setup.Side12FogPanel);
-            if (setup.SetupControl.GetRemote())
+            if (setup.SetupControl.IsRemote)
             {
                 string connection = setup.UI.SetupEvents.DirectPlay.ConnectionType switch
                 {
@@ -701,7 +701,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     {
         if (settings is not null)
         {
-            bool visible = setup.SetupControl.GetHost() && !settings.Status.Contains(PlayerSetupStatuses.Fixed);
+            bool visible = setup.SetupControl.IsHost && !settings.Status.Contains(PlayerSetupStatuses.Fixed);
             if (visible != playerBox.Visible)
             {
                 playerBox.Visible = visible;
@@ -747,7 +747,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             }
 
             info.Text = "";
-            info.Visible = setup.SetupControl.GetRemote() || settings.Status.Contains(PlayerSetupStatuses.Fixed);
+            info.Visible = setup.SetupControl.IsRemote || settings.Status.Contains(PlayerSetupStatuses.Fixed);
             if (info.Visible)
             {
                 if (settings.Status.Contains(PlayerSetupStatuses.Fixed))
@@ -756,7 +756,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    if (setup.SetupControl.GetRemote() && settings.Status.Contains(PlayerSetupStatuses.Forced) && settings.Behavior.PlayerType == 0)
+                    if (setup.SetupControl.IsRemote && settings.Status.Contains(PlayerSetupStatuses.Forced) && settings.Behavior.PlayerType == 0)
                     {
                         int takenPlayerIndex = setup.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(settings.Behavior.Flags);
                         if (takenPlayerIndex != -1)
@@ -784,7 +784,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 }
             }
 
-            behaviorBox.Visible = setup.SetupControl.GetHost() && settings.Behavior.PlayerType is (>= (byte)PlayerType.Cpu1 and <= (byte)PlayerType.Cpu3) or (byte)PlayerType.Cpu4 or (byte)PlayerType.Cpu5;
+            behaviorBox.Visible = setup.SetupControl.IsHost && settings.Behavior.PlayerType is (>= (byte)PlayerType.Cpu1 and <= (byte)PlayerType.Cpu3) or (byte)PlayerType.Cpu4 or (byte)PlayerType.Cpu5;
             if (behaviorBox.Visible)
             {
                 behaviorBox.Items.BeginUpdate();

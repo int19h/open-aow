@@ -86,7 +86,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     }
 
     // UnitHS.PAS:567
-    public override bool GetSelected() => (Status & 0b0100) != 0;
+    public override bool IsSelected => (Status & 0b0100) != 0;
 
     // UnitHS.PAS:228
     public override sbyte HexX => (sbyte)Owner.HexX;
@@ -211,7 +211,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
 
     public virtual void ClearTerrain(MapFieldVisit visit)
     {
-        if (visit.HexNumber == 0 && GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (visit.HexNumber == 0 && Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             Dispose();
         }
@@ -385,7 +385,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
             DestroyShadow();
         }
 
-        if (GetEngine().StrategicMap.ShowUnitShadows)
+        if (Engine.StrategicMap.ShowUnitShadows)
         {
             _shadow = new UnitShadowHexSprite(null)
             {

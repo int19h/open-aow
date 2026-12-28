@@ -399,7 +399,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                int upkeep = strategicMap.Players.GetPlayers(player).GetUpkeep();
+                int upkeep = strategicMap.Players.GetPlayers(player).Upkeep;
                 int netIncome = strategicMap.Players.GetPlayers(player).Income - upkeep;
                 if (netIncome >= 0)
                 {
@@ -924,7 +924,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
 
         string name = hero.GetName();
         dialog.CasterNameLabel.Text = name;
-        int castingPoints = hero.GetCastingPoints();
+        int castingPoints = hero.CastingPoints;
         string text = dialog.UI.Engine.TranslateResourceString(GameText.CastingPointsText);
         int castingPointsMax = hero.GetCastingPointsMax();
         dialog.CastingPointsLabel.Text = string.Concat(new string[5]

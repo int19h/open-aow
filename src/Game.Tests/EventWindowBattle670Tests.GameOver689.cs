@@ -267,7 +267,7 @@ public sealed partial class EventWindowBattle670Tests
         Run(form, count: 8);
         Player fallen = map.Players.GetPlayers(human);
         Player other = map.Players.GetPlayers(second);
-        int tokens = map.TokenManager.TokenControls[human].GetCount();
+        int tokens = map.TokenManager.TokenControls[human].Count;
         bool turnHasOwner = map.GameStatus == StrategicMapGameStatus.Terminated || (map.CurrentPlayer != human && map.Players.GetPlayers(map.CurrentPlayer).Status == PlayerStatus.Playing) || tokens > 0;
         int messages = ExecuteMessageCount(report) - before;
 
@@ -489,9 +489,9 @@ public sealed partial class EventWindowBattle670Tests
         PlayerId second = SeatSecondHuman(map);
         EndGame(form, status: GameOverStatus.Lost, isResults: false);
         GameOverEventLog log = NewDefeat(map, player: human);
-        int terminated = map.TokenManager.TokenControls[second].GetCount();
+        int terminated = map.TokenManager.TokenControls[second].Count;
         log.Handled();
-        int tokens = map.TokenManager.TokenControls[second].GetCount();
+        int tokens = map.TokenManager.TokenControls[second].Count;
         Run(form, count: 8);
         Note(failures, label: "hot seat", isRight: map.CurrentPlayer == second && tokens == terminated && map.Players.GetPlayers(second).Status == PlayerStatus.Playing, text: $"current={map.CurrentPlayer} second={second} tokens={terminated}->{tokens}");
 

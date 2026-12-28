@@ -8,8 +8,9 @@ using Aow.Rtl;
 namespace Aow.Game.Net;
 
 // _engine, Received, _receivedPackage, SendStream, ReceiveStream, _playerCommunicationControl, Processed
-public sealed class PlayerCommunicator(CustomNode? owner) : EngineObject(owner)
+public sealed class PlayerCommunicator(CustomNode? owner, GameEngine engine) : EngineObject(owner)
 {
+    private readonly GameEngine _engine = engine;
 
     internal event EventHandler? Received;
 
@@ -106,8 +107,7 @@ public sealed class PlayerCommunicator(CustomNode? owner) : EngineObject(owner)
         return PlayerCommunicationControl.SendPackageData(receiver, stream: SendStream);
     }
 
-    // The map gives its engine in the initializer.
-    public GameEngine Engine { get; init; } = null!;
+    public override GameEngine Engine => _engine;
 
     public DataPackage? ReceivedPackage { get; private set; }
     // The setup of a map activates a control before the game reads it. Before that step and after the map

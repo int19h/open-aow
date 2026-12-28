@@ -13,7 +13,7 @@ public class Shockwave : CombatSpell
     // CombatSpells.pas:1919
     public Shockwave(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ShockWave)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_shockwaveText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_shockwaveText);
         CombatInfo = CombatInfo with
         {
             Attack = 8,

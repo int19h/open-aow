@@ -13,12 +13,18 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
 
     // The arena sets it when it creates the log.
     public Arena Arena { get; set; } = null!;
-    public int Selection { get; private set; }
+
+    public int Selection
+    {
+        get;
+        set => field = value & Trainable;
+    }
+
     public int Trainable { get; set; }
     public List<int> UnitIds { get; } = [];
 
     // Arena.pas:271
-    public int GetCount() => UnitIds.Count;
+    public int Count => UnitIds.Count;
 
     // Arena.pas:274
     public Troop? this[int index]
@@ -28,7 +34,7 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
             if (index >= 0 && index < UnitIds.Count)
             {
                 int unitId = UnitIds[index];
-                return GetEngine().StrategicMap.UnitControl.FindUnitInPlay(unitId);
+                return Engine.StrategicMap.UnitControl.FindUnitInPlay(unitId);
             }
             else
             {
@@ -38,23 +44,20 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
     }
 
     /// <summary>Whether a unit of the log is still in the game. The window closes without one.</summary>
-    public bool HasUnitInPlay() => UnitIds.Exists(unitId => GetEngine().StrategicMap.UnitControl.FindUnitInPlay(unitId) is not null);
-
-    // Arena.pas:281
-    public void SetSelection(int selection) => Selection = selection & Trainable;
+    public bool HasUnitInPlay() => UnitIds.Exists(unitId => Engine.StrategicMap.UnitControl.FindUnitInPlay(unitId) is not null);
 
     // Arena.pas:284
     public Verdict Train()
     {
         List<int> unitIds = [.. UnitIds.Where((_, index) => ((1 << index) & Selection) != 0)];
-        return Arena.TrainUnits(GetEngine().StrategicMap.SeatedPlayer, units: unitIds);
+        return Arena.TrainUnits(Engine.StrategicMap.SeatedPlayer, units: unitIds);
     }
 
     // Arena.pas:294
     public Verdict CanTrain()
     {
         List<int> unitIds = [.. UnitIds.Where((_, index) => ((1 << index) & Selection) != 0)];
-        return Arena.CanTrainUnits(GetEngine().StrategicMap.SeatedPlayer, unitIds: unitIds);
+        return Arena.CanTrainUnits(Engine.StrategicMap.SeatedPlayer, unitIds: unitIds);
     }
 
     // Arena.pas:304
@@ -66,7 +69,7 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
             if (((1 << index) & Selection) != 0)
             {
                 int unitId = UnitIds[index];
-                Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnitInPlay(unitId);
+                Troop? troop = Engine.StrategicMap.UnitControl.FindUnitInPlay(unitId);
                 if (troop is not null && Arena.UnitTrainCost(troop) is { } cost)
                 {
                     totalCost += cost;
@@ -74,7 +77,7 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
             }
         }
 
-        return totalCost != 0 ? Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_totalCostFormat), args: [totalCost.ToString(CultureInfo.InvariantCulture)]) : "";
+        return totalCost != 0 ? Format(AbilityRules.TranslateResourceString(Engine, text: s_totalCostFormat), args: [totalCost.ToString(CultureInfo.InvariantCulture)]) : "";
     }
 
     private static readonly string s_totalCostFormat = "Total Cost: %s";

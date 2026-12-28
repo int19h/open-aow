@@ -38,7 +38,7 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
         bool canCastSpell = AICanCastSpell(source);
         if (canCastSpell)
         {
-            canCastSpell = AIRequestCastSpellExpense(upkeep: AIUpkeepPriority(), source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
+            canCastSpell = AIRequestCastSpellExpense(upkeep: AIUpkeepPriority(), source: source, budget: CastingManaWithOriginalSlip, mana: ManaUpkeep);
         }
 
         if (canCastSpell)
@@ -55,14 +55,14 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
     {
         if (AICanCastSpell(source))
         {
-            _ = AICastSpellExpenseMade(upkeep: AIUpkeepPriority(), source: source, budget: GetCastingManaWithOriginalSlip(), mana: ManaUpkeep);
-            if (source.CanCastSpellInstantly(SpellId, mana: GetCastingManaWithOriginalSlip()).IsAllowed)
+            _ = AICastSpellExpenseMade(upkeep: AIUpkeepPriority(), source: source, budget: CastingManaWithOriginalSlip, mana: ManaUpkeep);
+            if (source.CanCastSpellInstantly(SpellId, mana: CastingManaWithOriginalSlip).IsAllowed)
             {
                 return Activate(source);
             }
             else
             {
-                if (source.GetCastingSpellId() != SpellId)
+                if (source.CastingSpellId != SpellId)
                 {
                     _ = source.ExecuteStartCasting(SpellId);
                     return true;
@@ -85,7 +85,7 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
         Verdict verdict = base.CanActivate(source);
         if (verdict.IsAllowed)
         {
-            if (!GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard))
+            if (!Engine.StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard))
             {
                 GlobalEnchantment? enchantment = CreateEnchantment();
                 if (enchantment is not null)
@@ -97,7 +97,7 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
             }
             else
             {
-                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText));
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText));
             }
         }
 
@@ -107,14 +107,14 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
     // GlobalEnchantmentSpells.pas:458
     public override bool Activate(Troop source)
     {
-        if (CanActivate(source).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             GlobalEnchantmentSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: GetCastingManaWithOriginalSlip());
+            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             // Each spell of the game creates an enchantment. Only this base class creates none.
             tokenEvent.Enchantment = CreateEnchantment();
             SetupEnchantment(source, tokenEvent.Enchantment!);
-            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(source.Player);
+            TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(source.Player);
             tokenControl.AddEvent(tokenEvent);
             return true;
         }

@@ -109,8 +109,8 @@ public sealed class MapViewerCenteringTests
         Assert.Equal(336 - 400 - 16, viewer.SceneX);
         Assert.Equal(30, viewer.SceneY);
         Assert.Equal(-80, fixture.Map.ViewPixelX);
-        Assert.Equal(new Rect(96, 0, 400, 200), viewer.GetMapSceneRectangle());
-        Assert.Equal(new Rect(48, 0, 352, 200), viewer.GetMapDisplayRectangle());
+        Assert.Equal(new Rect(96, 0, 400, 200), viewer.MapSceneRectangle);
+        Assert.Equal(new Rect(48, 0, 352, 200), viewer.MapDisplayRectangle);
         fixture.AssertPicture(new Rect(48, 0, 352, 200), 48, -1);
 
         Assert.Equal(new PixelPoint(96, 5), actual: viewer.SceneToMapMouse(48, 5));
@@ -134,8 +134,8 @@ public sealed class MapViewerCenteringTests
         Assert.True(viewer.SceneExceedsMap);
         Assert.Equal(-80, viewer.SceneX);
         Assert.Equal(272 - 300 - 16, viewer.SceneY);
-        Assert.Equal(new Rect(96, 60, 400, 300), viewer.GetMapSceneRectangle());
-        Assert.Equal(new Rect(48, 30, 352, 270), viewer.GetMapDisplayRectangle());
+        Assert.Equal(new Rect(96, 60, 400, 300), viewer.MapSceneRectangle);
+        Assert.Equal(new Rect(48, 30, 352, 270), viewer.MapDisplayRectangle);
         fixture.AssertPicture(new Rect(48, 30, 352, 270), 48, 30);
 
         Assert.Null(viewer.SceneToMapMouse(48, 29));
@@ -153,8 +153,8 @@ public sealed class MapViewerCenteringTests
         viewer.SceneX = 0;
         Assert.Equal(16, viewer.SceneX);
         viewer.SceneX = 20;
-        Assert.Equal(new Rect(0, 0, 300, 200), viewer.GetMapSceneRectangle());
-        Assert.Equal(new Rect(0, 0, 300, 200), viewer.GetMapDisplayRectangle());
+        Assert.Equal(new Rect(0, 0, 300, 200), viewer.MapSceneRectangle);
+        Assert.Equal(new Rect(0, 0, 300, 200), viewer.MapDisplayRectangle);
         Assert.Null(viewer.CenteredSurface);
         fixture.AssertPicture(new Rect(0, 0, 300, 200), -4, -1);
 

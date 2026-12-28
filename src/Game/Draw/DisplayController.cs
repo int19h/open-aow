@@ -77,21 +77,21 @@ public partial class DisplayController(Component? owner) : Component(owner)
                                 sourceRectangle.Bottom = sourceRectangle.Top + blockHeight;
                             }
 
-                            Rect primarySurfaceRegion = GetPrimarySurfaceRegion();
+                            Rect primarySurfaceRegion = PrimarySurfaceRegion;
                             (int destinationLeft, int destinationTop, blockWidth, blockHeight) = GetPixelPositionOfBlock(blockX, blockY, rectangle: primarySurfaceRegion);
                             destinationRectangle.Left = destinationLeft;
                             destinationRectangle.Top = destinationTop;
-                            Rect primarySurfaceRegion2 = GetPrimarySurfaceRegion();
+                            Rect primarySurfaceRegion2 = PrimarySurfaceRegion;
                             destinationRectangle.Left += primarySurfaceRegion2.Left;
-                            Rect primarySurfaceRegion3 = GetPrimarySurfaceRegion();
+                            Rect primarySurfaceRegion3 = PrimarySurfaceRegion;
                             destinationRectangle.Top += primarySurfaceRegion3.Top;
                             if (columnCount > 1 || rowCount > 1)
                             {
-                                Rect primarySurfaceRegion4 = GetPrimarySurfaceRegion();
+                                Rect primarySurfaceRegion4 = PrimarySurfaceRegion;
                                 (lastBlockPixelX, lastBlockPixelY, blockWidth, blockHeight) = GetPixelPositionOfBlock(blockX + columnCount - 1, blockY + rowCount - 1, rectangle: primarySurfaceRegion4);
-                                Rect primarySurfaceRegion5 = GetPrimarySurfaceRegion();
+                                Rect primarySurfaceRegion5 = PrimarySurfaceRegion;
                                 destinationRectangle.Right = lastBlockPixelX + blockWidth + primarySurfaceRegion5.Left;
-                                Rect primarySurfaceRegion6 = GetPrimarySurfaceRegion();
+                                Rect primarySurfaceRegion6 = PrimarySurfaceRegion;
                                 destinationRectangle.Bottom = lastBlockPixelY + blockHeight + primarySurfaceRegion6.Top;
                             }
                             else
@@ -125,12 +125,16 @@ public partial class DisplayController(Component? owner) : Component(owner)
     private int _lastFrameTime;
     private int _frameCount;
 
-    internal DisplayControllerStatuses Status { get; private protected set; }
+    internal virtual DisplayControllerStatuses Status
+    {
+        get;
+        private protected set;
+    }
 
     // Activate sets it and Deactivate clears it. The frame loop asks only an activated controller.
     private CustomDisplay? _display;
 
-    internal Rect PrimarySurfaceRegion { get; private set; }
+    internal virtual Rect PrimarySurfaceRegion { get; private set; }
 
     // Dispose clears it, and no surface is invalidated after that.
     private Matrix? _invalidMatrix = new(4, 4);
@@ -156,7 +160,7 @@ public partial class DisplayController(Component? owner) : Component(owner)
     // DisplayC.pas:647
     public virtual DisplayControllerError BlitSurface(int index)
     {
-        Rect primarySurfaceRegion = GetPrimarySurfaceRegion();
+        Rect primarySurfaceRegion = PrimarySurfaceRegion;
         Surface surface = GetSurface(0)!;
         return (DisplayControllerError)GetSurface(index)!.BlitStretch(surface, sourceRectangle: default, destinationRectangle: primarySurfaceRegion);
     }
@@ -164,7 +168,7 @@ public partial class DisplayController(Component? owner) : Component(owner)
     // DisplayC.pas:652
     public virtual DisplayControllerError FlipSurface(int index)
     {
-        Rect primarySurfaceRegion = GetPrimarySurfaceRegion();
+        Rect primarySurfaceRegion = PrimarySurfaceRegion;
         Surface surface = GetSurface(0)!;
         DisplayControllerError result = (DisplayControllerError)GetSurface(index)!.BlitStretch(surface, sourceRectangle: default, destinationRectangle: primarySurfaceRegion);
         return result.IsSuccess() ? DisplayControllerError.NoFlip : result;
@@ -178,13 +182,6 @@ public partial class DisplayController(Component? owner) : Component(owner)
 
     // DisplayC.pas:675
     public virtual void SetPrimarySurfaceRegion(in Rect region) => PrimarySurfaceRegion = region;
-
-    // DisplayC.pas:680
-    // The original returns @FPrimarySurfaceRgn, which is never nil.
-    public virtual Rect GetPrimarySurfaceRegion() => PrimarySurfaceRegion;
-
-    // DisplayC.pas:685
-    public virtual DisplayControllerStatuses GetStatus() => Status;
 
     // DisplayC.pas:690
     public virtual int HPalette => 0;
@@ -271,7 +268,7 @@ public partial class DisplayController(Component? owner) : Component(owner)
     }
 
     // DisplayC.pas:842
-    public virtual Palette? GetPalette() => null;
+    public virtual Palette? Palette => null;
 
     // DisplayC.pas:873
     public virtual void InitializeInvalidMatrix(int width, int height) => _invalidMatrix = new Matrix(width, height);

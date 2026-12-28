@@ -44,9 +44,9 @@ public class PlayerStructureResource(CustomNode? owner) : StructureResource(owne
     {
         // The user class is a player structure (131916) or one of its kinds. Another class throws.
         PlayerStructure? result = PlaceCreatedUser<PlayerStructure>(hexSpriteMap, hexX, hexY, hexLevel);
-        if (result is not null && GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (result is not null && Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            result.SetPlayer(GetEngine().StrategicMap.EditorPlayer);
+            result.SetPlayer(Engine.StrategicMap.EditorPlayer);
         }
 
         return result;

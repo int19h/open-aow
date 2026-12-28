@@ -117,7 +117,7 @@ public sealed class PreparedUnitSpellCastTests
         public void ExecuteReadyEvent()
         {
             SpellCastEventLog? ready = null;
-            for (int i = 0; i < Human.EventLogbook.GetCount(); i++)
+            for (int i = 0; i < Human.EventLogbook.Count; i++)
             {
                 if (Human.EventLogbook[i] is SpellCastEventLog spellCast)
                 {
@@ -197,7 +197,7 @@ public sealed class PreparedUnitSpellCastTests
         public int QueuedTokenCount()
         {
             TokenControl control = TokenControlOrThrow();
-            return control.GetCount();
+            return control.Count;
         }
 
         // The synthetic map is not a started game. The cheap invariant rules report the leader
@@ -208,9 +208,9 @@ public sealed class PreparedUnitSpellCastTests
             TokenManager manager = Map.TokenManager ?? throw new InvalidOperationException("The map has no token manager.");
             TokenExecutor executor = manager.TokenExecutor ?? throw new InvalidOperationException("The map has no token executor.");
             TokenControl control = TokenControlOrThrow();
-            if (control.GetCount() != 1)
+            if (control.Count != 1)
             {
-                throw new InvalidOperationException("The cast queued " + control.GetCount().ToString(CultureInfo.InvariantCulture) + " tokens.");
+                throw new InvalidOperationException("The cast queued " + control.Count.ToString(CultureInfo.InvariantCulture) + " tokens.");
             }
 
             TokenEvent tokenEvent = control[0];
@@ -270,7 +270,7 @@ public sealed class PreparedUnitSpellCastTests
                     "castingMana=" + Hero.CastingMana(costSpell).ToString(CultureInfo.InvariantCulture),
                     "requiredMana=" + caster.GetRequiredMana()?.ToString(CultureInfo.InvariantCulture),
                     "gate=" + (caster.GetRequiredMana() - Hero.CastingMana(costSpell))?.ToString(CultureInfo.InvariantCulture),
-                    "castingPoints=" + Hero.GetCastingPoints().ToString(CultureInfo.InvariantCulture),
+                    "castingPoints=" + Hero.CastingPoints.ToString(CultureInfo.InvariantCulture),
                     "castingPointsMax=" + Hero.GetCastingPointsMax().ToString(CultureInfo.InvariantCulture),
                     "playerMana=" + Human.MagicControl.Mana.ToString(CultureInfo.InvariantCulture),
                     "sphereDoubled=" + magic.GetSphereManaDoubled(costSpell.MagicSphere).ToString(),
@@ -455,7 +455,7 @@ public sealed class PreparedUnitSpellCastTests
         Assert.Equal(string.Empty, reason);
         Assert.Equal(0, GateAmount(prepared, caster: caster));
         Assert.Equal(88, caster.GetRequiredMana());
-        Assert.Equal(12, prepared.Hero.GetCastingPoints());
+        Assert.Equal(12, prepared.Hero.CastingPoints);
         AssertProcessed(prepared, caster: caster, mana: 412, points: 12, log: log);
     }
 
@@ -481,7 +481,7 @@ public sealed class PreparedUnitSpellCastTests
         Assert.Equal(44, prepared.Spell.BaseManaCost);
         Assert.Equal(88, prepared.Hero.CastingProgress);
         Assert.Equal(1, caster.GetSelectionCount());
-        Assert.Equal(12, prepared.Hero.GetCastingPoints());
+        Assert.Equal(12, prepared.Hero.CastingPoints);
         Assert.Equal(412, prepared.Human.MagicControl.Mana);
         Verdict combatVerdict = prepared.Hero.CanCastCombatSpell(SpellId.WindWalking);
         Assert.True(combatVerdict.IsAllowed, userMessage: combatVerdict.Text);
@@ -497,14 +497,14 @@ public sealed class PreparedUnitSpellCastTests
         // Gate asks for 0. The processed token charges 0.
         using PreparedCast prepared = PreparedCast.Channel(baseManaCost: 44, doubleAir: true);
         prepared.ExecuteReadyEvent();
-        Assert.Equal(12, prepared.Hero.GetCastingPoints());
+        Assert.Equal(12, prepared.Hero.CastingPoints);
         Assert.Equal(88, prepared.Hero.CastingProgress);
         Assert.True(prepared.Hero.CastingReady());
         prepared.Hero.NewTurn(PlayerId.Player1);
         Assert.True(prepared.Hero.CastingReady());
         Assert.Equal(88, prepared.Hero.CastingProgress);
         Assert.Equal(88, prepared.Hero.CastingManaValue);
-        Assert.Equal(50, prepared.Hero.GetCastingPoints());
+        Assert.Equal(50, prepared.Hero.CastingPoints);
         Assert.True(prepared.Hero.CastingSpellId == SpellId.WindWalking);
         prepared.OpenWithTargets(count: 1);
         UnitSpellCaster caster = prepared.Caster ?? throw new InvalidOperationException("The caster did not open.");
@@ -518,7 +518,7 @@ public sealed class PreparedUnitSpellCastTests
         Assert.Equal(88, caster.GetRequiredMana());
         Assert.Equal(44, prepared.Spell.BaseManaCost);
         Assert.Equal(1, caster.GetSelectionCount());
-        Assert.Equal(50, prepared.Hero.GetCastingPoints());
+        Assert.Equal(50, prepared.Hero.CastingPoints);
         Assert.Equal(412, prepared.Human.MagicControl.Mana);
         AssertProcessed(prepared, caster: caster, mana: 412, points: 50, log: log);
     }
@@ -541,7 +541,7 @@ public sealed class PreparedUnitSpellCastTests
         Assert.Equal(20, prepared.Hero.CastingMana(prepared.Spell));
         Assert.Equal(20, prepared.Hero.CastingProgress);
         Assert.Equal(20, GateAmount(prepared, caster: caster));
-        Assert.Equal(30, prepared.Hero.GetCastingPoints());
+        Assert.Equal(30, prepared.Hero.CastingPoints);
         Assert.Equal(480, prepared.Human.MagicControl.Mana);
         Assert.True(allowed, userMessage: log);
         Assert.Equal(string.Empty, reason);
@@ -556,7 +556,7 @@ public sealed class PreparedUnitSpellCastTests
         using PreparedCast prepared = PreparedCast.Channel(baseManaCost: 44, doubleAir: false, pointsAtStart: 0);
         prepared.ExecuteReadyEvent();
         Assert.Equal(44, prepared.Hero.CastingProgress);
-        Assert.Equal(6, prepared.Hero.GetCastingPoints());
+        Assert.Equal(6, prepared.Hero.CastingPoints);
         Assert.Equal(456, prepared.Human.MagicControl.Mana);
         prepared.SetAirDoubled(doubled: true);
         prepared.OpenWithTargets(count: 1);
@@ -591,7 +591,7 @@ public sealed class PreparedUnitSpellCastTests
         Assert.Equal(88, prepared.Hero.CastingProgress);
         Assert.Equal(44, caster.GetRequiredMana());
         Assert.Equal(0, GateAmount(prepared, caster: caster));
-        Assert.Equal(12, prepared.Hero.GetCastingPoints());
+        Assert.Equal(12, prepared.Hero.CastingPoints);
         Assert.Equal(412, prepared.Human.MagicControl.Mana);
         Assert.True(allowed, userMessage: log);
         Assert.Equal(string.Empty, reason);
@@ -616,13 +616,13 @@ public sealed class PreparedUnitSpellCastTests
         Assert.Equal(44, prepared.Hero.CastingMana(prepared.Spell));
         Assert.Equal(88, caster.GetRequiredMana());
         Assert.Equal(44, GateAmount(prepared, caster: caster));
-        Assert.Equal(12, prepared.Hero.GetCastingPoints());
+        Assert.Equal(12, prepared.Hero.CastingPoints);
         Assert.False(allowed, userMessage: log);
         Assert.Equal(EngineFixture.Engine.TranslateResourceString(GameText.NotEnoughChannelingPointsText), reason);
         Assert.False(caster.Cast(), userMessage: log);
         Assert.Equal(0, prepared.QueuedTokenCount());
         Assert.Equal(412, prepared.Human.MagicControl.Mana);
-        Assert.Equal(12, prepared.Hero.GetCastingPoints());
+        Assert.Equal(12, prepared.Hero.CastingPoints);
         Assert.Equal(SpellId.WindWalking, prepared.Hero.CastingSpellId);
         Assert.False(prepared.Targets[0].GetAbilityEnabled(AbilityId.WindWalking));
         Assert.False(prepared.Targets[1].GetAbilityEnabled(AbilityId.WindWalking));
@@ -643,7 +643,7 @@ public sealed class PreparedUnitSpellCastTests
         bool allowed = verdict.IsAllowed;
         string reason = verdict.Text ?? "";
         string log = prepared.Describe(caster, allowed: allowed, reason: reason);
-        Assert.Equal(50, prepared.Hero.GetCastingPoints());
+        Assert.Equal(50, prepared.Hero.CastingPoints);
         Assert.Equal(2, caster.GetSelectionCount());
         Assert.Equal(44, prepared.Hero.CastingMana(prepared.Spell));
         Assert.Equal(88, caster.GetRequiredMana());
@@ -664,7 +664,7 @@ public sealed class PreparedUnitSpellCastTests
         Verdict combatVerdict = prepared.Hero.CanCastCombatSpell(SpellId.WindWalking);
         Assert.True(combatVerdict.IsAllowed, userMessage: combatVerdict.Text);
         Assert.Null(combatVerdict.Text);
-        Assert.Equal(12, prepared.Hero.GetCastingPoints());
+        Assert.Equal(12, prepared.Hero.CastingPoints);
         Assert.Equal(88, prepared.Hero.CastingMana(prepared.Spell));
     }
 
@@ -690,7 +690,7 @@ public sealed class PreparedUnitSpellCastTests
     public void ReadyDoubledWindWalkingEntryReadsInstant()
     {
         using PreparedCast prepared = PreparedCast.Channel(baseManaCost: 44, doubleAir: true);
-        Assert.Equal(12, prepared.Hero.GetCastingPoints());
+        Assert.Equal(12, prepared.Hero.CastingPoints);
         Assert.Equal(88, prepared.Hero.CastingProgress);
         Assert.Equal(88, prepared.Hero.CastingMana(prepared.Spell));
         Assert.True(prepared.Hero.CastingReady());
@@ -703,7 +703,7 @@ public sealed class PreparedUnitSpellCastTests
     {
         using PreparedCast prepared = PreparedCast.Channel(baseManaCost: 44, doubleAir: false, pointsAtStart: 0);
         prepared.SetAirDoubled(doubled: true);
-        Assert.Equal(6, prepared.Hero.GetCastingPoints());
+        Assert.Equal(6, prepared.Hero.CastingPoints);
         Assert.Equal(44, prepared.Hero.CastingProgress);
         Assert.Equal(88, prepared.Hero.CastingMana(prepared.Spell));
         Assert.True(prepared.Hero.CastingReady());
@@ -715,14 +715,14 @@ public sealed class PreparedUnitSpellCastTests
     public void CastingTurnsReturnsZeroWhileThePreparedSpellIsReady()
     {
         using PreparedCast ready = PreparedCast.Channel(baseManaCost: 44, doubleAir: true);
-        Assert.Equal(12, ready.Hero.GetCastingPoints());
+        Assert.Equal(12, ready.Hero.CastingPoints);
         Assert.Equal(88, ready.Hero.CastingMana(ready.Spell));
         Assert.True(ready.Hero.CastingReady());
         Assert.Equal(0, ready.Hero.CastingTurns(ready.Spell));
 
         using PreparedCast gained = PreparedCast.Channel(baseManaCost: 44, doubleAir: false, pointsAtStart: 0);
         gained.SetAirDoubled(doubled: true);
-        Assert.Equal(6, gained.Hero.GetCastingPoints());
+        Assert.Equal(6, gained.Hero.CastingPoints);
         Assert.Equal(44, gained.Hero.CastingProgress);
         Assert.Equal(88, gained.Hero.CastingMana(gained.Spell));
         Assert.True(gained.Hero.CastingReady());
@@ -736,7 +736,7 @@ public sealed class PreparedUnitSpellCastTests
     {
         using PreparedCast started = PreparedCast.Channel(baseManaCost: 88, doubleAir: false, pointsAtStart: 0, untilReady: false);
         Assert.False(started.Hero.CastingReady());
-        Assert.Equal(0, started.Hero.GetCastingPoints());
+        Assert.Equal(0, started.Hero.CastingPoints);
         Assert.Equal(0, started.Hero.CastingManaValue);
         Assert.Equal(88, started.Hero.CastingProgress);
         Assert.Equal(2, started.Hero.CastingTurns(started.Spell));
@@ -804,7 +804,7 @@ public sealed class PreparedUnitSpellCastTests
         Assert.True(caster.Cast(), userMessage: log);
         Assert.Equal(ExecuteResult.Done, prepared.ProcessQueuedCast());
         Assert.Equal(mana, prepared.Human.MagicControl.Mana);
-        Assert.Equal(points, prepared.Hero.GetCastingPoints());
+        Assert.Equal(points, prepared.Hero.CastingPoints);
         Assert.Null(prepared.Hero.CastingSpellId);
         Assert.NotEmpty(prepared.Targets);
         foreach (Troop target in prepared.Targets)
@@ -899,7 +899,7 @@ public sealed class PreparedUnitSpellCastTests
                 Assert.Null(shown);
                 Assert.Equal(ExecuteResult.Done, prepared.ProcessQueuedCast());
                 Assert.Equal(manaAfter, prepared.Human.MagicControl.Mana);
-                Assert.Equal(pointsAfter, prepared.Hero.GetCastingPoints());
+                Assert.Equal(pointsAfter, prepared.Hero.CastingPoints);
                 Assert.Null(prepared.Hero.CastingSpellId);
                 foreach (Troop target in prepared.Targets)
                 {
@@ -919,7 +919,7 @@ public sealed class PreparedUnitSpellCastTests
                 Assert.Equal(reason, shown);
                 Assert.Equal(0, prepared.QueuedTokenCount());
                 Assert.Equal(manaAfter, prepared.Human.MagicControl.Mana);
-                Assert.Equal(pointsAfter, prepared.Hero.GetCastingPoints());
+                Assert.Equal(pointsAfter, prepared.Hero.CastingPoints);
                 Assert.Equal(SpellId.WindWalking, prepared.Hero.CastingSpellId);
                 foreach (Troop target in prepared.Targets)
                 {

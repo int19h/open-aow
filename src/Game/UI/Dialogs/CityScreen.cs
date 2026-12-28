@@ -562,11 +562,11 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 UnitResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
                 int damage = u.GetDamage();
                 UnitDamageLabel.Text = damage.ToString(CultureInfo.InvariantCulture);
-                int hits = u.GetHits();
+                int hits = u.Hits;
                 UnitHitsLabel.Text = hits.ToString(CultureInfo.InvariantCulture);
                 int moves = u.Moves;
                 UnitMovesLabel.Text = moves.ToString(CultureInfo.InvariantCulture);
-                MoveTypes moveTypes = u.GetMoveTypes();
+                MoveTypes moveTypes = u.MoveTypes;
                 int moveTypesToInt32 = UI.General.MoveTypesToInt32(moveTypes);
                 UnitMovesIcon.CurrentImage = moveTypesToInt32;
                 Units.Alignment alignment = u.GetAlignment();
@@ -686,7 +686,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         MigrationRelationList.Items.Clear();
         if (_migrations is not null)
         {
-            for (int i = 0, last = _migrations.GetCount() - 1; i <= last; i++)
+            for (int i = 0, last = _migrations.Count - 1; i <= last; i++)
             {
                 MigrationItem itemRace = _migrations.GetItems(i);
                 string raceNamesPlural3 = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[itemRace.Race]);
@@ -702,22 +702,22 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
 
         OrderMigration();
         QueueList.Items.Clear();
-        for (int i = 0, last = City.Production.Queue.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = City.Production.Queue.Count - 1; i <= last; i++)
         {
             string name2 = City.Production.Queue.GetItem(i).GetName();
             _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {name2}");
         }
 
-        for (int i = City.Production.Queue.GetCount(); i <= 4; i++)
+        for (int i = City.Production.Queue.Count; i <= 4; i++)
         {
             string emptyQueue = UI.Engine.TranslateResourceString(GameText.EmptyQueueText);
             _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {emptyQueue}");
         }
 
-        int count = City.Production.Queue.GetCount();
+        int count = City.Production.Queue.Count;
         if (QueueList.Selected >= count)
         {
-            int fQueueCount = City.Production.Queue.GetCount();
+            int fQueueCount = City.Production.Queue.Count;
             QueueList.Selected = fQueueCount - 1;
             _queueIndex = QueueList.Selected;
         }
@@ -751,7 +751,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         }
         else
         {
-            if (City.Production.Queue.GetCount() == 0)
+            if (City.Production.Queue.Count == 0)
             {
                 string producingMerchandise = UI.Engine.TranslateResourceString(GameText.ProducingMerchandiseText);
                 ActiveActionLabel.Text = producingMerchandise;
@@ -831,7 +831,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 Holder = UI.Engine
             };
             _ = City.ListArmies(armies);
-            for (int i = 0, last = armies.GetCount() - 1; i <= last; i++)
+            for (int i = 0, last = armies.Count - 1; i <= last; i++)
             {
                 ArmyHexSprite army = armies[i];
                 int armyHexY = army.HexY;
@@ -1200,7 +1200,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:558
     public void QueueLBChange(ListBox sender)
     {
-        int count = City.Production.Queue.GetCount();
+        int count = City.Production.Queue.Count;
         if (QueueList.Selected < count && _mode != 0)
         {
             if (QueueList.Selected != -1)
@@ -1214,7 +1214,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                     bool condition = _productionIndex < 0;
                     if (!condition)
                     {
-                        int fUnitProductionsCount = City.Production.UnitProductions.GetCount();
+                        int fUnitProductionsCount = City.Production.UnitProductions.Count;
                         condition = _productionIndex >= fUnitProductionsCount;
                     }
 
@@ -1271,7 +1271,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     public void CurrentActionImageDraw(Image sender, LockedSurface lockedSurface)
     {
         UnitShowInfo info = default;
-        if (City.Production.Queue.GetCount() != 0)
+        if (City.Production.Queue.Count != 0)
         {
             if (City.Production.Queue.GetItem(0).Order.UnitProductionIndex is int index)
             {
@@ -1419,7 +1419,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         StrategicMap map = UI.Engine.StrategicMap;
         Player owner = map.Players.GetPlayers(map.SeatedPlayer);
         int start = owner.Structures.FindChildIndex(CityOrNull);
-        if (start < 0 || owner.Structures.GetCount() == 0)
+        if (start < 0 || owner.Structures.Count == 0)
         {
             Window.Visible = false;
             return false;
@@ -1443,7 +1443,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         if (index < 0)
         {
             StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-            index = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.GetCount() - 1;
+            index = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.Count - 1;
         }
 
         while (index != start)
@@ -1460,7 +1460,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             if (index < 0)
             {
                 StrategicMap getCountStrategicMap = UI.Engine.StrategicMap;
-                index = getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.GetCount() - 1;
+                index = getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.Count - 1;
             }
         }
     }
@@ -1477,7 +1477,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         int start = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Structures.FindChildIndex(CityOrNull);
         int index = start + 1;
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        if (index >= engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.GetCount())
+        if (index >= engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.Count)
         {
             index = 0;
         }
@@ -1494,7 +1494,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
 
             index += 1;
             StrategicMap getCountStrategicMap = UI.Engine.StrategicMap;
-            if (index >= getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.GetCount())
+            if (index >= getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.Count)
             {
                 index = 0;
             }

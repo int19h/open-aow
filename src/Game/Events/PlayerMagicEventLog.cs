@@ -45,12 +45,12 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
         switch (Mode)
         {
             case EventMode.SpellResearched:
-                Spell spell = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-                return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ResearchedFormat), arguments: [spell.SpellName]);
+                Spell spell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
+                return AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ResearchedFormat), arguments: [spell.SpellName]);
             case EventMode.OutOfMana:
-                return GetEngine().StrategicMap.SeatedPlayer == Player
-                    ? AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_removedOutOfManaFormat), arguments: [EnchantmentName])
-                    : AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.RemovedFormat), arguments: [EnchantmentName]);
+                return Engine.StrategicMap.SeatedPlayer == Player
+                    ? AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_removedOutOfManaFormat), arguments: [EnchantmentName])
+                    : AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.RemovedFormat), arguments: [EnchantmentName]);
             case EventMode.StartResearch:
             default:
                 break;
@@ -65,9 +65,9 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
         bool show = Mode switch
         {
             EventMode.OutOfMana => trigger == ExecuteTrigger.User,
-            EventMode.SpellResearched => trigger == ExecuteTrigger.User || (GetEngine().StrategicMap.PlayMode == PlayMode.Turn
-                                    ? GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.SpellResearched)
-                                    : GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.SpellResearched)),
+            EventMode.SpellResearched => trigger == ExecuteTrigger.User || (Engine.StrategicMap.PlayMode == PlayMode.Turn
+                                    ? Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.SpellResearched)
+                                    : Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.SpellResearched)),
             EventMode.StartResearch => true,
             _ => false,
         };
@@ -79,8 +79,8 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
     {
         if (Location.IsPlaced)
         {
-            GetEngine().StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
-            GetEngine().StrategicMap.PlayCenterAnimation(Location.X, Location.Y, mapLevel: Location.MapLevel);
+            Engine.StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
+            Engine.StrategicMap.PlayCenterAnimation(Location.X, Location.Y, mapLevel: Location.MapLevel);
         }
     }
 

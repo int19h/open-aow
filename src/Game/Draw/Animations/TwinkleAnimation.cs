@@ -18,10 +18,9 @@ public sealed class TwinkleAnimation : Animation
     private int _radius;
     private int _duration;
     private int _startDelay;
-    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
-    private TwinkleModes _mode;
 
-    internal TwinkleModes Mode => _mode;
+    [field: SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
+    internal TwinkleModes Mode { get; private set; }
 
     // Animation.pas:538
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -32,7 +31,7 @@ public sealed class TwinkleAnimation : Animation
         pixelYSurface = y - pixelYSurface + 16;
         int hexX = HexX;
         int hexY = HexY;
-        PresentationRandom.Seed = hexX + GetEngine().StrategicMap.InitialRandomSeed + (hexY * 3);
+        PresentationRandom.Seed = hexX + Engine.StrategicMap.InitialRandomSeed + (hexY * 3);
         for (int i = 0, last = _count - 1; i <= last; i++)
         {
             int radius = PresentationRandom.Draw(_radius);
@@ -40,22 +39,22 @@ public sealed class TwinkleAnimation : Animation
             int delay = PresentationRandom.Draw(_startDelay);
             if (FrameCounter - delay >= 0)
             {
-                if (_mode.Contains(TwinkleModes.Expand))
+                if (Mode.Contains(TwinkleModes.Expand))
                 {
                     radius = Round((double)(radius * FrameCounter) / _duration) + (radius / 2);
                 }
 
-                if (_mode.Contains(TwinkleModes.Explode))
+                if (Mode.Contains(TwinkleModes.Explode))
                 {
                     radius += Round((FrameCounter - delay) * (FrameCounter - delay));
                 }
 
-                if (_mode.Contains(TwinkleModes.Implode))
+                if (Mode.Contains(TwinkleModes.Implode))
                 {
                     radius += Round(_duration - (FrameCounter - delay));
                 }
 
-                if (_mode.Contains(TwinkleModes.Rotate))
+                if (Mode.Contains(TwinkleModes.Rotate))
                 {
                     angle += FrameCounter * 4;
                 }
@@ -88,7 +87,7 @@ public sealed class TwinkleAnimation : Animation
         _imageSequence = sequence;
         _count = count;
         _radius = radius;
-        _mode = mode;
+        Mode = mode;
         _startDelay = startDelay;
         _duration = duration;
     }

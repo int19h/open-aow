@@ -33,24 +33,24 @@ public class ConstructStructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override ExecuteResult Execute(TokenExecutor executor)
     {
         _ = base.Execute(executor);
-        Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
-        StructureConstructionControl? control = GetEngine().GamePack.AbilityControl.GetAbility<ConstructAbility>(AbilityId.Construct).ConstructionControls.FindId<StructureConstructionControl>(ControlId);
+        Troop? troop = Engine.StrategicMap.UnitControl.FindUnit(UnitId);
+        StructureConstructionControl? control = Engine.GamePack.AbilityControl.GetAbility<ConstructAbility>(AbilityId.Construct).ConstructionControls.FindId<StructureConstructionControl>(ControlId);
         if (control is not null && troop is not null && troop.Player == Player && control.CanConstruct(troop).IsAllowed)
         {
             StructureResource? resource = control.StructureResource(troop);
             if (resource is not null)
             {
-                MapCoordinate location = troop.GetLocation();
+                MapCoordinate location = troop.Location;
                 int x = location.X;
                 int y = location.Y;
                 int mapLevel = location.MapLevel;
-                MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
+                MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
                 HexNumberWalkData walk = new(x, y, radius: 0);
                 while (walk.HexNumber < resource.TerrainList.Count)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && level.Width > walk.X && level.Height > walk.Y && resource.TerrainList.GetUsed(walk.HexNumber))
                     {
-                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: mapLevel, radius: 0, terrainType: null);
+                        Engine.StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: mapLevel, radius: 0, terrainType: null);
                     }
 
                     walk.Advance();
@@ -60,12 +60,12 @@ public class ConstructStructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 ObservableNode? owner = isLocked ? troop.OwnerUnits.Holder : null;
                 // The owner is there when isLocked is true.
                 using ObservableNode.UpdateBatch batch = isLocked ? owner!.BeginUpdate() : default;
-                Structure? structure = resource.PlaceResourceUser<Structure>(GetEngine().StrategicMap, hexX: x, hexY: y, hexLevel: mapLevel);
+                Structure? structure = resource.PlaceResourceUser<Structure>(Engine.StrategicMap, hexX: x, hexY: y, hexLevel: mapLevel);
                 if (structure is not null)
                 {
                     (string text, int gold, int days) = control.GetInfo(troop);
                     _ = structure.ExecuteBuild(troop, days);
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
+                    StrategicMap strategicMap = Engine.StrategicMap;
                     Player? player = strategicMap.Players.GetPlayers(troop.Player);
                     strategicMap.Players.GetPlayers(troop.Player).SetGems(player.Gems - gold);
                     troop.Killed();

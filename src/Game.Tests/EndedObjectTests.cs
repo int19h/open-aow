@@ -182,7 +182,7 @@ public sealed class EndedObjectTests
         Assert.True(manager.TokenExecutor.IsDisposed);
         _ = Assert.Throws<ObjectDisposedException>(() => manager.CreatePlayer(PlayerId.Player1));
         _ = Assert.Throws<ObjectDisposedException>(() => manager.CreateTokenControl(PlayerId.Player1));
-        _ = Assert.Throws<ObjectDisposedException>(() => manager.Initialize(new PlayerCommunicator(null) { Holder = EngineFixture.Engine }));
+        _ = Assert.Throws<ObjectDisposedException>(() => manager.Initialize(new PlayerCommunicator(null, engine: EngineFixture.Engine) { Holder = EngineFixture.Engine }));
         Assert.Equal(0, manager.Count);
     }
 
