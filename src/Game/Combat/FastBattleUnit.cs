@@ -392,18 +392,18 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
     }
 
     // AIGroup.pas:6836
-    public override int ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+    public override void ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
     {
         if (direction != 6 && State.Contains(FastBattleUnitStates.OutsideWall))
         {
             ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 21).Show(x + 10, y, lockedSurface: surface);
         }
 
-        return base.ShowAttackAnimation(frame, direction, x, y, surface);
+        base.ShowAttackAnimation(frame, direction, x, y, surface);
     }
 
     // AIGroup.pas:6843
-    public override int ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+    public override void ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
     {
         if (State.Contains(FastBattleUnitStates.OutsideWall))
         {
@@ -411,7 +411,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         }
 
         // { The original uses the attack animation for this hit-animation override. }
-        return base.ShowAttackAnimation(frame, direction, x, y, surface);
+        base.ShowAttackAnimation(frame, direction, x, y, surface);
     }
 
     // AIGroup.pas:7023

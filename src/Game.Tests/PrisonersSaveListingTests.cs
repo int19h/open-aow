@@ -6,6 +6,7 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
@@ -74,7 +75,7 @@ public sealed class PrisonersSaveListingTests
             Assert.NotNull(live);
             Item planted = PrisonerItem(live);
             planted.Attack = -2;
-            planted.LibraryId = 3;
+            planted.LibraryId = new(3);
             int players = live.Players.GetCount() - 1;
             int width = live.MapContainer.Width;
             int towns = live.StructureControl.CityCount;
@@ -104,7 +105,7 @@ public sealed class PrisonersSaveListingTests
             Assert.Equal("Blade", item.Name);
             Assert.Equal(7, item.ItemId);
             Assert.Equal(-2, item.Attack);
-            Assert.Equal(3, item.LibraryId);
+            Assert.Equal(new LibraryId(3), item.LibraryId);
 
             Assert.True(FileBoundary.Load(saved, profile: GameProfile.WorldMap) is FileOutcome<byte[]?>.Worked { Value: null });
             GameFileResult prepared = GameBoundary.PrepareLoad(fileBytes, fileName: saved, use: GameProfile.WorldMap, FormatMapping.Validators);
@@ -217,7 +218,7 @@ public sealed class PrisonersSaveListingTests
 
             Item planted = PrisonerItem(live!);
             planted.Attack = -2;
-            planted.LibraryId = 3;
+            planted.LibraryId = new(3);
 
             engine.NewCampaign(campaignClass.ClassId);
             engine.SaveCampaign(saved);
@@ -248,7 +249,7 @@ public sealed class PrisonersSaveListingTests
             Assert.Equal("Blade", item.Name);
             Assert.Equal(7, item.ItemId);
             Assert.Equal(-2, item.Attack);
-            Assert.Equal(3, item.LibraryId);
+            Assert.Equal(new LibraryId(3), item.LibraryId);
         }
         finally
         {

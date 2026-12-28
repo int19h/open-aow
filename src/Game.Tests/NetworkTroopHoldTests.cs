@@ -1030,7 +1030,7 @@ public sealed class NetworkTroopHoldTests
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
-        public override int GetRace() => -1;
+        public override int? GetRace() => null;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 50;
     }
@@ -1186,7 +1186,7 @@ public sealed class NetworkTroopHoldTests
                     };
                     if (slot is 1 or 2)
                     {
-                        player.PlayerRace = (sbyte)(slot - 1);
+                        player.PlayerRace = slot - 1;
                     }
 
                     if (slot >= 1)
@@ -1305,9 +1305,9 @@ public sealed class NetworkTroopHoldTests
             City city = new(null!, holder: EngineFixture.Engine);
             city.SetResource(_cityResource);
             PlaceOwnedStructure(city, x, y, player: player);
-            int cityRace = Map.Players[player].PlayerRace;
+            int cityRace = Map.Players[player].PlayerRace ?? 0;
             typeof(City).GetProperty(nameof(City.Race), bindingAttr: BindingFlags.Public | BindingFlags.Instance)!
-                .SetValue(city, value: cityRace >= 0 ? cityRace : 0);
+                .SetValue(city, value: cityRace);
             return city;
         }
 
@@ -1411,7 +1411,7 @@ public sealed class NetworkTroopHoldTests
 
         private static void InitializeResource(StructureResource resource)
         {
-            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         }
     }

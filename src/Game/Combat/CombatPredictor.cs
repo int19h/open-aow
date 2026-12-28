@@ -526,9 +526,9 @@ public sealed class CombatPredictor : IDisposable
     {
         GameEngine engine = Creator.GetEngine();
         MapLevel level = engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
-        int defendingPlayerNumber = PlayerIdExtensions.ToOriginal(level.GetField(x, y).GetPlayer()).TruncateToByte();
+        PlayerId? defendingPlayer = level.GetField(x, y).GetPlayer().NormalizeOptional();
         int defenderRelation = level.GetField(x, y).GetIndependentRelation();
-        if (defendingPlayerNumber != 255)
+        if (defendingPlayer is not null)
         {
             MapField targetField = level.GetField(x, y);
             WallType wallType = (WallType)(level.GetField(x, y).Ask<PlayerStructure, int>((structure, visit) => structure.GetWallType(targetField, visit: visit)) ?? 0);
@@ -545,7 +545,7 @@ public sealed class CombatPredictor : IDisposable
                     ArmyHexSprite? armyHexSprite = level.GetField(walk.X, walk.Y).GetArmyHexSprite();
                     if (armyHexSprite is not null)
                     {
-                        CombatSideIndex side = CombatAbilityTables.GetCombatSide(PlayerId.FromOriginal(playerNumber.TruncateToSByte()), attackerRelation: ((byte)relation).TruncateToSByte(), defender: PlayerId.FromOriginal(defendingPlayerNumber.TruncateToSByte()), defenderRelation: defenderRelation.TruncateToSByte(), player: armyHexSprite.Army.Player, relation: armyHexSprite.Army.IndependentRelation, engine: engine);
+                        CombatSideIndex side = CombatAbilityTables.GetCombatSide(PlayerId.FromOriginal(playerNumber.TruncateToSByte()), attackerRelation: ((byte)relation).TruncateToSByte(), defender: defendingPlayer, defenderRelation: defenderRelation.TruncateToSByte(), player: armyHexSprite.Army.Player, relation: armyHexSprite.Army.IndependentRelation, engine: engine);
                         if (side == CombatSideIndex.Defender)
                         {
                             MapField field = level.GetField(x, y);

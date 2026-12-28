@@ -250,16 +250,12 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
 
     // MAPOBJ.PAS:1146
     // { The terrain type that most of the fields under the object have (the counts of Default win ties) }
-    public virtual int GetMostFrequentMapFieldTerrainType(MapLevel mapLevel, int hexX, int hexY, int defaultValue)
+    public virtual TerrainType GetMostFrequentMapFieldTerrainType(MapLevel mapLevel, int hexX, int hexY, TerrainType? defaultValue)
     {
         Span<byte> counts = stackalloc byte[128];
-        int result = defaultValue;
+        // Without a default the count starts at water, and water is the answer where no field has a terrain.
+        TerrainType result = defaultValue ?? TerrainType.Water;
         TerrainList terrainList = Resource.TerrainList;
-        if (result < 0)
-        {
-            result = 0;
-        }
-
         counts.Clear();
         HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (walk.HexNumber < terrainList.Count)
@@ -269,11 +265,11 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                 // A field without a terrain yet does not count (MAPOBJ.PAS:1146 skips the -1).
                 if (mapLevel.GetField(walk.X, walk.Y).TryGetTerrain() is TerrainType fieldTerrain)
                 {
-                    int terrainType = fieldTerrain.ToOriginal();
-                    counts[terrainType] = (byte)(counts[terrainType] + 1);
-                    if (counts[terrainType] > counts[result])
+                    int terrainNumber = fieldTerrain.ToOriginal();
+                    counts[terrainNumber] = (byte)(counts[terrainNumber] + 1);
+                    if (counts[terrainNumber] > counts[(int)result])
                     {
-                        result = terrainType;
+                        result = fieldTerrain;
                     }
                 }
             }
@@ -281,7 +277,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             walk.Advance();
         }
 
-        return defaultValue >= 0 && counts[result] == counts[defaultValue] ? defaultValue : result;
+        return defaultValue is { } preferred && counts[(int)result] == counts[(int)preferred] ? preferred : result;
     }
 
     // MAPOBJ.PAS:1059
@@ -319,7 +315,6 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
     // MAPOBJ.PAS:1178
     public void OverrideTerrain()
     {
-        Span<sbyte> terrainAndOverlay = stackalloc sbyte[2];
         MapLevel mapLevel = Owner.Owner;
         int count = TerrainCount;
         HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
@@ -327,19 +322,17 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < mapLevel.Width && walk.Y < mapLevel.Height)
             {
-                int terrain = GetTerrain(walk.HexNumber).ToOriginal();
-                terrainAndOverlay[0] = (sbyte)terrain;
-                int overlay = GetOverlay(walk.HexNumber).ToOriginal();
-                terrainAndOverlay[1] = (sbyte)overlay;
+                FootprintCell<TerrainType> terrainCell = GetTerrain(walk.HexNumber);
+                FootprintCell<OverlayType> overlayCell = GetOverlay(walk.HexNumber);
                 MapField mapField = mapLevel.GetField(walk.X, walk.Y);
-                if (terrainAndOverlay[0] >= 0)
+                if (terrainCell.Value is { } terrain)
                 {
-                    mapField.SetTerrain(TerrainType.FromOriginal(terrainAndOverlay[0]));
+                    mapField.SetTerrain(terrain);
                 }
 
-                if (terrainAndOverlay[1] >= 0)
+                if (overlayCell.Value is { } overlay)
                 {
-                    mapField.OverlayType = OverlayType.FromOriginal(terrainAndOverlay[1]);
+                    mapField.OverlayType = overlay;
                 }
             }
 

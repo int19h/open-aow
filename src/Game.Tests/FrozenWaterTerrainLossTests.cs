@@ -33,7 +33,7 @@ public sealed class FrozenWaterTerrainLossTests
             IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
 
             MapObjectResource resource = new(null) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Water);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Water);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
             MapObject terrain = new(null) { Holder = EngineFixture.Engine };
             terrain.SetResource(resource);
@@ -43,7 +43,7 @@ public sealed class FrozenWaterTerrainLossTests
             Assert.Equal(TerrainType.Water, field.Terrain);
 
             // The freeze rewrite: the terrain object now answers ice, and the field follows it.
-            terrain.SetTerrain(0, terrainNumber: (int)TerrainType.Ice);
+            terrain.SetTerrain(0, terrain: TerrainType.Ice);
             field.UpdateTerrain();
             Assert.Equal(TerrainType.Ice, field.Terrain);
 

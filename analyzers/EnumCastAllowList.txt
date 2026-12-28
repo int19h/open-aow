@@ -13,7 +13,7 @@ M:Aow.Game.AI.Groups.AIGroupControl.UpdateGroupChanges
 M:Aow.Game.AI.Groups.AIGroupCooperationControl.AddCooperationGroup(Aow.Game.AI.AIRecruitmentGroup)
 M:Aow.Game.AI.Groups.AIGroupCooperationControl.UpdateCompletion
 M:Aow.Game.AI.Groups.AIGroupProductionControl.AddProduction(Aow.Game.AI.Groups.AIGroupUnitProduction)
-M:Aow.Game.AI.Groups.AIGroupProductionControl.UnitProductionPriority(Aow.Game.Units.Unit)~System.Int32
+M:Aow.Game.AI.Groups.AIGroupProductionControl.UnitProductionPriority(Aow.Game.Units.Unit)~System.Nullable{System.Int32}
 M:Aow.Game.AI.Groups.AIGroupProductionControl.UpdateCompletion
 M:Aow.Game.AI.Groups.AIGroupRecruitControl.AddRecruitUnit(Aow.Game.Magic.Abilities.Troop)
 M:Aow.Game.AI.Groups.AIGroupRecruitControl.UpdateCompletion
@@ -73,9 +73,9 @@ M:Aow.Game.Session.PlayerDiplomaticRelations.GetDiplomaticRelation(System.Nullab
 M:Aow.Game.Session.PlayerDiplomaticRelations.GetLegacyRelation(System.Int32)~Aow.Game.Session.DiplomaticRelation
 M:Aow.Game.Session.PlayerMagicControl.NewTurn
 M:Aow.Game.Session.PlayerTypeConversions.<G>$EFC5F7D7B1A241222613978B31029DEB.ToFlag~Aow.Game.Session.PlayerTypes
-M:Aow.Game.Session.Race.GetDefaultRaceRelation(System.Int32)~Aow.Game.Session.Status
-M:Aow.Game.Session.Race.GetRelation(System.Int32)~Aow.Game.Session.Status
-M:Aow.Game.Session.Race.GetRelationValue(System.Int32)~System.Int32
+M:Aow.Game.Session.Race.GetDefaultRaceRelation(System.Nullable{System.Int32})~Aow.Game.Session.Status
+M:Aow.Game.Session.Race.GetRelation(System.Nullable{System.Int32})~Aow.Game.Session.Status
+M:Aow.Game.Session.Race.GetRelationValue(System.Nullable{System.Int32})~System.Int32
 M:Aow.Game.Session.Race.NewDay
 M:Aow.Game.Session.Race.ResetPlayerRelations
 M:Aow.Game.Session.SetupControl.CustomizeLeaders~System.Boolean
@@ -109,8 +109,6 @@ M:Aow.Game.World.Map.TerrainTypeConversions.<G>$169BC290C5396F646DCDEE849FA5B86E
 M:Aow.Game.World.Map.TerrainTypeConversions.<G>$169BC290C5396F646DCDEE849FA5B86E.ToFlag~Aow.Game.World.Map.TerrainTypes
 M:Aow.Game.World.Movement.MoveTypeConversions.<G>$A9189EE39C892DFA6C01FDC0900FE846.ToFlag~Aow.Game.World.Movement.MoveTypes
 M:Aow.Game.World.Structures.City.GenerateDefenders
-M:Aow.Game.World.Structures.City.GetCivilStatus~Aow.Game.World.Structures.City.CivilStatus
-M:Aow.Game.World.Structures.City.ListCivilStatusInfo(Aow.Rtl.DelphiStringCollection)
 M:Aow.Game.World.Structures.CityEnchantmentIdConversions.<G>$8E8D400D7F2A8B18DCE8B5E0F3B96FA8.ToFlag~Aow.Game.World.Structures.CityEnchantmentIds
 M:Aow.Game.World.Structures.Dungeon.GeneratePrisoners
 M:Aow.Game.World.Structures.ExplorationSite.ExecuteTokenEvent(Aow.Game.Commands.StructureTokenEvent,Aow.Game.Net.TokenExecutor)~Aow.Game.Net.ExecuteResult

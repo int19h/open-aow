@@ -42,17 +42,18 @@ public class RaceList : ControlStyleNode, IChildList<Race>, IChildSlotLimit
     // Ability.PAS:379
     // A caller passes a race of the map. Another index still reads as null, and a reader that asks
     // for one asks FindRace.
-    public Race GetRace(int index) => (index >= 0 && index < Count ? this[index] : null)!;
+    public Race GetRace(int? race) => (race is >= 0 and int index && index < Count ? this[index] : null)!;
 
     /// <summary>The race under the index, or null when the map has none.</summary>
-    public Race? FindRace(int index) => GetRace(index);
+    public Race? FindRace(int? race) => GetRace(race);
 
     // Ability.PAS:394
-    public int GetRandomRace()
+    // Null when no race of the map takes part.
+    public int? GetRandomRace()
     {
         DelphiList<Race> races = [.. this.Where(static race => race is not null && race.Enabled)];
 
-        int result;
+        int? result;
         if (races.Count != 0)
         {
             int random = GetEngine().Random.Next(races.Count);
@@ -61,7 +62,7 @@ public class RaceList : ControlStyleNode, IChildList<Race>, IChildSlotLimit
         }
         else
         {
-            result = -1;
+            result = null;
         }
         return result;
     }

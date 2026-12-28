@@ -58,7 +58,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
     public string HeroName { get; set; } = "";
     public string Nickname { get; private set; } = "";
-    public int Race { get; private set; }
+    public int? Race { get; private set; } = 0;
 
     private UnitGender _gender;
 
@@ -86,7 +86,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
     public int CastingManaValue { get; private set; }
     public int CastingProgress { get; private set; }
-    public int LibraryId { get; set; }
+    // Null in a hero that comes from no library. It is 0 while the base constructor runs, so a library that takes
+    // the hero there draws a number for it. The constructor then stores null.
+    public LibraryId? LibraryId { get; set; } = new(0);
     public string LibraryName { get; set; } = "";
 
     /// <summary>The base or library-qualified hero key, or null when the hero has no library.</summary>
@@ -171,7 +173,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
         HeroName = persister.String("HeroName", value: HeroName);
         Nickname = persister.String("Nickname", value: Nickname);
-        Race = persister.UnsignedByte(name: "Race", value: Race);
+        Race = RaceNumber.FromOriginal(persister.UnsignedByte(name: "Race", value: RaceNumber.ToOriginal(Race)));
         CastingPoints = persister.UnsignedByte(name: "CastingPoints", value: CastingPoints);
         CastingSpellId = persister.OptionalId("CastingSpellId", value: CastingSpellId, width: IdWidth.Int32, fallback: 0);
         _gender = persister.Enum("Gender", value: _gender);
@@ -206,7 +208,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         CastingManaValue = persister.Int32("CastingManaValue", value: CastingManaValue);
         _castSpellInstantly = persister.Boolean("CastSpellInstantly", value: _castSpellInstantly);
         CastingProgress = persister.Int32("CastingProgress", value: CastingProgress);
-        LibraryId = persister.Int32("LibraryId", value: LibraryId, fallback: -1);
+        LibraryId = persister.OptionalId("LibraryId", value: LibraryId, width: IdWidth.Int32);
         if (!Mode.Contains(HeroModes.UpdatingFromLibrary))
         {
             persister.Object("Inventory", objectValue: Inventory);
@@ -289,7 +291,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public override int UnitLevel => Level;
 
     // Hero.PAS:818
-    public override int GetRace() => HeroResource.Race;
+    public override int? GetRace() => HeroResource.Race;
 
     // Hero.PAS:1426
     public override int GetInherentAttack() => (HeroResource.Attack + UnitAttack).TruncateToSByte();
@@ -470,7 +472,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         }
         else
         {
-            int race = Race;
+            int? race = Race;
             GamePack gamePack = GetEngine().GamePack;
             return gamePack.RaceResources.FindRaceResource(race) is not null
                 ? gamePack.RaceResources.GetRaceResource(race).Alignment
@@ -788,7 +790,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public override bool CanJoin(PlayerId? player)
     {
         bool result;
-        if (Race != -1)
+        if (Race is not null)
         {
             StrategicMap strategicMap = GetEngine().StrategicMap;
             Player playerLocal = strategicMap.Players.GetPlayers(player);
@@ -984,7 +986,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:662
     public void UpdateFromLibrary()
     {
-        if (LibraryId != -1)
+        if (LibraryId is not null)
         {
             Hero? hero = GetEngine().GamePack.HeroLibraries.FindHero(LibraryName, LibraryId);
             if (hero is not null)
@@ -1007,7 +1009,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:703
-    public bool LibraryHero => LibraryId != -1;
+    public bool LibraryHero => LibraryId is not null;
 
     // Hero.PAS:751
     public int UsedSkillPoints()
@@ -1650,7 +1652,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:1579
-    public void SetRace(int value)
+    public void SetRace(int? value)
     {
         if (Race != value)
         {
@@ -2043,8 +2045,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:2121
     public bool CastingReady() => CastingSpellId is not null && CastingManaValue == CastingProgress;
 
-    // Hero.PAS:2124
-    public int CastingTurnsLeft()
+    // Hero.PAS:2124. Null when the hero prepares no spell or has no casting points.
+    public int? CastingTurnsLeft()
     {
         int result;
         if (CastingSpellId is not null && GetCastingPointsMax() != 0)
@@ -2066,7 +2068,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         }
         else
         {
-            return -1;
+            return null;
         }
 
         return result;

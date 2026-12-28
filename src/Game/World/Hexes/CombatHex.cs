@@ -25,14 +25,14 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TerrainNumber);
+                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
             }
             else
             {
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: 0);
+                _ = base.Resource.Engine.GamePack.CombatHexes.Place(GetEngine().CombatMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: TerrainType.Water);
             }
         }
     }

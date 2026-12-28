@@ -740,10 +740,12 @@ public sealed class PreparedUnitSpellCastTests
         Assert.Equal(0, started.Hero.CastingManaValue);
         Assert.Equal(88, started.Hero.CastingProgress);
         Assert.Equal(2, started.Hero.CastingTurns(started.Spell));
+        Assert.Equal(2, started.Hero.CastingTurnsLeft());
         started.Hero.NewTurn(PlayerId.Player1);
         Assert.False(started.Hero.CastingReady());
         Assert.Equal(50, started.Hero.CastingManaValue);
         Assert.Equal(1, started.Hero.CastingTurns(started.Spell));
+        Assert.Equal(1, started.Hero.CastingTurnsLeft());
     }
 
     // ShowSpellEntry writes the cost line for mode 0. The hero is the book field the entry reads.

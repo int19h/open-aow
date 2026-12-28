@@ -42,23 +42,23 @@ public class FreezeWaterTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
     }
 
     // GlobalTargetSpells.pas:641
-    public sbyte ChangeTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
+    public TerrainType? ChangeTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
     {
         if (mapField.GetArmyHexSprite() is null)
         {
-            if (terrainType == (int)TerrainType.Water)
+            if (terrainType == TerrainType.Water)
             {
-                terrainType = (int)TerrainType.Ice;
+                terrainType = TerrainType.Ice;
             }
             else
             {
-                if (terrainType == (int)TerrainType.UndergroundWater)
+                if (terrainType == TerrainType.UndergroundWater)
                 {
-                    terrainType = (int)TerrainType.UndergroundIce;
+                    terrainType = TerrainType.UndergroundIce;
                 }
                 else
                 {
-                    if (terrainType is (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce)
+                    if (terrainType is TerrainType.Ice or TerrainType.UndergroundIce)
                     {
                         FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
                         if (ice is not null)
@@ -74,10 +74,10 @@ public class FreezeWaterTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
         return terrainType;
     }
 
-    // GlobalTargetSpells.pas:661. The original tests the stored terrain number, and -1 falls outside the ice terrains.
-    public void TerrainChanged(MapField mapField, sbyte originalTerrainType, sbyte originalOverlayType)
+    // GlobalTargetSpells.pas:661
+    public void TerrainChanged(MapField mapField, TerrainType? originalTerrainType, OverlayType? originalOverlayType)
     {
-        if (mapField.TerrainNumber is (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce && (byte)originalTerrainType is not (6 or 13))
+        if (mapField.TryGetTerrain() is TerrainType.Ice or TerrainType.UndergroundIce && originalTerrainType is not (TerrainType.Ice or TerrainType.UndergroundIce))
         {
             FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
             if (ice is null)

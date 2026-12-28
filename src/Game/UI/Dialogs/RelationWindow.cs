@@ -120,9 +120,11 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     private DiplomaticActionList _actions = null!;
 
     public PlayerId? InfoPlayer { get; private set; } = PlayerId.Independent;
-    public int InfoRace { get; private set; }
+    // The race that the information part shows, and null while it shows a player. A window that never opened
+    // has the first race and the first player, as the original has.
+    public int? InfoRace { get; private set; } = 0;
     public PlayerId? SelectedPlayer { get; private set; } = PlayerId.Independent;
-    public int SelectedRace { get; private set; }
+    public int? SelectedRace { get; private set; } = 0;
     // RelationWindowCreate sets the four lists.
     public List<PlayerId> Players { get; private set; } = null!;
     public List<int> Races { get; private set; } = null!;
@@ -281,7 +283,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     public void ShowPlayerInformation(PlayerId? player)
     {
         InfoPlayer = player;
-        InfoRace = -1;
+        InfoRace = null;
         FaceShadow.Visible = true;
         NoContactLabel.Visible = false;
         PlayerStatusValueLabel.Visible = true;
@@ -290,7 +292,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         PlayerInfoPanel.Visible = true;
         RaceInfoPanel.Visible = false;
         Player? playerPlayerRace = UI.Engine.StrategicMap.Players.GetPlayers(player);
-        LeftShield.CurrentImage = playerPlayerRace.PlayerRace + 26;
+        LeftShield.CurrentImage = RaceNumber.ToOriginal(playerPlayerRace.PlayerRace) + 26;
         LeftShield.Visible = true;
         RightShield.CurrentImage = LeftShield.CurrentImage;
         RightShield.Visible = true;
@@ -328,7 +330,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         PlayerNameLabel.Text = name;
         OfTheLabel.Text = UI.PlayerInfoWindow.OfTheLabel.Text;
         Player? playerLocal = UI.Engine.StrategicMap.Players.GetPlayers(player);
-        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[playerLocal.PlayerRace]);
+        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[playerLocal.RequiredRace]);
         PlayerRaceLabel.Text = raceNamesPlural;
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
         Player? playerPlayerType = getPlayersStrategicMap.Players.GetPlayers(player);
@@ -359,7 +361,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     {
         ResetChecks();
         SelectedPlayer = player;
-        SelectedRace = -1;
+        SelectedRace = null;
         SelectedIndex = IndexOf(player);
         if (SelectedIndex != -1)
         {
@@ -672,7 +674,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
 
             Player? player = UI.Engine.StrategicMap.Players.GetPlayers(playerId);
-            ImageDraw.Required(UI.Graphics.RelationWindow, index: player.PlayerRace + 16).ShowClipped(component.WinLeft, component.WinTop, lockedSurface: surface);
+            ImageDraw.Required(UI.Graphics.RelationWindow, index: RaceNumber.ToOriginal(player.PlayerRace) + 16).ShowClipped(component.WinLeft, component.WinTop, lockedSurface: surface);
         }
     }
 

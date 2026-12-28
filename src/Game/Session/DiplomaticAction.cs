@@ -316,14 +316,14 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         StrategicMap strategicMap = engine.StrategicMap;
         DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(source, otherPlayer: target);
         Player? sourcePlayer = strategicMap.Players.GetPlayers(source);
-        string sourceRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[sourcePlayer.PlayerRace]);
+        string sourceRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[sourcePlayer.RequiredRace]);
         Player? targetPlayer = engine.StrategicMap.Players.GetPlayers(target);
-        string targetRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[targetPlayer.PlayerRace]);
+        string targetRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[targetPlayer.RequiredRace]);
         string otherRace;
         if (otherPlayerNumber > 0)
         {
             Player? otherPlayer = engine.StrategicMap.Players.GetPlayers(otherPlayerNumber);
-            otherRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[otherPlayer.PlayerRace]);
+            otherRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[otherPlayer.RequiredRace]);
         }
         else
         {

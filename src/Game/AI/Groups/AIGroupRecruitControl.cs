@@ -36,7 +36,8 @@ public class AIGroupRecruitControl : AIGroupTask
     private DamageTypes _damageTypes;
     private readonly int[] _recruitStrengths = new int[10];
 
-    public int Superiority { get; set; }
+    // The least superiority of the group in percent. Null when only the strength counts.
+    public int? Superiority { get; set; } = 0;
 
     private MoveTypes _moveTypes;
     private int _movesMin;
@@ -135,7 +136,7 @@ public class AIGroupRecruitControl : AIGroupTask
                     }
                 }
 
-                if (!result && Superiority != -1)
+                if (!result && Superiority is not null)
                 {
                     return (_control.CombatPredictor.Usefullness(troop) & 0b1000_0000_0000_0000_0000_0000) != 0;
                 }
@@ -161,7 +162,7 @@ public class AIGroupRecruitControl : AIGroupTask
                 }
             }
 
-            if (Superiority != -1)
+            if (Superiority is not null)
             {
                 _ = _control.CombatPredictor.Execute();
                 if (_control.CombatPredictor.GetSuperiority() < Superiority)
@@ -185,7 +186,7 @@ public class AIGroupRecruitControl : AIGroupTask
 
         int strengthMax = troop.GetStrengthMax(_damageTypes);
         _remainingStrength -= strengthMax;
-        if (Superiority != -1)
+        if (Superiority is not null)
         {
             _control.CombatPredictor.AddUnit(troop);
         }
@@ -268,7 +269,7 @@ public class AIGroupRecruitControl : AIGroupTask
         Units.Clear();
         Enter(Step.Recruit);
         _movesMin = 0;
-        Superiority = -1;
+        Superiority = null;
         RecruitStrength = 0;
         _damageTypes = AbilityRules.AllDamageTypes & ~DamageTypes.Wall;
         if (!GateSwitches.EmulateOriginalBugs)

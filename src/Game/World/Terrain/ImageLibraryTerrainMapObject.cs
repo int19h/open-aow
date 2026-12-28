@@ -6,7 +6,6 @@ using Aow.Game.Session;
 
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-using Aow.Rtl;
 using Aow.Rtl.Host;
 
 namespace Aow.Game.World.Terrain;
@@ -26,21 +25,21 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
     public override FootprintCell<TerrainType> GetTerrain(int index)
     {
         FootprintCell<TerrainType> result = Resource.TerrainList.GetTerrain(index);
-        return result.Value is not null ? FootprintCell<TerrainType>.FromOriginal(TerrainType) : result;
+        return result.Value is not null ? TerrainType : result;
     }
 
     // ILTer.pas:131
-    public override bool CanChangeTerrain(in HexSpriteSenderInfo info) => Resource.TerrainList.GetTerrain(info.HexNumber).Value is null || GetMostFrequentMapFieldTerrainType(Owner.Owner, StoredHexX, StoredHexY, defaultValue: TerrainType.TruncateToSByte()) == info.MapField.TerrainNumber;
+    public override bool CanChangeTerrain(in HexSpriteSenderInfo info) => Resource.TerrainList.GetTerrain(info.HexNumber).Value is null || GetMostFrequentMapFieldTerrainType(Owner.Owner, StoredHexX, StoredHexY, defaultValue: TerrainType.Value) == info.MapField.TryGetTerrain();
 
     // ILTer.pas:152
     public override void ChangeTerrain(in HexSpriteTerrainInfo info)
     {
         if (Resource.TerrainList.GetTerrain(info.HexNumber).Value is not null)
         {
-            if (ValidTerrainType(info.TerrainNumber))
+            if (ValidTerrainType(info.TryGetTerrain()))
             {
-                TerrainType = info.TerrainNumber;
-                ImageIndex = GetTerrainTypeImage(info.TerrainNumber);
+                TerrainType = FootprintCell<TerrainType>.OfOptional(info.TryGetTerrain());
+                ImageIndex = GetTerrainTypeImage(info.TryGetTerrain());
             }
             else
             {
@@ -54,10 +53,10 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
     {
         if (Resource.TerrainList.GetTerrain(info.HexNumber).Value is not null)
         {
-            if (ValidTerrainType(info.TerrainNumber))
+            if (ValidTerrainType(info.TryGetTerrain()))
             {
-                TerrainType = info.TerrainNumber;
-                ImageIndex = GetTerrainTypeImage(info.TerrainNumber);
+                TerrainType = FootprintCell<TerrainType>.OfOptional(info.TryGetTerrain());
+                ImageIndex = GetTerrainTypeImage(info.TryGetTerrain());
             }
             else
             {
@@ -139,7 +138,7 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
             {
                 if (terrainList.GetTerrain(terrainIndex).Value is not null)
                 {
-                    terrainList.SetTerrain(terrainIndex, terrainNumber: TerrainType);
+                    terrainList.SetTerrain(terrainIndex, terrain: TerrainType);
                 }
             }
 
@@ -157,7 +156,7 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
         {
             result = false;
             TerrainType = GetValidTerrainType(mapContainer.GetMapLevel(hexLevel), hexX, hexY);
-            if (TerrainType >= 0)
+            if (TerrainType.Value is not null)
             {
                 ApplyStoredTerrainImage();
                 if (ImageIndex != -1)
@@ -176,9 +175,9 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
     }
 
     // ILTer.pas:89
-    public virtual bool ValidTerrainType(int terrainType)
+    public virtual bool ValidTerrainType(TerrainType? terrainType)
     {
-        if (terrainType >= 0)
+        if (terrainType is not null)
         {
             int index = GetTerrainTypeImage(terrainType);
             ImageSequenceList? sequences = Resource.ImageSequenceList;
@@ -190,58 +189,60 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
         }
     }
 
-    // ILTer.pas:126
-    public virtual int GetTerrainTypeImage(int terrainType) => terrainType;
+    // ILTer.pas:126. Each terrain has its image at its own number, and no terrain has -1, in front of the library.
+    public virtual int GetTerrainTypeImage(TerrainType? terrainType) => terrainType.ToOriginal();
 
-    // A stored terrain below 0 is not an image row (docs/specs/deviations.md section 56). The image
-    // already on the object stays.
+    // No terrain is not an image row (docs/specs/deviations.md section 56). The image already on the
+    // object stays.
     protected void ApplyStoredTerrainImage()
     {
-        if (TerrainType >= 0)
+        if (TerrainType.Value is { } terrain)
         {
-            ImageIndex = GetTerrainTypeImage(TerrainType);
+            ImageIndex = GetTerrainTypeImage(terrain);
         }
     }
 
-    // ILTer.pas:84
-    public virtual int ForceTerrainType(MapLevel mapLevel, int hexX, int hexY) => -2;
+    // ILTer.pas:84. The terrain that the object takes where it has no image for the ground: a terrain, or Keep
+    // for the first one with an image. Outside takes none, and the object does not fit there. The editor
+    // searches in that case too.
+    public virtual FootprintCell<TerrainType> ForceTerrainType(MapLevel mapLevel, int hexX, int hexY) => FootprintCell<TerrainType>.Outside;
 
-    // ILTer.pas:107
-    public virtual int GetValidTerrainType(MapLevel mapLevel, int hexX, int hexY)
+    // ILTer.pas:107. Keep when no terrain has an image, and Outside when the object takes no terrain.
+    public virtual FootprintCell<TerrainType> GetValidTerrainType(MapLevel mapLevel, int hexX, int hexY)
     {
-        int result = GetMostFrequentMapFieldTerrainType(mapLevel, hexX, hexY, defaultValue: -1);
-        if (!ValidTerrainType(result))
+        TerrainType mostFrequent = GetMostFrequentMapFieldTerrainType(mapLevel, hexX, hexY, defaultValue: null);
+        if (ValidTerrainType(mostFrequent))
         {
-            result = ForceTerrainType(mapLevel, hexX, hexY);
-            if (EditMode || result != -2)
-            {
-                if (!ValidTerrainType(result))
-                {
-                    result = 0;
-                    int count = Resource.Engine.GamePack.TerrainTypes.Count;
-                    while (result < count && !ValidTerrainType(result))
-                    {
-                        result = (result + 1).TruncateToSByte();
-                    }
+            return mostFrequent;
+        }
 
-                    if (result == count)
-                    {
-                        return -1;
-                    }
-                }
+        FootprintCell<TerrainType> forced = ForceTerrainType(mapLevel, hexX, hexY);
+        if ((!EditMode && !forced.IsCovered) || ValidTerrainType(forced.Value))
+        {
+            return forced;
+        }
+
+        for (int terrainNumber = 0, count = Resource.Engine.GamePack.TerrainTypes.Count; terrainNumber < count; terrainNumber++)
+        {
+            if (Map.TerrainType.FromOriginal(terrainNumber) is { } terrain && ValidTerrainType(terrain))
+            {
+                return terrain;
             }
         }
 
-        return result;
+        return FootprintCell<TerrainType>.Keep;
     }
 
     public int ImageIndex { get; protected set; }
-    public int TerrainType { get; protected set; } = -1;
+
+    // The answer of the object for each hexagon that it covers with a terrain. It is Keep until the object
+    // stands on a map.
+    public FootprintCell<TerrainType> TerrainType { get; protected set; } = FootprintCell<TerrainType>.Keep;
 
     public virtual void RestoreTerrain(MapFieldVisit visit) { }
 
     // True for a ground effect that a caster laid and that still runs, so a later change of the ground
     // ends it early. Player 0, the independents, is a caster as well (deviations.md section 125).
-    protected static bool EndsEarly(PlayerId? caster, int daysRemaining)
+    protected static bool EndsEarly(PlayerId? caster, int? daysRemaining)
         => caster.NormalizeOptional() is { } player && daysRemaining > 0 && (player != PlayerId.Independent || !GateSwitches.EmulateOriginalBugs);
 }

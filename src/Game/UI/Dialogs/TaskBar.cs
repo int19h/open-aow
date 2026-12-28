@@ -166,11 +166,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             {
                 if (strategicMap.Players.GetPlayers(playerIndex).Status == PlayerStatus.Playing)
                 {
-                    int race = strategicMap.Players.GetPlayers(playerIndex).PlayerRace;
-                    if (race == -1)
-                    {
-                        race = 12;
-                    }
+                    int race = strategicMap.Players.GetPlayers(playerIndex).PlayerRace ?? RaceNumber.Independents;
                     ImageDraw.Required(UI.Graphics.TaskBar, index: race + 32).ShowClipped(PlayerIndicatorFrame.WinLeft + 3 + (position * 5), PlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
                     if (strategicMap.PlayMode == PlayMode.Turn)
                     {
@@ -243,11 +239,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
         {
             CombatPlayerId combatPlayer = combatMap.Combat.CombatData.TurnOrder[i];
             TacticalBattlePlayer player = combatMap.Players.GetPlayers(combatPlayer);
-            int race = UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace;
-            if (race == -1)
-            {
-                race = 12;
-            }
+            int race = UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace ?? RaceNumber.Independents;
             ImageDraw.Required(UI.Graphics.TaskBar, index: race + 32).ShowClipped(CombatPlayerIndicatorFrame.WinLeft + 3 + (position * 5), CombatPlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
             if (combatPlayer == combatMap.CurrentCombatPlayer)
             {

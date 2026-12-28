@@ -130,7 +130,7 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
             else
             {
                 Player? turnPlayer = GetEngine().StrategicMap.Players.GetPlayers(player);
-                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[turnPlayer.PlayerRace]);
+                string raceNamesPlural = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.RaceNamesPluralTexts[turnPlayer.RequiredRace]);
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_areMovingFormat), arguments: [raceNamesPlural]);
                 GetEngine().StrategicMap.ShowMessage(format);
             }

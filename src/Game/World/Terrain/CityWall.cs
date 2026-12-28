@@ -150,7 +150,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 ? 1
                 : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Floating)
                     ? 0
-                    : info.MapField.TerrainNumber < 0
+                    : info.MapField.TryGetTerrain() is null
                         ? 0
                         : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 8 - MovementTables.FirstOverlay) != 0 ? 1 : 0
             : 1;
@@ -228,10 +228,10 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
     }
 
     // CityWall.pas:141
-    public override bool ValidTerrainType(int terrainType) => true;
+    public override bool ValidTerrainType(TerrainType? terrainType) => true;
 
     // CityWall.pas:144
-    public override int GetTerrainTypeImage(int terrainType) => 0;
+    public override int GetTerrainTypeImage(TerrainType? terrainType) => 0;
 
     // CityWall.pas:363
     public override void ShowShadow(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)

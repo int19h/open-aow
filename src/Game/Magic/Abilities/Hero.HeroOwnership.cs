@@ -30,6 +30,6 @@ public partial class Hero
         CastingSpellId = null;
         CastingManaValue = 0;
         CastingProgress = 0;
-        LibraryId = -1;
+        LibraryId = null;
     }
 }

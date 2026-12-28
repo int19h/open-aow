@@ -62,10 +62,10 @@ public sealed class LinqHandSessionTests
     public void RaceListRandomRaceDrawsOnlyFromEnabledRacesAndSkipsANullSlot()
     {
         RaceList races = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(-1, races.GetRandomRace());
+        Assert.Null(races.GetRandomRace());
         _ = races.AddChild(null);
         _ = new Race(races) { Enabled = false, RaceIndex = 3 };
-        Assert.Equal(-1, races.GetRandomRace());
+        Assert.Null(races.GetRandomRace());
         _ = new Race(races) { Enabled = true, RaceIndex = 7 };
         Assert.Equal(7, races.GetRandomRace());
     }
@@ -128,11 +128,11 @@ public sealed class LinqHandSessionTests
     public void HeroControlLibrarySearchReturnsTheLastName()
     {
         HeroControl control = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(-1, control.IndexOfLibrary(libraryName: "north", libraryId: 4));
-        _ = control.RegisterHero(new Hero(null) { Holder = EngineFixture.Engine, LibraryId = 4, LibraryName = "north" });
-        _ = control.RegisterHero(new Hero(null) { Holder = EngineFixture.Engine, LibraryId = 4, LibraryName = "north" });
-        _ = control.RegisterHero(new Hero(null) { Holder = EngineFixture.Engine, LibraryId = 4, LibraryName = "south" });
-        Assert.Equal(1, control.IndexOfLibrary(libraryName: "north", libraryId: 4));
+        Assert.Equal(-1, control.IndexOfLibrary(libraryName: "north", libraryId: new(4)));
+        _ = control.RegisterHero(new Hero(null) { Holder = EngineFixture.Engine, LibraryId = new(4), LibraryName = "north" });
+        _ = control.RegisterHero(new Hero(null) { Holder = EngineFixture.Engine, LibraryId = new(4), LibraryName = "north" });
+        _ = control.RegisterHero(new Hero(null) { Holder = EngineFixture.Engine, LibraryId = new(4), LibraryName = "south" });
+        Assert.Equal(1, control.IndexOfLibrary(libraryName: "north", libraryId: new(4)));
     }
 
     [Fact]
@@ -162,22 +162,22 @@ public sealed class LinqHandSessionTests
     public void HeroLibraryCreateUniqueIdSkipsAnExistingId()
     {
         HeroLibrary library = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(1, library.CreateUniqueLibraryId());
-        Hero hero = new(null) { Holder = EngineFixture.Engine, LibraryId = 2 };
+        Assert.Equal(new LibraryId(1), library.CreateUniqueLibraryId());
+        Hero hero = new(null) { Holder = EngineFixture.Engine, LibraryId = new(2) };
         _ = library.AddChild(hero);
-        Assert.Equal(2, hero.LibraryId);
-        Assert.Equal(3, library.CreateUniqueLibraryId());
+        Assert.Equal(new LibraryId(2), hero.LibraryId);
+        Assert.Equal(new LibraryId(3), library.CreateUniqueLibraryId());
     }
 
     [Fact]
     public void ItemLibraryCreateUniqueIdSkipsAnExistingId()
     {
         ItemLibrary library = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(1, library.CreateUniqueLibraryId());
-        Item item = new(null) { Holder = EngineFixture.Engine, LibraryId = 2 };
+        Assert.Equal(new LibraryId(1), library.CreateUniqueLibraryId());
+        Item item = new(null) { Holder = EngineFixture.Engine, LibraryId = new(2) };
         _ = library.AddChild(item);
-        Assert.Equal(2, item.LibraryId);
-        Assert.Equal(3, library.CreateUniqueLibraryId());
+        Assert.Equal(new LibraryId(2), item.LibraryId);
+        Assert.Equal(new LibraryId(3), library.CreateUniqueLibraryId());
     }
 
     [Fact]

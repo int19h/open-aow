@@ -6,7 +6,6 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Combat;
 using Aow.Game.Units;
-using Aow.Rtl;
 
 namespace Aow.Game.Magic.Abilities;
 
@@ -17,8 +16,8 @@ public class UnitEnchantmentAbilityData(CustomNode? owner) : AbilityData(owner)
     public new const int ClassId = 131_756;
 
     public int EnchantmentAbilityId { get; set; }
-    public int EnchantmentDuration { get; set; } = -1;
-    // -1 is permanent
+    // Null is permanent.
+    public int? EnchantmentDuration { get; set; }
     // The battle slot whose turns count the duration down, and null for an enchantment that no battle set.
     public CombatPlayerId? EnchantmentPlayerIndex { get; set; }
     // UnitEnchantmentAbility.Expand sets it right after the construction, and a load reads it. A
@@ -34,13 +33,7 @@ public class UnitEnchantmentAbilityData(CustomNode? owner) : AbilityData(owner)
         EnchantmentAbilityId = persister.UInt16("EnchantmentAbilityId", value: EnchantmentAbilityId, allowNaturalWidth: true);
         Enchantment = persister.Created("Enchantment", objectValue: EnchantmentOrNull);
         EnchantmentPlayerIndex = persister.OptionalId("EnchantmentPlayerIndex", value: EnchantmentPlayerIndex, fallback: -1, width: IdWidth.SByte);
-        EnchantmentDuration = CountDomain.RequireLoaded(
-            persister,
-            field: "EnchantmentDuration",
-            value: persister.SByte("EnchantmentDuration", value: EnchantmentDuration.TruncateToSByte(), fallback: -1),
-            minimum: CountDomain.SignedDurationMinimum,
-            maximum: CountDomain.SignedDurationMaximum,
-            objectName: "UnitEnchantmentAbilityData");
+        EnchantmentDuration = CountDomain.Duration(persister, field: "EnchantmentDuration", value: EnchantmentDuration, objectName: "UnitEnchantmentAbilityData");
     }
 
     // The combat turn of a battle slot (AoWAb.PAS:964).

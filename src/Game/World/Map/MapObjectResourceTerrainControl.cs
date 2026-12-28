@@ -39,15 +39,14 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     }
 
     // HSEngine.pas:4585
-    public virtual MapObject? CreateMapObject(int terrainType)
+    public virtual MapObject? CreateMapObject(TerrainType? terrainType)
     {
-        if (terrainType < 0)
+        if (terrainType is not { } terrain)
         {
             return null;
         }
 
-        int terrainIndex = terrainType;
-        DelphiList<MapObjectResource> list = Resources[terrainIndex];
+        DelphiList<MapObjectResource> list = Resources[(int)terrain];
         int count = list.Count;
         if (count != 0)
         {
@@ -63,15 +62,15 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     }
 
     // HSEngine.pas:4604
-    public virtual MapObject? Place(MapContainer container, int x, int y, int mapLevel, int terrainType)
+    public virtual MapObject? Place(MapContainer container, int x, int y, int mapLevel, TerrainType? terrainType)
     {
-        if (terrainType < 0)
+        if (terrainType is not { } terrain)
         {
             return null;
         }
 
         MapObject? result = null;
-        DelphiList<MapObjectResource> list = Resources[terrainType];
+        DelphiList<MapObjectResource> list = Resources[(int)terrain];
         if (list.Count != 0)
         {
             MapObjectResource? resource = null;
@@ -103,15 +102,15 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     }
 
     // HSEngine.pas:4637
-    public virtual MapObject? PlaceClass(MapContainer container, int x, int y, int mapLevel, int terrainType, int classId)
+    public virtual MapObject? PlaceClass(MapContainer container, int x, int y, int mapLevel, TerrainType? terrainType, int classId)
     {
-        if (terrainType < 0)
+        if (terrainType is not { } terrain)
         {
             return null;
         }
 
         MapObject? result = null;
-        if (Resources[terrainType].Count != 0)
+        if (Resources[(int)terrain].Count != 0)
         {
             MapObjectResource? resource = null;
             MapField mapField = container.GetField(x, y, mapLevel);
@@ -141,14 +140,14 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     }
 
     // HSEngine.pas:4541
-    public MapObjectResource? GetRandomResource(int terrainType, int classId)
+    public MapObjectResource? GetRandomResource(TerrainType? terrainType, int classId)
     {
-        if (terrainType < 0)
+        if (terrainType is not { } terrain)
         {
             return null;
         }
 
-        DelphiList<MapObjectResource> list = Resources[terrainType];
+        DelphiList<MapObjectResource> list = Resources[(int)terrain];
         MapObjectResource? result;
         if (list.Count != 0)
         {
@@ -181,15 +180,14 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     // HSEngine.pas:4572
     public void RegisterResource(MapObjectResource resource)
     {
-        int terrainType = resource.TerrainList.GetTerrain(0).ToOriginal();
-        if (terrainType >= 0 && terrainType < Resources.Count)
+        if (resource.TerrainList.GetTerrain(0).Value is { } terrain && (int)terrain < Resources.Count)
         {
-            if (Resources[terrainType].IndexOf(resource) != -1)
+            if (Resources[(int)terrain].IndexOf(resource) != -1)
             {
                 throw new InvalidOperationException("Resource double defined (TMORTerrainControl)");
             }
 
-            _ = Resources[terrainType].Add(resource);
+            _ = Resources[(int)terrain].Add(resource);
         }
     }
 

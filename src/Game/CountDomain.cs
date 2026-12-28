@@ -1,6 +1,7 @@
 using System.Globalization;
 using Aow.Formats;
 using Aow.Formats.Tree;
+using Aow.Rtl;
 using Aow.Rtl.Host;
 
 namespace Aow.Game;
@@ -20,7 +21,10 @@ internal static class CountDomain
 
     internal const int FireMaximum = 127;
 
-    internal const int SignedDurationMinimum = -1;
+    /// <summary>The number that the original stores for an effect that lasts for ever. Here it is null.</summary>
+    internal const int StoredForEver = -1;
+
+    internal const int SignedDurationMinimum = StoredForEver;
 
     internal const int SignedDurationMaximum = 127;
 
@@ -68,6 +72,22 @@ internal static class CountDomain
     }
 
     /// <summary>
+    /// The duration of an effect, null while nothing limits it. The save holds a signed byte with
+    /// <see cref="StoredForEver"/> for null, and a save without the member reads as null.
+    /// </summary>
+    internal static int? Duration(IPersister persister, string field, int? value, string objectName, int minimum = SignedDurationMinimum)
+    {
+        int stored = RequireLoaded(
+            persister,
+            field: field,
+            value: persister.SByte(field, value: (value ?? StoredForEver).TruncateToSByte(), fallback: StoredForEver),
+            minimum: minimum,
+            maximum: SignedDurationMaximum,
+            objectName: objectName);
+        return stored == StoredForEver ? null : stored;
+    }
+
+    /// <summary>
     /// The count a load keeps. An absent member keeps <paramref name="current"/>. The reader
     /// fallback for that member is outside the domain, and a live object the file does not store
     /// is re-read through that fallback. A present member is <paramref name="stored"/>.
@@ -79,6 +99,8 @@ internal static class CountDomain
 
     internal static int FitSignedDuration(int value)
         => FitSigned(value, minimum: SignedDurationMinimum, maximum: SignedDurationMaximum);
+
+    internal static int? FitSignedDuration(int? value) => value is { } count ? FitSignedDuration(count) : null;
 
     internal static int FitSteppingSigned(int value)
         => FitSigned(value, minimum: SteppingSignedMinimum, maximum: SteppingSignedMaximum);

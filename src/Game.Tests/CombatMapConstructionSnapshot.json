@@ -922,7 +922,7 @@
         "CombatUnitSelectionControl._pathInvalid": 0,
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
@@ -1105,8 +1105,11 @@
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
       "GameMap.ScannerIconsChanged": null,
-      "GameMap._selectorX": 0,
-      "GameMap._selectorY": 0,
+      "GameMap._selector": {
+        "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "ValueTuple\u00602.Item1": 0,
+        "ValueTuple\u00602.Item2": 0
+      },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
       "OwningNode._children": {
@@ -2048,7 +2051,7 @@
         "CombatUnitSelectionControl._pathInvalid": 0,
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
@@ -2231,8 +2234,11 @@
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
       "GameMap.ScannerIconsChanged": null,
-      "GameMap._selectorX": 0,
-      "GameMap._selectorY": 0,
+      "GameMap._selector": {
+        "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "ValueTuple\u00602.Item1": 0,
+        "ValueTuple\u00602.Item2": 0
+      },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
       "OwningNode._children": {
@@ -3174,7 +3180,7 @@
         "CombatUnitSelectionControl._pathInvalid": 0,
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
@@ -3357,8 +3363,11 @@
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
       "GameMap.ScannerIconsChanged": null,
-      "GameMap._selectorX": 0,
-      "GameMap._selectorY": 0,
+      "GameMap._selector": {
+        "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "ValueTuple\u00602.Item1": 0,
+        "ValueTuple\u00602.Item2": 0
+      },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
       "OwningNode._children": {
@@ -4300,7 +4309,7 @@
         "CombatUnitSelectionControl._pathInvalid": 0,
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
@@ -4483,8 +4492,11 @@
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
       "GameMap.ScannerIconsChanged": null,
-      "GameMap._selectorX": 0,
-      "GameMap._selectorY": 0,
+      "GameMap._selector": {
+        "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "ValueTuple\u00602.Item1": 0,
+        "ValueTuple\u00602.Item2": 0
+      },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
       "OwningNode._children": {
@@ -5428,7 +5440,7 @@
         "CombatUnitSelectionControl._pathInvalid": 0,
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
@@ -5611,8 +5623,11 @@
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
       "GameMap.ScannerIconsChanged": null,
-      "GameMap._selectorX": 0,
-      "GameMap._selectorY": 0,
+      "GameMap._selector": {
+        "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "ValueTuple\u00602.Item1": 0,
+        "ValueTuple\u00602.Item2": 0
+      },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
       "OwningNode._children": {
@@ -6556,7 +6571,7 @@
         "CombatUnitSelectionControl._pathInvalid": 0,
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
@@ -6739,8 +6754,11 @@
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
       "GameMap.ScannerIconsChanged": null,
-      "GameMap._selectorX": 0,
-      "GameMap._selectorY": 0,
+      "GameMap._selector": {
+        "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "ValueTuple\u00602.Item1": 0,
+        "ValueTuple\u00602.Item2": 0
+      },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
       "OwningNode._children": {
@@ -7684,7 +7702,7 @@
         "CombatUnitSelectionControl._pathInvalid": 0,
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
@@ -7867,8 +7885,11 @@
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
       "GameMap.ScannerIconsChanged": null,
-      "GameMap._selectorX": 0,
-      "GameMap._selectorY": 0,
+      "GameMap._selector": {
+        "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "ValueTuple\u00602.Item1": 0,
+        "ValueTuple\u00602.Item2": 0
+      },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
       "OwningNode._children": {
@@ -8812,7 +8833,7 @@
         "CombatUnitSelectionControl._pathInvalid": 0,
         "CombatUnitSelectionControl._targetX": 0,
         "CombatUnitSelectionControl._targetY": 0,
-        "MoveSelector.CurrentMove": -1,
+        "MoveSelector.CurrentMove": null,
         "MoveSelector.IsDisposed": false,
         "MoveSelector.Map": null,
         "MoveSelector.MoveControlSettings": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings",
@@ -8995,8 +9016,11 @@
       "GameMap._messageFrame": 0,
       "GameMap._messageText": "",
       "GameMap.ScannerIconsChanged": null,
-      "GameMap._selectorX": 0,
-      "GameMap._selectorY": 0,
+      "GameMap._selector": {
+        "$type": "System.ValueTuple\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "ValueTuple\u00602.Item1": 0,
+        "ValueTuple\u00602.Item2": 0
+      },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
       "OwningNode._children": {

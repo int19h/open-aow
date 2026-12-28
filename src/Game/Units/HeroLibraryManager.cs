@@ -160,7 +160,7 @@ public sealed class HeroLibraryManager : EngineObject
     public int IndexOfLibrary(HeroLibrary library) => _libraries.IndexOfChild(library);
 
     // Hero.PAS:2727
-    public Hero? FindHero(string libraryName, int libraryId)
+    public Hero? FindHero(string libraryName, LibraryId? libraryId)
     {
         int index = IndexOfLibraryName(libraryName);
         return index != -1 ? _libraries.GetChild<HeroLibrary>(index).FindLibraryId(libraryId) : null;

@@ -16,7 +16,7 @@ internal static class CatalogNameGenerator
     };
 
     // The first of two words is the name of the race. Two words without a race are one name.
-    internal static IReadOnlyList<string> ForUnits(IReadOnlyList<UnitResource> resources, Func<int, RaceResource?> findRace)
+    internal static IReadOnlyList<string> ForUnits(IReadOnlyList<UnitResource> resources, Func<int?, RaceResource?> findRace)
     {
         string[] names = [.. resources.Select(resource => CatalogName.ForUnit(resource).Split('.') is [var first, var second]
             ? RaceName(first) is { } race ? $"{race}.{second}" : first + second
@@ -25,7 +25,7 @@ internal static class CatalogNameGenerator
         return names;
     }
 
-    internal static IReadOnlyList<string> ForHeroResources(IReadOnlyList<HeroResource> resources, Func<int, RaceResource?> findRace)
+    internal static IReadOnlyList<string> ForHeroResources(IReadOnlyList<HeroResource> resources, Func<int?, RaceResource?> findRace)
     {
         string[] names = [.. resources.Select(CatalogName.ForHeroResource)];
         AppendWithinCollisions(names, suffixes: resources.Select(resource => CatalogName.Slug(resource.HeroType.ToString())).ToArray());
@@ -42,8 +42,8 @@ internal static class CatalogNameGenerator
     private static string? RaceName(string word)
         => s_races.GetValueOrDefault(word) ?? (CatalogMaps.Races.OriginalIndexOf(word) is null ? null : word);
 
-    private static string RaceWord(int race, Func<int, RaceResource?> findRace)
-        => race is 255 or -1 ? "None" : findRace(race) is { } resource ? CatalogName.ForRace(resource) : "";
+    private static string RaceWord(int? race, Func<int?, RaceResource?> findRace)
+        => race is null ? "None" : findRace(race) is { } resource ? CatalogName.ForRace(resource) : "";
 
     private static void AppendWithinCollisions(string[] names, IReadOnlyList<string> suffixes)
     {

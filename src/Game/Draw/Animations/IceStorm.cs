@@ -15,22 +15,22 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
     public new const int ClassId = 135_738;
 
     // Storms.pas:390
-    public override sbyte ChangeStormTerrain(MapField mapField, sbyte terrainType, sbyte overlayType)
+    public override TerrainType? ChangeStormTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
     {
         // { Original sends terrain 13 to the default branch before the ice refresh test. }
-        if (terrainType == 0)
+        if (terrainType == TerrainType.Water)
         {
-            terrainType = 6;
+            terrainType = TerrainType.Ice;
         }
         else
         {
-            if (terrainType != 6)
+            if (terrainType != TerrainType.Ice)
             {
-                terrainType = 3;
+                terrainType = TerrainType.Snow;
             }
             else
             {
-                if (terrainType is (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce)
+                if (terrainType is TerrainType.Ice or TerrainType.UndergroundIce)
                 {
                     FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
                     if (ice is not null)
@@ -45,10 +45,10 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
         return terrainType;
     }
 
-    // Storms.pas:373. The original tests the stored terrain number, and -1 falls outside the ice terrains.
-    public override void StormTerrainChanged(MapField mapField, sbyte originalTerrainType, sbyte originalOverlayType)
+    // Storms.pas:373
+    public override void StormTerrainChanged(MapField mapField, TerrainType? originalTerrainType, OverlayType? originalOverlayType)
     {
-        if (mapField.TerrainNumber is (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce && (byte)originalTerrainType is not (6 or 13))
+        if (mapField.TryGetTerrain() is TerrainType.Ice or TerrainType.UndergroundIce && originalTerrainType is not (TerrainType.Ice or TerrainType.UndergroundIce))
         {
             FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
             GameEngine engine = GetEngine();

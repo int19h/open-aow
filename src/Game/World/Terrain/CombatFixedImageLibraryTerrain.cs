@@ -16,10 +16,10 @@ public class CombatFixedImageLibraryTerrain(CustomNode? owner) : CombatImageLibr
     {
         if (base.Resource.TerrainList.GetTerrain(info.HexNumber).Value is not null)
         {
-            bool isValidTerrainType = ValidTerrainType(info.MapField.TerrainNumber);
+            bool isValidTerrainType = ValidTerrainType(info.MapField.TryGetTerrain());
             if (isValidTerrainType)
             {
-                isValidTerrainType = GetMostFrequentMapFieldTerrainType(defaultValue: base.Resource.TerrainList.GetTerrain(info.HexNumber).ToOriginal(), mapLevel: Owner.Owner, hexX: StoredHexX, hexY: StoredHexY) == info.MapField.TerrainNumber;
+                isValidTerrainType = GetMostFrequentMapFieldTerrainType(defaultValue: base.Resource.TerrainList.GetTerrain(info.HexNumber).Value, mapLevel: Owner.Owner, hexX: StoredHexX, hexY: StoredHexY) == info.MapField.TryGetTerrain();
             }
 
             return isValidTerrainType;
@@ -35,10 +35,10 @@ public class CombatFixedImageLibraryTerrain(CustomNode? owner) : CombatImageLibr
     {
         if (base.Resource.TerrainList.GetTerrain(info.HexNumber).Value is not null)
         {
-            if (ValidTerrainType(info.TerrainNumber))
+            if (ValidTerrainType(info.TryGetTerrain()))
             {
-                TerrainType = info.TerrainNumber;
-                ImageIndex = GetTerrainTypeImage(info.TerrainNumber);
+                TerrainType = FootprintCell<TerrainType>.OfOptional(info.TryGetTerrain());
+                ImageIndex = GetTerrainTypeImage(info.TryGetTerrain());
             }
         }
     }
@@ -48,10 +48,10 @@ public class CombatFixedImageLibraryTerrain(CustomNode? owner) : CombatImageLibr
     {
         if (base.Resource.TerrainList.GetTerrain(info.HexNumber).Value is not null)
         {
-            if (ValidTerrainType(info.TerrainNumber))
+            if (ValidTerrainType(info.TryGetTerrain()))
             {
-                TerrainType = info.TerrainNumber;
-                ImageIndex = GetTerrainTypeImage(info.TerrainNumber);
+                TerrainType = FootprintCell<TerrainType>.OfOptional(info.TryGetTerrain());
+                ImageIndex = GetTerrainTypeImage(info.TryGetTerrain());
             }
             else
             {
@@ -61,7 +61,7 @@ public class CombatFixedImageLibraryTerrain(CustomNode? owner) : CombatImageLibr
     }
 
     // CombatILTer.pas:194
-    public override int ForceTerrainType(MapLevel mapLevel, int hexX, int hexY) => -1;
+    public override FootprintCell<TerrainType> ForceTerrainType(MapLevel mapLevel, int hexX, int hexY) => FootprintCell<TerrainType>.Keep;
 
     public new class Resource(CustomNode? owner) : CombatImageLibraryTerrainResource(owner)
     {

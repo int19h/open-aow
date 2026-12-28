@@ -38,18 +38,14 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
             if (engineStrategicMap.SeatedPlayer != PlayerId.Independent)
             {
                 Player? player = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer);
-                string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[player.PlayerRace]);
+                string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[player.RequiredRace]);
                 UI.PlayerInfoWindow.RaceLabel.Text = raceNamesPlural;
             }
 
             string day = UI.Engine.TranslateResourceString(GameText.DayText);
             StrategicMap toStringStrategicMap = UI.Engine.StrategicMap;
             UI.PlayerInfoWindow.TurnLabel.Text = $"{day} {toStringStrategicMap.Day.ToString(CultureInfo.InvariantCulture)}";
-            int raceIndex = toStringStrategicMap.Players.GetPlayers(toStringStrategicMap.SeatedPlayer).PlayerRace;
-            if (raceIndex == -1)
-            {
-                raceIndex = 12;
-            }
+            int raceIndex = toStringStrategicMap.Players.GetPlayers(toStringStrategicMap.SeatedPlayer).PlayerRace ?? RaceNumber.Independents;
 
             UI.PlayerInfoWindow.RaceShield.CurrentImage = raceIndex + 13;
             UI.PlayerInfoWindow.MainWindow.Visible = true;
@@ -182,7 +178,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader is not null)
         {
-            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation().X > -1)
+            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetLeaderLocation().X >= 0)
             {
                 Player? player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
                 UI.General.SelectedUnit = player.Leader;

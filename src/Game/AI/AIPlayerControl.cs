@@ -91,7 +91,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     public void ReleaseMapAfterChildren() => Deactivate();
 
     // AI.pas:143
-    public int UnitIndexToPriority(int unitIndex) => RosterTables.GetUnitIndexAIPriority(unitIndex, player: Player.PlayerIndex, relation: 0, engine: GetEngine());
+    public int? UnitIndexToPriority(int unitIndex) => RosterTables.GetUnitIndexAIPriority(unitIndex, player: Player.PlayerIndex, relation: 0, engine: GetEngine());
 
     // AI.pas:148
     public void Reset()

@@ -177,7 +177,7 @@ public sealed class Issue666WindowTests
         host.AddGrid();
         ProductionPlace place = host.Place(listed: false);
         Resource resource = new(null) { Holder = EngineFixture.Engine };
-        resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         place.SetResource(resource);
         place.SetOwnerWithoutNotify(host.Scope.Map.MapContainer.GetMapLevel(0).GetField(0, 0));
@@ -994,7 +994,7 @@ public sealed class Issue666WindowTests
         {
             ProductionPlace place = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Independent };
             Resource resource = new(null) { Holder = EngineFixture.Engine };
-            resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+            resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
             place.SetResource(resource);
             place.SetOwnerWithoutNotify(Scope.Map.MapContainer.GetMapLevel(0).GetField(x, y));

@@ -54,12 +54,12 @@ public sealed class HeldFlag623Tests
 
         _ = Assert.Throws<InvalidOperationException>(() => hasCallback
             ? world.Map.ChangeTerrain(mapObject: null, x: 2, y: 2, mapLevel: 0, radius: 1, changeTerrain: ToDesert, terrainChanged: null)
-            : world.Map.ChangeTerrain(mapObject: null, x: 2, y: 2, mapLevel: 0, radius: 1, terrainType: TerrainType.Desert.ToOriginal()));
+            : world.Map.ChangeTerrain(mapObject: null, x: 2, y: 2, mapLevel: 0, radius: 1, terrainType: TerrainType.Desert));
 
         Assert.Equal(TerrainType.Grass.ToOriginal(), field.TerrainNumber);
         Assert.Equal(TerrainType.Grass.ToOriginal(), world.Field(2, 1).TerrainNumber);
 
-        static sbyte ToDesert(MapField mapField, sbyte terrainType, sbyte overlayType) => TerrainType.Desert.ToOriginal();
+        static TerrainType? ToDesert(MapField mapField, TerrainType? terrainType, OverlayType? overlayType) => TerrainType.Desert;
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class HeldFlag623Tests
         MapField field = world.Field(2, 2);
         ProbeSprite sprite = Place(field, failingStep: SpriteStep.Question);
         TerrainList footprint = new();
-        footprint.SetTerrain(0, terrainNumber: TerrainType.Desert.ToOriginal());
+        footprint.SetTerrain(0, terrain: TerrainType.Desert);
         Mine sender = new(null) { Holder = EngineFixture.Engine };
 
         _ = Assert.Throws<InvalidOperationException>(() => world.Map.CanChangeTerrain(sender, 2, 2, mapLevel: 0, terrainList: footprint));
@@ -177,7 +177,7 @@ public sealed class HeldFlag623Tests
     {
         using NetworkWorld world = new(PlayMode.Turn, seatedPlayer: PlayerId.Player1);
         PlayerCropStructureResource resource = new(null) { Holder = EngineFixture.Engine };
-        resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         ProbeFarm farm = new() { Holder = EngineFixture.Engine, IsFailing = true };
         farm.SetResource(resource);
@@ -305,7 +305,7 @@ public sealed class HeldFlag623Tests
     private static void Fail(object? sender, EventArgs arguments) => throw new InvalidOperationException(Failure);
 
     private static int ChangeTerrain(StrategicMap map, TerrainType terrain)
-        => map.ChangeTerrain(mapObject: null, x: 2, y: 2, mapLevel: 0, radius: 0, terrainType: terrain.ToOriginal());
+        => map.ChangeTerrain(mapObject: null, x: 2, y: 2, mapLevel: 0, radius: 0, terrainType: terrain);
 
     private static ProbeSprite Place(MapField field, SpriteStep? failingStep)
     {

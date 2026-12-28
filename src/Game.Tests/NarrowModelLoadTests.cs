@@ -140,7 +140,7 @@ public sealed class NarrowModelLoadTests
         using StrategicMap map = new(null, holder: EngineFixture.Engine) { Status = HexSpriteMapStatuses.Destroying };
         using IDisposable scope = EngineFixture.UseMap(map);
         using ArmyView view = new(null) { Holder = EngineFixture.Engine };
-        UnitResource resource = new(EngineFixture.Engine.GamePack.UnitResources) { Level = 1, Race = -1 };
+        UnitResource resource = new(EngineFixture.Engine.GamePack.UnitResources) { Level = 1, Race = null };
         Unit unit = new(null) { Holder = EngineFixture.Engine };
         unit.SetUnitResource(resource);
         Assert.True(view.Units.AddUnit(unit));

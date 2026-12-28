@@ -126,7 +126,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     private int _mode;
     private MigrationList? _migrations;
     private int _migrationSort;
-    private int _heldMigrationRace = -1;
+    private int? _heldMigrationRace;
 
     // AoWCityScreen.pas:748
     public void FreePreview()
@@ -188,7 +188,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         RightShadow.Visible = UI.Engine.AnimationDetail != 0;
         Oval.Visible = UI.Engine.AnimationDetail != 0;
         _migrationSort = 0;
-        _heldMigrationRace = -1;
+        _heldMigrationRace = null;
         _productionIndex = 0;
         QueueList.Selected = -1;
         FreePreview();
@@ -277,7 +277,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 MigrationRaceList.Selected = -1;
                 MigrationTurnsList.Selected = -1;
                 MigrationRelationList.Selected = -1;
-                _heldMigrationRace = -1;
+                _heldMigrationRace = null;
                 break;
             default:
                 break;
@@ -321,7 +321,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // The race stays with the row across a sort and a rebuild (deviations.md section 160).
     private void KeepHeldMigration(bool intoView)
     {
-        if (GateSwitches.EmulateOriginalBugs || _heldMigrationRace < 0)
+        if (GateSwitches.EmulateOriginalBugs || _heldMigrationRace is null)
         {
             return;
         }
@@ -407,7 +407,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             MigrateTurnsLabel.Text = "-";
             UpgradeInfoLabel.Text = "";
             CityButton1.Visible = false;
-            _heldMigrationRace = -1;
+            _heldMigrationRace = null;
         }
     }
 
@@ -423,7 +423,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         _action = action;
         if (action != CityAction.Migrate)
         {
-            _heldMigrationRace = -1;
+            _heldMigrationRace = null;
         }
         UpgradePanel.Visible = false;
         UnitPanel.Visible = false;
@@ -509,7 +509,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 if (rebuilding && !GateSwitches.EmulateOriginalBugs)
                 {
                     bool inView = HeldRow.IsInView(index: MigrationRaceList.Selected, list: MigrationRaceList);
-                    int index = _heldMigrationRace < 0
+                    int index = _heldMigrationRace is null
                         ? -1
                         : HeldRow.IndexOf(MigrationRaceList.Items, holds: item => item is MigrationItem migration && migration.Race == _heldMigrationRace);
                     SelectMigration(index);
@@ -580,7 +580,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 UnitLevelLabel.Text = $"{format5} / {format6}";
                 if (UI.Engine.Debug)
                 {
-                    int unitIndexAIPriority = RosterTables.GetUnitIndexAIPriority(u.UnitResource.UnitResourceIndex(), City.Player, relation: 0, engine: UI.Engine);
+                    int unitIndexAIPriority = RosterTables.GetUnitIndexAIPriority(u.UnitResource.UnitResourceIndex(), City.Player, relation: 0, engine: UI.Engine) ?? RosterTables.NoPriority;
                     UI.Engine.StrategicMap.ShowMessage($"AI Prio:{unitIndexAIPriority.ToString(CultureInfo.InvariantCulture)}");
                 }
 

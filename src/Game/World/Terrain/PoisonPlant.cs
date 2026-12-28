@@ -29,22 +29,18 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
     public PoisonPlantStatuses PlantStatus { get; set; } = PoisonPlantStatuses.None;
 
     public PlayerId? CasterPlayer { get; set; } = null;
-    public int DaysRemaining { get; set; } = -1;
-    public int OriginalOverlay { get; set; } = -1;
+    // Null in a plant that no spell laid. It stays for ever.
+    public int? DaysRemaining { get; set; }
+    // The overlay of the field before the spell. Null when it had none.
+    public OverlayType? OriginalOverlay { get; set; }
 
     // PoisonP.pas:97
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
         CasterPlayer = persister.OptionalPlayer("CasterPlayer", value: CasterPlayer, fallback: -1, width: IdWidth.SByte);
-        DaysRemaining = CountDomain.RequireLoaded(
-            persister,
-            field: "DaysRemaining",
-            value: persister.SByte("DaysRemaining", value: DaysRemaining.TruncateToSByte(), fallback: -1),
-            minimum: CountDomain.SignedDurationMinimum,
-            maximum: CountDomain.SignedDurationMaximum,
-            objectName: "PoisonPlant");
-        OriginalOverlay = persister.SByte("OriginalOverlay", value: OriginalOverlay.TruncateToSByte(), fallback: -1);
+        DaysRemaining = CountDomain.Duration(persister, field: "DaysRemaining", value: DaysRemaining, objectName: "PoisonPlant");
+        OriginalOverlay = persister.KeptOverlay("OriginalOverlay", value: OriginalOverlay, objectName: nameof(PoisonPlant));
     }
 
     // PoisonP.pas:255
@@ -123,7 +119,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
     }
 
     // PoisonP.pas:92
-    public bool PoisonPlantActive() => TerrainType is not ((sbyte)Map.TerrainType.Snow or (sbyte)Map.TerrainType.Wasteland);
+    public bool PoisonPlantActive() => TerrainType.Value is not (Map.TerrainType.Snow or Map.TerrainType.Wasteland);
 
     // PoisonP.pas:105
     public bool CanDoDamage(UnitUserList units)
@@ -199,11 +195,12 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
     public void RestoreTerrain()
     {
         MapField? mapField = Owner;
-        int originalOverlay = OriginalOverlay;
+        OverlayType? originalOverlay = OriginalOverlay;
         Dispose();
-        if (originalOverlay > 0)
+        // The original asks "above 0", so the overlay 0, a mountain, does not come back either.
+        if (originalOverlay is { } kept and not OverlayType.Mountain)
         {
-            GetEngine().StrategicMap.PlaceTerrain(mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, terrainType: mapField.TerrainNumber, overlayType: originalOverlay);
+            GetEngine().StrategicMap.PlaceTerrain(mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel, terrainType: mapField.TryGetTerrain(), overlayType: kept);
         }
     }
 
@@ -219,9 +216,9 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
             }
         }
 
-        if (player == CasterPlayer && DaysRemaining > 0)
+        if (player == CasterPlayer && DaysRemaining is { } days && days > 0)
         {
-            DaysRemaining = CountDomain.StepDownSigned(DaysRemaining);
+            DaysRemaining = CountDomain.StepDownSigned(days);
             if (DaysRemaining == 0)
             {
                 RestoreTerrain();

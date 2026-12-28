@@ -45,9 +45,8 @@ public sealed partial class UnitWindow
             string info = UI.Engine.TranslateResourceString(s_infoText);
             _ = UI.UnitWindow.UnitTabs.Items.Add(info);
             // The method shows the unit that it tests first.
-            if (selectedUnit!.GetRace() > -1)
+            if (selectedUnit!.GetRace() is >= 0 and int race)
             {
-                int race = selectedUnit.GetRace();
                 string raceNames = UI.Engine.TranslateResourceString(GameTables.RaceNames[race]);
                 UI.UnitWindow.TypeValueLabel.Text = raceNames;
                 UI.UnitWindow.RelationIcon.Visible = true;

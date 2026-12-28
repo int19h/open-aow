@@ -46,7 +46,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
         {
             CombatPlayer attackingCombatPlayer = data.Players.GetPlayers(data.AttackerPlayer);
             Player? attackingPlayer = GetEngine().StrategicMap.Players.GetPlayers(attackingCombatPlayer.Player);
-            return AbilityRules.RaceColors[attackingPlayer.PlayerRace];
+            return AbilityRules.RaceColors[attackingPlayer.RequiredRace];
         }
         else
         {

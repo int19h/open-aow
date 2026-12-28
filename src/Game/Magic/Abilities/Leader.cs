@@ -151,7 +151,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
     {
         ThrowIfDisposed();
         ThrowIfRetired();
-        LibraryId = -1;
+        LibraryId = null;
         if (Player == PlayerId.Independent)
         {
             Player = GetEngine().StrategicMap.Players.RaceToPlayer(Race);

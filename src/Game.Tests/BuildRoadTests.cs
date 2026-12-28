@@ -79,7 +79,7 @@ public sealed class BuildRoadTests
 
         public override DamageTypes GetImmunityTypes() => DamageTypes.None;
 
-        public override int GetRace() => -1;
+        public override int? GetRace() => null;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 0;
     }
@@ -133,8 +133,8 @@ public sealed class BuildRoadTests
 
         RecordingImage[] images = new RecordingImage[9];
         Road.Resource roadResource = new(owner: null!) { Holder = EngineFixture.Engine, ResourceId = 41 };
-        roadResource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
-        roadResource.TerrainList.SetOverlay(0, overlayNumber: (int)OverlayType.Road);
+        roadResource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
+        roadResource.TerrainList.SetOverlay(0, overlay: OverlayType.Road);
         _ = pack.MapObjectResourceList.AddChild(roadResource);
         IEngineAttachment.WalkAttachToEngine(roadResource, engine: EngineFixture.Engine);
         pack.RoadControl.RegisterResource(roadResource);
@@ -196,8 +196,8 @@ public sealed class BuildRoadTests
 
         MapCoordinate joined = Neighbor(forward[1], hexNumber: 3);
         PlaceHexagon(pack, map: map, coordinate: joined, terrain: TerrainType.Grass, overlay: null, resourceId: resourceId);
-        MapObject? sideRoad = pack.RoadControl.Place(map.MapContainer, joined.X, joined.Y, mapLevel: joined.MapLevel, terrainType: (int)TerrainType.Grass);
-        MapObject? pathRoad = pack.RoadControl.Place(map.MapContainer, forward[9].X, forward[9].Y, mapLevel: 0, terrainType: (int)TerrainType.Grass);
+        MapObject? sideRoad = pack.RoadControl.Place(map.MapContainer, joined.X, joined.Y, mapLevel: joined.MapLevel, terrainType: TerrainType.Grass);
+        MapObject? pathRoad = pack.RoadControl.Place(map.MapContainer, forward[9].X, forward[9].Y, mapLevel: 0, terrainType: TerrainType.Grass);
         Assert.NotNull(sideRoad);
         Assert.NotNull(pathRoad);
         Road existingSide = Assert.IsType<Road>(sideRoad);
@@ -437,10 +437,10 @@ public sealed class BuildRoadTests
     private static void PlaceHexagon(GamePack pack, StrategicMap map, MapCoordinate coordinate, TerrainType terrain, OverlayType? overlay, int resourceId)
     {
         AbstractHexagonResource resource = new(owner: null) { Holder = EngineFixture.Engine, ResourceId = resourceId };
-        resource.TerrainList.SetTerrain(0, terrainNumber: (int)terrain);
-        if (overlay is not null)
+        resource.TerrainList.SetTerrain(0, terrain: terrain);
+        if (overlay is { } value)
         {
-            resource.TerrainList.SetOverlay(0, overlayNumber: (int)overlay);
+            resource.TerrainList.SetOverlay(0, overlay: value);
         }
 
         _ = pack.MapObjectResourceList.AddChild(resource);
@@ -453,8 +453,8 @@ public sealed class BuildRoadTests
     private static TerrainMapObject PlaceForest(GamePack pack, StrategicMap map, MapCoordinate coordinate, int resourceId)
     {
         TerrainMapObjectResource resource = new(owner: null) { Holder = EngineFixture.Engine, ResourceId = resourceId };
-        resource.TerrainList.SetTerrain(0, terrainNumber: (int)TerrainType.Grass);
-        resource.TerrainList.SetOverlay(0, overlayNumber: (int)OverlayType.Vegetation);
+        resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
+        resource.TerrainList.SetOverlay(0, overlay: OverlayType.Vegetation);
         _ = pack.MapObjectResourceList.AddChild(resource);
         TerrainMapObject terrainMapObject = new(owner: null) { Holder = EngineFixture.Engine };
         terrainMapObject.SetResource(resource);

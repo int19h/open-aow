@@ -225,8 +225,8 @@ public sealed class ObjectCastCrashTests
             MapObjectResourceList clearing = new(null) { Holder = EngineFixture.Engine };
             _ = clearing.AddChild(new MapObjectResource(null) { Holder = EngineFixture.Engine });
             TerrainMapObjectResource wide = new(null) { Holder = EngineFixture.Engine };
-            wide.TerrainList.SetTerrain(0, terrainNumber: 1);
-            wide.TerrainList.SetTerrain(1, terrainNumber: 1);
+            wide.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
+            wide.TerrainList.SetTerrain(1, terrain: TerrainType.Grass);
             ListedTerrain terrain = new(clearing);
             terrain.SetResourceWithoutOverrides(wide);
             terrain.ClearTerrain(null, hexNumber: 0);

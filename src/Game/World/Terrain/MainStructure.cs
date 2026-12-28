@@ -1,5 +1,6 @@
 // Translated from MainStructure.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.World.Map;
 
 namespace Aow.Game.World.Terrain;
 
@@ -10,7 +11,7 @@ public class MainStructure(CustomNode? owner) : CombatStructure(owner)
     public new const int ClassId = 2_229_532;
 
     // MainStructure.pas:40
-    public override int GetTerrainTypeImage(int terrainType) => terrainType;
+    public override int GetTerrainTypeImage(TerrainType? terrainType) => terrainType.ToOriginal();
 
     public new class Resource(CustomNode? owner) : CombatStructureResource(owner)
     {

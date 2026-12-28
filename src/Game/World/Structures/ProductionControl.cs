@@ -744,7 +744,7 @@ public partial class ProductionControl : EngineObject
                 }
                 else
                 {
-                    priority = RosterTables.GetUnitIndexAIPriority(UnitProductions.GetItem(productionIndex).UnitIndex, player: player.PlayerIndex, relation: 0, engine: GetEngine());
+                    priority = RosterTables.GetUnitIndexAIPriority(UnitProductions.GetItem(productionIndex).UnitIndex, player: player.PlayerIndex, relation: 0, engine: GetEngine()) ?? RosterTables.NoPriority;
                 }
 
                 if (isIncluded)

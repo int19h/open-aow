@@ -111,7 +111,7 @@ public sealed class GameStartTests
         Player player = map.Players.GetPlayers(PlayerId.Player1)
             ?? throw new InvalidOperationException("Player 1 is missing.");
         player.PlayerType = PlayerType.Human;
-        player.PlayerRace = (sbyte)race;
+        player.PlayerRace = race;
         player.Status = PlayerStatus.Playing;
     }
 

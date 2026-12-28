@@ -222,7 +222,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     if (aiMoveExecutorArmyList.GetArmies(armyIndex).TransportStatus == AIMoveExecutorTransportStatus.Boarding)
                     {
                         army = aiMoveExecutorArmyList.GetArmies(armyIndex);
-                        if (army.BoardingPoint.X != -1 && army.Location != army.BoardingPoint)
+                        if (army.BoardingPoint.IsPlaced && army.Location != army.BoardingPoint)
                         {
                             (move, _) = CreateMove(aiMoveExecutorArmyList.GetArmies(armyIndex), selection: 255, army.BoardingPoint.X, army.BoardingPoint.Y, army.BoardingPoint.MapLevel, mode: CreateMoveModes.None);
                             if (move is null)
@@ -612,7 +612,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
 
         if (army is not null && MoveControl.Settings.MovePoints != -1)
         {
-            if (MoveControl.Settings.BoardingPoint.X != -1)
+            if (MoveControl.Settings.BoardingPoint.IsPlaced)
             {
                 AIMoveControlSettings aiMoveControlSettings = MoveControl.Settings;
                 index = aiMoveControlSettings.TransportPath.IndexOfMapCoordinate(aiMoveControlSettings.BoardingPoint.X, aiMoveControlSettings.BoardingPoint.Y, mapLevel: aiMoveControlSettings.BoardingPoint.MapLevel);

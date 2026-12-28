@@ -50,7 +50,7 @@ public class HexSpriteMapMouse
     // HSEngine.pas:3583
     public virtual bool MouseDown()
     {
-        if (Capture is null && HexX != -1)
+        if (Capture is null && HexX != OffMap)
         {
             if (Button == MouseButton.Left)
             {
@@ -227,6 +227,16 @@ public class HexSpriteMapMouse
         }
     }
 
+    /// <summary>
+    /// The column or the row of a mouse that is outside the map in that direction. Each direction has its own
+    /// answer: in the half row above an odd column the column is on the map and the row is not. The rules of a
+    /// battle also measure distances to that row (AoWTC.pas:2996), so it is a place and not a missing value.
+    /// </summary>
+    public const int OffMap = -1;
+
+    /// <summary>The hexagon under the mouse, or null when the mouse is off the map in one direction or both.</summary>
+    public (int X, int Y)? Hex => HexX is var x and not OffMap && HexY is var y and not OffMap ? (x, y) : null;
+
     // HSEngine.pas:3540
     // { Both GetXhx and GetYhx test the result against the width and the height of the map. }
     public int HexX
@@ -239,12 +249,12 @@ public class HexSpriteMapMouse
                 (result, _) = HexGeometry.PixelToHex(HexSpriteMap.ViewPixelX + X, vertical: 0);
                 if (result < 0 || HexSpriteMap.MapContainer.Width <= result || HexSpriteMap.MapContainer.Height <= result)
                 {
-                    result = -1;
+                    result = OffMap;
                 }
             }
             else
             {
-                result = -1;
+                result = OffMap;
             }
 
             return result;
@@ -262,12 +272,12 @@ public class HexSpriteMapMouse
                 (_, result) = HexGeometry.PixelToHex(HexSpriteMap.ViewPixelX + X, vertical: HexSpriteMap.ViewPixelY + Y);
                 if (result < 0 || HexSpriteMap.MapContainer.Width <= result || HexSpriteMap.MapContainer.Height <= result)
                 {
-                    result = -1;
+                    result = OffMap;
                 }
             }
             else
             {
-                result = -1;
+                result = OffMap;
             }
 
             return result;

@@ -39,7 +39,7 @@ public sealed class NegotiateTransactionTests
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
-        public override int GetRace() => -1;
+        public override int? GetRace() => null;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 0;
 
@@ -117,7 +117,7 @@ public sealed class NegotiateTransactionTests
             if (cityTarget)
             {
                 Resource resource = new(null!) { Holder = EngineFixture.Engine };
-                resource.TerrainList.SetTerrain(0, terrainNumber: 1);
+                resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
                 IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
                 City = new City(null!, holder: EngineFixture.Engine);
                 City.SetResource(resource);

@@ -563,13 +563,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             StrategicMap strategicMap = UI.Engine.StrategicMap;
             if (strategicMap.Status.Contains(HexSpriteMapStatuses.Activated) && !turnButton.Animating)
             {
-                turnButton.CurrentPlayer = player > -1 ? strategicMap.Players.GetPlayers(player).PlayerRace : -2;
-
-                if (turnButton.CurrentPlayer == -1)
-                {
-                    turnButton.CurrentPlayer = 12;
-                }
-
+                turnButton.CurrentPlayer = player > -1 ? strategicMap.Players.GetPlayers(player).PlayerRace ?? RaceNumber.Independents : -2;
                 turnButton.LastPlayer = -1;
             }
 
@@ -1004,13 +998,13 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
                 dialog.ShowPlayerInformation(dialog.InfoPlayer);
             }
         }
-        else if (dialog.SelectedRace != -1)
+        else if (dialog.SelectedRace is { } selectedRace)
         {
-            dialog.HighlightRace(dialog.SelectedRace);
+            dialog.HighlightRace(selectedRace);
         }
-        if (dialog.InfoRace != -1)
+        if (dialog.InfoRace is { } infoRace)
         {
-            dialog.ShowRaceInformation(dialog.InfoRace.TruncateToByte());
+            dialog.ShowRaceInformation(infoRace.TruncateToByte());
         }
     }
 

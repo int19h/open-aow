@@ -357,7 +357,7 @@ public sealed class FiveSiteTroopDisposalTests
         // so an item sprite on the field takes the item.
         using DisposalWorld world = new();
         (_, Hero hero) = world.PlaceHeroArmy(x: 2, y: 2, player: PlayerId.Player1);
-        Item item = new(null) { Holder = EngineFixture.Engine, ItemId = 9_001, ItemType = ItemType.Head, Name = "Helm", LibraryId = -1 };
+        Item item = new(null) { Holder = EngineFixture.Engine, ItemId = 9_001, ItemType = ItemType.Head, Name = "Helm", LibraryId = null };
         item.SetArrayOwner(hero.Inventory, index: 0);
         world.Map.ItemControl.RegisterItem(item);
 
@@ -6201,7 +6201,7 @@ public sealed class FiveSiteTroopDisposalTests
         {
             Holder = EngineFixture.Engine,
             Level = 1,
-            Race = -1,
+            Race = null,
         };
         AbilityOwner abilities = resource.Abilities[(int)Unit.Rank.None];
         Assert.True(abilities.ExpandAbility(AbilityId.Sailing));
@@ -6262,7 +6262,7 @@ public sealed class FiveSiteTroopDisposalTests
             {
                 Holder = EngineFixture.Engine,
                 Level = 1,
-                Race = -1,
+                Race = null,
             };
             added.SetOwner(resources);
         }
@@ -6592,7 +6592,7 @@ public sealed class FiveSiteTroopDisposalTests
                 _pack.AbilityControl.RegisterAbility(AbilityRules.CreateEnhancementAbility(AbilityId.Vertigo, name: "Vertigo", selectionTypes: AbilitySelectionTypes.None, engine: EngineFixture.Engine));
                 _pack.AbilityControl.RegisterAbility(AbilityRules.CreateEnhancementAbility(AbilityId.HolyFear, name: "HolyFear", selectionTypes: AbilitySelectionTypes.None, engine: EngineFixture.Engine));
                 _pack.SpellControl.RegisterSpell(new DispelMagic(null, holder: EngineFixture.Engine));
-                _unitResource = new UnitResource(null) { Holder = EngineFixture.Engine, Attack = 4, Level = 1, Race = -1 };
+                _unitResource = new UnitResource(null) { Holder = EngineFixture.Engine, Attack = 4, Level = 1, Race = null };
                 _ = _unitResource.Abilities[(int)Unit.Rank.None].ExpandAbility(AbilityId.Walking);
                 _unitResource.SetOwner(_pack.UnitResources);
 
@@ -6644,7 +6644,7 @@ public sealed class FiveSiteTroopDisposalTests
                     };
                     if (slot is 1 or 2)
                     {
-                        player.PlayerRace = (sbyte)(slot - 1);
+                        player.PlayerRace = slot - 1;
                     }
 
                     if (slot >= 1)

@@ -1480,7 +1480,7 @@ public sealed class SetupControl : Component
                         PlayerSetupSettings settings = new(Settings)
                         {
                             PlayerId = PlayerId.FromOriginal((byte)playerNumber),
-                            Race = player.PlayerRace
+                            Race = RaceNumber.ToOriginal(player.PlayerRace)
                         };
                         settings.Leader.Assign(player.LeaderSetup, _engine);
                         settings.BehaviorMode = ((int)player.Behavior).TruncateToByte();

@@ -216,11 +216,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
     public void CombatMapTurnChanged()
     {
         Player? player = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.CombatMap.CurrentPlayer);
-        UI.TaskBar.CombatTurnButton.CurrentPlayer = player.PlayerRace;
-        if (UI.TaskBar.CombatTurnButton.CurrentPlayer == -1)
-        {
-            UI.TaskBar.CombatTurnButton.CurrentPlayer = 12;
-        }
+        UI.TaskBar.CombatTurnButton.CurrentPlayer = player.PlayerRace ?? RaceNumber.Independents;
 
         UI.TaskBar.CombatTurnButton.LastPlayer = -1;
 

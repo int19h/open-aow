@@ -2857,7 +2857,7 @@ internal static partial class SpellSweep
     }
 
     private static void SetTerrain(StrategicMap map, int hexX, int hexY, int level, TerrainType terrain)
-        => InSynchronizedPlay(map, () => _ = map.ChangeTerrain(null, x: hexX, y: hexY, mapLevel: level, radius: 0, terrainType: (int)terrain));
+        => InSynchronizedPlay(map, () => _ = map.ChangeTerrain(null, x: hexX, y: hexY, mapLevel: level, radius: 0, terrainType: terrain));
 
     private static void RazeCity(StrategicMap map, City city)
         => InSynchronizedPlay(map, () => city.SetRazed(isRazed: true));

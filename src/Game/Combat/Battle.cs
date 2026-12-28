@@ -327,7 +327,7 @@ public partial class Battle : EngineObject
         ending.Step("end the battle for the structure", step: () =>
         {
             MapCoordinate location = CombatData.Location;
-            if (location.X != -1)
+            if (location.IsPlaced)
             {
                 GetEngine().StrategicMap.MapContainer.GetField(location.X, location.Y, location.MapLevel).Visit<PlayerStructure>((structure, visit) => structure.FinalizeCombat(this, visit: visit));
             }
@@ -660,7 +660,7 @@ public partial class Battle : EngineObject
         for (int index = 0; index < army.Units.Count; index++)
         {
             Troop troop = army.Units[index];
-            defenders.Add($"{troop.UnitId}:{troop.GetRace()}:{troop.GetAlignment()}");
+            defenders.Add($"{troop.UnitId}:{RaceNumber.ToOriginal(troop.GetRace())}:{troop.GetAlignment()}");
         }
 
         MapCoordinate location = army.Location;

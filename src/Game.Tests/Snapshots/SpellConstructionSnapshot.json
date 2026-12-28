@@ -6094,7 +6094,7 @@
           "FloodControl.Width": 0
         },
         "FloodEnchantment.Removed": false,
-        "FloodEnchantment.RestoreDays": -1,
+        "FloodEnchantment.RestoreDays": null,
         "FloodEnchantment.TurnsActive": 0,
         "GlobalEnchantment.DispelMana": 100,
         "GlobalEnchantment.EnchantmentId": 0,
@@ -6115,7 +6115,7 @@
         "FloodEnchantment.DispelPlayer": 0,
         "FloodEnchantment.FloodControl": null,
         "FloodEnchantment.Removed": false,
-        "FloodEnchantment.RestoreDays": 0,
+        "FloodEnchantment.RestoreDays": null,
         "FloodEnchantment.TurnsActive": 0,
         "GlobalEnchantment.DispelMana": 0,
         "GlobalEnchantment.EnchantmentId": 0,

@@ -45,7 +45,8 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
         BloodType = BloodType.Red;
     }
 
-    public int Race { get; set; }
+    // Null in a unit that belongs to no race. A new object starts with race 0, as in the original.
+    public int? Race { get; set; } = 0;
 
     public bool Champion { get; internal set; }
 
@@ -84,7 +85,7 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>
         Name = persister.String("Name", value: Name);
         Nickname = persister.String("Nickname", value: Nickname);
         Alignment = persister.Enum("Alignment", value: Alignment);
-        Race = persister.UnsignedByte(name: "Race", value: Race);
+        Race = RaceNumber.FromOriginal(persister.UnsignedByte(name: "Race", value: RaceNumber.ToOriginal(Race)));
         Attack = persister.UnsignedByte(name: "Attack", value: Attack);
         Defense = persister.UnsignedByte(name: "Defense", value: Defense);
         Damage = persister.UnsignedByte(name: "Damage", value: Damage);

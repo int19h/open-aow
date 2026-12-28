@@ -95,11 +95,9 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                         }
 
                         CombatMap findOwnedChildCombatMap = Creator.GetEngine().CombatMap;
-                        // Off-map HexY == -1 skips GetField (docs/specs/deviations.md section 80).
-                        if (findOwnedChildCombatMap.Mouse.HexX != -1 && findOwnedChildCombatMap.Mouse.HexY != -1)
+                        // A row off the map skips GetField (docs/specs/deviations.md section 80).
+                        if (findOwnedChildCombatMap.Mouse.Hex is (int hexX, int hexY))
                         {
-                            int hexY = findOwnedChildCombatMap.Mouse.HexY;
-                            int hexX = findOwnedChildCombatMap.Mouse.HexX;
                             unitHexSprite = findOwnedChildCombatMap.MapContainer.GetField(hexX, hexY, findOwnedChildCombatMap.ViewMapLevel).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                             if (unitHexSprite is not null && unitHexSprite.Unit.CombatPlayer == findOwnedChildCombatMap.SeatedCombatPlayer)
                             {
@@ -130,14 +128,14 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                                         }
                                     }
 
-                                    SetCurrentMove(-1);
+                                    SetCurrentMove(null);
                                     NormalizeSelection();
                                 }
                                 else
                                 {
                                     unitHexSprite.Unselect();
                                     DeleteMoveObject(index);
-                                    SetCurrentMove(MoveSettingsList.GetCount() - 1);
+                                    SelectLastMove();
                                     Update();
                                     NormalizeSelection();
                                 }
@@ -149,11 +147,9 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                         CombatMap containsCombatMap = Creator.GetEngine().CombatMap;
                         if (containsCombatMap.Mouse.Shift.Contains(ShiftStates.Control))
                         {
-                            // Off-map HexY == -1 skips GetField (docs/specs/deviations.md section 80).
-                            if (MoveSettingsList.GetCount() > 0 && containsCombatMap.Mouse.HexX != -1 && containsCombatMap.Mouse.HexY != -1)
+                            // A row off the map skips GetField (docs/specs/deviations.md section 80).
+                            if (MoveSettingsList.GetCount() > 0 && containsCombatMap.Mouse.Hex is (int hexX, int hexY))
                             {
-                                int hexY = containsCombatMap.Mouse.HexY;
-                                int hexX = containsCombatMap.Mouse.HexX;
                                 unitHexSprite = containsCombatMap.MapContainer.GetField(hexX, hexY, containsCombatMap.ViewMapLevel).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                                 if (unitHexSprite is not null && unitHexSprite.Unit.CombatPlayer == containsCombatMap.SeatedCombatPlayer)
                                 {
@@ -195,7 +191,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                                         }
                                         else
                                         {
-                                            SetCurrentMove(-1);
+                                            SetCurrentMove(null);
                                         }
                                     }
 
@@ -206,15 +202,13 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                         else
                         {
                             CombatMap getFieldCombatMap = Creator.GetEngine().CombatMap;
-                            if (getFieldCombatMap.Mouse.HexX != -1)
+                            if (getFieldCombatMap.Mouse.HexX != HexSpriteMapMouse.OffMap)
                             {
                                 if (TacticalBattleUnitHexSprite is not null)
                                 {
-                                    // Off-map HexY == -1 skips GetField while CurrentMove == -1 still enters ExecuteMoveSelection (docs/specs/deviations.md section 80).
-                                    if (getFieldCombatMap.Mouse.HexY != -1)
+                                    // A row off the map skips GetField while a click without a current move still enters ExecuteMoveSelection (docs/specs/deviations.md section 80).
+                                    if (getFieldCombatMap.Mouse.Hex is (int hexX, int hexY))
                                     {
-                                        int hexY = getFieldCombatMap.Mouse.HexY;
-                                        int hexX = getFieldCombatMap.Mouse.HexX;
                                         unitHexSprite = getFieldCombatMap.MapContainer.GetField(hexX, hexY, getFieldCombatMap.ViewMapLevel).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                                         CombatTargetTypes targets;
                                         if (TacticalBattleUnitHexSprite.SelectedAbility == -1)
@@ -282,10 +276,8 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         else
         {
             CombatMap unselectLocationCombatMap = Creator.GetEngine().CombatMap;
-            int hexY = unselectLocationCombatMap.Mouse.HexY;
-            int hexX = unselectLocationCombatMap.Mouse.HexX;
             // Off-map coordinates skip GetField while still unselecting (docs/specs/deviations.md section 80).
-            unitHexSprite = hexX != -1 && hexY != -1
+            unitHexSprite = unselectLocationCombatMap.Mouse.Hex is (int hexX, int hexY)
                 ? unselectLocationCombatMap.MapContainer.GetField(hexX, hexY, unselectLocationCombatMap.ViewMapLevel).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId)
                 : null;
             unselectLocationCombatMap.Selection.UnselectLocation();
@@ -420,23 +412,11 @@ public sealed class CombatUnitSelectionControl : MoveSelector
 
         unitHexSprite = TacticalBattleUnitHexSprite;
         combatMap.Mouse.CursorMode = 0;
-        if (combatMap.Mouse.HexX == -1)
+        if (unitHexSprite is null || combatMap.Mouse.Hex is not (int hexX, int hexY))
         {
             return;
         }
 
-        if (combatMap.Mouse.HexY == -1)
-        {
-            return;
-        }
-
-        if (unitHexSprite is null)
-        {
-            return;
-        }
-
-        int hexY = combatMap.Mouse.HexY;
-        int hexX = combatMap.Mouse.HexX;
         field = combatMap.MapContainer.GetField(hexX, hexY, combatMap.ViewMapLevel);
         if (combatMap.ExplorationEnabled && !field.GetExplored(combatMap.SeatedPlayer))
         {
@@ -614,16 +594,16 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     }
 
     // AoWTC.pas:2754
-    public override void SetCurrentMove(int moveIndex)
+    public override void SetCurrentMove(int? moveIndex)
     {
-        if (CurrentMove != -1 && TacticalBattleUnitHexSprite is not null)
+        if (CurrentMove is not null && TacticalBattleUnitHexSprite is not null)
         {
             TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = TacticalBattleUnitHexSprite;
             Creator.GetEngine().CombatMap.Selection.TriggerDeselectEvent(tacticalBattleUnitHexSprite);
         }
 
         base.SetCurrentMove(moveIndex);
-        if (CurrentMove != -1 && TacticalBattleUnitHexSprite is not null)
+        if (CurrentMove is not null && TacticalBattleUnitHexSprite is not null)
         {
             TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = TacticalBattleUnitHexSprite;
             Creator.GetEngine().CombatMap.Selection.TriggerSelectEvent(tacticalBattleUnitHexSprite);
@@ -683,7 +663,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     // AoWTC.pas:2770
     public MoveTypes GetMoveTypes()
     {
-        return CurrentMove != -1
+        return CurrentMove is not null
             ? ((TacticalBattleUnitHexSprite)CurrentMoveSettings!.MoveObject!).Unit.Troop.GetMoveTypes()
             : MoveTypes.None;
     }
@@ -734,7 +714,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
             }
             else
             {
-                SetCurrentMove(-1);
+                SetCurrentMove(null);
             }
 
             Update();
@@ -967,7 +947,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         DeactivateRangedPath();
         if (MoveSettingsList.GetCount() > 1)
         {
-            if (CurrentMove == -1)
+            if (CurrentMove is not { } currentMove)
             {
                 if (!AllPathsValid())
                 {
@@ -975,10 +955,8 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                     bool isExplored = !combatMap.ExplorationEnabled;
                     if (!isExplored)
                     {
-                        int hexY = combatMap.Mouse.HexY;
-                        int hexX = combatMap.Mouse.HexX;
                         // Off-map coordinates skip GetField (docs/specs/deviations.md section 80).
-                        isExplored = hexX != -1 && hexY != -1 && combatMap.MapContainer.GetField(hexX, hexY, combatMap.ViewMapLevel).GetExplored(combatMap.SeatedPlayer);
+                        isExplored = combatMap.Mouse.Hex is (int hexX, int hexY) && combatMap.MapContainer.GetField(hexX, hexY, combatMap.ViewMapLevel).GetExplored(combatMap.SeatedPlayer);
                     }
 
                     if (isExplored)
@@ -1006,8 +984,8 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                             }
                         }
 
-                        // Off-map HexY == -1 clears the path instead of calling CalculateMovePath (docs/specs/deviations.md section 80).
-                        if (((TacticalBattleUnitHexSprite)MoveSettingsList.GetMoveSettings(0).MoveObject!).Unit.GetLocked() || combatMap.Mouse.HexY == -1)
+                        // A row off the map clears the path instead of calling CalculateMovePath (docs/specs/deviations.md section 80).
+                        if (((TacticalBattleUnitHexSprite)MoveSettingsList.GetMoveSettings(0).MoveObject!).Unit.GetLocked() || combatMap.Mouse.HexY == HexSpriteMapMouse.OffMap)
                         {
                             MoveSettingsList.GetMoveSettings(0).Path.Clear();
                         }
@@ -1087,7 +1065,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                     CombatMap engineCombatMap = Creator.GetEngine().CombatMap;
                     int hexY = engineCombatMap.Mouse.HexY;
                     int hexX = engineCombatMap.Mouse.HexX;
-                    CalculateMovePath(CurrentMove, hexX.TruncateToSByte(), hexY.TruncateToSByte(), mapLevel: engineCombatMap.ViewMapLevel.TruncateToSByte());
+                    CalculateMovePath(currentMove, hexX.TruncateToSByte(), hexY.TruncateToSByte(), mapLevel: engineCombatMap.ViewMapLevel.TruncateToSByte());
                 }
             }
         }
@@ -1164,7 +1142,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
 
                                     int mouseHexY = getExploredCombatMap.Mouse.HexY;
                                     int mouseHexX = getExploredCombatMap.Mouse.HexX;
-                                    CalculateMovePath(CurrentMove, mouseHexX.TruncateToSByte(), mouseHexY.TruncateToSByte(), mapLevel: 0);
+                                    CalculateMovePath(CurrentMove!.Value, mouseHexX.TruncateToSByte(), mouseHexY.TruncateToSByte(), mapLevel: 0);
                                 }
                             }
                             else

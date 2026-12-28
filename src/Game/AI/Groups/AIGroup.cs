@@ -42,7 +42,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         Productions = new AIGroupProductionList(null) { Holder = CreationHolder() };
         GroupId = -1;
         Player = null;
-        IndependentRelation = -1;
+        IndependentRelation = RelationCode.None;
         ProcessPriority = 10;
         RecruitmentPriority = 10;
     }

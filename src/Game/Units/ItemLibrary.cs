@@ -46,7 +46,7 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
         Item item = (Item)child!;
         // { The original checks the world item ID, not the library ID. The port checks the
         // library ID, so no two library items share one. }
-        if (item.LibraryId <= 0 || FindLibraryId(item.LibraryId) is not null)
+        if (item.LibraryId is not { Value: > 0 } || FindLibraryId(item.LibraryId) is not null)
         {
             item.LibraryId = CreateUniqueLibraryId();
         }
@@ -115,7 +115,7 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
     }
 
     // Army.PAS:4897
-    public int CreateUniqueLibraryId()
+    public LibraryId CreateUniqueLibraryId()
     {
         do
         {
@@ -125,12 +125,12 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
                 _lastId = 0;
             }
         }
-        while (Items.FindIndex(_lastId, match: static (sought, item) => item.LibraryId == sought) >= 0);
-        return _lastId;
+        while (Items.FindIndex(_lastId, match: static (sought, item) => item.LibraryId?.Value == sought) >= 0);
+        return new LibraryId(_lastId);
     }
 
     // Army.PAS:4917
-    public Item? FindLibraryId(int libraryId) => Items.FindLast(item => item is not null && item.LibraryId == libraryId);
+    public Item? FindLibraryId(LibraryId? libraryId) => Items.FindLast(item => item is not null && item.LibraryId == libraryId);
 
     // Army.PAS:4946
     public Item CreateItem()

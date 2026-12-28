@@ -9,6 +9,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
 using Aow.Rtl.Host;
 namespace Aow.Game.Combat;
@@ -368,7 +369,7 @@ public class CombatUnit : CombatObject
             {
                 party = (Position & 0xF) <= 7 ? Combat.CombatData.Parties.GetParty((byte)(Position >>> 4)) : null;
 
-                if (party is null || party.Location.X != -1)
+                if (party is null || party.Location.IsPlaced)
                 {
                     sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
                     ArmyHexSprite? placed;
@@ -508,7 +509,7 @@ public class CombatUnit : CombatObject
     }
 
     // Combat.pas:1628
-    public override int ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+    public override void ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
     {
         UnitShowInfo info = default;
         // { Direct field receiver. }
@@ -519,16 +520,12 @@ public class CombatUnit : CombatObject
             info.Animation = UnitAnimation.Attack;
             info.Frame = frame;
             info.Looped = false;
-            return Troop.Show(x, y, lockedSurface: surface, info);
-        }
-        else
-        {
-            return -1;
+            _ = Troop.Show(x, y, lockedSurface: surface, info);
         }
     }
 
     // Combat.pas:1644
-    public override int ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+    public override void ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
     {
         UnitShowInfo info = default;
         // { Direct field receiver. }
@@ -539,11 +536,7 @@ public class CombatUnit : CombatObject
             info.Animation = UnitAnimation.Hit;
             info.Frame = frame;
             info.Looped = false;
-            return Troop.Show(x, y, lockedSurface: surface, info);
-        }
-        else
-        {
-            return -1;
+            _ = Troop.Show(x, y, lockedSurface: surface, info);
         }
     }
 

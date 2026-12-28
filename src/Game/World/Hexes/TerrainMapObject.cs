@@ -17,18 +17,17 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
     public override TerrainMapObjectResource Resource => GetResource<TerrainMapObjectResource>();
 
     // Terrain.pas:179
-    public override bool CanChangeTerrain(in HexSpriteSenderInfo info) => this == info.Sender || Resource.TerrainList.GetTerrain(info.HexNumber).Value is null || (GetMostFrequentMapFieldTerrainType(defaultValue: Resource.TerrainList.GetTerrain(info.HexNumber).ToOriginal(), mapLevel: Owner.Owner, hexX: StoredHexX, hexY: StoredHexY) == info.MapField.TerrainNumber && CanChangeOwnTerrain(info.HexNumber));
+    public override bool CanChangeTerrain(in HexSpriteSenderInfo info) => this == info.Sender || Resource.TerrainList.GetTerrain(info.HexNumber).Value is null || (GetMostFrequentMapFieldTerrainType(defaultValue: Resource.TerrainList.GetTerrain(info.HexNumber).Value, mapLevel: Owner.Owner, hexX: StoredHexX, hexY: StoredHexY) == info.MapField.TryGetTerrain() && CanChangeOwnTerrain(info.HexNumber));
 
     // Terrain.pas:195
     public override void ChangeTerrain(in HexSpriteTerrainInfo info)
     {
-        int terrainType = Resource.TerrainList.GetTerrain(info.HexNumber).ToOriginal();
-        if (terrainType >= 0 && terrainType != info.TerrainNumber)
+        if (Resource.TerrainList.GetTerrain(info.HexNumber).Value is { } terrainType && terrainType != info.TryGetTerrain())
         {
-            int newTerrainType = GetMostFrequentMapFieldTerrainType(defaultValue: Resource.TerrainList.GetTerrain(info.HexNumber).ToOriginal(), mapLevel: Owner.Owner, hexX: StoredHexX, hexY: StoredHexY);
+            TerrainType newTerrainType = GetMostFrequentMapFieldTerrainType(defaultValue: terrainType, mapLevel: Owner.Owner, hexX: StoredHexX, hexY: StoredHexY);
             if (newTerrainType != terrainType)
             {
-                TerrainMapObjectResource? replacement = FindTerrainResource(newTerrainType.TruncateToByte());
+                TerrainMapObjectResource? replacement = FindTerrainResource(newTerrainType.ToOriginal());
                 if (replacement is not null)
                 {
                     MapField oldOwner = Owner;

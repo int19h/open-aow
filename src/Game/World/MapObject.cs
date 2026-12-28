@@ -44,7 +44,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
     }
 
     // MAPOBJ.PAS:145
-    public override void SetTerrain(int index, int terrainNumber) => _resource.TerrainList.SetTerrain(index, terrainNumber: terrainNumber);
+    public override void SetTerrain(int index, FootprintCell<TerrainType> terrain) => _resource.TerrainList.SetTerrain(index, terrain: terrain);
 
     // MAPOBJ.PAS:150
     public override int TerrainCount => _resource.TerrainList.Count;
@@ -57,7 +57,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
     }
 
     // MAPOBJ.PAS:162
-    public override void SetOverlay(int index, int overlay) => _resource.TerrainList.SetOverlay(index, overlayNumber: overlay);
+    public override void SetOverlay(int index, FootprintCell<OverlayType> overlay) => _resource.TerrainList.SetOverlay(index, overlay: overlay);
 
     // MAPOBJ.PAS:167
     public override int OverlayCount => _resource.TerrainList.Count;

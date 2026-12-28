@@ -281,7 +281,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
     // Player.PAS:1622
     // { Original uses <> Count and assumes at least the independent player exists. }
     // The player of a race, and null when no player has the race.
-    public PlayerId? RaceToPlayer(int raceIndex) => PlayerId.FromOriginal(this.FindIndex(startIndex: 1, match: player => player.PlayerRace == raceIndex));
+    public PlayerId? RaceToPlayer(int? raceIndex) => PlayerId.FromOriginal(this.FindIndex(startIndex: 1, match: player => player.PlayerRace == raceIndex));
 
     // Player.PAS:1636
     public void SetNumberOfPlayers(byte playerCount)
@@ -305,7 +305,8 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
                 player.PlayerType = PlayerType.Independent;
             }
 
-            player.PlayerRace = (sbyte)(Count - 1);
+            // The independents, who come first, have no race.
+            player.PlayerRace = Count != 0 ? Count - 1 : null;
             player.SetArrayOwner(this, index: Count);
         }
 
@@ -336,7 +337,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         int limit = Count - 1;
         for (; index <= limit; index += 1)
         {
-            int availableIndex = available.IndexOf(this[index].PlayerRace);
+            int availableIndex = available.IndexOf(RaceNumber.ToOriginal(this[index].PlayerRace));
             if (availableIndex == -1)
             {
                 invalid.Add(index);
@@ -347,7 +348,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
             }
         }
 
-        int defaultRaceIndex = -1;
+        int? defaultRaceIndex = null;
         GamePack gamePack = GetEngine().GamePack;
         foreach (CatalogSlot<RaceResource> raceRow in CatalogSequence.Forward<RaceResource>(gamePack.RaceResources))
         {
@@ -367,12 +368,12 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         {
             if (available.Count == 0)
             {
-                this[invalid[index]].SetRace(defaultRaceIndex.TruncateToSByte());
+                this[invalid[index]].SetRace(defaultRaceIndex);
             }
             else
             {
                 int raceIndex = available[0];
-                this[invalid[index]].SetRace(raceIndex.TruncateToSByte());
+                this[invalid[index]].SetRace(raceIndex);
                 available.RemoveAt(0);
             }
         }
@@ -386,7 +387,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         while (isValid && playerNumber < Count)
         {
             Player player = this[playerNumber];
-            isValid = player.PlayerRace != -1 && races.GetRace(player.PlayerRace).Enabled;
+            isValid = player.PlayerRace is not null && races.GetRace(player.PlayerRace).Enabled;
             if (isValid)
             {
                 int otherPlayerNumber = 1;

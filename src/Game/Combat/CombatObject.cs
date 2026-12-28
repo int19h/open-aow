@@ -351,10 +351,14 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     }
 
     // Combat.pas:5993
-    public virtual int ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface) => 0;
+    public virtual void ShowAttackAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+    {
+    }
 
     // Combat.pas:5996
-    public virtual int ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface) => 0;
+    public virtual void ShowHitAnimation(int frame, int direction, int x, int y, in LockedSurface surface)
+    {
+    }
 
     // Combat.pas:5868
     public virtual int DoDamage(CombatObject? target, int damage)

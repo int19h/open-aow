@@ -80,7 +80,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
         switch (_step)
         {
             case Step.FindGuardTargets:
-                if (Group.GuardLocation.X == -1)
+                if (!Group.GuardLocation.IsPlaced)
                 {
                     Group.GuardLocation = Location;
                 }

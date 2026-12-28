@@ -10,7 +10,6 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 
 namespace Aow.Game.World.Terrain;
 
@@ -24,22 +23,18 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
     public RaisedMountainModes Mode { get; set; }
 
     public PlayerId? Player { get; set; } = PlayerId.Independent;
-    public int Duration { get; set; }
-    public int OriginalOverlay { get; set; }
+    // Null stays for ever, as the 0 of a new object does.
+    public int? Duration { get; set; } = 0;
+    // The overlay of the field before the spell. Null when it had none. The original starts with the overlay 0.
+    public OverlayType? OriginalOverlay { get; set; } = OverlayType.Mountain;
 
     // Mountain.pas:181
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
         Player = persister.OptionalPlayer("Player", value: Player, fallback: -1, width: IdWidth.SByte);
-        Duration = CountDomain.RequireLoaded(
-            persister,
-            field: "Duration",
-            value: persister.SByte("Duration", value: Duration.TruncateToSByte(), fallback: -1),
-            minimum: CountDomain.SignedDurationMinimum,
-            maximum: CountDomain.SignedDurationMaximum,
-            objectName: "RaisedMountain");
-        OriginalOverlay = persister.SByte("OriginalOverlay", value: OriginalOverlay.TruncateToSByte(), fallback: -1);
+        Duration = CountDomain.Duration(persister, field: "Duration", value: Duration, objectName: "RaisedMountain");
+        OriginalOverlay = persister.KeptOverlay("OriginalOverlay", value: OriginalOverlay, objectName: nameof(RaisedMountain));
     }
 
     // Mountain.pas:210
@@ -66,20 +61,21 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
     public void RestoreTerrain()
     {
         MapField field = Owner;
-        int overlay = OriginalOverlay;
+        OverlayType? overlay = OriginalOverlay;
         Dispose();
-        if (overlay > 0)
+        // The original asks "above 0", so the overlay 0, a mountain, does not come back either.
+        if (overlay is { } kept and not OverlayType.Mountain)
         {
-            GetEngine().StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TerrainNumber, overlayType: overlay);
+            GetEngine().StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TryGetTerrain(), overlayType: kept);
         }
     }
 
     // Mountain.pas:201
     public void NewTurn(PlayerId player)
     {
-        if (player == Player && Duration > 0)
+        if (player == Player && Duration is { } days && days > 0)
         {
-            Duration = CountDomain.StepDownSigned(Duration);
+            Duration = CountDomain.StepDownSigned(days);
             if (Duration == 0)
             {
                 RestoreTerrain();

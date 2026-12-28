@@ -193,7 +193,7 @@ public class AIGroupControl : EngineObject
             int locationY = groupLocation.Y;
             int locationMapLevel = groupLocation.MapLevel;
             Location = new MapCoordinate((sbyte)locationX, (sbyte)locationY, (sbyte)locationMapLevel);
-            if (Location.X != -1)
+            if (Location.IsPlaced)
             {
                 ArmyHexSprite = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(Location).GetArmyHexSprite();
                 (Army, Selection) = RetrieveGroupArmy(Location.X, Location.Y, mapLevel: Location.MapLevel);

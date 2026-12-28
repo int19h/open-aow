@@ -83,17 +83,18 @@ public partial class ExplorationSite : Structure
     }
 
     // ExploreS.pas:96
-    public override int GetTerrainTypeImage(int terrainType)
+    public override int GetTerrainTypeImage(TerrainType? terrainType)
     {
-        if (terrainType < 0 || !Explored || GetEngine().StrategicMap.Day == 0)
+        int terrainNumber = terrainType.ToOriginal();
+        if (terrainType is null || !Explored || GetEngine().StrategicMap.Day == 0)
         {
-            return terrainType;
+            return terrainNumber;
         }
         else
         {
-            int image = terrainType + 100;
+            int image = terrainNumber + 100;
             // The image file of a site holds sequences, and not every terrain has an explored one.
-            return Resource.ImageSequenceList!.GetImageSequence(image << 0) is not null ? image : terrainType;
+            return Resource.ImageSequenceList!.GetImageSequence(image << 0) is not null ? image : terrainNumber;
         }
     }
 
@@ -139,7 +140,7 @@ public partial class ExplorationSite : Structure
         int hexLevel3 = HexLevel;
         int hexX2 = HexX;
         _ = combat.AddArmy(armyHexSprite.Army, side: CombatSideIndex.Attacker, hexX2, hexY3, mapLevel: hexLevel3);
-        _ = combat.AddArmy(_defenders, side: CombatSideIndex.Defender, -1, -1, mapLevel: -1, position: 1);
+        _ = combat.AddArmy(_defenders, side: CombatSideIndex.Defender, MapCoordinate.None.X, MapCoordinate.None.Y, mapLevel: MapCoordinate.None.MapLevel, position: 1);
         combat.ExplorationSite = 1;
     }
 

@@ -442,7 +442,7 @@
           "CombatUnitSelectionControl._pathInvalid": 0,
           "CombatUnitSelectionControl._targetX": 0,
           "CombatUnitSelectionControl._targetY": 0,
-          "MoveSelector.CurrentMove": -1,
+          "MoveSelector.CurrentMove": null,
           "MoveSelector.IsDisposed": false,
           "MoveSelector.Map": null,
           "MoveSelector.MoveControlSettings": "$ref:$.CombatUnitSelectionControl._combatMoveSettings",

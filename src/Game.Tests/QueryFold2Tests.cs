@@ -9,6 +9,7 @@ using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
 using Aow.Game.World;
 using Aow.Game.World.Hexes;
+using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
 
 namespace Aow.Game.Tests;
@@ -122,23 +123,23 @@ public sealed class QueryFold2Tests
         Assert.Same(empty, terrain.FindCompatibleResource(terrainType: 3, overlayType: 1, decorationType: -1));
 
         TerrainMapObjectResource mismatched = Resource(terrainType: 3);
-        mismatched.TerrainList.SetOverlay(0, overlayNumber: 4);
+        mismatched.TerrainList.SetOverlay(0, overlay: OverlayType.Road);
         mismatched.AttachToEngineAfterChildren(EngineFixture.Engine);
         _ = list.AddChild(mismatched);
         _ = list.RemoveChild(empty);
         Assert.Null(terrain.FindCompatibleResource(terrainType: 3, overlayType: 1, decorationType: -1));
 
         TerrainMapObjectResource laterHexRejects = Resource(terrainType: 3);
-        laterHexRejects.TerrainList.SetOverlay(0, overlayNumber: 1);
-        laterHexRejects.TerrainList.SetOverlay(1, overlayNumber: 4);
+        laterHexRejects.TerrainList.SetOverlay(0, overlay: OverlayType.DenseVegetation);
+        laterHexRejects.TerrainList.SetOverlay(1, overlay: OverlayType.Road);
         laterHexRejects.AttachToEngineAfterChildren(EngineFixture.Engine);
         _ = list.AddChild(laterHexRejects);
         _ = list.RemoveChild(mismatched);
         Assert.Null(terrain.FindCompatibleResource(terrainType: 3, overlayType: 1, decorationType: -1));
 
         TerrainMapObjectResource noneThenMatch = Resource(terrainType: 3);
-        noneThenMatch.TerrainList.SetOverlay(0, overlayNumber: 1);
-        noneThenMatch.TerrainList.SetOverlay(1, overlayNumber: -2);
+        noneThenMatch.TerrainList.SetOverlay(0, overlay: OverlayType.DenseVegetation);
+        noneThenMatch.TerrainList.SetOverlay(1, overlay: FootprintCell<OverlayType>.Outside);
         noneThenMatch.AttachToEngineAfterChildren(EngineFixture.Engine);
         _ = list.AddChild(noneThenMatch);
         _ = list.RemoveChild(laterHexRejects);

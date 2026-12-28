@@ -182,7 +182,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     public int IndexOf(Hero hero) => _heroes.IndexOfChild(hero);
 
     // Hero.PAS:2470
-    public int IndexOfLibrary(string libraryName, int libraryId)
+    public int IndexOfLibrary(string libraryName, LibraryId? libraryId)
         => _heroes.FindLastIndex((libraryName, libraryId), match: static (sought, hero) =>
             hero.LibraryId == sought.libraryId && CompareText(hero.GetLibraryName(), sought.libraryName) == 0);
 
@@ -192,7 +192,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
         for (int i = _heroes.GetCount() - 1; i >= 0; i--)
         {
             Hero hero = _heroes[i];
-            if (hero is not null && hero.LibraryId != -1 && GetEngine().GamePack.HeroLibraries.FindHero(hero.LibraryName, hero.LibraryId) is null)
+            if (hero is not null && hero.LibraryId is not null && GetEngine().GamePack.HeroLibraries.FindHero(hero.LibraryName, hero.LibraryId) is null)
             {
                 if (hero.Owner is null)
                 {
@@ -200,7 +200,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
                 }
                 else
                 {
-                    hero.LibraryId = -1;
+                    hero.LibraryId = null;
                 }
             }
         }

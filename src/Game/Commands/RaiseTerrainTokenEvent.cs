@@ -62,8 +62,8 @@ public class RaiseTerrainTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenE
                         RaisedMountain mountain = resource.CreateResourceUser<RaisedMountain>();
                         mountain.Duration = CountDomain.FitSignedDuration(((GetEngine().StrategicMap.Random(11) - 5) / 5) + 3);
                         mountain.Player = caster.Player;
-                        mountain.OriginalOverlay = field.OverlayType.ToOriginal();
-                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: -1);
+                        mountain.OriginalOverlay = field.OverlayType;
+                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
                         if (GetEngine().StrategicMap.PlaceHex(mountain, walk.X, walk.Y, mapLevel: Location.MapLevel))
                         {
                             mountain.Mode |= RaisedMountainModes.Raising;

@@ -209,19 +209,19 @@ public sealed class QuantityWrapTests
 
     [Fact]
     [Trait("Category", FailBefore)]
-    public void PermanentEnchantmentReadsAsMinusOne()
+    public void PermanentEnchantmentHasNoDuration()
     {
         using Unit owner = new(null) { Holder = EngineFixture.Engine };
         BattleEnchantment enchantment = new(EngineFixture.Engine);
         UnitEnchantmentAbilityData data = new(null)
         {
             Holder = EngineFixture.Engine,
-            EnchantmentDuration = -1,
+            EnchantmentDuration = null,
             EnchantmentPlayerIndex = new CombatPlayerId(1),
             EnchantmentAbilityId = (ushort)AbilityId.Walking.Value,
         };
         owner.AddAbilityData(data);
-        Assert.Equal(-1, enchantment.GetDuration(owner));
+        Assert.Null(enchantment.GetDuration(owner));
     }
 
     [Fact]
@@ -663,7 +663,7 @@ public sealed class QuantityWrapTests
 
     private sealed class BattleEnchantment(EngineObject holder) : UnitEnchantmentAbility(null, holder, abilityId: AbilityId.Walking)
     {
-        public override int TotalDuration => 300;
+        public override int? TotalDuration => 300;
 
         public override DurationMode GetDurationMode() => DurationMode.CombatTurn;
     }

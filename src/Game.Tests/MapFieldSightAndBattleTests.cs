@@ -183,7 +183,7 @@ public sealed class MapFieldSightAndBattleTests
         public TestStructureResource() : base(null)
         {
             Holder = EngineFixture.Engine;
-            TerrainList.SetTerrain(0, terrainNumber: 1);
+            TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);
         }
     }
@@ -195,12 +195,12 @@ public sealed class MapFieldSightAndBattleTests
             Holder = EngineFixture.Engine;
             if (coverHex0)
             {
-                TerrainList.SetTerrain(0, terrainNumber: 1);
+                TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             }
 
             if (coverHex1)
             {
-                TerrainList.SetTerrain(1, terrainNumber: 1);
+                TerrainList.SetTerrain(1, terrain: TerrainType.Grass);
             }
 
             IEngineAttachment.WalkAttachToEngine(this, engine: EngineFixture.Engine);

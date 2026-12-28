@@ -136,10 +136,10 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
     public override bool CanPlaceOnHexSprite(HexSprite hexSprite) => base.CanPlaceOnHexSprite(hexSprite) || hexSprite is CombatRoad;
 
     // CombatStructure.pas:247
-    public override bool ValidTerrainType(int terrainType) => true;
+    public override bool ValidTerrainType(TerrainType? terrainType) => true;
 
     // CombatStructure.pas:237
-    public override int GetTerrainTypeImage(int terrainType) => terrainType == 3 ? 20 : (byte)terrainType is (byte)Map.TerrainType.Wasteland or (byte)Map.TerrainType.Dirt ? 40 : 0;
+    public override int GetTerrainTypeImage(TerrainType? terrainType) => terrainType is Map.TerrainType.Snow ? 20 : terrainType is Map.TerrainType.Wasteland or Map.TerrainType.Dirt ? 40 : 0;
 
     // CombatStructure.pas:244
     public override void ShowShadow(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)

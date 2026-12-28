@@ -55,15 +55,15 @@ public class AIMoveControlSettings : EngineObject
         base.Clear();
         MovePointsMax = 175;
         QuickMovePointsMax = 300;
-        BoardingPoint = BoardingPoint with { X = -1 };
-        ArrivalPoint = ArrivalPoint with { X = -1 };
-        TransportSource = TransportSource with { X = -1 };
+        BoardingPoint = BoardingPoint.Cleared();
+        ArrivalPoint = ArrivalPoint.Cleared();
+        TransportSource = TransportSource.Cleared();
         TransportDestination = GateSwitches.EmulateOriginalBugs
-            ? TransportDestination with { Y = -1 }
-            : TransportDestination with { X = -1 };
+            ? TransportDestination with { Y = MapCoordinate.None.Y }
+            : TransportDestination.Cleared();
         MovePoints = -1;
         TransportPath.Clear();
-        Destination = new MapCoordinate(-1, -1, -1);
+        Destination = MapCoordinate.None;
         Selection = 0;
     }
 

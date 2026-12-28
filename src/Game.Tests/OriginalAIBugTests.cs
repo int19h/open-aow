@@ -153,7 +153,7 @@ public sealed class OriginalAIBugTests
         Assert.Equal(emulatesOriginalBugs ? 3 : 0, actual: GetRemainingStrength(cooperation));
         SetRemainingStrength(cooperation, strength: 0);
         cooperation.SetCooperateStrength(DamageType.Fire, strength: 7);
-        cooperation.Superiority = -1;
+        cooperation.Superiority = null;
         _ = cooperation.Activate(groupControl);
         Assert.Equal(expectedComplete, actual: cooperation.Complete);
         Assert.Equal(emulatesOriginalBugs ? 0 : 7, actual: GetRemainingStrength(cooperation));
@@ -266,12 +266,12 @@ public sealed class OriginalAIBugTests
         SetField(production, name: "_control", value: groupControl);
         SetRemainingStrength(production, strength: 1);
         using TestUnit unit = CreateUnit();
-        int rosterPriority = RosterTables.GetUnitIndexAIPriority(unit.UnitResource.UnitResourceIndex(), player: groupControl.Group.Player, relation: groupControl.Group.IndependentRelation, engine: EngineFixture.Engine);
-        Assert.Equal(-1, actual: rosterPriority);
+        int? rosterPriority = RosterTables.GetUnitIndexAIPriority(unit.UnitResource.UnitResourceIndex(), player: groupControl.Group.Player, relation: groupControl.Group.IndependentRelation, engine: EngineFixture.Engine);
+        Assert.Null(rosterPriority);
 
-        int priority = production.UnitProductionPriority(unit);
+        int? priority = production.UnitProductionPriority(unit);
 
-        Assert.Equal(emulatesOriginalBugs ? -1 : rosterPriority - 1, actual: priority);
+        Assert.Equal(emulatesOriginalBugs ? null : RosterTables.NoPriority - 1, actual: priority);
     }
 
     [Theory]

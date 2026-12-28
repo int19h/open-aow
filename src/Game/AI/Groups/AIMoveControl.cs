@@ -337,10 +337,10 @@ public sealed class AIMoveControl : EngineObject
         if (SettingsOrNull is not null)
         {
             Settings.MovePoints = -1;
-            Settings.TransportSource = Settings.TransportSource with { X = -1 };
-            Settings.TransportDestination = Settings.TransportDestination with { X = -1 };
-            Settings.BoardingPoint = Settings.BoardingPoint with { X = -1 };
-            Settings.ArrivalPoint = Settings.ArrivalPoint with { X = -1 };
+            Settings.TransportSource = Settings.TransportSource.Cleared();
+            Settings.TransportDestination = Settings.TransportDestination.Cleared();
+            Settings.BoardingPoint = Settings.BoardingPoint.Cleared();
+            Settings.ArrivalPoint = Settings.ArrivalPoint.Cleared();
             Settings.Status = AIMoveControlStatus.Processing;
             _movePointTable = Settings.MovePointTable;
             Troop? transporter = Settings.Transporter;

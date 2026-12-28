@@ -84,7 +84,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
         using PublishedMapSession session = new(MapName);
         session.Map.Activate();
         // The save of the owner: the ice stands under the bridge and has no timer.
-        _ = session.Map.ChangeTerrain(null, s_ownersBridge.X, s_ownersBridge.Y, mapLevel: Underground, radius: 0, terrainType: TerrainType.UndergroundIce.ToOriginal());
+        _ = session.Map.ChangeTerrain(null, s_ownersBridge.X, s_ownersBridge.Y, mapLevel: Underground, radius: 0, terrainType: TerrainType.UndergroundIce);
         session.SaveAndReload();
         MapField bridge = FieldAt(session, location: s_ownersBridge);
         Assert.Equal((TerrainType.UndergroundIce, OverlayType.Bridge), (bridge.Terrain, bridge.OverlayType));
