@@ -102,7 +102,7 @@ public class AIProductionLocationFinder : AIGroupTask
                 ProductionControl = control,
                 Location = target.Location,
                 MovePoints = target.MovePoints,
-                TransporterId = target.TransporterId
+                Transporter = target.Transporter
             };
             if (_mode.Contains(Modes.CalculateMovePathBfs))
             {

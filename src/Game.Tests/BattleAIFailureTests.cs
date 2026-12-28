@@ -25,7 +25,7 @@ public sealed class BattleAIFailureTests(ITestOutputHelper output)
         public int FailureCount { get; private set; }
 
         // The combat player whose turn failed, and whether another player had a turn after it.
-        public int? FailedPlayer { get; private set; }
+        public CombatPlayerId? FailedPlayer { get; private set; }
 
         public bool HasNextPlayer { get; private set; }
 

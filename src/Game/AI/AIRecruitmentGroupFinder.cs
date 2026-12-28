@@ -96,7 +96,7 @@ public class AIRecruitmentGroupFinder : AIGroupTask
                         Group = troop.Group,
                         Location = target.Location,
                         MovePoints = target.MovePoints,
-                        TransporterId = target.TransporterId
+                        Transporter = target.Transporter
                     };
                     if (_mode.Contains(Modes.CalculateMovePathBfs))
                     {

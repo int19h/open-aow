@@ -25,7 +25,9 @@ public class UnitSelector : IDisposable
     public int Selection { get; private set; }
     public bool IsCanceled { get; }
     public int Selectable { get; private set; }
-    public int SourceUnitId { get; private set; }
+
+    /// <summary>The unit whose ability asks for a target. It can leave the game while the player chooses.</summary>
+    public Troop? SourceUnit { get; private set; }
 
     private event EventHandler? Selected;
     private event EventHandler? Canceled;
@@ -51,7 +53,7 @@ public class UnitSelector : IDisposable
     {
         if (source is not null)
         {
-            SourceUnitId = source.UnitId;
+            SourceUnit = source;
             Player = source.Player;
         }
 

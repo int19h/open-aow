@@ -232,7 +232,7 @@ public sealed class SessionOriginalBug524Tests
         map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Email);
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.SeatedPlayer))!.SetValue(map, value: PlayerId.Player2);
         PbemPlayerControl control = (PbemPlayerControl)map.PlayerControl;
-        map.TurnOrder.Add(1);
+        map.TurnOrder.Add(PlayerId.Player1);
 
         map.SynchronizeBegin();
         try

@@ -28,8 +28,8 @@ public sealed partial class CombatData
         base.PersistFields(persister);
         Location = persister.Coordinate(name: "Location", value: Location, width: CoordinateWidth.Int32);
         ImmunityTypes = persister.Set("ImmunityTypes", value: ImmunityTypes);
-        AttackerPlayer = persister.Narrow<sbyte>("AttackerPlayer", persister.UnsignedByte(name: "AttackerPlayer", value: AttackerPlayer));
-        DefenderPlayer = persister.Narrow<sbyte>("DefenderPlayer", persister.UnsignedByte(name: "DefenderPlayer", value: DefenderPlayer));
+        AttackerPlayer = persister.Id("AttackerPlayer", value: AttackerPlayer, width: IdWidth.UnsignedByte);
+        DefenderPlayer = persister.Id("DefenderPlayer", value: DefenderPlayer, width: IdWidth.UnsignedByte);
         CombatResult = persister.RawByte("CombatResult", value: CombatResult.TruncateToByte());
         Round = persister.Int32("Round", value: Round);
         persister.Object("Players", objectValue: Players);
@@ -37,10 +37,10 @@ public sealed partial class CombatData
         persister.Object("Parties", objectValue: Parties);
         Header = persister.String("Header", value: Header);
         AttackerLocation = persister.Coordinate(name: "AttackerLocation", value: AttackerLocation, width: CoordinateWidth.Int32);
-        DefeatedLeadersDefault = persister.ByteList(name: "DefeatedLeaders", list: DefeatedLeaders, defaultValue: DefeatedLeadersDefault);
-        TurnOrderDefault = persister.ByteList(name: "TurnOrder", list: TurnOrder, defaultValue: TurnOrderDefault);
+        DefeatedLeadersDefault = persister.ByteIdList(name: "DefeatedLeaders", list: DefeatedLeaders, defaultValue: DefeatedLeadersDefault);
+        TurnOrderDefault = persister.ByteIdList(name: "TurnOrder", list: TurnOrder, defaultValue: TurnOrderDefault);
         WallType = persister.RawByte("WallType", value: WallType.TruncateToByte());
         WallBreached = persister.Boolean("WallBreached", value: WallBreached);
-        InvolvedLeadersDefault = persister.ByteList(name: "InvolvedLeaders", list: InvolvedLeaders, defaultValue: InvolvedLeadersDefault);
+        InvolvedLeadersDefault = persister.ByteIdList(name: "InvolvedLeaders", list: InvolvedLeaders, defaultValue: InvolvedLeadersDefault);
     }
 }

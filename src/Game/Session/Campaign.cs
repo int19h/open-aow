@@ -178,8 +178,8 @@ public class Campaign : EngineObject
             {
                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(GetEngine().GamePack.SpellControl.RegisteredSpells))
                 {
-                    int spellId = spellRow.Slot;
-                    Spell? spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(spellId)];
+                    SpellId spellId = SpellId.FromInt32(spellRow.Slot);
+                    Spell? spell = GetEngine().GamePack.SpellControl[spellId];
                     bool isLearnable = spell is not null && spell.SpellLevel <= level;
                     if (isLearnable)
                     {

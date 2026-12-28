@@ -866,7 +866,7 @@ public sealed partial class PersistEquivalenceTests
         item.AddAbilityData(new HealingAbilityData(null) { Holder = EngineFixture.Engine, Enabled = true });
         item.AddAbilityData(new DispelMagicAbilityData(null) { Holder = EngineFixture.Engine, Enabled = true, Level = 2 });
         item.AddAbilityData(new PossessedAbilityData(null) { Holder = EngineFixture.Engine, SourceExperience = 300 });
-        item.AddAbilityData(new CommandedAbilityData(null) { Holder = EngineFixture.Engine, AbilityId = AbilityId.FromInt32(33), CommandAbilityId = AbilityId.Entangle, SourceId = 2, OriginalCombatPlayer = 1 });
+        item.AddAbilityData(new CommandedAbilityData(null) { Holder = EngineFixture.Engine, AbilityId = AbilityId.FromInt32(33), CommandAbilityId = AbilityId.Entangle, SourceId = 2, OriginalCombatPlayer = new CombatPlayerId(1) });
         return item;
     }
 
@@ -1133,8 +1133,8 @@ public sealed partial class PersistEquivalenceTests
         {
             Holder = EngineFixture.Engine,
             GroupId = 0,
-            TransporterId = 0,
-            LeaderId = 0,
+            StoredTransporterId = 0,
+            StoredLeaderId = 0,
             Player = PlayerId.Independent,
             IndependentRelation = 0,
             ProcessPriority = 0,
@@ -1149,8 +1149,8 @@ public sealed partial class PersistEquivalenceTests
             {
                 Holder = EngineFixture.Engine,
                 GroupId = int.MinValue,
-                TransporterId = int.MaxValue,
-                LeaderId = int.MinValue,
+                StoredTransporterId = int.MaxValue,
+                StoredLeaderId = int.MinValue,
                 Player = null,
                 IndependentRelation = sbyte.MinValue,
                 ProcessPriority = 255,

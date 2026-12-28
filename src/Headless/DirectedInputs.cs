@@ -483,9 +483,9 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             {
                 Holder = spellObject.CreationHolder(),
                 CasterSpellId = dispelSpell,
-                CasterSourceId = hero.UnitId
+                CasterUnit = hero,
+                Enchantment = target,
             };
-            caster.SetEnchantmentId(target.EnchantmentId);
             caster.SetDispelChance(75);
             if (caster.GetMana() is { } mana)
             {

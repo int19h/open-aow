@@ -47,7 +47,7 @@ public class StrikeCombatAction(CustomNode? owner) : DamageCombatAction(owner)
         {
             _ = GetEngine().GamePack.AbilityControl[AbilityId.Entangled].Expand(entangledTarget.Troop);
             UnitEnchantmentAbilityData? data = entangledTarget.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.Entangled);
-            data?.EnchantmentPlayerIndex = CombatPlayerId.FromOriginal(source.CombatPlayer);
+            data?.EnchantmentPlayerIndex = source.CombatPlayer;
         }
     }
 

@@ -362,8 +362,8 @@ public sealed class Issue677EmailTests
                 second.PlayerType = PlayerType.Human;
                 second.Status = PlayerStatus.Playing;
                 map.TurnOrder.Clear();
-                map.TurnOrder.Add(1);
-                map.TurnOrder.Add(2);
+                map.TurnOrder.Add(PlayerId.Player1);
+                map.TurnOrder.Add(PlayerId.Player2);
                 first.PbemSettings.Status = PbemPlayerStatuses.Playing;
                 first.PbemSettings.EmailGame.Name = "Autumn";
                 map.ConnectionType = PlayerConnectionType.Email;

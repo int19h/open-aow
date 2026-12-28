@@ -241,15 +241,15 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
         CombatMap combatMap = UI.Engine.CombatMap;
         for (int i = 0, last = combatMap.Combat.CombatData.TurnOrder.Count - 1; i <= last; i++)
         {
-            int turnOrder = combatMap.Combat.CombatData.TurnOrder[i];
-            TacticalBattlePlayer player = combatMap.Players.GetPlayers((sbyte)turnOrder);
+            CombatPlayerId combatPlayer = combatMap.Combat.CombatData.TurnOrder[i];
+            TacticalBattlePlayer player = combatMap.Players.GetPlayers(combatPlayer);
             int race = UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace;
             if (race == -1)
             {
                 race = 12;
             }
             ImageDraw.Required(UI.Graphics.TaskBar, index: race + 32).ShowClipped(CombatPlayerIndicatorFrame.WinLeft + 3 + (position * 5), CombatPlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
-            if (combatMap.Combat.CombatData.TurnOrder[i] == combatMap.CurrentCombatPlayer)
+            if (combatPlayer == combatMap.CurrentCombatPlayer)
             {
                 CombatCurrentPlayerImage.WinLeft = CombatPlayerIndicatorFrame.WinLeft + 2 + (position * 5);
                 CombatCurrentPlayerImage.WinTop = CombatPlayerIndicatorFrame.WinTop + 11;
@@ -461,9 +461,9 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     public void AutoCombatCheckBoxChange()
     {
         CombatMap combatMap = UI.Engine.CombatMap;
-        if (combatMap.SeatedCombatPlayer > -1)
+        if (combatMap.SeatedCombatPlayer is { } seated)
         {
-            combatMap.Players.GetPlayers(combatMap.SeatedCombatPlayer).SetAuto(AutoCombatCheckBox.Checked);
+            combatMap.Players.GetPlayers(seated).SetAuto(AutoCombatCheckBox.Checked);
         }
     }
 

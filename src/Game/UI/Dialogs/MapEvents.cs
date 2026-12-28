@@ -921,8 +921,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     {
         dialog.ClearCaster();
         dialog.Caster = caster;
-        Hero? hero = dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(dialog.Caster.CasterSourceId);
-        if (hero is null)
+        if (dialog.Caster.Source is not Hero hero)
         {
             dialog.Window.Visible = false;
             dialog.ClearCaster();

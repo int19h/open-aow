@@ -1088,12 +1088,12 @@ public sealed class RandomBattleMapGenerator
         while (!(slot != 8 && targetHexSprite is null));
         _ = combatMap.PlaceHex(unitHexSprite, hexX, hexY, mapLevel: 0);
         CombatMap engineCombatMap = Creator.GetEngine().CombatMap;
-        if (HexGeometry.DeltaHexToHexNumber(engineCombatMap.Combat.CombatData.Location.X, engineCombatMap.Combat.CombatData.Location.Y, engineCombatMap.Combat.CombatData.AttackerLocation.X, engineCombatMap.Combat.CombatData.AttackerLocation.Y) == position && engineCombatMap.Players.GetPlayers(unitHexSprite.Unit.CombatPlayer).LastX == 0)
+        if (HexGeometry.DeltaHexToHexNumber(engineCombatMap.Combat.CombatData.Location.X, engineCombatMap.Combat.CombatData.Location.Y, engineCombatMap.Combat.CombatData.AttackerLocation.X, engineCombatMap.Combat.CombatData.AttackerLocation.Y) == position && engineCombatMap.Players.GetPlayers(unitHexSprite.Unit.CombatPlayer!.Value).LastX == 0)
         {
             int unitHexX = unitHexSprite.HexX;
-            engineCombatMap.Players.GetPlayers(unitHexSprite.Unit.CombatPlayer).LastX = unitHexX;
+            engineCombatMap.Players.GetPlayers(unitHexSprite.Unit.CombatPlayer!.Value).LastX = unitHexX;
             int unitHexY = unitHexSprite.HexY;
-            engineCombatMap.Players.GetPlayers(unitHexSprite.Unit.CombatPlayer).LastY = unitHexY;
+            engineCombatMap.Players.GetPlayers(unitHexSprite.Unit.CombatPlayer!.Value).LastY = unitHexY;
         }
         return direction;
     }

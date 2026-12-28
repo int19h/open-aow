@@ -1,6 +1,7 @@
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 
@@ -271,8 +272,8 @@ public sealed class CombatEstimateCacheTests
     {
         using EmulatedOriginalBugs emulation = new(isOn: false);
         using FastBattle battle = new(null) { Holder = EngineFixture.Engine };
-        _ = new CombatPlayer(battle.CombatData.Players) { SideIndex = 0, Player = 1 };
-        _ = new CombatPlayer(battle.CombatData.Players) { SideIndex = 1, Player = 2 };
+        _ = new CombatPlayer(battle.CombatData.Players) { SideIndex = 0, Player = PlayerId.Player1 };
+        _ = new CombatPlayer(battle.CombatData.Players) { SideIndex = 1, Player = PlayerId.Player2 };
         DamageableObject first = AddObject(battle, id: 1, position: 1, side: 0);
         DamageableObject second = AddObject(battle, id: 2, position: 2, side: 0);
         DamageableObject target = AddObject(battle, id: 3, position: 3, side: 1);
@@ -294,10 +295,10 @@ public sealed class CombatEstimateCacheTests
         _ = first.GetTargetPriority();
         Assert.Equal(12, first.GetTargetStrength());
 
-        target.SetCombatPlayer(0);
+        target.SetCombatPlayer(new CombatPlayerId(0));
         battle.ObjectSideChanged(target);
         AssertCombatCaches(first, second, target);
-        target.SetCombatPlayer(1);
+        target.SetCombatPlayer(new CombatPlayerId(1));
         battle.ObjectSideChanged(target);
         AssertCombatCaches(first, second, target);
         first.RemoveTarget(target);
@@ -326,7 +327,7 @@ public sealed class CombatEstimateCacheTests
             Position = position,
             HitPointsValue = 10,
         };
-        result.SetCombatPlayer(side);
+        result.SetCombatPlayer(new CombatPlayerId(side));
         battle.CombatData.AddObject(result);
         return result;
     }

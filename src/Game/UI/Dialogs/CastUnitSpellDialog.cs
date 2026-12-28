@@ -3,7 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
@@ -115,8 +114,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
     public void FaceFramePreDraw(LockedSurface surface)
     {
         Rect faceRectangle = default;
-        Troop? casterUnit = UI.Engine.StrategicMap.UnitControl.FindUnit(Caster.CasterSourceId);
-        if (casterUnit is not null)
+        if (Caster.CasterUnit is { IsInUnitControl: true } casterUnit)
         {
             if (casterUnit.GetFace() is not null)
             {

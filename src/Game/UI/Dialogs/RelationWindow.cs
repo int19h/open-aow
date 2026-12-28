@@ -124,7 +124,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     public PlayerId? SelectedPlayer { get; private set; } = PlayerId.Independent;
     public int SelectedRace { get; private set; }
     // RelationWindowCreate sets the four lists.
-    public List<int> Players { get; private set; } = null!;
+    public List<PlayerId> Players { get; private set; } = null!;
     public List<int> Races { get; private set; } = null!;
     public List<Image> SlotImages { get; private set; } = null!;
     public List<CheckBox> SlotCheckBoxes { get; private set; } = null!;
@@ -138,16 +138,18 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     // An index outside 0..47 throws.
     private UIComponent ControlAt(int slotIndex) => slotIndex is >= 0 and < 24 ? SlotImages[slotIndex] : SlotCheckBoxes[slotIndex - 24];
 
+    private int IndexOf(PlayerId? player) => player is PlayerId id ? Players.IndexOf(id) : -1;
+
     // AoWRelations.pas:221
     public void FillPlayers()
     {
         Players.Clear();
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        for (int playerNumber = 1, last = strategicMap.Players.GetCount() - 1; playerNumber <= last; playerNumber++)
+        foreach (PlayerId player in strategicMap.Players.GameIds)
         {
-            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)playerNumber)) is not null && strategicMap.Players.GetPlayers(playerNumber).Status == PlayerStatus.Playing)
+            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(player) is not null && strategicMap.Players.GetPlayers(player).Status == PlayerStatus.Playing)
             {
-                Players.Add(playerNumber);
+                Players.Add(player);
             }
         }
 
@@ -158,7 +160,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             {
                 check.Visible = true;
                 check.ToolTipText.Clear();
-                int player = Players[checkNumber - 1];
+                PlayerId player = Players[checkNumber - 1];
                 string name = UI.Engine.StrategicMap.Players.GetPlayers(player).GetName();
                 _ = check.ToolTipText.Add(name);
             }
@@ -168,7 +170,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        int indexOf = Players.IndexOf(PlayerIdExtensions.ToOriginal(UI.Engine.StrategicMap.SeatedPlayer));
+        int indexOf = IndexOf(UI.Engine.StrategicMap.SeatedPlayer);
         PlayerGlow.Alignment.LeftOffset = (indexOf * 51) - 37 + 51;
         PlayerGlow.Aligned = false;
     }
@@ -221,7 +223,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             playerCheck.Checked = true;
         }
 
-        int index = Players.IndexOf(PlayerIdExtensions.ToOriginal(UI.Engine.StrategicMap.SeatedPlayer));
+        int index = IndexOf(UI.Engine.StrategicMap.SeatedPlayer);
         UIComponent seated = ControlAt(index + 24);
         if (seated is CheckBox seatedCheck)
         {
@@ -358,7 +360,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         ResetChecks();
         SelectedPlayer = player;
         SelectedRace = -1;
-        SelectedIndex = Players.IndexOf(PlayerIdExtensions.ToOriginal(player));
+        SelectedIndex = IndexOf(player);
         if (SelectedIndex != -1)
         {
             CheckBox check = SlotCheckBoxes[SelectedIndex];
@@ -376,7 +378,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             if (playerSlot < Players.Count)
             {
                 image.Visible = true;
-                image.CurrentImage = Players[playerSlot] == PlayerIdExtensions.ToOriginal(player) ? 2 : playerSlot > Races.Count ? 0 : 1;
+                image.CurrentImage = Players[playerSlot] == player ? 2 : playerSlot > Races.Count ? 0 : 1;
             }
             else
             {
@@ -392,12 +394,12 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                         StrategicMap strategicMap = UI.Engine.StrategicMap;
                         if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(SelectedPlayer) is not null)
                         {
-                            int playerLocal = Players[playerSlot];
-                            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)playerLocal)) is not null)
+                            PlayerId playerLocal = Players[playerSlot];
+                            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(playerLocal) is not null)
                             {
-                                if (strategicMap.Players.GetPlayers(SelectedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)playerLocal)) is not null)
+                                if (strategicMap.Players.GetPlayers(SelectedPlayer).GetFirstDaySeen(playerLocal) is not null)
                                 {
-                                    DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: PlayerId.FromOriginal((sbyte)playerLocal));
+                                    DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: playerLocal);
                                     _ = image.ToolTipText.Add(UI.Engine.TranslateResourceString(GameTables.DiplomaticRelationTexts[(int)diplomaticRelation]));
                                 }
                             }
@@ -505,12 +507,12 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             {
                 case 1:
                     image.ToolTipText.Clear();
-                    int player = Players[playerSlot];
-                    if (UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)player)) is not null)
+                    PlayerId player = Players[playerSlot];
+                    if (UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).GetFirstDaySeen(player) is not null)
                     {
-                        Status playerRelation = UI.Engine.StrategicMap.Races.GetRace(SelectedRace).GetPlayerRelation(PlayerId.FromOriginal((sbyte)player));
+                        Status playerRelation = UI.Engine.StrategicMap.Races.GetRace(SelectedRace).GetPlayerRelation(player);
                         string status = UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)playerRelation]);
-                        int playerRelationValue = UI.Engine.StrategicMap.Races.GetRace(SelectedRace).GetPlayerRelationValue(PlayerId.FromOriginal((sbyte)player));
+                        int playerRelationValue = UI.Engine.StrategicMap.Races.GetRace(SelectedRace).GetPlayerRelationValue(player);
                         _ = image.ToolTipText.Add($"{status} ({playerRelationValue.ToString(CultureInfo.InvariantCulture)}%)");
                     }
 
@@ -616,11 +618,11 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         {
             if (_action is null)
             {
-                ShowPlayerActions(PlayerId.FromOriginal((sbyte)Players[slot]));
+                ShowPlayerActions(Players[slot]);
             }
             else
             {
-                HighlightPlayer(PlayerId.FromOriginal((sbyte)Players[slot]));
+                HighlightPlayer(Players[slot]);
             }
         }
     }
@@ -657,19 +659,19 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         UIComponent component = sender;
         if (slot < Players.Count)
         {
-            sbyte playerNumber = (sbyte)Players[slot];
+            PlayerId playerId = Players[slot];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(PlayerId.FromOriginal(playerNumber)) is null)
+            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(playerId) is null)
             {
                 ImageDraw.Required(UI.Graphics.RelationWindow, index: 28).ShowClipped(component.WinLeft, component.WinTop, lockedSurface: surface);
             }
             else
             {
                 Rect faceRectangle = new(component.WinLeft + 1, component.WinTop + 1, component.WinLeft + component.WinWidth - 1, component.WinTop + component.WinHeight - 1);
-                strategicMap.Players.GetPlayers(playerNumber).GetFace()?.ShowStretched(faceRectangle, lockedSurface: surface);
+                strategicMap.Players.GetPlayers(playerId).GetFace()?.ShowStretched(faceRectangle, lockedSurface: surface);
             }
 
-            Player? player = UI.Engine.StrategicMap.Players.GetPlayers(playerNumber);
+            Player? player = UI.Engine.StrategicMap.Players.GetPlayers(playerId);
             ImageDraw.Required(UI.Graphics.RelationWindow, index: player.PlayerRace + 16).ShowClipped(component.WinLeft, component.WinTop, lockedSurface: surface);
         }
     }
@@ -708,17 +710,17 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         Image component = sender;
         if (Players.Count > slot && slot != SelectedIndex)
         {
-            int player = Players[slot];
+            PlayerId player = Players[slot];
             if (SelectedPlayer is not null)
             {
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
                 if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(SelectedPlayer) is not null)
                 {
-                    if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)player)) is not null)
+                    if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFirstDaySeen(player) is not null)
                     {
-                        if (strategicMap.Players.GetPlayers(SelectedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)player)) is not null)
+                        if (strategicMap.Players.GetPlayers(SelectedPlayer).GetFirstDaySeen(player) is not null)
                         {
-                            DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: PlayerId.FromOriginal((sbyte)player));
+                            DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: player);
                             int image = relation != DiplomaticRelation.Unknown ? (int)relation + 8 : 50;
                             ImageDraw.Required(UI.Graphics.RelationWindow, index: image).Show(component.WinLeft, component.WinTop + 8, lockedSurface: surface);
                         }
@@ -728,9 +730,9 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             else
             {
                 StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-                if (engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)player)) is not null)
+                if (engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).GetFirstDaySeen(player) is not null)
                 {
-                    Status playerRelation = engineStrategicMap.Races.GetRace(SelectedRace).GetPlayerRelation(PlayerId.FromOriginal((sbyte)player));
+                    Status playerRelation = engineStrategicMap.Races.GetRace(SelectedRace).GetPlayerRelation(player);
                     ImageDraw.Required(UI.Graphics.RelationWindow, index: (int)playerRelation + 11).ShowClipped(component.WinLeft, component.WinTop + 8, lockedSurface: surface);
                 }
             }

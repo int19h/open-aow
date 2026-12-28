@@ -115,13 +115,13 @@ public sealed class ReadabilityReachTests
         CastSpellAIPlayerAction action = new(null) { Holder = EngineFixture.Engine };
         try
         {
-            List<int> pending = Field<List<int>>(action, name: "_pendingHeroes");
-            pending.Add(hero.UnitId);
+            List<Hero> pending = Field<List<Hero>>(action, name: "_pendingHeroes");
+            pending.Add(hero);
             SetEnum(action, name: "_step", enumName: "FinishCastingHeroes");
             action.ProcessStates();
             Assert.Empty(pending);
 
-            pending.Add(hero.UnitId);
+            pending.Add(hero);
             SetEnum(action, name: "_step", enumName: "PrefetchIdleHeroes");
             action.ProcessStates();
             Assert.Empty(pending);
@@ -130,7 +130,7 @@ public sealed class ReadabilityReachTests
             AICastSpellAction cast = new(null)
             {
                 Holder = EngineFixture.Engine,
-                SourceUnitId = hero.UnitId,
+                Source = hero,
                 SpellId = SpellId.FromInt32(1),
                 Priority = 10,
             };

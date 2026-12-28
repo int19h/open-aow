@@ -135,7 +135,7 @@ public sealed class OriginalDialogBugTests
         SetProperty(graphics, nameof(UIGraphics.EndScene), endScene);
         Player player = scope.Map.Players.GetPlayers(PlayerId.Player1);
         player.PlayerRace = 0;
-        SetProperty(dialog, nameof(ResultsWindow.Players), new List<byte> { (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player1) });
+        SetProperty(dialog, nameof(ResultsWindow.Players), new List<PlayerId> { PlayerId.Player1 });
         dialog.StrengthCheckBox.Checked = true;
         SetField(dialog, "_maxStrength", 17);
         SetField(dialog, "_maxStructures", 99);
@@ -147,11 +147,11 @@ public sealed class OriginalDialogBugTests
     }
 
     [Theory]
-    [InlineData(42, false)]
-    [InlineData(42, true)]
-    [InlineData(99, false)]
-    [InlineData(99, true)]
-    public void UnitSpellDialogClosesWithoutACasterWhenTheHeroLookupFails(int casterSourceId, bool visible)
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void UnitSpellDialogClosesWithoutACasterWhenTheHeroLookupFails(bool hasUnit, bool visible)
     {
         using UnitMapScope scope = new();
         Troop nonHero = new(null) { Holder = EngineFixture.Engine, UnitId = 42 };
@@ -174,7 +174,7 @@ public sealed class OriginalDialogBugTests
             {
                 Holder = EngineFixture.Engine,
                 CasterSpellId = SpellId.ConcealArea,
-                CasterSourceId = casterSourceId,
+                CasterUnit = hasUnit ? nonHero : null,
             };
 
             MapEvents.ShowUnitSpellCaster(dialog, caster);
@@ -258,12 +258,12 @@ public sealed class OriginalDialogBugTests
             CosmagicSurgerySpellCaster first = new(null)
             {
                 Holder = EngineFixture.Engine,
-                TargetUnitId = troop.UnitId,
+                Target = troop,
             };
             CosmagicSurgerySpellCaster second = new(null)
             {
                 Holder = EngineFixture.Engine,
-                TargetUnitId = 99,
+                Target = new Troop(null) { Holder = EngineFixture.Engine, UnitId = 99 },
             };
             dialog.Execute(first);
             dialog.Window.Visible = visible;
@@ -406,10 +406,11 @@ public sealed class OriginalDialogBugTests
         DialogControls.Fill(dialog, owner);
         dialog.SpellBookCreate();
         dialog.Book.Visible = visible;
+        using Hero goneHero = new(null) { Holder = EngineFixture.Engine, UnitId = 99 };
         AbilityActivation activation = new(null)
         {
             Holder = EngineFixture.Engine,
-            UnitId = 99,
+            Unit = goneHero,
             AbilityId = AbilityId.SpellCasting,
         };
 
@@ -505,7 +506,7 @@ public sealed class OriginalDialogBugTests
         AbilityActivation first = new(null)
         {
             Holder = EngineFixture.Engine,
-            UnitId = troop.UnitId,
+            Unit = troop,
             AbilityId = AbilityId.Construct,
         };
         dialog.Execute(first);
@@ -514,7 +515,7 @@ public sealed class OriginalDialogBugTests
         AbilityActivation second = new(null)
         {
             Holder = EngineFixture.Engine,
-            UnitId = troop.UnitId,
+            Unit = troop,
             AbilityId = AbilityId.Construct,
         };
 
@@ -542,7 +543,7 @@ public sealed class OriginalDialogBugTests
         AbilityActivation request = new(null)
         {
             Holder = EngineFixture.Engine,
-            UnitId = troop.UnitId,
+            Unit = troop,
             AbilityId = AbilityId.Construct,
         };
         dialog.Execute(request);

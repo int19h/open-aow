@@ -86,7 +86,7 @@ public sealed class CatalogWalkCoverageTests
             _ = new CombatPlayer(battle.CombatData.Players)
             {
                 Holder = EngineFixture.Engine,
-                Player = PlayerId.Player1.Value,
+                Player = PlayerId.Player1,
                 SideIndex = (int)CombatSideIndex.Attacker,
             };
             source = new CombatUnit(battle.CombatData.CombatObjects)
@@ -94,7 +94,7 @@ public sealed class CatalogWalkCoverageTests
                 Holder = EngineFixture.Engine,
                 Combat = battle,
             };
-            source.SetCombatPlayer(0);
+            source.SetCombatPlayer(new CombatPlayerId(0));
             troop = new Unit(null) { Holder = EngineFixture.Engine };
             source.SetUnit(troop);
 

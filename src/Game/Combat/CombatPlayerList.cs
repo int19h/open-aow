@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.Session;
 using Aow.Rtl;
 
 namespace Aow.Game.Combat;
@@ -14,15 +15,26 @@ public sealed class CombatPlayerList(CustomNode? owner) : OwningNode(owner), ICh
 
     int IChildSink<CombatPlayer>.AddChild(CombatPlayer child) => AddChild(child);
 
+    public IEnumerable<CombatPlayerId> Ids
+    {
+        get
+        {
+            for (int index = 0; index < Count; index++)
+            {
+                yield return CombatPlayerId.FromInt32(index);
+            }
+        }
+    }
+
     // Combat2.pas:132
-    public CombatPlayer GetPlayers(sbyte index) => this[index];
+    public CombatPlayer GetPlayers(CombatPlayerId id) => this[id.Index];
 
     // The combat setup of the caller holds only the named player kind, so the cast never fails there.
-    public T GetPlayers<T>(sbyte index) where T : CombatPlayer => (T)this[index];
+    public T GetPlayers<T>(CombatPlayerId id) where T : CombatPlayer => (T)this[id.Index];
 
     // Combat2.pas:135
-    public int IndexOfPlayer(byte playerNumber) => this.FindLastIndex(combatPlayer => playerNumber == (byte)combatPlayer.Player);
+    public CombatPlayerId? IndexOfPlayer(PlayerId? player) => CombatPlayerId.FromOriginal(this.FindLastIndex(combatPlayer => combatPlayer.Player == player));
 
     // Combat2.pas:146
-    public int IndexOf(byte playerNumber, int relation) => this.FindLastIndex(combatPlayer => (sbyte)playerNumber == combatPlayer.Player && combatPlayer.IndependentRelation == relation);
+    public CombatPlayerId? IndexOf(PlayerId? player, int relation) => CombatPlayerId.FromOriginal(this.FindLastIndex(combatPlayer => combatPlayer.Player == player && combatPlayer.IndependentRelation == relation));
 }

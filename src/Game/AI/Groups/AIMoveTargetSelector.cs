@@ -296,7 +296,6 @@ public sealed class AIMoveTargetSelector : EngineObject
                                 Holder = CreationHolder(),
                                 Location = field.MapCoordinate,
                                 MovePoints = settings.GetMovePoints(field.HexX, field.HexY, field.HexLevel),
-                                TransporterId = -1,
                                 Data = data,
                             };
                             bool mustStore = true;
@@ -421,7 +420,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                                 Holder = CreationHolder(),
                                 Location = field.MapCoordinate,
                                 MovePoints = settings.GetMovePoints(field.HexX, field.HexY, field.HexLevel),
-                                TransporterId = _transporter.UnitId,
+                                Transporter = _transporter,
                                 Data = data,
                                 MovePath = [],
                             };

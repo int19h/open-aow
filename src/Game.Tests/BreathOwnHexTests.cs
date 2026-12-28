@@ -196,7 +196,7 @@ public sealed class BreathOwnHexTests
             Troop troop = new(null) { Holder = EngineFixture.Engine };
             TacticalBattleUnit unit = new(null) { Holder = EngineFixture.Engine, Combat = Combat };
             unit.SetUnit(troop);
-            unit.SetCombatPlayer(0);
+            unit.SetCombatPlayer(new CombatPlayerId(0));
             unit.MovePoints = unit.Moves;
             TacticalBattleUnitHexSprite sprite = new(null) { Holder = EngineFixture.Engine };
             sprite.Initialize(unit);

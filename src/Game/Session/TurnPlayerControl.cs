@@ -215,7 +215,7 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
 
         // A turn order that holds only the independent slot reads the stored default here, as TByteList.Get does.
         StrategicMap turnOrderStrategicMap = GetEngine().StrategicMap;
-        NewTurn(PlayerId.FromOriginal((sbyte)turnOrderStrategicMap.TurnOrder.ItemOrDefault(1, defaultValue: turnOrderStrategicMap.TurnOrderDefault)));
+        NewTurn(turnOrderStrategicMap.TurnOrder.ItemOrDefault(1, defaultValue: turnOrderStrategicMap.TurnOrderDefault));
     }
 
     // PlayerC.PAS:835
@@ -321,7 +321,7 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
             EventLogbook logbook = addEventStrategicMap.Players.GetPlayers(addEventStrategicMap.CurrentPlayer).EventLogbook;
             logbook.AddEvent(log);
             StrategicMap indexOfStrategicMap = GetEngine().StrategicMap;
-            int index = indexOfStrategicMap.TurnOrder.IndexOf((byte)PlayerIdExtensions.ToOriginal(indexOfStrategicMap.CurrentPlayer));
+            int index = indexOfStrategicMap.CurrentPlayer is PlayerId current ? indexOfStrategicMap.TurnOrder.IndexOf(current) : -1;
             bool found = false;
             while (!found)
             {
@@ -334,19 +334,19 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
 
                 StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
                 // An empty turn order wraps to index 0 and reads the stored default, as TByteList.Get does. The count test below covers the same case.
-                sbyte nextPlayerNumber = (sbyte)getPlayersStrategicMap.TurnOrder.ItemOrDefault(index, defaultValue: getPlayersStrategicMap.TurnOrderDefault);
-                found = getPlayersStrategicMap.Players.GetPlayers(nextPlayerNumber).Status == PlayerStatus.Playing;
+                PlayerId nextPlayer = getPlayersStrategicMap.TurnOrder.ItemOrDefault(index, defaultValue: getPlayersStrategicMap.TurnOrderDefault);
+                found = getPlayersStrategicMap.Players.GetPlayers(nextPlayer).Status == PlayerStatus.Playing;
                 if (!found)
                 {
-                    base.NewTurn(PlayerId.FromOriginal(nextPlayerNumber));
-                    base.EndTurn(PlayerId.FromOriginal(nextPlayerNumber));
+                    base.NewTurn(nextPlayer);
+                    base.EndTurn(nextPlayer);
                 }
             }
 
             StrategicMap newTurnStrategicMap = GetEngine().StrategicMap;
             if (newTurnStrategicMap.TurnOrder.Count != 0)
             {
-                NewTurn(PlayerId.FromOriginal((sbyte)newTurnStrategicMap.TurnOrder[index]));
+                NewTurn(newTurnStrategicMap.TurnOrder[index]);
             }
             else
             {

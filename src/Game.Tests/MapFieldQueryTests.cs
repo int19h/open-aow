@@ -455,11 +455,11 @@ public sealed class MapFieldQueryTests
         // and answers when the tactical unit belongs to a real player.
         Battle battle = new(null) { Holder = EngineFixture.Engine };
         CombatPlayer combatPlayer = battle.CreateCombatPlayer();
-        combatPlayer.Player = -1;
+        combatPlayer.Player = null;
         combatPlayer.SetOwner(battle.CombatData.Players);
 
         TacticalBattleUnit tacticalUnit = new(null) { Holder = EngineFixture.Engine, Combat = battle };
-        typeof(CombatObject).GetProperty(nameof(CombatObject.CombatPlayer))!.SetValue(tacticalUnit, value: (sbyte)0);
+        typeof(CombatObject).GetProperty(nameof(CombatObject.CombatPlayer))!.SetValue(tacticalUnit, value: new CombatPlayerId(0));
 
         PrioritizedTacticalUnitSprite tacticalSprite = new(priority: minusOneArmy.GetShowPriority() + 10)
         {
@@ -470,7 +470,7 @@ public sealed class MapFieldQueryTests
 
         Assert.Equal(PlayerId.Player2, field.GetPlayer());
 
-        combatPlayer.Player = 1;
+        combatPlayer.Player = PlayerId.Player1;
         Assert.Equal(PlayerId.Player1, field.GetPlayer());
     }
 

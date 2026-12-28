@@ -253,7 +253,7 @@ public sealed class TokenEventFailureTests
         using Arena arena = new();
         SecondEnabledThrows unit = new(null) { Holder = EngineFixture.Engine };
         unit.SetUnit(new Troop(null) { Holder = EngineFixture.Engine });
-        unit.SetCombatPlayer(0);
+        unit.SetCombatPlayer(new CombatPlayerId(0));
         arena.PlaceExisting(unit, x: 3, y: 4);
         unit.MovePoints = 4;
         CombatAbilityRangedTokenEvent token = new(null)
@@ -338,7 +338,7 @@ public sealed class TokenEventFailureTests
         GuardedTroop defenderTroop = new() { Holder = EngineFixture.Engine };
         ThrowsAfterDamage defender = new(null) { Holder = EngineFixture.Engine, Combat = arena.Combat };
         defender.SetUnit(defenderTroop);
-        defender.SetCombatPlayer(0);
+        defender.SetCombatPlayer(new CombatPlayerId(0));
         defender.Id = 2;
         defender.Position = 2;
         defender.SetHitPoints(255);
@@ -406,7 +406,7 @@ public sealed class TokenEventFailureTests
         GuardedTroop defenderTroop = new() { Holder = EngineFixture.Engine };
         AlwaysHits defender = new(null) { Holder = EngineFixture.Engine, Combat = arena.Combat };
         defender.SetUnit(defenderTroop);
-        defender.SetCombatPlayer(0);
+        defender.SetCombatPlayer(new CombatPlayerId(0));
         defender.Id = 2;
         defender.Position = 2;
         defender.SetHitPoints(255);
@@ -566,7 +566,7 @@ public sealed class TokenEventFailureTests
             TargetY = 2,
         };
         // Completion records the current combat player's last hex. This unit is not that player.
-        unit.SetCombatPlayer(1);
+        unit.SetCombatPlayer(new CombatPlayerId(1));
         FinishBreath(arena, token);
         Assert.Equal(0, unit.MovePoints);
     }
@@ -600,7 +600,7 @@ public sealed class TokenEventFailureTests
                 TargetY = targetY,
             };
             // Completion records the current combat player's last hex. This unit is not that player.
-            unit.SetCombatPlayer(1);
+            unit.SetCombatPlayer(new CombatPlayerId(1));
             FinishBreath(arena, token);
             Assert.Equal(0, unit.MovePoints);
         }
@@ -862,7 +862,7 @@ public sealed class TokenEventFailureTests
         HostLog.ResetCaughtFailureSites();
         SecondEnabledThrows unit = new(null) { Holder = EngineFixture.Engine };
         unit.SetUnit(new Troop(null) { Holder = EngineFixture.Engine });
-        unit.SetCombatPlayer(0);
+        unit.SetCombatPlayer(new CombatPlayerId(0));
         CountingSprite sprite = new(null) { Holder = EngineFixture.Engine };
         arena.PlaceExisting(unit, x: 3, y: 4, sprite: sprite);
         sprite.SelectedAbility = 7;
@@ -1113,7 +1113,7 @@ public sealed class TokenEventFailureTests
             Troop troop = new(null) { Holder = EngineFixture.Engine };
             TacticalBattleUnit unit = new(null) { Holder = EngineFixture.Engine };
             unit.SetUnit(troop);
-            unit.SetCombatPlayer(0);
+            unit.SetCombatPlayer(new CombatPlayerId(0));
             PlaceExisting(unit, x, y, sprite);
             return unit;
         }
@@ -1367,7 +1367,7 @@ public sealed class TokenEventFailureTests
         {
             TacticalBattleUnit unit = new(null) { Holder = EngineFixture.Engine, Combat = Combat };
             unit.SetUnit(troop);
-            unit.SetCombatPlayer(0);
+            unit.SetCombatPlayer(new CombatPlayerId(0));
             sprite.Initialize(unit);
             MapField field = _container.MapLevels[0].Field[x, y];
             sprite.SetOwner(field);

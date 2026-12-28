@@ -261,15 +261,15 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public Verdict CanUse(Hero hero)
     {
         ThrowIfDisposed();
-        if (ItemType == ItemType.Scroll && _spellId is not null)
+        if (ItemType == ItemType.Scroll && _spellId is { } spellId)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(hero.Player).MagicControl.Spells.IndexOf(SpellIdExtensions.ToOriginal(_spellId)) == -1)
+            if (GetEngine().StrategicMap.Players.GetPlayers(hero.Player).MagicControl.Spells.IndexOf(spellId) == -1)
             {
                 return Verdict.Allow;
             }
             else
             {
-                Spell spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId))];
+                Spell spell = GetEngine().GamePack.SpellControl[spellId];
                 return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_itemSpellAlreadyResearchedFormat), arguments: [spell.SpellName]));
             }
         }

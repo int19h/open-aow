@@ -640,7 +640,7 @@ public sealed class SelectionNoCurrentUnitTests
             defender.SetOwner(_combat.CombatData.Players);
             _ = Map.SetViewPort(0, pixelY: 0, mapLevel: 0, width: 640, height: 480);
             Map.SetCombat(_combat);
-            Map.SetSeatedCombatPlayer(0);
+            Map.SetSeatedCombatPlayer(new CombatPlayerId(0));
             Map.Mouse.Reset();
         }
 
@@ -652,7 +652,7 @@ public sealed class SelectionNoCurrentUnitTests
             TacticalBattleUnit unit = new(null) { Holder = EngineFixture.Engine, Combat = _combat };
             unit.SetUnit(troop);
             unit.SetHitPoints(10);
-            unit.SetCombatPlayer(0);
+            unit.SetCombatPlayer(new CombatPlayerId(0));
             unit.MovePoints = unit.Moves;
             TacticalBattleUnitHexSprite sprite = new(null) { Holder = EngineFixture.Engine };
             sprite.Initialize(unit);

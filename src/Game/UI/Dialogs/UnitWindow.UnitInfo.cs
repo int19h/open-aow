@@ -230,7 +230,7 @@ public sealed partial class UnitWindow
                 }
 
                 StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
-                if ((getPlayersStrategicMap.Combat is null && selectedHero.Player == getPlayersStrategicMap.SeatedPlayer) || (getPlayersStrategicMap.Combat is not null && getPlayersStrategicMap.Combat.CombatData.Players.GetPlayers((sbyte)getPlayersStrategicMap.Combat.CombatData.CurrentPlayer).Player == PlayerIdExtensions.ToOriginal(selectedHero.Player)))
+                if ((getPlayersStrategicMap.Combat is null && selectedHero.Player == getPlayersStrategicMap.SeatedPlayer) || (getPlayersStrategicMap.Combat is not null && getPlayersStrategicMap.Combat.CombatData.Players.GetPlayers(getPlayersStrategicMap.Combat.CombatData.CurrentPlayer).Player == selectedHero.Player))
                 {
                     string items = UI.Engine.TranslateResourceString(s_itemsText);
                     _ = UI.UnitWindow.UnitTabs.Items.Add(items);
@@ -267,7 +267,7 @@ public sealed partial class UnitWindow
             }
 
             UI.UnitWindow.MainWindow.Visible = true;
-            if (selectedHero is not null && ((UI.Engine.StrategicMap.Combat is null && selectedHero.Player == UI.Engine.StrategicMap.SeatedPlayer) || (UI.Engine.StrategicMap.Combat is not null && UI.Engine.StrategicMap.Combat.CombatData.Players.GetPlayers((sbyte)UI.Engine.StrategicMap.Combat.CombatData.CurrentPlayer).Player == PlayerIdExtensions.ToOriginal(selectedHero.Player))))
+            if (selectedHero is not null && ((UI.Engine.StrategicMap.Combat is null && selectedHero.Player == UI.Engine.StrategicMap.SeatedPlayer) || (UI.Engine.StrategicMap.Combat is not null && UI.Engine.StrategicMap.Combat.CombatData.Players.GetPlayers(UI.Engine.StrategicMap.Combat.CombatData.CurrentPlayer).Player == selectedHero.Player)))
             {
                 // Each slot is read again after its test.
                 if (selectedHero.Inventory.Items.GetItem(0) is not null)

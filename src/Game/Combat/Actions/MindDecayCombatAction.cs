@@ -31,7 +31,7 @@ public class MindDecayCombatAction(CustomNode? owner) : ExclusiveCombatSpellComb
             }
 
             _ = GetEngine().GamePack.AbilityControl[AbilityId.Decay].Expand(target.Troop);
-            target.SetCombatPlayer((byte)source.CombatPlayer);
+            target.SetCombatPlayer(source.CombatPlayer);
         }
     }
 }

@@ -159,8 +159,8 @@ public sealed class Issue714SaveEventCallerTests
         Player next = run.Map.Players.GetPlayers(0);
         next.Status = PlayerStatus.Playing;
         next.PlayerType = PlayerType.Cpu1;
-        run.Map.TurnOrder.Add(1);
-        run.Map.TurnOrder.Add(0);
+        run.Map.TurnOrder.Add(PlayerId.Player1);
+        run.Map.TurnOrder.Add(PlayerId.Independent);
         return run;
     }
 

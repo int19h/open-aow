@@ -40,19 +40,20 @@ public class CombatMap : GameMap
     public TacticalBattle Combat { get; private set; }
     public TacticalBattle? CombatOrNull => Combat;
     public UnitPositionControl UnitPositions { get; }
-    public sbyte SeatedCombatPlayer { get; private set; }
-    public sbyte CurrentCombatPlayer { get; private set; }
+    /// <summary>The place in the battle of the player at this seat, or null when none of its players sits here.</summary>
+    public CombatPlayerId? SeatedCombatPlayer { get; private set; } = CombatPlayerId.FromInt32(0);
+    public CombatPlayerId CurrentCombatPlayer { get; private set; }
 
-    public event EventHandler<PlayerIndexEventArgs>? TurnChanged;
+    public event EventHandler<CombatPlayerEventArgs>? TurnChanged;
 
-    internal void OnTurnChanged(sbyte combatPlayerIndex) => TurnChanged?.Invoke(this, e: new PlayerIndexEventArgs(combatPlayerIndex));
+    internal void OnTurnChanged(CombatPlayerId combatPlayerIndex) => TurnChanged?.Invoke(this, e: new CombatPlayerEventArgs(combatPlayerIndex));
 
     [SuppressMessage("Style", "IDE0052:Remove unread private members", Justification = "Public event PlayerChanged keeps this backing field until the port raises it.")]
     private EventHandler? _playerChanged;
 
     public event EventHandler? PlayerChanged { add => _playerChanged += value; remove => _playerChanged -= value; }
 
-    public event EventHandler<PlayerIndexEventArgs>? SeatedPlayerChanged;
+    public event EventHandler<CombatPlayerEventArgs>? SeatedPlayerChanged;
 
     public CombatMoveControl MoveControl { get; }
     public CombatUnitSelectionControl UnitSelection { get; }
@@ -307,7 +308,7 @@ public class CombatMap : GameMap
             // AoWTC.pas:2447. HandSeatToAI keeps a real human on the Auto checkbox and lets a driven human use the battle AI.
             // The seat type and the two presence checks run only after EndTurnPending, matching the original short-circuit.
             PlayerType CurrentSeatType() => GetEngine().StrategicMap.Players.GetPlayers(CurrentPlayer).PlayerType;
-            bool HostIsPresent() => GetEngine().StrategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(Combat.HostPlayer).ConnectionMode != ConnectionMode.Remote;
+            bool HostIsPresent() => GetEngine().StrategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(PlayerIdExtensions.ToOriginal(Combat.HostPlayer)).ConnectionMode != ConnectionMode.Remote;
             bool CurrentSeatIsPresent() => GetEngine().StrategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(PlayerIdExtensions.ToOriginal(CurrentPlayer)).ConnectionMode != ConnectionMode.Remote;
             if (EndTurnPending && !GetEngine().Hooks.SuppressAI && ((GetEngine().Hooks.HandSeatToAI(CurrentSeatType()) && HostIsPresent()) || (Players.GetPlayers(CurrentCombatPlayer).Auto && CurrentSeatIsPresent())))
             {
@@ -415,37 +416,30 @@ public class CombatMap : GameMap
     }
 
     // AoWTC.pas:2288
-    public void SetSeatedCombatPlayer(sbyte combatPlayerIndex)
+    public void SetSeatedCombatPlayer(CombatPlayerId? combatPlayerIndex)
     {
         SeatedCombatPlayer = combatPlayerIndex;
-        if (combatPlayerIndex == -1)
-        {
-            SetSeatedPlayer(null);
-        }
-        else
-        {
-            SetSeatedPlayer(PlayerId.FromOriginal(Combat.CombatData.Players.GetPlayers(SeatedCombatPlayer).Player));
-        }
+        SetSeatedPlayer(combatPlayerIndex is { } id ? Combat.CombatData.Players.GetPlayers(id).Player : null);
 
-        EventHandler<PlayerIndexEventArgs>? handlers = SeatedPlayerChanged;
+        EventHandler<CombatPlayerEventArgs>? handlers = SeatedPlayerChanged;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(SeatedPlayerChanged));
-        handlers?.Invoke(this, e: new PlayerIndexEventArgs(CurrentCombatPlayer));
+        handlers?.Invoke(this, e: new CombatPlayerEventArgs(CurrentCombatPlayer));
     }
 
     // AoWTC.pas:2296
-    public void NewTurn(sbyte combatPlayerIndex)
+    public void NewTurn(CombatPlayerId combatPlayerIndex)
     {
         CurrentCombatPlayer = combatPlayerIndex;
-        if (combatPlayerIndex == 0)
+        if (combatPlayerIndex.Index == 0)
         {
             Round += 1;
         }
 
-        SetCurrentPlayer(PlayerId.FromOriginal(Players.GetPlayers(CurrentCombatPlayer).Player));
-        Combat.NewTurn((byte)CurrentCombatPlayer);
+        SetCurrentPlayer(Players.GetPlayers(CurrentCombatPlayer).Player);
+        Combat.NewTurn(CurrentCombatPlayer);
         UnitSelection.Unselect();
         GetEngine().StrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(CurrentPlayer));
-        if (Players.GetPlayers(CurrentCombatPlayer).Player == 0)
+        if (Players.GetPlayers(CurrentCombatPlayer).Player == PlayerId.Independent)
         {
             string independentsText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IndependentsText);
             string beginRound = AbilityRules.TranslateResourceString(GetEngine(), text: s_beginRoundText);
@@ -465,7 +459,7 @@ public class CombatMap : GameMap
         if (strategicMap.Players.GetPlayers(newPlayer.Player).PlayerType == PlayerType.Human)
         {
             TacticalBattlePlayer combatPlayer = Players.GetPlayers(CurrentCombatPlayer);
-            if (strategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(combatPlayer.Player).ConnectionMode != ConnectionMode.Remote)
+            if (strategicMap.PlayerCommunicator.PlayerCommunicationControl.GetPlayers(PlayerIdExtensions.ToOriginal(combatPlayer.Player)).ConnectionMode != ConnectionMode.Remote)
             {
                 SetSeatedCombatPlayer(CurrentCombatPlayer);
                 if (Players.GetPlayers(CurrentCombatPlayer).LastX == 0)
@@ -479,22 +473,21 @@ public class CombatMap : GameMap
                         Players.GetPlayers(CurrentCombatPlayer).LastY = hexY;
                         if (ExplorationEnabled)
                         {
-                            for (int playerIndex = 0, last = Players.GetCount() - 1; playerIndex <= last; playerIndex++)
+                            foreach (CombatPlayerId otherPlayer in Combat.CombatData.Players.Ids)
                             {
-                                if (CurrentCombatPlayer != playerIndex)
+                                if (CurrentCombatPlayer != otherPlayer)
                                 {
                                     int unitHexX = unit.UnitHexSprite.HexX;
-                                    Players.GetPlayers((sbyte)playerIndex).LastX = unitHexX;
+                                    Players.GetPlayers(otherPlayer).LastX = unitHexX;
                                     int unitHexY = unit.UnitHexSprite.HexY;
-                                    Players.GetPlayers((sbyte)playerIndex).LastY = unitHexY;
+                                    Players.GetPlayers(otherPlayer).LastY = unitHexY;
                                 }
                             }
                         }
                     }
                 }
 
-                TacticalBattlePlayer seatedPlayer = Players.GetPlayers(SeatedCombatPlayer);
-                CenterViewTo(Players.GetPlayers(SeatedCombatPlayer).LastX, seatedPlayer.LastY, 0);
+                CenterViewTo(newPlayer.LastX, newPlayer.LastY, 0);
             }
         }
 
@@ -507,18 +500,18 @@ public class CombatMap : GameMap
         }
 
         UnitSelection.Unselect();
-        TurnChanged?.Invoke(this, e: new PlayerIndexEventArgs(CurrentCombatPlayer));
+        TurnChanged?.Invoke(this, e: new CombatPlayerEventArgs(CurrentCombatPlayer));
     }
 
     /// <summary>
     /// The turn of a player without a unit: only what counts by the turns of that player, the states of the
     /// units and the fires (docs/specs/deviations.md section 232). The player on turn stays the same.
     /// </summary>
-    public void PassTurn(sbyte combatPlayerIndex)
+    public void PassTurn(CombatPlayerId combatPlayerIndex)
     {
-        sbyte playerOnTurn = CurrentCombatPlayer;
+        CombatPlayerId playerOnTurn = CurrentCombatPlayer;
         CurrentCombatPlayer = combatPlayerIndex;
-        Combat.NewTurn((byte)combatPlayerIndex);
+        Combat.NewTurn(combatPlayerIndex);
         ITurnCycle.WalkStartCombatTurnBelow(this);
         CurrentCombatPlayer = playerOnTurn;
     }
@@ -679,12 +672,12 @@ public class CombatMap : GameMap
     {
         if (SeatedCombatPlayer == CurrentCombatPlayer)
         {
-            TacticalBattleUnit? unit = GetNextUnit(Players.GetPlayers(SeatedCombatPlayer).LastUnit, allUnits: false, forward);
+            TacticalBattleUnit? unit = GetNextUnit(Players.GetPlayers(CurrentCombatPlayer).LastUnit, allUnits: false, forward);
             if (unit is not null)
             {
                 if (UnitSelection.TacticalBattleUnitHexSprite != unit.UnitHexSprite)
                 {
-                    Players.GetPlayers(SeatedCombatPlayer).LastUnit = unit;
+                    Players.GetPlayers(CurrentCombatPlayer).LastUnit = unit;
                     int hexY = unit.UnitHexSprite.HexY;
                     CenterViewTo(unit.UnitHexSprite.HexX, hexY, 0);
                     Selection.UnselectLocation();
@@ -715,7 +708,7 @@ public class CombatMap : GameMap
     }
 
     // AoWTC.pas:2572
-    public void Surrender(sbyte mode)
+    public void Surrender()
     {
         if (GetEngine().StrategicMap.TokenManager.PlayerReady(GetEngine().CombatMap.CurrentPlayer) && CurrentCombatPlayer == SeatedCombatPlayer)
         {

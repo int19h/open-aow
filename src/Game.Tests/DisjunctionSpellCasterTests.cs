@@ -32,12 +32,4 @@ public sealed class DisjunctionSpellCasterTests
         caster.SetDispelChance(requested);
         Assert.Equal(expected, caster.DispelChance);
     }
-
-    [Fact]
-    public void TheEnchantmentIdIsStoredAsGiven()
-    {
-        DisjunctionSpellCaster caster = new(null);
-        caster.SetEnchantmentId(7);
-        Assert.Equal(7, caster.EnchantmentId);
-    }
 }

@@ -44,7 +44,7 @@ public sealed class WallCrushingFastBattleTests
         OwningNode objects = combat.CombatData.CombatObjects;
         Attacker source = new(objects) { Combat = combat, Id = 1 };
         RecordingWall wall = new(objects) { Combat = combat };
-        wall.Setup(2, wallType: 2, combatPlayerIndex: 1);
+        wall.Setup(2, wallType: 2, combatPlayerIndex: new CombatPlayerId(1));
         return (combat, source, wall);
     }
 

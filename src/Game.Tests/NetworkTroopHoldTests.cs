@@ -126,9 +126,9 @@ public sealed class NetworkTroopHoldTests
         PlayerCommunicationSettings slot = world.Remote.GetPlayers(PlayerIdExtensions.ToOriginal(leaving));
         Assert.Equal(ConnectionMode.Global, slot.ConnectionMode);
         Assert.Equal(0, slot.SystemId);
-        Assert.Equal(-1, world.Map.Players.HumanPlayers.IndexOf((byte)PlayerIdExtensions.ToOriginal(leaving)));
-        Assert.Equal(-1, world.Map.Players.LocalHumanPlayers.IndexOf((byte)PlayerIdExtensions.ToOriginal(leaving)));
-        Assert.NotEqual(-1, world.Map.Players.ActivePlayers.IndexOf((byte)PlayerIdExtensions.ToOriginal(leaving)));
+        Assert.Equal(-1, world.Map.Players.HumanPlayers.IndexOf(leaving));
+        Assert.Equal(-1, world.Map.Players.LocalHumanPlayers.IndexOf(leaving));
+        Assert.NotEqual(-1, world.Map.Players.ActivePlayers.IndexOf(leaving));
 
         if (playMode == PlayMode.Turn)
         {
@@ -375,8 +375,8 @@ public sealed class NetworkTroopHoldTests
             {
                 Assert.NotNull(capturedRequest);
                 Assert.NotNull(capturedDone);
-                Assert.Equal(1, capturedRequest.AttackerPlayer);
-                Assert.Equal(2, capturedRequest.DefenderPlayer);
+                Assert.Equal(PlayerId.Player1, capturedRequest.AttackerPlayer);
+                Assert.Equal(PlayerId.Player2, capturedRequest.DefenderPlayer);
                 capturedRequest.Select(expectedCombatType);
                 capturedDone(capturedRequest);
             }
@@ -1204,9 +1204,9 @@ public sealed class NetworkTroopHoldTests
                 }
 
                 Map.TurnOrder.Clear();
-                Map.TurnOrder.Add(0);
-                Map.TurnOrder.Add(1);
-                Map.TurnOrder.Add(2);
+                Map.TurnOrder.Add(PlayerId.Independent);
+                Map.TurnOrder.Add(PlayerId.Player1);
+                Map.TurnOrder.Add(PlayerId.Player2);
 
                 Remote = new RemotePlayerCommunicationControl(EngineFixture.Engine, sendData: (_, _) => true);
                 Remote.Setup(Map.Players.Count, localSystemId: LocalSystemId);

@@ -32,7 +32,7 @@ public partial class UnitSpellCaster : SpellCaster
     public override Verdict CanCast()
     {
         StrategicMap strategicMap = GetEngine().StrategicMap;
-        if (strategicMap.UnitControl.FindUnitInPlay<Hero>(CasterSourceId) is not { } hero)
+        if (Source is not Hero hero)
         {
             return new Verdict.Refused();
         }
@@ -47,13 +47,7 @@ public partial class UnitSpellCaster : SpellCaster
             return Verdict.Allow;
         }
 
-        // FindUnit can miss a hero that FindUnitInPlay already accepted. The old missing
-        // result was -1, and -1 compared as enough mana. Keep that allowance.
-        if (GetRequiredMana() is not { } mana)
-        {
-            return Verdict.Allow;
-        }
-
+        int mana = GetRequiredMana(hero);
         if (hero.CastingReady() && hero.CastingSpellId == CasterSpellId)
         {
             // The token charges nothing for the first successful target and one current
@@ -75,8 +69,7 @@ public partial class UnitSpellCaster : SpellCaster
         bool result;
         if (CanCast().IsAllowed)
         {
-            Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(CasterSourceId);
-            if (source is not null)
+            if (Source is { } source)
             {
                 using UnitUserList targets = new(null)
                 {
@@ -127,8 +120,7 @@ public partial class UnitSpellCaster : SpellCaster
     public void SetSelection(int selection)
     {
         int validSelection = selection;
-        Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(CasterSourceId);
-        validSelection = GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).ValidateUnitSelection(source, targets: TargetUnits, selection: validSelection);
+        validSelection = GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).ValidateUnitSelection(ListedSource, targets: TargetUnits, selection: validSelection);
         SelectionMask = validSelection;
     }
 }

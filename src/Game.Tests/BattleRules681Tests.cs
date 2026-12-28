@@ -146,7 +146,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
             {
                 if (results.Count == 0)
                 {
-                    sbyte seated = map.SeatedCombatPlayer;
+                    CombatPlayerId? seated = map.SeatedCombatPlayer;
                     FleeLocation location = map.FleeLocations[0];
                     foreach (TacticalBattleUnit unit in Enumerable.Range(0, count: map.Combat.CombatData.GetCount()).Select(map.Combat.CombatData.GetObjects).OfType<TacticalBattleUnit>().Where(static unit => unit.UnitHexSpriteOrNull is not null).ToList())
                     {

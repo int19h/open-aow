@@ -13,7 +13,8 @@ public class StructureAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner)
 
     public int Phase { get; protected init; }
 
-    private readonly List<int> _structureIds = [];
+    // The structures that are left, worked through from the last to the first.
+    private readonly List<Structure> _structures = [];
 
     // Structur.PAS:3330
     public override bool Activate()
@@ -25,8 +26,7 @@ public class StructureAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner)
             for (int i = 0, last = strategicMap.StructureControl.GetCount() - 1; i <= last; i++)
             {
                 // The index is below the count.
-                Structure structure = strategicMap.StructureControl[i]!;
-                _structureIds.Add(structure.StructureId);
+                _structures.Add(strategicMap.StructureControl[i]!);
             }
 
             return true;
@@ -41,21 +41,21 @@ public class StructureAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner)
     public override bool Process()
     {
         bool waiting = false;
-        while (!waiting && _structureIds.Count != 0 && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0 && !Control.Player.GetBusy())
+        while (!waiting && _structures.Count != 0 && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0 && !Control.Player.GetBusy())
         {
-            int structureId = _structureIds[^1];
-            Structure? structure = GetEngine().StrategicMap.StructureControl.FindId(structureId);
-            if (structure is not null)
+            // The work on an earlier entry can end a later one.
+            Structure structure = _structures[^1];
+            if (GetEngine().StrategicMap.StructureControl.Contains(structure))
             {
                 waiting = structure.ExecuteAI(Control.Player.PlayerIndex, Phase);
             }
 
             if (!waiting)
             {
-                _structureIds.RemoveAt(_structureIds.Count - 1);
+                _structures.RemoveAt(_structures.Count - 1);
             }
         }
 
-        return _structureIds.Count != 0;
+        return _structures.Count != 0;
     }
 }

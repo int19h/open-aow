@@ -136,7 +136,7 @@ public class CombatWall : CombatObject
     public override string IdString() => "Wall";
 
     // Combat.pas:1704
-    public void Setup(byte id, int wallType, byte combatPlayerIndex)
+    public void Setup(byte id, int wallType, CombatPlayerId combatPlayerIndex)
     {
         Id = id;
         _wallType = wallType;

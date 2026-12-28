@@ -101,10 +101,23 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     private bool SkipsHolderCount => _use != TroopUse.Counted;
 
     /// <summary>
+    /// Whether the unit control of the map lists this troop, so that <see cref="UnitControl.FindUnit(int)"/> answers
+    /// it. A code that holds a troop reads this where the original looked its id up again.
+    /// </summary>
+    internal bool IsInUnitControl => UnitStatus.Contains(UnitStatuses.Registered);
+
+    /// <summary>
     /// Whether the troop is over for the player: disposed, retired, or a dead hero that the game still lists.
     /// A copy that an event log holds is not listed, and it can be shown.
     /// </summary>
     internal bool HasLeftGame => IsDisposed || IsRetired || (UnitStatus.Contains(UnitStatuses.Registered) && UnitStatus.Contains(UnitStatuses.Killed));
+
+    /// <summary>
+    /// Whether a player can still act with this unit. Code that holds a troop over a longer time, such as an open
+    /// window, reads this where the original looked its id up again. It is the test of
+    /// <see cref="UnitControl.FindUnitInPlay(int)"/> for a troop that is known.
+    /// </summary>
+    public bool IsInPlay => IsInUnitControl && !HasLeftGame;
 
     // Guards operational entry points after disposal while allowing this troop's own Dispose
     // teardown to run SetOwner(null) and Deactivate.
@@ -2692,7 +2705,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (active.Contains(DamageTypes.Cold) && ExpandAbility(AbilityId.Frozen))
         {
             UnitEnchantmentAbilityData? data = FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.Frozen);
-            data?.EnchantmentPlayerIndex = CombatPlayerId.FromOriginal(combat.CombatData.CurrentPlayer);
+            data?.EnchantmentPlayerIndex = combat.CombatData.CurrentPlayer;
 
             _ = RemoveAbility(AbilityId.Burning);
             result |= DamageTypes.Cold;
@@ -2700,7 +2713,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (active.Contains(DamageTypes.Lightning) && ExpandAbility(AbilityId.Stunned))
         {
             DurationAbilityData? data = FindAbilityData<DurationAbilityData>(AbilityId.Stunned);
-            data?.PlayerIndex = CombatPlayerId.FromInt32(combat.CombatData.CurrentPlayer);
+            data?.PlayerIndex = combat.CombatData.CurrentPlayer;
 
             result |= DamageTypes.Lightning;
         }

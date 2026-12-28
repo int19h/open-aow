@@ -545,7 +545,7 @@ public sealed class CombatPredictor : IDisposable
                     ArmyHexSprite? armyHexSprite = level.GetField(walk.X, walk.Y).GetArmyHexSprite();
                     if (armyHexSprite is not null)
                     {
-                        CombatSideIndex side = CombatAbilityTables.GetCombatSide(playerNumber.TruncateToSByte(), attackerRelation: ((byte)relation).TruncateToSByte(), defender: PlayerId.FromOriginal(defendingPlayerNumber.TruncateToSByte()), defenderRelation: defenderRelation.TruncateToSByte(), playerNumber: (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player), relation: armyHexSprite.Army.IndependentRelation, engine: engine);
+                        CombatSideIndex side = CombatAbilityTables.GetCombatSide(PlayerId.FromOriginal(playerNumber.TruncateToSByte()), attackerRelation: ((byte)relation).TruncateToSByte(), defender: PlayerId.FromOriginal(defendingPlayerNumber.TruncateToSByte()), defenderRelation: defenderRelation.TruncateToSByte(), player: armyHexSprite.Army.Player, relation: armyHexSprite.Army.IndependentRelation, engine: engine);
                         if (side == CombatSideIndex.Defender)
                         {
                             MapField field = level.GetField(x, y);

@@ -54,7 +54,8 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     public int TargetStrength { get; protected set; }
     public bool TargetStrengthInvalid { get; private set; }
 
-    public sbyte CombatPlayer { get; private set; } = -1;
+    /// <summary>The place of its player in the battle. Every unit and every wall of a battle has one.</summary>
+    public CombatPlayerId? CombatPlayer { get; private set; }
     public byte Position { get; set; }
     public CombatObjectStatuses Status { get; set; }
 
@@ -75,7 +76,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     {
         base.PersistFields(persister);
         Position = persister.Narrow<byte>("Position", persister.Byte("Position", value: Position));
-        CombatPlayer = persister.Narrow<sbyte>("CombatPlayer", persister.UnsignedByte(name: "CombatPlayer", value: CombatPlayer));
+        CombatPlayer = persister.OptionalId("CombatPlayer", value: CombatPlayer, width: IdWidth.UnsignedByte, fallback: 0);
         Status = persister.Set("Status", value: Status);
         Id = persister.Narrow<byte>("Id", persister.RawByte("Id", value: Id));
         // The translate stream's mode holds read, so the original ReadWrite clears the activated
@@ -158,32 +159,20 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     public virtual bool GetLocked() => false;
 
     // Combat.pas:5709
-    public virtual void SetCombatPlayer(byte combatPlayerIndex)
+    public virtual void SetCombatPlayer(CombatPlayerId? combatPlayerIndex)
     {
         if (Status.Contains(CombatObjectStatuses.Activated))
         {
-            bool isSideChanged = combatPlayerIndex != 255;
-            if (isSideChanged)
+            bool hasChangedSide = combatPlayerIndex is { } newId && Combat.CombatData.Players.GetPlayers(newId).SideIndex != (int)Side;
+            if (CombatPlayer is { } oldId)
             {
-                CombatPlayer newPlayer = Combat.CombatData.Players.GetPlayers((sbyte)combatPlayerIndex);
-                CombatSideIndex side = Side;
-                isSideChanged = (CombatSideIndex)newPlayer.SideIndex != side;
+                _ = Combat.Sides[Combat.CombatData.Players.GetPlayers(oldId).SideIndex].RemoveChild(this);
             }
 
-            bool hasChangedSide = isSideChanged;
-            if (CombatPlayer != -1)
+            CombatPlayer = combatPlayerIndex;
+            if (combatPlayerIndex is { } joinedId)
             {
-                Battle combat = Combat;
-                CombatPlayer oldPlayer = combat.CombatData.Players.GetPlayers(CombatPlayer);
-                _ = combat.Sides[(int)(CombatSideIndex)oldPlayer.SideIndex].RemoveChild(this);
-            }
-
-            CombatPlayer = (sbyte)combatPlayerIndex;
-            if (CombatPlayer != -1)
-            {
-                Battle newCombat = Combat;
-                CombatPlayer joinedPlayer = newCombat.CombatData.Players.GetPlayers(CombatPlayer);
-                _ = newCombat.Sides[(int)(CombatSideIndex)joinedPlayer.SideIndex].AddChild(this);
+                _ = Combat.Sides[Combat.CombatData.Players.GetPlayers(joinedId).SideIndex].AddChild(this);
             }
 
             if (hasChangedSide)
@@ -195,7 +184,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
         }
         else
         {
-            CombatPlayer = (sbyte)combatPlayerIndex;
+            CombatPlayer = combatPlayerIndex;
         }
     }
 
@@ -267,13 +256,9 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     {
         Combat = combat;
         Status |= CombatObjectStatuses.Activated;
-        byte combatPlayerIndex = (byte)CombatPlayer;
-        if (combatPlayerIndex != 255)
+        if (CombatPlayer is { } id)
         {
-            Battle battle = Combat;
-            // { This eliminated copy preserves the original saved registers. }
-            CombatPlayer combatPlayer = battle.CombatData.Players.GetPlayers((sbyte)combatPlayerIndex);
-            _ = battle.Sides[(int)(CombatSideIndex)combatPlayer.SideIndex].AddChild(this);
+            _ = Combat.Sides[Combat.CombatData.Players.GetPlayers(id).SideIndex].AddChild(this);
         }
     }
 
@@ -281,13 +266,9 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     public virtual void Deactivate()
     {
         Status &= ~CombatObjectStatuses.Activated;
-        byte combatPlayerIndex = (byte)CombatPlayer;
-        if (combatPlayerIndex != 255)
+        if (CombatPlayer is { } id)
         {
-            Battle combat = Combat;
-            // { This eliminated copy preserves the original saved registers. }
-            CombatPlayer combatPlayer = combat.CombatData.Players.GetPlayers((sbyte)combatPlayerIndex);
-            _ = combat.Sides[(int)(CombatSideIndex)combatPlayer.SideIndex].RemoveChild(this);
+            _ = Combat.Sides[Combat.CombatData.Players.GetPlayers(id).SideIndex].RemoveChild(this);
         }
     }
 
@@ -346,9 +327,9 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     }
 
     // Combat.pas:5654
-    public virtual void NewTurn(byte combatPlayerIndex)
+    public virtual void NewTurn(CombatPlayerId combatPlayerIndex)
     {
-        if (combatPlayerIndex == (byte)CombatPlayer)
+        if (combatPlayerIndex == CombatPlayer)
         {
             Status &= ~CombatObjectStatuses.TurnDone;
         }
@@ -637,41 +618,16 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     }
 
     // Combat.pas:5636
-    public CombatSideIndex Side
-    {
-        get
-        {
-            sbyte combatPlayerIndex = CombatPlayer;
-            return combatPlayerIndex != -1 ? (CombatSideIndex)Combat.CombatData.Players.GetPlayers(combatPlayerIndex).SideIndex : CombatSideIndex.Neutral;
-        }
-    }
+    public CombatSideIndex Side => CombatPlayer is { } id ? (CombatSideIndex)Combat.CombatData.Players.GetPlayers(id).SideIndex : CombatSideIndex.Neutral;
 
     // Combat.pas:5645
-    public CombatSideIndex OpponentSide
-    {
-        get
-        {
-            sbyte combatPlayerIndex = CombatPlayer;
-            return combatPlayerIndex != -1 ? (CombatSideIndex)(Combat.CombatData.Players.GetPlayers(combatPlayerIndex).SideIndex ^ 1) : CombatSideIndex.Neutral;
-        }
-    }
+    public CombatSideIndex OpponentSide => CombatPlayer is { } id ? (CombatSideIndex)(Combat.CombatData.Players.GetPlayers(id).SideIndex ^ 1) : CombatSideIndex.Neutral;
 
     // Combat.pas:5797
-    public PlayerId? GetPlayer()
-    {
-        byte combatPlayerIndex = (byte)CombatPlayer;
-        return combatPlayerIndex != 255 ? PlayerId.FromOriginal(Combat.CombatData.Players.GetPlayers((sbyte)combatPlayerIndex).Player) : null;
-    }
+    public PlayerId? GetPlayer() => CombatPlayer is { } id ? Combat.CombatData.Players.GetPlayers(id).Player : null;
 
     // Combat.pas:5805
-    public sbyte PlayerIndependentRelation
-    {
-        get
-        {
-            byte combatPlayerIndex = (byte)CombatPlayer;
-            return combatPlayerIndex != 255 ? (sbyte)Combat.CombatData.Players.GetPlayers((sbyte)combatPlayerIndex).IndependentRelation : (sbyte)-1;
-        }
-    }
+    public sbyte PlayerIndependentRelation => CombatPlayer is { } id ? (sbyte)Combat.CombatData.Players.GetPlayers(id).IndependentRelation : (sbyte)-1;
 
     internal static DamageTypes MeleeDamageTypes(CombatObject source)
     {

@@ -162,11 +162,11 @@ public sealed class DelphiListOperationTests
             };
 
             control = new AIPlayerControl(null) { Holder = EngineFixture.Engine, Player = seated };
-            List<byte> peace = [];
-            List<byte> war = [];
+            List<PlayerId> peace = [];
+            List<PlayerId> war = [];
             control.ListIdealPeaceWarPlayers(peace, war: war);
-            byte[] expectedPeace = emulateOriginalBugs ? [3] : [2, 1];
-            byte[] expectedWar = emulateOriginalBugs ? [1, 2] : [3];
+            PlayerId[] expectedPeace = emulateOriginalBugs ? [PlayerId.Player3] : [PlayerId.Player2, PlayerId.Player1];
+            PlayerId[] expectedWar = emulateOriginalBugs ? [PlayerId.Player1, PlayerId.Player2] : [PlayerId.Player3];
             Assert.Equal(expectedPeace, actual: peace);
             Assert.Equal(expectedWar, actual: war);
         }

@@ -281,9 +281,9 @@ public sealed class SeatedFogLoadTests
         internal void SeatTheLocalHuman()
         {
             Map.Players.Update();
-            byte seated = Map.Players.LocalHumanPlayers[0];
-            Assert.Equal(2, seated);
-            Map.SeatedPlayer = PlayerId.FromOriginal((sbyte)seated);
+            PlayerId seated = Map.Players.LocalHumanPlayers[0];
+            Assert.Equal(PlayerId.Player2, seated);
+            Map.SeatedPlayer = seated;
         }
 
         internal MapField Field(int x, int y)

@@ -43,8 +43,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         GroupId = -1;
         Player = null;
         IndependentRelation = -1;
-        TransporterId = -1;
-        LeaderId = -1;
         ProcessPriority = 10;
         RecruitmentPriority = 10;
     }
@@ -66,8 +64,19 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
 
     public int GroupId { get; set; }
     public PlayerId? Player { get; set; } = PlayerId.Independent;
-    public int LeaderId { get; set; }
-    public int TransporterId { get; set; }
+
+    /// <summary>
+    /// The id that a save writes for <see cref="Leader"/>. A load knows only this id until the units of the map have
+    /// joined their groups. An id that finds no unit then stays, and the group takes no other leader by itself.
+    /// </summary>
+    internal int StoredLeaderId { get => Leader?.UnitId ?? field; set; } = -1;
+
+    /// <summary>
+    /// The id that a save writes for <see cref="Transporter"/>. A load knows only this id until the transporter joins
+    /// the group. An id whose unit does not join as a transporter stays, and the group is not empty then.
+    /// </summary>
+    internal int StoredTransporterId { get => Transporter?.UnitId ?? field; set; } = -1;
+
     public int IndependentRelation { get; set; }
 
     // A fresh group is the Delphi zero value, location (0, 0, 0). The initializer runs before the
@@ -120,8 +129,8 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     {
         base.PersistFields(persister);
         GroupId = persister.Int32("GroupId", value: GroupId);
-        TransporterId = persister.Int32("TransporterId", value: TransporterId, fallback: -1);
-        LeaderId = persister.Int32("LeaderId", value: LeaderId, fallback: -1);
+        StoredTransporterId = persister.Int32("TransporterId", value: StoredTransporterId, fallback: -1);
+        StoredLeaderId = persister.Int32("LeaderId", value: StoredLeaderId, fallback: -1);
         // Property id 23. A location stores through StoredCoordinateImage with fourth byte 0, and the
         // cleared target stores as -1. A loaded value with any other fourth byte is refused.
         int target = TargetLocation is MapCoordinate location
@@ -259,8 +268,13 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             _ = DeleteUnit(transporter);
         }
 
+        SetNoLeader();
+    }
+
+    private void SetNoLeader()
+    {
         Leader = null;
-        LeaderId = -1;
+        StoredLeaderId = -1;
     }
 
     // AIGroup.pas:515
@@ -290,10 +304,10 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             AIGroup? group = troop.Group;
             _ = (group?.DeleteUnit(troop));
 
-            if (troop.UnitId != TransporterId || !troop.GetTransporter())
+            if (troop.UnitId != StoredTransporterId || !troop.GetTransporter())
             {
                 _ = AddChild(troop);
-                if (LeaderId == -1)
+                if (StoredLeaderId == -1)
                 {
                     SetLeader(troop);
                 }
@@ -332,8 +346,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
                 int leaderX = leaderLocation.X;
                 int leaderY = leaderLocation.Y;
                 int leaderMapLevel = leaderLocation.MapLevel;
-                Leader = null;
-                LeaderId = -1;
+                SetNoLeader();
                 int index = Units.Count;
                 while (index != 0 && Leader is null)
                 {
@@ -363,8 +376,8 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             {
                 troop.GroupId = 0;
                 troop.Group = null;
-                TransporterId = -1;
                 Transporter = null;
+                StoredTransporterId = -1;
                 Status |= AIGroupStatuses.Changed;
                 result = true;
             }
@@ -477,8 +490,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         if (Units.IndexOf(troop) != -1)
         {
             Leader = troop;
-            // The group holds the troop, so there is one.
-            LeaderId = troop!.UnitId;
         }
     }
 
@@ -540,22 +551,22 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         return result;
     }
 
-    // The transporter that a target names by its id. A transporter that was sunk or changed its player since the
-    // finder chose it is gone (docs/specs/deviations.md section 152).
-    internal Troop? FindTargetTransporter(int transporterId)
-        => GetEngine().StrategicMap.UnitControl.FindUnit(transporterId) is { } troop && !troop.UnitStatus.Contains(UnitStatuses.Killed) && troop.Player == Player ? troop : null;
+    // Whether this group can still use the transporter of a target. A transporter that was sunk or changed its player
+    // since the finder chose it is gone (docs/specs/deviations.md section 152).
+    internal bool CanUseTransporter(Troop transporter)
+        => transporter.IsInUnitControl && !transporter.UnitStatus.Contains(UnitStatuses.Killed) && transporter.Player == Player;
 
     // AIGroup.pas:258
-    public bool SetupTarget(MapCoordinate location, int movePoints, AIGroupTargetStatus targetType, int mode, int transporterId, int gold, int mana)
+    public bool SetupTarget(MapCoordinate location, int movePoints, AIGroupTargetStatus targetType, int mode, Troop? targetTransporter, int gold, int mana)
     {
-        Troop? targetTransporter = null;
-        if (location != MapCoordinate.None && transporterId != -1)
+        if (location == MapCoordinate.None)
         {
-            targetTransporter = FindTargetTransporter(transporterId);
-            if (targetTransporter is null)
-            {
-                return DropTarget();
-            }
+            targetTransporter = null;
+        }
+
+        if (targetTransporter is not null && !CanUseTransporter(targetTransporter))
+        {
+            return DropTarget();
         }
 
         bool result;
@@ -602,14 +613,10 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     // AIGroup.pas:290
     public bool SetupTarget(AIGroupControlTarget? target, AIGroupTargetStatus targetType, int mode)
     {
-        Troop? targetTransporter = null;
-        if (target is not null && target.TransporterId != -1)
+        Troop? targetTransporter = target?.Transporter;
+        if (targetTransporter is not null && !CanUseTransporter(targetTransporter))
         {
-            targetTransporter = FindTargetTransporter(target.TransporterId);
-            if (targetTransporter is null)
-            {
-                return DropTarget();
-            }
+            return DropTarget();
         }
 
         bool result;
@@ -662,7 +669,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     // AIGroup.pas:321. A group that lost its last unit leaves play here, or at the end of its last hold.
     public void ValidateEmpty()
     {
-        bool isEmpty = Units.Count == 0 && TransporterId == -1;
+        bool isEmpty = Units.Count == 0 && StoredTransporterId == -1;
         if (isEmpty && !Status.Contains(AIGroupStatuses.Empty))
         {
             Status |= AIGroupStatuses.Empty;
@@ -693,7 +700,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
                 troop.GroupId = 0;
             }
 
-            TransporterId = troop.UnitId;
             Transporter = troop;
             troop.GroupId = GroupId;
             troop.Group = this;
@@ -736,8 +742,8 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             _ = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).AIGroups.AddChild(this);
         }
 
-        Leader = Units.FindId(LeaderId);
-        Assert(Transporter is not null || TransporterId == -1, message: "", file: "AIGroup.pas", line: 485);
+        Leader = Units.FindId(StoredLeaderId);
+        Assert(Transporter is not null || StoredTransporterId == -1, message: "", file: "AIGroup.pas", line: 485);
     }
 
     // AIGroup.pas:488

@@ -310,7 +310,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                         {
                             PlayerMagicControl magic = Map.Players.GetPlayers(hero.Player).MagicControl;
                             magic.Spells.Clear();
-                            magic.Spells.Add(i);
+                            magic.Spells.Add(SpellId.FromInt32(i));
                             // A cast spends the hero's casting points and the player's mana.
                             magic.SetMana(mana);
                             hero.SetCastingPoints(hero.GetCastingPointsMax());

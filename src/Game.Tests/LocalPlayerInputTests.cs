@@ -60,14 +60,14 @@ public sealed class LocalPlayerInputTests
         (UnitSpellCaster caster, Troop target) = HoldingCaster();
 
         input.ChooseSpellTargets(caster);
-        input.ChooseCombatSpellTarget(new CombatSpellCaster(null) { Holder = EngineFixture.Engine, CombatCasterSpellId = SpellId.ConcealArea, CombatCasterSourceId = 11 });
+        input.ChooseCombatSpellTarget(new CombatSpellCaster(null) { Holder = EngineFixture.Engine, CombatCasterSpellId = SpellId.ConcealArea });
 
         Assert.Equal(["Exception occurred during OnCastSpell event (TAoWMapControl)", "Exception occurred during OnCastSpell event (TAoWCombatMapControl)"], messages.Texts);
         Assert.True(caster.IsDisposed);
         Assert.False(target.HasHolderPin);
     }
 
-    // No map is loaded, so the dialog throws after it stored the caster.
+    // The name of the caster throws, so the dialog throws after it stored the caster.
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -133,7 +133,7 @@ public sealed class LocalPlayerInputTests
         Assert.False(target.HasHolderPin);
     }
 
-    // No map is loaded, so the dialog throws after it stored the activation.
+    // The name of the source throws, so the dialog throws after it stored the activation.
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -165,12 +165,11 @@ public sealed class LocalPlayerInputTests
         UIContext ui = new(EngineFixture.Engine);
         CastUnitSpellDialog dialog = LoadDialog(ui, dialog: new CastUnitSpellDialog(ui));
         dialog.Window.Visible = isOpen;
-        FailingEndCaster caster = new();
+        FailingEndCaster caster = new() { CasterUnit = new NamelessHero() };
 
         Exception? error = Record.Exception(() => MapEvents.ShowUnitSpellCaster(dialog, caster));
 
-        Assert.NotNull(error);
-        Assert.NotEqual("end", error.Message);
+        Assert.Equal("name", actual: error?.Message);
         Assert.True(caster.EndCount > 0);
         Assert.False(dialog.Window.Visible);
     }
@@ -202,6 +201,18 @@ public sealed class LocalPlayerInputTests
         Assert.Equal(["Exception occurred during OnActivateAbility event (TAoWMapControl)"], messages.Texts);
     }
 
+    // A hero in play, whose name throws.
+    private sealed class NamelessHero : Hero
+    {
+        public NamelessHero() : base(owner: null)
+        {
+            Holder = EngineFixture.Engine;
+            UnitStatus = UnitStatuses.Registered;
+        }
+
+        public override string GetName() => throw new InvalidOperationException("name");
+    }
+
     private sealed class FailingEndCaster : UnitSpellCaster
     {
         public FailingEndCaster() : base(owner: null) => Holder = EngineFixture.Engine;
@@ -229,7 +240,7 @@ public sealed class LocalPlayerInputTests
 
     private static (UnitSpellCaster Caster, Troop Target) HoldingCaster()
     {
-        UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSpellId = SpellId.ConcealArea, CasterSourceId = 11 };
+        UnitSpellCaster caster = new(null) { Holder = EngineFixture.Engine, CasterSpellId = SpellId.ConcealArea, CasterUnit = new NamelessHero() };
         Troop target = new(null) { Holder = EngineFixture.Engine };
         _ = caster.TargetUnits.AddUnit(target);
         Assert.True(target.HasHolderPin);
@@ -239,6 +250,8 @@ public sealed class LocalPlayerInputTests
     private static (UnitSelectionActivation Activation, Troop Target) HoldingActivation()
     {
         UnitSelector selector = new(EngineFixture.Engine);
+        using UnitUserList noUnits = new(null) { Holder = EngineFixture.Engine };
+        selector.Setup(new NamelessHero(), units: noUnits.Units);
         Troop target = new(null) { Holder = EngineFixture.Engine };
         _ = selector.Units.AddUnit(target);
         Assert.True(target.HasHolderPin);

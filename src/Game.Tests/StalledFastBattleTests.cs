@@ -78,12 +78,12 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
             int hitPoints = defenders.Sum(static unit => unit.GetHitPoints());
             FastBattle battle = (FastBattle)Map.CreateCombat(FastBattle.ClassId);
             _ = battle.Setup(
-                1,
+                PlayerId.Player1,
                 attackerRelation: 0,
                 attackerX: _attackerField.HexX,
                 attackerY: _attackerField.HexY,
                 attackerMapLevel: _attackerField.HexLevel,
-                defenderPlayerNumber: 2,
+                defenderPlayer: PlayerId.Player2,
                 defenderRelation: 0,
                 x: _defenderField.HexX,
                 y: _defenderField.HexY,

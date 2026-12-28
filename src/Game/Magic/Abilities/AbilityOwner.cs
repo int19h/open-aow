@@ -53,12 +53,12 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
 
         if (persister.Loading)
         {
-            List<int> ids = [];
-            _ = persister.Int32List(name: "AbilityDataIds", list: ids, defaultValue: 0);
+            List<AbilityId> ids = [];
+            _ = persister.IdList(name: "AbilityDataIds", list: ids, defaultValue: 0);
             AbilityData? previous = null;
             for (int i = 0; i < ids.Count; i++)
             {
-                AbilityData? data = persister.CreatedSlot<AbilityData>("AbilityData", slot: ids[i], objectValue: null);
+                AbilityData? data = persister.CreatedSlot<AbilityData>("AbilityData", slot: ids[i].Value, objectValue: null);
                 if (data is not null)
                 {
                     int abilityId = AbilityIdExtensions.ToOriginal(data.GetAbilityId());
@@ -69,7 +69,7 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
                         UnitEnchantmentAbilityData => "EnchantmentAbilityId",
                         _ => "AbilityId",
                     };
-                    PersistNarrowing.RequireFit(persister, name: $"AbilityData[{ids[i]}].{member}", value: abilityId, fits: abilityId == ids[i], targetType: $"slot {ids[i]}");
+                    PersistNarrowing.RequireFit(persister, name: $"AbilityData[{ids[i]}].{member}", value: abilityId, fits: abilityId == ids[i].Value, targetType: $"slot {ids[i]}");
                 }
                 previous?.Next = data;
 
@@ -88,13 +88,13 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
             return;
         }
 
-        List<int> stored = [];
+        List<AbilityId> stored = [];
         for (AbilityData? data = AbilityData; data is not null; data = data.Next)
         {
-            stored.Add(AbilityIdExtensions.ToOriginal(data.GetAbilityId()));
+            stored.Add(AbilityId.FromInt32(AbilityIdExtensions.ToOriginal(data.GetAbilityId())));
         }
 
-        _ = persister.Int32List(name: "AbilityDataIds", list: stored, defaultValue: 0);
+        _ = persister.IdList(name: "AbilityDataIds", list: stored, defaultValue: 0);
         for (AbilityData? data = AbilityData; data is not null; data = data.Next)
         {
             _ = persister.CreatedSlot("AbilityData", slot: AbilityIdExtensions.ToOriginal(data.GetAbilityId()), objectValue: data);

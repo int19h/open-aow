@@ -13,7 +13,6 @@ using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Rtl;
 using Aow.Rtl.Host;
-using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -63,8 +62,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
                     if (magic.Enchantments.GetEnchantments(i).CanDispel(UI.Engine.StrategicMap.SeatedPlayer).IsAllowed)
                     {
                         string name = magic.Enchantments.GetEnchantments(i).GetName();
-                        GlobalEnchantment enchantmentEnchantmentId = magic.Enchantments.GetEnchantments(i);
-                        _ = EnchantmentList.Items.AddObject(name, item: IntToObject(enchantmentEnchantmentId.EnchantmentId));
+                        _ = EnchantmentList.Items.AddObject(name, item: magic.Enchantments.GetEnchantments(i));
                         GlobalEnchantment enchantmentPlayerIndex = magic.Enchantments.GetEnchantments(i);
                         Player? player = UI.Engine.StrategicMap.Players.GetPlayers(enchantmentPlayerIndex.PlayerIndex);
                         // A map with fixed leaders can have a player without one.
@@ -128,8 +126,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         {
             EnchantmentList.Selected = index;
             OwnerList.Selected = index;
-            object? objectValue = EnchantmentList.Items.Objects[index];
-            Caster.SetEnchantmentId(ObjectToInt(objectValue));
+            Caster.Enchantment = (GlobalEnchantment?)EnchantmentList.Items.Objects[index];
             GlobalEnchantment? enchantment = Caster.SelectedEnchantment();
             if (enchantment is not null)
             {
@@ -254,8 +251,8 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        int held = Caster.EnchantmentId;
-        int index = HeldRow.IndexOf(EnchantmentList.Items, holds: item => ObjectToInt(item) == held);
+        GlobalEnchantment? held = Caster.Enchantment;
+        int index = held is null ? -1 : HeldRow.IndexOf(EnchantmentList.Items, holds: item => item == held);
         if (index >= 0)
         {
             SelectEnchantment(index);
@@ -263,7 +260,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        Caster.SetEnchantmentId(-1);
+        Caster.Enchantment = null;
         SelectEnchantment(-1);
         UpdateChance();
         HeldRow.Show(index: -1, bar: EnchantmentsScrollBar, list: EnchantmentList, intoView: false, linked: [OwnerList]);

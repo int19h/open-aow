@@ -544,7 +544,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
         {
-            SetPlayer(PlayerId.FromOriginal(combat.CombatData.Players.GetPlayers(combat.CombatData.AttackerPlayer).Player));
+            SetPlayer(combat.CombatData.Players.GetPlayers(combat.CombatData.AttackerPlayer).Player);
         }
     }
 

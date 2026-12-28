@@ -735,12 +735,12 @@ public sealed class MapSlotTeardownTests : IDisposable
         {
             Army party = armyHexSprite.Army ?? throw new InvalidOperationException("The army is missing.");
             _ = combat.Setup(
-                (byte)PlayerIdExtensions.ToOriginal(party.Player),
+                party.Player,
                 attackerRelation: 0,
                 armyHexSprite.HexX,
                 armyHexSprite.HexY,
                 attackerMapLevel: armyHexSprite.HexLevel,
-                defenderPlayerNumber: (byte)PlayerIdExtensions.ToOriginal(PlayerId.Player2),
+                defenderPlayer: PlayerId.Player2,
                 defenderRelation: 0,
                 HexX,
                 HexY,

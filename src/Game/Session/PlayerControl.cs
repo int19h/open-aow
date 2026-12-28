@@ -439,7 +439,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     {
                         if (engineStrategicMap.Players.ActivePlayers.Count == 1)
                         {
-                            GameOver(PlayerId.FromOriginal((sbyte)engineStrategicMap.Players.ActivePlayers[0]), status: GameOverStatus.Won);
+                            GameOver(engineStrategicMap.Players.ActivePlayers[0], status: GameOverStatus.Won);
                         }
                     }
                     else

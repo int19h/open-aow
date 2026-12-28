@@ -1259,8 +1259,8 @@ public sealed class TokenInjectorTests
             nonePlaying.Map.Day = 2;
             nonePlaying.Map.SeatedPlayer = PlayerId.Player1;
             nonePlaying.Map.TurnOrder.Clear();
-            nonePlaying.Map.TurnOrder.Add(0);
-            nonePlaying.Map.TurnOrder.Add(1);
+            nonePlaying.Map.TurnOrder.Add(PlayerId.Independent);
+            nonePlaying.Map.TurnOrder.Add(PlayerId.Player1);
             nonePlaying.Map.Players.GetPlayers(0).Status = PlayerStatus.Terminated;
             nonePlaying.Map.Players.GetPlayers(1).Status = PlayerStatus.Terminated;
             nonePlaying.Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
@@ -1284,8 +1284,8 @@ public sealed class TokenInjectorTests
             allCpu.Map.Players.Update();
             Assert.Empty(allCpu.Map.Players.LocalHumanPlayers);
             allCpu.Map.TurnOrder.Clear();
-            allCpu.Map.TurnOrder.Add(0);
-            allCpu.Map.TurnOrder.Add(1);
+            allCpu.Map.TurnOrder.Add(PlayerId.Independent);
+            allCpu.Map.TurnOrder.Add(PlayerId.Player1);
             allCpu.Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
             TurnPlayerControl control = Assert.IsType<TurnPlayerControl>(allCpu.Map.PlayerControl);
 
@@ -1398,8 +1398,8 @@ public sealed class TokenInjectorTests
         playerOne.Status = PlayerStatus.Playing;
         resumeMap.Map.Players.Update();
         resumeMap.Map.TurnOrder.Clear();
-        resumeMap.Map.TurnOrder.Add(0);
-        resumeMap.Map.TurnOrder.Add(1);
+        resumeMap.Map.TurnOrder.Add(PlayerId.Independent);
+        resumeMap.Map.TurnOrder.Add(PlayerId.Player1);
         resumeMap.Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
 
         HexSpriteMapViewer viewer = new(null)
@@ -1435,7 +1435,7 @@ public sealed class TokenInjectorTests
         map.Map.SeatedPlayer = PlayerId.Player1;
         _ = map.Map.SetViewPort(0, 0, mapLevel: 0, 320, 240);
 
-        FortifyAIGroup emptyGroup = new(map.Map.AIGroupManager!) { Holder = EngineFixture.Engine, GroupId = 17, Player = PlayerId.Player1, Status = AIGroupStatuses.Done, LeaderId = 41 };
+        FortifyAIGroup emptyGroup = new(map.Map.AIGroupManager!) { Holder = EngineFixture.Engine, GroupId = 17, Player = PlayerId.Player1, Status = AIGroupStatuses.Done, StoredLeaderId = 41 };
         Hero hero = new(null!) { Holder = EngineFixture.Engine, UnitId = 99 };
         _ = map.Map.Players.GetPlayers(PlayerId.Player1)!.Heroes.AddChild(hero);
         _ = map.Map.HeroControl!.RegisterHero(hero);
@@ -1642,8 +1642,8 @@ public sealed class TokenInjectorTests
         playerOne.Status = PlayerStatus.Playing;
         resumeMap.Map.Players.Update();
         resumeMap.Map.TurnOrder.Clear();
-        resumeMap.Map.TurnOrder.Add(0);
-        resumeMap.Map.TurnOrder.Add(1);
+        resumeMap.Map.TurnOrder.Add(PlayerId.Independent);
+        resumeMap.Map.TurnOrder.Add(PlayerId.Player1);
         resumeMap.Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
 
         HexSpriteMapViewer viewer = new(null)

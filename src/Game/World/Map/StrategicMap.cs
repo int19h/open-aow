@@ -116,13 +116,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     public StrategicMapTurnOrderMode TurnOrderMode { get; private set; }
 
-    public List<byte> TurnOrder { get; }
+    public List<PlayerId> TurnOrder { get; }
 
     /// <summary>
     /// The stored default of <see cref="TurnOrder"/>, 0 from the constructor. A read past the end
     /// of the turn order returns it.
     /// </summary>
-    public byte TurnOrderDefault { get; private set; }
+    public PlayerId TurnOrderDefault { get; private set; }
 
     public int Day { get; set; }
 
@@ -469,7 +469,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         _independentAIMode = persister.Enum("IndependentAIMode", value: _independentAIMode);
         CurrentPlayer = persister.OptionalPlayer(name: "CurrentPlayer", value: CurrentPlayer, width: IdWidth.UnsignedByte, fallback: 0);
         TurnOrderMode = persister.Enum("TurnOrderMode", value: TurnOrderMode);
-        TurnOrderDefault = persister.ByteList(name: "TurnOrder", list: TurnOrder, defaultValue: TurnOrderDefault);
+        TurnOrderDefault = PlayerId.FromInt32(persister.ByteIdList(name: "TurnOrder", list: TurnOrder, defaultValue: unchecked((byte)TurnOrderDefault.Value)));
         Day = persister.Int32("Day", value: Day);
         _sessionName = persister.String("SessionName", value: _sessionName);
         persister.Object("Players", objectValue: Players);
@@ -1109,10 +1109,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         TurnOrder.Clear();
         if (TurnOrderMode == StrategicMapTurnOrderMode.Fixed)
         {
-            for (int playerIndex = 0, last = Players.Count - 1; playerIndex <= last; playerIndex++)
-            {
-                TurnOrder.Add(playerIndex.TruncateToByte());
-            }
+            TurnOrder.AddRange(Players.Ids);
         }
 
         if (TurnOrderMode == StrategicMapTurnOrderMode.Random)
@@ -2343,20 +2340,14 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:2723
     public void GenerateNewTurnOrder()
     {
-        List<byte> list = [];
-        for (int playerNumber = 1, last = Players.Count - 1; playerNumber <= last; playerNumber++)
-        {
-            list.Add(playerNumber.TruncateToByte());
-        }
-
+        List<PlayerId> list = [.. Players.GameIds];
         TurnOrder.Clear();
-        TurnOrder.Add(0);
+        TurnOrder.Add(PlayerId.Independent);
         while (list.Count != 0)
         {
             // The draw is below the count, so the read stays inside the scratch list.
             int index = Random(list.Count);
-            int drawnPlayerNumber = list[index];
-            TurnOrder.Add(drawnPlayerNumber.TruncateToByte());
+            TurnOrder.Add(list[index]);
             list.RemoveAt(index);
         }
     }
@@ -2554,7 +2545,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 return;
             }
 
-            sbyte player = battle.CombatData.Players.GetPlayers(battle.CombatData.AttackerPlayer).Player;
+            PlayerId? player = battle.CombatData.Players.GetPlayers(battle.CombatData.AttackerPlayer).Player;
             StrategicMap strategicMap = GetEngine().StrategicMap;
             if (strategicMap.ConnectionType == PlayerConnectionType.Network && PlayMode == PlayMode.Simultaneous)
             {
@@ -2562,17 +2553,14 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 player = battle.CombatData.Players.GetPlayers(battle.CombatData.AttackerPlayer).Player;
                 while (count != 0 && strategicMap.Players.GetPlayers(player).Status != PlayerStatus.Playing)
                 {
-                    player = (sbyte)(player + 1);
-                    if (player == strategicMap.Players.Count)
-                    {
-                        player = 0;
-                    }
+                    int nextPlayerNumber = PlayerIdExtensions.ToOriginal(player) + 1;
+                    player = PlayerId.FromInt32(nextPlayerNumber == strategicMap.Players.Count ? 0 : nextPlayerNumber);
 
                     count -= 1;
                 }
             }
 
-            strategicMap.TokenManager.TokenExecutor.ActivateTokenControl(player);
+            strategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(player));
             if (PlayMode == PlayMode.Simultaneous)
             {
                 GetEngine().StrategicMap.TokenManager.TokenExecutor.HoldTokenControl = false;

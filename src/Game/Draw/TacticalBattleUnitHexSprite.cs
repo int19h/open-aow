@@ -335,9 +335,9 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
 
         _ = UnitGraphicsResource.SfxLibraries[0].Play(0);
         CombatMap engineCombatMap = engine.CombatMap;
-        if (engineCombatMap.SeatedCombatPlayer == Unit.CombatPlayer)
+        if (engineCombatMap.SeatedCombatPlayer is { } seated && seated == Unit.CombatPlayer)
         {
-            engineCombatMap.Players.GetPlayers(engineCombatMap.SeatedCombatPlayer).LastUnit = Unit;
+            engineCombatMap.Players.GetPlayers(seated).LastUnit = Unit;
         }
     }
 

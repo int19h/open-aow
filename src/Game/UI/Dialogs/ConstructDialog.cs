@@ -28,7 +28,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
     public void Execute(AbilityActivation request)
     {
         Request = request;
-        if (UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId) is null)
+        if (Request.Unit is not { IsInPlay: true })
         {
             Window.Visible = false;
             Finish();
@@ -36,7 +36,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
         }
 
         UpdateConstructions();
-        Window.HasSubject = () => RequestOrNull is null || UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId) is not null;
+        Window.HasSubject = () => RequestOrNull is null || Request.Unit is { IsInPlay: true };
         Window.Visible = true;
     }
 
@@ -47,8 +47,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
     public void UpdateConstructions()
     {
         Window.IsDrawn = false;
-        Troop? unit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId);
-        if (unit is null)
+        if (Request.Unit is not { IsInPlay: true } unit)
         {
             Window.Visible = false;
             return;
@@ -121,7 +120,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
         if (condition)
         {
             // ValidateSubject found the unit, and each row carries its construction.
-            Troop unit = UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(Request.UnitId)!;
+            Troop unit = Request.Unit!;
             ConstructionControl control = ConstructionList.Items.Objects[ConstructionList.Selected]!;
             if (UI.Engine.StrategicMap.WarnUnlessAllowed(control.CanConstruct(unit)))
             {

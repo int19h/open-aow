@@ -91,7 +91,7 @@ internal sealed class SegmentStateSnapshot
                     className: NameTable.Stored(group.GetType()),
                     status: (int)group.Status,
                     unitIds: unitIds,
-                    leaderId: group.LeaderId));
+                    leaderId: group.StoredLeaderId));
             }
         }
 

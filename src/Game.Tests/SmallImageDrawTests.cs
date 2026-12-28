@@ -140,13 +140,13 @@ public sealed class SmallImageDrawTests
         {
             HealingUnitSelector selector = new(form.UI.Engine);
             selector.Setup(army.Units.GetUnit(0), units: army.Units);
-            UnitSelectionActivation request = new(null) { Holder = form.UI.Engine, UnitId = unitIds[0], UnitSelector = selector };
+            UnitSelectionActivation request = new(null) { Holder = form.UI.Engine, Unit = army.Units.GetUnit(0), UnitSelector = selector };
             form.UI.UnitSelectionDialog.Execute(request);
             Draw(form, window: form.UI.UnitSelectionDialog.Window);
         },
         static (form, army, unitIds) =>
         {
-            UnitSpellCaster caster = new(null) { Holder = form.UI.Engine, CasterSourceId = unitIds[0], CasterSpellId = SpellId.Bless, ValidSelection = 1 };
+            UnitSpellCaster caster = new(null) { Holder = form.UI.Engine, CasterUnit = army.Units.GetUnit(0), CasterSpellId = SpellId.Bless, ValidSelection = 1 };
             for (int i = 0; i < army.Units.Count; i++)
             {
                 _ = caster.TargetUnits.AddUnit(army.Units.GetUnit(i));
