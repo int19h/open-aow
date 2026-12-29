@@ -3474,3 +3474,27 @@ The search is for a step in a window that needs a living player and fails when t
 | product tests | `TroopSelectionTests.ConcealedSelectionKeepsIdentityWhenAnEarlierUnitLeaves` removes the first unit under `BeginUpdate` and finds no concealed current unit |
 | oracle, scenarios, frames | unaffected. The stale window is outside the compared runs |
 | persistence | unaffected. Concealment is not stored on an army |
+
+## 331. A selected army keeps the chosen units after a removal or a new order (issue 748)
+
+**Original.** `TSelectedArmy.FSelectedUnits` is a byte whose bit i names the unit at slot i. A removal or a new order of the army leaves that byte in place. The next update and the next order read the units at the old slots. With A, B and C in an army and bit 1 set, removing A changes the choice from B to C.
+
+**Port.** `SelectedArmy.SelectedUnits` holds the chosen troops themselves. `Update` drops a troop that left and keeps the identity of every troop that remains, independent of its slot. A new order carries the same references. No compared recording reaches the stale choice, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `TroopSelectionTests.SelectedArmyKeepsTheChosenUnitAfterAnEarlierOneLeaves` chooses the second of three units, removes the first under `BeginUpdate`, and finds the same unit id in the choice |
+| oracle, scenarios, frames | unaffected. The stale choice is outside the compared runs |
+| persistence | unaffected. The selected army is runtime state |
+
+## 332. A second unit-selector setup drops the first accepted choice (issue 748)
+
+**Original.** `TUnitSelector.Setup` fills the selectable-unit mask but leaves the selected-unit mask from the previous setup. When the second list has fewer slots or different units, the old bits select no unit or another unit. `THealingUnitSelector.Setup` inherits this behavior.
+
+**Port.** `UnitSelector.Setup` replaces both `SelectableUnits` and `SelectedUnits` for the new unit list. A second setup starts with an empty accepted choice. No compared recording opens one selector for two lists, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `UnitSelectorTests.ASecondSetupDropsTheUnitsAcceptedByTheFirst` accepts a wounded hero, sets up the selector with a healthy hero, and finds both selections empty |
+| oracle, scenarios, frames | unaffected. A compared run does not reuse one selector for two lists |
+| persistence | unaffected. Selector choices are runtime state |

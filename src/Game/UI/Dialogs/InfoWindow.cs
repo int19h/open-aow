@@ -7,6 +7,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
+using Aow.Game.Units;
 using Aow.Game.World.Structures;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiRounding;
@@ -177,9 +178,9 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
                 ArmyHexSprite? army = ItemBag.Owner.FindArmyHexSprite();
                 if (army is not null && army.Army.Player == UI.Engine.StrategicMap.SeatedPlayer)
                 {
-                    if (army.Army.Hero(255, types: RosterTables.AllHeroTypes) is not null)
+                    if (army.Army.Hero(TroopSelection.All(army.Army), types: RosterTables.AllHeroTypes) is not null)
                     {
-                        Hero? hero = army.Army.Hero(255, types: RosterTables.AllHeroTypes);
+                        Hero? hero = army.Army.Hero(TroopSelection.All(army.Army), types: RosterTables.AllHeroTypes);
                         UI.General.SelectedUnit = hero;
                         UI.UnitWindow.ShowUnit();
                         UI.UnitWindow.UnitTabs.Selected = 2;

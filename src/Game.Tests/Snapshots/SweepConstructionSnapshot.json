@@ -500,7 +500,12 @@
       ],
       "MoveControl.MovePointsLimit": 0,
       "MoveControl.Player": 0,
-      "MoveControl.Selection": 0,
+      "MoveControl.SelectedUnits": {
+        "$type": "Aow.Game.Units.TroopSelection",
+        "TroopSelection.IsLiveAll": false,
+        "TroopSelection._order": null,
+        "TroopSelection._units": null
+      },
       "MoveControl.Settings": null,
       "MoveControl.Source": {
         "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -19030,6 +19035,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -19123,6 +19129,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -20095,6 +20102,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -20156,6 +20164,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -20231,6 +20240,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -20292,6 +20302,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -20931,6 +20942,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -21009,6 +21021,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -22350,6 +22363,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -22443,6 +22457,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -24457,6 +24472,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -24550,6 +24566,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -26705,6 +26722,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -26798,6 +26816,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -27892,6 +27911,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {
@@ -27985,6 +28005,7 @@
               "Army.ConcealedUnits": {
                 "$type": "Aow.Game.Units.TroopSelection",
                 "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
                 "TroopSelection._units": null
               },
               "Army.Destination": {

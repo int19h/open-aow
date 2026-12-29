@@ -372,7 +372,12 @@
         "MoveControl.MovePointsLimit": 0,
         "MoveControl._movePoint": null,
         "MoveControl.Player": 0,
-        "MoveControl.Selection": 0,
+        "MoveControl.SelectedUnits": {
+          "$type": "Aow.Game.Units.TroopSelection",
+          "TroopSelection.IsLiveAll": false,
+          "TroopSelection._order": null,
+          "TroopSelection._units": null
+        },
         "MoveControl.Settings": null,
         "MoveControl.Source": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -878,7 +883,12 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           },
-          "MoveControlSettings.Selection": 0,
+          "MoveControlSettings.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "MoveControlSettings.Source": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
@@ -1501,7 +1511,12 @@
         "MoveControl.MovePointsLimit": 0,
         "MoveControl._movePoint": null,
         "MoveControl.Player": 0,
-        "MoveControl.Selection": 0,
+        "MoveControl.SelectedUnits": {
+          "$type": "Aow.Game.Units.TroopSelection",
+          "TroopSelection.IsLiveAll": false,
+          "TroopSelection._order": null,
+          "TroopSelection._units": null
+        },
         "MoveControl.Settings": null,
         "MoveControl.Source": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -2007,7 +2022,12 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           },
-          "MoveControlSettings.Selection": 0,
+          "MoveControlSettings.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "MoveControlSettings.Source": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
@@ -2630,7 +2650,12 @@
         "MoveControl.MovePointsLimit": 0,
         "MoveControl._movePoint": null,
         "MoveControl.Player": 0,
-        "MoveControl.Selection": 0,
+        "MoveControl.SelectedUnits": {
+          "$type": "Aow.Game.Units.TroopSelection",
+          "TroopSelection.IsLiveAll": false,
+          "TroopSelection._order": null,
+          "TroopSelection._units": null
+        },
         "MoveControl.Settings": null,
         "MoveControl.Source": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -3136,7 +3161,12 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           },
-          "MoveControlSettings.Selection": 0,
+          "MoveControlSettings.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "MoveControlSettings.Source": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
@@ -3759,7 +3789,12 @@
         "MoveControl.MovePointsLimit": 0,
         "MoveControl._movePoint": null,
         "MoveControl.Player": 0,
-        "MoveControl.Selection": 0,
+        "MoveControl.SelectedUnits": {
+          "$type": "Aow.Game.Units.TroopSelection",
+          "TroopSelection.IsLiveAll": false,
+          "TroopSelection._order": null,
+          "TroopSelection._units": null
+        },
         "MoveControl.Settings": null,
         "MoveControl.Source": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -4265,7 +4300,12 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           },
-          "MoveControlSettings.Selection": 0,
+          "MoveControlSettings.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "MoveControlSettings.Source": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
@@ -4890,7 +4930,12 @@
         "MoveControl.MovePointsLimit": 0,
         "MoveControl._movePoint": null,
         "MoveControl.Player": 0,
-        "MoveControl.Selection": 0,
+        "MoveControl.SelectedUnits": {
+          "$type": "Aow.Game.Units.TroopSelection",
+          "TroopSelection.IsLiveAll": false,
+          "TroopSelection._order": null,
+          "TroopSelection._units": null
+        },
         "MoveControl.Settings": null,
         "MoveControl.Source": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -5396,7 +5441,12 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           },
-          "MoveControlSettings.Selection": 0,
+          "MoveControlSettings.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "MoveControlSettings.Source": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
@@ -6021,7 +6071,12 @@
         "MoveControl.MovePointsLimit": 0,
         "MoveControl._movePoint": null,
         "MoveControl.Player": 0,
-        "MoveControl.Selection": 0,
+        "MoveControl.SelectedUnits": {
+          "$type": "Aow.Game.Units.TroopSelection",
+          "TroopSelection.IsLiveAll": false,
+          "TroopSelection._order": null,
+          "TroopSelection._units": null
+        },
         "MoveControl.Settings": null,
         "MoveControl.Source": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -6527,7 +6582,12 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           },
-          "MoveControlSettings.Selection": 0,
+          "MoveControlSettings.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "MoveControlSettings.Source": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
@@ -7152,7 +7212,12 @@
         "MoveControl.MovePointsLimit": 0,
         "MoveControl._movePoint": null,
         "MoveControl.Player": 0,
-        "MoveControl.Selection": 0,
+        "MoveControl.SelectedUnits": {
+          "$type": "Aow.Game.Units.TroopSelection",
+          "TroopSelection.IsLiveAll": false,
+          "TroopSelection._order": null,
+          "TroopSelection._units": null
+        },
         "MoveControl.Settings": null,
         "MoveControl.Source": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -7658,7 +7723,12 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           },
-          "MoveControlSettings.Selection": 0,
+          "MoveControlSettings.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "MoveControlSettings.Source": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,
@@ -8283,7 +8353,12 @@
         "MoveControl.MovePointsLimit": 0,
         "MoveControl._movePoint": null,
         "MoveControl.Player": 0,
-        "MoveControl.Selection": 0,
+        "MoveControl.SelectedUnits": {
+          "$type": "Aow.Game.Units.TroopSelection",
+          "TroopSelection.IsLiveAll": false,
+          "TroopSelection._order": null,
+          "TroopSelection._units": null
+        },
         "MoveControl.Settings": null,
         "MoveControl.Source": {
           "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -8789,7 +8864,12 @@
             "DelphiList\u00601._count": 0,
             "DelphiList\u00601._items": []
           },
-          "MoveControlSettings.Selection": 0,
+          "MoveControlSettings.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "MoveControlSettings.Source": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": -1,

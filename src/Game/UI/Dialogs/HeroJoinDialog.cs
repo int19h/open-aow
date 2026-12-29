@@ -36,7 +36,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     private JoinEventLog? JoinEventOrNull => JoinEvent;
 
     private bool _detailsOpen;
-    private int _selection;
+    private TroopSelection _selection;
     // HeroJoinDialogCreate sets it.
     private UnitUserList _units = null!;
     // UpdateHeroJoin sets it before the window opens.
@@ -102,7 +102,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = _units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
-            if (((_selection >>> index) & 1) == 0)
+            if (!_selection.Contains(_units[index]))
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
                 image.ShowClipped(x - (image.Width / 2), y - (image.Height / 2), lockedSurface: surface);
@@ -223,7 +223,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
             dialog._units.Clear();
             // ValidateJoin found the hero.
             dialog._faceUnit = dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(dialog.JoinEvent.FirstUnitId)!;
-            dialog._selection = dialog.JoinEvent.ListJoinUnits(dialog._units);
+            dialog._selection = dialog.JoinEvent.SelectJoinUnits(dialog._units);
             int level = dialog._faceUnit.GetLevel();
             string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [level.ToString(CultureInfo.InvariantCulture)]);
             dialog.HeroLevelLabel.Text = format;

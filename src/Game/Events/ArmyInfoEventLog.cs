@@ -3,6 +3,7 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
@@ -29,62 +30,36 @@ public partial class ArmyInfoEventLog : EventLog
 
     public TroopSelection SelectedUnits { get; private set; }
 
-    private int? _pendingSelection;
-
-    public int Selection
-    {
-        get
-        {
-            if (_pendingSelection is not int pending)
-            {
-                return ArmySelectionMask.Write(SelectedUnits, units: ArmyView.Units);
-            }
-
-            if (ArmyView.Units.Count == 0)
-            {
-                return pending;
-            }
-
-            ApplySelection(pending);
-            return ArmySelectionMask.Write(SelectedUnits, units: ArmyView.Units);
-        }
-        set
-        {
-            if (ArmyView.Units.Count == 0)
-            {
-                _pendingSelection = value;
-                SelectedUnits = default;
-            }
-            else
-            {
-                ApplySelection(value);
-            }
-        }
-    }
-
-    private void ApplySelection(int selection)
-    {
-        SelectedUnits = ArmySelectionMask.Read(ArmyView.Units, selection: selection);
-        _pendingSelection = null;
-    }
-
-    public void SelectAll()
-    {
-        SelectedUnits = TroopSelection.All(ArmyView);
-        _pendingSelection = null;
-    }
+    public void SelectAll() => SelectedUnits = TroopSelection.All(ArmyView);
 
     public void SelectCopies(TroopSelection units)
     {
-        _pendingSelection = null;
         if (units.IsLiveAll)
         {
             SelectedUnits = TroopSelection.All(ArmyView);
             return;
         }
 
-        int[] unitIds = [.. units.Select(troop => troop.UnitId)];
-        SelectedUnits = TroopSelection.Of(ArmyView.Units, selected: ArmyView.Units.Where(troop => unitIds.Contains(troop.UnitId)));
+        List<Troop> copies = [];
+        foreach (Troop troop in units)
+        {
+            if (ArmyView.Units.Contains(troop))
+            {
+                copies.Add(troop);
+                continue;
+            }
+
+            for (int i = 0; i < units.Order.Count; i++)
+            {
+                if (ReferenceEquals(units.Order[i], troop) && i < ArmyView.Units.Count && ArmyView.Units[i].UnitId == troop.UnitId)
+                {
+                    copies.Add(ArmyView.Units[i]);
+                    break;
+                }
+            }
+        }
+
+        SelectedUnits = TroopSelection.Of(ArmyView.Units, selected: copies);
     }
 
     public DelphiStringCollection Messages { get; }
@@ -105,15 +80,33 @@ public partial class ArmyInfoEventLog : EventLog
         base.PersistFields(persister);
         persister.Object("ArmyView", objectValue: ArmyView);
         persister.Lines(name: "Messages", lines: Messages);
-        _ = Selection;
         int[] offered = [.. ArmyView.Units.Select(troop => troop.UnitId)];
         List<int> selected = [.. SelectedUnits.Select(troop => troop.UnitId)];
         bool isAll = persister.SelectedUnits(offered, selected: selected, all: SelectedUnits.IsLiveAll);
         if (persister.Loading)
         {
-            SelectedUnits = isAll
-                ? TroopSelection.All(ArmyView)
-                : TroopSelection.Of(ArmyView.Units, selected: ArmyView.Units.Where(troop => selected.Contains(troop.UnitId)));
+            if (isAll)
+            {
+                SelectedUnits = TroopSelection.All(ArmyView);
+            }
+            else
+            {
+                List<Troop> copies = [];
+                foreach (int unitId in selected)
+                {
+                    for (int i = 0; i < ArmyView.Units.Count; i++)
+                    {
+                        Troop copy = ArmyView.Units[i];
+                        if (copy.UnitId == unitId && !copies.Contains(copy))
+                        {
+                            copies.Add(copy);
+                            break;
+                        }
+                    }
+                }
+
+                SelectedUnits = TroopSelection.Of(ArmyView.Units, selected: copies);
+            }
         }
         Title = persister.String("Title", value: Title);
         Text = persister.String("Text", value: Text);

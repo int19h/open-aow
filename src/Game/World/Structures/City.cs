@@ -1232,7 +1232,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         bool playSound = false;
         for (int i = 0, last = armies.Count - 1; i <= last; i++)
         {
-            if (armies[i].Army.HealUnits(255))
+            if (armies[i].Army.HealUnits(TroopSelection.All(armies[i].Army)))
             {
                 int hexLevel = armies[i].HexLevel;
                 int hexY = armies[i].HexY;
@@ -1761,7 +1761,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             defenderValue += (Size - 1) * defenderValue / 2;
             for (int i = 0, last = armies.Count - 1; i <= last; i++)
             {
-                defenderValue -= armies[i].Army.ObtainValue(255);
+                defenderValue -= armies[i].Army.ObtainValue(TroopSelection.All(armies[i].Army));
             }
 
             if (defenderValue > 0)
@@ -2132,11 +2132,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             {
                 i -= 1;
                 Army? army = armies[i].Army;
-                int selection = army.GetCanJoinSelection(player);
-                canJoin = selection == army.ValidateSelection(255);
+                TroopSelection selection = army.GetCanJoinUnits(player);
+                canJoin = selection.IsAllOf(army);
                 if (canJoin)
                 {
-                    result += army.JoinAmount(player, selection: 255);
+                    result += army.JoinAmount(player, units: TroopSelection.All(army));
                 }
             }
 

@@ -41,12 +41,42 @@ public sealed class UnitSelectorTests
             selector.Setup(null, units.Units);
             // The sort puts the higher unit id first, so the wounded hero is item 0.
             Assert.Equal(2, selector.Units[0].UnitId);
-            Assert.Equal(0b01, selector.Selectable);
+            Assert.Equal(2, selector.SelectableUnits[0].UnitId);
         }
         finally
         {
             selector.Units.Clear();
             units.Clear();
+        }
+    }
+
+    [Fact]
+    public void ASecondSetupDropsTheUnitsAcceptedByTheFirst()
+    {
+        EngineFixture.SetPack(null);
+        UnitUserList first = new(null) { Holder = EngineFixture.Engine };
+        UnitUserList second = new(null) { Holder = EngineFixture.Engine };
+        HealingUnitSelector selector = new(EngineFixture.Engine);
+        try
+        {
+            _ = first.AddUnit(new WoundedHero(1, hits: 4, hitPoints: 10));
+            selector.Setup(null, first.Units);
+            selector.SelectedUnits = selector.SelectableUnits;
+            _ = Assert.Single(selector.SelectedUnits);
+            selector.Setup(null, first.Units);
+            Assert.Empty(selector.SelectedUnits);
+
+            selector.SelectedUnits = selector.SelectableUnits;
+            _ = second.AddUnit(new WoundedHero(2, hits: 10, hitPoints: 10));
+            selector.Setup(null, second.Units);
+            Assert.Empty(selector.SelectableUnits);
+            Assert.Empty(selector.SelectedUnits);
+        }
+        finally
+        {
+            selector.Units.Clear();
+            first.Clear();
+            second.Clear();
         }
     }
 }

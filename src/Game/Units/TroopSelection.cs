@@ -11,13 +11,23 @@ namespace Aow.Game.Units;
 /// </summary>
 public readonly struct TroopSelection : IReadOnlyList<Troop>
 {
+    private readonly IReadOnlyList<Troop>? _order;
     private readonly IReadOnlyList<Troop>? _units;
 
     private TroopSelection(IReadOnlyList<Troop> units, bool isLiveAll)
     {
+        _order = units;
         _units = units;
         IsLiveAll = isLiveAll;
     }
+
+    private TroopSelection(IReadOnlyList<Troop> order, IReadOnlyList<Troop> selected)
+    {
+        _order = order;
+        _units = selected;
+    }
+
+    internal IReadOnlyList<Troop> Order => _order ?? [];
 
     public int Count => _units?.Count ?? 0;
 
@@ -43,7 +53,7 @@ public readonly struct TroopSelection : IReadOnlyList<Troop>
             }
         }
 
-        return new TroopSelection(ordered.ToArray(), isLiveAll: false);
+        return new TroopSelection(order, selected: ordered.ToArray());
     }
 
     public static TroopSelection Of(IReadOnlyList<Troop> units) => Of(units, selected: units);
@@ -93,7 +103,7 @@ public readonly struct TroopSelection : IReadOnlyList<Troop>
             }
         }
 
-        return Of(_units ?? [], selected: selected);
+        return Of(_order ?? [], selected: selected);
     }
 
     public TroopSelection Except(Troop troop)
@@ -108,7 +118,7 @@ public readonly struct TroopSelection : IReadOnlyList<Troop>
             }
         }
 
-        return Of(_units ?? [], selected: selected);
+        return Of(_order ?? [], selected: selected);
     }
 
     public TroopSelection Except(TroopSelection other)
@@ -123,7 +133,7 @@ public readonly struct TroopSelection : IReadOnlyList<Troop>
             }
         }
 
-        return Of(_units ?? [], selected: selected);
+        return Of(_order ?? [], selected: selected);
     }
 
     public TroopSelection Including(Troop troop)
@@ -134,7 +144,7 @@ public readonly struct TroopSelection : IReadOnlyList<Troop>
             selected.Add(troop);
         }
 
-        return Of(_units ?? [], selected: selected);
+        return _order is null ? new TroopSelection([troop], isLiveAll: false) : Of(_order, selected: selected);
     }
 
     public Enumerator GetEnumerator() => new(_units);

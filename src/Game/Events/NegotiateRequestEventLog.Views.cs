@@ -1,6 +1,7 @@
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.Units;
 
 namespace Aow.Game.Events;
 
@@ -20,7 +21,7 @@ public partial class NegotiateRequestEventLog
             ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(Hex.X, Hex.Y, Hex.MapLevel).FindArmyHexSprite();
             if (armyHexSprite is not null)
             {
-                int joinSelection = armyHexSprite.Army.GetJoinSelection(Player);
+                TroopSelection joinSelection = armyHexSprite.Army.GetJoinUnits(Player);
                 return armyHexSprite.Army.Hero(joinSelection, types: RosterTables.AllHeroTypes) is null ? EventView.PartyJoin : EventView.HeroNegotiation;
             }
         }

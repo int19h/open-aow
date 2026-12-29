@@ -65,10 +65,10 @@ public sealed class ScreensNothingTests
     public void AnEmptyArmyHasNoTransporterAndTheFirstSlotStillCounts()
     {
         Army army = new(null) { Holder = EngineFixture.Engine };
-        Assert.Null(army.IndexOfTransporter(255));
+        Assert.Null(army.IndexOfTransporter(TroopSelection.All(army)));
         Carrier carrier = new(null) { Holder = EngineFixture.Engine };
         Assert.NotEqual(-1, army.AddChild(carrier));
-        Assert.Equal(0, army.IndexOfTransporter(255));
+        Assert.Equal(0, army.IndexOfTransporter(TroopSelection.All(army)));
     }
 
     [Fact]

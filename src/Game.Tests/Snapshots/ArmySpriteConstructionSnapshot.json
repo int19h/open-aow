@@ -9,6 +9,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {
@@ -84,6 +85,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {

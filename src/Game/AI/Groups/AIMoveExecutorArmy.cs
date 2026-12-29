@@ -1,11 +1,11 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
-
 using Aow.Game.Draw;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-using Aow.Rtl;
 
 namespace Aow.Game.AI.Groups;
 
@@ -45,38 +45,36 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
 
     // AIGroup.pas:4559
     // The army on this field, and the chosen units as a selection of it. An army without one of them is a failure.
-    public (ArmyHexSprite? Sprite, int Selection) RetrieveArmy(int selection)
+    public (ArmyHexSprite? Sprite, TroopSelection Selection) RetrieveArmy(TroopSelection units)
     {
-        (ArmyHexSprite? sprite, int armySelection, bool isComplete) = FindArmy(selection);
+        (ArmyHexSprite? sprite, TroopSelection armySelection, bool isComplete) = FindArmy(units);
         return isComplete ? (sprite, armySelection) : throw MissingUnit();
     }
 
     // The search ends at the first chosen unit that the army lacks. IsComplete is false then, and the selection
     // holds the units before it.
-    internal (ArmyHexSprite? Sprite, int Selection, bool IsComplete) FindArmy(int selection)
+    internal (ArmyHexSprite? Sprite, TroopSelection Selection, bool IsComplete) FindArmy(TroopSelection units)
     {
-        int armySelection = 0;
+        List<Troop> selected = [];
         ArmyHexSprite? sprite = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindArmyHexSprite();
         if (sprite is not null)
         {
-            foreach (AIMoveExecutorUnit unit in this)
+            for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
             {
-                if ((selection & 1) != 0)
+                AIMoveExecutorUnit unit = this[i];
+                if (units.Contains(unit.Troop))
                 {
-                    int index = sprite.Army.FindChildIndex(unit.Troop);
-                    if (index == -1)
+                    if (!sprite.Army.Units.Contains(unit.Troop))
                     {
-                        return (sprite, armySelection, IsComplete: false);
+                        return (sprite, TroopSelection.Of(sprite.Army.Units, selected: selected), IsComplete: false);
                     }
 
-                    armySelection = (armySelection | (1 << index)).TruncateToByte();
+                    selected.Add(unit.Troop);
                 }
-
-                selection >>>= 1;
             }
         }
 
-        return (sprite, armySelection, IsComplete: true);
+        return (sprite, sprite is null ? default : TroopSelection.Of(sprite.Army.Units, selected: selected), IsComplete: true);
     }
 
     internal static KeyNotFoundException MissingUnit() => new("Unit missing!");
@@ -85,20 +83,16 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
     public bool WaitingForTransport() => Location == BoardingPoint;
 
     // AIGroup.pas:4613
-    public int MovePoints(int selection)
+    public int MovePoints(TroopSelection units)
     {
         int result = 65_535;
-        foreach (AIMoveExecutorUnit unit in this)
+        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
         {
-            if ((selection & 1) != 0)
+            AIMoveExecutorUnit unit = this[i];
+            if (units.Contains(unit.Troop) && result > unit.Troop.MovePoints)
             {
-                if (result > unit.Troop.MovePoints)
-                {
-                    result = unit.Troop.MovePoints;
-                }
+                result = unit.Troop.MovePoints;
             }
-
-            selection >>>= 1;
         }
 
         return result == 65_535 ? -1 : result;

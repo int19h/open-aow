@@ -123,7 +123,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
                 {
                     _ = finder.Setup(this);
-                    int moves = Army.Moves(Selection);
+                    int moves = Army.Moves(SelectedUnits);
                     finder.Selector.MovePointsMax = moves;
                 });
                 Enter(Step.MoveToPatrolTarget);
@@ -166,7 +166,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     settings.MovePointsMax = 48;
                     settings.Mode |= MoveModes.IgnoreArmies;
                     settings.ArmyHexSprite = ArmyHexSprite;
-                    settings.Selection = Selection;
+                    settings.SelectedUnits = SelectedUnits;
                     settings.MovePointTable = MovePointTable;
                     Engine.StrategicMap.MoveControl.ProcessMove(settings);
                     if (settings.Path.Count == 0)
@@ -209,7 +209,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
         settings.MovePointsMax = 48;
         settings.Mode |= MoveModes.LogProcessedMapFields;
         settings.ArmyHexSprite = ArmyHexSprite;
-        settings.Selection = Selection;
+        settings.SelectedUnits = SelectedUnits;
         settings.MovePointTable = MovePointTable;
         Engine.StrategicMap.MoveControl.ProcessMove(settings);
         DelphiList<MapField> fields = settings.ProcessedMapFields;

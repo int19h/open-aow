@@ -714,7 +714,7 @@ public partial class Battle : EngineObject
 
             byte position = GetPartyPosition(x, y, layer: mapLevel);
             party = CombatData.Parties.CreateParty(this, position, combatPlayerIndex: combatPlayerIndex, x, y, mapLevel, army);
-            Troop? transporter = army.Transporter(255);
+            Troop? transporter = army.Transporter(TroopSelection.All(army));
             bool isTransported = transporter is not null && transporter.ValidTerrain(CombatData.TerrainAndOverlayTypes[0].TruncateToSByte(), overlayType: CombatData.TerrainAndOverlayTypes[1].TruncateToSByte());
             int index = 0;
             for (int i = army.Units.Count - 1; i >= 0; i--)

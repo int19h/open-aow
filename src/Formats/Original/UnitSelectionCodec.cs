@@ -44,9 +44,10 @@ internal sealed class UnitSelectionCodec : PropertyCodec
 
     internal override void WriteImage(TreeValue value, EncodeContext context, ByteBuffer data, ImageFrame frame)
     {
-        UnitSelectionNode selection = Selection(value, frame.Parent, frame.OwnerClass);
-        Check(selection, offered: OfferedIds(frame.Parent, frame.OwnerClass), (code, message, id) => context.Fail(code, message, at: null, frame.Path, value: Text(id)));
-        data.Byte((byte)Mask(selection, offered: OfferedIds(frame.Parent, frame.OwnerClass)));
+        IReadOnlyList<long> offered = OfferedIds(frame.Parent, frame.OwnerClass);
+        UnitSelectionNode selection = Selection(value, frame.Parent, frame.OwnerClass, (code, message, id) => context.Fail(code, message, at: null, frame.Path, value: Text(id)));
+        Check(selection, offered: offered, (code, message, id) => context.Fail(code, message, at: null, frame.Path, value: Text(id)));
+        data.Byte((byte)Mask(selection, offered: offered, (code, message, id) => context.Fail(code, message, at: null, frame.Path, value: Text(id))));
     }
 
     internal override TreeValue ReadImage(DecodeContext context, int start, int end, ImageFrame frame)
@@ -59,14 +60,14 @@ internal sealed class UnitSelectionCodec : PropertyCodec
         int mask = context.Data[start];
         IReadOnlyList<long> offered = OfferedIds(frame.Parent, frame.OwnerClass);
         bool isAll = mask == byte.MaxValue;
-        UnitSelectionNode selection = new(isAll, items: isAll ? offered : Decode(mask, offered: offered));
+        UnitSelectionNode selection = new(isAll, items: isAll ? offered : Decode(mask, offered: offered, (code, message, id) => context.Fail(code, message, offset: start, frame.Path, value: Text(id))));
         Check(selection, offered: offered, (code, message, id) => context.Fail(code, message, offset: start, frame.Path, value: Text(id)));
         return selection;
     }
 
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
     {
-        UnitSelectionNode selection = Selection(value, site.Parent, site.OwnerClass);
+        UnitSelectionNode selection = Selection(value, site.Parent, site.OwnerClass, (code, message, id) => site.Fail(code, message, value: Text(id)));
         if (selection.IsAll)
         {
             return null;
@@ -101,14 +102,14 @@ internal sealed class UnitSelectionCodec : PropertyCodec
         return selection;
     }
 
-    private static UnitSelectionNode Selection(TreeValue value, ObjectNode? parent, SchemaClass? ownerClass) => value switch
+    private static UnitSelectionNode Selection(TreeValue value, ObjectNode? parent, SchemaClass? ownerClass, Func<string, string, long, ConversionException> reject) => value switch
     {
         UnitSelectionNode selection => selection,
-        IntegerNode mask when mask.Value is >= 0 and <= byte.MaxValue => new UnitSelectionNode(mask.Value == byte.MaxValue, items: mask.Value == byte.MaxValue ? OfferedIds(parent, ownerClass) : Decode((int)mask.Value, offered: OfferedIds(parent, ownerClass))),
+        IntegerNode mask when mask.Value is >= 0 and <= byte.MaxValue => new UnitSelectionNode(mask.Value == byte.MaxValue, items: mask.Value == byte.MaxValue ? OfferedIds(parent, ownerClass) : Decode((int)mask.Value, offered: OfferedIds(parent, ownerClass), reject)),
         _ => throw new InvalidOperationException("A unit selection has the wrong tree type."),
     };
 
-    private static int Mask(UnitSelectionNode selection, IReadOnlyList<long> offered)
+    private static int Mask(UnitSelectionNode selection, IReadOnlyList<long> offered, Func<string, string, long, ConversionException> reject)
     {
         if (selection.IsAll)
         {
@@ -119,15 +120,10 @@ internal sealed class UnitSelectionCodec : PropertyCodec
         int previousIndex = -1;
         foreach (long id in selection.Items)
         {
-            int index = IndexOfId(offered, sought: id);
-            if (index < 0)
-            {
-                throw new InvalidDataException("Selected unit ids are absent, duplicated or out of army order.");
-            }
-
+            int index = IndexOfId(offered, sought: id, after: previousIndex);
             if (index <= previousIndex)
             {
-                throw new InvalidDataException("Selected unit ids are absent, duplicated or out of army order.");
+                throw reject(index < 0 ? Codes.Reference : Codes.Duplicate, "A selected unit id is absent, duplicated or out of army order.", id);
             }
 
             mask |= 1 << index;
@@ -137,11 +133,11 @@ internal sealed class UnitSelectionCodec : PropertyCodec
         return mask;
     }
 
-    private static List<long> Decode(int mask, IReadOnlyList<long> offered)
+    private static List<long> Decode(int mask, IReadOnlyList<long> offered, Func<string, string, long, ConversionException> reject)
     {
         if (offered.Count < 8 && (mask & ~((1 << offered.Count) - 1)) != 0)
         {
-            throw new InvalidDataException("The selection names a slot outside the offered units.");
+            throw reject(Codes.Range, "The selection names a slot outside the offered units.", mask);
         }
 
         List<long> selected = [];
@@ -162,7 +158,7 @@ internal sealed class UnitSelectionCodec : PropertyCodec
         for (int i = 0; i < selection.Items.Count; i++)
         {
             long id = selection.Items[i];
-            int index = IndexOfId(offered, sought: id);
+            int index = IndexOfId(offered, sought: id, after: previousIndex);
             if (index < 0)
             {
                 throw reject(Codes.Reference, "A selected unit id is absent from the offered units.", id);
@@ -210,9 +206,9 @@ internal sealed class UnitSelectionCodec : PropertyCodec
         _ => throw new InvalidOperationException("A copied unit has no unit id."),
     };
 
-    private static int IndexOfId(IReadOnlyList<long> ids, long sought)
+    private static int IndexOfId(IReadOnlyList<long> ids, long sought, int after)
     {
-        for (int i = 0; i < ids.Count; i++)
+        for (int i = after + 1; i < ids.Count; i++)
         {
             if (ids[i] == sought)
             {

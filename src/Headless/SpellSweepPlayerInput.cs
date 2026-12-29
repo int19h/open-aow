@@ -135,26 +135,13 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
 
     private void ChooseUnits(UnitSpellCaster units)
     {
-        int valid = units.ValidSelection;
-        int mask = 0;
-        for (int bit = 0; valid != 0; bit++)
-        {
-            if ((valid & 1) != 0)
-            {
-                mask = 1 << bit;
-                break;
-            }
-
-            valid >>>= 1;
-        }
-
-        if (mask == 0)
+        if (units.ValidUnits.IsEmpty)
         {
             LastRefusal = "no unit passed the spell target check";
             return;
         }
 
-        units.SetSelection(mask);
+        units.SetSelection(TroopSelection.Of(units.ValidUnits, selected: [units.ValidUnits[0]]));
         if (!units.Cast())
         {
             LastRefusal = "the unit target choice was refused";

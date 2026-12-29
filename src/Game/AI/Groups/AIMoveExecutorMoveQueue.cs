@@ -19,7 +19,7 @@ public sealed class AIMoveExecutorMoveQueue(CustomNode? owner) : OwningNode(owne
     {
         foreach (AIMoveExecutorMove move in this.Reverse())
         {
-            move.SetStatus(255, status: AIMoveExecutorUnitStatus.Ready);
+            move.SetStatus(move.AllUnits(), status: AIMoveExecutorUnitStatus.Ready);
         }
 
         Clear();

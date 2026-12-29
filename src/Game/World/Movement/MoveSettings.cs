@@ -2,6 +2,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
 
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.World.Movement;
@@ -19,7 +20,7 @@ public sealed class MoveSettings(CustomNode? owner) : EngineObject(owner)
     [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and the property getter multiplies it by the remaining path length.")]
     private readonly int _priority = 1;
 
-    public int Selection { get; set; }
+    public TroopSelection SelectedUnits { get; set; }
     public int MovePosition { get; set; }
     public bool Valid { get; set; }
 

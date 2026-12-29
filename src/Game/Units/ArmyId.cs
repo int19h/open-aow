@@ -5,7 +5,6 @@ using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 
 namespace Aow.Game.Units;
 
@@ -56,12 +55,6 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
     }
 
     // Army.PAS:45
-    public (ArmyHexSprite Sprite, int Selection)? RetrieveArmy()
-    {
-        (ArmyHexSprite Sprite, TroopSelection Selection)? army = RetrieveArmyUnits();
-        return army is null ? null : (army.Value.Sprite, ArmySelectionMask.Write(army.Value.Selection, units: army.Value.Sprite.Army.Units));
-    }
-
     public (ArmyHexSprite Sprite, TroopSelection Selection)? RetrieveArmyUnits()
     {
         if (!Location.IsPlaced)

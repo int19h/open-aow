@@ -23,7 +23,7 @@ public class ArmyCombineMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent(o
             {
                 Army sourceArmy = ArmyHexSprite.Army;
                 Army targetArmy = armyHexSprite.Army;
-                AddUnitsResult combineResult = targetArmy.CanAddUnitSelection(sourceArmy.Units, selection: 255);
+                AddUnitsResult combineResult = targetArmy.CanAddUnitSelection(sourceArmy.Units, units: TroopSelection.All(sourceArmy));
                 if (combineResult != AddUnitsResult.Ok)
                 {
                     ShowCombineFailure(combineResult);

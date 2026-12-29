@@ -100,7 +100,7 @@ public sealed class NegotiationAndSetupTests
                 Object = NegotiateObject.Army,
                 Gold = 40,
                 Offer = reject ? NegotiateTokenEvent.NegotiateOffer.ForceOffer : NegotiateTokenEvent.NegotiateOffer.OfferBribe,
-                ArmyId = armySprite.Army.CreateId(1),
+                ArmyId = armySprite.Army.CreateId(TroopSelection.Of(armySprite.Army.Units, selected: [unit])),
                 Location = new MapCoordinate(2, 1, 0),
                 MovePoints = 50,
                 Result = reject ? NegotiateTokenEvent.NegotiateResult.Reject : NegotiateTokenEvent.NegotiateResult.Accept,

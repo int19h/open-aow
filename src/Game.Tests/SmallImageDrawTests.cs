@@ -117,21 +117,24 @@ public sealed class SmallImageDrawTests
             MapCoordinate location = army.Location;
             Arena arena = new(null) { Holder = form.UI.Engine };
             arena.SetOwnerWithoutNotify(form.UI.Engine.StrategicMap.MapContainer.GetField(location.X, location.Y, location.MapLevel));
-            EnterArenaEventLog log = new(null, holder: form.UI.Engine) { Arena = arena, Trainable = 1 };
+            EnterArenaEventLog log = new(null, holder: form.UI.Engine) { Arena = arena };
             log.UnitIds.AddRange(unitIds);
+            log.TrainableUnits = TroopSelection.Of(army.Units, selected: [army.Units[0]]);
             ArenaDialog.ShowArena(form.UI.ArenaDialog, eventValue: log, done: static _ => { });
             Draw(form, window: form.UI.ArenaDialog.Window);
         },
         static (form, army, unitIds) =>
         {
-            HeroJoinEventLog log = new(null, holder: form.UI.Engine) { Player = form.UI.Engine.StrategicMap.SeatedPlayer, FirstUnitId = unitIds[0], Selection = 1 };
+            HeroJoinEventLog log = new(null, holder: form.UI.Engine) { Player = form.UI.Engine.StrategicMap.SeatedPlayer, FirstUnitId = unitIds[0] };
+            log.SelectUnits(unitIds);
             log.UnitIds.AddRange(unitIds);
             HeroJoinDialog.ShowHeroJoin(form.UI.HeroJoinDialog, eventValue: log, done: static _ => { });
             Draw(form, window: form.UI.HeroJoinDialog.Window);
         },
         static (form, army, unitIds) =>
         {
-            NegotiateRequestEventLog log = new(null, holder: form.UI.Engine) { Player = form.UI.Engine.StrategicMap.SeatedPlayer, FirstUnitId = unitIds[0], Selection = 1 };
+            NegotiateRequestEventLog log = new(null, holder: form.UI.Engine) { Player = form.UI.Engine.StrategicMap.SeatedPlayer, FirstUnitId = unitIds[0] };
+            log.SelectUnits(unitIds);
             log.UnitIds.AddRange(unitIds);
             PartyJoinDialog.ShowPartyJoin(form.UI.PartyJoinDialog, eventValue: log, done: static _ => { });
             Draw(form, window: form.UI.PartyJoinDialog.Window);
@@ -146,7 +149,7 @@ public sealed class SmallImageDrawTests
         },
         static (form, army, unitIds) =>
         {
-            UnitSpellCaster caster = new(null) { Holder = form.UI.Engine, CasterUnit = army.Units.GetUnitOrNull(0), CasterSpellId = SpellId.Bless, ValidSelection = 1 };
+            UnitSpellCaster caster = new(null) { Holder = form.UI.Engine, CasterUnit = army.Units.GetUnitOrNull(0), CasterSpellId = SpellId.Bless, ValidUnits = TroopSelection.Of(army.Units, selected: [army.Units[0]]) };
             for (int i = 0; i < army.Units.Count; i++)
             {
                 _ = caster.TargetUnits.AddUnit(army.Units[i]);
@@ -182,8 +185,9 @@ public sealed class SmallImageDrawTests
 
     private static ArmyInfoEventLog NewArmyInfo(MainForm form, Army army)
     {
-        ArmyInfoEventLog log = new(null, holder: form.UI.Engine) { Selection = 1 };
-        log.ArmyView.Setup(army, selection: 255);
+        ArmyInfoEventLog log = new(null, holder: form.UI.Engine);
+        log.ArmyView.Setup(army, units: TroopSelection.All(army));
+        log.SelectCopies(TroopSelection.Of(log.ArmyView.Units, selected: [log.ArmyView.Units[0]]));
         return log;
     }
 

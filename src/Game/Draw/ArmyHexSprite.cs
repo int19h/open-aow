@@ -290,9 +290,9 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             if (Army.Player == control.Player)
             {
                 // A move that surrounds its target is the move of an army.
-                if (!(control.Mode.Contains(MoveModes.Surround) && info.MoveOverCode != 1 && Owner.HexX == control.Destination.X && Owner.HexY == control.Destination.Y && Owner.HexLevel == control.Destination.MapLevel && !Army.CanCombine(control.ArmyHexSprite!.Army, selection: control.Selection.TruncateToByte())))
+                if (!(control.Mode.Contains(MoveModes.Surround) && info.MoveOverCode != 1 && Owner.HexX == control.Destination.X && Owner.HexY == control.Destination.Y && Owner.HexLevel == control.Destination.MapLevel && !Army.CanCombine(control.ArmyHexSprite!.Army, units: control.SelectedUnits)))
                 {
-                    if (control.ArmyHexSprite is not null && Army.IndexOfTransporter(255) is not null && control.ArmyHexSprite.Army.Transporter(control.Selection.TruncateToByte()) is null)
+                    if (control.ArmyHexSprite is not null && Army.IndexOfTransporter(TroopSelection.All(Army)) is not null && control.ArmyHexSprite.Army.Transporter(control.SelectedUnits) is null)
                     {
                         return new HexSpriteMoveOnResult(4, Done: true);
                     }
@@ -322,9 +322,9 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             ? 1
             : ((MoveControl)info.Sender).Player == Army.Player
             ? !((MoveControl)info.Sender).Mode.Contains(MoveModes.AvoidArmies) || this == ((MoveControl)info.Sender).TransporterArmy
-            ? Army.Player != PlayerId.Independent ? ((MoveControl)info.Sender).Mode.Contains(MoveModes.AI) && Army.IndexOfTransporter(255) is not null
+            ? Army.Player != PlayerId.Independent ? ((MoveControl)info.Sender).Mode.Contains(MoveModes.AI) && Army.IndexOfTransporter(TroopSelection.All(Army)) is not null
             ? 2
-            : ((MoveControl)info.Sender).ArmyHexSprite is { } movingSprite && Army.CanCombine(movingSprite.Army, selection: ((MoveControl)info.Sender).Selection.TruncateToByte())
+            : ((MoveControl)info.Sender).ArmyHexSprite is { } movingSprite && Army.CanCombine(movingSprite.Army, units: ((MoveControl)info.Sender).SelectedUnits)
                             ? 1
                             : 2
             : 2
@@ -746,9 +746,6 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             : (x == otherX - 1 || x == otherX + 1) && (!((x & 1) != 0) ? y == otherY || y == otherY + 1 : y == otherY || y == otherY - 1);
     }
 
-    internal static ArmyCombatMoveTokenEvent? CreateArmyCombatMoveTokenEvent(ArmyHexSprite armySprite, int selection, MovePath path, ArmyMoveModes mode)
-        => CreateArmyCombatMoveTokenEvent(armySprite, units: ArmySelectionMask.Read(armySprite.Army.Units, selection), path: path, mode: mode);
-
     internal static ArmyCombatMoveTokenEvent? CreateArmyCombatMoveTokenEvent(ArmyHexSprite armySprite, TroopSelection units, MovePath path, ArmyMoveModes mode)
         => SetupArmyMoveTokenEvent(
             new ArmyCombatMoveTokenEvent(null) { Holder = armySprite },
@@ -760,10 +757,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     // Null when the army has no step to make.
     private static T? SetupArmyMoveTokenEvent<T>(T move, ArmyHexSprite armySprite, TroopSelection units, MovePath path, ArmyMoveModes mode)
         where T : MoveArmyTokenEvent
-        => move.Setup(armySprite, selection: ArmySelectionMask.Write(units, units: armySprite.Army.Units), path: path, mode: mode) ? move : null;
-
-    internal static MoveArmyTokenEvent? CreateArmyMoveTokenEvent(ArmyHexSprite armySprite, int selection, MovePath path, MoveAction action, ArmyMoveModes mode)
-        => CreateArmyMoveTokenEvent(armySprite, units: ArmySelectionMask.Read(armySprite.Army.Units, selection), path: path, action: action, mode: mode);
+        => move.Setup(armySprite, units: units, path: path, mode: mode) ? move : null;
 
     internal static MoveArmyTokenEvent? CreateArmyMoveTokenEvent(ArmyHexSprite armySprite, TroopSelection units, MovePath path, MoveAction action, ArmyMoveModes mode)
     {
@@ -787,9 +781,6 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
 
         return SetupArmyMoveTokenEvent(move, armySprite: armySprite, units: units, path: path, mode: mode);
     }
-
-    internal static bool MoveArmy(ArmyHexSprite armySprite, int selection, MovePath path, ArmyMoveModes mode, bool force)
-        => MoveArmy(armySprite, units: ArmySelectionMask.Read(armySprite.Army.Units, selection), path: path, mode: mode, force: force);
 
     internal static bool MoveArmy(ArmyHexSprite armySprite, TroopSelection units, MovePath path, ArmyMoveModes mode, bool force)
     {
@@ -840,12 +831,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         return moved;
     }
 
-    internal static bool MoveArmy(ArmyHexSprite armySprite, int selection, MovePath path) => MoveArmy(armySprite, selection, path, mode: ArmyMoveModes.SelectEndLocation, force: false);
-
     internal static bool MoveArmy(ArmyHexSprite armySprite, TroopSelection units, MovePath path) => MoveArmy(armySprite, units: units, path: path, mode: ArmyMoveModes.SelectEndLocation, force: false);
-
-    internal static bool MoveArmyMapCoordinate(ArmyHexSprite armySprite, int selection, int x, int y, int mapLevel, bool force)
-        => MoveArmyMapCoordinate(armySprite, units: ArmySelectionMask.Read(armySprite.Army.Units, selection), x: x, y: y, mapLevel: mapLevel, force: force);
 
     internal static bool MoveArmyMapCoordinate(ArmyHexSprite armySprite, TroopSelection units, int x, int y, int mapLevel, bool force)
     {
@@ -855,7 +841,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         settings.SetSourcePosition(armySprite.HexX, hexY, hexLevel);
         settings.Player = armySprite.Army.Player;
         settings.ArmyHexSprite = armySprite;
-        settings.Selection = ArmySelectionMask.Write(units, units: armySprite.Army.Units);
+        settings.SelectedUnits = units;
         settings.SetDestinationPosition(x, y, mapLevel);
         _ = settings.MovePointTable;
         MovePointTable movePointTable = armySprite.Army.CreateMovePointTable(units);

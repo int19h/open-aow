@@ -5,6 +5,7 @@ using Aow.Game.Draw;
 using Aow.Game.Events;
 
 using Aow.Game.Session;
+using Aow.Game.Units;
 
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -91,7 +92,7 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
                 PathStep stepForY = Path[0];
                 PathStep stepForLevel = Path[0];
                 PathStep stepForCost = Path[0];
-                NegotiateArmy(ArmyHexSprite.Army.Player, ArmyHexSprite, Selection, stepForX.Location.X, stepForY.Location.Y, mapLevel: stepForLevel.Location.MapLevel, movePoints: stepForCost.MoveCost);
+                NegotiateArmy(ArmyHexSprite.Army.Player, ArmyHexSprite, units: SelectedUnits, stepForX.Location.X, stepForY.Location.Y, mapLevel: stepForLevel.Location.MapLevel, movePoints: stepForCost.MoveCost);
                 return MoveStatus.Done;
             }
             else
@@ -105,7 +106,7 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
         }
     }
 
-    internal static void NegotiateArmy(PlayerId? player, ArmyHexSprite armyHexSprite, int selection, int x, int y, int mapLevel, int movePoints)
+    internal static void NegotiateArmy(PlayerId? player, ArmyHexSprite armyHexSprite, TroopSelection units, int x, int y, int mapLevel, int movePoints)
     {
         StrategicMap strategicMap = armyHexSprite.Engine.StrategicMap;
         if (strategicMap.Players[player].PlayerType == PlayerType.Human)
@@ -114,7 +115,7 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
             {
                 NegotiateRequestEventLog negotiateRequestEventLog = new(null, holder: armyHexSprite)
                 {
-                    ArmyId = armyHexSprite.Army.CreateId(selection),
+                    ArmyId = armyHexSprite.Army.CreateId(units),
                     MovePoints = movePoints,
                     Hex = new MapCoordinate(unchecked((sbyte)(byte)x), unchecked((sbyte)(byte)y), unchecked((sbyte)(byte)mapLevel)),
                     Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(player)),
@@ -132,7 +133,7 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
         {
             NegotiateRequestEventLog negotiateRequestEventLog = new(null, holder: armyHexSprite)
             {
-                ArmyId = armyHexSprite.Army.CreateId(selection),
+                ArmyId = armyHexSprite.Army.CreateId(units),
                 MovePoints = movePoints,
                 Hex = new MapCoordinate(unchecked((sbyte)(byte)x), unchecked((sbyte)(byte)y), unchecked((sbyte)(byte)mapLevel)),
                 Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(player)),

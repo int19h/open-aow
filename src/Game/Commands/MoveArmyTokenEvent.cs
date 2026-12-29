@@ -28,7 +28,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
     // The stored default of _unitIds, 0 from the constructor. A load keeps a different one.
     private int _unitIdsDefault;
 
-    public int Selection { get; protected set; }
+    public TroopSelection SelectedUnits { get; protected set; }
     // The army that moves. Validate and Setup find it, and the steps of the move read on. Null before
     // that, for a rejected move and after the army left its field, for which a reader asks
     // ArmyHexSpriteOrNull.
@@ -101,23 +101,23 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             else
             {
                 index = _unitIds.Count;
-                Selection = 0;
+                List<Troop> selected = [];
                 while (index != 0 && result)
                 {
                     index -= 1;
                     int unitId = _unitIds[index];
-                    int unitIndex = ArmyHexSprite.Army.Units.IndexOfId(unitId);
-                    if (unitIndex != -1)
+                    Troop? troop = ArmyHexSprite.Army.Units.FindId(unitId);
+                    if (troop is not null)
                     {
-                        Selection = (Selection | (1 << unitIndex)).TruncateToByte();
+                        selected.Add(troop);
                     }
 
-                    int unitIdForResult = _unitIds[index];
-                    result = ArmyHexSprite.Army.Units.IndexOfId(unitIdForResult) != -1;
+                    result = troop is not null;
                 }
 
+                SelectedUnits = TroopSelection.Of(ArmyHexSprite.Army.Units, selected: selected);
                 using MoveControlSettings settings = new(null) { Holder = CreationHolder() };
-                settings.SetupArmy(ArmyHexSprite, Selection);
+                settings.SetupArmy(ArmyHexSprite, units: SelectedUnits);
                 settings.Mode |= MoveModes.AI;
                 // A human move is checked on explored terrain only. A CPU move is not. A driven
                 // human is checked the way a CPU seat is.
@@ -136,7 +136,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     bool isAffordable = result;
                     if (isAffordable)
                     {
-                        int movePoints = ArmyHexSprite.Army.MovePoints(Selection);
+                        int movePoints = ArmyHexSprite.Army.MovePoints(SelectedUnits);
                         isAffordable = AbilityRules.RoadConstructionCost(_player, Path, movePoints, engine: Engine) <= Engine.StrategicMap.Players[_player].Gems;
                     }
 
@@ -150,7 +150,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
         // The player creates the executor with its AI control.
         if (!result && Engine.Hooks.HandSeatToAI(Engine.StrategicMap.Players[_player].PlayerType) && Engine.StrategicMap.Players[_player].AIControl.MoveExecutor.Status == AIMoveExecutorStatus.Busy)
         {
-            Engine.StrategicMap.Players[_player].AIControl.MoveExecutor.InvalidateMove(ArmyHexSpriteOrNull, Selection);
+            Engine.StrategicMap.Players[_player].AIControl.MoveExecutor.InvalidateMove(ArmyHexSpriteOrNull, units: SelectedUnits);
         }
 
         return result;
@@ -162,15 +162,14 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
         base.InitializeMove();
         _animate = false;
         int last = Path.Count - 1;
-        Selection = ArmyHexSprite.Army.ValidateSelection(Selection);
-        int validateSelection = ArmyHexSprite.Army.ValidateSelection(255);
-        if (Selection != validateSelection)
+        SelectedUnits = ArmyHexSprite.Army.ValidateSelection(SelectedUnits);
+        if (!SelectedUnits.IsAllOf(ArmyHexSprite.Army))
         {
             ArmyHexSprite armyHexSprite = new(null) { Holder = CreationHolder() };
             try
             {
                 armyHexSprite.Army.SetPlayer(ArmyHexSprite.Army.Player);
-                _ = armyHexSprite.Army.AddUnitSelection(ArmyHexSprite.Army.Units, Selection);
+                _ = armyHexSprite.Army.AddUnitSelection(ArmyHexSprite.Army.Units, units: SelectedUnits);
                 PathStep stepForLevel = Path[last];
                 PathStep stepForY = Path[last];
                 PathStep stepForX = Path[last];
@@ -191,7 +190,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             }
 
             ArmyHexSprite = armyHexSprite;
-            Selection = 255;
+            SelectedUnits = TroopSelection.All(ArmyHexSprite.Army);
         }
         else
         {
@@ -236,7 +235,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 moverSpriteForUserMode.Army.UserMode = ArmyHexSprite.Army.UserMode & armyHexSprite.Army.UserMode;
                 ArmyHexSprite = moverSpriteForUserMode;
                 armyHexSprite.Army.AssignSettings(ArmyHexSprite.Army);
-                _ = armyHexSprite.Army.AddUnitSelection(ArmyHexSprite.Army.Units, selection: 255);
+                _ = armyHexSprite.Army.AddUnitSelection(ArmyHexSprite.Army.Units, units: TroopSelection.All(ArmyHexSprite.Army));
                 ArmyHexSprite = armyHexSprite;
                 if (isSelected)
                 {
@@ -276,7 +275,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
 
     protected bool CanJoin(ArmyHexSprite restingArmyHexSprite)
         => restingArmyHexSprite.Army.Player == ArmyHexSprite.Army.Player
-            && restingArmyHexSprite.Army.CanAddUnitSelection(ArmyHexSprite.Army.Units, selection: 255) == AddUnitsResult.Ok;
+            && restingArmyHexSprite.Army.CanAddUnitSelection(ArmyHexSprite.Army.Units, units: TroopSelection.All(ArmyHexSprite.Army)) == AddUnitsResult.Ok;
 
     // The one rule for an army that arrives on the hex of an army that it cannot join (deviations.md section 220).
     // It goes back along its path to the last hex where it can stand, if possible one that does not hurt it, or
@@ -406,7 +405,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 {
                     if (armyHexSprite.Army.Player == ArmyHexSprite.Army.Player)
                     {
-                        result = ArmyHexSprite.Army.CanCombine(armyHexSprite.Army, selection: 255);
+                        result = ArmyHexSprite.Army.CanCombine(armyHexSprite.Army, units: TroopSelection.All(armyHexSprite.Army));
                     }
                     else
                     {
@@ -471,10 +470,10 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
     }
 
     // MoveT.PAS:2108
-    public virtual bool Setup(ArmyHexSprite armyHexSprite, int selection, MovePath path, ArmyMoveModes mode)
+    public virtual bool Setup(ArmyHexSprite armyHexSprite, TroopSelection units, MovePath path, ArmyMoveModes mode)
     {
         Path.Clear();
-        int firstStepIndex = path.MovePointsToPosition(armyHexSprite.Army.MovePoints(selection));
+        int firstStepIndex = path.MovePointsToPosition(armyHexSprite.Army.MovePoints(units));
         int lastStepIndex = path.Count - 1;
         if (lastStepIndex > firstStepIndex)
         {
@@ -489,9 +488,8 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             Mode = mode;
             TargetPlayer = GetMapField(path[0].Location).GetPlayer();
             Target = new MapCoordinate(path[0].Location.X, path[0].Location.Y, path[0].Location.MapLevel);
-            Selection = armyHexSprite.Army.ValidateSelection(selection);
-            _unitIds.AddRange(
-                armyHexSprite.Army.Units.Where((troop, index) => ((1 << index) & selection) != 0).Select(static troop => troop.UnitId));
+            SelectedUnits = armyHexSprite.Army.ValidateSelection(units);
+            _unitIds.AddRange(SelectedUnits.Select(troop => troop.UnitId));
 
             Destination = new MapCoordinate(ArmyHexSprite.Army.Destination.X, ArmyHexSprite.Army.Destination.Y, ArmyHexSprite.Army.Destination.MapLevel);
             return true;

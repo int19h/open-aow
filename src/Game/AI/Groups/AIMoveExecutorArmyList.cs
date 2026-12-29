@@ -3,6 +3,7 @@ using Aow.Engine.Nodes;
 
 using Aow.Game.Draw;
 
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 
@@ -20,7 +21,7 @@ public sealed class AIMoveExecutorArmyList(CustomNode? owner) : OwningNode(owner
     int IChildSink<AIMoveExecutorArmy>.AddChild(AIMoveExecutorArmy child) => AddChild(child);
 
     // AIGroup.pas:4647
-    public int IndexOf(ArmyHexSprite army, int selection)
+    public int IndexOf(ArmyHexSprite army, TroopSelection units)
     {
         // { byte local precedes the pointer local }
         int index = Count;
@@ -30,8 +31,8 @@ public sealed class AIMoveExecutorArmyList(CustomNode? owner) : OwningNode(owner
             AIMoveExecutorArmy executorArmy = this[index];
             if (army.HexX == executorArmy.Location.X && army.HexY == executorArmy.Location.Y && army.HexLevel == executorArmy.Location.MapLevel)
             {
-                (ArmyHexSprite? foundArmy, int foundSelection) = executorArmy.RetrieveArmy(255);
-                if (army == foundArmy && foundSelection == selection)
+                (ArmyHexSprite? foundArmy, TroopSelection foundSelection) = executorArmy.RetrieveArmy(executorArmy.AllUnits());
+                if (army == foundArmy && foundSelection.SameUnits(units))
                 {
                     return index;
                 }
@@ -50,5 +51,5 @@ public sealed class AIMoveExecutorArmyList(CustomNode? owner) : OwningNode(owner
     // AIGroup.pas:4721
     public void SortOnMovePoints() => SortChildren<AIMoveExecutorArmy>(CompareExecutorArmies);
 
-    private static int CompareExecutorArmies(AIMoveExecutorArmy firstArmy, AIMoveExecutorArmy secondArmy) => firstArmy.MovePoints(255) - secondArmy.MovePoints(255);
+    private static int CompareExecutorArmies(AIMoveExecutorArmy firstArmy, AIMoveExecutorArmy secondArmy) => firstArmy.MovePoints(firstArmy.AllUnits()) - secondArmy.MovePoints(secondArmy.AllUnits());
 }

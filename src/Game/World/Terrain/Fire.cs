@@ -165,7 +165,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
     {
         if (base.Resource.TerrainList.GetTerrain(visit.HexNumber).Value is not null)
         {
-            if (!sprite.Army.ImmunityTypes(255).Contains(DamageTypes.Fire))
+            if (!sprite.Army.ImmunityTypes(TroopSelection.All(sprite.Army)).Contains(DamageTypes.Fire))
             {
                 return true;
             }

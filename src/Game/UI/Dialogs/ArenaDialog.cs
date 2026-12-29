@@ -65,14 +65,14 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = unit.Show(x - 8, y - 5, lockedSurface, info);
-            if (((Event.Trainable >>> index) & 1) == 0)
+            if (!Event.TrainableUnits.Contains(unit))
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
                 image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
             }
 
             lockedSurface.ClipRectangle = saveRectangle;
-            if (((Event.Trainable >>> index) & 1) != 0 && Event.Arena.UnitTrainCost(unit) is { } unitTrainCost)
+            if (Event.TrainableUnits.Contains(unit) && Event.Arena.UnitTrainCost(unit) is { } unitTrainCost)
             {
                 UI.Fonts.Age8.Color = Color.Black;
                 UI.Fonts.Age8.SetTextCentered(x + 25, y + 62, text: unitTrainCost.ToString(CultureInfo.InvariantCulture), lockedSurface);
@@ -117,17 +117,22 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
     // AoWArenaDlg.pas:170
     public void U1Change(CheckBox sender, int slot)
     {
-        Event.Selection = sender.Checked ? (Event.Selection | (1 << slot)).TruncateToByte() : Event.Selection & ~(1 << slot);
+        if (Event[slot] is not { } troop)
+        {
+            return;
+        }
 
-        Unit1CheckBox.Checked = (Event.Selection & 1) != 0;
-        Unit2CheckBox.Checked = (Event.Selection & 0b0010) != 0;
-        Unit3CheckBox.Checked = (Event.Selection & 0b0100) != 0;
-        Unit4CheckBox.Checked = (Event.Selection & 0b1000) != 0;
-        Unit5CheckBox.Checked = (Event.Selection & 0b0001_0000) != 0;
-        Unit6CheckBox.Checked = (Event.Selection & 0b0010_0000) != 0;
-        Unit7CheckBox.Checked = (Event.Selection & 0b0100_0000) != 0;
-        Unit8CheckBox.Checked = (Event.Selection & 0b1000_0000) != 0;
-        if ((Event.Trainable & (1 << slot)) != 0)
+        Event.SelectedUnits = sender.Checked ? Event.SelectedUnits.Including(troop) : Event.SelectedUnits.Except(troop);
+
+        Unit1CheckBox.Checked = Event[0] is { } first && Event.SelectedUnits.Contains(first);
+        Unit2CheckBox.Checked = Event[1] is { } second && Event.SelectedUnits.Contains(second);
+        Unit3CheckBox.Checked = Event[2] is { } third && Event.SelectedUnits.Contains(third);
+        Unit4CheckBox.Checked = Event[3] is { } fourth && Event.SelectedUnits.Contains(fourth);
+        Unit5CheckBox.Checked = Event[4] is { } fifth && Event.SelectedUnits.Contains(fifth);
+        Unit6CheckBox.Checked = Event[5] is { } sixth && Event.SelectedUnits.Contains(sixth);
+        Unit7CheckBox.Checked = Event[6] is { } seventh && Event.SelectedUnits.Contains(seventh);
+        Unit8CheckBox.Checked = Event[7] is { } eighth && Event.SelectedUnits.Contains(eighth);
+        if (Event.TrainableUnits.Contains(troop))
         {
             if (sender.Checked)
             {
@@ -139,7 +144,7 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             }
         }
 
-        if (Event.Selection != 0)
+        if (!Event.SelectedUnits.IsEmpty)
         {
             SelectionInfoLabel.TextColor = Event.CanTrain().IsAllowed ? Color.Black : new Color(149, 0, 0);
 

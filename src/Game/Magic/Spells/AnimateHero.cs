@@ -8,6 +8,7 @@ using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 
@@ -76,9 +77,8 @@ public class AnimateHero : Spell
                 else
                 {
                     ArmyInfoEventLog infoLog = new(null, holder: CreationHolder());
-                    int indexOf = armyHexSprite.Army.Units.IndexOf(hero);
-                    infoLog.ArmyView.Setup(armyHexSprite.Army, selection: (1 << indexOf).TruncateToByte());
-                    infoLog.Selection = 255;
+                    infoLog.ArmyView.Setup(armyHexSprite.Army, units: TroopSelection.Of(armyHexSprite.Army.Units, selected: [hero]));
+                    infoLog.SelectAll();
                     infoLog.Player = source.Player;
                     string noJoinAnimate = AbilityRules.TranslateResourceString(Engine, text: s_noJoinAnimateText);
                     infoLog.Messages.Text = noJoinAnimate;

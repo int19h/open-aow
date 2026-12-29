@@ -688,7 +688,7 @@ public sealed class OriginalAIBugTests
             groupControl.BeginPlan();
             groupControl.ResetME();
             executor.Status = AIMoveExecutorStatus.Busy;
-            executor.InvalidateMove(null, selection: 0);
+            executor.InvalidateMove(null, units: default);
             Assert.False(executor.Process());
             Assert.False(executor.HasFailed);
             Assert.True(groupControl.IsReady);

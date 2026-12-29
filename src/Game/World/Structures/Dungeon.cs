@@ -136,12 +136,12 @@ public partial class Dungeon : ExplorationSite
             {
                 Location = new MapCoordinate(HexX, HexY, HexLevel),
                 Player = armyHexSprite.Army.Player,
-                Selection = 255,
                 Gold = 0,
                 JoinMode = JoinMode.Default,
                 FirstUnitId = Prisoners.Units[0].UnitId,
             };
             log.UnitIds.AddRange(Prisoners.Units.Select(static troop => troop.UnitId));
+            log.SelectAll();
 
             if (Prisoners.Units.Count == 1)
             {
@@ -189,18 +189,18 @@ public partial class Dungeon : ExplorationSite
         locationLog.SetLocation(level: HexLevel, y: HexY, x: HexX);
         EventLog.DistributeLocationEventLog(y: HexY, mapLevel: HexLevel, log: locationLog, player: player, x: HexX, execute: false);
         ArmyInfoEventLog armyLog = new(null, holder: CreationHolder());
-        armyLog.ArmyView.Setup(Prisoners, selection: 255);
+        armyLog.ArmyView.Setup(Prisoners, units: TroopSelection.All(Prisoners));
         int hexX = HexX;
         armyLog.ArmyView.Location = armyLog.ArmyView.Location with { X = (sbyte)hexX };
         int hexY3 = HexY;
         armyLog.ArmyView.Location = armyLog.ArmyView.Location with { Y = (sbyte)hexY3 };
         int hexLevel3 = HexLevel;
         armyLog.ArmyView.Location = armyLog.ArmyView.Location with { MapLevel = (sbyte)hexLevel3 };
-        armyLog.Selection = 255;
+        armyLog.SelectAll();
         armyLog.Player = GetPlayer();
         armyLog.Title = AbilityRules.TranslateResourceString(Engine, text: PrisonerLiberationText);
         armyLog.Description = "";
-        Hero? hero = Prisoners.Hero(255, types: HeroTypes.Hero);
+        Hero? hero = Prisoners.Hero(TroopSelection.All(Prisoners), types: HeroTypes.Hero);
         if (hero is null)
         {
             if (Prisoners.Units.Count == 1)

@@ -1,11 +1,10 @@
 using Aow.Engine;
 using Aow.Engine.Nodes;
+using Aow.Formats;
 using Aow.Formats.Json;
-using Aow.Formats.Original;
 using Aow.Formats.Schema;
 using Aow.Formats.Tree;
 using Aow.Game.Events;
-using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
 
@@ -21,22 +20,23 @@ public sealed class UnitSelectionPersistenceTests
     public void JoinAllIsTheDefaultAndAFullSnapshotKeepsItsBits()
     {
         using UnitMapScope scope = new();
-        using HeroJoinEventLog log = new(null, holder: EngineFixture.Engine) { Selection = 255 };
+        using HeroJoinEventLog log = new(null, holder: EngineFixture.Engine);
         log.UnitIds.AddRange([21, 22, 23]);
+        log.SelectAll();
         Assert.Null(Document(log)["SelectedUnits"]);
-        Assert.Equal(255, Load(log, image: Image(log)).Selection);
+        Assert.True(Load(log, image: Image(log)).SelectionIsAll);
 
-        log.Selection = 0b0110;
+        log.SelectUnits([22, 23]);
         JsonObject document = Document(log);
         string[] selectedNames = Names(document);
         Assert.Equal(2, selectedNames.Length);
         Assert.Equal("Unit[22]", selectedNames[0]);
         Assert.Equal("Unit[23]", selectedNames[1]);
-        Assert.Equal(0b0110, Load(log, image: Image(log)).Selection);
+        Assert.Equal(0b0110, ArmySelectionMask.WriteIds(Load(log, image: Image(log)).SelectedUnits, log.UnitIds, isAll: false));
 
-        log.Selection = 0;
+        log.SelectUnits([]);
         Assert.Empty(Names(Document(log)));
-        Assert.Equal(0, Load(log, image: Image(log)).Selection);
+        Assert.Empty(Load(log, image: Image(log)).SelectedUnits);
     }
 
     [Fact]
@@ -46,7 +46,8 @@ public sealed class UnitSelectionPersistenceTests
         Unit first = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 21, Player = PlayerId.Independent });
         Unit third = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 23, Player = PlayerId.Independent });
         Unit fourth = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 24, Player = PlayerId.Independent });
-        using HeroJoinEventLog log = new(null, holder: EngineFixture.Engine) { Selection = 0b0110 };
+        using HeroJoinEventLog log = new(null, holder: EngineFixture.Engine);
+        log.SelectUnits([22, 23]);
         log.UnitIds.AddRange([21, 22, 23, 24]);
         using UnitUserList listed = new(null) { Holder = EngineFixture.Engine };
 
@@ -69,7 +70,7 @@ public sealed class UnitSelectionPersistenceTests
         Assert.True(log.ArmyView.AddUnit(second));
         log.SelectAll();
         Assert.Null(Document(log)["SelectedUnits"]);
-        Assert.Equal(255, Load(log, image: ExportedImage(log)).Selection);
+        Assert.True(Load(log, image: ExportedImage(log)).SelectedUnits.IsLiveAll);
         Assert.Equal(2, log.ArmyView.Units.Count);
 
         Unit fullFirst = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 31, UnitResource = resource });
@@ -78,7 +79,7 @@ public sealed class UnitSelectionPersistenceTests
         Assert.True(source.AddUnit(fullFirst));
         Assert.True(source.AddUnit(fullSecond));
         using ArmyInfoEventLog full = new(null, holder: EngineFixture.Engine);
-        full.ArmyView.Setup(source, selection: 255);
+        full.ArmyView.Setup(source, units: TroopSelection.All(source));
         full.SelectCopies(TroopSelection.Of(full.ArmyView.Units));
         JsonObject document = Document(full);
         string[] selectedNames = Names(document);
@@ -89,11 +90,11 @@ public sealed class UnitSelectionPersistenceTests
         _ = Load(loaded, image: Image(full));
         Assert.Equal(2, loaded.ArmyView.Units.Count);
         Assert.Equal(2, loaded.SelectedUnits.Count);
-        Assert.Equal(0b11, loaded.Selection);
+        Assert.Equal(0b11, ArmySelectionMask.Write(loaded.SelectedUnits, units: loaded.ArmyView.Units));
 
-        full.Selection = 0;
+        full.SelectCopies(default);
         Assert.Empty(Names(Document(full)));
-        Assert.Equal(0, Load(full, image: Image(full)).Selection);
+        Assert.Empty(Load(full, image: Image(full)).SelectedUnits);
     }
 
     [Fact]
@@ -104,28 +105,97 @@ public sealed class UnitSelectionPersistenceTests
         using Army source = new(null) { Holder = EngineFixture.Engine };
         Unit unit = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 31, UnitResource = resources.Resource });
         Assert.True(source.AddUnit(unit));
-        using ArmyInfoEventLog log = new(null, holder: EngineFixture.Engine) { Selection = 1 };
-        log.ArmyView.Setup(source, selection: 255);
-        Assert.Equal(1, log.Selection);
+        using ArmyInfoEventLog log = new(null, holder: EngineFixture.Engine);
+        log.ArmyView.Setup(source, units: TroopSelection.All(source));
+        log.SelectCopies(TroopSelection.Of(source.Units, selected: [unit]));
+        Assert.Equal(0b01, ArmySelectionMask.Write(log.SelectedUnits, units: log.ArmyView.Units));
         Assert.Equal([log.ArmyView.Units[0]], log.SelectedUnits.ToArray());
     }
 
     [Fact]
     public void EmptyLogsKeepLiveAllAndAnEmptySnapshot()
     {
-        using HeroJoinEventLog join = new(null, holder: EngineFixture.Engine) { Selection = 0 };
+        using HeroJoinEventLog join = new(null, holder: EngineFixture.Engine);
+        join.SelectUnits([]);
         Assert.Empty(Names(Document(join)));
-        Assert.Equal(0, Load(join, image: Image(join)).Selection);
-        join.Selection = 255;
+        Assert.Empty(Load(join, image: Image(join)).SelectedUnits);
+        join.SelectAll();
         Assert.Null(Document(join)["SelectedUnits"]);
-        Assert.Equal(255, Load(join, image: ExportedImage(join)).Selection);
+        Assert.True(Load(join, image: ExportedImage(join)).SelectionIsAll);
 
-        using ArmyInfoEventLog info = new(null, holder: EngineFixture.Engine) { Selection = 0 };
+        using ArmyInfoEventLog info = new(null, holder: EngineFixture.Engine);
+        info.SelectCopies(default);
         Assert.Empty(Names(Document(info)));
-        Assert.Equal(0, Load(info, image: Image(info)).Selection);
+        Assert.Empty(Load(info, image: Image(info)).SelectedUnits);
         info.SelectAll();
         Assert.Null(Document(info)["SelectedUnits"]);
-        Assert.Equal(255, Load(info, image: ExportedImage(info)).Selection);
+        Assert.True(Load(info, image: ExportedImage(info)).SelectedUnits.IsLiveAll);
+    }
+
+    [Fact]
+    public void ADuplicatedJoinIdLoadsTheWholeOffer()
+    {
+        using UnitMapScope scope = new();
+        using HeroJoinEventLog log = new(null, holder: EngineFixture.Engine);
+        log.UnitIds.AddRange([21, 21, 22]);
+        log.SelectUnits([21]);
+        byte[] first = Image(log);
+        log.SelectUnits([22]);
+        byte[] third = Image(log);
+        int offset = Assert.Single(Enumerable.Range(0, count: first.Length), predicate: i => first[i] != third[i]);
+        first[offset] = 0b0010;
+
+        using HeroJoinEventLog loaded = new(null, holder: EngineFixture.Engine);
+        _ = Load(loaded, image: first);
+        Assert.Equal([21, 21, 22], loaded.UnitIds);
+        Assert.Equal([21], loaded.SelectedUnits);
+    }
+
+    [Fact]
+    public void DuplicatedArmyInfoIdsLoadBothCopies()
+    {
+        using UnitMapScope scope = new();
+        using UnitResourceScope resources = new();
+        Unit first = new(null) { Holder = EngineFixture.Engine, UnitId = 31, UnitResource = resources.Resource };
+        Unit second = new(null) { Holder = EngineFixture.Engine, UnitId = 32, UnitResource = resources.Resource };
+        using ArmyInfoEventLog log = new(null, holder: EngineFixture.Engine);
+        Assert.True(log.ArmyView.AddUnit(first));
+        Assert.True(log.ArmyView.AddUnit(second));
+        log.SelectCopies(TroopSelection.Of(log.ArmyView.Units, selected: [log.ArmyView.Units[0]]));
+        byte[] firstImage = Image(log);
+        log.SelectCopies(TroopSelection.Of(log.ArmyView.Units, selected: [log.ArmyView.Units[1]]));
+        byte[] secondImage = Image(log);
+        int offset = Assert.Single(Enumerable.Range(0, count: firstImage.Length), predicate: i => firstImage[i] != secondImage[i]);
+        second.UnitId = 31;
+        byte[] duplicate = Image(log);
+        duplicate[offset] = 0b0010;
+
+        using ArmyInfoEventLog loaded = new(null, holder: EngineFixture.Engine);
+        _ = Load(loaded, image: duplicate);
+        Assert.Equal(2, loaded.ArmyView.Units.Count);
+        _ = Assert.Single(loaded.SelectedUnits);
+        Assert.Same(loaded.ArmyView.Units[0], loaded.SelectedUnits[0]);
+    }
+
+    [Fact]
+    public void AnOriginalMaskOutsideTheOfferReportsTheSelectionLocation()
+    {
+        using UnitMapScope scope = new();
+        using HeroJoinEventLog log = new(null, holder: EngineFixture.Engine);
+        log.UnitIds.AddRange([21, 22]);
+        log.SelectUnits([21]);
+        byte[] first = Image(log);
+        log.SelectUnits([22]);
+        byte[] second = Image(log);
+        int offset = Assert.Single(Enumerable.Range(0, count: first.Length), predicate: i => first[i] != second[i]);
+        first[offset] = 0b0100;
+
+        using HeroJoinEventLog damaged = new(null, holder: EngineFixture.Engine);
+        ConversionException error = Assert.Throws<ConversionException>(() => Load(damaged, image: first));
+        Assert.Equal(Codes.Range, error.Diagnostic.Code);
+        Assert.Equal("root.SelectedUnits", error.Diagnostic.Path);
+        Assert.Equal(offset, error.Diagnostic.Offset);
+        Assert.Contains("root.SelectedUnits", error.Diagnostic.ToString(), comparisonType: StringComparison.Ordinal);
     }
 
     private sealed class UnitResourceScope : IDisposable

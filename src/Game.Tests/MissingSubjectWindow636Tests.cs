@@ -129,9 +129,9 @@ public sealed class MissingSubjectWindow636Tests
         HeroInfoDialog dialog = windows.Add(new HeroInfoDialog(windows.UI));
         Hero hero = windows.AddHero();
         ArmyInfoEventLog log = new(null, holder: windows.UI.Engine);
-        log.ArmyView.Setup(windows.Army, selection: 255);
         int slot = windows.Army.Units.IndexOf(hero);
-        log.Selection = 1 << slot;
+        log.ArmyView.Setup(windows.Army, units: TroopSelection.All(windows.Army));
+        log.SelectCopies(TroopSelection.Of(log.ArmyView.Units, selected: [log.ArmyView.Units[slot]]));
         hero.Killed();
         HeroInfoDialog.ShowHeroInfo(dialog, eventValue: log, done: static _ => { });
 
@@ -210,7 +210,8 @@ public sealed class MissingSubjectWindow636Tests
 
     private static HeroJoinEventLog NewOffer(Windows windows, Hero hero)
     {
-        HeroJoinEventLog log = new(null, holder: windows.UI.Engine) { Player = PlayerId.Player1, FirstUnitId = hero.UnitId, Selection = 1 };
+        HeroJoinEventLog log = new(null, holder: windows.UI.Engine) { Player = PlayerId.Player1, FirstUnitId = hero.UnitId };
+        log.SelectUnits([hero.UnitId]);
         log.UnitIds.Add(hero.UnitId);
         return log;
     }
@@ -277,7 +278,8 @@ public sealed class MissingSubjectWindow636Tests
         dialog.Window.Hidden += (_, _) => dialog.DlgHide();
         Hero first = windows.AddHero();
         Hero second = windows.AddHero();
-        NegotiateRequestEventLog log = new(null, holder: windows.UI.Engine) { Player = PlayerId.Player1, FirstUnitId = first.UnitId, Selection = 0b0011 };
+        NegotiateRequestEventLog log = new(null, holder: windows.UI.Engine) { Player = PlayerId.Player1, FirstUnitId = first.UnitId };
+        log.SelectUnits([first.UnitId, second.UnitId]);
         log.UnitIds.AddRange([first.UnitId, second.UnitId]);
         int completions = 0;
         PartyJoinDialog.ShowPartyJoin(dialog, eventValue: log, done: _ => completions++);

@@ -2,25 +2,26 @@
 using System.Globalization;
 using Aow.Engine.Nodes;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Units;
 using Aow.Game.World.Structures;
 using static Aow.Rtl.DelphiFormat;
 
 namespace Aow.Game.Events;
 
-// Arena, Selection, Trainable, UnitIds
+// Arena, SelectedUnits, TrainableUnits, UnitIds
 public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) : EventLog(owner, holder: holder)
 {
 
     // The arena sets it when it creates the log.
     public Arena Arena { get; set; } = null!;
 
-    public int Selection
+    public TroopSelection SelectedUnits
     {
         get;
-        set => field = value & Trainable;
+        set => field = TroopSelection.Of(TrainableUnits, selected: value);
     }
 
-    public int Trainable { get; set; }
+    public TroopSelection TrainableUnits { get; set; }
     public List<int> UnitIds { get; } = [];
 
     // Arena.pas:271
@@ -49,14 +50,14 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
     // Arena.pas:284
     public Verdict Train()
     {
-        List<int> unitIds = [.. UnitIds.Where((_, index) => ((1 << index) & Selection) != 0)];
+        List<int> unitIds = [.. SelectedUnits.Select(troop => troop.UnitId)];
         return Arena.TrainUnits(Engine.StrategicMap.SeatedPlayer, units: unitIds);
     }
 
     // Arena.pas:294
     public Verdict CanTrain()
     {
-        List<int> unitIds = [.. UnitIds.Where((_, index) => ((1 << index) & Selection) != 0)];
+        List<int> unitIds = [.. SelectedUnits.Select(troop => troop.UnitId)];
         return Arena.CanTrainUnits(Engine.StrategicMap.SeatedPlayer, unitIds: unitIds);
     }
 
@@ -64,16 +65,11 @@ public partial class EnterArenaEventLog(CustomNode? owner, EngineObject holder) 
     public string GetSelectionInfo()
     {
         int totalCost = 0;
-        for (int index = 0, last = UnitIds.Count - 1; index <= last; index++)
+        foreach (Troop troop in SelectedUnits)
         {
-            if (((1 << index) & Selection) != 0)
+            if (troop.IsInPlay && Arena.UnitTrainCost(troop) is { } cost)
             {
-                int unitId = UnitIds[index];
-                Troop? troop = Engine.StrategicMap.UnitControl.FindUnitInPlay(unitId);
-                if (troop is not null && Arena.UnitTrainCost(troop) is { } cost)
-                {
-                    totalCost += cost;
-                }
+                totalCost += cost;
             }
         }
 

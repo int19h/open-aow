@@ -1,7 +1,9 @@
 // Translated from AoWUnitSelDlg.pas.
 using System.Diagnostics.CodeAnalysis;
+using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Game.Units;
@@ -65,7 +67,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = Event.Units[index].Show(x - 8, y - 5, lockedSurface, info);
-            if (((Event.Selectable >>> index) & 1) == 0)
+            if (!Event.SelectableUnits.Contains(Event.Units[index]))
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
                 image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
@@ -168,19 +170,20 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        Event.Selection = sender.Checked
-            ? !Event.IsCanceled ? (1 << slot).TruncateToByte() : (Event.Selection | (1 << slot)).TruncateToByte()
-            : Event.Selection & ~(1 << slot);
+        Troop troop = Event.Units[slot];
+        Event.SelectedUnits = sender.Checked
+            ? !Event.IsCanceled ? TroopSelection.Of(Event.SelectableUnits, selected: [troop]) : Event.SelectedUnits.Including(troop)
+            : Event.SelectedUnits.Except(troop);
 
-        Unit1CheckBox.Checked = (Event.Selection & 1) != 0;
-        Unit2CheckBox.Checked = (Event.Selection & 0b0010) != 0;
-        Unit3CheckBox.Checked = (Event.Selection & 0b0100) != 0;
-        Unit4CheckBox.Checked = (Event.Selection & 0b1000) != 0;
-        Unit5CheckBox.Checked = (Event.Selection & 0b0001_0000) != 0;
-        Unit6CheckBox.Checked = (Event.Selection & 0b0010_0000) != 0;
-        Unit7CheckBox.Checked = (Event.Selection & 0b0100_0000) != 0;
-        Unit8CheckBox.Checked = (Event.Selection & 0b1000_0000) != 0;
-        if ((Event.Selectable & (1 << slot)) != 0)
+        Unit1CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(0)!);
+        Unit2CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(1)!);
+        Unit3CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(2)!);
+        Unit4CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(3)!);
+        Unit5CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(4)!);
+        Unit6CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(5)!);
+        Unit7CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(6)!);
+        Unit8CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(7)!);
+        if (Event.SelectableUnits.Contains(troop))
         {
             if (sender.Checked)
             {
@@ -192,7 +195,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             }
         }
 
-        if (Event.Selection != 0)
+        if (!Event.SelectedUnits.IsEmpty)
         {
             SelectionInfoLabel.TextColor = Event.CanSelect().IsAllowed ? Color.Black : new Color(149, 0, 0);
         }

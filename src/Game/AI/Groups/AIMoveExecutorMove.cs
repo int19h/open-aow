@@ -1,9 +1,10 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 using Aow.Game.Draw;
+using Aow.Game.Magic.Abilities;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-using Aow.Rtl;
 
 namespace Aow.Game.AI.Groups;
 
@@ -17,16 +18,14 @@ public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitLi
     public MapCoordinate Destination { get; set; }
 
     // AIGroup.pas:4460
-    public void AddUnits(AIMoveExecutorUnitList units, int selection)
+    public void AddUnits(AIMoveExecutorUnitList units, TroopSelection selection)
     {
-        for (int i = 0, last = units.Count - 1; i <= last; i++)
+        for (int i = 0, last = Math.Min(units.Count, 8) - 1; i <= last; i++)
         {
-            if ((selection & 1) != 0)
+            if (selection.Contains(units[i].Troop))
             {
                 _ = AddChild(units[i]);
             }
-
-            selection >>>= 1;
         }
     }
 
@@ -41,7 +40,7 @@ public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitLi
 
     // AIGroup.pas:4484
     // The army on the source field with the units of this move as a selection, and null for a field without an army.
-    public (ArmyHexSprite Sprite, int Selection)? RetrieveArmy()
+    public (ArmyHexSprite Sprite, TroopSelection Selection)? RetrieveArmy()
     {
         ArmyHexSprite? sprite = Engine.StrategicMap.MapContainer.GetField(Source.X, Source.Y, Source.MapLevel).FindArmyHexSprite();
         if (sprite is null)
@@ -49,13 +48,17 @@ public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitLi
             return null;
         }
 
-        int selection = 0;
+        List<Troop> selected = [];
         foreach (AIMoveExecutorUnit unit in this.Reverse())
         {
-            int index = sprite.Army.FindChildIndex(unit.Troop);
-            selection = index != -1 ? (selection | (1 << index)).TruncateToByte() : throw AIMoveExecutorArmy.MissingUnit();
+            if (sprite.Army.FindChildIndex(unit.Troop) == -1)
+            {
+                throw AIMoveExecutorArmy.MissingUnit();
+            }
+
+            selected.Add(unit.Troop);
         }
 
-        return (sprite, selection);
+        return (sprite, TroopSelection.Of(sprite.Army.Units, selected: selected));
     }
 }

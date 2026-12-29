@@ -436,7 +436,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         Assert.Equal($"{ally}/1/None", actual: Describe(map, location: middle));
 
         MoveArmyTokenEvent move = new(null) { Holder = map };
-        Assert.True(move.Setup(Assert.Single(ArmiesOn(map, location: middle)), selection: 255, path: [new PathStep(Location: start, MoveCost: 0), new PathStep(Location: middle, MoveCost: 0)], mode: ArmyMoveModes.None));
+        Assert.True(move.Setup(Assert.Single(ArmiesOn(map, location: middle)), units: TroopSelection.All(Assert.Single(ArmiesOn(map, location: middle)).Army), path: [new PathStep(Location: start, MoveCost: 0), new PathStep(Location: middle, MoveCost: 0)], mode: ArmyMoveModes.None));
         map.TokenManager.TokenExecutor.AddSystemEvent(move);
         Run(form, count: 100);
         Assert.Equal($"{ally}/1/None", actual: Describe(map, location: start));
@@ -909,7 +909,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     {
         // The event refuses a path whose first steps have another price than the map gives them.
         MoveControlSettings settings = new(null) { Holder = map, MovePointsMax = 100 };
-        settings.SetupArmy(army, selection);
+        settings.SetupArmy(army, units: ArmySelectionMask.Read(army.Army.Units, selection));
         settings.Mode |= MoveModes.AI;
         map.MoveControl.ProcessMove(settings);
         MovePath path = [];
@@ -920,7 +920,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
             _ = path.Add(new PathStep(Location: way[i], MoveCost: (sbyte)moveCost));
         }
 
-        Assert.True(move.Setup(army, selection: selection, path: path, mode: ArmyMoveModes.None));
+        Assert.True(move.Setup(army, units: ArmySelectionMask.Read(army.Army.Units, selection), path: path, mode: ArmyMoveModes.None));
         // The player of the army does not have to be the one whose turn it is.
         map.TokenManager.TokenExecutor.AddSystemEvent(move);
 
@@ -1090,7 +1090,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     private static void Move(StrategicMap map, ArmyHexSprite army, MoveArmyTokenEvent move, MapCoordinate start, MapCoordinate target, int selection = 255)
     {
         MovePath path = [new PathStep(Location: target, MoveCost: 0), new PathStep(Location: start, MoveCost: 0)];
-        Assert.True(move.Setup(army, selection: selection, path: path, mode: ArmyMoveModes.None));
+        Assert.True(move.Setup(army, units: ArmySelectionMask.Read(army.Army.Units, selection), path: path, mode: ArmyMoveModes.None));
         map.TokenManager.GetTokenControl(army.Army.Player).AddEvent(move);
     }
 
@@ -1375,7 +1375,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     {
         ArmyHexSprite army = PlaceArmy(map, player: map.SeatedPlayer!.Value, troop: null);
         ArmyEventLog log = new(null, holder: map) { ArmyText = "After", Player = army.Army.Player, ArmyIcon = 2 };
-        log.ArmyView.Setup(army.Army, selection: 255);
+        log.ArmyView.Setup(army.Army, units: TroopSelection.All(army.Army));
         log.DamageValues.Add(1);
         log.DamageTypes.Add(7);
         _ = log.Execute(isImmediate: false, trigger: ExecuteTrigger.User, done: _ => reported());

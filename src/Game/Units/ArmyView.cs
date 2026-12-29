@@ -81,8 +81,6 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
         => PlayerSets.Contains(ConcealedForPlayers, player);
 
     // Army.PAS:100
-    public void Setup(Army army, int selection) => Setup(army, units: ArmySelectionMask.Read(army.Units, selection));
-
     public void Setup(Army army, TroopSelection units)
     {
         AssignSettings(army);

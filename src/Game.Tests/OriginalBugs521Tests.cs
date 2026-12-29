@@ -197,8 +197,8 @@ public sealed class OriginalBugs521Tests
         sprite.SetOwnerWithoutNotify(field);
         Army army = sprite.Army;
         Assert.True(army.AddUnit(new MovesOverAnything(null) { Holder = EngineFixture.Engine }));
-        Assert.Equal(0, cave.CanEnterSelection(army.Units));
-        Assert.Equal(-1, cave.EnterMovePoints(army, selection: 1));
+        Assert.True(cave.CanEnterSelection(army.Units).IsEmpty);
+        Assert.Equal(-1, cave.EnterMovePoints(army, units: default));
         cave.ArmyPlaced(sprite);
     }
 

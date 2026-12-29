@@ -29,47 +29,17 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
 
     public bool SelectionIsAll { get; private set; }
 
-    private int? _pendingSelection;
-
-    public int Selection
+    public void SelectAll()
     {
-        get
-        {
-            if (_pendingSelection is not int pending)
-            {
-                return ArmySelectionMask.WriteIds(SelectedUnits, UnitIds, isAll: SelectionIsAll);
-            }
-
-            if (UnitIds.Count == 0)
-            {
-                return pending;
-            }
-
-            ApplySelection(pending);
-            return ArmySelectionMask.WriteIds(SelectedUnits, UnitIds, isAll: SelectionIsAll);
-        }
-        set
-        {
-            if (UnitIds.Count == 0)
-            {
-                _pendingSelection = value;
-                SelectionIsAll = value == 255;
-                SelectedUnits.Clear();
-            }
-            else
-            {
-                ApplySelection(value);
-            }
-        }
+        SelectUnits(UnitIds);
+        SelectionIsAll = true;
     }
 
-    private void ApplySelection(int selection)
+    public void SelectUnits(IEnumerable<int> unitIds)
     {
-        (List<int> unitIds, bool isAll) = ArmySelectionMask.ReadIds(UnitIds, selection: selection);
         SelectedUnits.Clear();
         SelectedUnits.AddRange(unitIds);
-        SelectionIsAll = isAll;
-        _pendingSelection = null;
+        SelectionIsAll = false;
     }
 
     // The entry of the logbook that offered the join, and null when none did.
@@ -87,7 +57,6 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
         base.PersistFields(persister);
         FirstUnitId = persister.Int32("FirstUnitId", value: FirstUnitId);
         UnitIdsDefault = persister.Int32List(name: "UnitIds", list: UnitIds, defaultValue: UnitIdsDefault);
-        _ = Selection;
         SelectionIsAll = persister.SelectedUnits(UnitIds, selected: SelectedUnits, all: SelectionIsAll);
         persister.Lines(name: "JoinMessage", lines: JoinMessage);
         Gold = persister.Int32("Gold", value: Gold);
@@ -134,14 +103,10 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
     /// selected units. A unit that left play after the log was set up is skipped. The original
     /// passes the nil from FindUnit to AddUnit, which faults (Diplomacy.pas:80, deviations.md).
     /// </summary>
-    public virtual int ListJoinUnits(UnitUserList units) => ArmySelectionMask.Write(SelectJoinUnits(units), units: units.Units);
-
     public virtual TroopSelection SelectJoinUnits(UnitUserList units)
     {
-        _ = Selection;
         UnitControl unitControl = Engine.StrategicMap.UnitControl;
         List<Troop> selected = [];
-        int listedCount = 0;
         for (int i = 0; i < UnitIds.Count; i++)
         {
             int unitId = UnitIds[i];
@@ -151,14 +116,13 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
             }
 
             _ = units.AddUnit(troop);
-            listedCount++;
             if (SelectedUnits.Contains(unitId))
             {
                 selected.Add(troop);
             }
         }
 
-        return SelectionIsAll && listedCount == UnitIds.Count
+        return SelectionIsAll
             ? TroopSelection.All(units.Units)
             : TroopSelection.Of(units.Units, selected: selected);
     }
@@ -180,12 +144,10 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
     {
         FirstUnitId = 0;
         Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(player));
-        int selection = army.GetJoinSelection(player);
-        (List<int> selectedUnitIds, bool isAll) = ArmySelectionMask.ReadIds(army.Units.Select(troop => troop.UnitId).ToArray(), selection: selection);
-        SelectedUnits.Clear();
-        SelectedUnits.AddRange(selectedUnitIds);
-        SelectionIsAll = isAll;
-        Gold = army.JoinAmount(player, selection);
+        TroopSelection selection = army.GetJoinUnits(player);
+        SelectUnits(selection.Select(troop => troop.UnitId));
+        SelectionIsAll = selection.IsLiveAll;
+        Gold = army.JoinAmount(player, units: selection);
         JoinMode = joinMode;
         UnitIds.Clear();
         if (SelectedUnits.Count != 0)

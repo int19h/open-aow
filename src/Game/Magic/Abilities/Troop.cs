@@ -1206,7 +1206,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (oldField is not null)
         {
             EngineObject? army = Owner;
-            bool transported = army is Army armyValue && armyValue.Transporter(255) is not null;
+            bool transported = army is Army armyValue && armyValue.Transporter(TroopSelection.All(armyValue)) is not null;
             if (!transported)
             {
                 if (oldField.HexLevel == 0)
@@ -1242,7 +1242,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         bool isSeatedPlayer = Engine.StrategicMap.SeatedPlayer == Player;
         // ArmyOwner is Owner as an army, which the condition tests.
-        bool isAllowed = isSeatedPlayer && IsTransporter() && Owner is Army ? ArmyOwner!.UnitsInTransporter() == 0 : isSeatedPlayer;
+        bool isAllowed = isSeatedPlayer && IsTransporter() && Owner is Army ? ArmyOwner!.GetUnitsInTransporter().IsEmpty : isSeatedPlayer;
         return isAllowed ? Verdict.Allow : new Verdict.Refused();
     }
 

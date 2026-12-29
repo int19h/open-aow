@@ -77,7 +77,7 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
     public Label PartyActionLabel1 { get; private set; } = null!;
     public Label PartyActionLabel2 { get; private set; } = null!;
 
-    private int _selection;
+    private TroopSelection _selection;
 
     // AOWControlWin.pas:294
     public void DrawUnit(int index, in Rect unitRectangle, ref LockedSurface lockedSurface)
@@ -161,61 +161,33 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
     // AOWControlWin.pas:354
     public void CheckStart()
     {
-        _selection = 0;
-        if (!Unit1CheckBox.Checked && UI.General.SelectedUnits[0] != -1)
+        List<Troop> selected = [];
+        CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
+        for (int i = 0; i < checks.Length; i++)
         {
-            _selection = (_selection | (1 << UI.General.SelectedUnits[0])).TruncateToByte();
+            int index = UI.General.SelectedUnits[i];
+            if (!checks[i].Checked && index != -1)
+            {
+                selected.Add(UI.General.UnitList!.Units[index]);
+            }
         }
 
-        if (!Unit2CheckBox.Checked && UI.General.SelectedUnits[1] != -1)
-        {
-            _selection = (_selection | (1 << UI.General.SelectedUnits[1])).TruncateToByte();
-        }
-
-        if (!Unit3CheckBox.Checked && UI.General.SelectedUnits[2] != -1)
-        {
-            _selection = (_selection | (1 << UI.General.SelectedUnits[2])).TruncateToByte();
-        }
-
-        if (!Unit4CheckBox.Checked && UI.General.SelectedUnits[3] != -1)
-        {
-            _selection = (_selection | (1 << UI.General.SelectedUnits[3])).TruncateToByte();
-        }
-
-        if (!Unit5CheckBox.Checked && UI.General.SelectedUnits[4] != -1)
-        {
-            _selection = (_selection | (1 << UI.General.SelectedUnits[4])).TruncateToByte();
-        }
-
-        if (!Unit6CheckBox.Checked && UI.General.SelectedUnits[5] != -1)
-        {
-            _selection = (_selection | (1 << UI.General.SelectedUnits[5])).TruncateToByte();
-        }
-
-        if (!Unit7CheckBox.Checked && UI.General.SelectedUnits[6] != -1)
-        {
-            _selection = (_selection | (1 << UI.General.SelectedUnits[6])).TruncateToByte();
-        }
-
-        if (!Unit8CheckBox.Checked && UI.General.SelectedUnits[7] != -1)
-        {
-            _selection = (_selection | (1 << UI.General.SelectedUnits[7])).TruncateToByte();
-        }
+        _selection = TroopSelection.Of(UI.General.UnitList!.Units, selected: selected);
     }
 
     // AOWControlWin.pas:375
     public void CheckEnd()
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        _selection = strategicMap.SelectedArmy.Selection;
-        Unit1CheckBox.Checked = UI.General.SelectedUnits[0] != -1 && (_selection & (1 << UI.General.SelectedUnits[0])) == 0;
-        Unit2CheckBox.Checked = UI.General.SelectedUnits[1] != -1 && (_selection & (1 << UI.General.SelectedUnits[1])) == 0;
-        Unit3CheckBox.Checked = UI.General.SelectedUnits[2] != -1 && (_selection & (1 << UI.General.SelectedUnits[2])) == 0;
-        Unit4CheckBox.Checked = UI.General.SelectedUnits[3] != -1 && (_selection & (1 << UI.General.SelectedUnits[3])) == 0;
-        Unit5CheckBox.Checked = UI.General.SelectedUnits[4] != -1 && (_selection & (1 << UI.General.SelectedUnits[4])) == 0;
-        Unit6CheckBox.Checked = UI.General.SelectedUnits[5] != -1 && (_selection & (1 << UI.General.SelectedUnits[5])) == 0;
-        Unit7CheckBox.Checked = UI.General.SelectedUnits[6] != -1 && (_selection & (1 << UI.General.SelectedUnits[6])) == 0;
-        Unit8CheckBox.Checked = UI.General.SelectedUnits[7] != -1 && (_selection & (1 << UI.General.SelectedUnits[7])) == 0;
+        _selection = strategicMap.SelectedArmy.SelectedUnits;
+        Unit1CheckBox.Checked = UI.General.SelectedUnits[0] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[0]]);
+        Unit2CheckBox.Checked = UI.General.SelectedUnits[1] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[1]]);
+        Unit3CheckBox.Checked = UI.General.SelectedUnits[2] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[2]]);
+        Unit4CheckBox.Checked = UI.General.SelectedUnits[3] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[3]]);
+        Unit5CheckBox.Checked = UI.General.SelectedUnits[4] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[4]]);
+        Unit6CheckBox.Checked = UI.General.SelectedUnits[5] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[5]]);
+        Unit7CheckBox.Checked = UI.General.SelectedUnits[6] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[6]]);
+        Unit8CheckBox.Checked = UI.General.SelectedUnits[7] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[7]]);
         Unit1Frame.ImageLibraryIndexFrame = Unit1CheckBox.Checked ? 26 : 12;
 
         Unit2Frame.ImageLibraryIndexFrame = Unit2CheckBox.Checked ? 26 : 12;
@@ -232,7 +204,7 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
 
         Unit8Frame.ImageLibraryIndexFrame = Unit8CheckBox.Checked ? 26 : 12;
 
-        int selection = strategicMap.SelectedArmy.Selection;
+        TroopSelection selection = strategicMap.SelectedArmy.SelectedUnits;
         // The party window is open only while an army is selected.
         MoveTypes partyMove = UI.General.UnitList!.GetPartyMoves(selection);
         int moveIconIndex = UI.General.MoveTypesToInt32(partyMove);
@@ -250,7 +222,7 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         if (button == MouseButton.Right)
         {
             CheckStart();
-            UI.Engine.StrategicMap.SelectedArmy.SetSelection((~_selection).TruncateToByte());
+            UI.Engine.StrategicMap.SelectedArmy.SetSelection(TroopSelection.Of(UI.General.UnitList!.Units, selected: UI.General.UnitList.Units.Where(troop => !_selection.Contains(troop))));
             CheckEnd();
         }
     }

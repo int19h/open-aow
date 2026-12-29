@@ -35,7 +35,7 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
     private JoinEventLog? JoinEventOrNull => JoinEvent;
 
     private bool _detailsOpen;
-    private int _selection;
+    private TroopSelection _selection;
     // PartyJoinDialogCreate makes the list when the layout runs.
     private UnitUserList _units = null!;
     private Troop? _faceUnit;
@@ -99,7 +99,7 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = _units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
-            if (((_selection >>> index) & 1) == 0)
+            if (!_selection.Contains(_units[index]))
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
                 image.ShowClipped(x - (image.Width / 2), y - (image.Height / 2), lockedSurface: surface);
@@ -241,7 +241,7 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
             dialog._units.Clear();
             // ValidateJoin read the offer.
             dialog._faceUnit = dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(dialog.JoinEvent.FirstUnitId);
-            dialog._selection = dialog.JoinEvent.ListJoinUnits(dialog._units);
+            dialog._selection = dialog.JoinEvent.SelectJoinUnits(dialog._units);
             string text = dialog.JoinEvent.JoinMessage.Text;
             dialog.JoinMemo.Items.Text = text;
         }

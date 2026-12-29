@@ -21,6 +21,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {
@@ -194,6 +195,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {
@@ -397,6 +399,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {
@@ -570,6 +573,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {
@@ -761,6 +765,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {
@@ -898,12 +903,12 @@
           "ArmyInfoEventLog.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
             "TroopSelection._units": null
           },
           "ArmyInfoEventLog.Text": "",
           "ArmyInfoEventLog.Title": "",
           "ArmyInfoEventLog.Triggers": 7,
-          "ArmyInfoEventLog._pendingSelection": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "EventLog.Day": 0,
@@ -937,6 +942,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {
@@ -1074,12 +1080,12 @@
           "ArmyInfoEventLog.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
             "TroopSelection._units": null
           },
           "ArmyInfoEventLog.Text": "",
           "ArmyInfoEventLog.Title": "",
           "ArmyInfoEventLog.Triggers": 7,
-          "ArmyInfoEventLog._pendingSelection": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "EventLog.Day": 0,
@@ -1105,12 +1111,12 @@
                 "ArmyInfoEventLog.SelectedUnits": {
                   "$type": "Aow.Game.Units.TroopSelection",
                   "TroopSelection.IsLiveAll": false,
+                  "TroopSelection._order": null,
                   "TroopSelection._units": null
                 },
                 "ArmyInfoEventLog.Text": "",
                 "ArmyInfoEventLog.Title": "",
                 "ArmyInfoEventLog.Triggers": 0,
-                "ArmyInfoEventLog._pendingSelection": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": "$owner",
                 "EventLog.Day": 0,
@@ -1146,6 +1152,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {
@@ -1283,12 +1290,12 @@
           "ArmyInfoEventLog.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
             "TroopSelection._units": null
           },
           "ArmyInfoEventLog.Text": "",
           "ArmyInfoEventLog.Title": "",
           "ArmyInfoEventLog.Triggers": 7,
-          "ArmyInfoEventLog._pendingSelection": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "EventLog.Day": 7,
@@ -1322,6 +1329,7 @@
             "Army.ConcealedUnits": {
               "$type": "Aow.Game.Units.TroopSelection",
               "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
               "TroopSelection._units": null
             },
             "Army.Destination": {
@@ -1459,12 +1467,12 @@
           "ArmyInfoEventLog.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
             "TroopSelection._units": null
           },
           "ArmyInfoEventLog.Text": "",
           "ArmyInfoEventLog.Title": "",
           "ArmyInfoEventLog.Triggers": 7,
-          "ArmyInfoEventLog._pendingSelection": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "EventLog.Day": 7,
@@ -1490,12 +1498,12 @@
                 "ArmyInfoEventLog.SelectedUnits": {
                   "$type": "Aow.Game.Units.TroopSelection",
                   "TroopSelection.IsLiveAll": false,
+                  "TroopSelection._order": null,
                   "TroopSelection._units": null
                 },
                 "ArmyInfoEventLog.Text": "",
                 "ArmyInfoEventLog.Title": "",
                 "ArmyInfoEventLog.Triggers": 0,
-                "ArmyInfoEventLog._pendingSelection": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": "$owner",
                 "EventLog.Day": 7,
@@ -2621,8 +2629,18 @@
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "EnterArenaEventLog.Arena": null,
-          "EnterArenaEventLog.Selection": 0,
-          "EnterArenaEventLog.Trainable": 0,
+          "EnterArenaEventLog.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
+          "EnterArenaEventLog.TrainableUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "EnterArenaEventLog.UnitIds": [],
           "EventLog.Day": 0,
           "EventLog.Id": 0,
@@ -2653,8 +2671,18 @@
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "EnterArenaEventLog.Arena": null,
-          "EnterArenaEventLog.Selection": 0,
-          "EnterArenaEventLog.Trainable": 0,
+          "EnterArenaEventLog.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
+          "EnterArenaEventLog.TrainableUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "EnterArenaEventLog.UnitIds": [],
           "EventLog.Day": 0,
           "EventLog.Id": 0,
@@ -2676,8 +2704,18 @@
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": "$owner",
                 "EnterArenaEventLog.Arena": null,
-                "EnterArenaEventLog.Selection": 0,
-                "EnterArenaEventLog.Trainable": 0,
+                "EnterArenaEventLog.SelectedUnits": {
+                  "$type": "Aow.Game.Units.TroopSelection",
+                  "TroopSelection.IsLiveAll": false,
+                  "TroopSelection._order": null,
+                  "TroopSelection._units": null
+                },
+                "EnterArenaEventLog.TrainableUnits": {
+                  "$type": "Aow.Game.Units.TroopSelection",
+                  "TroopSelection.IsLiveAll": false,
+                  "TroopSelection._order": null,
+                  "TroopSelection._units": null
+                },
                 "EnterArenaEventLog.UnitIds": [],
                 "EventLog.Day": 0,
                 "EventLog.Id": 0,
@@ -2710,8 +2748,18 @@
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
           "EnterArenaEventLog.Arena": null,
-          "EnterArenaEventLog.Selection": 0,
-          "EnterArenaEventLog.Trainable": 0,
+          "EnterArenaEventLog.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
+          "EnterArenaEventLog.TrainableUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "EnterArenaEventLog.UnitIds": [],
           "EventLog.Day": 7,
           "EventLog.Id": 0,
@@ -2742,8 +2790,18 @@
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": "$owner",
           "EnterArenaEventLog.Arena": null,
-          "EnterArenaEventLog.Selection": 0,
-          "EnterArenaEventLog.Trainable": 0,
+          "EnterArenaEventLog.SelectedUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
+          "EnterArenaEventLog.TrainableUnits": {
+            "$type": "Aow.Game.Units.TroopSelection",
+            "TroopSelection.IsLiveAll": false,
+            "TroopSelection._order": null,
+            "TroopSelection._units": null
+          },
           "EnterArenaEventLog.UnitIds": [],
           "EventLog.Day": 7,
           "EventLog.Id": 0,
@@ -2765,8 +2823,18 @@
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": "$owner",
                 "EnterArenaEventLog.Arena": null,
-                "EnterArenaEventLog.Selection": 0,
-                "EnterArenaEventLog.Trainable": 0,
+                "EnterArenaEventLog.SelectedUnits": {
+                  "$type": "Aow.Game.Units.TroopSelection",
+                  "TroopSelection.IsLiveAll": false,
+                  "TroopSelection._order": null,
+                  "TroopSelection._units": null
+                },
+                "EnterArenaEventLog.TrainableUnits": {
+                  "$type": "Aow.Game.Units.TroopSelection",
+                  "TroopSelection.IsLiveAll": false,
+                  "TroopSelection._order": null,
+                  "TroopSelection._units": null
+                },
                 "EnterArenaEventLog.UnitIds": [],
                 "EventLog.Day": 7,
                 "EventLog.Id": 0,
@@ -4394,8 +4462,7 @@
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
-          },
-          "JoinEventLog._pendingSelection": null
+          }
         }
       },
       "Observations": null,
@@ -4448,8 +4515,7 @@
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
-          },
-          "JoinEventLog._pendingSelection": null
+          }
         }
       },
       "Observations": [
@@ -4493,8 +4559,7 @@
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
-                },
-                "JoinEventLog._pendingSelection": null
+                }
               }
             }
           }
@@ -4549,8 +4614,7 @@
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
-          },
-          "JoinEventLog._pendingSelection": null
+          }
         }
       },
       "Observations": null,
@@ -4603,8 +4667,7 @@
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
-          },
-          "JoinEventLog._pendingSelection": null
+          }
         }
       },
       "Observations": [
@@ -4648,8 +4711,7 @@
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
-                },
-                "JoinEventLog._pendingSelection": null
+                }
               }
             }
           }
@@ -5150,8 +5212,7 @@
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
-          },
-          "JoinEventLog._pendingSelection": null
+          }
         }
       },
       "Observations": null,
@@ -5204,8 +5265,7 @@
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
-          },
-          "JoinEventLog._pendingSelection": null
+          }
         }
       },
       "Observations": [
@@ -5249,8 +5309,7 @@
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
-                },
-                "JoinEventLog._pendingSelection": null
+                }
               }
             }
           }
@@ -5305,8 +5364,7 @@
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
-          },
-          "JoinEventLog._pendingSelection": null
+          }
         }
       },
       "Observations": null,
@@ -5359,8 +5417,7 @@
             "MapCoordinate.MapLevel": -1,
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
-          },
-          "JoinEventLog._pendingSelection": null
+          }
         }
       },
       "Observations": [
@@ -5404,8 +5461,7 @@
                   "MapCoordinate.MapLevel": -1,
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
-                },
-                "JoinEventLog._pendingSelection": null
+                }
               }
             }
           }
@@ -5883,7 +5939,6 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "JoinEventLog._pendingSelection": null,
           "NegotiateRequestEventLog.ArmyId": null,
           "NegotiateRequestEventLog.Hex": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -5946,7 +6001,6 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "JoinEventLog._pendingSelection": null,
           "NegotiateRequestEventLog.ArmyId": null,
           "NegotiateRequestEventLog.Hex": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -6000,7 +6054,6 @@
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "JoinEventLog._pendingSelection": null,
                 "NegotiateRequestEventLog.ArmyId": null,
                 "NegotiateRequestEventLog.Hex": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -6065,7 +6118,6 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "JoinEventLog._pendingSelection": null,
           "NegotiateRequestEventLog.ArmyId": null,
           "NegotiateRequestEventLog.Hex": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -6128,7 +6180,6 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "JoinEventLog._pendingSelection": null,
           "NegotiateRequestEventLog.ArmyId": null,
           "NegotiateRequestEventLog.Hex": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -6182,7 +6233,6 @@
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "JoinEventLog._pendingSelection": null,
                 "NegotiateRequestEventLog.ArmyId": null,
                 "NegotiateRequestEventLog.Hex": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -7215,7 +7265,6 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "JoinEventLog._pendingSelection": null,
           "PrisonersJoinEventLog.Location": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": 0,
@@ -7275,7 +7324,6 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "JoinEventLog._pendingSelection": null,
           "PrisonersJoinEventLog.Location": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": 0,
@@ -7326,7 +7374,6 @@
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "JoinEventLog._pendingSelection": null,
                 "PrisonersJoinEventLog.Location": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": 0,
@@ -7388,7 +7435,6 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "JoinEventLog._pendingSelection": null,
           "PrisonersJoinEventLog.Location": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": 0,
@@ -7448,7 +7494,6 @@
             "MapCoordinate.X": -1,
             "MapCoordinate.Y": -1
           },
-          "JoinEventLog._pendingSelection": null,
           "PrisonersJoinEventLog.Location": {
             "$type": "Aow.Game.World.Map.MapCoordinate",
             "MapCoordinate.MapLevel": 0,
@@ -7499,7 +7544,6 @@
                   "MapCoordinate.X": -1,
                   "MapCoordinate.Y": -1
                 },
-                "JoinEventLog._pendingSelection": null,
                 "PrisonersJoinEventLog.Location": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": 0,

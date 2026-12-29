@@ -392,7 +392,7 @@ public sealed class MapFieldQueryTests
         ArmyNegotiateMoveTokenEvent.NegotiateArmy(
             PlayerId.Player1,
             armyHexSprite: armySprite,
-            selection: 1,
+            units: TroopSelection.Of(armySprite.Army.Units, selected: [armySprite.Army.Units[0]]),
             x: 2,
             y: 1,
             mapLevel: 0,

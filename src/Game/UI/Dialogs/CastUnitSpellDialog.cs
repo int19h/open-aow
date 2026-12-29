@@ -4,6 +4,7 @@ using System.Globalization;
 using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
@@ -73,7 +74,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = Caster.TargetUnits[index].Show(x - 8, y - 4, lockedSurface: surface, info);
-            if (((Caster.ValidSelection >>> index) & 1) == 0)
+            if (!Caster.ValidUnits.Contains(Caster.TargetUnits[index]))
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
                 image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface: surface);
@@ -170,23 +171,23 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        int oldSelection = Caster.SelectionMask;
-        int bit = 1 << slot;
-        Caster.SetSelection((sender.Checked
-            ? Caster.AllowMultipleTargets ? Caster.SelectionMask | bit : bit
-            : Caster.SelectionMask & ~bit).TruncateToByte());
+        TroopSelection oldSelection = Caster.SelectedUnits;
+        Troop troop = Caster.TargetUnits[slot];
+        Caster.SetSelection(sender.Checked
+            ? Caster.AllowMultipleTargets ? oldSelection.Including(troop) : TroopSelection.Of(Caster.ValidUnits, selected: [troop])
+            : oldSelection.Except(troop));
         CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
         for (int unitIndex = 0; unitIndex < checks.Length; unitIndex++)
         {
-            checks[unitIndex].Checked = (Caster.SelectionMask & (1 << unitIndex)) != 0;
+            checks[unitIndex].Checked = Caster.TargetUnits.ItemOrNull(unitIndex) is { } target && Caster.SelectedUnits.Contains(target);
         }
 
-        if (Caster.SelectionMask != oldSelection)
+        if (!Caster.SelectedUnits.SameUnits(oldSelection))
         {
             UI.General.PlayButtonSound(sender.Checked ? 1 : 2);
         }
 
-        if (Caster.SelectionMask == 0)
+        if (Caster.SelectedUnits.IsEmpty)
         {
             SelectionInfoLabel.Text = "";
             return;
