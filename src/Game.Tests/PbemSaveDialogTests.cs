@@ -21,7 +21,7 @@ public sealed class PbemSaveDialogTests
     {
         using StrategicMap map = new(null, holder: EngineFixture.Engine) { FileName = "Valley.hsm" };
         using IDisposable scope = EngineFixture.UseMap(map);
-        Player player = map.Players.GetPlayers(PlayerId.Player1);
+        Player player = map.Players[PlayerId.Player1];
         player.Status = PlayerStatus.Playing;
         player.PlayerType = PlayerType.Human;
         player.PbemSettings.Status = PbemPlayerStatuses.Playing;

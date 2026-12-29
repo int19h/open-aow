@@ -165,10 +165,10 @@ public sealed class RelationBandTests
 
         scope.Map.Players.SetNumberOfPlayers(12);
         scope.Map.SeatedPlayer = PlayerId.Player1;
-        Player? seated = scope.Map.Players.GetPlayers(1);
+        Player? seated = scope.Map.Players[1];
         for (int i = 1; i <= 12; i++)
         {
-            Player? player = scope.Map.Players.GetPlayers(i);
+            Player? player = scope.Map.Players[i];
             player.Status = PlayerStatus.Playing;
             player.Name = $"P{i}";
             if (i != 1)
@@ -226,7 +226,7 @@ public sealed class RelationBandTests
 
         scope.Map.Players.SetNumberOfPlayers(2);
         scope.Map.SeatedPlayer = PlayerId.Player1;
-        Player seated = scope.Map.Players.GetPlayers(1);
+        Player seated = scope.Map.Players[1];
         seated.FirstDaySeen.SetGrowing(2, value: 0, fill: -1);
         Race race = scope.Map.Races.FindRace(0) ?? new Race(scope.Map.Races);
         race.RaceIndex = 0;
@@ -286,10 +286,10 @@ public sealed class RelationBandTests
 
         scope.Map.Players.SetNumberOfPlayers(12);
         scope.Map.SeatedPlayer = PlayerId.Player12;
-        Player? seated = scope.Map.Players.GetPlayers(12);
+        Player? seated = scope.Map.Players[12];
         for (int i = 1; i <= 12; i++)
         {
-            Player? player = scope.Map.Players.GetPlayers(i);
+            Player? player = scope.Map.Players[i];
             player.Status = PlayerStatus.Playing;
             player.Name = $"S{i}";
             if (i != 12)
@@ -420,8 +420,8 @@ public sealed class RelationBandTests
         RecordingRelWindow window = CreateWindow(dialogs.UI);
         scope.Map.Players.SetNumberOfPlayers(2);
         scope.Map.SeatedPlayer = PlayerId.Player1;
-        Player seated = scope.Map.Players.GetPlayers(PlayerId.Player1);
-        Player other = scope.Map.Players.GetPlayers(PlayerId.Player2);
+        Player seated = scope.Map.Players[PlayerId.Player1];
+        Player other = scope.Map.Players[PlayerId.Player2];
         seated.Status = PlayerStatus.Playing;
         other.Status = PlayerStatus.Playing;
         seated.FirstDaySeen.SetGrowing(2, value: 0, fill: -1);

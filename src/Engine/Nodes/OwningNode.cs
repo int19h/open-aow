@@ -232,11 +232,11 @@ public class OwningNode : CustomNode
     }
 
     // The child in slot index, with the range check of TList.Get. GetChild reads the slot without it.
-    public EngineObject? GetChildInRange(int index) => _children[index];
+    public EngineObject? this[int index] => _children[index];
 
     // The index selects the child. A child of another class throws, the same way the call site did.
     // The slot is a filled one. A reader of a list with empty slots reads the untyped form and tests it.
-    public T GetChildInRange<T>(int index) where T : EngineObject => (T)GetChildInRange(index)!;
+    public T GetChildInRange<T>(int index) where T : EngineObject => (T)this[index]!;
 
     // The first slot that holds the child, or -1. FindChildIndex searches from the last slot.
     public int IndexOfChild(EngineObject? child) => _children.IndexOf(child);

@@ -142,12 +142,12 @@ public sealed class EmptyTerrainNoticeTests
             army.Army.Player = null;
             Assert.True(gameMap.PlaceHex(army, hexX: 0, hexY: 0, mapLevel: 0));
             MapField field = container.GetField(0, 0, level: 0);
-            Assert.Same(army, field.GetArmyHexSprite());
+            Assert.Same(army, field.FindArmyHexSprite());
 
             Assert.Equal(1, gameMap.ChangeTerrain(mapObject: null, x: 0, y: 0, mapLevel: 0, radius: 0, terrainType: null));
 
             Assert.Null(field.TryGetTerrain());
-            Assert.Null(field.GetArmyHexSprite());
+            Assert.Null(field.FindArmyHexSprite());
             Assert.Same(sprite, field.FindOwnedHexSprite(sprite.GetType()));
             Assert.Same(resource, sprite.Resource);
         }
@@ -174,7 +174,7 @@ public sealed class EmptyTerrainNoticeTests
         Assert.Equal(0, map.ChangeTerrain(mapObject: null, x: 0, y: 0, mapLevel: 0, radius: 0, terrainType: null));
 
         Assert.Equal(TerrainType.Grass, field.Terrain);
-        Assert.Same(army, field.GetArmyHexSprite());
+        Assert.Same(army, field.FindArmyHexSprite());
         Assert.Same(unit, army.Army.Units[0]);
     });
 
@@ -196,7 +196,7 @@ public sealed class EmptyTerrainNoticeTests
         map.Remove(terrain);
 
         Assert.Null(field.TryGetTerrain());
-        Assert.Same(army, field.GetArmyHexSprite());
+        Assert.Same(army, field.FindArmyHexSprite());
         Assert.Same(unit, army.Army.Units[0]);
         Assert.Equal(10, unit.GetHitPoints());
         Assert.False(unit.UnitStatus.Contains(UnitStatuses.Killed));

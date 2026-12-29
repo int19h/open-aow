@@ -55,7 +55,7 @@ public partial class Mine : PlayerStructure
         base.Activate();
         if (Player is not null)
         {
-            Engine.StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).RegisterIncomeSource(_incomeSource);
+            Engine.StrategicMap.Players[(sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)].RegisterIncomeSource(_incomeSource);
         }
     }
 
@@ -64,7 +64,7 @@ public partial class Mine : PlayerStructure
     {
         if (Player is not null)
         {
-            Engine.StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).UnregisterIncomeSource(_incomeSource);
+            Engine.StrategicMap.Players[(sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)].UnregisterIncomeSource(_incomeSource);
         }
 
         base.Deactivate();
@@ -112,7 +112,7 @@ public partial class Mine : PlayerStructure
                         {
                             if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)), targetIndependentRelation: 0, engine: Engine))
                             {
-                                candidatePriority = 50 - (Engine.StrategicMap.Players.GetPlayers(info.Player).Income / 2);
+                                candidatePriority = 50 - (Engine.StrategicMap.Players[info.Player].Income / 2);
                                 if (candidatePriority < 25)
                                 {
                                     candidatePriority = 25;
@@ -164,13 +164,13 @@ public partial class Mine : PlayerStructure
             {
                 if (Player is not null)
                 {
-                    Engine.StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).UnregisterIncomeSource(_incomeSource);
+                    Engine.StrategicMap.Players[(sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)].UnregisterIncomeSource(_incomeSource);
                 }
 
                 base.SetPlayer(player);
                 if (Player is not null)
                 {
-                    Engine.StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).RegisterIncomeSource(_incomeSource);
+                    Engine.StrategicMap.Players[(sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)].RegisterIncomeSource(_incomeSource);
                 }
             }
             else

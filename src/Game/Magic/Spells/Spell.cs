@@ -106,10 +106,10 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
         {
             _ = strategicMap.ValidateObservation(player, x, y, mapLevel, radius: 0);
             GamePack gamePack = Engine.GamePack;
-            if (gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
+            if (gamePack.SpellControl[SpellId].CastImages.ItemOrNull(0) is not null)
             {
                 ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-                animation.SetImageSequence(gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0));
+                animation.SetImageSequence(gamePack.SpellControl[SpellId].CastImages.ItemOrNull(0));
                 _ = Engine.StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
             }
 
@@ -256,7 +256,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     {
         if (upkeep > 0)
         {
-            mana -= Engine.StrategicMap.Players.GetPlayers(source.Player).MagicControl.AIRequestOverrideUpkeep(Round(upkeep * 0.8));
+            mana -= Engine.StrategicMap.Players[source.Player].MagicControl.AIRequestOverrideUpkeep(Round(upkeep * 0.8));
             if (mana < 0)
             {
                 mana = 0;
@@ -264,8 +264,8 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
         }
 
         StrategicMap strategicMap = Engine.StrategicMap;
-        AIBudgetManager manager = strategicMap.Players.GetPlayers(source.Player).AIBudget;
-        return strategicMap.Players.GetPlayers(source.Player).MagicControl.CanCheat || manager.RequestBudgetExpense(0, mana: budget, goldUpkeep: 0, manaUpkeep: mana, budget: manager.DefaultBudget, usePool: 1 != 0);
+        AIBudgetManager manager = strategicMap.Players[source.Player].AIBudget;
+        return strategicMap.Players[source.Player].MagicControl.CanCheat || manager.RequestBudgetExpense(0, mana: budget, goldUpkeep: 0, manaUpkeep: mana, budget: manager.DefaultBudget, usePool: 1 != 0);
     }
 
     // Spells.PAS:396
@@ -274,8 +274,8 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
         if (AIRequestCastSpellExpense(source, budget, mana, upkeep))
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            AIBudgetManager manager = strategicMap.Players.GetPlayers(source.Player).AIBudget;
-            return strategicMap.Players.GetPlayers(source.Player).MagicControl.CanCheat || manager.BudgetExpenseMade(0, mana: budget, goldUpkeep: 0, manaUpkeep: mana, budget: manager.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
+            AIBudgetManager manager = strategicMap.Players[source.Player].AIBudget;
+            return strategicMap.Players[source.Player].MagicControl.CanCheat || manager.BudgetExpenseMade(0, mana: budget, goldUpkeep: 0, manaUpkeep: mana, budget: manager.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
         }
         else
         {

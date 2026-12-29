@@ -169,7 +169,7 @@ public sealed class StoredMemberLoadTests
     public void AnExplicitEmptyHeroListLoadsWithNoIndependentHero()
     {
         using MapScope scope = new();
-        Player independent = scope.Map.Players.GetPlayers(PlayerId.Independent)
+        Player independent = scope.Map.Players.FindPlayer(PlayerId.Independent)
             ?? throw new InvalidOperationException("Independent is missing.");
         ObjectNode tree = TreeWriter.Write(independent, factory: Factory());
         Assert.Empty(Assert.IsType<DefaultListNode>(tree.Find("HeroesOrder")).Items);
@@ -190,7 +190,7 @@ public sealed class StoredMemberLoadTests
     public void ANamedIndependentHeroStaysInTheLoadedList()
     {
         using MapScope scope = new();
-        Player independent = scope.Map.Players.GetPlayers(PlayerId.Independent)
+        Player independent = scope.Map.Players.FindPlayer(PlayerId.Independent)
             ?? throw new InvalidOperationException("Independent is missing.");
         Hero played = HeroOf(252);
         _ = independent.Heroes.AddChild(played);
@@ -237,8 +237,8 @@ public sealed class StoredMemberLoadTests
         Assert.Equal(4, player.AIGroups[1].GroupId);
         Assert.Equal(8, player.Heroes[0].UnitId);
         Assert.Equal(3, player.Heroes[1].UnitId);
-        Assert.Equal(12, player.Armies.GetArmy(0).Units[0].UnitId);
-        Assert.Equal(11, player.Armies.GetArmy(1).Units[0].UnitId);
+        Assert.Equal(12, player.Armies[0].Units[0].UnitId);
+        Assert.Equal(11, player.Armies[1].Units[0].UnitId);
         _ = scope;
     }
 

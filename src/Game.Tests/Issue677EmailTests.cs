@@ -34,8 +34,8 @@ public sealed class Issue677EmailTests
         EngineFixture.Engine.ReadFromFile(file, objectValue: loaded, progress: null);
 
         Assert.Equal(expected: 1, actual: loaded.Count);
-        Assert.Equal(expected: 5, actual: loaded.GetEmailGames(0).LastDay);
-        Assert.Equal(expected: "Autumn", actual: loaded.GetEmailGames(0).Name);
+        Assert.Equal(expected: 5, actual: loaded[0].LastDay);
+        Assert.Equal(expected: "Autumn", actual: loaded[0].Name);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public sealed class Issue677EmailTests
         using EmailGameList loaded = new(null) { Holder = EngineFixture.Engine };
         EngineFixture.Engine.ReadFromFile(file, objectValue: loaded, progress: null);
 
-        Assert.Equal(expected: 0, actual: loaded.GetEmailGames(0).LastDay);
+        Assert.Equal(expected: 0, actual: loaded[0].LastDay);
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class Issue677EmailTests
         try
         {
             Assert.NotSame(turn.Map, preview);
-            PbemPlayerStatuses status = preview.Players.GetPlayers(PlayerId.Player1).PbemSettings.Status;
+            PbemPlayerStatuses status = preview.Players[PlayerId.Player1].PbemSettings.Status;
             Assert.Equal(expected: PbemPlayerStatuses.TurnDone, actual: status & PbemPlayerStatuses.TurnDone);
             Assert.Equal(expected: PbemPlayerStatuses.None, actual: status & PbemPlayerStatuses.Playing);
         }
@@ -267,7 +267,7 @@ public sealed class Issue677EmailTests
             EngineFixture.Engine.SetHexSpriteMap(map);
             try
             {
-                Player player = map.Players.GetPlayers(PlayerId.Player1);
+                Player player = map.Players[PlayerId.Player1];
                 player.Status = PlayerStatus.Playing;
                 player.PlayerType = PlayerType.Human;
                 player.PbemSettings.Status = PbemPlayerStatuses.Playing;
@@ -342,21 +342,21 @@ public sealed class Issue677EmailTests
             IFileSystem recordedFiles = RtlHost.Files;
             PhysicalFileSystem physical = new();
             _ = physical.SetCurrentDirectory(EngineFixture.Root);
-            bool previousAutoSave = engine.Registry.GetAutoSave();
+            bool previousAutoSave = engine.Registry.ReadAutoSave();
             SoundSystem? previousSound = AudioHost.SoundSystem;
             try
             {
                 RtlHost.Files = physical;
                 AudioHost.SoundSystem = null;
-                engine.Registry.SetAutoSave(false);
+                engine.Registry.WriteAutoSave(false);
                 File.WriteAllBytes(source, bytes: GameFiles.Write(Document()));
                 (GameMap? Map, FileLogRecord? Record) loadedMap = engine.LoadHsm(source, edit: false, progress: null, profile: GameProfile.WorldMap);
                 StrategicMap map = engine.HexSpriteMap as StrategicMap ?? throw new InvalidOperationException(loadedMap.Record?.ToString() ?? "The e-mail map did not load.");
                 map.Day = 2;
                 map.RequestCombatType = false;
                 map.CurrentPlayer = PlayerId.Player1;
-                Player first = map.Players.GetPlayers(PlayerId.Player1);
-                Player second = map.Players.GetPlayers(PlayerId.Player2);
+                Player first = map.Players[PlayerId.Player1];
+                Player second = map.Players[PlayerId.Player2];
                 first.PlayerType = PlayerType.Human;
                 first.Status = PlayerStatus.Playing;
                 second.PlayerType = PlayerType.Human;
@@ -375,7 +375,7 @@ public sealed class Issue677EmailTests
             {
                 RtlHost.Files = recordedFiles;
                 AudioHost.SoundSystem = previousSound;
-                engine.Registry.SetAutoSave(previousAutoSave);
+                engine.Registry.WriteAutoSave(previousAutoSave);
                 if (engine.HexSpriteMap is StrategicMap loaded && loaded != previous)
                 {
                     EngineFixture.SetMap(loaded);
@@ -403,7 +403,7 @@ public sealed class Issue677EmailTests
             {
                 RtlHost.Files = _recordedFiles;
                 AudioHost.SoundSystem = _previousSound;
-                Engine.Registry.SetAutoSave(_previousAutoSave);
+                Engine.Registry.WriteAutoSave(_previousAutoSave);
                 if (Engine.HexSpriteMap is StrategicMap loaded && loaded != _previousMap)
                 {
                     EngineFixture.SetMap(loaded);

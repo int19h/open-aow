@@ -1,5 +1,6 @@
 // Translated from GlobalSpells.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Draw;
@@ -63,14 +64,14 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         StrategicMap engineStrategicMap = Engine.StrategicMap;
         bool showTarget = engineStrategicMap.SeatedPlayer == source.Player || engineStrategicMap.VisibleForPlayer(field.HexX, field.HexY, field.HexLevel, player: engineStrategicMap.SeatedPlayer);
         ImageSequenceAnimation animation;
-        if (showSource && Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
+        if (showSource && Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ItemOrNull(0) is not null)
         {
             animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
             animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);
             _ = Engine.StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
         }
 
-        if (showTarget && Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
+        if (showTarget && Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ItemOrNull(0) is not null)
         {
             animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
             animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);

@@ -1,18 +1,15 @@
 // Translated from AoWTC.pas.
 using System.Diagnostics.CodeAnalysis;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
-
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Units;
-
 using Aow.Game.World.Map;
 using Aow.Rtl;
-
 using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.Draw;
@@ -62,7 +59,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
         ImageSequence? sequence;
         if (SequenceIndex > -1)
         {
-            sequence = Engine.GamePack.ImageSequences.GetImageSequence(SequenceIndex);
+            sequence = Engine.GamePack.ImageSequences.ItemOrNull(SequenceIndex);
             while (sequence is not null)
             {
                 frame = sequence.GetUnloopedFrameIndex(_sequenceFrame);
@@ -79,7 +76,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
             }
         }
 
-        sequence = UnitGraphics.Sequences.GetImageSequence(30);
+        sequence = UnitGraphics.Sequences.ItemOrNull(30);
         while (sequence is not null)
         {
             frame = sequence.GetUnloopedFrameIndex(Frame);

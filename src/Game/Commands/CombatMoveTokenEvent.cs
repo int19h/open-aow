@@ -84,7 +84,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     TacticalBattleUnitHexSprite? hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(hexX, hexY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                     // The original passes over a unit that still plays the hit of the last event, and whether it does
                     // differs between the machines of a network game (deviations.md section 230).
-                    if (hexSprite is not null && PreviousUnit != hexSprite.Unit && hexSprite.Unit.IsEnabled && !hexSprite.Unit.GetLocked() && CombatObject.MeleeDamageTypes(hexSprite.Unit) != DamageTypes.None && hexSprite.Unit.Side != Unit.Side && (!GateSwitches.EmulateOriginalBugs || hexSprite.Action == TacticalBattleUnitHexSprite.SpriteAction.Move) && hexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) == Unit.GetAbilityEnabled(AbilityId.Flying))
+                    if (hexSprite is not null && PreviousUnit != hexSprite.Unit && hexSprite.Unit.IsEnabled && !hexSprite.Unit.IsLocked() && CombatObject.MeleeDamageTypes(hexSprite.Unit) != DamageTypes.None && hexSprite.Unit.Side != Unit.Side && (!GateSwitches.EmulateOriginalBugs || hexSprite.Action == TacticalBattleUnitHexSprite.SpriteAction.Move) && hexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) == Unit.GetAbilityEnabled(AbilityId.Flying))
                     {
                         _neighbour = hexNumber.TruncateToSByte();
                         _freeStrikeUnit = hexSprite.Unit;
@@ -236,7 +236,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                                 }
                                 else
                                 {
-                                    if (Unit.GetLocked())
+                                    if (Unit.IsLocked())
                                     {
                                         Unit.UnitHexSprite.CancelMove();
                                         result = MoveStatus.Done;
@@ -495,7 +495,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 }
 
                 sbyte unitPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
-                if (Engine.StrategicMap.Players.GetPlayers(unitPlayerNumber).PlayerType != PlayerType.Human || Engine.CombatMap.Players.GetPlayers(Unit.CombatPlayer!.Value).Auto)
+                if (Engine.StrategicMap.Players[unitPlayerNumber].PlayerType != PlayerType.Human || Engine.CombatMap.Players.GetPlayers(Unit.CombatPlayer!.Value).Auto)
                 {
                     Unit.MovePoints = 0;
                 }

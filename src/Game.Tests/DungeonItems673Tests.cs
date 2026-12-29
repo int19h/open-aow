@@ -132,7 +132,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         Hero hero = TakeHero(siege.Map);
         void Join()
         {
-            Assert.True(dungeon.Owner.GetArmyHexSprite()!.Army.AddUnit(hero));
+            Assert.True(dungeon.Owner.FindArmyHexSprite()!.Army.AddUnit(hero));
             Assert.True(hero.AutoPlaceItem(inHand));
             inPack.SetArrayOwner(hero.Inventory, index: 0);
             if (!fallsInTheFight)
@@ -148,7 +148,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
                 if (fallsInTheFight)
                 {
                     CombatData data = siege.Map.Combat!.CombatData;
-                    Enumerable.Range(0, count: data.Count).Select(data.GetObjects).OfType<CombatUnit>().Single(unit => unit.TroopOrNull == hero).DestroyObject();
+                    Enumerable.Range(0, count: data.Count).Select(index => data[index]).OfType<CombatUnit>().Single(unit => unit.TroopOrNull == hero).DestroyObject();
                 }
             }, beforeSearch: Join);
         }
@@ -219,7 +219,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
     {
         for (int i = 0; i < map.StructureControl.Count; i++)
         {
-            if (map.StructureControl[i] is Dungeon dungeon && dungeon.Owner is MapField field && field.GetArmyHexSprite() is null)
+            if (map.StructureControl[i] is Dungeon dungeon && dungeon.Owner is MapField field && field.FindArmyHexSprite() is null)
             {
                 return dungeon;
             }
@@ -242,11 +242,11 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         List<Unit> candidates = [];
         for (int i = 0; i < resources.Count; i++)
         {
-            if (resources.GetUnitResource(i) is { } resource)
+            if (resources[i] is { } resource)
             {
                 Unit candidate = new(null) { Holder = map.Engine };
                 candidate.SetUnitResource(resource);
-                if (candidate.MoveTypes.Contains(MoveTypes.Walking) && !candidate.GetTransporter() && candidate.GetAttack() >= 3 && candidate.GetDamage() >= 2 && !candidate.GetAbilityEnabled(AbilityId.Construct))
+                if (candidate.MoveTypes.Contains(MoveTypes.Walking) && !candidate.IsTransporter() && candidate.GetAttack() >= 3 && candidate.GetDamage() >= 2 && !candidate.GetAbilityEnabled(AbilityId.Construct))
                 {
                     candidates.Add(candidate);
                 }
@@ -264,12 +264,12 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
     {
         StrategicMap map = siege.Map;
         MapField field = dungeon.Owner;
-        if (field.GetArmyHexSprite() is { } former)
+        if (field.FindArmyHexSprite() is { } former)
         {
             former.MainRemove();
         }
 
-        map.Players.GetPlayers(PlayerId.Player1).Status = PlayerStatus.Playing;
+        map.Players[PlayerId.Player1].Status = PlayerStatus.Playing;
         Empty(dungeon.Defenders);
         Empty(dungeon.Prisoners);
         Assert.True(dungeon.Prisoners.AddUnit(NewUnit(map, isStrong: false)));
@@ -306,7 +306,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         CombatSide losers = battle.Sides[(int)(attackersWin ? CombatSideIndex.Defender : CombatSideIndex.Attacker)];
         for (int i = losers.Count - 1; i >= 0; i--)
         {
-            losers.GetObjects(i).DestroyObject();
+            losers[i].DestroyObject();
         }
 
         battle.CheckTerminate();
@@ -349,7 +349,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
         return items;
     }
 
-    private static List<Item> ItemsOf(ItemList? list) => list is null ? [] : [.. Enumerable.Range(start: 0, count: list.Count).Select(index => list.GetItem(index)!)];
+    private static List<Item> ItemsOf(ItemList? list) => list is null ? [] : [.. Enumerable.Range(start: 0, count: list.Count).Select(index => list[index])];
 
     private static List<Item>? HexItems(Dungeon dungeon)
         => dungeon.Owner.FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId) is { } sprite ? ItemsOf(sprite.Items) : null;

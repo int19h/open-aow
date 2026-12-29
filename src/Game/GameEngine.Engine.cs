@@ -171,8 +171,8 @@ public partial class GameEngine : OwningNode
             return;
         }
 
-        StartupDirectory = !IsEmpty(Registry.GetStartupDirectory())
-            ? Registry.GetStartupDirectory()
+        StartupDirectory = !IsEmpty(Registry.ReadStartupDirectory())
+            ? Registry.ReadStartupDirectory()
             : ExtractFilePath(LegacyApplication.Application.ExeName);
 
         // An empty startup directory stays empty on this path and on the bare

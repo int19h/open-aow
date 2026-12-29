@@ -370,7 +370,7 @@ public sealed class MapFieldQueryTests
         map.Players[1].SetGems(100);
         PlayerCommunicationControl communicationControl = new(map);
         _ = communicationControl.Setup(2);
-        communicationControl.GetPlayers(1)!.ConnectionMode = ConnectionMode.Local;
+        communicationControl[1]!.ConnectionMode = ConnectionMode.Local;
         _ = map.PlayerCommunicator.ActivatePlayerCommunicationControl(communicationControl);
         map.TokenManager!.Initialize(map.PlayerCommunicator);
 

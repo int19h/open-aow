@@ -1,18 +1,15 @@
 // Translated from CitySpells.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.Audio;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
-
+using Aow.Game.Draw.Images;
 using Aow.Game.Events;
-
 using Aow.Game.Magic.Abilities;
-
 using Aow.Game.Session;
 using Aow.Game.Units;
-
 using Aow.Game.World.Structures;
 using static Aow.Rtl.DelphiFormat;
 
@@ -42,10 +39,11 @@ public class AnimateRuins : CityTargetSpell
             PlayDefaultCityEffects(source, targetCity);
             _ = targetCity.ValidateObservation(source.Player);
             // The city resources of the game all have image sequences.
-            if (targetCity.Resource.ImageSequenceList!.GetImageSequence(20) is not null)
+            ImageSequenceList sequences = targetCity.Resource.ImageSequenceList!;
+            if (sequences.ItemOrNull(20) is { } sequence)
             {
                 ImageSequenceAnimation animation = new(null, show: ShowAnimation) { Holder = CreationHolder() };
-                animation.SetImageSequence(targetCity.Resource.ImageSequenceList.ImageSequences[20]);
+                animation.SetImageSequence(sequence);
                 animation.SetPixelXOffset(animation.PixelXOffset - 16);
                 animation.SetPixelYOffset(animation.PixelYOffset - 16);
                 int hexLevel2 = targetCity.HexLevel;
@@ -61,7 +59,7 @@ public class AnimateRuins : CityTargetSpell
             if (executeCount == 50)
             {
                 targetCity = tokenEvent.GetSelectedCity();
-                targetCity.SetRace(RaceNumber.ToOriginal(Engine.StrategicMap.Players.GetPlayers(source.Player).PlayerRace));
+                targetCity.SetRace(RaceNumber.ToOriginal(Engine.StrategicMap.Players[source.Player].PlayerRace));
                 targetCity.SetRazed(false);
                 int citySize = targetCity.Size;
                 int count = Engine.StrategicMap.Random(citySize * 2) + 1;
@@ -69,7 +67,7 @@ public class AnimateRuins : CityTargetSpell
                 {
                     Unit unit = new(null) { Holder = CreationHolder() };
                     int random = Engine.StrategicMap.Random(2);
-                    unit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(UndeadUnitResourceIds[random]));
+                    unit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(UndeadUnitResourceIds[random]));
                     int hexLevel = targetCity.HexLevel;
                     int hexY = targetCity.HexY;
                     _ = unit.Place(targetCity.HexX, hexY, mapLevel: hexLevel, source.Player, mode: UnitPlaceModes.ScanArea);

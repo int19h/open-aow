@@ -282,7 +282,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         TerrainChangedNotification.TerrainChangedInfo info = default;
         info.Rectangle = rectangle;
         info.Level = mapLevel;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel? level = MapContainer[mapLevel];
         info.MapLevel = level;
         EventHandler<TerrainChangedEventArgs>? handlers = TerrainChanged;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(TerrainChanged));
@@ -465,7 +465,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         List<TerrainType?> list = [];
         HashSet<int> rejected = [];
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         // A throw between the walks leaves changed hexes, so it reports them.
         bool isChanged = true;
         using HeldLock terrainLock = LockTerrainChangedEvent(level, x, y, mapLevel: mapLevel, radius: radius, isChanged: () => isChanged);
@@ -538,7 +538,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             List<(TerrainType? Terrain, OverlayType? Overlay)> original = [];
             List<(TerrainType? Terrain, OverlayType? Overlay)> changes = [];
             HashSet<int> changed = [];
-            MapLevel level = MapContainer.GetMapLevel(mapLevel);
+            MapLevel level = MapContainer[mapLevel];
             int count = 0;
             // Every callback answers first, before the lock is taken or any field changes. A callback reads its
             // own field only, so asking all of them before the fields change keeps their answers.
@@ -640,7 +640,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             ResetVisibleStaticHexSprite();
             int maxX = ViewHexX + ViewWidthHex - 1;
             int maxY = ViewHexY + ViewHeightHex - 1;
-            MapLevel level = MapContainer.GetMapLevel(ViewMapLevel);
+            MapLevel level = MapContainer[ViewMapLevel];
             for (int x = ViewHexX; x <= maxX; x++)
             {
                 for (int y = maxY, last = ViewHexY; y >= last; y--)
@@ -668,7 +668,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         ResetVisibleStaticHexSprite();
         int maxX = ViewHexX + ViewWidthHex - 1;
         int maxY = ViewHexY + ViewHeightHex - 1;
-        MapLevel mapLevel = MapContainer.GetMapLevel(ViewMapLevel);
+        MapLevel mapLevel = MapContainer[ViewMapLevel];
         for (int x = ViewHexX; x <= maxX; x++)
         {
             for (int y = maxY, last = ViewHexY; y >= last; y--)
@@ -694,7 +694,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             ResetVisibleDynamicHexSprite();
             int maxX = ViewHexX + ViewWidthHex - 1;
             int maxY = ViewHexY + ViewHeightHex - 1;
-            MapLevel level = MapContainer.GetMapLevel(ViewMapLevel);
+            MapLevel level = MapContainer[ViewMapLevel];
             if (SeatedPlayer is not null)
             {
                 for (int x = ViewHexX; x <= maxX; x++)
@@ -731,7 +731,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         ResetVisibleDynamicHexSprite();
         int maxX = ViewHexX + ViewWidthHex - 1;
         int maxY = ViewHexY + ViewHeightHex - 1;
-        MapLevel mapLevel = MapContainer.GetMapLevel(ViewMapLevel);
+        MapLevel mapLevel = MapContainer[ViewMapLevel];
         for (int x = ViewHexX; x <= maxX; x++)
         {
             for (int y = maxY, last = ViewHexY; y >= last; y--)
@@ -797,7 +797,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public void TerrainChangedRadius(int x, int y, int mapLevel, int radius)
     {
         Rect rectangle = default;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         rectangle.Left = x - radius;
         if (rectangle.Left < 0)
         {
@@ -915,7 +915,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // HSMAP.PAS:459. Without a terrain the fields keep the one they have.
     public void ClearTerrain(int x, int y, int mapLevel, int radius, TerrainType? terrainType)
     {
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         using HeldLock terrainLock = LockTerrainChangedEvent(level, x, y, mapLevel: mapLevel, radius: radius, isChanged: static () => true);
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
@@ -1161,7 +1161,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             if (_selector is (int selectorX, int selectorY))
             {
                 (int pixelX, int pixelY) = HexGeometry.HexToPixel(selectorX, selectorY);
-                HexSprite? hexSprite = MapContainer.GetField(selectorX, selectorY, ViewMapLevel).GetMaxLevelNoneTransparentHexSprite();
+                HexSprite? hexSprite = MapContainer.GetField(selectorX, selectorY, ViewMapLevel).FindMaxLevelNoneTransparentHexSprite();
                 if (hexSprite is not null)
                 {
                     if (hexSprite.GetShowPriority() > 1_744_830_464)
@@ -1245,7 +1245,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public virtual void ShowMessage(string text)
     {
         ShowMessageInfo info = default;
-        if (!Engine.Registry.GetDebugMode() && !IsEmpty(text))
+        if (!Engine.Registry.ReadDebugMode() && !IsEmpty(text))
         {
             _ = AudioPlayback.PlaySample("SFX\\EVENTS\\INFO1.WAV");
         }
@@ -1263,7 +1263,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public virtual void ShowWarning(string text)
     {
         ShowMessageInfo info = default;
-        if (!Engine.Registry.GetDebugMode() && !IsEmpty(text))
+        if (!Engine.Registry.ReadDebugMode() && !IsEmpty(text))
         {
             _ = AudioPlayback.PlaySample("SFX\\EVENTS\\INFO2.WAV");
         }
@@ -1295,7 +1295,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public void PlayCenterAnimation(int x, int y, int mapLevel)
     {
         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-        animation.SetImageSequence(Engine.GamePack.ImageSequences.GetImageSequence(11));
+        animation.SetImageSequence(Engine.GamePack.ImageSequences.ItemOrNull(11));
         _ = PlaceHex(animation, x, y, mapLevel);
         _ = AudioPlayback.PlaySample("SFX\\INT\\CENTER.WAV");
     }
@@ -1338,7 +1338,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public void MapChangedRadius(int x, int y, int mapLevel, int radius)
     {
         Rect rectangle = default;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         rectangle.Left = x - radius;
         if (rectangle.Left < 0)
         {
@@ -1386,7 +1386,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         MapChangedInfo info = default;
         info.Bounds = rectangle;
         info.Level = mapLevel;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel? level = MapContainer[mapLevel];
         info.MapLevel = level;
         EventHandler<MapChangedEventArgs>? handlers = MapChanged;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(MapChanged));
@@ -1406,7 +1406,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public void ScannerIconsChangedRadius(int hexX, int hexY, int hexLevel, int radius)
     {
         Rect rectangle = default;
-        MapLevel level = MapContainer.GetMapLevel(hexLevel);
+        MapLevel level = MapContainer[hexLevel];
         rectangle.Left = hexX - radius;
         if (rectangle.Left < 0)
         {
@@ -1440,7 +1440,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         MapChangedInfo info = default;
         info.Bounds = rectangle;
         info.Level = mapLevel;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel? level = MapContainer[mapLevel];
         info.MapLevel = level;
         EventHandler<MapChangedEventArgs>? handlers = ScannerIconsChanged;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ScannerIconsChanged));
@@ -1480,7 +1480,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public bool FogArea(int x, int y, int mapLevel, int range)
     {
         Assert(range <= 15, message: "Invalid Unfog Range", file: "AoWHSMap.PAS", line: 600);
-        bool result = MapContainer.GetMapLevel(mapLevel).FogArea(x, y, radius: range);
+        bool result = MapContainer[mapLevel].FogArea(x, y, radius: range);
         if (result && MapChangedLockCount == 0 && FogEnabled)
         {
             MapChangedRadius(x, y, mapLevel: mapLevel, radius: range);
@@ -1493,7 +1493,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public bool UnFogArea(int x, int y, int mapLevel, int range)
     {
         Assert(range <= 15, message: "Invalid Unfog Range", file: "AoWHSMap.PAS", line: 607);
-        bool result = MapContainer.GetMapLevel(mapLevel).UnFogArea(x, y, radius: range);
+        bool result = MapContainer[mapLevel].UnFogArea(x, y, radius: range);
         if (result && MapChangedLockCount == 0 && FogEnabled)
         {
             MapChangedRadius(x, y, mapLevel: mapLevel, radius: range);
@@ -1508,7 +1508,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         bool result;
         if (!Status.Contains(HexSpriteMapStatuses.Editting))
         {
-            result = MapContainer.GetMapLevel(mapLevel).ExploreArea(x, y, player, radius: range);
+            result = MapContainer[mapLevel].ExploreArea(x, y, player, radius: range);
             if (result && MapChangedLockCount == 0 && FogEnabled)
             {
                 MapChangedRadius(x, y, mapLevel: mapLevel, radius: range);
@@ -1572,7 +1572,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
             return;
         }
 
-        MapLevel level = MapContainer.GetMapLevel(ViewMapLevel);
+        MapLevel level = MapContainer[ViewMapLevel];
         for (int x = ViewHexX; x < ViewHexX + ViewWidthHex; x++)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, ViewHexY);
@@ -1596,7 +1596,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
 
     public void DrawGrid(in LockedSurface surface)
     {
-        MapLevel level = MapContainer.GetMapLevel(ViewMapLevel);
+        MapLevel level = MapContainer[ViewMapLevel];
         int maxX = ViewHexX + ViewWidthHex - 1, maxY = ViewHexY + ViewHeightHex - 1;
         for (int x = ViewHexX; x <= maxX; x++)
         {

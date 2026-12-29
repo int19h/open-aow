@@ -223,7 +223,7 @@ public class MoveSelector : IDisposable
 
             for (int moveIndex = 0, last = MoveSettingsList.Count - 1; moveIndex <= last; moveIndex++)
             {
-                MoveSettings settings = MoveSettingsList.GetMoveSettings(moveIndex);
+                MoveSettings settings = MoveSettingsList[moveIndex];
                 int pointsLeft = settings.PathMovePoints;
                 int pixelX;
                 int pixelY;

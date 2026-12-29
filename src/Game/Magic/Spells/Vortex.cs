@@ -33,12 +33,12 @@ public class Vortex : GlobalTargetSpell
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (!strategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (!strategicMap.Players[source.Player].IsBusy)
         {
             VortexTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
-            ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).FindArmyHexSprite();
             if (armyHexSprite is not null)
             {
                 tokenEvent.ArmyId = armyHexSprite.Army.CreateId(255);

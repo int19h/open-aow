@@ -56,7 +56,7 @@ public class EnchantedRoads : GlobalEnchantmentSpell
     public void ShowAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface surface)
     {
         StrategicMap? map = Engine.StrategicMap;
-        MapLevel level = map.MapContainer.GetMapLevel(map.ViewMapLevel);
+        MapLevel level = map.MapContainer[map.ViewMapLevel];
         int maxX = map.ViewHexX + map.ViewWidthHex - 1, maxY = map.ViewHexY + map.ViewHeightHex - 1;
         for (int x = map.ViewHexX; x <= maxX; x++)
         {

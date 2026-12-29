@@ -173,81 +173,81 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     {
         // { Read the saved rectangle through the window pointer cell. }
         Rect playerInfoRectangle = new(UI.PlayerInfoWindow.MainWindow.Alignment.RightOffset, UI.PlayerInfoWindow.MainWindow.Alignment.BottomOffset, UI.PlayerInfoWindow.MainWindow.WinWidth, UI.PlayerInfoWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(0, rectangle: playerInfoRectangle);
+        UI.Engine.Registry.WriteRectangle(0, rectangle: playerInfoRectangle);
         Rect controlWindowRectangle = new(UI.ControlWindow.MainWindow.Alignment.RightOffset, UI.ControlWindow.MainWindow.Alignment.TopOffset, UI.ControlWindow.MainWindow.WinWidth, UI.ControlWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(1, rectangle: controlWindowRectangle);
+        UI.Engine.Registry.WriteRectangle(1, rectangle: controlWindowRectangle);
         if (UI.UnitWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Center)
         {
             Rect unitWindowRectangle = new(UI.UnitWindow.MainWindow.Alignment.LeftOffset, UI.UnitWindow.MainWindow.Alignment.TopOffset, UI.UnitWindow.MainWindow.WinWidth, UI.UnitWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.SetRectangle(2, rectangle: unitWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(2, rectangle: unitWindowRectangle);
         }
         else
         {
             Rect unitWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(2, rectangle: unitWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(2, rectangle: unitWindowRectangle);
         }
 
         if (UI.RealmWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect realmWindowRectangle = new(UI.RealmWindow.Window.Alignment.LeftOffset, UI.RealmWindow.Window.Alignment.TopOffset, UI.RealmWindow.Window.WinWidth, UI.RealmWindow.Window.WinHeight);
-            UI.Engine.Registry.SetRectangle(5, rectangle: realmWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(5, rectangle: realmWindowRectangle);
         }
         else
         {
             Rect realmWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(5, rectangle: realmWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(5, rectangle: realmWindowRectangle);
         }
 
         if (UI.MagicWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect magicWindowRectangle = new(UI.MagicWindow.Window.Alignment.LeftOffset, UI.MagicWindow.Window.Alignment.TopOffset, UI.MagicWindow.Window.WinWidth, UI.MagicWindow.Window.WinHeight);
-            UI.Engine.Registry.SetRectangle(13, rectangle: magicWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(13, rectangle: magicWindowRectangle);
         }
         else
         {
             Rect magicWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(13, rectangle: magicWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(13, rectangle: magicWindowRectangle);
         }
 
         Rect scannerWindowRectangle = new(UI.ScannerWindow.MainWindow.Alignment.RightOffset, UI.ScannerWindow.MainWindow.Alignment.TopOffset, UI.ScannerWindow.MainWindow.WinWidth, UI.ScannerWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(6, rectangle: scannerWindowRectangle);
+        UI.Engine.Registry.WriteRectangle(6, rectangle: scannerWindowRectangle);
         Rect infoWindowRectangle = new(UI.InfoWindow.MainWindow.Alignment.RightOffset, UI.InfoWindow.MainWindow.Alignment.TopOffset, UI.InfoWindow.MainWindow.WinWidth, UI.InfoWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(7, rectangle: infoWindowRectangle);
+        UI.Engine.Registry.WriteRectangle(7, rectangle: infoWindowRectangle);
         if (UI.ChatWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect chatWindowRectangle = new(UI.ChatWindow.MainWindow.Alignment.LeftOffset, UI.ChatWindow.MainWindow.Alignment.BottomOffset, UI.ChatWindow.MainWindow.WinWidth, UI.ChatWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.SetRectangle(8, rectangle: chatWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(8, rectangle: chatWindowRectangle);
         }
         else
         {
             Rect chatWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(8, rectangle: chatWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(8, rectangle: chatWindowRectangle);
         }
 
         if (UI.MapWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect mapWindowRectangle = new(UI.MapWindow.MainWindow.Alignment.LeftOffset, UI.MapWindow.MainWindow.Alignment.TopOffset, UI.MapWindow.MainWindow.WinWidth, UI.MapWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.SetRectangle(9, rectangle: mapWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(9, rectangle: mapWindowRectangle);
         }
         else
         {
             Rect mapWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(9, rectangle: mapWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(9, rectangle: mapWindowRectangle);
         }
 
         Rect combatScannerRectangle = new(UI.CombatScanner.CombatScannerWindow.Alignment.RightOffset, UI.CombatScanner.CombatScannerWindow.Alignment.TopOffset, UI.CombatScanner.CombatScannerWindow.WinWidth, UI.CombatScanner.CombatScannerWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(12, rectangle: combatScannerRectangle);
+        UI.Engine.Registry.WriteRectangle(12, rectangle: combatScannerRectangle);
         Rect combatUnitInfoRectangle = new(UI.CombatUnitInfo.MainWindow.Alignment.RightOffset, UI.CombatUnitInfo.MainWindow.Alignment.BottomOffset, UI.CombatUnitInfo.MainWindow.WinWidth, UI.CombatUnitInfo.MainWindow.WinHeight);
-        UI.Engine.Registry.SetRectangle(10, rectangle: combatUnitInfoRectangle);
+        UI.Engine.Registry.WriteRectangle(10, rectangle: combatUnitInfoRectangle);
         if (UI.MapWindow.MapAlignWidth != AlignWidth.Both)
         {
             Rect mapViewRectangle = new(UI.MapWindow.MapRectangle.Left, UI.MapWindow.MapRectangle.Top, UI.MapWindow.MapRectangle.Right, UI.MapWindow.MapRectangle.Bottom);
-            UI.Engine.Registry.SetRectangle(11, rectangle: mapViewRectangle);
+            UI.Engine.Registry.WriteRectangle(11, rectangle: mapViewRectangle);
         }
         else
         {
             Rect mapViewRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.SetRectangle(11, rectangle: mapViewRectangle);
+            UI.Engine.Registry.WriteRectangle(11, rectangle: mapViewRectangle);
         }
     }
 
@@ -400,7 +400,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             {
                 if (SelectedUnits[slotIndex] > -1 && slotIndex < UnitList.Units.Count)
                 {
-                    if (unit == UnitList.Units.GetUnit(SelectedUnits[slotIndex]))
+                    if (unit == UnitList.Units.GetUnitOrNull(SelectedUnits[slotIndex]))
                     {
                         foundSlot = slotIndex;
                     }
@@ -678,9 +678,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         if (UI.Engine.Debug)
         {
             StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
-            if (strategicMap is not null && (strategicMap.PlayMode != PlayMode.Simultaneous || strategicMap.Players.HumanPlayers.Count == 1) && (byte)key is >= 49 and <= 57 && UI.Engine.CombatMapOrNull is null && strategicMap.Players.Count > key - 48 && UI.Engine.Registry.GetDebugMode())
+            if (strategicMap is not null && (strategicMap.PlayMode != PlayMode.Simultaneous || strategicMap.Players.HumanPlayers.Count == 1) && (byte)key is >= 49 and <= 57 && UI.Engine.CombatMapOrNull is null && strategicMap.Players.Count > key - 48 && UI.Engine.Registry.ReadDebugMode())
             {
-                Player? player = strategicMap.Players.GetPlayers(key - 48);
+                Player? player = strategicMap.Players[key - 48];
                 player.PlayerType = player.PlayerType == PlayerType.Cpu5 ? PlayerType.Human : (PlayerType)((int)player.PlayerType + 1);
 
                 string playerType = UI.Engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)player.PlayerType]);
@@ -950,7 +950,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         Scanner scanner = controller.UI.ScannerWindow.Scanner;
         StrategicMap engineStrategicMap = controller.UI.Engine.StrategicMap;
         scanner.SetMap(engineStrategicMap);
-        scanner.SetLevel(engineStrategicMap.MapContainer.GetMapLevel(0));
+        scanner.SetLevel(engineStrategicMap.MapContainer[0]);
         controller.UI.TaskBar.WorldTurnButton.ButtonChecked = false;
         controller.UI.TaskBar.ChatButton.Visible = controller.UI.SetupEvents.DirectPlay.Connected;
         controller.UI.General.Manager.Aligned = false;
@@ -979,7 +979,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         scanner.UpdateStep = -1;
         StrategicMap setMapStrategicMap = controller.UI.Engine.StrategicMap;
         scanner.SetMap(setMapStrategicMap);
-        scanner.SetLevel(setMapStrategicMap.MapContainer.GetMapLevel(0));
+        scanner.SetLevel(setMapStrategicMap.MapContainer[0]);
         controller.UI.MapWindow.MapViewer.HexSpriteMap = setMapStrategicMap;
         controller.UI.MapWindow.MapViewer.SceneWidth = controller.UI.MapWindow.MainWindow.WinWidth - 24;
         controller.UI.MapWindow.MapViewer.SceneHeight = controller.UI.MapWindow.MainWindow.WinHeight - 24;
@@ -1000,7 +1000,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             TurnButton turn = controller.UI.TaskBar.WorldTurnButton;
             if (containsStrategicMap.SeatedPlayer is not null)
             {
-                turn.LastPlayer = containsStrategicMap.Players.GetPlayers(containsStrategicMap.SeatedPlayer).PlayerRace ?? RaceNumber.Independents;
+                turn.LastPlayer = containsStrategicMap.Players[containsStrategicMap.SeatedPlayer].PlayerRace ?? RaceNumber.Independents;
                 turn.CurrentPlayer = turn.LastPlayer;
                 turn.AnimationFrame = turn.CurrentPlayer * 7;
                 controller.UI.TaskBar.CurrentPlayerImage.Visible = containsStrategicMap.PlayMode == PlayMode.Turn;

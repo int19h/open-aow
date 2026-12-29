@@ -113,7 +113,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                 case TokenStep.InitializeStrike:
                     try
                     {
-                        strike = _meleeRound!.GetMeleeStrike(_strikeIndex - 1);
+                        strike = _meleeRound![_strikeIndex - 1];
                         int x;
                         int y;
                         if (strike.Side == CombatSideIndex.Defender && PreviousUnit.UnitHexSprite.ActionDone)
@@ -143,7 +143,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                         }
                         else
                         {
-                            strike = _meleeRound!.GetMeleeStrike(_strikeIndex - 1);
+                            strike = _meleeRound![_strikeIndex - 1];
                             if (strike.Side == CombatSideIndex.Attacker && Unit.UnitHexSprite.ActionDone)
                             {
                                 if (Strike.Damage > 0)
@@ -186,7 +186,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                         }
                         else
                         {
-                            strike = _meleeRound!.GetMeleeStrike(_strikeIndex - 1);
+                            strike = _meleeRound![_strikeIndex - 1];
                             if (strike.Side == CombatSideIndex.Attacker && PreviousUnit.UnitHexSprite.ActionDone)
                             {
                                 Engine.CombatMap.Combat.ExecuteCombatAction(Strike);
@@ -323,8 +323,8 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
         bool isLocked = true;
         while (isLocked && _strikeIndex < _meleeRound!.Count)
         {
-            MeleeRound.Strike strike = _meleeRound!.GetMeleeStrike(_strikeIndex);
-            isLocked = strike.Side == CombatSideIndex.Attacker ? Unit.GetLocked() : PreviousUnit.GetLocked();
+            MeleeRound.Strike strike = _meleeRound![_strikeIndex];
+            isLocked = strike.Side == CombatSideIndex.Attacker ? Unit.IsLocked() : PreviousUnit.IsLocked();
 
             if (isLocked)
             {
@@ -349,7 +349,7 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
     {
         Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         Strike = _meleeRound!.CreateStrikeCombatAction(_strikeIndex);
-        MeleeRound.Strike strike = _meleeRound!.GetMeleeStrike(_strikeIndex);
+        MeleeRound.Strike strike = _meleeRound![_strikeIndex];
         if (strike.Side == CombatSideIndex.Attacker)
         {
             Unit.UnitHexSprite.Action = Strike.Damage == 0 ? TacticalBattleUnitHexSprite.SpriteAction.MeleeMiss : TacticalBattleUnitHexSprite.SpriteAction.MeleeHit;

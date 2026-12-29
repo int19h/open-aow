@@ -385,7 +385,7 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     // any other folder and a name the file service refuses give null.
     private string? AttachmentFolder()
     {
-        string setting = UI.Engine.Registry.GetAttachmentDirectory();
+        string setting = UI.Engine.Registry.ReadAttachmentDirectory();
         return IsEmpty(setting) ? null : RtlHost.Files.UserFolder(setting);
     }
 
@@ -410,11 +410,11 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     public void ShowDialog()
     {
         ResetSearch();
-        string localEmailAddress = UI.Engine.Registry.GetLocalEmailAddress();
+        string localEmailAddress = UI.Engine.Registry.ReadLocalEmailAddress();
         LocalEmailAddressEdit.Text = localEmailAddress;
         // The label names the folder where the player finds it (platform.md section 9).
         string? folder = AttachmentFolder();
-        string attachmentDirectory = folder is null ? UI.Engine.Registry.GetAttachmentDirectory() : RtlHost.Files.HostPath(folder);
+        string attachmentDirectory = folder is null ? UI.Engine.Registry.ReadAttachmentDirectory() : RtlHost.Files.HostPath(folder);
         string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_attachmentDirectoryFormat), arguments: [attachmentDirectory]);
         AttachmentDirectoryLabel.Text = $"({format})";
         if (folder is null)
@@ -431,7 +431,7 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         _checkDelay -= 1;
         if (_checkDelay < 0)
         {
-            _checkDelay = UI.Engine.Registry.GetCheckEmailFrequency() * 30 * 60;
+            _checkDelay = UI.Engine.Registry.ReadCheckEmailFrequency() * 30 * 60;
             if (_checkDelay < 30)
             {
                 _checkDelay = 30;

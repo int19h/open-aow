@@ -1,7 +1,7 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
 using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.Units;
@@ -175,7 +175,7 @@ public sealed partial class HeroInventory : ObservableNode, IChildList<Item>, II
             case HeroItemPosition.InventorySlot7:
             case HeroItemPosition.InventorySlot8:
                 int slotIndex = (int)position - (int)HeroItemPosition.InventorySlot1;
-                return slotIndex < Items.Count && slotIndex >= 0 ? Items.GetItem(slotIndex) : null;
+                return slotIndex < Items.Count && slotIndex >= 0 ? Items.ItemOrNull(slotIndex) : null;
             case HeroItemPosition.AttackSlot:
             case HeroItemPosition.HeadSlot:
             case HeroItemPosition.DefenseSlot:

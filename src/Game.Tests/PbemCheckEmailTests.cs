@@ -485,7 +485,7 @@ public sealed class PbemCheckEmailTests
         using (StrategicMap map = openedTurn.Value
             ?? throw new InvalidOperationException(openedTurn.Record?.ToString() ?? "The turn file does not load."))
         {
-            Player seatPlayer = map.Players.GetPlayers(map.CurrentPlayer);
+            Player seatPlayer = map.Players[map.CurrentPlayer];
             EmailGame incomingGame = seatPlayer.PbemSettings.EmailGame;
             seat = incomingGame.EmailAddress;
         }
@@ -500,7 +500,7 @@ public sealed class PbemCheckEmailTests
         Assert.Equal(0, check.Dialog.CheckAttachments());
         Assert.Equal(opens, files.OpenCount);
 
-        check.Dialog.UI.Engine.Registry.SetLocalEmailAddress(seat);
+        check.Dialog.UI.Engine.Registry.WriteLocalEmailAddress(seat);
         Assert.Equal(1, check.Dialog.CheckAttachments());
         Assert.False(File.Exists(check.Attachment));
         Assert.Equal(check.GameName + ".asg", Assert.Single(check.Dialog.FoundEmailGamesList.Items));
@@ -524,7 +524,7 @@ public sealed class PbemCheckEmailTests
             ?? throw new InvalidOperationException("The turn file does not load.");
         using (loaded)
         {
-            Player seatPlayer = loaded.Players.GetPlayers(loaded.CurrentPlayer);
+            Player seatPlayer = loaded.Players[loaded.CurrentPlayer];
             EmailGame incoming = seatPlayer.PbemSettings.EmailGame;
             Assert.Equal(PbemPlayerStatuses.NewTurn, seatPlayer.PbemSettings.Status & PbemPlayerStatuses.NewTurn);
             incoming.UniqueId = uniqueId;
@@ -538,7 +538,7 @@ public sealed class PbemCheckEmailTests
         using (StrategicMap saved = openedSaved.Value
             ?? throw new InvalidOperationException(openedSaved.Record?.ToString() ?? "The written turn does not load."))
         {
-            Player seatPlayer = saved.Players.GetPlayers(saved.CurrentPlayer);
+            Player seatPlayer = saved.Players[saved.CurrentPlayer];
             EmailGame incoming = seatPlayer.PbemSettings.EmailGame;
             Assert.Equal(uniqueId, incoming.UniqueId);
             Assert.Equal(uniqueLocalId, incoming.UniqueLocalId);
@@ -1043,16 +1043,16 @@ public sealed class PbemCheckEmailTests
             (StrategicMap? Value, FileLogRecord? Record) openedTurn = engine.CreatePreviewHsm<StrategicMap>(Attachment, profile: GameProfile.WorldMap);
             StrategicMap map = openedTurn.Value
                 ?? throw new InvalidOperationException($"The turn file does not load: {openedTurn.Record}");
-            Player seat = map.Players.GetPlayers(map.CurrentPlayer)!;
+            Player seat = map.Players.FindPlayer(map.CurrentPlayer)!;
             EmailGame game = seat.PbemSettings!.EmailGame!;
             GameName = game.Name;
             string seatAddress = game.EmailAddress;
             map.Dispose();
 
-            _savedAddress = engine.Registry.GetLocalEmailAddress();
-            _savedFolder = engine.Registry.GetAttachmentDirectory();
-            engine.Registry.SetLocalEmailAddress(localAddress ?? seatAddress);
-            engine.Registry.SetAttachmentDirectory((setting ?? (static _ => "Attachments"))(User));
+            _savedAddress = engine.Registry.ReadLocalEmailAddress();
+            _savedFolder = engine.Registry.ReadAttachmentDirectory();
+            engine.Registry.WriteLocalEmailAddress(localAddress ?? seatAddress);
+            engine.Registry.WriteAttachmentDirectory((setting ?? (static _ => "Attachments"))(User));
             Dialog = new Pop3Dialog(new UIContext(engine));
             DialogControls.Fill(Dialog, owner: _owner);
         }
@@ -1084,8 +1084,8 @@ public sealed class PbemCheckEmailTests
         {
             try
             {
-                _session.Engine.Registry.SetLocalEmailAddress(_savedAddress);
-                _session.Engine.Registry.SetAttachmentDirectory(_savedFolder);
+                _session.Engine.Registry.WriteLocalEmailAddress(_savedAddress);
+                _session.Engine.Registry.WriteAttachmentDirectory(_savedFolder);
                 _owner.Dispose();
             }
             finally

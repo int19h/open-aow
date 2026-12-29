@@ -73,11 +73,11 @@ public class DispelMagic : UnitSpell
             for (int i = enchantments.Count - 1; i >= 0; i--)
             {
                 int dispelMana = GetDispelMana(source);
-                int chance = enchantments.GetEnchantments(i).DispelChance(dispelMana);
+                int chance = enchantments[i].DispelChance(dispelMana);
                 if (chance > Engine.StrategicMap.Random(100))
                 {
                     count += 1;
-                    _ = enchantments.GetEnchantments(i).Dispel();
+                    _ = enchantments[i].Dispel();
                 }
             }
 

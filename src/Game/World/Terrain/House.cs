@@ -1,9 +1,9 @@
 // Translated from House.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-
 using Aow.Game.Host;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
@@ -25,7 +25,7 @@ public class House(CustomNode? owner) : CombatStructure(owner)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
             MapCoordinate battleLocation = Engine.BattleLocation;
-            PlayerStructure? structure = strategicMap.MapContainer.GetMapLevel(battleLocation.MapLevel).GetField(battleLocation.X, battleLocation.Y).FindNoneTransparentHexSprite<PlayerStructure>();
+            PlayerStructure? structure = strategicMap.MapContainer[battleLocation.MapLevel].GetField(battleLocation.X, battleLocation.Y).FindNoneTransparentHexSprite<PlayerStructure>();
             if (structure is not null)
             {
                 _race = structure is City city ? city.Race : 0;
@@ -47,10 +47,10 @@ public class House(CustomNode? owner) : CombatStructure(owner)
         int terrainOffset;
         if (HitPoints == 0)
         {
-            sequence = Engine.GamePack.ImageSequences.GetImageSequence(50);
+            sequence = Engine.GamePack.ImageSequences.ItemOrNull(50);
             int hexY = HexY;
             int hexX = HexX;
-            terrainOffset = Engine.CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber switch
+            terrainOffset = Engine.CombatMap.MapContainer[0].GetField(hexX, hexY).TerrainNumber switch
             {
                 3 => 1,
                 5 or 7 or 12 => 2,
@@ -81,7 +81,7 @@ public class House(CustomNode? owner) : CombatStructure(owner)
         {
             int hexY = HexY;
             int hexX = HexX;
-            terrainOffset = Engine.CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber switch
+            terrainOffset = Engine.CombatMap.MapContainer[0].GetField(hexX, hexY).TerrainNumber switch
             {
                 3 => 20,
                 5 or 7 or 12 => 40,
@@ -89,7 +89,7 @@ public class House(CustomNode? owner) : CombatStructure(owner)
             };
             int sequenceIndex = TacticalArithmetic.Add(terrainOffset, right: _race, procedure: "THouse.Show");
             // The house resources of the game set all have image sequences.
-            sequence = ((MapObject)this).Resource.ImageSequenceList!.GetImageSequence(sequenceIndex);
+            sequence = ((MapObject)this).Resource.ImageSequenceList!.ItemOrNull(sequenceIndex);
             if (sequence is not null)
             {
                 do
@@ -146,7 +146,7 @@ public class House(CustomNode? owner) : CombatStructure(owner)
             int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "THouse.ShowShadow");
             pixelYSurface = surfaceY;
             // The house resources of the game set all have image sequences.
-            ImageSequence? sequence = ((MapObject)this).Resource.ImageSequenceList!.GetImageSequence(_race + 60);
+            ImageSequence? sequence = ((MapObject)this).Resource.ImageSequenceList!.ItemOrNull(_race + 60);
             if (sequence is not null)
             {
                 do

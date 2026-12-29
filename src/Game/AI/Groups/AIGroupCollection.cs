@@ -38,9 +38,6 @@ public readonly struct AIGroupCollection : IReadOnlyList<AIGroup>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // AIGroup.pas:526
-    public AIGroup? GetGroups(int index) => index >= 0 && index < Count ? this[index] : null;
-
     // AIGroup.pas:533
     public int IndexOfId(int id) => this.FindLastIndex(group => id == group.GroupId);
 

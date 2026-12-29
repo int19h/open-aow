@@ -58,7 +58,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:385
     public bool ValidateEmail()
     {
-        if (IsEmpty(UI.Engine.Registry.GetLocalEmailAddress()))
+        if (IsEmpty(UI.Engine.Registry.ReadLocalEmailAddress()))
         {
             MessageDialog.ResetMessageDialog(UI.MessageDialog);
             _ = UI.MessageDialog.MessageMemo.Items.Add("");

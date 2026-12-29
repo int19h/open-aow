@@ -59,7 +59,7 @@ public sealed class EmailGameControl : EngineObject
 
         try
         {
-            if (GetFileCrc32(fileName) != Engine.Registry.GetEmailGamesCrc())
+            if (GetFileCrc32(fileName) != Engine.Registry.ReadEmailGamesCrc())
             {
                 HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. The checksum does not match.");
                 return;
@@ -86,7 +86,7 @@ public sealed class EmailGameControl : EngineObject
             }
 
             int fileCrc = GetFileCrc32(fileName);
-            Engine.Registry.SetEmailGamesCrc(fileCrc);
+            Engine.Registry.WriteEmailGamesCrc(fileCrc);
         }
         catch (Exception error)
         {
@@ -98,8 +98,8 @@ public sealed class EmailGameControl : EngineObject
     public EmailGame? FindEmailGame(EmailGame game)
     {
         int index = _games.IndexOfUniqueLocalId(game.UniqueLocalId);
-        return index != -1 && game.UniqueId != 0 && _games.GetEmailGames(index).UniqueId == game.UniqueId
-            ? _games.GetEmailGames(index)
+        return index != -1 && game.UniqueId != 0 && _games[index].UniqueId == game.UniqueId
+            ? _games[index]
             : null;
     }
 
@@ -185,18 +185,18 @@ public sealed class EmailGameControl : EngineObject
             }
 
             // A valid current player comes from a map that was read.
-            if (isCurrentPlayerValid && incomingMap!.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.Status.Contains(PbemPlayerStatuses.NewTurn))
+            if (isCurrentPlayerValid && incomingMap!.Players[incomingMap.CurrentPlayer].PbemSettings.Status.Contains(PbemPlayerStatuses.NewTurn))
             {
-                if (CompareText(b: Engine.Registry.GetLocalEmailAddress(), a: incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.EmailGame.EmailAddress) == 0)
+                if (CompareText(b: Engine.Registry.ReadLocalEmailAddress(), a: incomingMap.Players[incomingMap.CurrentPlayer].PbemSettings.EmailGame.EmailAddress) == 0)
                 {
-                    EmailGame? localGame = FindEmailGame(incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.EmailGame);
+                    EmailGame? localGame = FindEmailGame(incomingMap.Players[incomingMap.CurrentPlayer].PbemSettings.EmailGame);
                     string name = "";
                     bool canOverwrite = false;
                     if (localGame is not null)
                     {
                         if (incomingMap.Day > localGame.LastDay)
                         {
-                            name = incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.EmailGame.Name;
+                            name = incomingMap.Players[incomingMap.CurrentPlayer].PbemSettings.EmailGame.Name;
                             if (RtlHost.Files.FileExists($"{Engine.StartupDirectory}EmailIn\\{name}.asg"))
                             {
                                 previousMap = Engine.CreatePreviewHsm<StrategicMap>($"{Engine.StartupDirectory}EmailIn\\{name}.asg", profile: GameProfile.WorldMap).Value;
@@ -212,13 +212,13 @@ public sealed class EmailGameControl : EngineObject
 
                                     if (isPreviousPlayerValid)
                                     {
-                                        Player? previousPlayer = previousMap.Players.GetPlayers(previousMap.CurrentPlayer);
-                                        Player? incomingPlayer = incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer);
+                                        Player? previousPlayer = previousMap.Players[previousMap.CurrentPlayer];
+                                        Player? incomingPlayer = incomingMap.Players[incomingMap.CurrentPlayer];
                                         bool isSameGame = previousPlayer.PbemSettings.EmailGame.UniqueLocalId == incomingPlayer.PbemSettings.EmailGame.UniqueLocalId;
                                         if (isSameGame)
                                         {
-                                            Player? previousPlayerForId = previousMap.Players.GetPlayers(previousMap.CurrentPlayer);
-                                            Player? incomingPlayerForId = incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer);
+                                            Player? previousPlayerForId = previousMap.Players[previousMap.CurrentPlayer];
+                                            Player? incomingPlayerForId = incomingMap.Players[incomingMap.CurrentPlayer];
                                             isSameGame = previousPlayerForId.PbemSettings.EmailGame.UniqueId == incomingPlayerForId.PbemSettings.EmailGame.UniqueId;
                                         }
 
@@ -238,7 +238,7 @@ public sealed class EmailGameControl : EngineObject
                     }
                     else
                     {
-                        name = incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.EmailGame.Name;
+                        name = incomingMap.Players[incomingMap.CurrentPlayer].PbemSettings.EmailGame.Name;
                     }
 
                     if (!IsEmpty(name))
@@ -292,7 +292,7 @@ public sealed class EmailGameControl : EngineObject
     // another game, or a turn that is not due yet, again when this text changes.
     internal string IncomingDecisionKey()
     {
-        string address = Engine.Registry.GetLocalEmailAddress();
+        string address = Engine.Registry.ReadLocalEmailAddress();
         List<string> parts =
         [
             Field(address),

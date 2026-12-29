@@ -350,7 +350,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
         if (hexX >= 0 && hexY >= 0 && hexLevel >= 0 && hexX < mapContainer.Width && hexY < mapContainer.Height && hexLevel < mapContainer.LevelCount)
         {
             MapField mapField = mapContainer.GetField(hexX, hexY, hexLevel);
-            HexSprite? hexSprite = mapField.GetMaxLevelNoneTransparentHexSprite();
+            HexSprite? hexSprite = mapField.FindMaxLevelNoneTransparentHexSprite();
             bool isPlaceable = hexSprite is null || hexSprite.Level < 10;
             if (isPlaceable)
             {

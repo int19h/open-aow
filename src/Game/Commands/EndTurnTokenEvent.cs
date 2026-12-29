@@ -36,13 +36,13 @@ public class EndTurnTokenEvent(CustomNode? owner) : TokenEvent(owner)
         StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Day == Day)
         {
-            if (Mode == EndTurnTokenEventMode.EndTurn && !strategicMap.Players.GetPlayers(Player).SingleProcessCycle)
+            if (Mode == EndTurnTokenEventMode.EndTurn && !strategicMap.Players[Player].SingleProcessCycle)
             {
                 strategicMap.PlayerControl.EndTurn(Player);
                 StrategicMap engineStrategicMap = Engine.StrategicMap;
-                if (engineStrategicMap.PlayMode == PlayMode.Simultaneous && engineStrategicMap.Players.GetPlayers(Player).PlayerRace is not null)
+                if (engineStrategicMap.PlayMode == PlayMode.Simultaneous && engineStrategicMap.Players[Player].PlayerRace is not null)
                 {
-                    Player player = engineStrategicMap.Players.GetPlayers(Player);
+                    Player player = engineStrategicMap.Players[Player];
                     string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[player.RequiredRace]);
                     string translatedText = AbilityRules.TranslateResourceString(Engine, text: s_finishedTheirTurnText);
                     Engine.StrategicMap.ShowMessage($"{raceNamesPlural} {translatedText}");
@@ -51,7 +51,7 @@ public class EndTurnTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
             if (Mode == EndTurnTokenEventMode.CancelEndTurn)
             {
-                Engine.StrategicMap.Players.GetPlayers(Player).SetEndTurn(false);
+                Engine.StrategicMap.Players[Player].SetEndTurn(false);
             }
 
             return ExecuteResult.Done;

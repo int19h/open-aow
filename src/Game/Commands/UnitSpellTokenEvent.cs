@@ -97,14 +97,14 @@ public class UnitSpellTokenEvent : SpellTokenEvent
         _ = base.Process(source, executeCount);
         if (_targetUnits.Count != 0)
         {
-            MapCoordinate location = _targetUnits.GetUnit(0).Location;
+            MapCoordinate location = _targetUnits[0].Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
             Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].PlayDefaultCastEffects(source.Player, x, y, mapLevel: mapLevel.TruncateToSByte());
             for (int i = 0, last = _targetUnits.Count - 1; i <= last; i++)
             {
-                Troop? target = _targetUnits.GetUnit(i);
+                Troop? target = _targetUnits[i];
                 using Troop.OperationPin pin = target.PinOperation();
                 if (Engine.GamePack.SpellControl.GetSpell<UnitSpell>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).ExecuteSpell(source, target, mana: EventMana, data: SpellData))
                 {
@@ -126,7 +126,7 @@ public class UnitSpellTokenEvent : SpellTokenEvent
         EventMana = mana;
         if (targets is not null && targets.Count != 0)
         {
-            TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(targets.GetUnit(0).Player));
+            TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(targets[0].Player));
             TargetUnitIds.AddRange(targets.Select(static troop => troop.UnitId));
         }
         else

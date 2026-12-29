@@ -33,9 +33,6 @@ public sealed class HeroResourceList : ResourceCollection, IChildList<HeroResour
         return new(CatalogKey.BaseModId, Name: name);
     }
 
-    // Hero.PAS:2363
-    public HeroResource? GetHeroResource(int index) => index >= 0 && index < Count ? this[index] : null;
-
     // Hero.PAS:2369
     public DelphiStringList CreateHeroResourceStrings(HeroTypes heroTypes)
     {

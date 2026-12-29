@@ -66,7 +66,7 @@ public class HighPrayer : CombatSpell
         CombatSide combatSide = commands.Combat.Sides[(int)side];
         for (int i = combatSide.Count - 1; i >= 0; i--)
         {
-            CombatObject target = combatSide.GetObjects(i);
+            CombatObject target = combatSide[i];
             if (target.CombatValue != 0 && target is CombatUnit)
             {
                 healingValue += AbilityRules.DamageValueToDamageEvaluation((target.Hits - target.HitPoints) * 100, targetDamageValue: 0, commands.Source, target);

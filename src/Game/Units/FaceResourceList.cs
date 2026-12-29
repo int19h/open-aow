@@ -16,9 +16,6 @@ public sealed class FaceResourceList : ResourceCollection, IChildList<FaceResour
     // Ability.PAS:520
     public FaceResourceList(CustomNode? owner) : base(owner) => SetControlStyle(ControlStyles.SaveLoad | ControlStyles.FixedChild | ControlStyles.ArrayMode);
 
-    // Ability.PAS:540
-    public FaceResource? GetFaceResource(int index) => index < Count && index >= 0 ? this[index] : null;
-
     // Ability.PAS:547
     public int PreviousFace(int index)
     {

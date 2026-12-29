@@ -33,7 +33,7 @@ public class ChangePlayerMagicTokenEvent(CustomNode? owner) : TokenEvent(owner)
     {
         _ = base.Execute(executor);
         bool hasSucceeded = false;
-        PlayerMagicControl magic = Engine.StrategicMap.Players.GetPlayers((sbyte)PlayerIdExtensions.ToOriginal(PlayerIndex)).MagicControl;
+        PlayerMagicControl magic = Engine.StrategicMap.Players[(sbyte)PlayerIdExtensions.ToOriginal(PlayerIndex)].MagicControl;
         switch (Mode)
         {
             case ChangePlayerMagicTokenEventMode.DispelEnchantment:

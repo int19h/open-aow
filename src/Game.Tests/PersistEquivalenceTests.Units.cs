@@ -1,3 +1,4 @@
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Engine.Storage;
 using Aow.Formats.Json;
@@ -159,14 +160,14 @@ public sealed partial class PersistEquivalenceTests
             Assert.Equal(5, PlayerIdExtensions.ToOriginal(viaReadWrite.Player));
             Assert.Equal(5, PlayerIdExtensions.ToOriginal(viaPersist.Player));
             Assert.Equal("Source", viaPersist.HeroName);
-            Assert.Null(viaReadWrite.Inventory.Items.GetItem(0));
-            Assert.Null(viaPersist.Inventory.Items.GetItem(0));
+            Assert.Null(viaReadWrite.Inventory.Items.ItemOrNull(0));
+            Assert.Null(viaPersist.Inventory.Items.ItemOrNull(0));
             EqualBytes(Image(viaReadWrite), Image(viaPersist), label: "Hero updating load");
 
             using Hero plain = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player5 };
             TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: plain, Factory);
             Assert.Equal(2, PlayerIdExtensions.ToOriginal(plain.Player));
-            Assert.Equal(9, plain.Inventory.Items.GetItem(0)!.ItemId);
+            Assert.Equal(9, plain.Inventory.Items[0].ItemId);
         });
 
         static Hero Updating(sbyte player)
@@ -335,7 +336,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.Equal(("Hort", "Schwert"), (loot.OwnerName, loot.Name));
             Assert.Equal(("Shop", "Ring"), (ring.OwnerName, ring.Name));
             Assert.Same(hero, army.GetChild(0));
-            Assert.Same(sword, hero.Inventory.Items.GetItem(0));
+            Assert.Same(sword, hero.Inventory.Items.ItemOrNull(0));
             Assert.Equal(2, lair.Count);
             // Apart from the translated strings the army writes the tree it wrote before.
             hero.HeroName = "Archer";

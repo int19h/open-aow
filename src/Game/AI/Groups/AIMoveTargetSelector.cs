@@ -151,10 +151,10 @@ public sealed class AIMoveTargetSelector : EngineObject
     {
         if (_bufferedTargets.Count != 0)
         {
-            TriggerTargetFound(_bufferedTargets.GetTarget(0));
-            MoveTarget target = _bufferedTargets.GetTarget(0);
+            TriggerTargetFound(_bufferedTargets[0]);
+            MoveTarget? target = _bufferedTargets[0];
             _ = _targets.AddChild(target);
-            MoveTarget removedTarget = _bufferedTargets.GetTarget(0);
+            MoveTarget? removedTarget = _bufferedTargets[0];
             _ = _bufferedTargets.RemoveChild(removedTarget);
         }
 
@@ -174,7 +174,7 @@ public sealed class AIMoveTargetSelector : EngineObject
         if (_bufferedTargets.Count != 0)
         {
             List<int> gaps = [];
-            MoveTarget target = _bufferedTargets.GetTarget(0);
+            MoveTarget target = _bufferedTargets[0];
             MapCoordinate transporterLocation = _transporter.Location;
             int locationX = transporterLocation.X;
             int locationY = transporterLocation.Y;

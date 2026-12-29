@@ -1,3 +1,4 @@
+using Aow.Engine.Collections;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
@@ -14,9 +15,9 @@ public sealed class StableOrderTests
         TextControlItem low = Item(control, id: 1, name: "low");
         TextControlItem tied = Item(control, id: 1, name: "tied");
         control.Sort();
-        Assert.Same(low, control.GetItem(0));
-        Assert.Same(tied, control.GetItem(1));
-        Assert.Same(high, control.GetItem(2));
+        Assert.Same(low, control.ItemOrNull(0));
+        Assert.Same(tied, control.ItemOrNull(1));
+        Assert.Same(high, control.ItemOrNull(2));
     }
 
     [Fact]

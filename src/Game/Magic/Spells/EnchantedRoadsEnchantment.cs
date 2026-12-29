@@ -33,8 +33,8 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     {
         _ = base.Deactivate(player);
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
-        strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.EnchantedRoads);
+        Player playerLocal = strategicMap.Players[PlayerIndex];
+        strategicMap.Players[PlayerIndex].MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.EnchantedRoads);
         return true;
     }
 
@@ -42,7 +42,7 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     public override Verdict CanActivate(PlayerId? player)
     {
         Verdict verdict = base.CanActivate(player);
-        return verdict.IsAllowed && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads)
+        return verdict.IsAllowed && Engine.StrategicMap.Players[player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads)
             ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
@@ -52,8 +52,8 @@ public class EnchantedRoadsEnchantment : GlobalEnchantment
     {
         _ = base.Activate(player);
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
-        strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments | PlayerEnchantmentTypes.EnchantedRoads);
+        Player playerLocal = strategicMap.Players[PlayerIndex];
+        strategicMap.Players[PlayerIndex].MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments | PlayerEnchantmentTypes.EnchantedRoads);
         return true;
     }
 }

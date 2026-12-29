@@ -13,7 +13,7 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
     public AIGroupCollection Groups => new(this);
 
     // The group in slot index, read as the original reads the list, without a range check.
-    public AIGroup this[int index] => Groups[index];
+    public new AIGroup this[int index] => Groups[index];
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIGroup;
 

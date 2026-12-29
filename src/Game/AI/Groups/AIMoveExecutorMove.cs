@@ -23,7 +23,7 @@ public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitLi
         {
             if ((selection & 1) != 0)
             {
-                _ = AddChild(units.GetUnits(i));
+                _ = AddChild(units[i]);
             }
 
             selection >>>= 1;
@@ -43,7 +43,7 @@ public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitLi
     // The army on the source field with the units of this move as a selection, and null for a field without an army.
     public (ArmyHexSprite Sprite, int Selection)? RetrieveArmy()
     {
-        ArmyHexSprite? sprite = Engine.StrategicMap.MapContainer.GetField(Source.X, Source.Y, Source.MapLevel).GetArmyHexSprite();
+        ArmyHexSprite? sprite = Engine.StrategicMap.MapContainer.GetField(Source.X, Source.Y, Source.MapLevel).FindArmyHexSprite();
         if (sprite is null)
         {
             return null;

@@ -144,7 +144,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
                 _ = AudioPlayback.PlaySample("SFX\\EVENTS\\GOLD.WAV");
             }
 
-            Player? player = Engine.StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player);
+            Player? player = Engine.StrategicMap.Players[armyHexSprite.Army.Player];
             player.SetGems(player.Gems + _amount);
 
             LocationTextEventLog log = new(null, holder: CreationHolder());
@@ -153,7 +153,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
             log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_goldFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
             log.SetLocation(level: HexLevel, y: HexY, x: HexX);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-            EventLogbook logbook = eventLogMap.Players.GetPlayers(armyHexSprite.Army.Player).EventLogbook;
+            EventLogbook logbook = eventLogMap.Players[armyHexSprite.Army.Player].EventLogbook;
             logbook.AddEvent(log);
             Dispose();
         }

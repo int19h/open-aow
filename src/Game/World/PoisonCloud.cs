@@ -185,7 +185,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
     // PoisonC.pas:142
     public void ArmyPlaced(ArmyHexSprite armyHexSprite)
     {
-        if (!Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && !armyHexSprite.Owner.GetMagicShieldActive())
+        if (!Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && !armyHexSprite.Owner.IsMagicShieldActive())
         {
             armyHexSprite.Army.IncomingStorm(StormType.Pestilence, distance: 0, armyHexSprite.Army.Player);
         }
@@ -271,12 +271,12 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
                     (hexX, hexY) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction);
                     Disconnect();
                     StrategicMap strategicMap = Engine.StrategicMap;
-                    UpdateMapFields(strategicMap.MapContainer.GetMapLevel(hexLevel), oldHexX, oldHexY);
+                    UpdateMapFields(strategicMap.MapContainer[hexLevel], oldHexX, oldHexY);
                     StoredHexX = hexX.TruncateToSByte();
                     StoredHexY = hexY.TruncateToSByte();
                     Owner = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
                     Connect();
-                    UpdateMapFields(Engine.StrategicMap.MapContainer.GetMapLevel(hexLevel), hexX, hexY);
+                    UpdateMapFields(Engine.StrategicMap.MapContainer[hexLevel], hexX, hexY);
                 }
             }
 

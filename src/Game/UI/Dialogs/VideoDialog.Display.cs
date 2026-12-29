@@ -28,7 +28,7 @@ public sealed partial class VideoDialog
     }
 
     private (int Width, int Height) FullscreenApplySize()
-        => _fullScreen == ScreenMode.Title && UI.Engine.Registry.GetAllowResolutionSwitches()
+        => _fullScreen == ScreenMode.Title && UI.Engine.Registry.ReadAllowResolutionSwitches()
             ? _isTitleScene
                 ? FullscreenTitleSize()
                 : FitToDesktop(_sceneWidth, _sceneHeight)
@@ -47,7 +47,7 @@ public sealed partial class VideoDialog
             return (640, 480);
         }
 
-        if (!UI.Engine.Registry.GetAllowResolutionSwitches())
+        if (!UI.Engine.Registry.ReadAllowResolutionSwitches())
         {
             return FitToDesktop(DisplayWidth, DisplayHeight);
         }
@@ -150,7 +150,7 @@ public sealed partial class VideoDialog
     /// clear, or with no positive stored size, the result is the chosen display size fitted to the
     /// desktop.</summary>
     public (int Width, int Height) FullscreenSize()
-        => !UI.Engine.Registry.GetAllowResolutionSwitches()
+        => !UI.Engine.Registry.ReadAllowResolutionSwitches()
             ? FitToDesktop(DisplayWidth, DisplayHeight)
             : _isTitleScene
                 ? FullscreenTitleSize()

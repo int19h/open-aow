@@ -22,11 +22,7 @@ public readonly struct ArmyCollection : IReadOnlyList<Army>
     // Callers of the original list ask for the count by method.
     public int GetCount() => Holder.Count;
 
-    // Player.PAS:6. The army in slot index, read as the original reads the list, without a range
-    // check.
-    public Army GetArmy(int index) => Holder[index];
-
-    public Army this[int index] => GetArmy(index);
+    public Army this[int index] => Holder[index];
 
     public IEnumerator<Army> GetEnumerator()
     {

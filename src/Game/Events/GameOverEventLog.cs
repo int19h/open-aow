@@ -30,13 +30,13 @@ public partial class GameOverEventLog(CustomNode? owner, EngineObject holder) : 
     public override string GetText()
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        switch (strategicMap.Players.GetPlayers(Player).GameOverStatus)
+        switch (strategicMap.Players[Player].GameOverStatus)
         {
             case GameOverStatus.Lost:
-                string loserName = strategicMap.Players.GetPlayers(Player).GetName();
+                string loserName = strategicMap.Players[Player].GetName();
                 return DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_gameOverDefeatEventLogFormat), args: [loserName]);
             case GameOverStatus.Won:
-                string winnerName = Engine.StrategicMap.Players.GetPlayers(Player).GetName();
+                string winnerName = Engine.StrategicMap.Players[Player].GetName();
                 return DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: s_gameOverVictoryEventLogFormat), args: [winnerName]);
             case GameOverStatus.None:
             default:

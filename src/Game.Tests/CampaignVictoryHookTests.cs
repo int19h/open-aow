@@ -78,7 +78,7 @@ public sealed class CampaignVictoryHookTests
         try
         {
             map.TriggerGameTerminatedEvent();
-            Player player = map.Players.GetPlayers(1) ?? throw new InvalidOperationException("the seat is missing");
+            Player player = map.Players.FindPlayer(1) ?? throw new InvalidOperationException("the seat is missing");
             player.PlayerType = PlayerType.Cpu1;
             (map.TokenManager ?? throw new InvalidOperationException("the token manager is missing")).CreatePlayer(player.PlayerIndex);
             control = new AIPlayerControl(null) { Holder = EngineFixture.Engine, Player = player };

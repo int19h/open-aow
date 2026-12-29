@@ -103,7 +103,7 @@ internal static class FrameFixtureChecks
                 GameTables.PlayerBehaviorTexts[(int)PlayerBehavior.Random] == "Random", label: "setup behavior names are initialized");
 
             RtlHost.Settings = new MemorySettingsStore();
-            startup.Engine.Registry.SetMovementSpeed(GameSettings.MovementSpeed.Normal);
+            startup.Engine.Registry.WriteMovementSpeed(GameSettings.MovementSpeed.Normal);
             startup.Engine.Hooks.MeasuredFrameRate = 9;
             MapWindow world = new(ui) { MainWindow = mapWindow };
             world.MapWindowUpdate();

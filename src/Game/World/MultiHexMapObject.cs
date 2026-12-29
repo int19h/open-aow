@@ -204,7 +204,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             FootprintCell<OverlayType> overlayType = GetOverlay(walk.HexNumber);
             if ((terrainType.Value is not null || overlayType.Value is not null) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapContainer.Width && walk.Y < mapContainer.Height)
             {
-                HexSprite? hexSprite = mapContainer.GetField(walk.X, walk.Y, hexLevel).GetMaxLevelNoneTransparentHexSprite();
+                HexSprite? hexSprite = mapContainer.GetField(walk.X, walk.Y, hexLevel).FindMaxLevelNoneTransparentHexSprite();
                 result = hexSprite is null || CanPlaceOnHexSprite(hexSprite);
             }
 

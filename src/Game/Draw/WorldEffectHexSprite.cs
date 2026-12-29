@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
@@ -156,35 +157,35 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 switch (EffectType)
                 {
                     case WorldEffectType.EMParticle:
-                        sequence = engine.GamePack.SpellControl[SpellId.EarthMastery].CastImages.GetImageSequence(0);
+                        sequence = engine.GamePack.SpellControl[SpellId.EarthMastery].CastImages.ItemOrNull(0);
                         ShowGlobal(false, inverse: false);
                         break;
                     case WorldEffectType.WMParticle:
-                        sequence = engine.GamePack.SpellControl[SpellId.WaterMastery].CastImages.GetImageSequence(0);
+                        sequence = engine.GamePack.SpellControl[SpellId.WaterMastery].CastImages.ItemOrNull(0);
                         ShowGlobal(false, inverse: false);
                         break;
                     case WorldEffectType.WMLParticle:
                         if (engine.StrategicMap.ViewMapLevel == Layer)
                         {
-                            sequence = engine.GamePack.SpellControl[SpellId.Crusade].CastImages.GetImageSequence(1);
+                            sequence = engine.GamePack.SpellControl[SpellId.Crusade].CastImages.ItemOrNull(1);
                             ShowLocal(false);
                         }
 
                         break;
                     case WorldEffectType.HatredParticle:
-                        sequence = engine.GamePack.SpellControl[SpellId.Hatred].CastImages.GetImageSequence(0);
+                        sequence = engine.GamePack.SpellControl[SpellId.Hatred].CastImages.ItemOrNull(0);
                         ShowGlobal(true, inverse: false);
                         break;
                     case WorldEffectType.TranqParticle:
-                        sequence = engine.GamePack.SpellControl[SpellId.Harmony].CastImages.GetImageSequence(0);
+                        sequence = engine.GamePack.SpellControl[SpellId.Harmony].CastImages.ItemOrNull(0);
                         ShowGlobal(false, inverse: false);
                         break;
                     case WorldEffectType.SWParticle:
-                        sequence = engine.GamePack.SpellControl[SpellId.SpellWard].CastImages.GetImageSequence(1);
+                        sequence = engine.GamePack.SpellControl[SpellId.SpellWard].CastImages.ItemOrNull(1);
                         ShowGlobal(false, inverse: true);
                         break;
                     case WorldEffectType.SWBeamParticle:
-                        sequence = engine.GamePack.SpellControl[SpellId.SpellWard].CastImages.GetImageSequence(1);
+                        sequence = engine.GamePack.SpellControl[SpellId.SpellWard].CastImages.ItemOrNull(1);
                         ShowGlobal(false, inverse: false);
                         break;
                     case WorldEffectType.Hatred:

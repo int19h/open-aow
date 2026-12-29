@@ -122,7 +122,7 @@ public sealed class SdlDisplayController(IDisplayHost host, Component? owner = n
         public override int Width => host.ClientSize.Width;
         public override int Height => host.ClientSize.Height;
 
-        public override PixelFormat GetPixelFormatId() => PixelFormat.Rgb555;
+        public override PixelFormat ReadPixelFormatId() => PixelFormat.Rgb555;
         public override SurfaceLock Lock() => SurfaceLock.NotSupported;
     }
 }

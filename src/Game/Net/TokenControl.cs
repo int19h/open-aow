@@ -165,21 +165,21 @@ public sealed class TokenControl : IDisposable
     public bool Local()
     {
         PlayerCommunicationControl playerCommunicationControl = _tokenManager!.TokenPackageDistributor.Pc.PlayerCommunicationControl;
-        return playerCommunicationControl.GetPlayers(PlayerIdExtensions.ToOriginal(Player)).ConnectionMode == ConnectionMode.Local;
+        return playerCommunicationControl[PlayerIdExtensions.ToOriginal(Player)].ConnectionMode == ConnectionMode.Local;
     }
 
     // NetworkE.pas:1252
     public bool Global()
     {
         PlayerCommunicationControl playerCommunicationControl = _tokenManager!.TokenPackageDistributor.Pc.PlayerCommunicationControl;
-        return playerCommunicationControl.GetPlayers(PlayerIdExtensions.ToOriginal(Player)).ConnectionMode == ConnectionMode.Global;
+        return playerCommunicationControl[PlayerIdExtensions.ToOriginal(Player)].ConnectionMode == ConnectionMode.Global;
     }
 
     // NetworkE.pas:1258
     public bool Remote()
     {
         PlayerCommunicationControl playerCommunicationControl = _tokenManager!.TokenPackageDistributor.Pc.PlayerCommunicationControl;
-        return playerCommunicationControl.GetPlayers(PlayerIdExtensions.ToOriginal(Player)).ConnectionMode == ConnectionMode.Remote;
+        return playerCommunicationControl[PlayerIdExtensions.ToOriginal(Player)].ConnectionMode == ConnectionMode.Remote;
     }
 
     // NetworkE.pas:1266

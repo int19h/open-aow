@@ -175,21 +175,21 @@ internal static class EffectPaths
     internal static void CreateFire(int chance, int hexX, int hexY, GameEngine engine)
     {
         CombatMap combatMap = engine.CombatMap;
-        if (combatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber != TerrainType.Border.ToOriginal())
+        if (combatMap.MapContainer[0].GetField(hexX, hexY).TerrainNumber != TerrainType.Border.ToOriginal())
         {
-            if (combatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild(CombatFire.ClassId) is null)
+            if (combatMap.MapContainer[0].GetField(hexX, hexY).FindOwnedChild(CombatFire.ClassId) is null)
             {
                 if (engine.StrategicMap.Random(100) < chance)
                 {
                     bool canBurn = false;
-                    if (engine.CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).GetDecorationType() is 9 or 1 or 2 or 3)
+                    if (engine.CombatMap.MapContainer[0].GetField(hexX, hexY).GetDecorationType() is 9 or 1 or 2 or 3)
                     {
                         canBurn = true;
                     }
                     else
                     {
                         CombatMap engineCombatMap = engine.CombatMap;
-                        CombatImageLibraryTerrain? terrain = engineCombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild<CombatImageLibraryTerrain>(CombatImageLibraryTerrain.ClassId);
+                        CombatImageLibraryTerrain? terrain = engineCombatMap.MapContainer[0].GetField(hexX, hexY).FindOwnedChild<CombatImageLibraryTerrain>(CombatImageLibraryTerrain.ClassId);
                         if (terrain is not null)
                         {
                             if (terrain.BurnValue > 0)
@@ -198,7 +198,7 @@ internal static class EffectPaths
                             }
                         }
 
-                        CityWall? wall = engineCombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild<CityWall>(CityWall.ClassId);
+                        CityWall? wall = engineCombatMap.MapContainer[0].GetField(hexX, hexY).FindOwnedChild<CityWall>(CityWall.ClassId);
                         if (wall is not null)
                         {
                             if (wall.WallType == 1)

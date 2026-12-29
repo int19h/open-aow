@@ -1,13 +1,11 @@
 // Translated from CitySpells.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
-
 using Aow.Game.Magic.Abilities;
-
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -49,7 +47,7 @@ public class TownGate : CityTargetSpell
 
         // The original puts a part of an army on the hex of an army as a second one. The map refuses it and the
         // units are gone. The port lets them join the army there, as a whole army does (deviations.md section 220).
-        bool isJoining = !GateSwitches.EmulateOriginalBugs && field.GetArmyHexSprite() is not null;
+        bool isJoining = !GateSwitches.EmulateOriginalBugs && field.FindArmyHexSprite() is not null;
         if (!isJoining && armyHexSprite.Army.ValidateSelection(selection) != armyHexSprite.Army.ValidateSelection(255))
         {
             ArmyHexSprite newArmyHexSprite = new(null) { Holder = CreationHolder() };
@@ -67,10 +65,10 @@ public class TownGate : CityTargetSpell
         }
         else
         {
-            if (field.GetArmyHexSprite() is not null)
+            if (field.FindArmyHexSprite() is not null)
             {
                 // The test above found the army of the field.
-                _ = field.GetArmyHexSprite()!.Army.AddUnitSelection(armyHexSprite.Army.Units, selection);
+                _ = field.FindArmyHexSprite()!.Army.AddUnitSelection(armyHexSprite.Army.Units, selection);
             }
             else
             {
@@ -85,7 +83,7 @@ public class TownGate : CityTargetSpell
         if (showSource)
         {
             GamePack gamePack = Engine.GamePack;
-            if (gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
+            if (gamePack.SpellControl[SpellId].CastImages.ItemOrNull(0) is not null)
             {
                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                 animation.SetImageSequence(gamePack.SpellControl[SpellId].CastImages.ImageSequences[0]);
@@ -96,7 +94,7 @@ public class TownGate : CityTargetSpell
         if (showTarget)
         {
             GamePack engineGamePack = Engine.GamePack;
-            if (engineGamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
+            if (engineGamePack.SpellControl[SpellId].CastImages.ItemOrNull(0) is not null)
             {
                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                 animation.SetImageSequence(engineGamePack.SpellControl[SpellId].CastImages.ImageSequences[0]);
@@ -151,7 +149,7 @@ public class TownGate : CityTargetSpell
             }
 
             // The army of a unit that casts on the map has its sprite there.
-            ArmyHexSprite armyHexSprite = armyOwner.GetArmyHexSprite()!;
+            ArmyHexSprite armyHexSprite = armyOwner.FindArmyHexSprite()!;
             StrategicMap strategicMap = Engine.StrategicMap;
             int selection = armyHexSprite.Army.Player == strategicMap.SeatedPlayer && strategicMap.SelectedArmy.ArmyHexSprite == armyHexSprite
                 ? strategicMap.SelectedArmy.Selection
@@ -159,7 +157,7 @@ public class TownGate : CityTargetSpell
 
             HexNumberWalkData walk = new(x, y, radius: 0);
             bool found = false;
-            MapLevel level = strategicMap.MapContainer.GetMapLevel(mapLevel);
+            MapLevel level = strategicMap.MapContainer[mapLevel];
             while (walk.Radius < 4 && !found)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
@@ -203,7 +201,7 @@ public class TownGate : CityTargetSpell
             result = armyHexSprite.Army.ValidTerrain(selection, terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
             // { CanAddUnitSelection returns arOK (zero) when the destination accepts the selection. }
             // The first read tests for the army that the second one asks.
-            return result && (field.GetArmyHexSprite() is null || field.GetArmyHexSprite()!.Army.CanAddUnitSelection(armyHexSprite.Army.Units, selection) == AddUnitsResult.Ok);
+            return result && (field.FindArmyHexSprite() is null || field.FindArmyHexSprite()!.Army.CanAddUnitSelection(armyHexSprite.Army.Units, selection) == AddUnitsResult.Ok);
         }
 
         return result;

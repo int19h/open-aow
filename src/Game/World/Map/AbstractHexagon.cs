@@ -82,7 +82,7 @@ public class AbstractHexagon(CustomNode? owner) : MapObject(owner)
         if (hexX >= 0 && hexY >= 0 && hexLevel >= 0 && hexX < mapContainer.Width && hexY < mapContainer.Height && hexLevel < mapContainer.LevelCount)
         {
             MapField mapField = mapContainer.GetField(hexX, hexY, hexLevel);
-            HexSprite? hexSprite = mapField.GetMaxLevelNoneTransparentHexSprite();
+            HexSprite? hexSprite = mapField.FindMaxLevelNoneTransparentHexSprite();
             bool isPlaceable = hexSprite is null;
             if (!isPlaceable)
             {

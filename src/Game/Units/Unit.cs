@@ -2,16 +2,13 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
 using Aow.Game.Draw;
-
 using Aow.Game.Draw.Images;
-
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
-
 using Aow.Rtl;
 
 namespace Aow.Game.Units;
@@ -252,11 +249,11 @@ public class Unit(CustomNode? owner) : Troop(owner)
     {
         if (!GetAbilityEnabled(AbilityId.CosmagicSurgery))
         {
-            return Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(UnitResource.UnitGraphicsResourceIndex).GetFaceImage();
+            return Engine.GamePack.UnitGraphicsResources[UnitResource.UnitGraphicsResourceIndex].GetFaceImage();
         }
 
         int faceIndex = ((CosmagicSurgeryEnchantment)GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.CosmagicSurgery).Enchantment).FaceIndex;
-        return Engine.GamePack.FaceResources.GetFaceResource(faceIndex)?.FaceImage;
+        return Engine.GamePack.FaceResources.ItemOrNull<FaceResource>(faceIndex)?.FaceImage;
     }
 
     // Unit.PAS:1917
@@ -276,7 +273,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
     }
 
     // Unit.PAS:2088
-    public override bool GetTransporter() => UnitResource.TransportCapacity != 0;
+    public override bool IsTransporter() => UnitResource.TransportCapacity != 0;
 
     // Unit.PAS:1958
     public override UnitGender Gender => UnitResource.Gender;

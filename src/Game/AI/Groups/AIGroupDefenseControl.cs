@@ -80,7 +80,7 @@ public class AIGroupDefenseControl : AIGroupTask
                             else
                             {
                                 // The list found the unit by the behavior of its group.
-                                group = units.GetUnit(index).Group!;
+                                group = units[index].Group!;
                                 _ = group.AddUnits(Selector.Defenders.Units);
                             }
 

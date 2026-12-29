@@ -61,7 +61,7 @@ public sealed class GraphicsArrayTests
             Assert.Equal(new LibraryImage[] { images[3], images[2], images[1] }, node.Images.Take(3));
             Assert.Equal(1, Array.IndexOf(node.Images, value: images[2]));
             Assert.Equal(-1, Array.IndexOf(node.Images, value: images[0]));
-            Assert.Same(images[1], node.GetImage(2));
+            Assert.Same(images[1], node[2]);
             Assert.Null(node.GetSafeImage(3));
             node.SetCapacity(0);
             Assert.Null(node.Images);

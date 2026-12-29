@@ -1,7 +1,6 @@
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
-
 using Aow.Rtl;
 
 namespace Aow.Game.World.Structures;
@@ -19,33 +18,33 @@ public sealed record ProduceUnit(int Index, int GroupId) : ProductionOrder
 
     public override string Name(ProductionControl control)
     {
-        UnitProduction production = control.UnitProductions.GetItem(Index);
+        UnitProduction? production = control.UnitProductions.GetItemOrNull(Index);
         if (production is null)
         {
             return AbilityRules.TranslateResourceString(control.Engine, text: GameTables.UnknownText);
         }
 
         string format = control.UnitProductionGold(Index) != 0 ? GameText.ProduceFormat : GameText.SummonFormat;
-        string unitName = control.Engine.GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
+        string unitName = control.Engine.GamePack.UnitResources[production.UnitIndex].GetUnitName();
         return AbilityRules.Format(AbilityRules.TranslateResourceString(control.Engine, text: format), arguments: [unitName]);
     }
 
     public override string NameProgressive(ProductionControl control)
     {
-        UnitProduction production = control.UnitProductions.GetItem(Index);
+        UnitProduction? production = control.UnitProductions.GetItemOrNull(Index);
         if (production is null)
         {
             return AbilityRules.TranslateResourceString(control.Engine, text: GameTables.UnknownText);
         }
 
         string format = control.UnitProductionGold(Index) != 0 ? GameText.ProducingFormat : GameText.SummoningFormat;
-        string unitName = control.Engine.GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
+        string unitName = control.Engine.GamePack.UnitResources[production.UnitIndex].GetUnitName();
         return AbilityRules.Format(AbilityRules.TranslateResourceString(control.Engine, text: format), arguments: [unitName]);
     }
 
     public override Verdict CanExecute(ProductionControl control)
     {
-        Player player = control.Engine.StrategicMap.Players.GetPlayers(control.GetPlayer());
+        Player player = control.Engine.StrategicMap.Players[control.GetPlayer()];
         return control.UnitProductionGold(Index) > player.Gems
             ? new Verdict.Refused(AbilityRules.TranslateResourceString(control.Engine, text: GameText.NotEnoughGoldText))
             : control.UnitProductionMana(Index) > player.MagicControl.Mana
@@ -79,7 +78,7 @@ public sealed record ProduceUnit(int Index, int GroupId) : ProductionOrder
     {
         if (control.UnitProduced())
         {
-            if (control.Engine.StrategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human && control.Settings.GroupId != 0)
+            if (control.Engine.StrategicMap.Players[player].PlayerType != PlayerType.Human && control.Settings.GroupId != 0)
             {
                 // The order of the settings is a unit, so they have it.
                 control.GroupProductionProduced(control.Settings.Unit!, control.Settings.GroupId);

@@ -113,8 +113,8 @@ public class AIGroupProductionControl : AIGroupTask
                                 bool isNearBest = _producibleUnits.Count > index + 1;
                                 if (isNearBest)
                                 {
-                                    AIGroupUnitProduction production = _producibleUnits.GetUnitProductions(index + 1);
-                                    AIGroupUnitProduction bestProduction = _producibleUnits.GetUnitProductions(0);
+                                    AIGroupUnitProduction production = _producibleUnits[index + 1];
+                                    AIGroupUnitProduction bestProduction = _producibleUnits[0];
                                     isNearBest = production.Priority > bestProduction.Priority - _priorityRange;
                                 }
 
@@ -127,7 +127,7 @@ public class AIGroupProductionControl : AIGroupTask
                             }
 
                             index = Engine.StrategicMap.Random(ProductionCandidateDrawCount(index));
-                            AddProduction(_producibleUnits.GetUnitProductions(index));
+                            AddProduction(_producibleUnits[index]);
                             if (!_multiple)
                             {
                                 finished = true;
@@ -152,14 +152,14 @@ public class AIGroupProductionControl : AIGroupTask
                     {
                         // The unit is the one in production and no prototype, so an entry that joins no list needs no end.
                         AIGroupUnitProduction production = new(null) { Holder = CreationHolder() };
-                        production.SetU(_control.Group.Productions.GetProductions(i).Control.Settings.Unit);
+                        production.SetU(_control.Group.Productions[i].Control.Settings.Unit);
                         if (production.Unit is not null)
                         {
                             production.Gold = 0;
                             production.Mana = 0;
                             production.GoldUpkeep = 0;
                             production.ManaUpkeep = 0;
-                            AIGroupProduction groupProduction = _control.Group.Productions.GetProductions(i);
+                            AIGroupProduction groupProduction = _control.Group.Productions[i];
                             production.ProductionLocation = _control.ProductionLocations.FindPC(groupProduction.Control);
                             production.Priority = 0;
                             production.Research = false;
@@ -307,14 +307,14 @@ public class AIGroupProductionControl : AIGroupTask
         bool result = true;
         for (int i = 0, last = Productions.Count - 1; i <= last; i++)
         {
-            AIGroupUnitProduction production = Productions.GetUnitProductions(i);
+            AIGroupUnitProduction production = Productions[i];
             ProductionControl control = production.ProductionLocation.ProductionControl;
             if (!production.Research)
             {
                 int unitResourceIndex = production.Unit.UnitResource.UnitResourceIndex();
                 if (control.ExecuteAIProduction(control.UnitProductions.IndexOf(unitResourceIndex), groupId))
                 {
-                    _ = Engine.StrategicMap.Players.GetPlayers(_control.Group.Player).AIBudget.ProductionExpenseMade(production.Gold, production.GoldUpkeep, production.Mana, production.ManaUpkeep);
+                    _ = Engine.StrategicMap.Players[_control.Group.Player].AIBudget.ProductionExpenseMade(production.Gold, production.GoldUpkeep, production.Mana, production.ManaUpkeep);
                 }
                 else
                 {
@@ -326,7 +326,7 @@ public class AIGroupProductionControl : AIGroupTask
                 int unitResourceIndex = production.Unit.UnitResource.UnitResourceIndex();
                 if (control.ExecuteAIResearch(control.UnitProductions.IndexOf(unitResourceIndex)))
                 {
-                    _ = Engine.StrategicMap.Players.GetPlayers(_control.Group.Player).AIBudget.ProductionExpenseMade(production.Gold, production.GoldUpkeep, production.Mana, production.ManaUpkeep);
+                    _ = Engine.StrategicMap.Players[_control.Group.Player].AIBudget.ProductionExpenseMade(production.Gold, production.GoldUpkeep, production.Mana, production.ManaUpkeep);
                 }
             }
         }
@@ -400,26 +400,26 @@ public class AIGroupProductionControl : AIGroupTask
             Unit testUnit = new(null) { Holder = CreationHolder() };
             for (int i = 0, last = location.ProductionControl.UnitProductions.Count - 1; i <= last; i++)
             {
-                if (location.ProductionControl.UnitProductions.GetItem(i).UnitIndex != -1)
+                if (location.ProductionControl.UnitProductions[i].UnitIndex != -1)
                 {
                     AIGroupUnitProduction production;
                     Unit newUnit;
-                    if (location.ProductionControl.UnitProductions.GetItem(i).Researched)
+                    if (location.ProductionControl.UnitProductions[i].Researched)
                     {
                         int unitProductionManaUpkeep = location.ProductionControl.UnitProductionManaUpkeep(i);
                         int unitProductionMana = location.ProductionControl.UnitProductionMana(i);
                         int unitProductionGoldUpkeep = location.ProductionControl.UnitProductionGoldUpkeep(i);
                         int unitProductionGold = location.ProductionControl.UnitProductionGold(i);
-                        if (Engine.StrategicMap.Players.GetPlayers(_control.Group.Player).AIBudget.RequestProductionExpense(unitProductionGold + _gold, goldUpkeep: unitProductionGoldUpkeep + _goldUpkeep, mana: unitProductionMana + _mana, manaUpkeep: unitProductionManaUpkeep + _manaUpkeep))
+                        if (Engine.StrategicMap.Players[_control.Group.Player].AIBudget.RequestProductionExpense(unitProductionGold + _gold, goldUpkeep: unitProductionGoldUpkeep + _goldUpkeep, mana: unitProductionMana + _mana, manaUpkeep: unitProductionManaUpkeep + _manaUpkeep))
                         {
-                            UnitProduction? unitProduction = location.ProductionControl.UnitProductions.GetItem(i);
-                            testUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex));
+                            UnitProduction? unitProduction = location.ProductionControl.UnitProductions[i];
+                            testUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(unitProduction.UnitIndex));
                             if (UnitProductionPriority(testUnit) is { } priority)
                             {
                                 newUnit = new Unit(null) { Holder = CreationHolder() };
                                 newUnit.MarkProductionPrototype();
-                                UnitProduction? acceptedProduction = location.ProductionControl.UnitProductions.GetItem(i);
-                                newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(acceptedProduction.UnitIndex));
+                                UnitProduction? acceptedProduction = location.ProductionControl.UnitProductions[i];
+                                newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(acceptedProduction.UnitIndex));
                                 production = new AIGroupUnitProduction(null) { Holder = CreationHolder() };
                                 production.SetU(newUnit);
                                 production.Gold = location.ProductionControl.UnitProductionGold(i);
@@ -441,16 +441,16 @@ public class AIGroupProductionControl : AIGroupTask
                         {
                             int unitResearchMana = location.ProductionControl.UnitResearchMana(i);
                             int unitResearchGold = location.ProductionControl.UnitResearchGold(i);
-                            if (Engine.StrategicMap.Players.GetPlayers(_control.Group.Player).AIBudget.RequestProductionExpense(unitResearchGold + _gold, _goldUpkeep, mana: unitResearchMana + _mana, _manaUpkeep))
+                            if (Engine.StrategicMap.Players[_control.Group.Player].AIBudget.RequestProductionExpense(unitResearchGold + _gold, _goldUpkeep, mana: unitResearchMana + _mana, _manaUpkeep))
                             {
-                                UnitProduction? unitProduction = location.ProductionControl.UnitProductions.GetItem(i);
-                                testUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex));
+                                UnitProduction? unitProduction = location.ProductionControl.UnitProductions[i];
+                                testUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(unitProduction.UnitIndex));
                                 if (UnitProductionPriority(testUnit) is { } priority)
                                 {
                                     newUnit = new Unit(null) { Holder = CreationHolder() };
                                     newUnit.MarkProductionPrototype();
-                                    UnitProduction? acceptedProduction = location.ProductionControl.UnitProductions.GetItem(i);
-                                    newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(acceptedProduction.UnitIndex));
+                                    UnitProduction? acceptedProduction = location.ProductionControl.UnitProductions[i];
+                                    newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(acceptedProduction.UnitIndex));
                                     production = new AIGroupUnitProduction(null) { Holder = CreationHolder() };
                                     production.SetU(newUnit);
                                     production.Gold = location.ProductionControl.UnitResearchGold(i);
@@ -484,9 +484,9 @@ public class AIGroupProductionControl : AIGroupTask
         _producibleUnits.Clear();
         for (int i = 0, last = _control.ProductionLocations.Count - 1; i <= last; i++)
         {
-            if (ValidProductionLocation(_control.ProductionLocations.GetProductionLocation(i)))
+            if (ValidProductionLocation(_control.ProductionLocations[i]))
             {
-                _ = ListProducibleUnits(_control.ProductionLocations.GetProductionLocation(i));
+                _ = ListProducibleUnits(_control.ProductionLocations[i]);
             }
         }
 

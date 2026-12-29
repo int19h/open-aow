@@ -32,7 +32,7 @@ internal sealed record RunEnd(
         List<PlayerEnd> players = [];
         for (int i = 0; i < map.Players.Count; i++)
         {
-            Player player = map.Players.GetPlayers(i) ?? throw new InvalidOperationException("The seat is missing.");
+            Player player = map.Players[i] ?? throw new InvalidOperationException("The seat is missing.");
             if (player.GameOverStatus == GameOverStatus.Won)
             {
                 wonCount++;

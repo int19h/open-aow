@@ -624,7 +624,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         GameStatus = StrategicMapGameStatus.Idle;
         GameResult = StrategicMapGameResult.None;
         _sessionName = "";
-        DetailLevel detailLevel = Engine.Registry.GetDetailLevel();
+        DetailLevel detailLevel = Engine.Registry.ReadDetailLevel();
         ShowUnitShadows = detailLevel is DetailLevel.Normal or DetailLevel.High;
         HeroControl = new HeroControl(null) { Holder = CreationHolder() };
         UnitControl = new UnitControl(null) { Holder = CreationHolder() };
@@ -789,14 +789,14 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         for (int i = 0, last = Engine.GamePack.ItemLibraries.SystemLibrary.Items.Count - 1; i <= last; i++)
         {
             // The loop stays inside the library, and its list has no empty slots.
-            Item copiedItem = Engine.GamePack.ItemLibraries.SystemLibrary.Items.GetItem(i)!.Copy<Item>(Engine);
+            Item copiedItem = Engine.GamePack.ItemLibraries.SystemLibrary.Items[i].Copy<Item>(Engine);
             ItemControl.RegisterItem(copiedItem);
             copiedItem.DisposeIfUnheld();
         }
 
         for (int i = 0, last = Engine.GamePack.HeroLibraries.SystemLibrary.Heroes.Count - 1; i <= last; i++)
         {
-            Hero heroValue = Engine.GamePack.HeroLibraries.SystemLibrary.Heroes.GetHero(i).Copy<Hero>(Engine);
+            Hero heroValue = Engine.GamePack.HeroLibraries.SystemLibrary.Heroes[i].Copy<Hero>(Engine);
             _ = HeroControl.RegisterHero(heroValue);
             heroValue.EndCreationHold();
         }
@@ -834,15 +834,15 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
 
         GameStatus = StrategicMapGameStatus.Playing;
-        DebugSave = Engine.Registry.GetAutoDebugSave();
+        DebugSave = Engine.Registry.ReadAutoDebugSave();
         GlobalMagicControl.Update();
         Players.BeginUpdate().Dispose();
         for (int i = 0, last = Players.Count - 1; i <= last; i++)
         {
-            if (Players.GetPlayers(i).Behavior == PlayerBehavior.Random)
+            if (Players[i].Behavior == PlayerBehavior.Random)
             {
                 int random = Engine.StrategicMap.Random(5);
-                Players.GetPlayers(i).Behavior = (PlayerBehavior)random;
+                Players[i].Behavior = (PlayerBehavior)random;
             }
         }
 
@@ -890,7 +890,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             ShowMessage("");
         }
 
-        if (Engine.Registry.GetLogTokenEvents())
+        if (Engine.Registry.ReadLogTokenEvents())
         {
             StartTokenEventLogging();
         }
@@ -904,7 +904,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     {
         for (int playerIndex = 0; playerIndex < Players.Count; playerIndex++)
         {
-            ArmyCollection armies = Players.GetPlayers(playerIndex).Armies;
+            ArmyCollection armies = Players[playerIndex].Armies;
             for (int armyIndex = armies.Count - 1; armyIndex >= 0; armyIndex--)
             {
                 armies[armyIndex].Update();
@@ -924,7 +924,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         List<Army> seen = [];
         for (int levelIndex = 0; levelIndex < MapContainer.LevelCount; levelIndex++)
         {
-            MapLevel level = MapContainer.GetMapLevel(levelIndex);
+            MapLevel level = MapContainer[levelIndex];
             for (int y = 0; y < level.Height; y++)
             {
                 for (int x = 0; x < level.Width; x++)
@@ -951,7 +951,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     private void SeparateCrowdedField(MapField field)
     {
-        if (field.GetArmyHexSprite() is not ArmyHexSprite shown)
+        if (field.FindArmyHexSprite() is not ArmyHexSprite shown)
         {
             return;
         }
@@ -1015,7 +1015,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         UnitControlOrNull?.ApplyStoredLoad();
         for (int index = 0; index < Players.Count; index++)
         {
-            Player player = Players.GetPlayers(index);
+            Player player = Players[index];
             player.ApplyStoredLoad();
             for (int armyIndex = player.Armies.Count - 1; armyIndex >= 0; armyIndex--)
             {
@@ -1118,23 +1118,23 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
         for (int playerIndex = 0, last = Players.Count - 1; playerIndex <= last; playerIndex++)
         {
-            Player? playerForInitialGold = Players.GetPlayers(playerIndex);
-            Players.GetPlayers(playerIndex).SetGems(playerForInitialGold.InitialGold);
-            Player? playerForExternalMana = Players.GetPlayers(playerIndex);
-            Players.GetPlayers(playerIndex).MagicControl.SetMana(playerForExternalMana.MagicControl.ExternalMana);
-            switch (Players.GetPlayers(playerIndex).PlayerType)
+            Player? playerForInitialGold = Players[playerIndex];
+            Players[playerIndex].SetGems(playerForInitialGold.InitialGold);
+            Player? playerForExternalMana = Players[playerIndex];
+            Players[playerIndex].MagicControl.SetMana(playerForExternalMana.MagicControl.ExternalMana);
+            switch (Players[playerIndex].PlayerType)
             {
                 case PlayerType.Cpu4:
-                    Player? playerForCpu4Gems = Players.GetPlayers(playerIndex);
-                    Players.GetPlayers(playerIndex).SetGems(playerForCpu4Gems.Gems + 250);
-                    Player? playerForCpu4Mana = Players.GetPlayers(playerIndex);
-                    Players.GetPlayers(playerIndex).MagicControl.SetMana(playerForCpu4Mana.MagicControl.Mana + 250);
+                    Player? playerForCpu4Gems = Players[playerIndex];
+                    Players[playerIndex].SetGems(playerForCpu4Gems.Gems + 250);
+                    Player? playerForCpu4Mana = Players[playerIndex];
+                    Players[playerIndex].MagicControl.SetMana(playerForCpu4Mana.MagicControl.Mana + 250);
                     break;
                 case PlayerType.Cpu5:
-                    Player? playerForCpu5Gems = Players.GetPlayers(playerIndex);
-                    Players.GetPlayers(playerIndex).SetGems(playerForCpu5Gems.Gems + 500);
-                    Player? playerForCpu5Mana = Players.GetPlayers(playerIndex);
-                    Players.GetPlayers(playerIndex).MagicControl.SetMana(playerForCpu5Mana.MagicControl.Mana + 500);
+                    Player? playerForCpu5Gems = Players[playerIndex];
+                    Players[playerIndex].SetGems(playerForCpu5Gems.Gems + 500);
+                    Player? playerForCpu5Mana = Players[playerIndex];
+                    Players[playerIndex].MagicControl.SetMana(playerForCpu5Mana.MagicControl.Mana + 500);
                     break;
                 case PlayerType.Human:
                 case PlayerType.Cpu1:
@@ -1171,7 +1171,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             ISeatedPlayerView.WalkForgetRememberedUnfogBelow(this);
             for (int level = 0, last = MapContainer.LevelCount - 1; level <= last; level++)
             {
-                MapContainer.GetMapLevel(level).ResetFog();
+                MapContainer[level].ResetFog();
             }
 
             if (!Status.Contains(HexSpriteMapStatuses.Destroying))
@@ -1198,7 +1198,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             UnitControlOrNull?.RefreshStrengthCaches();
             for (int index = Players.Count - 1; index >= 0; index--)
             {
-                Players.GetPlayers(index).RefreshCropIncome();
+                Players[index].RefreshCropIncome();
             }
         }
 
@@ -1317,7 +1317,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         // (deviations.md section 147). Visible and its siblings test it as the port does.
         StrategicMap strategicMap = Engine.StrategicMap;
         bool result = GateSwitches.EmulateOriginalBugs ? strategicMap.ExplorationEnabled : !strategicMap.ExplorationEnabled;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius && !result)
         {
@@ -1340,7 +1340,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     public bool Visible(int x, int y, int mapLevel, int radius)
     {
         bool result = false;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius && !result)
         {
@@ -1363,7 +1363,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     public bool WatchingTerrain(int x, int y, int mapLevel, int radius)
     {
         bool result = false;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius && !result)
         {
@@ -1387,7 +1387,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     public bool Watching(int x, int y, int mapLevel, int radius)
     {
         bool result = false;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius && !result)
         {
@@ -1413,7 +1413,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         if (ShowIndependentMoves && player != Engine.StrategicMap.SeatedPlayer)
         {
             result = false;
-            MapLevel level = MapContainer.GetMapLevel(mapLevel);
+            MapLevel level = MapContainer[mapLevel];
             HexNumberWalkData walk = new(x, y, radius: 0);
             while (walk.Radius <= radius && !result)
             {
@@ -1447,7 +1447,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:1709
     public bool SelectNextHero()
     {
-        Player? player = Players.GetPlayers(SeatedPlayer);
+        Player? player = Players[SeatedPlayer];
         if (player.Armies.Count != 0)
         {
             int left = player.Armies.Count;
@@ -1462,15 +1462,15 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                     armyIndex = 0;
                 }
 
-                if (left == 0 || player.Armies.GetArmy(armyIndex).Hero(255, types: HeroTypes.Hero | HeroTypes.Leader | HeroTypes.HeroLeader | HeroTypes.Merchant) is not null)
+                if (left == 0 || player.Armies[armyIndex].Hero(255, types: HeroTypes.Hero | HeroTypes.Leader | HeroTypes.HeroLeader | HeroTypes.Merchant) is not null)
                 {
                     break;
                 }
             }
 
-            if (player.Armies.GetArmy(armyIndex).Hero(255, types: HeroTypes.Hero | HeroTypes.Leader | HeroTypes.HeroLeader | HeroTypes.Merchant) is not null)
+            if (player.Armies[armyIndex].Hero(255, types: HeroTypes.Hero | HeroTypes.Leader | HeroTypes.HeroLeader | HeroTypes.Merchant) is not null)
             {
-                Army army = Players.GetPlayers(SeatedPlayer).Armies.GetArmy(armyIndex);
+                Army army = Players[SeatedPlayer].Armies[armyIndex];
                 CenterViewTo(army.Location.X, army.Location.Y, army.Location.MapLevel);
                 Selection.UnselectLocation();
                 (int pixelX, int pixelY) = HexGeometry.HexToPixel(army.Location.X, army.Location.Y);
@@ -1489,7 +1489,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:1741
     public bool SelectNextArmy()
     {
-        Player? player = Players.GetPlayers(SeatedPlayer);
+        Player? player = Players[SeatedPlayer];
         if (player.Armies.Count != 0)
         {
             int left = player.Armies.Count;
@@ -1504,15 +1504,15 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                     armyIndex = 0;
                 }
 
-                if (left == 0 || (player.Armies.GetArmy(armyIndex).MovePoints(255) > 1 && (player.Armies.GetArmy(armyIndex).UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None))
+                if (left == 0 || (player.Armies[armyIndex].MovePoints(255) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None))
                 {
                     break;
                 }
             }
 
-            if (player.Armies.GetArmy(armyIndex).MovePoints(255) > 1 && (player.Armies.GetArmy(armyIndex).UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None)
+            if (player.Armies[armyIndex].MovePoints(255) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None)
             {
-                Army army = Players.GetPlayers(SeatedPlayer).Armies.GetArmy(armyIndex);
+                Army army = Players[SeatedPlayer].Armies[armyIndex];
                 CenterViewTo(army.Location.X, army.Location.Y, army.Location.MapLevel);
                 Selection.UnselectLocation();
                 (int pixelX, int pixelY) = HexGeometry.HexToPixel(army.Location.X, army.Location.Y);
@@ -1531,7 +1531,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:1775
     public bool SelectPreviousArmy()
     {
-        Player? player = Players.GetPlayers(SeatedPlayer);
+        Player? player = Players[SeatedPlayer];
         if (player.Armies.Count != 0)
         {
             int armyIndex = player.BaseHeroJoinDay is { } chosen && chosen >= 0 && chosen < player.Armies.Count ? chosen : 0;
@@ -1546,15 +1546,15 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                     armyIndex = player.Armies.Count - 1;
                 }
 
-                if (left == 0 || (player.Armies.GetArmy(armyIndex).MovePoints(255) > 1 && (player.Armies.GetArmy(armyIndex).UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None))
+                if (left == 0 || (player.Armies[armyIndex].MovePoints(255) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None))
                 {
                     break;
                 }
             }
 
-            if (player.Armies.GetArmy(armyIndex).MovePoints(255) > 1 && (player.Armies.GetArmy(armyIndex).UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None)
+            if (player.Armies[armyIndex].MovePoints(255) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None)
             {
-                Army army = Players.GetPlayers(SeatedPlayer).Armies.GetArmy(armyIndex);
+                Army army = Players[SeatedPlayer].Armies[armyIndex];
                 CenterViewTo(army.Location.X, army.Location.Y, army.Location.MapLevel);
                 Selection.UnselectLocation();
                 (int pixelX, int pixelY) = HexGeometry.HexToPixel(army.Location.X, army.Location.Y);
@@ -1839,7 +1839,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     {
         for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
-            Player? player = Engine.StrategicMap.Players.GetPlayers(playerNumber);
+            Player? player = Engine.StrategicMap.Players[playerNumber];
             if (playerNumber == PlayerIdExtensions.ToOriginal(eventValue.Player) || player.GameOverStatus == GameOverStatus.None)
             {
                 GameOverEventLog log = eventValue.Copy<GameOverEventLog>(Engine);
@@ -1882,13 +1882,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             GameOverEventLog stored = _executeEventLogBuffer.GetChild<GameOverEventLog>(0);
             sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(stored.TargetPlayer);
             EventLog log = stored.Copy<EventLog>(Engine);
-            Engine.StrategicMap.Players.GetPlayers(player).EventLogbook.AddEvent(log);
+            Engine.StrategicMap.Players[player].EventLogbook.AddEvent(log);
             if (player == PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer))
             {
                 _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
             }
 
-            EventLog events = _executeEventLogBuffer.GetEvents(0);
+            EventLog? events = _executeEventLogBuffer[0];
             _executeEventLogBuffer.RemoveEvent(events);
         }
     }
@@ -1976,7 +1976,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:2332
     public void NotifyPlayerChanged(int x, int y, int mapLevel, int radius)
     {
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
         {
@@ -1993,7 +1993,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     public void UpdatePlayerSeen(PlayerId? player, int x, int y, int mapLevel, int sightRadius, int radius)
     {
         bool seenAlways = false;
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= sightRadius || walk.Radius <= radius)
         {
@@ -2009,12 +2009,12 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                     if (seenPlayer is { } otherPlayer && otherPlayer != player)
                     {
                         StrategicMap strategicMap = Engine.StrategicMap;
-                        strategicMap.Players.GetPlayers(player).PlayerSeen(otherPlayer);
+                        strategicMap.Players[player].PlayerSeen(otherPlayer);
                         for (int playerNumber = 0, last = Players.Count - 1; playerNumber <= last; playerNumber++)
                         {
                             if (playerNumber != PlayerIdExtensions.ToOriginal(player) && Players.GetDiplomaticRelation(player, otherPlayer: PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.Alliance)
                             {
-                                strategicMap.Players.GetPlayers(playerNumber).PlayerSeen(otherPlayer);
+                                strategicMap.Players[playerNumber].PlayerSeen(otherPlayer);
                             }
                         }
                     }
@@ -2031,7 +2031,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:2401
     public bool VisibleForPlayer(int x, int y, int mapLevel, PlayerId? player)
     {
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         PlayerId? normalizedPlayer = player.NormalizeOptional();
         if (PlayerIdExtensions.ToOriginal(normalizedPlayer) >= 0)
         {
@@ -2060,7 +2060,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:2434
     public bool FoggedForPlayer(int x, int y, int mapLevel, PlayerId? player)
     {
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         if (!ExplorationEnabled || level.GetField(x, y).GetExplored(player))
         {
             if (FogEnabled)
@@ -2155,7 +2155,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     {
         if (SeatedPlayer is not null)
         {
-            Player? player = Players.GetPlayers(SeatedPlayer);
+            Player? player = Players[SeatedPlayer];
             MapCoordinate location;
             if (player.View.X > 0)
             {
@@ -2172,7 +2172,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                     }
                     else
                     {
-                        Army army = player.Armies.GetArmy(0);
+                        Army army = player.Armies[0];
                         location = new MapCoordinate(army.Location.X, army.Location.Y, army.Location.MapLevel);
                     }
                 }
@@ -2393,7 +2393,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         {
             for (int i = 0, last = MapContainer.LevelCount - 1; i <= last; i++)
             {
-                MapContainer.GetMapLevel(i).Reset();
+                MapContainer[i].Reset();
             }
         }
     }
@@ -2418,7 +2418,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
         if (SeatedPlayer is not null)
         {
-            Player? player = Players.GetPlayers(SeatedPlayer);
+            Player? player = Players[SeatedPlayer];
             (int x, int y, int mapLevel) = ViewCenter;
             player.View = new MapCoordinate(unchecked((sbyte)(byte)x), unchecked((sbyte)(byte)y), unchecked((sbyte)(byte)mapLevel));
         }
@@ -2536,7 +2536,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             {
                 int count = strategicMap.Players.Count;
                 player = battle.CombatData.Players.GetPlayers(battle.CombatData.AttackerPlayer).Player;
-                while (count != 0 && strategicMap.Players.GetPlayers(player).Status != PlayerStatus.Playing)
+                while (count != 0 && strategicMap.Players[player].Status != PlayerStatus.Playing)
                 {
                     int nextPlayerNumber = PlayerIdExtensions.ToOriginal(player) + 1;
                     player = PlayerId.FromInt32(nextPlayerNumber == strategicMap.Players.Count ? 0 : nextPlayerNumber);
@@ -2553,7 +2553,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         });
         teardown.Step("turn log", step: () =>
         {
-            if (RequestCombatType && battle.EngineClass.ClassId != FastBattle.ClassId && battle.CombatData.Round != 0 && battle.ExplorationSite != 1 && Players.GetPlayers(CurrentPlayer).PlayerType == PlayerType.Human)
+            if (RequestCombatType && battle.EngineClass.ClassId != FastBattle.ClassId && battle.CombatData.Round != 0 && battle.ExplorationSite != 1 && Players[CurrentPlayer].PlayerType == PlayerType.Human)
             {
                 turnContinues = true;
                 LockExecuteEventLog();
@@ -2731,10 +2731,10 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     public void CenterOnLeader(PlayerId? player, bool select, bool animate)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(player).Leader is not null)
+        if (strategicMap.Players[player].Leader is not null)
         {
             // The test above found the leader.
-            MapCoordinate location = strategicMap.Players.GetPlayers(player).Leader!.Location;
+            MapCoordinate location = strategicMap.Players[player].Leader!.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
@@ -2748,7 +2748,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                     Engine.StrategicMap.PlayCenterAnimation(x, y, mapLevel);
                 }
 
-                ArmyHexSprite? army = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
+                ArmyHexSprite? army = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindArmyHexSprite();
                 if (army is not null)
                 {
                     Selection.UnselectLocation();
@@ -2839,7 +2839,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             // A caster without a map location supplies (-1, -1, -1) with radius zero.
             if (walk.X >= 0 && walk.Y >= 0)
             {
-                level ??= MapContainer.GetMapLevel(mapLevel);
+                level ??= MapContainer[mapLevel];
                 if (walk.X < level.Width && walk.Y < level.Height)
                 {
                     MapField field = level.GetField(walk.X, walk.Y);
@@ -2876,12 +2876,12 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     private static readonly string s_destroyingLevelText = "Destroying Level ";
 
-    private bool TryEndPlayerTurn(PlayerId? player) => player is not null && !Engine.StrategicMap.Players.GetPlayers(player).IsBusy && !Engine.StrategicMap.Players.GetPlayers(player).SingleProcessCycle && AbilityRules.EndPlayerTurn(player, engine: Engine);
+    private bool TryEndPlayerTurn(PlayerId? player) => player is not null && !Engine.StrategicMap.Players[player].IsBusy && !Engine.StrategicMap.Players[player].SingleProcessCycle && AbilityRules.EndPlayerTurn(player, engine: Engine);
 
     private bool CancelPlayerTurn(PlayerId? player)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (!strategicMap.Players.GetPlayers(player).IsBusy && strategicMap.Players.GetPlayers(player).SingleProcessCycle)
+        if (!strategicMap.Players[player].IsBusy && strategicMap.Players[player].SingleProcessCycle)
         {
             EndTurnTokenEvent eventValue = new(null)
             {

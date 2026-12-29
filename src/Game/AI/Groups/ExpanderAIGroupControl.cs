@@ -102,7 +102,7 @@ public class ExpanderAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
 
                 break;
             case Step.RestartOrFinish:
-                Player? player = Engine.StrategicMap.Players.GetPlayers(Group.Player);
+                Player? player = Engine.StrategicMap.Players[Group.Player];
                 if (player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
                 {
                     Enter(Step.SplitDefense);

@@ -32,7 +32,7 @@ public class StrikeAbility : AdjustableAbility
         AbilityDamageValues values = default;
         for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
         {
-            CombatObject target = commands.TargetSide.GetObjects(i);
+            CombatObject target = commands.TargetSide[i];
             if (target.IsEnabled && FastBattleValidRoundDistance(commands.Source, target) && CanExecuteMelee(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
@@ -79,7 +79,7 @@ public class StrikeAbility : AdjustableAbility
             if (action is not null)
             {
                 source.Combat.ExecuteCombatAction(action);
-                MeleeRound.Strike strike = round.GetMeleeStrike(strikeIndex);
+                MeleeRound.Strike strike = round[strikeIndex];
                 switch (strike.Side)
                 {
                     case CombatSideIndex.Attacker:

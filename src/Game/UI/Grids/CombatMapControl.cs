@@ -118,7 +118,7 @@ public sealed class CombatMapControl : Component
         ReleaseHexSpriteMap();
         _linkedCombatMap = combat;
         _linkedWorld = world;
-        _linkedPlayers = [.. Enumerable.Range(0, world.Players.Count).Select(world.Players.GetPlayers)];
+        _linkedPlayers = [.. Enumerable.Range(0, world.Players.Count).Select(index => world.Players[index])];
         world.CombatMapDestroyed += world_CombatMapDestroyed;
         combat.TurnChanged += ChangeTurn;
         combat.PlayerChanged += CombatMap_PlayerChanged;

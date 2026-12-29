@@ -1,4 +1,5 @@
 // Translated from GlobalTargetSpells.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI.Groups;
@@ -74,7 +75,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
         if (executeCount == 80)
         {
             MapField mapField = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel);
-            if (ArmyId is not null && !mapField.GetMagicShieldActive())
+            if (ArmyId is not null && !mapField.IsMagicShieldActive())
             {
                 // Validate found the army by this id, and no other event runs until this one ends.
                 (ArmyHexSprite armyHexSprite, int selection) = ArmyId.RetrieveArmy()!.Value;
@@ -84,7 +85,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                 {
                     if ((selection & (1 << unitIndex)) != 0)
                     {
-                        troopObject = armyHexSprite.Army.Units.GetUnit(unitIndex);
+                        troopObject = armyHexSprite.Army.Units[unitIndex];
                         int chance = troopObject.UnitLevel switch
                         {
                             1 => 90,
@@ -134,7 +135,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                         if (visibleForPlayerStrategicMap.SeatedPlayer == source.Player || visibleForPlayerStrategicMap.VisibleForPlayer(Location.X, Location.Y, Location.MapLevel, player: visibleForPlayerStrategicMap.SeatedPlayer))
                         {
                             GamePack engineGamePack = Engine.GamePack;
-                            if (engineGamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(1) is not null)
+                            if (engineGamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ItemOrNull(1) is not null)
                             {
                                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                                 animation.SetImageSequence(engineGamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[1]);
@@ -146,7 +147,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                         if (seatedPlayerStrategicMap.SeatedPlayer == source.Player || seatedPlayerStrategicMap.VisibleForPlayer(location.X, location.Y, location.MapLevel, player: seatedPlayerStrategicMap.SeatedPlayer))
                         {
                             GamePack setImageSequenceGamePack = Engine.GamePack;
-                            if (setImageSequenceGamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(1) is not null)
+                            if (setImageSequenceGamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ItemOrNull(1) is not null)
                             {
                                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                                 animation.SetImageSequence(setImageSequenceGamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[1]);
@@ -166,7 +167,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                             {
                                 if ((selection & (1 << unitIndex)) != 0)
                                 {
-                                    troopObject = armyHexSprite.Army.Units.GetUnit(unitIndex);
+                                    troopObject = armyHexSprite.Army.Units[unitIndex];
                                     _ = movedUnits.AddUnit(troopObject);
                                     ArmyHexSprite? placed = troopObject.Place(location.X, location.Y, mapLevel: location.MapLevel, player: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player)), mode: UnitPlaceModes.None);
                                     placed?.Army.UpdateExploration();

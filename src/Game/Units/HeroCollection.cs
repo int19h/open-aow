@@ -1,9 +1,7 @@
 using System.Collections;
-
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.Magic.Abilities;
-
 using Aow.Rtl;
 
 namespace Aow.Game.Units;
@@ -41,13 +39,8 @@ public readonly struct HeroCollection : IReadOnlyList<Hero>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // Hero.PAS:2407
-    // A caller passes a slot of the list. Another index still reads as null, and a reader that asks
-    // for one asks GetHeroOrNull.
-    public Hero GetHero(int index) => (index >= 0 && index < Count ? this[index] : null)!;
-
     /// <summary>The hero in the slot, or null when the list has no such slot.</summary>
-    public Hero? GetHeroOrNull(int index) => GetHero(index);
+    public Hero? GetHeroOrNull(int index) => this.ItemOrNull(index);
 
     // Hero.PAS:2395
     public Hero? FindHero(int id) => this.Find(id, match: static (sought, hero) => sought == hero.UnitId);

@@ -25,7 +25,7 @@ public class AnimateDeadCombatAction(CustomNode? owner) : ExclusiveCombatSpellCo
             CombatUnit source = combat.CombatData.FindId<CombatUnit>(SourceId)!;
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
             Unit newUnit = new(null) { Holder = CreationHolder() };
-            newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(201));
+            newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(201));
             newUnit.SetPlayer(source.Troop.Player);
             _ = newUnit.ExpandAbility(AbilityId.CombatResurrected);
             newUnit.Activate();

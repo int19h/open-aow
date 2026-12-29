@@ -1,4 +1,5 @@
 // Translated from Storms.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Audio;
 using Aow.Game.Combat;
@@ -23,7 +24,7 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
         (int x, int y) = HexGeometry.HexToPixel(HexX, hexY);
         x = x - pixelXSurface + 8;
         y -= pixelYSurface;
-        ImageSequence? sequence = Engine.GamePack.ImageSequences.GetImageSequence(0);
+        ImageSequence? sequence = Engine.GamePack.ImageSequences.ItemOrNull(0);
         while (sequence is not null)
         {
             int frame = sequence.GetUnloopedFrameIndex(FrameCounter);
@@ -82,7 +83,7 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
             _ = engine.StrategicMap.ChangeTerrain(this, hexX, hexY, mapLevel: hexLevel, radius: 2, changeTerrain: ChangeStormTerrain, terrainChanged: null);
         }
 
-        ImageSequence? sequence = engine.GamePack.ImageSequences.GetImageSequence(0);
+        ImageSequence? sequence = engine.GamePack.ImageSequences.ItemOrNull(0);
         int frame = -1;
         while (sequence is not null && frame == -1)
         {

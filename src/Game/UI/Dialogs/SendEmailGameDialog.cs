@@ -50,17 +50,17 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
         SendEvent = eventValue;
         SendEmailGameEventLog sendEmailGameEventLog = SendEvent;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        Player? player = strategicMap.Players.GetPlayers(SendEvent.SendPlayer);
+        Player? player = strategicMap.Players[SendEvent.SendPlayer];
         EmailAddressEdit.Text = player.PbemSettings.EmailGame.EmailAddress;
         // { Original reuses the resource-string temporary for the formatted text. }
-        string nameEx = strategicMap.Players.GetPlayers(SendEvent.SendPlayer).GetNameWithRace();
+        string nameEx = strategicMap.Players[SendEvent.SendPlayer].GetNameWithRace();
         string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_nextPlayerFormat), arguments: [nameEx]);
         RecipientNameLabel.Text = format;
         if (sendEmailGameEventLog.Mode == 2)
         {
-            string smtpServer = UI.Engine.Registry.GetSmtpServer();
+            string smtpServer = UI.Engine.Registry.ReadSmtpServer();
             AutomatedCheckBox.Checked = !IsEmpty(smtpServer);
-            string fRegistrySmtpServer = UI.Engine.Registry.GetSmtpServer();
+            string fRegistrySmtpServer = UI.Engine.Registry.ReadSmtpServer();
             ManualCheckBox.Checked = IsEmpty(fRegistrySmtpServer);
         }
         else
@@ -100,7 +100,7 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWSendEmailGameDlg.pas:120. The window is open only while it holds its event.
-    public void EmailAddressEditChange() => UI.Engine.StrategicMap.Players.GetPlayers(SendEvent.SendPlayer).PbemSettings.EmailGame.EmailAddress = EmailAddressEdit.Text;
+    public void EmailAddressEditChange() => UI.Engine.StrategicMap.Players[SendEvent.SendPlayer].PbemSettings.EmailGame.EmailAddress = EmailAddressEdit.Text;
 
     // AoWSendEmailGameDlg.pas:125
     public void DlgKeyDown(in int key, ShiftStates shift)

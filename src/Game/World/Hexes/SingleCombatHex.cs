@@ -1,4 +1,5 @@
 // Translated from SingleCombatHex.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
@@ -22,7 +23,7 @@ public class SingleCombatHex(CustomNode? owner) : AbstractHexagon(owner)
         x = imageX;
         TacticalArithmetic.SubtractFrom(ref y, amount: pixelYSurface, procedure: "TSingleCombatHexagon.Show");
         // The hexagon resources of the game set all have image sequences, and the first slot holds one.
-        ImageSequence sequence = base.Resource.ImageSequenceList!.GetImageSequence(0)!;
+        ImageSequence sequence = base.Resource.ImageSequenceList!.ItemOrNull(0)!;
         ImageDraw.Required(sequence.ImageLibrary, index: sequence.ImageIndex).Show(x, y, lockedSurface);
     }
 

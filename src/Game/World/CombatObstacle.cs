@@ -1,10 +1,9 @@
 // Translated from CombatObstacle.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
-
 using Aow.Game.Magic.Abilities;
-
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
@@ -119,7 +118,7 @@ public class CombatObstacle(CustomNode? owner) : MultiHexMapObject(owner)
     public void CreateShadow()
     {
         // The obstacle resources of the game set all have image sequences.
-        if (base.Resource.ImageSequenceList!.GetImageSequence(40) is not null)
+        if (base.Resource.ImageSequenceList!.ItemOrNull(40) is not null)
         {
             if (_shadow is not null)
             {
@@ -163,7 +162,7 @@ public class CombatObstacle(CustomNode? owner) : MultiHexMapObject(owner)
     public void CreateOverlay()
     {
         // The obstacle resources of the game set all have image sequences.
-        if (base.Resource.ImageSequenceList!.GetImageSequence(41) is not null)
+        if (base.Resource.ImageSequenceList!.ItemOrNull(41) is not null)
         {
             if (_overlay is not null)
             {

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
-
 using Aow.Engine.Nodes;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -186,4 +185,8 @@ public static class DelphiListOperations
         }
         while (leftIndex < last);
     }
+
+    /// <summary>The item at the index, or null when the index is outside the list.</summary>
+    public static T? ItemOrNull<T>(this IReadOnlyList<T> items, int index)
+        => index >= 0 && index < items.Count ? items[index] : default;
 }

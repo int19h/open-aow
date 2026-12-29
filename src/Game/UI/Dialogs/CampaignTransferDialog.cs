@@ -689,7 +689,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
             throw new InvalidOperationException("The campaign has no next scenario.");
         }
 
-        CampaignScenario nextScenario = campaign.Scenarios.GetScenario(nextId)
+        CampaignScenario nextScenario = campaign.Scenarios.ItemOrNull(nextId)
             ?? throw new InvalidOperationException("The campaign's next scenario is not in the list.");
         string scenarioFile = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Campaign\\{nextScenario.FileName}");
         (bool Selected, FileLogRecord? Record) selection = campaign.TransferSettings.SetupSelection(scenarioFile);

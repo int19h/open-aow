@@ -366,7 +366,7 @@ public sealed class DroppedObjectReportTests
             Previous = Engine.GamePack.UnitResources;
             _previousFiles = RtlHost.Files;
             CampaignClass = EngineClass.Of<WorldMapCampaign>();
-            Assert.Null(Previous.GetUnitResource(73));
+            Assert.Null(Previous.GetUnitResourceOrNull(73));
             _resources = new UnitResourceList(null) { Holder = Engine };
             UnitResource resource = new(null) { Holder = Engine };
             resource.SetArrayOwner(_resources, index: 73);

@@ -84,7 +84,7 @@ public sealed class MissingSubject636Tests
         using InvariantFlowTests.InstalledSession session = new();
         StrategicMap map = session.Map;
         Spell spell = map.Engine.GamePack.SpellControl[SpellId.FromName(spellName)!.Value];
-        Hero caster = map.Players.GetPlayers(PlayerId.Player1).Leader!;
+        Hero caster = map.Players[PlayerId.Player1].Leader!;
         map.SeatedPlayer = PlayerId.Player1;
         for (int i = map.HeroControl.Count - 1; i >= 0; i--)
         {
@@ -97,7 +97,7 @@ public sealed class MissingSubject636Tests
 
         // One of these comes. The random generator of the map takes it.
         Hero[] heroes = [.. Enumerable.Range(0, count: map.HeroControl.Count).Select(index => map.HeroControl[index]).Where(listed => listed != caster && listed is not Leader)];
-        SetProperty(map.Players.GetPlayers(PlayerId.Player1), name: nameof(Player.BaseHeroJoinLevel), value: 100);
+        SetProperty(map.Players[PlayerId.Player1], name: nameof(Player.BaseHeroJoinLevel), value: 100);
         if (spellName == "CallHero")
         {
             heroes[0].Resurrect();
@@ -108,7 +108,7 @@ public sealed class MissingSubject636Tests
         List<string> shown = [];
         map.ShowingMessage += (_, e) => shown.Add(e.Info.Text);
         MapCoordinate location = caster.Location;
-        MapLevel level = map.MapContainer.GetMapLevel(location.MapLevel);
+        MapLevel level = map.MapContainer[location.MapLevel];
         List<(MapField Field, int Terrain)> terrains = [];
         for (int y = 0; y < level.Height; y++)
         {
@@ -120,7 +120,7 @@ public sealed class MissingSubject636Tests
             }
         }
 
-        PlayerMagicControl magic = map.Players.GetPlayers(PlayerId.Player1).MagicControl;
+        PlayerMagicControl magic = map.Players[PlayerId.Player1].MagicControl;
         magic.SetMana(1_000);
         SpellTokenEvent spellEvent = new(null) { Holder = map.Engine };
         spellEvent.Initialize(spell.SpellId, playerIndex: PlayerId.Player1, sourceId: caster.UnitId, mana: spell.BaseManaCost);
@@ -257,7 +257,7 @@ public sealed class MissingSubject636Tests
         }
 
         // The slider and the list ask the caster for its mana and its place.
-        Assert.False(spellCaster.GetEnoughMana());
+        Assert.False(spellCaster.HasEnoughMana());
         Assert.Null(spellCaster.Source);
     }
 
@@ -346,7 +346,7 @@ public sealed class MissingSubject636Tests
     public void AnEnchantmentOfAPlayerWithoutALeaderHasAnUnknownSource()
     {
         using UnitMapScope scope = new();
-        scope.Map.Players.GetPlayers(PlayerId.Player1).Leader = null;
+        scope.Map.Players[PlayerId.Player1].Leader = null;
         UnitEnchantmentAbility ability = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.Blessed);
         Hero target = NewHero(scope, id: TargetId);
         UnitEnchantment enchantment = new(null) { Holder = EngineFixture.Engine, UnitId = CasterId };

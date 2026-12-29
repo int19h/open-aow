@@ -19,7 +19,7 @@ public sealed partial class Dib16Surface : Surface
     public override int Height => _height;
 
     // GFXE.pas:7001
-    public override PixelFormat GetPixelFormatId() => _pixelFormatId;
+    public override PixelFormat ReadPixelFormatId() => _pixelFormatId;
 
     public new PixelFormat PixelFormatId
     {

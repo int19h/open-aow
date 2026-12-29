@@ -1,4 +1,5 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Commands;
 using Aow.Game.Net;
@@ -17,7 +18,7 @@ public sealed class DispelMagicAbilityUnitSelector(EngineObject creator) : UnitS
     public override bool Select()
     {
         // Another player's event can end the caster while the window is open (deviations.md section 141).
-        if (SourceUnit is { IsInPlay: true } source && CanSelect().IsAllowed && !Creator.Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (SourceUnit is { IsInPlay: true } source && CanSelect().IsAllowed && !Creator.Engine.StrategicMap.Players[source.Player].IsBusy)
         {
             int unitIndex = 0;
             Troop? target = null;
@@ -25,7 +26,7 @@ public sealed class DispelMagicAbilityUnitSelector(EngineObject creator) : UnitS
             {
                 if ((Selection & (1 << unitIndex)) != 0)
                 {
-                    target = Units.GetUnit(unitIndex);
+                    target = Units.ItemOrNull(unitIndex);
                 }
 
                 unitIndex += 1;

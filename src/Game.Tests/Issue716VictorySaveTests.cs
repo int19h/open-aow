@@ -24,9 +24,9 @@ public sealed class Issue716VictorySaveTests
         run.Map.MapName = "Valley";
         run.Map.AlliedVictory = false;
         run.Map.Players.SetNumberOfPlayers(2);
-        Player independent = run.Map.Players.GetPlayers(PlayerId.Independent);
-        Player winner = run.Map.Players.GetPlayers(PlayerId.Player1);
-        Player other = run.Map.Players.GetPlayers(PlayerId.Player2);
+        Player independent = run.Map.Players[PlayerId.Independent];
+        Player winner = run.Map.Players[PlayerId.Player1];
+        Player other = run.Map.Players[PlayerId.Player2];
         independent.PlayerType = PlayerType.Independent;
         independent.Status = PlayerStatus.Idle;
         winner.PlayerType = PlayerType.Human;

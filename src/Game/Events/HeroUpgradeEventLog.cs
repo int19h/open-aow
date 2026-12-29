@@ -63,13 +63,13 @@ public partial class HeroUpgradeEventLog(CustomNode? owner, EngineObject holder)
             if (hero.UpgradePending)
             {
                 bool executeNow = trigger == ExecuteTrigger.User;
-                executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
-                executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
+                executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Turn && Engine.Registry.ReadClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
+                executeNow = executeNow || (strategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.ReadSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroUpgrade));
                 return executeNow && base.Execute(isImmediate, trigger, done);
             }
             else
             {
-                if (Engine.StrategicMap.Players.GetPlayers(hero.Player).Day == UpgradeDay)
+                if (Engine.StrategicMap.Players[hero.Player].Day == UpgradeDay)
                 {
                     string canOnlyUpgradeHeroOnce = AbilityRules.TranslateResourceString(Engine, text: s_canOnlyUpgradeHeroOnceText);
                     Engine.StrategicMap.ShowWarning(canOnlyUpgradeHeroOnce);

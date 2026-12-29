@@ -17,7 +17,7 @@ public sealed class FileDialogSortTests
     {
         WithDialog((dialog, settingsDirectory) =>
         {
-            Assert.False(EngineFixture.Engine.Registry.GetFileDialogSortByDate());
+            Assert.False(EngineFixture.Engine.Registry.ReadFileDialogSortByDate());
             Assert.True(RtlHost.Files.SetCurrentDirectory("one"));
             dialog.FindFiles();
             Assert.Equal(["alpha", "beta", "aaa.asg", "zzz.asg"], Names(dialog.FileList));
@@ -25,7 +25,7 @@ public sealed class FileDialogSortTests
             Assert.DoesNotContain("note.txt", collection: Names(dialog.FileList));
             Assert.Equal(-1, dialog.FileList.Selected);
 
-            EngineFixture.Engine.Registry.SetFileDialogSortByDate(true);
+            EngineFixture.Engine.Registry.WriteFileDialogSortByDate(true);
             dialog.FileList.Selected = 0;
             dialog.FindFiles();
             Assert.Equal(["alpha", "beta", "zzz.asg", "aaa.asg"], Names(dialog.FileList));
@@ -40,7 +40,7 @@ public sealed class FileDialogSortTests
 
             RtlHost.Settings = new JsonSettingsStore(settingsDirectory);
             EngineFixture.Engine.Registry = new GameSettings();
-            Assert.True(EngineFixture.Engine.Registry.GetFileDialogSortByDate());
+            Assert.True(EngineFixture.Engine.Registry.ReadFileDialogSortByDate());
             Assert.True(RtlHost.Files.SetCurrentDirectory("..\\one"));
             dialog.FindFiles();
             Assert.Equal(["alpha", "beta", "zzz.asg", "aaa.asg"], Names(dialog.FileList));
@@ -111,7 +111,7 @@ public sealed class FileDialogSortTests
     {
         WithDialog((dialog, _) =>
         {
-            EngineFixture.Engine.Registry.SetFileDialogSortByDate(true);
+            EngineFixture.Engine.Registry.WriteFileDialogSortByDate(true);
             dialog.Mode = 2;
             dialog.FileNameEdit.Text = "valley.map";
             dialog.SaveFileNameEdit.Text = "stale.asg";

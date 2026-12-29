@@ -41,7 +41,7 @@ public class PoisonPlantSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTo
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 MapField mapField = level.GetField(walk.X, walk.Y);
-                if (Engine.GamePack.SpellControl.GetSpell<GlobalTargetSpell>(SpellId.PoisonPlants).ValidTargetMapField(mapField) && mapField.GetArmyHexSprite() is null)
+                if (Engine.GamePack.SpellControl.GetSpell<GlobalTargetSpell>(SpellId.PoisonPlants).ValidTargetMapField(mapField) && mapField.FindArmyHexSprite() is null)
                 {
                     mapField.RestoreTerrain();
                     PoisonPlant plant = resource.CreateResourceUser<PoisonPlant>();

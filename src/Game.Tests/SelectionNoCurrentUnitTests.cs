@@ -86,14 +86,14 @@ public sealed class SelectionNoCurrentUnitTests
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
         Assert.Equal(2, selection.MoveSettingsList.Count);
         Assert.Null(selection.CurrentMove);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[0].Path.Count > 1);
         destroyed.Dispose();
         Assert.Equal(1, selection.MoveSettingsList.Count);
         Assert.Equal(0, selection.CurrentMove);
         Assert.Same(survivor, selection.ArmyHexSprite);
         Assert.Same(selection, arena.Map.Mouse.Capture);
         arena.Map.Keyboard.KeyDown(77, shift: ShiftStates.None);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count == 0);
+        Assert.True(selection.MoveSettingsList[0].Path.Count == 0);
     }
 
     [Fact]
@@ -243,7 +243,7 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Same(selection, arena.Map.Mouse.Capture);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 0);
+        Assert.True(selection.MoveSettingsList[0].Path.Count > 0);
     }
 
     [Fact]
@@ -259,8 +259,8 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Same(selection, arena.Map.Mouse.Capture);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 1);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(1).Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[0].Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[1].Path.Count > 1);
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public sealed class SelectionNoCurrentUnitTests
         arena.DragRectangle(startX: 6, startY: 6, endX: 12, endY: 10);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
         int index = selection.MoveSettingsList.IndexOfMoveObject(first);
-        MovePath otherPath = selection.MoveSettingsList.GetMoveSettings(1 - index).Path;
+        MovePath otherPath = selection.MoveSettingsList[1 - index].Path;
         Assert.True(otherPath.Count > 1);
         // The marks of the other unit are on the map when the path of a unit without its troop fails.
         first.Unit.SetUnit(null);
@@ -298,9 +298,9 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Same(selection, arena.Map.Mouse.Capture);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 1);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(1).Path.Count > 1);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(2).Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[0].Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[1].Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[2].Path.Count > 1);
     }
 
     [Fact]
@@ -316,7 +316,7 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Same(selection, arena.Map.Mouse.Capture);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[0].Path.Count > 1);
     }
 
     [Fact]
@@ -332,8 +332,8 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Same(selection, arena.Map.Mouse.Capture);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 1);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(1).Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[0].Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[1].Path.Count > 1);
     }
 
     [Fact]
@@ -350,9 +350,9 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Same(selection, arena.Map.Mouse.Capture);
         arena.Click(x: 9, y: 10, shift: ShiftStates.None);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 1);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(1).Path.Count > 1);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(2).Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[0].Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[1].Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[2].Path.Count > 1);
     }
 
     [Fact]
@@ -385,7 +385,7 @@ public sealed class SelectionNoCurrentUnitTests
         using StrategicArena arena = new();
         (ArmyHexSprite builderSprite, Troop pioneer) = arena.PlaceArmyWithTroop(x: 8, y: 8);
         SelectedArmy selection = arena.Map.SelectedArmy;
-        Player player = arena.Map.Players.GetPlayers(PlayerId.Player1) ?? throw new InvalidOperationException("Player is null.");
+        Player player = arena.Map.Players.FindPlayer(PlayerId.Player1) ?? throw new InvalidOperationException("Player is null.");
         player.SetGems(100);
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
         Assert.Same(builderSprite, selection.ArmyHexSprite);
@@ -397,9 +397,9 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.True(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Same(selection, arena.Map.Mouse.Capture);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[0].Path.Count > 1);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
-        Assert.Empty(selection.MoveSettingsList.GetMoveSettings(0).Path);
+        Assert.Empty(selection.MoveSettingsList[0].Path);
         Assert.False(selection.Status.Contains(MoveSelectorStatuses.Activated));
         Assert.Null(arena.Map.Mouse.Capture);
     }
@@ -466,9 +466,9 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.Equal(-1, army.Units.IndexOfId(pioneer.UnitId));
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
         Assert.Equal(SelectedArmyMode.Default, ReadMode(selection));
-        Assert.True(selection.MoveSettingsList.GetMoveSettings(0).Path.Count > 1);
+        Assert.True(selection.MoveSettingsList[0].Path.Count > 1);
         arena.Click(x: 9, y: 8, shift: ShiftStates.None);
-        Assert.Empty(selection.MoveSettingsList.GetMoveSettings(0).Path);
+        Assert.Empty(selection.MoveSettingsList[0].Path);
         Assert.Equal(SelectedArmyMode.Default, ReadMode(selection));
     }
 
@@ -608,7 +608,7 @@ public sealed class SelectionNoCurrentUnitTests
             communication.Setup(strategicMap.Players.Count);
             for (int i = 0; i < strategicMap.Players.Count; i++)
             {
-                Player player = strategicMap.Players.GetPlayers(i) ?? throw new InvalidOperationException("Player is null.");
+                Player player = strategicMap.Players[i] ?? throw new InvalidOperationException("Player is null.");
                 communication.SetConnectionMode(mode: player.PlayerType == PlayerType.Human ? ConnectionMode.Local : ConnectionMode.Global, index: PlayerId.FromInt32(i));
             }
 
@@ -716,7 +716,7 @@ public sealed class SelectionNoCurrentUnitTests
             communication.Setup(Map.Players.Count);
             for (int i = 0; i < Map.Players.Count; i++)
             {
-                Player player = Map.Players.GetPlayers(i) ?? throw new InvalidOperationException("Player is null.");
+                Player player = Map.Players[i] ?? throw new InvalidOperationException("Player is null.");
                 communication.SetConnectionMode(mode: player.PlayerType == PlayerType.Human ? ConnectionMode.Local : ConnectionMode.Global, index: PlayerId.FromInt32(i));
             }
 

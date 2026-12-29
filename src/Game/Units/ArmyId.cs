@@ -29,7 +29,7 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
         bool result;
         if (Location.IsPlaced)
         {
-            ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindArmyHexSprite();
             if (armyHexSprite is not null && armyHexSprite.Army.Player == Player)
             {
                 int idIndex = UnitIds.Count;
@@ -62,7 +62,7 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
             return null;
         }
 
-        ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindArmyHexSprite();
         if (armyHexSprite is null || armyHexSprite.Army.Player != Player)
         {
             return null;

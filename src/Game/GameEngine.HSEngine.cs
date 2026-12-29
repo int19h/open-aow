@@ -92,7 +92,7 @@ public partial class GameEngine : OwningNode
         {
             for (int i = 0; i < container.LevelCount; i++)
             {
-                _ = container.GetMapLevel(i).ValidateMapBeforeChildren(report);
+                _ = container[i].ValidateMapBeforeChildren(report);
             }
         }
 

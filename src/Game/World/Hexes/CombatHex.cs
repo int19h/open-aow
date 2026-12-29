@@ -1,4 +1,5 @@
 // Translated from CombatHex.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
@@ -70,7 +71,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
             pixelX = imageX;
             TacticalArithmetic.SubtractFrom(ref pixelY, amount: pixelYSurface, procedure: "TCombatHexagon.Show");
             // The hexagon resources of the game set all have image sequences, and the first slot holds one.
-            CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList!.GetImageSequence(0)!.ImageLibrary;
+            CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList![0]!.ImageLibrary;
             ImageDraw.Required(imageLibrary, index: _imageVariant).Show(pixelX, pixelY, lockedSurface);
             imageLibrary = GetResource<Resource>().TransitionLibrary;
             for (int side = 1; side <= 3; side++)
@@ -250,10 +251,10 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
         public override LibraryImage? GetCellImage()
         {
             LibraryImage? result = null;
-            if (ImageSequenceList is not null && ImageSequenceList.Count > 0 && ImageSequenceList.GetImageSequence(0) is not null)
+            if (ImageSequenceList is not null && ImageSequenceList.Count > 0 && ImageSequenceList.ItemOrNull(0) is not null)
             {
                 // The test above found the sequence. A library file that is not there links no library.
-                result = ImageSequenceList.GetImageSequence(0)!.ImageLibraryOrNull?.GetSafe(10);
+                result = ImageSequenceList[0]!.ImageLibraryOrNull?.GetSafe(10);
             }
 
             result ??= base.GetCellImage();

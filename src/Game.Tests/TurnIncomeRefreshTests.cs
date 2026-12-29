@@ -82,10 +82,10 @@ public sealed class TurnIncomeRefreshTests
         {
             _map = map;
             _mapScope = mapScope;
-            _previousAutoSave = EngineFixture.Engine.Registry.GetAutoSave();
+            _previousAutoSave = EngineFixture.Engine.Registry.ReadAutoSave();
             _previousSound = AudioHost.SoundSystem;
             AudioHost.SoundSystem = null;
-            EngineFixture.Engine.Registry.SetAutoSave(false);
+            EngineFixture.Engine.Registry.WriteAutoSave(false);
             Player = player;
             FreshIncome = (city.GetCropCount() * 2) + (city.Size * 5);
             StaleIncome = FreshIncome + DelphiRounding.Round(FreshIncome * 0.25);
@@ -103,7 +103,7 @@ public sealed class TurnIncomeRefreshTests
                 communication.Setup(map.Players.Count);
                 for (int i = 0; i < map.Players.Count; i++)
                 {
-                    Player? seated = map.Players.GetPlayers(i);
+                    Player? seated = map.Players[i];
                     communication.SetConnectionMode(
                         mode: seated?.PlayerType == PlayerType.Human ? ConnectionMode.Local : ConnectionMode.Global,
                         index: PlayerId.FromInt32(i));
@@ -144,7 +144,7 @@ public sealed class TurnIncomeRefreshTests
                 map.Day = 2;
                 map.DayLimit = 0;
                 map.RequestCombatType = false;
-                Player player = map.Players.GetPlayers(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
+                Player player = map.Players.FindPlayer(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
                 player.PlayerType = PlayerType.Human;
                 player.Status = PlayerStatus.Playing;
                 map.Players.Update();
@@ -197,7 +197,7 @@ public sealed class TurnIncomeRefreshTests
             {
                 _mapScope.Dispose();
                 AudioHost.SoundSystem = _previousSound;
-                EngineFixture.Engine.Registry.SetAutoSave(_previousAutoSave);
+                EngineFixture.Engine.Registry.WriteAutoSave(_previousAutoSave);
             }
         }
     }

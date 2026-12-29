@@ -248,13 +248,13 @@ public sealed class PortReview578Tests
             using TacticalBattleUnit lockedUnit = new(null) { Holder = EngineFixture.Engine, MovePoints = 20, Combat = combat };
             lockedUnit.SetUnit(lockedTroop);
             lockedUnit.SetCombatPlayer(new CombatPlayerId(0));
-            Assert.True(lockedUnit.GetLocked());
+            Assert.True(lockedUnit.IsLocked());
 
             using Troop freeTroop = new(null) { Holder = EngineFixture.Engine };
             using TacticalBattleUnit freeUnit = new(null) { Holder = EngineFixture.Engine, MovePoints = 20, Combat = combat };
             freeUnit.SetUnit(freeTroop);
             freeUnit.SetCombatPlayer(new CombatPlayerId(0));
-            Assert.False(freeUnit.GetLocked());
+            Assert.False(freeUnit.IsLocked());
 
             PlacedUnitHexSprite nearLockedSprite = new(null, hexX: 1, hexY: 1) { Holder = EngineFixture.Engine };
             nearLockedSprite.Initialize(lockedUnit);
@@ -266,8 +266,8 @@ public sealed class PortReview578Tests
             // Put the farther unit first so ExecuteMoveSelection visibly reorders the nearest locked unit to index 0.
             _ = control.AddUnit(farFreeSprite);
             _ = control.AddUnit(nearLockedSprite);
-            _ = control.MoveSettingsList.GetMoveSettings(0).Path.AddMapCoordinate(3, 3, mapLevel: 0);
-            _ = control.MoveSettingsList.GetMoveSettings(1).Path.AddMapCoordinate(2, 2, mapLevel: 0);
+            _ = control.MoveSettingsList[0].Path.AddMapCoordinate(3, 3, mapLevel: 0);
+            _ = control.MoveSettingsList[1].Path.AddMapCoordinate(2, 2, mapLevel: 0);
             control.SetCurrentMove(null);
             Assert.Null(control.TacticalBattleUnitHexSprite);
 
@@ -278,9 +278,9 @@ public sealed class PortReview578Tests
 
             control.MouseDownEvent(combatMap.Mouse, e: EventArgs.Empty);
 
-            Assert.Same(nearLockedSprite, control.MoveSettingsList.GetMoveSettings(0).MoveObject);
-            Assert.Empty(control.MoveSettingsList.GetMoveSettings(0).Path);
-            Assert.Empty(control.MoveSettingsList.GetMoveSettings(1).Path);
+            Assert.Same(nearLockedSprite, control.MoveSettingsList[0].MoveObject);
+            Assert.Empty(control.MoveSettingsList[0].Path);
+            Assert.Empty(control.MoveSettingsList[1].Path);
         }
         finally
         {
@@ -481,7 +481,7 @@ public sealed class PortReview578Tests
             RtlHost.Files = new PhysicalFileSystem();
             RtlHost.Settings = new MemorySettingsStore();
             EngineFixture.Engine.StartupDirectory = tempRoot + Path.DirectorySeparatorChar;
-            EngineFixture.Engine.Registry.SetLanguage(GameSettings.Language.English);
+            EngineFixture.Engine.Registry.WriteLanguage(GameSettings.Language.English);
 
             using GamePack pack = CreateMinimalPack();
             using IDisposable packScope = EngineFixture.UsePack(pack);

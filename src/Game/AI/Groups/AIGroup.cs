@@ -304,7 +304,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
             AIGroup? group = troop.Group;
             _ = (group?.DeleteUnit(troop));
 
-            if (troop.UnitId != StoredTransporterId || !troop.GetTransporter())
+            if (troop.UnitId != StoredTransporterId || !troop.IsTransporter())
             {
                 _ = AddChild(troop);
                 if (StoredLeaderId == -1)
@@ -399,7 +399,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         using AIGroupHold hold = Hold();
         for (int i = units.Count - 1; i >= 0; i--)
         {
-            _ = AddUnit(units.GetUnit(i));
+            _ = AddUnit(units[i]);
         }
 
         return true;
@@ -469,12 +469,12 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     public int GetProcessPriority() => Units.Count + (ProcessPriority << 16);
 
     // AIGroup.pas:171
-    public bool GetAdjacent()
+    public bool HasAdjacentArmy()
     {
         MapCoordinateList locations = [];
         for (int i = Units.Count - 1; i >= 0; i--)
         {
-            MapCoordinate unitLocation = Units.GetUnit(i).Location;
+            MapCoordinate unitLocation = Units[i].Location;
             int x = unitLocation.X;
             int y = unitLocation.Y;
             int mapLevel = unitLocation.MapLevel;
@@ -511,7 +511,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     {
         if (GoldBudget > 0 || ManaBudget > 0)
         {
-            _ = Engine.StrategicMap.Players.GetPlayers(Player).AIBudget.ReturnExpense(GoldBudget, mana: ManaBudget);
+            _ = Engine.StrategicMap.Players[Player].AIBudget.ReturnExpense(GoldBudget, mana: ManaBudget);
             GoldBudget = 0;
             ManaBudget = 0;
         }
@@ -523,8 +523,8 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         int missingGold = gold - GoldBudget;
         int missingMana = mana - ManaBudget;
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player? player = strategicMap.Players.GetPlayers(Player);
-        return strategicMap.Players.GetPlayers(Player).AIBudget.RequestBudgetExpense(missingGold, mana: missingMana, budget: player.AIBudget.DefaultBudget, usePool: true);
+        Player? player = strategicMap.Players[Player];
+        return strategicMap.Players[Player].AIBudget.RequestBudgetExpense(missingGold, mana: missingMana, budget: player.AIBudget.DefaultBudget, usePool: true);
     }
 
     // AIGroup.pas:243
@@ -535,8 +535,8 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         {
             ReturnTargetExpense();
             StrategicMap strategicMap = Engine.StrategicMap;
-            Player? player = strategicMap.Players.GetPlayers(Player);
-            result = strategicMap.Players.GetPlayers(Player).AIBudget.BudgetExpenseMade(gold, mana, budget: player.AIBudget.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
+            Player? player = strategicMap.Players[Player];
+            result = strategicMap.Players[Player].AIBudget.BudgetExpenseMade(gold, mana, budget: player.AIBudget.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
             if (result)
             {
                 GoldBudget = gold;
@@ -739,7 +739,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
         if (playerNumber != -1)
         {
-            _ = Engine.StrategicMap.Players.GetPlayers(playerNumber).AIGroups.AddChild(this);
+            _ = Engine.StrategicMap.Players[playerNumber].AIGroups.AddChild(this);
         }
 
         Leader = Units.FindId(StoredLeaderId);
@@ -759,7 +759,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
         if (playerNumber != -1)
         {
-            _ = Engine.StrategicMap.Players.GetPlayers(playerNumber).AIGroups.RemoveChild(this);
+            _ = Engine.StrategicMap.Players[playerNumber].AIGroups.RemoveChild(this);
         }
     }
 

@@ -80,14 +80,14 @@ public sealed class SmallImageDrawTests
             }
 
             StrategicMap map = form.UI.Engine.StrategicMap;
-            Hero leader = map.Players.GetPlayers(map.SeatedPlayer)!.Leader!;
+            Hero leader = map.Players[map.SeatedPlayer]!.Leader!;
             Army army = (Army)leader.Owner!;
             foreach (Hero hero in Enumerable.Range(0, count: map.HeroControl.Count).Select(index => map.HeroControl[index]).Where(static listed => listed is not Leader && listed.Owner is null).Take(3).ToArray())
             {
                 Assert.True(army.AddUnit(hero));
             }
 
-            int[] unitIds = [.. Enumerable.Range(0, count: army.Units.Count).Select(index => army.Units.GetUnit(index).UnitId)];
+            int[] unitIds = [.. Enumerable.Range(0, count: army.Units.Count).Select(index => army.Units[index].UnitId)];
             Assert.True(unitIds.Length > 1);
             form.UI.NewTurnDialog.Window.Visible = false;
             Draw(form, window: form.UI.ScannerWindow.MainWindow);
@@ -139,17 +139,17 @@ public sealed class SmallImageDrawTests
         static (form, army, unitIds) =>
         {
             HealingUnitSelector selector = new(form.UI.Engine);
-            selector.Setup(army.Units.GetUnit(0), units: army.Units);
-            UnitSelectionActivation request = new(null) { Holder = form.UI.Engine, Unit = army.Units.GetUnit(0), UnitSelector = selector };
+            selector.Setup(army.Units.GetUnitOrNull(0), units: army.Units);
+            UnitSelectionActivation request = new(null) { Holder = form.UI.Engine, Unit = army.Units.GetUnitOrNull(0), UnitSelector = selector };
             form.UI.UnitSelectionDialog.Execute(request);
             Draw(form, window: form.UI.UnitSelectionDialog.Window);
         },
         static (form, army, unitIds) =>
         {
-            UnitSpellCaster caster = new(null) { Holder = form.UI.Engine, CasterUnit = army.Units.GetUnit(0), CasterSpellId = SpellId.Bless, ValidSelection = 1 };
+            UnitSpellCaster caster = new(null) { Holder = form.UI.Engine, CasterUnit = army.Units.GetUnitOrNull(0), CasterSpellId = SpellId.Bless, ValidSelection = 1 };
             for (int i = 0; i < army.Units.Count; i++)
             {
-                _ = caster.TargetUnits.AddUnit(army.Units.GetUnit(i));
+                _ = caster.TargetUnits.AddUnit(army.Units[i]);
             }
 
             MapEvents.ShowUnitSpellCaster(form.UI.CastUnitSpellDialog, caster: caster);
@@ -162,8 +162,8 @@ public sealed class SmallImageDrawTests
             Draw(form, window: realm.Window);
             // No tab of the window leads to its party list, so the row is drawn directly, half past
             // the bottom of the surface and wholly past it.
-            ArmyCollection armies = form.UI.Engine.StrategicMap.Players.GetPlayers(form.UI.Engine.StrategicMap.SeatedPlayer).Armies;
-            int row = Enumerable.Range(0, count: armies.Count).First(index => armies.GetArmy(index) == army);
+            ArmyCollection armies = form.UI.Engine.StrategicMap.Players[form.UI.Engine.StrategicMap.SeatedPlayer].Armies;
+            int row = Enumerable.Range(0, count: armies.Count).First(index => armies[index] == army);
             DataSurface surface = new(64, 64, pixelFormatId: PixelFormat.Rgb555, palette: null);
             SurfaceLock surfaceLock = surface.Lock();
             Assert.True(surfaceLock.Result >= 0);
@@ -175,7 +175,7 @@ public sealed class SmallImageDrawTests
         },
         static (form, army, unitIds) =>
         {
-            form.UI.Engine.StrategicMap.SelectedArmy.Select(army.GetArmyHexSprite());
+            form.UI.Engine.StrategicMap.SelectedArmy.Select(army.FindArmyHexSprite());
             Draw(form, window: form.UI.ControlWindow.MainWindow);
         },
     ];

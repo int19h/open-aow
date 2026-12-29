@@ -42,7 +42,7 @@ internal static class RandomUnits
                 int index = indexes.GetUnitIndex(generator.Next(indexes.Count));
                 if (index != -1)
                 {
-                    testUnit.SetUnitResource(gamePack.UnitResources.GetUnitResource(index));
+                    testUnit.SetUnitResource(gamePack.UnitResources.GetUnitResourceOrNull(index));
                     if (CanUse(testUnit))
                     {
                         if (testUnit.GetObtainValue() + result > budget)
@@ -56,7 +56,7 @@ internal static class RandomUnits
                                 index = indexes.GetUnitIndex(generator.Next(indexes.Count));
                                 if (index != -1 && index != bestIndex)
                                 {
-                                    testUnit.SetUnitResource(gamePack.UnitResources.GetUnitResource(index));
+                                    testUnit.SetUnitResource(gamePack.UnitResources.GetUnitResourceOrNull(index));
                                     if (CanUse(testUnit))
                                     {
                                         int difference = Math.Abs(testUnit.GetObtainValue() - (budget - result));
@@ -75,7 +75,7 @@ internal static class RandomUnits
                         }
 
                         Unit unit = new(null) { Holder = units.Holder };
-                        unit.SetUnitResource(gamePack.UnitResources.GetUnitResource(index));
+                        unit.SetUnitResource(gamePack.UnitResources.GetUnitResourceOrNull(index));
                         _ = units.AddUnit(unit);
                         result += unit.GetObtainValue();
                         tries = 50;

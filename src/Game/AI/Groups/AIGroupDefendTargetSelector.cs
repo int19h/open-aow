@@ -68,15 +68,15 @@ public class AIGroupDefendTargetSelector : AIGroupTask
                 {
                     _ = _control.Group.SetupTarget(null, targetType: AIGroupTargetStatus.Idle, mode: 0);
                     _control.SetupME();
-                    AIGroupControlTarget firstTarget = _targets.GetTargets(0);
+                    AIGroupControlTarget firstTarget = _targets[0];
                     if (firstTarget.Location == _control.Location)
                     {
                         _control.MoveExecutor.Mode &= ~AIMoveExecutorModes.Adjacent;
                     }
 
-                    AIGroupControlTarget targetForLevel = _targets.GetTargets(0);
-                    AIGroupControlTarget targetForY = _targets.GetTargets(0);
-                    AIGroupControlTarget targetForX = _targets.GetTargets(0);
+                    AIGroupControlTarget targetForLevel = _targets[0];
+                    AIGroupControlTarget targetForY = _targets[0];
+                    AIGroupControlTarget targetForX = _targets[0];
                     _control.ExecuteME(targetForX.Location.X, targetForY.Location.Y, mapLevel: targetForLevel.Location.MapLevel);
                     Enter(Step.Finish);
                 }
@@ -192,7 +192,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
         AITargetInfo targetInfoForRelation = _selector.TargetInfo;
         targetInfoForRelation.IndependentRelation = (sbyte)control.Group.IndependentRelation;
         _selector.TargetInfo = targetInfoForRelation;
-        switch (Engine.StrategicMap.Players.GetPlayers(control.Group.Player).PlayerType)
+        switch (Engine.StrategicMap.Players[control.Group.Player].PlayerType)
         {
             case PlayerType.Cpu2:
                 _mode |= Modes.CalculateMovePathBfs;

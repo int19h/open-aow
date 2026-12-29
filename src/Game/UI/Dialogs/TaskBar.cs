@@ -143,7 +143,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             return;
         }
 
-        if (!strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).SingleProcessCycle)
+        if (!strategicMap.Players[strategicMap.SeatedPlayer].SingleProcessCycle)
         {
             bool endTurn = strategicMap.EndTurn();
             WorldTurnButton.Checked = endTurn;
@@ -164,9 +164,9 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             int position = 0;
             for (int playerIndex = 0, last = strategicMap.Players.Count - 1; playerIndex <= last; playerIndex++)
             {
-                if (strategicMap.Players.GetPlayers(playerIndex).Status == PlayerStatus.Playing)
+                if (strategicMap.Players[playerIndex].Status == PlayerStatus.Playing)
                 {
-                    int race = strategicMap.Players.GetPlayers(playerIndex).PlayerRace ?? RaceNumber.Independents;
+                    int race = strategicMap.Players[playerIndex].PlayerRace ?? RaceNumber.Independents;
                     ImageDraw.Required(UI.Graphics.TaskBar, index: race + 32).ShowClipped(PlayerIndicatorFrame.WinLeft + 3 + (position * 5), PlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
                     if (strategicMap.PlayMode == PlayMode.Turn)
                     {
@@ -178,7 +178,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
                     }
                     else
                     {
-                        if (strategicMap.Players.GetPlayers(playerIndex).SingleProcessCycle)
+                        if (strategicMap.Players[playerIndex].SingleProcessCycle)
                         {
                             ImageDraw.Required(UI.Graphics.TaskBar, index: 50).ShowClipped(PlayerIndicatorFrame.WinLeft + 2 + (position * 5), PlayerIndicatorFrame.WinTop + 11, lockedSurface: surface);
                         }
@@ -239,7 +239,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
         {
             CombatPlayerId combatPlayer = combatMap.Combat.CombatData.TurnOrder[i];
             TacticalBattlePlayer player = combatMap.Players.GetPlayers(combatPlayer);
-            int race = UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace ?? RaceNumber.Independents;
+            int race = UI.Engine.StrategicMap.Players[player.Player].PlayerRace ?? RaceNumber.Independents;
             ImageDraw.Required(UI.Graphics.TaskBar, index: race + 32).ShowClipped(CombatPlayerIndicatorFrame.WinLeft + 3 + (position * 5), CombatPlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
             if (combatPlayer == combatMap.CurrentCombatPlayer)
             {

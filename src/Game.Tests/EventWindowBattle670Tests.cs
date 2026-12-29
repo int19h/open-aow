@@ -116,8 +116,8 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         foreach ((bool requestsCombatType, bool isOn) in cases)
         {
             map.RequestCombatType = requestsCombatType;
-            WindowPopupEvents events = ui.Engine.Registry.GetClassicWindowPopupEvents();
-            ui.Engine.Registry.SetClassicWindowPopupEvents(isOn ? events | WindowPopupEvents.Rebellion : events & ~WindowPopupEvents.Rebellion);
+            WindowPopupEvents events = ui.Engine.Registry.ReadClassicWindowPopupEvents();
+            ui.Engine.Registry.WriteClassicWindowPopupEvents(isOn ? events | WindowPopupEvents.Rebellion : events & ~WindowPopupEvents.Rebellion);
             (ArmyHexSprite army, _) = PlaceArmies(map, human, computer: PlayerId.Independent);
 
             // A party deserts inside the start of a turn, where the map is synchronized.
@@ -132,7 +132,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
             }
 
             Run(form, count: 5);
-            EventLogbook book = map.Players.GetPlayers(human).EventLogbook;
+            EventLogbook book = map.Players[human].EventLogbook;
             ArmyInfoEventLog filed = Enumerable.Range(0, count: book.Count).Select(index => book[index]).OfType<ArmyInfoEventLog>().Last();
             bool isOpen = ui.ArmyInfoDialog.Window.Visible;
             _ = report.AppendLine($"hot seat={requestsCombatType} option={isOn} triggers={filed.Triggers} window={isOpen}");
@@ -245,7 +245,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         // A fast battle has no map of its own and holds nothing.
         QueueDamage(map, text: "Fast", reported: reported);
         Run(form, count: 5);
-        ui.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
+        ui.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
         (ArmyHexSprite defender, ArmyHexSprite attacker) = PlaceEnemies(map);
         Attack(map, attacker: attacker, target: defender);
         Run(form, count: 40);
@@ -317,7 +317,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         StrategicMap map = ui.Engine.StrategicMap;
         PlayerId human = map.SeatedPlayer!.Value;
         PlayerId other = Computer(map);
-        Player player = map.Players.GetPlayers(human);
+        Player player = map.Players[human];
         List<string> reported = [];
 
         // A hero offer spends nothing while it waits, and it is gone when another player hired the hero.
@@ -361,7 +361,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         AssertReopensUntil("Upgrade", window: UpgradeWindow, make: NewUpgrade, end: () => hero.UpgradePending = false, restore: static () => { });
 
         // A proposal waits for the answer until its sender leaves the game.
-        Player sender = map.Players.GetPlayers(other);
+        Player sender = map.Players[other];
         PlayerStatus status = sender.Status;
         AssertReopensUntil("Peace", window: RelationsWindow, make: NewPeaceOffer, end: () => sender.Status = PlayerStatus.Terminated, restore: () => sender.Status = status);
 
@@ -424,7 +424,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
             QueueDamage(map, text: "First", reported: reported);
             QueueMessage(map, text: "Second", reported: reported);
             Run(form, count: 5);
-            ui.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
+            ui.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
             (ArmyHexSprite defender, ArmyHexSprite attacker) = PlaceEnemies(map);
             Attack(map, attacker: defender, target: attacker);
             WaitForBattle(form, report: report);
@@ -468,11 +468,11 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         WaitForBattle(form, report: report);
         Assert.Equal(human, actual: map.SeatedPlayer);
         List<string> seen = [];
-        ArmyEventLog damage = NewDamage(map, army: map.Players.GetPlayers(human).Armies.GetArmy(0), text: "Damage");
+        ArmyEventLog damage = NewDamage(map, army: map.Players[human].Armies[0], text: "Damage");
         map.SynchronizeBegin();
         try
         {
-            map.Players.GetPlayers(human).EventLogbook.AddEvent(damage);
+            map.Players[human].EventLogbook.AddEvent(damage);
         }
         finally
         {
@@ -534,7 +534,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
 
         // Hot seat, where the end of a battle also asks for the player whose turn continues.
         map.RequestCombatType = true;
-        ui.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
+        ui.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
         List<string> reported = [];
         QueueDamage(map, text: "First", reported: reported);
         QueueMessage(map, text: "Second", reported: reported);
@@ -613,7 +613,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
 
     private static void QueueDamage(StrategicMap map, string text, List<string> reported)
     {
-        Army army = map.Players.GetPlayers(map.SeatedPlayer).Armies.GetArmy(0);
+        Army army = map.Players[map.SeatedPlayer].Armies[0];
         Queue(map, log: NewDamage(map, army: army, text: text), text: text, reported: reported);
     }
 
@@ -625,7 +625,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
     }
 
     private static PlayerId Computer(StrategicMap map)
-        => Enumerable.Range(1, count: map.Players.Count - 1).Select(static index => PlayerId.FromInt32(index)).First(player => map.Players.GetPlayers(player).PlayerType is not (PlayerType.Human or PlayerType.Independent or PlayerType.Free) && map.Players.GetPlayers(player).Status == PlayerStatus.Playing);
+        => Enumerable.Range(1, count: map.Players.Count - 1).Select(static index => PlayerId.FromInt32(index)).First(player => map.Players[player].PlayerType is not (PlayerType.Human or PlayerType.Independent or PlayerType.Free) && map.Players[player].Status == PlayerStatus.Playing);
 
     private static (ArmyHexSprite Human, ArmyHexSprite Computer) PlaceEnemies(StrategicMap map, PlayerId? viewer = null)
     {
@@ -649,7 +649,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
     private static void StartBattle(MainForm form, StringBuilder report)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
-        form.UI.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
+        form.UI.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
         for (int i = 0; i < 50 && map.CombatMap is not null; i++)
         {
             Run(form, count: 1);
@@ -714,7 +714,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
     // Two new armies of walking units on free grass that the human sees, beside each other.
     private static (ArmyHexSprite Defender, ArmyHexSprite Attacker) PlaceArmies(StrategicMap map, PlayerId human, PlayerId computer)
     {
-        MapLevel level = map.MapContainer.GetMapLevel(0);
+        MapLevel level = map.MapContainer[0];
         ArmyHexSprite defender = Raise(human);
         ArmyHexSprite attacker = Raise(computer);
         for (int y = 5; y < level.Height - 5; y++)
@@ -736,7 +736,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         bool IsFree(int x, int y)
         {
             MapField field = level.GetField(x, y);
-            return !map.FoggedForPlayer(x, y, mapLevel: 0, player: human) && field.TryGetTerrain() is TerrainType.Grass && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
+            return !map.FoggedForPlayer(x, y, mapLevel: 0, player: human) && field.TryGetTerrain() is TerrainType.Grass && field.FindArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
         }
 
         ArmyHexSprite Raise(PlayerId player)

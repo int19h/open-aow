@@ -10,7 +10,7 @@ public sealed class SfxLibrary(CustomNode? owner) : OwningNode(owner), IChildLis
 {
     // The sequence in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a SfxSequence, so the read never fails.
-    public SfxSequence this[int index] => GetChild<SfxSequence>(index);
+    public new SfxSequence this[int index] => GetChild<SfxSequence>(index);
 
     // An ability or a spell stores its name. A unit sound reads the name through NameSource. Empty names the type.
     internal string ListName { get; init; } = "";
@@ -24,9 +24,6 @@ public sealed class SfxLibrary(CustomNode? owner) : OwningNode(owner), IChildLis
     int IChildSink<SfxSequence>.AddChild(SfxSequence child) => AddChild(child);
 
     public new const int ClassId = 2_162_691;
-
-    // Sound.pas:1088
-    public SfxSequence? GetSfxSequence(int index) => index >= 0 && index < Count ? this[index] : null;
 
     // Sound.pas:1096
     public Sample? Play(int id) => Find(id) is { } found ? found.Play() : Missing(id);

@@ -36,7 +36,7 @@ public class FastBattleHighPrayerCombatAction(CustomNode? owner) : MultiTargetCo
 
         for (int i = combatSide.Count - 1; i >= 0; i--)
         {
-            CombatObject target = combatSide.GetObjects(i);
+            CombatObject? target = combatSide[i];
             if (target is CombatUnit { Troop.IsRetired: false } && !target.Status.Contains(CombatObjectStatuses.Destroyed))
             {
                 TargetIds.Add(target.Id);

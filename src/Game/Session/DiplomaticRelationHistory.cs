@@ -6,7 +6,7 @@ namespace Aow.Game.Session;
 public sealed class DiplomaticRelationHistory(CustomNode? owner) : OwningNode(owner), IChildList<DiplomaticRelationHistoryList>
 {
     // AcceptsChild admits only a DiplomaticRelationHistoryList, so the cast never fails.
-    public DiplomaticRelationHistoryList this[int index] => GetChild<DiplomaticRelationHistoryList>(index);
+    public new DiplomaticRelationHistoryList this[int index] => GetChild<DiplomaticRelationHistoryList>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is DiplomaticRelationHistoryList;
 

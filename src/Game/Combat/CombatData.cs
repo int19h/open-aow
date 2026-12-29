@@ -79,10 +79,10 @@ public sealed partial class CombatData : EngineObject
     public int Count => CombatObjects.Count;
 
     // Combat2.pas:234
-    public CombatObject GetObjects(int index) => CombatObjects.GetChild<CombatObject>(index);
+    public CombatObject this[int index] => CombatObjects.GetChild<CombatObject>(index);
 
     // The caller holds the guard that admits only the named kind, so the cast never fails there.
-    public T GetObjects<T>(int index) where T : CombatObject => (T)GetObjects(index);
+    public T GetObjects<T>(int index) where T : CombatObject => (T)this[index];
 
     // Combat2.pas:253
     public CombatObject? FindId(int id)

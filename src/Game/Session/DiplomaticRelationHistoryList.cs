@@ -7,7 +7,7 @@ public sealed class DiplomaticRelationHistoryList(CustomNode? owner) : OwningNod
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a DiplomaticRelationHistoryItem, so the cast never fails.
-    public DiplomaticRelationHistoryItem this[int index] => GetChild<DiplomaticRelationHistoryItem>(index);
+    public new DiplomaticRelationHistoryItem this[int index] => GetChild<DiplomaticRelationHistoryItem>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is DiplomaticRelationHistoryItem;
 
@@ -15,20 +15,17 @@ public sealed class DiplomaticRelationHistoryList(CustomNode? owner) : OwningNod
 
     public new const int ClassId = 131_355;
 
-    // Player.PAS:45
-    public DiplomaticRelationHistoryItem GetItems(int index) => GetChildInRange<DiplomaticRelationHistoryItem>(index);
-
     // Player.PAS:50
-    public int LastModifiedOnDay => Count != 0 ? GetItems(Count - 1).Day : 0;
+    public int LastModifiedOnDay => Count != 0 ? this[Count - 1].Day : 0;
 
     // Player.PAS:56
     public DiplomaticRelation GetRelationOnDay(int day)
     {
         DiplomaticRelation result = DiplomaticRelation.Unknown;
         int index = 0;
-        while (index < Count && GetItems(index).Day <= day)
+        while (index < Count && this[index].Day <= day)
         {
-            result = GetItems(index).Relation;
+            result = this[index].Relation;
             index += 1;
         }
 

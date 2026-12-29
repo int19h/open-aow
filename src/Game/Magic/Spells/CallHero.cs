@@ -66,10 +66,10 @@ public class CallHero : Spell
             if (showSource)
             {
                 GamePack gamePack = Engine.GamePack;
-                if (gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
+                if (gamePack.SpellControl[SpellId].CastImages.ItemOrNull(0) is not null)
                 {
                     animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
-                    animation.SetImageSequence(gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0));
+                    animation.SetImageSequence(gamePack.SpellControl[SpellId].CastImages.ItemOrNull(0));
                     _ = Engine.StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
                 }
             }
@@ -77,10 +77,10 @@ public class CallHero : Spell
             if (showTarget)
             {
                 GamePack engineGamePack = Engine.GamePack;
-                if (engineGamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
+                if (engineGamePack.SpellControl[SpellId].CastImages.ItemOrNull(0) is not null)
                 {
                     animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
-                    animation.SetImageSequence(engineGamePack.SpellControl[SpellId].CastImages.GetImageSequence(0));
+                    animation.SetImageSequence(engineGamePack.SpellControl[SpellId].CastImages.ItemOrNull(0));
                     int hexLevel = armyHexSprite.HexLevel;
                     int hexY = armyHexSprite.HexY;
                     int hexX = armyHexSprite.HexX;
@@ -161,7 +161,7 @@ public class CallHero : Spell
     // GlobalSpells.pas:1195
     public override bool Activate(Troop source)
     {
-        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players[source.Player].IsBusy)
         {
             SpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);

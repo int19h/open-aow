@@ -16,7 +16,7 @@ public partial class ProductionControl
                 continue;
             }
 
-            UnitResource resource = Engine.GamePack.UnitResources.GetUnitResource(production.UnitIndex);
+            UnitResource? resource = Engine.GamePack.UnitResources.GetUnitResourceOrNull(production.UnitIndex);
             if (resource is not null && result < resource.Level)
             {
                 result = resource.Level;

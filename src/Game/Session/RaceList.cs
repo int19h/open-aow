@@ -28,7 +28,7 @@ public class RaceList : ControlStyleNode, IChildList<Race>, IChildSlotLimit
 
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a Race, so the cast never fails.
-    public Race this[int index] => GetChild<Race>(index);
+    public new Race this[int index] => GetChild<Race>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is Race;
 

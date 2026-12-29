@@ -27,7 +27,7 @@ public class TouchAbility : AdjustableAbility
         AbilityDamageValues values = default;
         for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
         {
-            CombatObject target = commands.TargetSide.GetObjects(i);
+            CombatObject target = commands.TargetSide[i];
             if (target.IsEnabled && CanTouch(commands.Source, target) && FastBattleValidRoundDistance(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
@@ -35,7 +35,7 @@ public class TouchAbility : AdjustableAbility
                 {
                     FastBattleCommand command = new(AbilityId)
                     {
-                        Target = commands.TargetSide.GetObjects(i),
+                        Target = commands.TargetSide[i],
                         SourceDamageValue = values.SourceDamage,
                         TargetDamageValue = values.TargetDamage,
                         ExpectedDamageValue = AbilityRules.DamageValueToDamageEvaluation(values.SourceDamage, targetDamageValue: values.TargetDamage, commands.Source, target),

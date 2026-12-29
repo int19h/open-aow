@@ -94,7 +94,7 @@ public sealed class CityEnchantmentDispelManaTests
             CityEnchantment? activated = null;
             for (int i = 0; i < map.GlobalMagicControl.Enchantments.Count; i++)
             {
-                if (map.GlobalMagicControl.Enchantments.GetEnchantments(i) is CityEnchantment candidate
+                if (map.GlobalMagicControl.Enchantments[i] is CityEnchantment candidate
                     && candidate.CityEnchantmentId == expectedEnchantmentId)
                 {
                     activated = candidate;

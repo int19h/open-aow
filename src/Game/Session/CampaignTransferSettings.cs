@@ -137,12 +137,12 @@ public sealed class CampaignTransferSettings : EngineObject
         {
             for (int i = 0; i < Heroes.Count; i++)
             {
-                Heroes.GetHero(i).MarkScopeTemporary();
+                Heroes[i].MarkScopeTemporary();
             }
 
             for (int i = 0; i < Units.Count; i++)
             {
-                Units.GetUnit(i).MarkScopeTemporary();
+                Units[i].MarkScopeTemporary();
             }
 
             Leader? leader = null;
@@ -168,7 +168,7 @@ public sealed class CampaignTransferSettings : EngineObject
 
         for (int i = Heroes.Count - 1; i >= 0; i--)
         {
-            Hero hero = Heroes.GetHero(i);
+            Hero hero = Heroes[i];
             if (hero.IsScopeTemporary)
             {
                 _ = Heroes.DropChild(hero);
@@ -235,7 +235,7 @@ public sealed class CampaignTransferSettings : EngineObject
                 candidates.Clear();
                 for (int i = 0, last = units.Count - 1; i <= last; i++)
                 {
-                    Troop? troop = units.GetUnit(i);
+                    Troop? troop = units[i];
                     if (troop.UnitLevel == level && Units.IndexOf(troop) == -1)
                     {
                         _ = candidates.Add(troop);
@@ -269,7 +269,7 @@ public sealed class CampaignTransferSettings : EngineObject
             // With no human player the read past the end gives player 0, as TByteList.Get does.
             PlayerId player = strategicMap.Players.HumanPlayers.ItemOrDefault(0, defaultValue: PlayerId.Independent);
             // The scenario ends with a leader, because his death loses it.
-            Leader = strategicMap.Players.GetPlayers(player).Leader!.Copy<Leader>(Engine);
+            Leader = strategicMap.Players[player].Leader!.Copy<Leader>(Engine);
             Leader.MarkScopeTemporary();
             Leader.RemoveEnchantments();
             Leader.RemoveHandicaps();
@@ -278,7 +278,7 @@ public sealed class CampaignTransferSettings : EngineObject
             Item copyItem;
             for (int j = Leader.Inventory.Items.Count - 1; j >= 0; j--)
             {
-                item = Leader.Inventory.Items.GetItem(j);
+                item = Leader.Inventory.Items.ItemOrNull(j);
                 if (item is not null)
                 {
                     copyItem = item.Copy<Item>(Engine);
@@ -291,7 +291,7 @@ public sealed class CampaignTransferSettings : EngineObject
             Leader.Inventory.Clear();
             for (int j = Leader.HeroItems.Items.Count - 1; j >= 0; j--)
             {
-                item = Leader.HeroItems.Items.GetItem(j);
+                item = Leader.HeroItems.Items.ItemOrNull(j);
                 if (item is not null)
                 {
                     copyItem = item.Copy<Item>(Engine);
@@ -317,7 +317,7 @@ public sealed class CampaignTransferSettings : EngineObject
                         _ = hero.ExecuteCancelCasting();
                         for (int j = hero.Inventory.Items.Count - 1; j >= 0; j--)
                         {
-                            item = hero.Inventory.Items.GetItem(j);
+                            item = hero.Inventory.Items.ItemOrNull(j);
                             if (item is not null)
                             {
                                 copyItem = item.Copy<Item>(Engine);
@@ -330,7 +330,7 @@ public sealed class CampaignTransferSettings : EngineObject
                         hero.Inventory.Clear();
                         for (int j = hero.HeroItems.Items.Count - 1; j >= 0; j--)
                         {
-                            item = hero.HeroItems.Items.GetItem(j);
+                            item = hero.HeroItems.Items.ItemOrNull(j);
                             if (item is not null)
                             {
                                 copyItem = item.Copy<Item>(Engine);
@@ -354,14 +354,14 @@ public sealed class CampaignTransferSettings : EngineObject
             }
 
             StrategicMap engineStrategicMap = Engine.StrategicMap;
-            _researchPercentage = engineStrategicMap.Players.GetPlayers(player).MagicControl.ResearchPercentage;
-            Player? players = engineStrategicMap.Players.GetPlayers(player);
+            _researchPercentage = engineStrategicMap.Players[player].MagicControl.ResearchPercentage;
+            Player? players = engineStrategicMap.Players[player];
             _spells.Clear();
             _spells.AddRange(players.MagicControl.Spells);
             // Assign copied the stored spell default with the items.
             _spellsDefault = players.MagicControl.SpellsDefault;
-            _researchSpellId = engineStrategicMap.Players.GetPlayers(player).MagicControl.ResearchSpellId;
-            _researchPointsLeft = engineStrategicMap.Players.GetPlayers(player).MagicControl.ResearchPointsLeft;
+            _researchSpellId = engineStrategicMap.Players[player].MagicControl.ResearchSpellId;
+            _researchPointsLeft = engineStrategicMap.Players[player].MagicControl.ResearchPointsLeft;
             Engine.Random.Seed = engineStrategicMap.Random(16777215);
             GenerateTransferUnits(units);
             units.Dispose();
@@ -391,7 +391,7 @@ public sealed class CampaignTransferSettings : EngineObject
             List<CampaignTransferCandidate> candidates = [];
             for (int i = 0; i < Heroes.Count; i++)
             {
-                Hero hero = Heroes.GetHero(i);
+                Hero hero = Heroes[i];
                 candidates.Add(new CampaignTransferCandidate.HeroChoice(
                     hero,
                     price: hero.GetCampaignTransferPoints(),
@@ -401,7 +401,7 @@ public sealed class CampaignTransferSettings : EngineObject
 
             for (int i = 0; i < Items.Count; i++)
             {
-                Item item = Items.GetItem(i)!;
+                Item item = Items[i];
                 candidates.Add(new CampaignTransferCandidate.ItemChoice(
                     item,
                     price: item.CampaignTransferPoints,
@@ -411,7 +411,7 @@ public sealed class CampaignTransferSettings : EngineObject
 
             for (int i = 0; i < Units.Count; i++)
             {
-                Troop unit = Units.GetUnit(i);
+                Troop unit = Units[i];
                 candidates.Add(new CampaignTransferCandidate.UnitChoice(
                     unit,
                     price: unit.GetCampaignTransferPoints(),
@@ -426,29 +426,29 @@ public sealed class CampaignTransferSettings : EngineObject
     // Diplomacy.pas:1955
     public bool AddItem(int index)
         => (uint)index < (uint)Items.Count
-            && AddKnown(SelectedItems, index, count: Items.Count, points: Items.GetItem(index)!.CampaignTransferPoints);
+            && AddKnown(SelectedItems, index, count: Items.Count, points: Items[index].CampaignTransferPoints);
 
     // Diplomacy.pas:1968
     public bool DeleteItem(int index)
-        => DeleteIndexed(SelectedItems, index, price: () => Items.GetItem(index)!.CampaignTransferPoints);
+        => DeleteIndexed(SelectedItems, index, price: () => Items[index].CampaignTransferPoints);
 
     // Diplomacy.pas:1978
     public bool AddHero(int index)
         => (uint)index < (uint)Heroes.Count
-            && AddKnown(SelectedHeroes, index, count: Heroes.Count, points: Heroes.GetHero(index).GetCampaignTransferPoints());
+            && AddKnown(SelectedHeroes, index, count: Heroes.Count, points: Heroes[index].GetCampaignTransferPoints());
 
     // Diplomacy.pas:1991
     public bool DeleteHero(int index)
-        => DeleteIndexed(SelectedHeroes, index, price: () => Heroes.GetHero(index).GetCampaignTransferPoints());
+        => DeleteIndexed(SelectedHeroes, index, price: () => Heroes[index].GetCampaignTransferPoints());
 
     // Diplomacy.pas:2001
     public bool AddUnit(int index)
         => (uint)index < (uint)Units.Count
-            && AddKnown(SelectedUnits, index, count: Units.Count, points: Units.GetUnit(index).GetCampaignTransferPoints());
+            && AddKnown(SelectedUnits, index, count: Units.Count, points: Units[index].GetCampaignTransferPoints());
 
     // Diplomacy.pas:2014
     public bool DeleteUnit(int index)
-        => DeleteIndexed(SelectedUnits, index, price: () => Units.GetUnit(index).GetCampaignTransferPoints());
+        => DeleteIndexed(SelectedUnits, index, price: () => Units[index].GetCampaignTransferPoints());
 
     internal bool Add(CampaignTransferCandidate candidate)
         => candidate switch
@@ -575,7 +575,7 @@ public sealed class CampaignTransferSettings : EngineObject
             {
                 strategicMap.Players.Update();
                 sbyte player = (sbyte)(strategicMap.Players.Count - 1);
-                while (player > 1 && strategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)
+                while (player > 1 && strategicMap.Players[player].PlayerType != PlayerType.Human)
                 {
                     player = (sbyte)(player - 1);
                 }
@@ -583,21 +583,21 @@ public sealed class CampaignTransferSettings : EngineObject
                 // Only a campaign carries a selection to its next map.
                 if (Engine.Campaign!.CompletedScenarios.Count != 0)
                 {
-                    strategicMap.Players.GetPlayers(player).MagicControl.ResearchPercentage = _researchPercentage;
+                    strategicMap.Players[player].MagicControl.ResearchPercentage = _researchPercentage;
                 }
 
-                strategicMap.Players.GetPlayers(player).MagicControl.ResearchSpellId = _researchSpellId;
-                strategicMap.Players.GetPlayers(player).MagicControl.ResearchPointsLeft = _researchPointsLeft;
-                List<SpellId> spells = strategicMap.Players.GetPlayers(player).MagicControl.Spells;
+                strategicMap.Players[player].MagicControl.ResearchSpellId = _researchSpellId;
+                strategicMap.Players[player].MagicControl.ResearchPointsLeft = _researchPointsLeft;
+                List<SpellId> spells = strategicMap.Players[player].MagicControl.Spells;
                 spells.Clear();
                 spells.AddRange(_spells);
                 // Assign copied the stored spell default with the items.
-                strategicMap.Players.GetPlayers(player).MagicControl.SpellsDefault = _spellsDefault;
-                Player? players = strategicMap.Players.GetPlayers(player);
+                strategicMap.Players[player].MagicControl.SpellsDefault = _spellsDefault;
+                Player? players = strategicMap.Players[player];
                 players.InitialGold += SelectedTransferGold;
-                Player? fPlayersPlayers = strategicMap.Players.GetPlayers(player);
+                Player? fPlayersPlayers = strategicMap.Players[player];
                 fPlayersPlayers.MagicControl.ExternalMana += SelectedTransferMana;
-                Leader? leader = strategicMap.Players.GetPlayers(player).Leader;
+                Leader? leader = strategicMap.Players[player].Leader;
                 // ValidateLeader gave the player a leader when the map started.
                 MapCoordinate leaderLocation = leader!.Location;
                 int x = leaderLocation.X;
@@ -617,11 +617,11 @@ public sealed class CampaignTransferSettings : EngineObject
                     for (int j = SelectedItems.Count - 1; j >= 0; j--)
                     {
                         int item = SelectedItems[j];
-                        itemItem = Items.GetItem(item)!;
+                        itemItem = Items.ItemOrNull(item)!;
                         if (leader.UnitId == itemItem.ItemId)
                         {
                             int fSelectedItemsItem = SelectedItems[j];
-                            itemItem = Items.GetItem(fSelectedItemsItem)!.Copy<Item>(Engine);
+                            itemItem = Items[fSelectedItemsItem]!.Copy<Item>(Engine);
                             if (leader.AutoPlaceItem(itemItem))
                             {
                                 SelectedItems.RemoveAt(j);
@@ -639,7 +639,7 @@ public sealed class CampaignTransferSettings : EngineObject
                 for (int i = SelectedUnits.Count - 1; i >= 0; i--)
                 {
                     int item = SelectedUnits[i];
-                    Troop troop = Units.GetUnit(item).Copy<Troop>(Engine);
+                    Troop troop = Units[item].Copy<Troop>(Engine);
                     troop.UnitId = -1;
                     _ = troop.Place(x, y, mapLevel, player: PlayerId.FromOriginal(player), mode: UnitPlaceModes.ScanArea);
                     troop.EndCreationHold();
@@ -648,15 +648,15 @@ public sealed class CampaignTransferSettings : EngineObject
                 for (int i = SelectedHeroes.Count - 1; i >= 0; i--)
                 {
                     int item = SelectedHeroes[i];
-                    Hero hero = Heroes.GetHero(item).Copy<Hero>(Engine);
+                    Hero hero = Heroes[item].Copy<Hero>(Engine);
                     for (int j = SelectedItems.Count - 1; j >= 0; j--)
                     {
                         int fSelectedItemsItem = SelectedItems[j];
-                        itemItem = Items.GetItem(fSelectedItemsItem)!;
+                        itemItem = Items.ItemOrNull(fSelectedItemsItem)!;
                         if (hero.UnitId == itemItem.ItemId)
                         {
                             int item2 = SelectedItems[j];
-                            itemItem = Items.GetItem(item2)!.Copy<Item>(Engine);
+                            itemItem = Items[item2]!.Copy<Item>(Engine);
                             if (hero.AutoPlaceItem(itemItem))
                             {
                                 SelectedItems.RemoveAt(j);
@@ -683,7 +683,7 @@ public sealed class CampaignTransferSettings : EngineObject
                 for (int i = SelectedItems.Count - 1; i >= 0; i--)
                 {
                     int item = SelectedItems[i];
-                    itemItem = Items.GetItem(item)!.Copy<Item>(Engine);
+                    itemItem = Items[item]!.Copy<Item>(Engine);
                     Engine.StrategicMap.ItemControl.RegisterItem(itemItem);
                     if (!itemItem.IsDisposed)
                     {

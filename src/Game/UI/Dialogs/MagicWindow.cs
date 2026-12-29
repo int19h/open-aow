@@ -1,15 +1,12 @@
 // Translated from AoWMagic.pas.
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.Draw;
-
 using Aow.Game.Events;
-
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
-
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
@@ -318,7 +315,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
         {
             Enchantment? enchantment = EnchantmentList.Items.Objects[EnchantmentList.Selected];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            _ = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).MagicControl.DispelEnchantment(enchantment);
+            _ = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.DispelEnchantment(enchantment);
         }
     }
 
@@ -389,13 +386,13 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
         }
 
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        PlayerMagicControl magic = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).MagicControl;
+        PlayerMagicControl magic = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl;
         if (magic.ResearchSpellId is not null)
         {
             Spell? spell = UI.Engine.GamePack.SpellControl.FindSpell(SpellId.FromInt32(SpellIdExtensions.ToOriginal(magic.ResearchSpellId)));
             if (spell is not null)
             {
-                if (spell.CastImages.GetImageSequence(10) is not null)
+                if (spell.CastImages.ItemOrNull(10) is not null)
                 {
                     int x = sender.Window.AbsoluteLeft;
                     int y = sender.Window.AbsoluteTop + sender.WinTop;
@@ -606,7 +603,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = window.UI.Engine.StrategicMap;
         if (strategicMap.SeatedPlayer is not null)
         {
-            PlayerMagicControl control = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).MagicControl;
+            PlayerMagicControl control = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl;
             Enchantment? heldEnchantment = window.HeldEnchantment();
             PowerSource? heldPower = window.HeldPowerSource();
             bool enchantmentInView = HeldRow.IsInView(index: window.EnchantmentList.Selected, list: window.EnchantmentList);
@@ -616,12 +613,12 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
             window.UpkeepList.Items.Clear();
             for (int i = 0, last = control.Enchantments.Count - 1; i <= last; i++)
             {
-                string name = control.Enchantments.GetEnchantments(i).GetName();
-                Enchantment enchantment = control.Enchantments.GetEnchantments(i);
+                string name = control.Enchantments[i].GetName();
+                Enchantment? enchantment = control.Enchantments[i];
                 _ = window.EnchantmentList.Items.AddObject(name, item: enchantment);
-                string binding = control.Enchantments.GetEnchantments(i).GetBinding();
+                string binding = control.Enchantments[i].GetBinding();
                 _ = window.BindingList.Items.Add(binding);
-                Enchantment enchantmentUpkeep = control.Enchantments.GetEnchantments(i);
+                Enchantment enchantmentUpkeep = control.Enchantments[i];
                 _ = window.UpkeepList.Items.Add(enchantmentUpkeep.Upkeep.ToString(CultureInfo.InvariantCulture));
             }
 
@@ -629,12 +626,12 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
             window.PowerValueList.Items.Clear();
             for (int i = 0, last = control.PowerSources.Count - 1; i <= last; i++)
             {
-                if (control.PowerSources.GetItems(i).Power() > 0)
+                if (control.PowerSources[i].Power() > 0)
                 {
-                    string name = control.PowerSources.GetItems(i).Name();
-                    PowerSource powerSource = control.PowerSources.GetItems(i);
+                    string name = control.PowerSources[i].Name();
+                    PowerSource? powerSource = control.PowerSources[i];
                     _ = window.PowerSourceList.Items.AddObject(name, item: powerSource);
-                    int power = control.PowerSources.GetItems(i).Power();
+                    int power = control.PowerSources[i].Power();
                     _ = window.PowerValueList.Items.Add(power.ToString(CultureInfo.InvariantCulture));
                 }
             }
@@ -659,7 +656,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
                 string mana = window.UI.Engine.TranslateResourceString(GameText.ManaText);
                 window.SpellCostLabel.Text = $"{castingCost}: {spell.CastingManaWithOriginalSlip.ToString(CultureInfo.InvariantCulture)} {mana}";
                 StrategicMap engineStrategicMap = window.UI.Engine.StrategicMap;
-                int turns = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).MagicControl.GetResearchTurnsLeft();
+                int turns = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].MagicControl.GetResearchTurnsLeft();
                 if (turns < 999)
                 {
                     string formatTurnsLeftString = DurationText.FormatTurnsLeftString(window.UI.Engine, turns: turns);
@@ -696,16 +693,16 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
         window.GlobalUpkeepList.Items.Clear();
         for (int i = 0, last = control.Enchantments.Count - 1; i <= last; i++)
         {
-            if (control.Enchantments.GetEnchantments(i).VisibleForPlayer(window.UI.Engine.StrategicMap.SeatedPlayer))
+            if (control.Enchantments[i].VisibleForPlayer(window.UI.Engine.StrategicMap.SeatedPlayer))
             {
-                string name = control.Enchantments.GetEnchantments(i).GetName();
-                GlobalEnchantment enchantment = control.Enchantments.GetEnchantments(i);
+                string name = control.Enchantments[i].GetName();
+                GlobalEnchantment? enchantment = control.Enchantments[i];
                 _ = window.GlobalEnchantmentList.Items.AddObject(name, item: enchantment);
-                GlobalEnchantment enchantmentPlayerIndex = control.Enchantments.GetEnchantments(i);
-                Player? player = window.UI.Engine.StrategicMap.Players.GetPlayers(enchantmentPlayerIndex.PlayerIndex);
+                GlobalEnchantment enchantmentPlayerIndex = control.Enchantments[i];
+                Player? player = window.UI.Engine.StrategicMap.Players[enchantmentPlayerIndex.PlayerIndex];
                 // Every player above the independents has a leader, and a leader that fell stays with his player.
                 _ = window.GlobalNameList.Items.Add(player.Leader!.HeroName);
-                int upkeep = control.Enchantments.GetEnchantments(i).Upkeep;
+                int upkeep = control.Enchantments[i].Upkeep;
                 _ = window.GlobalUpkeepList.Items.Add(upkeep.ToString(CultureInfo.InvariantCulture));
             }
         }

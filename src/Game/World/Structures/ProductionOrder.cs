@@ -123,14 +123,14 @@ public abstract record ProductionOrder
         log.Text = text;
         log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-        EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
+        EventLogbook logbook = strategicMap.Players[log.Player].EventLogbook;
         logbook.AddEvent(log);
     }
 
     // Charges the settings' costs to the settings' player.
     protected static void Pay(ProductionControl control)
     {
-        Player? player = control.Engine.StrategicMap.Players.GetPlayers(control.Settings.Player);
+        Player? player = control.Engine.StrategicMap.Players[control.Settings.Player];
         player.SetGems(player.Gems - control.Settings.Gold);
         player.MagicControl.SetMana(player.MagicControl.Mana - control.Settings.Mana);
     }

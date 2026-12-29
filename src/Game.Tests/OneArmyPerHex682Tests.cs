@@ -239,7 +239,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         });
         _ = Assert.Single(board.ArmiesOn(board.From)).MoveTo(board.Field(board.Target), moveCost: 0);
         Assert.Equal(2, board.ArmiesOn(board.Target).Count);
-        EventLogbook book = board.Map.Players.GetPlayers(PlayerId.Player1).EventLogbook;
+        EventLogbook book = board.Map.Players[PlayerId.Player1].EventLogbook;
         List<(PlayerId? Player, int Count)> shown = [];
         List<ArmyHexSprite> armies = [.. board.ArmiesOn(board.Target).OrderBy(static army => army.Army.Units.Count)];
         foreach (ArmyHexSprite army in armies)
@@ -274,7 +274,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         Assert.Equal([(PlayerId.Player1, 1), (ally, 2)], shown);
 
         // Unholy ground hurts good units that walk. One roll takes up to 4 hit points, so the unit lives.
-        static bool IsHurt(Unit unit) => unit.Hits > 4 && unit.GetAlignment() != Alignment.Unaligned && AlignmentTables.PureGoodAlignments.Contains(unit.GetAlignment().ToFlag()) && !unit.GetAbilityEnabled(AbilityId.Flying) && !unit.GetTransporter() && !unit.ImmunityTypes.Contains(DamageTypes.Fire) && !unit.ImmunityTypes.Contains(DamageTypes.Death) && unit.MoveTypes == MoveTypes.Walking;
+        static bool IsHurt(Unit unit) => unit.Hits > 4 && unit.GetAlignment() != Alignment.Unaligned && AlignmentTables.PureGoodAlignments.Contains(unit.GetAlignment().ToFlag()) && !unit.GetAbilityEnabled(AbilityId.Flying) && !unit.IsTransporter() && !unit.ImmunityTypes.Contains(DamageTypes.Fire) && !unit.ImmunityTypes.Contains(DamageTypes.Death) && unit.MoveTypes == MoveTypes.Walking;
     }
 
     // The test before the join counts places only, so the army on land refuses the ship. The ship leaves the game,
@@ -287,7 +287,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         using Board board = new(isTactical: false);
         board.Prepare([board.NewUnit("Human Swordsman")], defenders: [board.NewUnit("Human Archer")]);
         Army army = Assert.Single(board.ArmiesOn(board.From)).Army;
-        Unit ship = board.NewUnit(unit => unit.GetTransporter() && !CanStand(board, unit));
+        Unit ship = board.NewUnit(unit => unit.IsTransporter() && !CanStand(board, unit));
         ArmyHexSprite source = new(null) { Holder = board.Map.Engine };
         source.Army.SetPlayer(PlayerId.Player1);
         Assert.True(source.Army.AddUnit(ship));
@@ -311,8 +311,8 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         using Board board = new(isTactical: false);
         board.Prepare([board.NewUnit("Human Swordsman")], defenders: [board.NewUnit("Human Archer")]);
         Army army = Assert.Single(board.ArmiesOn(board.From)).Army;
-        Unit swimmer = board.NewUnit(unit => !unit.GetTransporter() && !CanStand(board, unit));
-        Unit ship = board.NewUnit(unit => unit.GetTransporter() && !CanStand(board, unit));
+        Unit swimmer = board.NewUnit(unit => !unit.IsTransporter() && !CanStand(board, unit));
+        Unit ship = board.NewUnit(unit => unit.IsTransporter() && !CanStand(board, unit));
         ArmyHexSprite source = new(null) { Holder = board.Map.Engine };
         source.Army.SetPlayer(PlayerId.Player1);
         Assert.True(source.Army.AddUnit(ship));
@@ -393,7 +393,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         UnitResourceList resources = map.Engine.GamePack.UnitResources;
         for (int i = 0; i < resources.Count; i++)
         {
-            if (resources.GetUnitResource(i) is { } resource)
+            if (resources[i] is { } resource)
             {
                 Unit unit = new(null) { Holder = map.Engine };
                 unit.SetUnitResource(resource);
@@ -420,7 +420,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             (From, Target) = FindOpenPair(Map, ground: ground ?? TerrainType.Grass);
             foreach (PlayerId player in new[] { PlayerId.Player1, PlayerId.Player2 })
             {
-                Map.Players.GetPlayers(player).Status = PlayerStatus.Playing;
+                Map.Players[player].Status = PlayerStatus.Playing;
             }
 
             Map.Players.SetDiplomaticRelation(PlayerId.Player1, otherPlayer: PlayerId.Player2, relation: DiplomaticRelation.War);
@@ -428,7 +428,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             Map.ConnectionType = PlayerConnectionType.Local;
             Map.RequestCombatType = true;
             Map.SeatedPlayer = PlayerId.Player1;
-            Map.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
+            Map.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
         }
 
         public StrategicMap Map { get; private set; }
@@ -484,7 +484,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         // An army of player 3, an ally of player 1, beside the hex of the battle.
         public void PlaceAlly(IReadOnlyList<Troop> units)
         {
-            Map.Players.GetPlayers(PlayerId.Player3).Status = PlayerStatus.Playing;
+            Map.Players[PlayerId.Player3].Status = PlayerStatus.Playing;
             Map.Players.SetDiplomaticRelation(PlayerId.Player3, otherPlayer: PlayerId.Player1, relation: DiplomaticRelation.Alliance);
             Map.Players.SetDiplomaticRelation(PlayerId.Player3, otherPlayer: PlayerId.Player2, relation: DiplomaticRelation.War);
             _ = Place(PlayerId.Player3, location: Behind, units: units);
@@ -595,7 +595,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         // Two neighbouring hexes of the ground with no army and no structure near them.
         private static (MapCoordinate From, MapCoordinate Target) FindOpenPair(StrategicMap map, TerrainType ground)
         {
-            MapLevel level = map.MapContainer.GetMapLevel(0);
+            MapLevel level = map.MapContainer[0];
             for (int y = 8; y < level.Height - 8; y++)
             {
                 for (int x = 8; x < level.Width - 8; x++)
@@ -606,7 +606,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
                         for (int dx = -3; dx <= 3 && isOpen; dx++)
                         {
                             MapField field = level.GetField(x + dx, y + dy);
-                            isOpen = field.GetArmyHexSprite() is null && field.GetPlayer() is null && field.TryGetTerrain() == ground && field.FindNoneTransparentHexSprite<Structure>() is null;
+                            isOpen = field.FindArmyHexSprite() is null && field.GetPlayer() is null && field.TryGetTerrain() == ground && field.FindNoneTransparentHexSprite<Structure>() is null;
                         }
                     }
 

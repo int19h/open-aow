@@ -1,3 +1,4 @@
+using Aow.Engine.Collections;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
@@ -18,8 +19,8 @@ public sealed partial class BattleEffectSprite
         {
             GameEngine gameEngine = Engine;
             sequence = AbilityIndex == AbilityId.SpellCasting
-                ? gameEngine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.GetImageSequence(number)
-                : gameEngine.GamePack.AbilityControl[AbilityIndex].ImageSequences.GetImageSequence(number);
+                ? gameEngine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.ItemOrNull(number)
+                : gameEngine.GamePack.AbilityControl[AbilityIndex].ImageSequences.ItemOrNull(number);
         }
 
         int index;
@@ -46,7 +47,7 @@ public sealed partial class BattleEffectSprite
                 BattleEffectType.DamDeath => 45,
                 BattleEffectType.None or BattleEffectType.Arrow or BattleEffectType.Rock or BattleEffectType.Comet or BattleEffectType.Touch or BattleEffectType.Breath or BattleEffectType.CometBall or BattleEffectType.Effect or BattleEffectType.FBExplosion or BattleEffectType.ScreenNESW or BattleEffectType.ScreenNS or BattleEffectType.Ray or BattleEffectType.Chain or BattleEffectType.Swarm or BattleEffectType.ScreenSwarm or BattleEffectType.SFOverlay or BattleEffectType.DamCold or BattleEffectType.SacredWrath or BattleEffectType.SWComet or BattleEffectType.Dispel or BattleEffectType.WallSmoke or BattleEffectType.Blood or BattleEffectType.AltArrow or BattleEffectType.Tremors or BattleEffectType.Geyser or BattleEffectType.GeyserWater or BattleEffectType.HailImpact or BattleEffectType.Cloud or BattleEffectType.CloudPuff or BattleEffectType.HitGround or BattleEffectType.HitWater or BattleEffectType.HighPrayer or BattleEffectType.PrayerGlow or BattleEffectType.Resurrect or BattleEffectType.FrostBeam or BattleEffectType.Frost or BattleEffectType.MindDecay or BattleEffectType.DecayLeg or BattleEffectType.ShockWave or BattleEffectType.DecayComet or BattleEffectType.SacFlame or BattleEffectType.Winds or BattleEffectType.SacFire or BattleEffectType.BreathDam or _ => 46,
             };
-            sequence = Engine.GamePack.ImageSequences.GetImageSequence(n);
+            sequence = Engine.GamePack.ImageSequences.ItemOrNull(n);
         }
 
         void ShowMovingLoop()
@@ -645,26 +646,26 @@ public sealed partial class BattleEffectSprite
                         ShowTrail();
                         break;
                     case BattleEffectType.WallSmoke:
-                        sequence = engine.GamePack.ImageSequences.GetImageSequence(5);
+                        sequence = engine.GamePack.ImageSequences.ItemOrNull(5);
                         SelectFrame();
                         ShowAtStart();
                         FinishSequence();
                         break;
                     case BattleEffectType.HitGround:
-                        sequence = engine.GamePack.ImageSequences.GetImageSequence(9);
+                        sequence = engine.GamePack.ImageSequences.ItemOrNull(9);
                         SelectFrame();
                         ShowAtStart();
                         FinishSequence();
                         break;
                     case BattleEffectType.HitWater:
-                        sequence = engine.GamePack.ImageSequences.GetImageSequence(10);
+                        sequence = engine.GamePack.ImageSequences.ItemOrNull(10);
                         SelectFrame();
                         ShowAtStart();
                         FinishSequence();
                         break;
                     case BattleEffectType.Blood:
                         Point3D? path = Path[0];
-                        sequence = engine.GamePack.ImageSequences.GetImageSequence(path.Z);
+                        sequence = engine.GamePack.ImageSequences.ItemOrNull(path.Z);
                         SelectFrame();
                         ShowAtStart();
                         FinishSequence();

@@ -1,3 +1,4 @@
+using Aow.Engine.Collections;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
@@ -43,7 +44,7 @@ public sealed class HeroItems682Tests(ITestOutputHelper output)
         using OneArmyPerHex682Tests.Board board = new(isTactical, ground: TerrainType.Water);
         Hero hero = board.TakeHero();
         Item[] items = GiveItems(board, hero: hero);
-        Unit ship = board.NewUnit(static unit => unit.GetTransporter() && !unit.GetAbilityEnabled(AbilityId.Flying));
+        Unit ship = board.NewUnit(static unit => unit.IsTransporter() && !unit.GetAbilityEnabled(AbilityId.Flying));
         ship.SetHitPoints(1);
         board.Prepare([ship, hero], defenders: [.. Enumerable.Range(0, count: 4).Select(_ => board.NewUnit("Red Dragon"))]);
         output.WriteLine(board.Attack(seed: 1));
@@ -78,7 +79,7 @@ public sealed class HeroItems682Tests(ITestOutputHelper output)
     private static void AssertOnHex(OneArmyPerHex682Tests.Board board, Item[] items)
     {
         ItemHexSprite? ground = board.Field(board.Target).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
-        List<Item> onHex = [.. Enumerable.Range(0, count: ground?.ItemsOrNull?.Count ?? 0).Select(index => ground!.Items.GetItem(index)!)];
+        List<Item> onHex = [.. Enumerable.Range(0, count: ground?.ItemsOrNull?.Count ?? 0).Select(index => ground!.Items.ItemOrNull(index)!)];
         Assert.Equal(items, onHex.OrderBy(static item => item.ItemId));
     }
 }

@@ -173,7 +173,7 @@ public sealed class DialogReviewFold3Tests
                 return;
             }
 
-            Player player = loaded.Players.GetPlayers(1);
+            Player player = loaded.Players[1];
             if (player.Leader is not null)
             {
                 return;
@@ -409,10 +409,10 @@ public sealed class DialogReviewFold3Tests
         AudioHost.SoundSystem = null;
         GameEngine engine = EngineFixture.Engine;
         GameMap? parked = engine.HexSpriteMap;
-        bool previousAuto = engine.Registry.GetAutoSave();
-        bool previousSkip = engine.Registry.GetSkipIntro();
-        GameSettings.MovementSpeed previousSpeed = engine.Registry.GetMovementSpeed();
-        GameSettings.CombatResolveMode previousCombat = engine.Registry.GetCombatResolveMode();
+        bool previousAuto = engine.Registry.ReadAutoSave();
+        bool previousSkip = engine.Registry.ReadSkipIntro();
+        GameSettings.MovementSpeed previousSpeed = engine.Registry.ReadMovementSpeed();
+        GameSettings.CombatResolveMode previousCombat = engine.Registry.ReadCombatResolveMode();
         StrategicMap? map = null;
         try
         {
@@ -420,7 +420,7 @@ public sealed class DialogReviewFold3Tests
             map = engine.CreateEngineObject<StrategicMap>(StrategicMap.ClassId, owner: engine);
             engine.HexSpriteMap = map;
             map.SeatedPlayer = null;
-            string settings = map.Players.Count > 0 ? map.Players.GetPlayers(0).Settings : "";
+            string settings = map.Players.Count > 0 ? map.Players[0].Settings : "";
             GamePlayDialog dialog = ui.Add(new GamePlayDialog(ui));
             FillControls(dialog, owner);
 
@@ -433,19 +433,19 @@ public sealed class DialogReviewFold3Tests
             dialog.OKBtnClick();
             dialog.ChangePasswordBtnClick();
 
-            Assert.Equal(!previousAuto, actual: engine.Registry.GetAutoSave());
-            Assert.Equal(previousSkip, actual: engine.Registry.GetSkipIntro());
-            Assert.Equal(previousSpeed, engine.Registry.GetMovementSpeed());
-            Assert.Equal(previousCombat, engine.Registry.GetCombatResolveMode());
-            Assert.Equal(settings, map.Players.Count > 0 ? map.Players.GetPlayers(0).Settings : "");
+            Assert.Equal(!previousAuto, actual: engine.Registry.ReadAutoSave());
+            Assert.Equal(previousSkip, actual: engine.Registry.ReadSkipIntro());
+            Assert.Equal(previousSpeed, engine.Registry.ReadMovementSpeed());
+            Assert.Equal(previousCombat, engine.Registry.ReadCombatResolveMode());
+            Assert.Equal(settings, map.Players.Count > 0 ? map.Players[0].Settings : "");
             Assert.False(dialog.Window.Visible);
         }
         finally
         {
-            engine.Registry.SetAutoSave(previousAuto);
-            engine.Registry.SetSkipIntro(previousSkip);
-            engine.Registry.SetMovementSpeed(previousSpeed);
-            engine.Registry.SetCombatResolveMode(previousCombat);
+            engine.Registry.WriteAutoSave(previousAuto);
+            engine.Registry.WriteSkipIntro(previousSkip);
+            engine.Registry.WriteMovementSpeed(previousSpeed);
+            engine.Registry.WriteCombatResolveMode(previousCombat);
             if (map is not null)
             {
                 if (ReferenceEquals(engine.HexSpriteMap, map))

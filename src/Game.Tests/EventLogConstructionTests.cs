@@ -34,7 +34,7 @@ public sealed class EventLogConstructionTests
                     return;
                 }
 
-                EventLog child = GetEvents(Count - 1);
+                EventLog child = this[Count - 1];
                 bool nil = true;
                 for (Type? type = child.GetType(); type != typeof(EventLog); type = type!.BaseType)
                 {

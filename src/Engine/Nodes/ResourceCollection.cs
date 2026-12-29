@@ -10,7 +10,7 @@ public class ResourceCollection(CustomNode? owner) : EngineNode(owner), IChildLi
 
     // The resource in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a resource, so the read never fails.
-    public EngineResource this[int index] => GetChild<EngineResource>(index);
+    public new EngineResource this[int index] => GetChild<EngineResource>(index);
 
     // A resource list takes resources only. A list of one kind of resource narrows that through
     // AcceptsResource, and cannot widen it.
@@ -19,9 +19,6 @@ public class ResourceCollection(CustomNode? owner) : EngineNode(owner), IChildLi
     protected virtual bool AcceptsResource(EngineResource resource) => true;
 
     int IChildSink<EngineResource>.AddChild(EngineResource child) => AddChild(child);
-
-    // Engine.pas:8573
-    protected internal EngineResource GetResource(int index) => this[index];
 
     // Engine.pas:8578
     public virtual void ResourceChanged()
@@ -40,8 +37,8 @@ public class ResourceCollection(CustomNode? owner) : EngineNode(owner), IChildLi
     {
         if (index < Count)
         {
-            int id = GetResource(index).ResourceId;
-            EngineResource resource = GetResource(index);
+            int id = this[index].ResourceId;
+            EngineResource resource = this[index];
             resource.ResourceId ^= 0xFFFF;
 
             if (FindResource(id) is not null)
@@ -63,11 +60,11 @@ public class ResourceCollection(CustomNode? owner) : EngineNode(owner), IChildLi
                     tries += 1;
                 }
 
-                GetResource(index).ResourceId = newId;
+                this[index].ResourceId = newId;
             }
             else
             {
-                GetResource(index).ResourceId = id;
+                this[index].ResourceId = id;
             }
         }
     }

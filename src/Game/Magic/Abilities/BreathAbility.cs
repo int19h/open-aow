@@ -39,7 +39,7 @@ public class BreathAbility : RangedAttackAbility
             for (int i = combat.Sides[(int)target.Side].Count - 1; i >= 0; i--)
             {
                 CombatSideIndex side = target.Side;
-                other = combat.Sides[(int)side].GetObjects(i);
+                other = combat.Sides[(int)side][i];
                 bool isAffected = other != target && other.IsEnabled && other.Position >>> 4 == target.Position >>> 4 && other.FastBattleRoundDistance() <= combat.RoundDistance;
                 if (isAffected)
                 {
@@ -88,7 +88,7 @@ public class BreathAbility : RangedAttackAbility
             for (int i = combat.Sides[(int)defender.Side].Count - 1; i >= 0; i--)
             {
                 CombatSideIndex side = defender.Side;
-                CombatObject target = combat.Sides[(int)side].GetObjects(i);
+                CombatObject? target = combat.Sides[(int)side][i];
                 bool isAffected = target != defender && target.IsEnabled && target.Position >>> 4 == defender.Position >>> 4 && target.FastBattleRoundDistance() <= combat.RoundDistance;
                 if (isAffected)
                 {

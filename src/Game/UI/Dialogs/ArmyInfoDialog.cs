@@ -47,7 +47,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
 
             int x = (unitRectangle.Right + unitRectangle.Left) / 2;
             int y = (unitRectangle.Top + unitRectangle.Bottom) / 2;
-            Units.Alignment alignment = Event.ArmyView.Units.GetUnit(index).GetAlignment();
+            Units.Alignment alignment = Event.ArmyView.Units[index].GetAlignment();
             LibraryImage? image;
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
@@ -59,7 +59,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
             info = default;
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = Event.ArmyView.Units.GetUnit(index).Show(x - 33, y - 35, lockedSurface, info);
+            _ = Event.ArmyView.Units[index].Show(x - 33, y - 35, lockedSurface, info);
             if (((Event.Selection >>> index) & 1) == 0)
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
@@ -108,7 +108,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
         int count = Event.ArmyView.Units.Count;
         if (slot < count)
         {
-            Troop? troop = Event.ArmyView.Units.GetUnit(slot);
+            Troop? troop = Event.ArmyView.Units.GetUnitOrNull(slot);
             UI.General.SelectedUnit = troop;
             if (button == MouseButton.Left)
             {

@@ -78,9 +78,9 @@ public class AIGroupRecruitControl : AIGroupTask
                 _ = _control.RecruitmentGroups.Validate(_control);
                 while (!Complete && index != _control.RecruitmentGroups.Count)
                 {
-                    if (ValidRecruitmentGroup(_control.RecruitmentGroups.GetRecruitmentGroups(index)))
+                    if (ValidRecruitmentGroup(_control.RecruitmentGroups[index]))
                     {
-                        _ = RecruitFromGroup(_control.RecruitmentGroups.GetRecruitmentGroups(index));
+                        _ = RecruitFromGroup(_control.RecruitmentGroups[index]);
                     }
 
                     index += 1;
@@ -230,9 +230,9 @@ public class AIGroupRecruitControl : AIGroupTask
         int index = group.Group.Units.Count - 1;
         for (; index >= 0; index -= 1)
         {
-            if (UsefulRecruitUnit(group.Group.Units.GetUnit(index)))
+            if (UsefulRecruitUnit(group.Group.Units[index]))
             {
-                _ = units.AddUnit(group.Group.Units.GetUnit(index));
+                _ = units.AddUnit(group.Group.Units[index]);
             }
         }
 
@@ -246,7 +246,7 @@ public class AIGroupRecruitControl : AIGroupTask
             index = 0;
             while (index < recruitable.Count && !Complete)
             {
-                Troop? troop = recruitable.GetUnit(index);
+                Troop? troop = recruitable[index];
                 if (UsefulRecruitUnit(troop))
                 {
                     AddRecruitUnit(troop);

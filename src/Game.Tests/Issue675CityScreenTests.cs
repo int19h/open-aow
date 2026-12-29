@@ -128,9 +128,9 @@ public sealed class Issue675CityScreenTests
         {
             Map = new StrategicMap(null, holder: EngineFixture.Engine);
             Scope = EngineFixture.UseMap(Map);
-            Player = Map.Players.GetPlayers(PlayerId.Player1);
+            Player = Map.Players[PlayerId.Player1];
             Player.PlayerType = PlayerType.Human;
-            Map.Players.GetPlayers(PlayerId.Player2).PlayerType = PlayerType.Human;
+            Map.Players[PlayerId.Player2].PlayerType = PlayerType.Human;
             for (int i = 0; i < 3; i++)
             {
                 Race race = new(Map.Races) { Enabled = true };

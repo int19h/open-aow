@@ -82,12 +82,12 @@ public class AIRecruitmentGroupFinder : AIGroupTask
     // AIGroup.pas:1998
     public void RecruitGroupFoundEvent(MoveTarget target)
     {
-        ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(target.Location.X, target.Location.Y, target.Location.MapLevel).GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(target.Location.X, target.Location.Y, target.Location.MapLevel).FindArmyHexSprite();
         if (armyHexSprite is not null)
         {
             for (int i = armyHexSprite.Army.Units.Count - 1; i >= 0; i--)
             {
-                Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
+                Troop? troop = armyHexSprite.Army.Units[i];
                 if (troop.Group is not null && troop.Group.Leader == troop && troop.Group != _control.Group)
                 {
                     AIRecruitmentGroup group = new(null)

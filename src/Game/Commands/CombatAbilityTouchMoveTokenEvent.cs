@@ -325,7 +325,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 }
                                 else
                                 {
-                                    if (!_successful && PreviousUnitOrNull is not null && PreviousUnit.IsEnabled && !PreviousUnit.GetLocked() && CombatObject.MeleeDamageTypes(PreviousUnit) != DamageTypes.None && PreviousUnit.Side != Unit.Side)
+                                    if (!_successful && PreviousUnitOrNull is not null && PreviousUnit.IsEnabled && !PreviousUnit.IsLocked() && CombatObject.MeleeDamageTypes(PreviousUnit) != DamageTypes.None && PreviousUnit.Side != Unit.Side)
                                     {
                                         Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
                                         Strike = CombatObject.CreateStrikeCombatAction(PreviousUnit, target: Unit, defensive: true);

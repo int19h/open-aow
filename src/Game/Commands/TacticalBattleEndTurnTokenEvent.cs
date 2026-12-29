@@ -37,16 +37,16 @@ public class TacticalBattleEndTurnTokenEvent(CustomNode? owner) : TokenEvent(own
             CombatMap getCountCombatMap = Engine.CombatMap;
             for (int i = 0, last = getCountCombatMap.Combat.CombatData.Count - 1; i <= last; i++)
             {
-                bool isOnTurn = getCountCombatMap.Combat.CombatData.GetObjects(i) is not null and CombatUnit;
+                bool isOnTurn = getCountCombatMap.Combat.CombatData[i] is not null and CombatUnit;
                 if (isOnTurn)
                 {
-                    CombatObject combatObject = getCountCombatMap.Combat.CombatData.GetObjects(i);
+                    CombatObject combatObject = getCountCombatMap.Combat.CombatData[i];
                     // An empty combat turn order wraps to index 0 and reads the stored default, as TByteList.Get does.
                     CombatPlayerId combatPlayer = getCountCombatMap.Combat.CombatData.TurnOrder.ItemOrDefault(turnIndex, defaultValue: CombatPlayerId.FromInt32(getCountCombatMap.Combat.CombatData.TurnOrderDefault));
                     isOnTurn = combatObject.CombatPlayer == combatPlayer;
                 }
 
-                if (isOnTurn && getCountCombatMap.Combat.CombatData.GetObjects(i).IsEnabled)
+                if (isOnTurn && getCountCombatMap.Combat.CombatData[i].IsEnabled)
                 {
                     found = true;
                 }
@@ -59,7 +59,7 @@ public class TacticalBattleEndTurnTokenEvent(CustomNode? owner) : TokenEvent(own
                 // the last unit can die in it. The battle is over then, and nobody gets a turn.
                 CombatData combatData = getCountCombatMap.Combat.CombatData;
                 getCountCombatMap.PassTurn(combatData.TurnOrder.ItemOrDefault(turnIndex, defaultValue: CombatPlayerId.FromInt32(combatData.TurnOrderDefault)));
-                if (!Enumerable.Range(0, count: combatData.Count).Any(i => combatData.GetObjects(i) is CombatUnit unit && unit.IsEnabled))
+                if (!Enumerable.Range(0, count: combatData.Count).Any(i => combatData[i] is CombatUnit unit && unit.IsEnabled))
                 {
                     return ExecuteResult.Done;
                 }

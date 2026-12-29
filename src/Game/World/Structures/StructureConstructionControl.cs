@@ -28,7 +28,7 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
     // Structur.PAS:3201
     public override bool Construct(Troop troop)
     {
-        if (CanConstruct(troop).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(troop.Player).IsBusy)
+        if (CanConstruct(troop).IsAllowed && !Engine.StrategicMap.Players[troop.Player].IsBusy)
         {
             ConstructStructureTokenEvent tokenEvent = new(null)
             {
@@ -56,7 +56,7 @@ public class StructureConstructionControl(CustomNode? owner) : ConstructionContr
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = Engine.StrategicMap.MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
         // Every construction control that runs names a resource of the game set.
         while (resource!.TerrainList.Count > walk.HexNumber && result)

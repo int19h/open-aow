@@ -36,7 +36,7 @@ public sealed class MissingSubjectWindow636Tests
             UnitWindow = Add(new UnitWindow(UI));
             UnitWindow.UnitWindowCreate();
             Map.SeatedPlayer = PlayerId.Player1;
-            Leader = Map.Players.GetPlayers(PlayerId.Player1).Leader!;
+            Leader = Map.Players[PlayerId.Player1].Leader!;
         }
 
         public UIContext UI { get; }
@@ -137,7 +137,7 @@ public sealed class MissingSubjectWindow636Tests
 
         dialog.U1MouseDown(MouseButton.Left, shift: ShiftStates.None, x: 0, y: 0, slot: slot);
 
-        ShowsTheDeadHero(windows, shown: (Hero)log.ArmyView.Units.GetUnit(slot));
+        ShowsTheDeadHero(windows, shown: (Hero)log.ArmyView.Units[slot]);
     }
 
     // The window lists the units of an army. It leaves out a unit that is gone and closes without the last one.
@@ -390,7 +390,7 @@ public sealed class MissingSubjectWindow636Tests
     {
         using Windows windows = new();
         Hero caster = windows.AddHero();
-        windows.Map.Players.GetPlayers(PlayerId.Player1).MagicControl.CheatEnabled = true;
+        windows.Map.Players[PlayerId.Player1].MagicControl.CheatEnabled = true;
         StormSpell spell = windows.UI.Engine.GamePack.SpellControl.GetSpell<StormSpell>(SpellId.FireStorm);
         Assert.True(spell.Activate(caster));
         TargetSelectionControl selection = windows.Map.TargetSelection;

@@ -132,7 +132,7 @@ public partial class MoveControlSettings : EngineObject
         _ = MovePointTable;
         MovePointTable movePointTable = armyHexSprite.Army.CreateMovePointTable(selection);
         MovePointTable = movePointTable;
-        if (Engine.Hooks.HandSeatToAI(Engine.StrategicMap.Players.GetPlayers(Player).PlayerType))
+        if (Engine.Hooks.HandSeatToAI(Engine.StrategicMap.Players[Player].PlayerType))
         {
             Mode |= MoveModes.AI;
         }

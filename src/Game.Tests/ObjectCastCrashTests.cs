@@ -327,7 +327,7 @@ public sealed class ObjectCastCrashTests
             Assert.False(window.MainWindow.IsDrawn);
             Assert.Equal(0, window.ShowCount);
 
-            Player? player = scope.Map.Players.GetPlayers(1);
+            Player? player = scope.Map.Players[1];
             player.PlayerIndex = PlayerId.Player1;
             player.Status = PlayerStatus.Playing;
             scope.Map.SeatedPlayer = PlayerId.Player1;

@@ -20,8 +20,8 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
         if (IsOfferOpen())
         {
             bool executeNow = trigger == ExecuteTrigger.User;
-            executeNow = executeNow || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
-            executeNow = executeNow || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
+            executeNow = executeNow || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.ReadClassicWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
+            executeNow = executeNow || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.ReadSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.HeroJoin));
             return executeNow && base.Execute(isImmediate, trigger, done);
         }
         else
@@ -39,7 +39,7 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
     public override Verdict Accept()
     {
         Verdict verdict = base.Accept();
-        if (verdict.IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
+        if (verdict.IsAllowed && !Engine.StrategicMap.Players[Player].IsBusy)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
             // The dialog and ExecuteAI look up the hero before they accept.
@@ -77,14 +77,14 @@ public partial class HeroJoinEventLog(CustomNode? owner, EngineObject holder) : 
         if (IsOfferOpen())
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            Player? ownPlayer = strategicMap.Players.GetPlayers(Player);
-            if (strategicMap.Players.GetPlayers(Player).AIBudget.RequestBudgetExpense(Gold, mana: 0, budget: ownPlayer.AIBudget.DefaultBudget, usePool: true))
+            Player? ownPlayer = strategicMap.Players[Player];
+            if (strategicMap.Players[Player].AIBudget.RequestBudgetExpense(Gold, mana: 0, budget: ownPlayer.AIBudget.DefaultBudget, usePool: true))
             {
                 if (Accept().IsAllowed)
                 {
                     StrategicMap engineStrategicMap = Engine.StrategicMap;
-                    Player? ownPlayerForExpense = engineStrategicMap.Players.GetPlayers(Player);
-                    _ = engineStrategicMap.Players.GetPlayers(Player).AIBudget.BudgetExpenseMade(Gold, mana: 0, budget: ownPlayerForExpense.AIBudget.DefaultBudget, mode: AIBudgetManager.ExpenseMode.BudgetThenPool);
+                    Player? ownPlayerForExpense = engineStrategicMap.Players[Player];
+                    _ = engineStrategicMap.Players[Player].AIBudget.BudgetExpenseMade(Gold, mana: 0, budget: ownPlayerForExpense.AIBudget.DefaultBudget, mode: AIBudgetManager.ExpenseMode.BudgetThenPool);
                 }
 
                 return true;

@@ -91,7 +91,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
                     bool isDamaged = false;
                     for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
                     {
-                        Troop? troopObject = armyHexSprite.Army.Units.GetUnit(i);
+                        Troop? troopObject = armyHexSprite.Army.Units[i];
                         int damage;
                         if (!troopObject.MoveTypes.Contains(MoveTypes.Flying))
                         {

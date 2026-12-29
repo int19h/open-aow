@@ -31,8 +31,8 @@ public class LifeMasteryEnchantment : GlobalEnchantment
         // { Original doubles Death. }
         StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.GlobalMagicControl.DecrementDoubleSphereManaCount(MagicSphere.Death);
-        Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
-        strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.LifeMastery);
+        Player playerLocal = strategicMap.Players[PlayerIndex];
+        strategicMap.Players[PlayerIndex].MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.LifeMastery);
         IMasteryWatcher.WalkValidateLifeMasteryBelow(strategicMap);
         return true;
     }
@@ -41,7 +41,7 @@ public class LifeMasteryEnchantment : GlobalEnchantment
     public override Verdict CanActivate(PlayerId? player)
     {
         Verdict verdict = base.CanActivate(player);
-        return verdict.IsAllowed && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery)
+        return verdict.IsAllowed && Engine.StrategicMap.Players[player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery)
             ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
@@ -53,15 +53,15 @@ public class LifeMasteryEnchantment : GlobalEnchantment
         // { Original doubles Death. }
         StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(MagicSphere.Death);
-        Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
+        Player playerLocal = strategicMap.Players[PlayerIndex];
         PlayerMagicControl playerMagicControl = playerLocal.MagicControl;
         playerMagicControl.SetActiveEnchantments(playerMagicControl.ActiveEnchantments | PlayerEnchantmentTypes.LifeMastery);
 
         for (int i = playerLocal.Armies.Count - 1; i >= 0; i--)
         {
-            for (int j = playerLocal.Armies.GetArmy(i).Units.Count - 1; j >= 0; j--)
+            for (int j = playerLocal.Armies[i].Units.Count - 1; j >= 0; j--)
             {
-                playerLocal.Armies.GetArmy(i).Units.GetUnit(j).SetLifeMasteryBlessing();
+                playerLocal.Armies[i].Units[j].SetLifeMasteryBlessing();
             }
         }
 

@@ -43,9 +43,6 @@ public sealed class TokenEventList : EngineObject
     public int FindTokenEvent(int classId)
         => List.Events.FindIndex(classId, match: static (sought, tokenEvent) => tokenEvent.EngineClass.ClassId == sought);
 
-    // NetworkE.pas:1036
-    public TokenEvent GetEvent(int index) => List.Events[index];
-
     // NetworkE.pas:1056
     public void SortOnTokenCounter() => List.SortChildren<TokenEvent>(CompareTokenCounter);
 
@@ -74,7 +71,7 @@ public sealed class TokenEventList : EngineObject
 
     public int Count => List.Events.Count;
 
-    public TokenEvent this[int index] => GetEvent(index);
+    public TokenEvent this[int index] => List.Events[index];
 
     private const short ClassIdTokenEventList = 1_362;
 

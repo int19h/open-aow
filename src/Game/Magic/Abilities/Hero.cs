@@ -469,13 +469,13 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     {
         if (!GetAbilityEnabled(AbilityId.CosmagicSurgery))
         {
-            FaceResource? resource = Engine.GamePack.FaceResources.GetFaceResource(FaceIndex);
+            FaceResource? resource = Engine.GamePack.FaceResources.ItemOrNull<FaceResource>(FaceIndex);
             return resource?.FaceImage;
         }
         else
         {
             int index = ((CosmagicSurgeryEnchantment)GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.CosmagicSurgery).Enchantment).FaceIndex;
-            return Engine.GamePack.FaceResources.GetFaceResource(index)?.FaceImage;
+            return Engine.GamePack.FaceResources.ItemOrNull<FaceResource>(index)?.FaceImage;
         }
     }
 
@@ -543,7 +543,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Day == 1)
         {
-            if ((Engine.Campaign is null || strategicMap.Players.FindPlayer(Player) is null || strategicMap.Players.GetPlayers(Player).PlayerType != PlayerType.Human) && (!strategicMap.LeadersFixed || this is not Leader))
+            if ((Engine.Campaign is null || strategicMap.Players.FindPlayer(Player) is null || strategicMap.Players[Player].PlayerType != PlayerType.Human) && (!strategicMap.LeadersFixed || this is not Leader))
             {
                 _usedSkillPoints = GetSkillPoints();
             }
@@ -579,10 +579,10 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                         UnitId = UnitId,
                         SpellId = _castingSpellId,
                     };
-                    EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(Player).EventLogbook;
+                    EventLogbook logbook = Engine.StrategicMap.Players[Player].EventLogbook;
                     logbook.AddEvent(log);
                     StrategicMap strategicMap = Engine.StrategicMap;
-                    if (strategicMap.SeatedPlayer == Player && strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human)
+                    if (strategicMap.SeatedPlayer == Player && strategicMap.Players[Player].PlayerType == PlayerType.Human)
                     {
                         _ = log.Execute(false, trigger: ExecuteTrigger.Event, done: null);
                     }
@@ -674,16 +674,16 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
             if (condition)
             {
-                _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(PowerSource);
-                _ = Engine.StrategicMap.Players.GetPlayers(Player).Heroes.RemoveChild(this);
+                _ = Engine.StrategicMap.Players[Player].MagicControl.UnregisterPowerSource(PowerSource);
+                _ = Engine.StrategicMap.Players[Player].Heroes.RemoveChild(this);
             }
 
             base.SetPlayer(player);
             if (Player is not null)
             {
-                _ = Engine.StrategicMap.Players.GetPlayers(Player).Heroes.AddChild(this);
-                _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(PowerSource);
-                Engine.StrategicMap.Players.GetPlayers(Player).ResetBaseHeroJoinDay();
+                _ = Engine.StrategicMap.Players[Player].Heroes.AddChild(this);
+                _ = Engine.StrategicMap.Players[Player].MagicControl.RegisterPowerSource(PowerSource);
+                Engine.StrategicMap.Players[Player].ResetBaseHeroJoinDay();
             }
         }
     }
@@ -755,8 +755,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
             if (Player is not null && Owner is not null)
             {
-                _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(PowerSource);
-                _ = Engine.StrategicMap.Players.GetPlayers(Player).Heroes.AddChild(this);
+                _ = Engine.StrategicMap.Players[Player].MagicControl.RegisterPowerSource(PowerSource);
+                _ = Engine.StrategicMap.Players[Player].Heroes.AddChild(this);
             }
 
             Inventory.Items.RegisterItems();
@@ -795,8 +795,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
         if (condition)
         {
-            _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(PowerSource);
-            _ = Engine.StrategicMap.Players.GetPlayers(Player).Heroes.RemoveChild(this);
+            _ = Engine.StrategicMap.Players[Player].MagicControl.UnregisterPowerSource(PowerSource);
+            _ = Engine.StrategicMap.Players[Player].Heroes.RemoveChild(this);
         }
 
         base.Deactivate();
@@ -809,7 +809,6 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         if (Race is not null)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            Player playerLocal = strategicMap.Players.GetPlayers(player);
             Status playerRelation = strategicMap.Races.GetRace(Race).GetPlayerRelation(player);
             result = playerRelation is Status.Polite or Status.Friendly;
             if (result)
@@ -820,7 +819,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                     bool test = !GetAbilityEnabled(AbilityId.Resurrected) || player != _deathPlayer;
                     if (!test)
                     {
-                        Player players = strategicMap.Players.GetPlayers(player);
+                        Player players = strategicMap.Players[player];
                         test = _deathDay + 2 < players.Day;
                     }
 
@@ -829,6 +828,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
                 if (condition)
                 {
+                    Player playerLocal = strategicMap.Players[player];
                     return result && playerLocal.Heroes.Count < playerLocal.HeroCountMax && GetLevel() <= playerLocal.GetHeroJoinLevelMax();
                 }
             }
@@ -847,7 +847,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         bool result;
         if (CanJoin(player))
         {
-            Player playerLocal = Engine.StrategicMap.Players.GetPlayers(player);
+            Player playerLocal = Engine.StrategicMap.Players[player];
             if (EmergedToPlayer() is null)
             {
                 if ((!GetAbilityEnabled(AbilityId.Resurrected) || player != _deathPlayer) && (Group is null || Group.GroupClass.Behavior != GroupBehavior.Refuge))
@@ -902,10 +902,10 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             bool retireUnregistered = Owner is not null && CanRetire && !IsHeldByBattle;
             for (int i = Inventory.Items.Count - 1; i >= 0; i--)
             {
-                if (Inventory.Items.GetItem(i) is not null)
+                if (Inventory.Items.ItemOrNull(i) is not null)
                 {
                     // Tested above, and nothing changed the slot in between.
-                    DropAtDeath(Inventory.Items.GetItem(i)!);
+                    DropAtDeath(Inventory.Items.ItemOrNull(i)!);
                 }
             }
 
@@ -922,7 +922,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             // A death that failed runs again (deviations.md section 260), and the hero can have lost its player by then.
             if (Player is not null || GateSwitches.EmulateOriginalBugs)
             {
-                _deathDay = Engine.StrategicMap.Players.GetPlayers(Player).Day;
+                _deathDay = Engine.StrategicMap.Players[Player].Day;
                 _deathPlayer = Player;
             }
 
@@ -980,10 +980,10 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public virtual void SetHeroResourceIndex(int heroResourceIndex)
     {
         GamePack gamePack = Engine.GamePack;
-        if (gamePack.HeroResources.GetHeroResource(heroResourceIndex) is not null && heroResourceIndex != HeroResourceIndex)
+        if (gamePack.HeroResources.ItemOrNull<HeroResource>(heroResourceIndex) is not null && heroResourceIndex != HeroResourceIndex)
         {
             HeroResourceIndex = heroResourceIndex;
-            HeroResource = gamePack.HeroResources.GetHeroResource(heroResourceIndex);
+            HeroResource = gamePack.HeroResources.ItemOrNull<HeroResource>(heroResourceIndex);
             ResetResourceSettings();
         }
     }
@@ -1054,7 +1054,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         while (playerNumber != 1 && result is null)
         {
             playerNumber -= 1;
-            if (strategicMap.Players.GetPlayers(playerNumber).EmergingHeroId == UnitId)
+            if (strategicMap.Players[playerNumber].EmergingHeroId == UnitId)
             {
                 result = PlayerId.FromInt32(playerNumber);
             }
@@ -1068,7 +1068,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     {
         for (int i = Inventory.Items.Count - 1; i >= 0; i--)
         {
-            _ = (Inventory.Items.GetItem(i)?.PlaceOnMap(map, (sbyte)x, (sbyte)y, (sbyte)mapLevel));
+            _ = (Inventory.Items.ItemOrNull(i)?.PlaceOnMap(map, (sbyte)x, (sbyte)y, (sbyte)mapLevel));
         }
 
         for (int positionOrdinal = (int)HeroItemPosition.AttackSlot; positionOrdinal <= (int)HeroItemPosition.RightRingSlot; positionOrdinal++)
@@ -1376,7 +1376,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:1202
-    public void LinkToResource() => HeroResource = Engine.GamePack.HeroResources.GetHeroResource(HeroResourceIndex);
+    public void LinkToResource() => HeroResource = Engine.GamePack.HeroResources.ItemOrNull<HeroResource>(HeroResourceIndex);
 
     // Hero.PAS:1207
     public void Loaded()
@@ -1521,25 +1521,25 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             int level = GetLevel();
             if (level < LevelMax)
             {
-                if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Cpu2)
+                if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu2)
                 {
                     SetExperience(GetExperience() + s_heroExperienceTable[level / 5].DailyExperience + 1);
                 }
                 else
                 {
-                    if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Cpu3)
+                    if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu3)
                     {
                         SetExperience(GetExperience() + s_heroExperienceTable[level / 5].DailyExperience + 2);
                     }
                     else
                     {
-                        if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Cpu4)
+                        if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu4)
                         {
                             SetExperience(GetExperience() + s_heroExperienceTable[level / 5].DailyExperience + 3);
                         }
                         else
                         {
-                            if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Cpu5)
+                            if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu5)
                             {
                                 SetExperience(GetExperience() + s_heroExperienceTable[level / 5].DailyExperience + 4);
                             }
@@ -1563,12 +1563,12 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 {
                     OldLevel = oldLevel.TruncateToByte(),
                     NewLevel = Level.TruncateToByte(),
-                    UpgradeDay = Engine.StrategicMap.Players.GetPlayers(Player).Day,
+                    UpgradeDay = Engine.StrategicMap.Players[Player].Day,
                     Player = Player,
                     UnitId = UnitId,
                 };
                 EventLog.DistributeLocationEventLog(log, Player, x, y, (sbyte)mapLevel, execute: true);
-                if (Engine.StrategicMap.Players.GetPlayers(Player).PlayerType != PlayerType.Human)
+                if (Engine.StrategicMap.Players[Player].PlayerType != PlayerType.Human)
                 {
                     ExecuteUpgradeHeroAI();
                 }
@@ -1761,7 +1761,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1772
     public bool SwapItem(int itemId1, int itemId2)
     {
-        if (CanSwapItem(itemId1, itemId2) && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
+        if (CanSwapItem(itemId1, itemId2) && !Engine.StrategicMap.Players[Player].IsBusy)
         {
             HeroUpdateTokenEvent tokenEvent = CreateHeroUpdateTokenEvent();
             tokenEvent.Mode = HeroUpdateTokenEventMode.SwapItem;
@@ -1779,7 +1779,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1788
     public bool PlaceItem(int itemId, HeroItemPosition position)
     {
-        if (CanPlaceItem(itemId, position) && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
+        if (CanPlaceItem(itemId, position) && !Engine.StrategicMap.Players[Player].IsBusy)
         {
             HeroUpdateTokenEvent tokenEvent = CreateHeroUpdateTokenEvent();
             tokenEvent.Mode = HeroUpdateTokenEventMode.PlaceItem;
@@ -1929,13 +1929,13 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
         Spell spell = Engine.GamePack.SpellControl[spellId];
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player player = strategicMap.Players.GetPlayers(Player);
+        Player player = strategicMap.Players[Player];
         int castingMana = CastingMana(spell);
         if (player.MagicControl.Mana >= castingMana && CastingMana(spell) > _castingPoints)
         {
             CastingProgress = CastingMana(spell);
-            Player fPlayersPlayers = strategicMap.Players.GetPlayers(Player);
-            strategicMap.Players.GetPlayers(Player).MagicControl.SetMana(fPlayersPlayers.MagicControl.Mana - CastingProgress);
+            Player fPlayersPlayers = strategicMap.Players[Player];
+            strategicMap.Players[Player].MagicControl.SetMana(fPlayersPlayers.MagicControl.Mana - CastingProgress);
             CastingManaValue = _castingPoints;
             _castingPoints = 0;
             if (Engine.StrategicMap.SeatedPlayer == Player)
@@ -1957,7 +1957,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:1898
     public void RemoveCastingReadyEventLog()
     {
-        EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(Player).EventLogbook;
+        EventLogbook logbook = Engine.StrategicMap.Players[Player].EventLogbook;
         for (int i = logbook.Count - 1; i >= 0; i--)
         {
             if (logbook[i] is SpellCastEventLog spellCast && spellCast.UnitId == UnitId)
@@ -1978,8 +1978,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 : (_castingPoints + CastingManaValue).TruncateToSByte();
 
             StrategicMap strategicMap = Engine.StrategicMap;
-            Player player = strategicMap.Players.GetPlayers(Player);
-            strategicMap.Players.GetPlayers(Player).MagicControl.SetMana(player.MagicControl.Mana + CastingProgress);
+            Player player = strategicMap.Players[Player];
+            strategicMap.Players[Player].MagicControl.SetMana(player.MagicControl.Mana + CastingProgress);
             _castingSpellId = null;
             CastingManaValue = 0;
             CastingProgress = 0;
@@ -2011,10 +2011,10 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             }
 
             StrategicMap strategicMap = Engine.StrategicMap;
-            if (!strategicMap.Players.GetPlayers(Player).MagicControl.CanCheat)
+            if (!strategicMap.Players[Player].MagicControl.CanCheat)
             {
-                Player player = strategicMap.Players.GetPlayers(Player);
-                strategicMap.Players.GetPlayers(Player).MagicControl.SetMana(player.MagicControl.Mana - mana);
+                Player player = strategicMap.Players[Player];
+                strategicMap.Players[Player].MagicControl.SetMana(player.MagicControl.Mana - mana);
                 _castingPoints = (_castingPoints - mana).TruncateToSByte();
             }
         }
@@ -2091,7 +2091,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
     // Hero.PAS:2136
     public override Verdict CanCastSpellInstantly(SpellId spellId, int mana)
-        => Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.CanCheat
+        => Engine.StrategicMap.Players[Player].MagicControl.CanCheat
             ? Verdict.Allow
             : mana <= _castingPoints || (spellId == _castingSpellId && Casting() && CastingReady())
                 ? CanCastSpell(spellId)
@@ -2104,9 +2104,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         {
             Spell spell = Engine.GamePack.SpellControl[spellId];
             StrategicMap strategicMap = Engine.StrategicMap;
-            Player player = strategicMap.Players.GetPlayers(Player);
+            Player player = strategicMap.Players[Player];
             int castingMana = CastingMana(spell);
-            return player.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.CanCheat
+            return player.MagicControl.Mana >= castingMana || strategicMap.Players[Player].MagicControl.CanCheat
                 ? spell.CanActivate(this)
                 : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughManaText));
         }
@@ -2128,16 +2128,16 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             if (_castingSpellId is null)
             {
                 Spell spell = Engine.GamePack.SpellControl[spellId];
-                if (CastingMana(spell) <= _castingPoints || Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.CanCheat)
+                if (CastingMana(spell) <= _castingPoints || Engine.StrategicMap.Players[Player].MagicControl.CanCheat)
                 {
                     return ActivateSpell(spell);
                 }
                 else
                 {
                     StrategicMap strategicMap = Engine.StrategicMap;
-                    if (!strategicMap.Players.GetPlayers(Player).IsBusy)
+                    if (!strategicMap.Players[Player].IsBusy)
                     {
-                        Player player = strategicMap.Players.GetPlayers(Player);
+                        Player player = strategicMap.Players[Player];
                         int castingMana = CastingMana(spell);
                         if (player.MagicControl.Mana >= castingMana)
                         {
@@ -2183,12 +2183,12 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         if (_castingSpellId is null)
         {
             spell = Engine.GamePack.SpellControl[spellId];
-            if (CastingMana(spell) <= _castingPoints || Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.CanCheat)
+            if (CastingMana(spell) <= _castingPoints || Engine.StrategicMap.Players[Player].MagicControl.CanCheat)
             {
                 StrategicMap strategicMap = Engine.StrategicMap;
-                Player player = strategicMap.Players.GetPlayers(Player);
+                Player player = strategicMap.Players[Player];
                 int castingMana = CastingMana(spell);
-                return player.MagicControl.Mana >= castingMana || strategicMap.Players.GetPlayers(Player).MagicControl.CanCheat
+                return player.MagicControl.Mana >= castingMana || strategicMap.Players[Player].MagicControl.CanCheat
                     ? spell.CanActivateCombat(this)
                     : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughManaText));
             }
@@ -2225,7 +2225,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     {
         // The original compares with -1, but its idle spell id is 0, so an idle hero queues a cancel too
         // (deviations.md section 122).
-        if ((_castingSpellId is not null || GateSwitches.EmulateOriginalBugs) && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
+        if ((_castingSpellId is not null || GateSwitches.EmulateOriginalBugs) && !Engine.StrategicMap.Players[Player].IsBusy)
         {
             HeroUpdateTokenEvent tokenEvent = CreateHeroUpdateTokenEvent();
             tokenEvent.Mode = HeroUpdateTokenEventMode.CancelCasting;

@@ -98,7 +98,7 @@ public sealed class OfflineStubTests
         GDPlay play = new();
         Assert.False(play.Connected);
         Assert.False(play.InSession);
-        Assert.Equal(0, play.GetConnections());
+        Assert.Equal(0, play.RefreshConnections());
         Assert.Equal(1, play.Connections.Count);
         Assert.Equal("Internet TCP/IP Connection For DirectPlay", play.Connections[0]);
         GDConnection provider = Assert.IsType<GDConnection>(Assert.Single(play.ConnectionItems.List.Take(play.ConnectionItems.Count)));

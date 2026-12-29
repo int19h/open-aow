@@ -98,11 +98,11 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
     // AoWGamePlayDlg.pas:100
     public void WindowShow()
     {
-        bool autoSave = UI.Engine.Registry.GetAutoSave();
+        bool autoSave = UI.Engine.Registry.ReadAutoSave();
         AutoSaveCheckBox.Checked = autoSave;
-        bool skipIntro = UI.Engine.Registry.GetSkipIntro();
+        bool skipIntro = UI.Engine.Registry.ReadSkipIntro();
         SkipIntroCheckBox.Checked = skipIntro;
-        GameSettings.MovementSpeed movementSpeed = UI.Engine.Registry.GetMovementSpeed();
+        GameSettings.MovementSpeed movementSpeed = UI.Engine.Registry.ReadMovementSpeed();
         MovementSpeedComboBox.Selected = (int)movementSpeed;
         CombatResolveModeComboBox.Items.Clear();
         for (int modeOrdinal = (int)GameSettings.CombatResolveMode.Choose; modeOrdinal <= (int)GameSettings.CombatResolveMode.AlwaysTacticalBattle; modeOrdinal++)
@@ -112,10 +112,10 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
             _ = CombatResolveModeComboBox.Items.AddObject(combatResolveMode, item: IntToObject((int)mode));
         }
 
-        GameSettings.CombatResolveMode fRegistryCombatResolveMode = UI.Engine.Registry.GetCombatResolveMode();
+        GameSettings.CombatResolveMode fRegistryCombatResolveMode = UI.Engine.Registry.ReadCombatResolveMode();
         int indexOfObject = CombatResolveModeComboBox.Items.IndexOfObject(IntToObject((int)fRegistryCombatResolveMode));
         CombatResolveModeComboBox.Selected = indexOfObject;
-        WindowPopupEvents events = UI.Engine.Registry.GetClassicWindowPopupEvents();
+        WindowPopupEvents events = UI.Engine.Registry.ReadClassicWindowPopupEvents();
         Classic1CheckBox.Checked = events.Contains(WindowPopupEvents.Combat);
         Classic2CheckBox.Checked = events.Contains(WindowPopupEvents.Diplomacy);
         Classic3CheckBox.Checked = events.Contains(WindowPopupEvents.SpellResearched);
@@ -124,7 +124,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
         Classic6CheckBox.Checked = events.Contains(WindowPopupEvents.PartyDamage);
         Classic7CheckBox.Checked = events.Contains(WindowPopupEvents.HeroUpgrade);
         Classic8CheckBox.Checked = events.Contains(WindowPopupEvents.HeroJoin);
-        events = UI.Engine.Registry.GetSimultaneousWindowPopupEvents();
+        events = UI.Engine.Registry.ReadSimultaneousWindowPopupEvents();
         Simultaneous1CheckBox.Checked = events.Contains(WindowPopupEvents.Combat);
         Simultaneous2CheckBox.Checked = events.Contains(WindowPopupEvents.Diplomacy);
         Simultaneous3CheckBox.Checked = events.Contains(WindowPopupEvents.SpellResearched);
@@ -136,7 +136,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap?.SeatedPlayer is not null)
         {
-            Player player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
+            Player player = strategicMap.Players[strategicMap.SeatedPlayer];
             PasswordEdit.Text = player.Settings;
         }
     }
@@ -162,15 +162,15 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(0);
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
-        if (strategicMap?.SeatedPlayer is not null && strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Settings != PasswordEdit.Text)
+        if (strategicMap?.SeatedPlayer is not null && strategicMap.Players[strategicMap.SeatedPlayer].Settings != PasswordEdit.Text)
         {
             if (strategicMap.ConnectionType != PlayerConnectionType.Network)
             {
-                strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Settings = PasswordEdit.Text;
+                strategicMap.Players[strategicMap.SeatedPlayer].Settings = PasswordEdit.Text;
             }
             else
             {
-                if (!strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).ChangePlayerSettings(PasswordEdit.Text))
+                if (!strategicMap.Players[strategicMap.SeatedPlayer].ChangePlayerSettings(PasswordEdit.Text))
                 {
                     MessageDialog.ResetMessageDialog(UI.MessageDialog);
                     _ = UI.MessageDialog.MessageMemo.Items.Add("");
@@ -182,11 +182,11 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
             }
         }
 
-        UI.Engine.Registry.SetAutoSave(AutoSaveCheckBox.Checked);
-        UI.Engine.Registry.SetSkipIntro(SkipIntroCheckBox.Checked);
-        UI.Engine.Registry.SetMovementSpeed((GameSettings.MovementSpeed)MovementSpeedComboBox.Selected);
+        UI.Engine.Registry.WriteAutoSave(AutoSaveCheckBox.Checked);
+        UI.Engine.Registry.WriteSkipIntro(SkipIntroCheckBox.Checked);
+        UI.Engine.Registry.WriteMovementSpeed((GameSettings.MovementSpeed)MovementSpeedComboBox.Selected);
         object? objectValue = CombatResolveModeComboBox.Items.Objects[CombatResolveModeComboBox.Selected];
-        UI.Engine.Registry.SetCombatResolveMode((GameSettings.CombatResolveMode)ObjectToInt(objectValue));
+        UI.Engine.Registry.WriteCombatResolveMode((GameSettings.CombatResolveMode)ObjectToInt(objectValue));
         WindowPopupEvents events = WindowPopupEvents.None;
         if (Classic1CheckBox.Checked)
         {
@@ -228,7 +228,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
             events |= WindowPopupEvents.HeroJoin;
         }
 
-        UI.Engine.Registry.SetClassicWindowPopupEvents(events);
+        UI.Engine.Registry.WriteClassicWindowPopupEvents(events);
         events = WindowPopupEvents.None;
         if (Simultaneous1CheckBox.Checked)
         {
@@ -270,7 +270,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
             events |= WindowPopupEvents.HeroJoin;
         }
 
-        UI.Engine.Registry.SetSimultaneousWindowPopupEvents(events);
+        UI.Engine.Registry.WriteSimultaneousWindowPopupEvents(events);
         Window.Visible = false;
     }
 

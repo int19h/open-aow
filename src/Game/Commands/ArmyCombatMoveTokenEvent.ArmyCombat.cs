@@ -26,7 +26,7 @@ public partial class ArmyCombatMoveTokenEvent
         int defenderPlayerNumber = PlayerIdExtensions.ToOriginal(field.GetPlayer());
         MapField? source = ArmyHexSprite.Owner;
         ArmyHexSprite.SetOwner(null);
-        ArmyHexSprite? otherArmyHexSprite = source.GetArmyHexSprite();
+        ArmyHexSprite? otherArmyHexSprite = source.FindArmyHexSprite();
         ArmyHexSprite.SetOwner(source);
         foreach (Troop? ownTroop in ArmyHexSprite.Army.Units)
         {
@@ -55,7 +55,7 @@ public partial class ArmyCombatMoveTokenEvent
                 {
                     for (int i = otherArmyHexSprite.Army.Units.Count - 1; i >= 0; i--)
                     {
-                        Troop? troop = otherArmyHexSprite.Army.Units.GetUnit(i);
+                        Troop? troop = otherArmyHexSprite.Army.Units[i];
                         troop.UnitStatus &= ~UnitStatuses.Moving;
                         // An activated army can refuse this merge. SetOwner has already cleared the old owner.
                         if (!ArmyHexSprite.Army.AddUnit(troop))
@@ -187,7 +187,7 @@ public partial class ArmyCombatMoveTokenEvent
 
         if (combatResult != CombatResult.Busy)
         {
-            ArmyHexSprite = GetMapField(Path[MoveIndex].Location).GetArmyHexSprite();
+            ArmyHexSprite = GetMapField(Path[MoveIndex].Location).FindArmyHexSprite();
             if (ArmyHexSpriteOrNull is not null && combatResult is CombatResult.CannotInflictDamage or (>= CombatResult.Undecided and <= CombatResult.Fled))
             {
                 FinishMove();
@@ -211,11 +211,11 @@ public partial class ArmyCombatMoveTokenEvent
                             armyHexSprite.Army.SetPlayer(ArmyHexSprite.Army.Player);
                             for (int i = ArmyHexSprite.Army.Units.Count - 1; i >= 0; i--)
                             {
-                                if (ArmyHexSprite.Army.Units.GetUnit(i).UnitStatus.Contains(UnitStatuses.Moving))
+                                if (ArmyHexSprite.Army.Units[i].UnitStatus.Contains(UnitStatuses.Moving))
                                 {
-                                    Troop? unit = ArmyHexSprite.Army.Units.GetUnit(i);
-                                    ArmyHexSprite.Army.Units.GetUnit(i).UnitStatus = unit.UnitStatus & ~UnitStatuses.Moving;
-                                    Troop? movedTroop = ArmyHexSprite.Army.Units.GetUnit(i);
+                                    Troop? unit = ArmyHexSprite.Army.Units[i];
+                                    ArmyHexSprite.Army.Units[i].UnitStatus = unit.UnitStatus & ~UnitStatuses.Moving;
+                                    Troop? movedTroop = ArmyHexSprite.Army.Units[i];
                                     _ = armyHexSprite.Army.AddUnit(movedTroop);
                                 }
                             }
@@ -283,7 +283,7 @@ public partial class ArmyCombatMoveTokenEvent
     {
         try
         {
-            ArmyHexSprite = GetMapField(Path[MoveIndex].Location).GetArmyHexSprite();
+            ArmyHexSprite = GetMapField(Path[MoveIndex].Location).FindArmyHexSprite();
             FinishMove();
         }
         finally

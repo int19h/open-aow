@@ -55,16 +55,16 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         for (int i = 0, last = magic.Enchantments.Count - 1; i <= last; i++)
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            if (magic.Enchantments.GetEnchantments(i).PlayerIndex != strategicMap.SeatedPlayer)
+            if (magic.Enchantments[i].PlayerIndex != strategicMap.SeatedPlayer)
             {
-                if (magic.Enchantments.GetEnchantments(i).VisibleForPlayer(strategicMap.SeatedPlayer))
+                if (magic.Enchantments[i].VisibleForPlayer(strategicMap.SeatedPlayer))
                 {
-                    if (magic.Enchantments.GetEnchantments(i).CanDispel(UI.Engine.StrategicMap.SeatedPlayer).IsAllowed)
+                    if (magic.Enchantments[i].CanDispel(UI.Engine.StrategicMap.SeatedPlayer).IsAllowed)
                     {
-                        string name = magic.Enchantments.GetEnchantments(i).GetName();
-                        _ = EnchantmentList.Items.AddObject(name, item: magic.Enchantments.GetEnchantments(i));
-                        GlobalEnchantment enchantmentPlayerIndex = magic.Enchantments.GetEnchantments(i);
-                        Player? player = UI.Engine.StrategicMap.Players.GetPlayers(enchantmentPlayerIndex.PlayerIndex);
+                        string name = magic.Enchantments[i].GetName();
+                        _ = EnchantmentList.Items.AddObject(name, item: magic.Enchantments[i]);
+                        GlobalEnchantment enchantmentPlayerIndex = magic.Enchantments[i];
+                        Player? player = UI.Engine.StrategicMap.Players[enchantmentPlayerIndex.PlayerIndex];
                         // A map with fixed leaders can have a player without one.
                         _ = OwnerList.Items.Add(player.Leader?.HeroName ?? UI.Engine.TranslateResourceString(GameTables.UnknownText));
                     }
@@ -101,7 +101,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:222
     public void UpdateChance()
     {
-        DisjunctionManaLabel.TextColor = Caster.GetEnoughMana() ? Color.Silver : Color.Red;
+        DisjunctionManaLabel.TextColor = Caster.HasEnoughMana() ? Color.Silver : Color.Red;
 
         Spell? spell = UI.Engine.GamePack.SpellControl[SpellId.Disjunction];
         int? mana = Caster.GetMana();

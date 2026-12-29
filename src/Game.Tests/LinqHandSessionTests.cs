@@ -1,3 +1,4 @@
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
@@ -25,7 +26,7 @@ public sealed class LinqHandSessionTests
         RemotePlayer second = new(players) { RemoteId = 4 };
         Assert.Equal(0, players.IndexOfRemoteId(4));
         Assert.Equal(4, second.RemoteId);
-        Assert.Same(first, players.GetPlayers(0));
+        Assert.Same(first, players[0]);
         _ = players.AddChild(null);
         _ = Assert.Throws<NullReferenceException>(() => players.IndexOfRemoteId(5));
     }
@@ -52,7 +53,7 @@ public sealed class LinqHandSessionTests
         };
         Assert.Equal(0, settings.IndexOfRemoteId(9));
         Assert.Equal(0, settings.IndexOfRace(4));
-        Assert.Same(first, settings.GetSettings(0));
+        Assert.Same(first, settings.ItemOrNull(0));
         _ = settings.AddChild(null);
         _ = Assert.Throws<NullReferenceException>(() => settings.IndexOfRemoteId(8));
         _ = Assert.Throws<NullReferenceException>(() => settings.IndexOfRace(3));

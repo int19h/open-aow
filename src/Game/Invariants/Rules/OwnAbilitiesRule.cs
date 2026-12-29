@@ -115,7 +115,7 @@ public sealed class OwnAbilitiesRule : InvariantRule
 
         for (int i = 0; i < pack.HeroResources.Count; i++)
         {
-            if (pack.HeroResources.GetHeroResource(i) is HeroResource resource)
+            if (pack.HeroResources[i] is HeroResource resource)
             {
                 yield return ("hero-resource", i, resource, resource.Abilities);
             }

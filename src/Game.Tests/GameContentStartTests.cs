@@ -181,7 +181,7 @@ public sealed class GameContentStartTests
             engine = Startup.CreateEngine(PlayerInput.Unattended);
             NullSoundSystem.Install();
             CombatClasses.Register(engine);
-            engine.Registry.SetAutoSave(false);
+            engine.Registry.WriteAutoSave(false);
             FileBoundary.Log = records.Add;
             _ = engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
             string staged = InstalledSave.Stage(user);
@@ -442,7 +442,7 @@ public sealed class GameContentStartTests
             engine = Startup.CreateEngine(PlayerInput.Unattended);
             NullSoundSystem.Install();
             CombatClasses.Register(engine);
-            engine.Registry.SetAutoSave(false);
+            engine.Registry.WriteAutoSave(false);
             _ = engine.InitializeHexSpriteSet($"{engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
             Assert.DoesNotContain(shown, text => text.Contains("Used unit missing", comparisonType: StringComparison.Ordinal));
             Assert.Contains("UNITRES.PFS", GameReadFailures.Text, comparisonType: StringComparison.OrdinalIgnoreCase);

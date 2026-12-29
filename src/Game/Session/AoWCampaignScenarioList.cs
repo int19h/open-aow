@@ -8,7 +8,7 @@ public sealed class AoWCampaignScenarioList(CustomNode? owner) : OwningNode(owne
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a CampaignScenario, so the cast never fails.
-    public CampaignScenario this[int index] => GetChild<CampaignScenario>(index);
+    public new CampaignScenario this[int index] => GetChild<CampaignScenario>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is CampaignScenario;
 
@@ -16,9 +16,6 @@ public sealed class AoWCampaignScenarioList(CustomNode? owner) : OwningNode(owne
 
     // The caller holds the campaign kind, so the scenario is that kind. An out-of-range index returns null, as GetScenario does.
     public T? GetScenario<T>(int index) where T : CampaignScenario => index >= 0 && index < Count ? GetChild<T>(index) : null;
-
-    // Diplomacy.pas:2214
-    public CampaignScenario? GetScenario(int index) => index >= 0 && index < Count ? this[index] : null;
 
     // Diplomacy.pas:2221
     public int CreateUniqueId()

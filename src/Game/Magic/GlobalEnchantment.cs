@@ -79,7 +79,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         Engine.StrategicMap.GlobalMagicControl.Update();
         if (EnchantmentManaUpkeep != 0)
         {
-            Engine.StrategicMap.Players.GetPlayers(PlayerIndex).MagicControl.Update();
+            Engine.StrategicMap.Players[PlayerIndex].MagicControl.Update();
         }
 
         return true;
@@ -109,7 +109,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         Engine.StrategicMap.GlobalMagicControl.Update();
         if (EnchantmentManaUpkeep != 0)
         {
-            Engine.StrategicMap.Players.GetPlayers(PlayerIndex).MagicControl.Update();
+            Engine.StrategicMap.Players[PlayerIndex].MagicControl.Update();
         }
 
         return true;
@@ -166,7 +166,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
                     };
                     string name = GetName();
                     log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_dispelledFormat), arguments: [name]);
-                    EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                    EventLogbook logbook = Engine.StrategicMap.Players[playerNumber].EventLogbook;
                     logbook.AddEvent(log);
                 }
             }
@@ -209,7 +209,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
                     };
                     string name = GetName();
                     log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.RemovedFormat), arguments: [name]);
-                    EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                    EventLogbook logbook = Engine.StrategicMap.Players[playerNumber].EventLogbook;
                     logbook.AddEvent(log);
                 }
             }

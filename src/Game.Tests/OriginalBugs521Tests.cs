@@ -241,7 +241,7 @@ public sealed class OriginalBugs521Tests
         map.Map.CurrentPlayer = PlayerId.Player1;
         Hero hero = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
         MemberNames.Field(typeof(Hero), name: "_castingSpellId")!.SetValue(hero, value: isCasting ? SpellId.Flood : null);
-        Assert.False(map.Map.Players.GetPlayers(PlayerId.Player1)!.IsBusy);
+        Assert.False(map.Map.Players[PlayerId.Player1]!.IsBusy);
 
         Assert.Equal(queues, actual: hero.CancelCasting());
         Assert.Equal(queues ? 1 : 0, map.Map.TokenManager!.GetTokenControl(PlayerId.Player1)!.Count);
@@ -312,7 +312,7 @@ public sealed class OriginalBugs521Tests
         leader.SetOwner(army);
         army.Location = new MapCoordinate((sbyte)column, 1, 0);
         army.Status |= ArmyStatuses.Activated;
-        map.Map.Players.GetPlayers(PlayerId.Player1).Leader = leader;
+        map.Map.Players[PlayerId.Player1].Leader = leader;
         int centered = 0;
         map.Map.SetCenterViewHandler((_, _, _) => centered += 1);
 

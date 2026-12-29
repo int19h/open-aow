@@ -59,7 +59,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
         ConstructionControlList controls = UI.Engine.GamePack.AbilityControl.GetAbility<ConstructAbility>(AbilityId.Construct).ConstructionControls;
         for (int i = 0, last = controls.Count - 1; i <= last; i++)
         {
-            ConstructionControl control = controls.GetConstructionControl(i);
+            ConstructionControl control = controls[i];
             (string name, int gold, int days) = control.GetInfo(unit);
             _ = ConstructionList.Items.AddObject(name, item: control);
             _ = ConstructionCostList.Items.Add(gold != 0 ? gold.ToString(CultureInfo.InvariantCulture) : "-");

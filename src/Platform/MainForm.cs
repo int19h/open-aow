@@ -116,19 +116,19 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         CombatClasses.Register(UI.Engine);
         // A drop of the release set stays in the log. No dialog is open.
         _ = UI.Engine.InitializeHexSpriteSet($"{UI.Engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
-        _windowState = UI.Engine.Registry.GetMainWindowState();
-        UI.SoundDialog.MusicVolumeSlider.Position = UI.Engine.Registry.GetMusicVolume();
-        UI.SoundDialog.EffectsVolumeSlider.Position = UI.Engine.Registry.GetSfxVolume();
+        _windowState = UI.Engine.Registry.ReadMainWindowState();
+        UI.SoundDialog.MusicVolumeSlider.Position = UI.Engine.Registry.ReadMusicVolume();
+        UI.SoundDialog.EffectsVolumeSlider.Position = UI.Engine.Registry.ReadSfxVolume();
         SoundSettings musicSettings = UI.SoundDialog.Settings;
-        musicSettings.MusicEnabled = UI.Engine.Registry.GetMusicEnabled();
+        musicSettings.MusicEnabled = UI.Engine.Registry.ReadMusicEnabled();
         UI.SoundDialog.Settings = musicSettings;
         SoundSettings sfxSettings = UI.SoundDialog.Settings;
-        sfxSettings.SfxEnabled = UI.Engine.Registry.GetSfxEnabled();
+        sfxSettings.SfxEnabled = UI.Engine.Registry.ReadSfxEnabled();
         UI.SoundDialog.Settings = sfxSettings;
         SoundSettings directSoundSettings = UI.SoundDialog.Settings;
-        directSoundSettings.UseDirectSound = UI.Engine.Registry.GetUseDirectSound();
+        directSoundSettings.UseDirectSound = UI.Engine.Registry.ReadUseDirectSound();
         UI.SoundDialog.Settings = directSoundSettings;
-        UI.SoundDialog.SoundQuality = UI.Engine.Registry.GetSoundQuality();
+        UI.SoundDialog.SoundQuality = UI.Engine.Registry.ReadSoundQuality();
         SoundSettings sampleVoiceSettings = UI.SoundDialog.Settings;
         sampleVoiceSettings.SampleVoices = 16;
         UI.SoundDialog.Settings = sampleVoiceSettings;
@@ -150,8 +150,8 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             AudioPlayback.SetMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);
             AudioPlayback.SetSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
         }
-        int displayWidth = UI.Engine.Registry.GetDisplayWidth();
-        int displayHeight = UI.Engine.Registry.GetDisplayHeight();
+        int displayWidth = UI.Engine.Registry.ReadDisplayWidth();
+        int displayHeight = UI.Engine.Registry.ReadDisplayHeight();
         if (displayWidth <= 0 || displayHeight <= 0)
         {
             // A non-positive stored size takes the original's absent-setting default (AoWReg.pas:353,
@@ -171,13 +171,13 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         UI.General.Manager.WinWidth = Display.BackSurfaceWidth;
         UI.General.Manager.WinHeight = Display.BackSurfaceHeight;
         UI.General.Manager.Aligned = false;
-        string name = UI.Engine.Registry.GetString(0);
+        string name = UI.Engine.Registry.ReadString(0);
         if (!DelphiStrings.IsEmpty(name))
         {
             UI.MultiWindow.TcpNameEdit.Text = name;
             UI.MultiWindow.IpxNameEdit.Text = name;
         }
-        string address = UI.Engine.Registry.GetString(1);
+        string address = UI.Engine.Registry.ReadString(1);
         if (!DelphiStrings.IsEmpty(address))
         {
             UI.MultiWindow.IPAddressEdit.Text = address;
@@ -226,7 +226,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             UI.FileDialogWindow.LastFileName = argument;
             return;
         }
-        if (_playsIntro && !UI.Engine.Registry.GetDebugMode() && !UI.Engine.Registry.GetSkipIntro())
+        if (_playsIntro && !UI.Engine.Registry.ReadDebugMode() && !UI.Engine.Registry.ReadSkipIntro())
         {
             UI.IntroScene.Execute();
         }
@@ -282,7 +282,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
     public void DisplayUpdateFrame(object sender, DisplayController? displayController, int surfaceType)
     {
-        RtlHost.Clock.WaitMilliseconds(UI.Engine.Registry.GetDebugMode() ? 1 : 0);
+        RtlHost.Clock.WaitMilliseconds(UI.Engine.Registry.ReadDebugMode() ? 1 : 0);
         switch (GameHost.DeferredSetupAction)
         {
             // The setup screen asks for this action, and it has its control while it is open.
@@ -517,7 +517,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
             if (strategicMap.SeatedPlayer is not null && strategicMap.CombatMap is null)
             {
-                Player? player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
+                Player? player = strategicMap.Players[strategicMap.SeatedPlayer];
                 if (player.IsBusy && player.GameOverStatus == GameOverStatus.None)
                 {
                     image.ShowBlended(x - 25, y - 25, lockedSurface: surface, table: GraphicsState.AlphaBlendTable.GetLookupTables(Math.Abs(((strategicMap.Frame << 2) % 100) - 50) + 30));
@@ -737,24 +737,24 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         {
             UI.General.SaveLayout();
             GameSettings registry = UI.Engine.Registry;
-            registry.SetMainWindowState(_windowState);
-            registry.SetString(0, value: UI.MultiWindow.TcpNameEdit.Text);
-            registry.SetString(1, value: UI.MultiWindow.IPAddressEdit.Text);
+            registry.WriteMainWindowState(_windowState);
+            registry.WriteString(0, value: UI.MultiWindow.TcpNameEdit.Text);
+            registry.WriteString(1, value: UI.MultiWindow.IPAddressEdit.Text);
             // A mode from --fullscreen or --windowed applies to this run. The exit write keeps the
             // saved mode and size unless the player chose a mode.
             bool forcedAndUntouched = _host is SdlDisplayHost display && display.DisplayModeForced && !display.DisplayModeChosenByPlayer;
             if (!forcedAndUntouched)
             {
-                registry.SetDisplayWidth(UI.VideoDialog.DisplayWidth);
-                registry.SetDisplayHeight(UI.VideoDialog.DisplayHeight);
-                registry.SetDisplayMode(_host.Fullscreen ? 1 : 0);
+                registry.WriteDisplayWidth(UI.VideoDialog.DisplayWidth);
+                registry.WriteDisplayHeight(UI.VideoDialog.DisplayHeight);
+                registry.WriteDisplayMode(_host.Fullscreen ? 1 : 0);
             }
-            registry.SetUseDirectSound(UI.SoundDialog.Settings.UseDirectSound);
-            registry.SetSfxEnabled(UI.SoundDialog.Settings.SfxEnabled);
-            registry.SetMusicEnabled(UI.SoundDialog.Settings.MusicEnabled);
-            registry.SetSoundQuality(UI.SoundDialog.SoundQuality);
-            registry.SetSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
-            registry.SetMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);
+            registry.WriteUseDirectSound(UI.SoundDialog.Settings.UseDirectSound);
+            registry.WriteSfxEnabled(UI.SoundDialog.Settings.SfxEnabled);
+            registry.WriteMusicEnabled(UI.SoundDialog.Settings.MusicEnabled);
+            registry.WriteSoundQuality(UI.SoundDialog.SoundQuality);
+            registry.WriteSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
+            registry.WriteMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);
         }
         if (GameHost.MainForm == this)
         {

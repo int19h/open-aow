@@ -83,7 +83,7 @@ public partial class Farm(CustomNode? owner) : PlayerCropStructure(owner)
                         {
                             if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: Engine))
                             {
-                                priority = 50 - (Engine.StrategicMap.Players.GetPlayers(info.Player).Income / 2);
+                                priority = 50 - (Engine.StrategicMap.Players[info.Player].Income / 2);
                                 if (priority < 25)
                                 {
                                     priority = 25;

@@ -364,7 +364,7 @@ public sealed class MapFieldSightAndBattleTests
         _ = field.AddHexSprite(lowCloud, hexNumber: 0);
         _ = field.AddHexSprite(highCloud, hexNumber: 0);
 
-        Assert.True(field.GetConcealmentActive());
+        Assert.True(field.IsConcealmentActive());
         Assert.Equal(1, highCloud.Calls);
         Assert.Equal(1, lowCloud.Calls);
 
@@ -373,7 +373,7 @@ public sealed class MapFieldSightAndBattleTests
         _ = field.AddHexSprite(lowStruct, hexNumber: 0);
         _ = field.AddHexSprite(highStruct, hexNumber: 0);
 
-        Assert.True(field.GetMagicShieldActive());
+        Assert.True(field.IsMagicShieldActive());
         Assert.Equal(1, highStruct.MagicShieldCalls);
         Assert.Equal(1, lowStruct.MagicShieldCalls);
     }
@@ -527,7 +527,7 @@ public sealed class MapFieldSightAndBattleTests
         (StrategicMap map, MapLevel level, IDisposable restore) = CreateSmallStrategicMap();
         using (restore)
         {
-            map.Players.GetPlayers(new PlayerId(1))!.PlayerRace = 2;
+            map.Players[new PlayerId(1)]!.PlayerRace = 2;
             MapField field = level.GetField(2, 2);
             MapFieldVisit hex0 = new(field, HexNumber: 0);
             MapFieldVisit hex1 = new(field, HexNumber: 1);

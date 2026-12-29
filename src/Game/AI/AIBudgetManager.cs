@@ -104,7 +104,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
     {
         for (int i = Budgets.Count - 1; i >= 0; i--)
         {
-            Budgets.GetBudgets(i).UpdateDayRequirements();
+            Budgets[i].UpdateDayRequirements();
         }
     }
 
@@ -117,7 +117,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
         for (int i = Player.ProductionControls.Count - 1; i >= 0; i--)
         {
             ProductionControl control = Player.ProductionControls[i];
-            if (control.Status == ProductionControlStatus.Producing && control.Queue.GetItem(0).Order is ProduceUnit && control.Settings.Unit is not null)
+            if (control.Status == ProductionControlStatus.Producing && control.Queue[0].Order is ProduceUnit && control.Settings.Unit is not null)
             {
                 ProductionGoldUpkeep += control.Settings.GoldUpkeep;
                 ProductionManaUpkeep += control.Settings.ManaUpkeep;
@@ -153,10 +153,10 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
             int budgetGold;
             if (totalGold != 0)
             {
-                budgetGold = Round((double)(Budgets.GetBudgets(index).DayGold * gold) / totalGold);
-                if (budgetGold > Budgets.GetBudgets(index).DayGold)
+                budgetGold = Round((double)(Budgets[index].DayGold * gold) / totalGold);
+                if (budgetGold > Budgets[index].DayGold)
                 {
-                    budgetGold = Budgets.GetBudgets(index).DayGold;
+                    budgetGold = Budgets[index].DayGold;
                 }
 
                 if (budgetGold > goldLeft)
@@ -172,10 +172,10 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
             int budgetMana;
             if (totalMana != 0)
             {
-                budgetMana = Round((double)(Budgets.GetBudgets(index).DayMana * mana) / totalMana);
-                if (budgetMana > Budgets.GetBudgets(index).DayMana)
+                budgetMana = Round((double)(Budgets[index].DayMana * mana) / totalMana);
+                if (budgetMana > Budgets[index].DayMana)
                 {
-                    budgetMana = Budgets.GetBudgets(index).DayMana;
+                    budgetMana = Budgets[index].DayMana;
                 }
 
                 if (budgetMana > manaLeft)
@@ -188,7 +188,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
                 budgetMana = 0;
             }
 
-            AIBudget aiBudget = Budgets.GetBudgets(index);
+            AIBudget aiBudget = Budgets[index];
             aiBudget.Gold += budgetGold;
             aiBudget.Mana += budgetMana;
             aiBudget.DayGold -= budgetGold;
@@ -213,10 +213,10 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
             int budgetGold;
             if (totalGold != 0 && goldLeft > 0)
             {
-                budgetGold = Round((double)(Budgets.GetBudgets(index).Gold * gold) / totalGold) + 1;
-                if (budgetGold > Budgets.GetBudgets(index).Gold)
+                budgetGold = Round((double)(Budgets[index].Gold * gold) / totalGold) + 1;
+                if (budgetGold > Budgets[index].Gold)
                 {
-                    budgetGold = Budgets.GetBudgets(index).Gold;
+                    budgetGold = Budgets[index].Gold;
                 }
 
                 if (budgetGold > goldLeft)
@@ -232,11 +232,11 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
             int budgetMana;
             if (totalMana != 0 && manaLeft > 0)
             {
-                int reserved = GateSwitches.EmulateOriginalBugs ? Budgets.GetBudgets(index).Gold : Budgets.GetBudgets(index).Mana;
+                int reserved = GateSwitches.EmulateOriginalBugs ? Budgets[index].Gold : Budgets[index].Mana;
                 budgetMana = Round((double)(reserved * mana) / totalMana) + 1;
-                if (budgetMana > Budgets.GetBudgets(index).Mana)
+                if (budgetMana > Budgets[index].Mana)
                 {
-                    budgetMana = Budgets.GetBudgets(index).Mana;
+                    budgetMana = Budgets[index].Mana;
                 }
 
                 if (budgetMana > manaLeft)
@@ -249,7 +249,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
                 budgetMana = 0;
             }
 
-            AIBudget aiBudget = Budgets.GetBudgets(index);
+            AIBudget aiBudget = Budgets[index];
             aiBudget.Gold -= budgetGold;
             aiBudget.Mana -= budgetMana;
 

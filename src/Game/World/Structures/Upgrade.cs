@@ -27,7 +27,7 @@ public sealed record Upgrade : ProductionOrder
         City? city = control.ProductionCity();
         return city is null
             ? base.CanExecute(control)
-            : control.Engine.StrategicMap.Players.GetPlayers(control.GetPlayer()).Gems >= city.UpgradeCost()
+            : control.Engine.StrategicMap.Players[control.GetPlayer()].Gems >= city.UpgradeCost()
                 ? Verdict.Allow
                 : new Verdict.Refused(AbilityRules.TranslateResourceString(control.Engine, text: GameText.NotEnoughGoldText));
     }
@@ -50,8 +50,8 @@ public sealed record Upgrade : ProductionOrder
             control.Settings.Mana = 0;
         }
         StrategicMap strategicMap = control.Engine.StrategicMap;
-        Player player = strategicMap.Players.GetPlayers(control.GetPlayer());
-        strategicMap.Players.GetPlayers(control.GetPlayer()).SetGems(player.Gems - control.Settings.Gold);
+        Player player = strategicMap.Players[control.GetPlayer()];
+        strategicMap.Players[control.GetPlayer()].SetGems(player.Gems - control.Settings.Gold);
         control.Status = ProductionControlStatus.Producing;
     }
 

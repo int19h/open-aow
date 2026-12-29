@@ -268,17 +268,17 @@ public static class AbilityRules
             {
                 tries -= 1;
                 int index = unitIndexes.Items[engine.Random.Next(unitIndexes.Count)];
-                if (index != -1 && types.Contains(engine.GamePack.UnitResources.GetUnitResource(index).UnitType.ToFlag()) && engine.GamePack.UnitResources.GetUnitResource(index).GetObtainValue() + result > budget && engine.GamePack.UnitResources.GetUnitResource(index).Level <= level)
+                if (index != -1 && types.Contains(engine.GamePack.UnitResources[index].UnitType.ToFlag()) && engine.GamePack.UnitResources[index].GetObtainValue() + result > budget && engine.GamePack.UnitResources[index].Level <= level)
                 {
                     int bestIndex = index;
                     int attemptsLeft = 20;
-                    int bestDifference = Math.Abs(engine.GamePack.UnitResources.GetUnitResource(index).GetObtainValue() - (budget - result));
+                    int bestDifference = Math.Abs(engine.GamePack.UnitResources[index].GetObtainValue() - (budget - result));
                     do
                     {
                         index = unitIndexes.Items[engine.Random.Next(unitIndexes.Count)];
-                        if (index != -1 && types.Contains(engine.GamePack.UnitResources.GetUnitResource(index).UnitType.ToFlag()))
+                        if (index != -1 && types.Contains(engine.GamePack.UnitResources[index].UnitType.ToFlag()))
                         {
-                            int difference = Math.Abs(engine.GamePack.UnitResources.GetUnitResource(index).GetObtainValue() - (budget - result));
+                            int difference = Math.Abs(engine.GamePack.UnitResources[index].GetObtainValue() - (budget - result));
                             if (difference < bestDifference)
                             {
                                 bestDifference = difference;
@@ -292,10 +292,10 @@ public static class AbilityRules
                     index = bestIndex;
                 }
 
-                if (index != -1 && types.Contains(engine.GamePack.UnitResources.GetUnitResource(index).UnitType.ToFlag()) && engine.GamePack.UnitResources.GetUnitResource(index).Level <= level)
+                if (index != -1 && types.Contains(engine.GamePack.UnitResources[index].UnitType.ToFlag()) && engine.GamePack.UnitResources[index].Level <= level)
                 {
                     Unit unit = new(null) { Holder = engine };
-                    unit.SetUnitResource(engine.GamePack.UnitResources.GetUnitResource(index));
+                    unit.SetUnitResource(engine.GamePack.UnitResources.GetUnitResourceOrNull(index));
                     if (unit.Place(x, y, mapLevel, player, mode: UnitPlaceModes.None) is not null)
                     {
                         result += unit.GetObtainValue();
@@ -330,10 +330,10 @@ public static class AbilityRules
     {
         if (player == PlayerId.Independent || otherPlayer == PlayerId.Independent)
         {
-            int? raceIndex = player != PlayerId.Independent ? engine.StrategicMap.Players.GetPlayers(player).PlayerRace
+            int? raceIndex = player != PlayerId.Independent ? engine.StrategicMap.Players[player].PlayerRace
                 : independentRelation >= 0 ? independentRelation : null;
 
-            int? otherRaceIndex = otherPlayer != PlayerId.Independent ? engine.StrategicMap.Players.GetPlayers(otherPlayer).PlayerRace
+            int? otherRaceIndex = otherPlayer != PlayerId.Independent ? engine.StrategicMap.Players[otherPlayer].PlayerRace
                 : otherIndependentRelation >= 0 ? otherIndependentRelation : null;
 
             if (raceIndex is null || otherRaceIndex is null)
@@ -377,7 +377,7 @@ public static class AbilityRules
         }
         else
         {
-            return engine.StrategicMap.Players.GetPlayers(player).ValidAttackRelation(targetPlayer, independentRelation: targetIndependentRelation);
+            return engine.StrategicMap.Players[player].ValidAttackRelation(targetPlayer, independentRelation: targetIndependentRelation);
         }
     }
 
@@ -430,7 +430,7 @@ public static class AbilityRules
                         MapField field = level.GetField(walk.X, walk.Y);
                         if (field.HasBattleFieldInfo)
                         {
-                            ArmyHexSprite? armyHexSprite = field.GetArmyHexSprite();
+                            ArmyHexSprite? armyHexSprite = field.FindArmyHexSprite();
                             if (armyHexSprite is not null && armyHexSprite.Army.Player != player)
                             {
                                 _ = units.AddUnits(armyHexSprite.Army.Units);
@@ -579,7 +579,7 @@ public static class AbilityRules
             EnemyRelations = DiplomaticRelations.War | DiplomaticRelations.Unknown
         };
         StormDamage total = default;
-        MapLevel mapLevel = engine.StrategicMap.MapContainer.GetMapLevel(level);
+        MapLevel mapLevel = engine.StrategicMap.MapContainer[level];
         HexNumberWalkData walk = new(x, y, radius: innerRadius);
         while (walk.Radius <= outerRadius)
         {

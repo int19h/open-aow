@@ -56,7 +56,7 @@ public class Terror : CombatSpell
         CombatSide side = commands.Combat.Sides[(int)opponentSide];
         for (int i = side.Count - 1; i >= 0; i--)
         {
-            CombatObject target = side.GetObjects(i);
+            CombatObject target = side[i];
             if (!target.GetAbilityEnabled(AbilityId.Panicked) && target.CombatValue != 0 && target is CombatUnit && !target.ImmunityTypes.Contains(DamageTypes.Death))
             {
                 terrorValue += target.GetTargetPriority();

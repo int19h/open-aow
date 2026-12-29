@@ -1,4 +1,5 @@
 // Translated from CombatILTer.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
@@ -99,7 +100,7 @@ public class CombatImageLibraryTerrain(CustomNode? owner) : ImageLibraryTerrainM
     public void CreateShadow()
     {
         // The combat terrain resources of the game set all have image sequences.
-        if (Resource.ImageSequenceList!.GetImageSequence(40) is not null)
+        if (Resource.ImageSequenceList!.ItemOrNull(40) is not null)
         {
             if (_shadow is not null)
             {

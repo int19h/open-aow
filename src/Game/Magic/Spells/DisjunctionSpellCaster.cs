@@ -62,7 +62,7 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
 
         // The base test found the caster.
         Troop source = Source!;
-        if (Engine.StrategicMap.Players.GetPlayers(source.Player).MagicControl.CanCheat || source is not Hero hero)
+        if (Engine.StrategicMap.Players[source.Player].MagicControl.CanCheat || source is not Hero hero)
         {
             return verdict;
         }
@@ -71,7 +71,7 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
         int spellCost = spell.CastingManaWithOriginalSlip;
         // A gone enchantment used to subtract one from the spell cost. Keep that total.
         int needed = GetMana() is { } mana ? spellCost + mana : spellCost - 1;
-        return Engine.StrategicMap.Players.GetPlayers(source.Player).MagicControl.Mana + hero.CastingProgress >= needed
+        return Engine.StrategicMap.Players[source.Player].MagicControl.Mana + hero.CastingProgress >= needed
             ? verdict
             : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughManaText));
     }
@@ -85,7 +85,7 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
             StrategicMap strategicMap = Engine.StrategicMap;
             // CanCast found the caster and the enchantment.
             Troop source = Source!;
-            if (!strategicMap.Players.GetPlayers(source.Player).IsBusy)
+            if (!strategicMap.Players[source.Player].IsBusy)
             {
                 DisjunctionTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
                 Spell? spell = Engine.GamePack.SpellControl[SpellId.Disjunction];
@@ -124,18 +124,18 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
     public int DispelChanceMax => 75;
 
     // GlobalSpells.pas:851
-    public bool GetEnoughMana()
+    public bool HasEnoughMana()
     {
         // FPlayer is on TAbstractUnit. FCastingProgress is on THero, so only that read tests for a hero.
         Troop? source = Source;
         if (source is not null && SelectedEnchantment() is not null)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            if (!strategicMap.Players.GetPlayers(source.Player).MagicControl.CanCheat)
+            if (!strategicMap.Players[source.Player].MagicControl.CanCheat)
             {
                 if (source is Hero hero)
                 {
-                    int availableMana = strategicMap.Players.GetPlayers(source.Player).MagicControl.Mana + hero.CastingProgress;
+                    int availableMana = strategicMap.Players[source.Player].MagicControl.Mana + hero.CastingProgress;
                     Spell? spell = Engine.GamePack.SpellControl[SpellId.Disjunction];
                     int spellCost = spell.CastingManaWithOriginalSlip;
                     int needed = GetMana() is { } mana ? spellCost + mana : spellCost - 1;

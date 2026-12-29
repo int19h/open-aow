@@ -179,7 +179,7 @@ public sealed class WorldGuardTests
         try
         {
             GameSettings settings = new();
-            settings.SetDetailLevel(DetailLevel.Low);
+            settings.WriteDetailLevel(DetailLevel.Low);
             GameEngine engine = new(null) { Registry = settings, Dictionary = EngineFixture.Engine.Dictionary };
             StrategicMap map = new(null, holder: engine);
             Assert.False(map.ShowUnitShadows);

@@ -73,7 +73,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         for (int i = 0, last = Players.Count - 1; i <= last; i++)
         {
             PlayerId player = Players[i];
-            PlayerStatistics stats = UI.Engine.StrategicMap.Players.GetPlayers(player).Statistics;
+            PlayerStatistics stats = UI.Engine.StrategicMap.Players[player].Statistics;
             int count = stats.TurnInfo.Count;
             if (_maxTurns < count)
             {
@@ -82,40 +82,40 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
 
             for (int j = 0, lastJ = stats.TurnInfo.Count - 1; j <= lastJ; j++)
             {
-                TurnInfoItem armyTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                TurnInfoItem armyTurnInfo = stats.TurnInfo[j];
                 if (_maxArmies < armyTurnInfo.ArmyStrength)
                 {
-                    _maxArmies = stats.TurnInfo.GetTurnInfo(j).ArmyStrength;
+                    _maxArmies = stats.TurnInfo[j].ArmyStrength;
                 }
 
-                TurnInfoItem goldTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                TurnInfoItem goldTurnInfo = stats.TurnInfo[j];
                 if (_maxGold < goldTurnInfo.Gold)
                 {
-                    _maxGold = stats.TurnInfo.GetTurnInfo(j).Gold;
+                    _maxGold = stats.TurnInfo[j].Gold;
                 }
 
-                TurnInfoItem manaTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                TurnInfoItem manaTurnInfo = stats.TurnInfo[j];
                 if (_maxMana < manaTurnInfo.Mana)
                 {
-                    _maxMana = stats.TurnInfo.GetTurnInfo(j).Mana;
+                    _maxMana = stats.TurnInfo[j].Mana;
                 }
 
-                TurnInfoItem heroTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                TurnInfoItem heroTurnInfo = stats.TurnInfo[j];
                 if (_maxHeroes < heroTurnInfo.Heroes)
                 {
-                    _maxHeroes = stats.TurnInfo.GetTurnInfo(j).Heroes;
+                    _maxHeroes = stats.TurnInfo[j].Heroes;
                 }
 
-                TurnInfoItem structureTurnInfo = stats.TurnInfo.GetTurnInfo(j);
+                TurnInfoItem structureTurnInfo = stats.TurnInfo[j];
                 if (_maxStructures < structureTurnInfo.Structures)
                 {
-                    _maxStructures = stats.TurnInfo.GetTurnInfo(j).Structures;
+                    _maxStructures = stats.TurnInfo[j].Structures;
                 }
 
-                int superiority = stats.TurnInfo.GetTurnInfo(j).Superiority;
+                int superiority = stats.TurnInfo[j].Superiority;
                 if (_maxStrength < superiority)
                 {
-                    _maxStrength = stats.TurnInfo.GetTurnInfo(j).Superiority;
+                    _maxStrength = stats.TurnInfo[j].Superiority;
                 }
             }
         }
@@ -214,10 +214,10 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     public void DrawGold(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
+        TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Gold)];
 
-        Player? playerLocal = strategicMap.Players.GetPlayers(player);
+        Player? playerLocal = strategicMap.Players[player];
         DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxGold, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxGold.ToString(CultureInfo.InvariantCulture);
     }
@@ -226,10 +226,10 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     public void DrawMana(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
+        TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Mana)];
 
-        Player? playerLocal = strategicMap.Players.GetPlayers(player);
+        Player? playerLocal = strategicMap.Players[player];
         DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxMana, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxMana.ToString(CultureInfo.InvariantCulture);
     }
@@ -238,10 +238,10 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     public void DrawHeroes(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
+        TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Heroes)];
 
-        Player? playerLocal = strategicMap.Players.GetPlayers(player);
+        Player? playerLocal = strategicMap.Players[player];
         DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxHeroes, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxHeroes.ToString(CultureInfo.InvariantCulture);
     }
@@ -250,10 +250,10 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     public void DrawArmies(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
+        TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.ArmyStrength)];
 
-        Player? playerLocal = strategicMap.Players.GetPlayers(player);
+        Player? playerLocal = strategicMap.Players[player];
         DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxArmies, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxArmies.ToString(CultureInfo.InvariantCulture);
     }
@@ -262,10 +262,10 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     public void DrawStructures(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
+        TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Structures)];
 
-        Player? playerLocal = strategicMap.Players.GetPlayers(player);
+        Player? playerLocal = strategicMap.Players[player];
         DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxStructures, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxStructures.ToString(CultureInfo.InvariantCulture);
     }
@@ -274,10 +274,10 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
     public void DrawStrength(PlayerId player, in Rect graphRectangle, in LockedSurface surface)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        TurnInfo info = strategicMap.Players.GetPlayers(player).Statistics.TurnInfo;
+        TurnInfo info = strategicMap.Players[player].Statistics.TurnInfo;
         List<int> values = [.. info.Select(static turn => turn.Superiority)];
 
-        Player? playerLocal = strategicMap.Players.GetPlayers(player);
+        Player? playerLocal = strategicMap.Players[player];
         DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxStrength, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxStrength.ToString(CultureInfo.InvariantCulture);
     }
@@ -411,13 +411,13 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         {
             Rect faceRectangle = new(component.WinLeft + ResultsPanel.AbsoluteLeft + 1, component.WinTop + ResultsPanel.AbsoluteTop + 1, component.WinLeft + component.WinWidth + ResultsPanel.AbsoluteLeft - 1, component.WinTop + component.WinHeight + ResultsPanel.AbsoluteTop - 1);
             PlayerId player = Players[slot];
-            if (UI.Engine.StrategicMap.Players.GetPlayers(player).GetFace() is not null)
+            if (UI.Engine.StrategicMap.Players[player].GetFace() is not null)
             {
                 // The face that the test found is the face of the leader.
-                UI.Engine.StrategicMap.Players.GetPlayers(player).Leader!.ShowFace(faceRectangle, lockedSurface: surface);
+                UI.Engine.StrategicMap.Players[player].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
             }
 
-            Player? playerPlayerRace = UI.Engine.StrategicMap.Players.GetPlayers(player);
+            Player? playerPlayerRace = UI.Engine.StrategicMap.Players[player];
             ImageDraw.Required(UI.Graphics.RelationWindow, index: RaceNumber.ToOriginal(playerPlayerRace.PlayerRace) + 16).ShowClipped(component.WinLeft + ResultsPanel.AbsoluteLeft, component.WinTop + ResultsPanel.AbsoluteTop, lockedSurface: surface);
         }
     }
@@ -431,7 +431,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
             if (Players.Count > slot)
             {
                 PlayerId player = Players[slot];
-                string nameEx = UI.Engine.StrategicMap.Players.GetPlayers(player).GetNameWithRace();
+                string nameEx = UI.Engine.StrategicMap.Players[player].GetNameWithRace();
                 SideLabel.Text = nameEx;
             }
 

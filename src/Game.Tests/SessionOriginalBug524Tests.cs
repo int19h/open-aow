@@ -57,7 +57,7 @@ public sealed class SessionOriginalBug524Tests
         target.PlayerType = PlayerType.Cpu1;
         for (int index = 1; index < map.Players.Count; index++)
         {
-            map.Players.GetPlayers(index).Status = index is 1 or 2 or 3 ? PlayerStatus.Playing : PlayerStatus.Terminated;
+            map.Players[index].Status = index is 1 or 2 or 3 ? PlayerStatus.Playing : PlayerStatus.Terminated;
         }
 
         source.DiplomaticActions.Clear();

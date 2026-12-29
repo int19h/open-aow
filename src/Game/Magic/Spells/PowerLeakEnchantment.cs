@@ -29,7 +29,7 @@ public class PowerLeakEnchantment : GlobalEnchantment
         _ = base.Deactivate(player);
         for (int i = Engine.StrategicMap.Players.Count - 1; i >= 0; i--)
         {
-            Engine.StrategicMap.Players.GetPlayers(i).MagicControl.Update();
+            Engine.StrategicMap.Players[i].MagicControl.Update();
         }
 
         return true;
@@ -41,7 +41,7 @@ public class PowerLeakEnchantment : GlobalEnchantment
         _ = base.Activate(player);
         for (int i = Engine.StrategicMap.Players.Count - 1; i >= 0; i--)
         {
-            Engine.StrategicMap.Players.GetPlayers(i).MagicControl.Update();
+            Engine.StrategicMap.Players[i].MagicControl.Update();
         }
 
         return true;

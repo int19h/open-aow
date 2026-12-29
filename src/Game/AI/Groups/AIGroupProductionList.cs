@@ -16,14 +16,11 @@ public sealed class AIGroupProductionList(CustomNode? owner) : OwningNode(owner)
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIGroupProduction.
-    public AIGroupProduction this[int index] => GetChild<AIGroupProduction>(index);
+    public new AIGroupProduction this[int index] => GetChild<AIGroupProduction>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIGroupProduction;
 
     int IChildSink<AIGroupProduction>.AddChild(AIGroupProduction child) => AddChild(child);
-
-    // AIGroup.pas:1
-    public AIGroupProduction GetProductions(int index) => this[index];
 
     // AIGroup.pas:6. GetProductions(i) is the child, and the sum reads each troop's strength.
     public int GetStrengthMax(DamageTypes damageTypes) => this.Sum(production => production.Troop.GetStrengthMax(damageTypes));
@@ -44,14 +41,14 @@ public sealed class AIGroupProductionList(CustomNode? owner) : OwningNode(owner)
         int index = IndexOfU(troop);
         if (index != -1)
         {
-            GetProductions(index).Dispose();
+            this[index].Dispose();
         }
     }
 
     // AIGroup.pas:37
     public void ChangeGroup(int index, AIGroup group)
     {
-        AIGroupProduction aiGroupProduction = GetProductions(index);
+        AIGroupProduction aiGroupProduction = this[index];
         aiGroupProduction.Control.Settings.GroupId = group.GroupId;
         aiGroupProduction.SetOwner(group.Productions);
     }

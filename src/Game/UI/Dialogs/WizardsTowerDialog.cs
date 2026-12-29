@@ -1,10 +1,9 @@
 // Translated from AoWWizardsTowerDlg.pas.
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Game.Draw;
-
 using Aow.Game.Events;
-
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.UI.Controls;
@@ -77,7 +76,7 @@ public sealed partial class WizardsTowerDialog(UIContext ui) : UIModule(ui)
             Spell? spell = UI.Engine.GamePack.SpellControl.FindSpell(SpellId.FromInt32(SpellIdExtensions.ToOriginal(wizardsTower.SpellId)));
             if (spell is not null)
             {
-                if (spell.CastImages.GetImageSequence(10) is not null)
+                if (spell.CastImages.ItemOrNull(10) is not null)
                 {
                     int x = sender.Window.AbsoluteLeft;
                     int y = sender.Window.AbsoluteTop;

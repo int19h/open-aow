@@ -342,11 +342,11 @@ public sealed class CombatPredictor : IDisposable
         int unitIndex = _allUnits.IndexOfUnit(troop);
         if (unitIndex != -1)
         {
-            CombatPredictorUnit unit = _allUnits.GetUnits(unitIndex);
+            CombatPredictorUnit unit = _allUnits[unitIndex]!;
             int sideUnitIndex = Sides[unit.Side].IndexOfUnit(troop);
             if (sideUnitIndex != -1)
             {
-                if (Sides[unit.Side].GetUnits(sideUnitIndex) == _wall)
+                if (Sides[unit.Side][sideUnitIndex] == _wall)
                 {
                     _wall = null;
                 }
@@ -379,14 +379,14 @@ public sealed class CombatPredictor : IDisposable
         int prunedSides = 0;
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            CombatPredictorUnit unit = _allUnits.GetUnits(i);
+            CombatPredictorUnit unit = _allUnits[i]!;
             Troop? cachedTroop = unit.Troop;
             if (cachedTroop is { IsDisposed: true } or { IsRetired: true })
             {
                 int sideIndex = Sides[unit.Side].IndexOfCpuId(unit.CpuId);
                 if (sideIndex != -1)
                 {
-                    if (Sides[unit.Side].GetUnits(sideIndex) == _wall)
+                    if (Sides[unit.Side][sideIndex] == _wall)
                     {
                         _wall = null;
                     }
@@ -427,7 +427,7 @@ public sealed class CombatPredictor : IDisposable
                 Sides[side].Reset();
                 for (int i = Sides[side].Count - 1; i >= 0; i--)
                 {
-                    Troop? troop = Sides[side].GetUnits(i).Troop;
+                    Troop? troop = Sides[side][i]!.Troop;
                     if (troop is { IsDisposed: false, IsRetired: false })
                     {
                         foreach (DamageType damageType in damageTypes)
@@ -476,7 +476,7 @@ public sealed class CombatPredictor : IDisposable
     {
         for (int i = 0, last = units.Count - 1; i <= last; i++)
         {
-            AddUnit(units.GetUnit(i));
+            AddUnit(units[i]);
         }
     }
 
@@ -517,7 +517,7 @@ public sealed class CombatPredictor : IDisposable
         for (int i = Sides[1].Count - 1; i >= 0; i--)
         {
             // A unit has its troop until it leaves the lists.
-            DeleteUnit(Sides[1].GetUnits(i).Troop!);
+            DeleteUnit(Sides[1][i]!.Troop!);
         }
     }
 
@@ -525,7 +525,7 @@ public sealed class CombatPredictor : IDisposable
     public void InitializeAdjacentOpponents(byte playerNumber, int relation, int x, int y, int mapLevel)
     {
         GameEngine engine = Creator.Engine;
-        MapLevel level = engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = engine.StrategicMap.MapContainer[mapLevel];
         PlayerId? defendingPlayer = level.GetField(x, y).GetPlayer().NormalizeOptional();
         int defenderRelation = level.GetField(x, y).GetIndependentRelation();
         if (defendingPlayer is not null)
@@ -542,7 +542,7 @@ public sealed class CombatPredictor : IDisposable
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
-                    ArmyHexSprite? armyHexSprite = level.GetField(walk.X, walk.Y).GetArmyHexSprite();
+                    ArmyHexSprite? armyHexSprite = level.GetField(walk.X, walk.Y).FindArmyHexSprite();
                     if (armyHexSprite is not null)
                     {
                         CombatSideIndex side = CombatAbilityTables.GetCombatSide(PlayerId.FromOriginal(playerNumber.TruncateToSByte()), attackerRelation: ((byte)relation).TruncateToSByte(), defender: defendingPlayer, defenderRelation: defenderRelation.TruncateToSByte(), player: armyHexSprite.Army.Player, relation: armyHexSprite.Army.IndependentRelation, engine: engine);
@@ -553,7 +553,7 @@ public sealed class CombatPredictor : IDisposable
                             WallType adjacentWallType = (WallType)(field.Ask<PlayerStructure, int>((structure, visit) => structure.GetWallType(walkedField, visit: visit)) ?? 0);
                             for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
                             {
-                                Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
+                                Troop? troop = armyHexSprite.Army.Units[i];
                                 if (troop.ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()))
                                 {
                                     _ = AddUnit(troop, side: ((int)side).TruncateToByte(), behindWall: adjacentWallType != WallType.None ? 1 : 0);
@@ -886,7 +886,7 @@ public sealed class CombatPredictor : IDisposable
             while (index != 0 && areAllDead)
             {
                 index -= 1;
-                areAllDead = Sides[0].GetUnits(index).Status.Contains(CombatPredictorUnitStatuses.Destroyed);
+                areAllDead = Sides[0][index]!.Status.Contains(CombatPredictorUnitStatuses.Destroyed);
             }
 
             (CombatPredictorUnit? soughtWall, int resultCode, bool dead) state = (_wall, Result, areAllDead);

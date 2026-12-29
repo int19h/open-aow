@@ -75,7 +75,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
                 isPlayerValid = PlayerIdExtensions.ToOriginal(Player) < count;
             }
 
-            int index = isPlayerValid ? Engine.StrategicMap.Players.GetPlayers(Player).RequiredRace : 12;
+            int index = isPlayerValid ? Engine.StrategicMap.Players[Player].RequiredRace : 12;
 
             return AbilityRules.RaceColors[index];
         }
@@ -93,7 +93,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
                 isPlayerValid = PlayerIdExtensions.ToOriginal(Player) < count;
             }
 
-            return isPlayerValid ? Engine.StrategicMap.Players.GetPlayers(Player).PlayerRace : 12;
+            return isPlayerValid ? Engine.StrategicMap.Players[Player].PlayerRace : 12;
         }
     }
 
@@ -116,7 +116,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
     public virtual void NotifyLogged(EventLogbook logbook)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (strategicMap.SeatedPlayer == logbook.Player && strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GameOverStatus == GameOverStatus.None)
+        if (strategicMap.SeatedPlayer == logbook.Player && strategicMap.Players[strategicMap.SeatedPlayer].GameOverStatus == GameOverStatus.None)
         {
             PlayLoggedSfx(logbook);
         }
@@ -174,7 +174,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
     {
         for (int playerNumber = 0, last = log.Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
-            Player? player = log.Engine.StrategicMap.Players.GetPlayers(playerNumber);
+            Player? player = log.Engine.StrategicMap.Players[playerNumber];
             if (player.Status == PlayerStatus.Playing)
             {
                 EventLog copyLog = log.Copy<EventLog>(log.Engine);
@@ -192,13 +192,13 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
         for (int playerNumber = 0, last = log.Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             StrategicMap strategicMap = log.Engine.StrategicMap;
-            Player? targetPlayer = strategicMap.Players.GetPlayers(playerNumber);
+            Player? targetPlayer = strategicMap.Players[playerNumber];
             if (targetPlayer.Status == PlayerStatus.Playing && (playerNumber == PlayerIdExtensions.ToOriginal(player) || !strategicMap.FoggedForPlayer(x, y, mapLevel: mapLevel, player: PlayerId.FromOriginal((sbyte)playerNumber))))
             {
                 EventLog copyLog = log.Copy<EventLog>(log.Engine);
                 targetPlayer.EventLogbook.AddEvent(copyLog);
                 StrategicMap engineStrategicMap = log.Engine.StrategicMap;
-                if (playerNumber == PlayerIdExtensions.ToOriginal(engineStrategicMap.SeatedPlayer) && engineStrategicMap.Players.GetPlayers(playerNumber).PlayerType == PlayerType.Human && execute)
+                if (playerNumber == PlayerIdExtensions.ToOriginal(engineStrategicMap.SeatedPlayer) && engineStrategicMap.Players[playerNumber].PlayerType == PlayerType.Human && execute)
                 {
                     _ = copyLog.Execute(false, trigger: ExecuteTrigger.Event, done: null);
                 }

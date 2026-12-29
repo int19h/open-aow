@@ -1,4 +1,5 @@
 // Translated from AoWTC.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
@@ -316,8 +317,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                         break;
                     case BattleEffectType.HailImpact:
                         sequence = AbilityIndex == AbilityId.SpellCasting
-                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.GetImageSequence(2)
-                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.GetImageSequence(2);
+                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.ItemOrNull(2)
+                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.ItemOrNull(2);
 
                         if (sequence is not null)
                         {
@@ -338,8 +339,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                         break;
                     case BattleEffectType.PrayerGlow:
                         sequence = AbilityIndex == AbilityId.SpellCasting
-                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.GetImageSequence(1)
-                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.GetImageSequence(1);
+                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.ItemOrNull(1)
+                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.ItemOrNull(1);
 
                         if (sequence is not null)
                         {
@@ -1469,8 +1470,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                         }
 
                         sequence = AbilityIndex == AbilityId.SpellCasting
-                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.GetImageSequence(0)
-                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.GetImageSequence(0);
+                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.ItemOrNull(0)
+                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.ItemOrNull(0);
 
                         if (sequence is not null)
                         {
@@ -1496,8 +1497,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                         break;
                     case BattleEffectType.SacredWrath:
                         sequence = AbilityIndex == AbilityId.SpellCasting
-                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.GetImageSequence(1)
-                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.GetImageSequence(1);
+                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.ItemOrNull(1)
+                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.ItemOrNull(1);
 
                         if (sequence is null)
                         {
@@ -1506,7 +1507,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
 
                         break;
                     case BattleEffectType.FBExplosion:
-                        sequence = engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.GetImageSequence(1);
+                        sequence = engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.ItemOrNull(1);
                         if (sequence is not null)
                         {
                             int totalSequenceFrames = sequence.TotalSequenceFrames;
@@ -1598,7 +1599,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
 
                         break;
                     case BattleEffectType.WallSmoke:
-                        sequence = engine.GamePack.ImageSequences.GetImageSequence(5);
+                        sequence = engine.GamePack.ImageSequences.ItemOrNull(5);
                         if (sequence is null)
                         {
                             Frame = -1;
@@ -1616,7 +1617,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
 
                         break;
                     case BattleEffectType.HitGround:
-                        sequence = engine.GamePack.ImageSequences.GetImageSequence(9);
+                        sequence = engine.GamePack.ImageSequences.ItemOrNull(9);
                         if (sequence is null)
                         {
                             Frame = -1;
@@ -1634,7 +1635,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
 
                         break;
                     case BattleEffectType.HitWater:
-                        sequence = engine.GamePack.ImageSequences.GetImageSequence(10);
+                        sequence = engine.GamePack.ImageSequences.ItemOrNull(10);
                         if (sequence is null)
                         {
                             Frame = -1;
@@ -1653,7 +1654,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                         break;
                     case BattleEffectType.Blood:
                         Point3D? pathZ2 = Path[0];
-                        sequence = engine.GamePack.ImageSequences.GetImageSequence(pathZ2.Z);
+                        sequence = engine.GamePack.ImageSequences.ItemOrNull(pathZ2.Z);
                         if (sequence is null)
                         {
                             Frame = -1;
@@ -1753,8 +1754,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                         break;
                     case BattleEffectType.CloudPuff:
                         sequence = AbilityIndex == AbilityId.SpellCasting
-                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.GetImageSequence(0)
-                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.GetImageSequence(0);
+                            ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastImages.ItemOrNull(0)
+                            : engine.GamePack.AbilityControl[AbilityIndex].ImageSequences.ItemOrNull(0);
 
                         if (sequence is not null)
                         {
@@ -1804,7 +1805,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     {
                                         // The effect names one unit of the side that it helps.
                                         CombatMap engineCombatMap = engine.CombatMap;
-                                        if (engineCombatMap.Combat.CombatData.GetObjects(i) is CombatUnit && engineCombatMap.Combat.CombatData.GetObjects(i).IsEnabled && engineCombatMap.Combat.CombatData.GetObjects(i).CombatPlayer == Target!.CombatPlayer)
+                                        if (engineCombatMap.Combat.CombatData[i] is CombatUnit && engineCombatMap.Combat.CombatData[i].IsEnabled && engineCombatMap.Combat.CombatData[i].CombatPlayer == Target!.CombatPlayer)
                                         {
                                             effect = engineCombatMap.AddEffect(BattleEffectType.GeyserWater);
                                             int hexY = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.HexY;
@@ -1835,7 +1836,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     for (; i <= last; i += 1)
                                     {
                                         // The effect names one unit of the side that it helps.
-                                        if (subtractCombatMap.Combat.CombatData.GetObjects(i) is CombatUnit && subtractCombatMap.Combat.CombatData.GetObjects(i).IsEnabled && subtractCombatMap.Combat.CombatData.GetObjects(i).CombatPlayer == Target!.CombatPlayer)
+                                        if (subtractCombatMap.Combat.CombatData[i] is CombatUnit && subtractCombatMap.Combat.CombatData[i].IsEnabled && subtractCombatMap.Combat.CombatData[i].CombatPlayer == Target!.CombatPlayer)
                                         {
                                             effect = subtractCombatMap.AddEffect(BattleEffectType.PrayerGlow);
                                             int hexY = subtractCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSprite.HexY;

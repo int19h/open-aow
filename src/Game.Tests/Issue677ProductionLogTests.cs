@@ -155,7 +155,7 @@ public sealed class Issue677ProductionLogTests
                     }
                 }
 
-                Player player = map.Players.GetPlayers(PlayerId.Player1);
+                Player player = map.Players[PlayerId.Player1];
                 player.PlayerType = PlayerType.Human;
                 map.SynchronizeBegin();
 

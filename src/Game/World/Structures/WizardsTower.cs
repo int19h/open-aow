@@ -49,7 +49,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
         ExecuteResult result = base.ExecuteTokenEvent(tokenEvent, executor);
         if (tokenEvent.Action == 1 && CanBuy(PlayerId.FromOriginal((sbyte)tokenEvent.Param)).IsAllowed)
         {
-            Player? player = Engine.StrategicMap.Players.GetPlayers(tokenEvent.Param);
+            Player? player = Engine.StrategicMap.Players[tokenEvent.Param];
             if (BuyCost() is { } buyCost)
             {
                 player.SetGems(player.Gems - buyCost);
@@ -81,7 +81,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     public override void ArmyPlaced(ArmyHexSprite placedArmySprite)
     {
         base.ArmyPlaced(placedArmySprite);
-        Player? player = Engine.StrategicMap.Players.GetPlayers(placedArmySprite.Army.Player);
+        Player? player = Engine.StrategicMap.Players[placedArmySprite.Army.Player];
         if (player.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 && ValidAITarget(placedArmySprite.Army.Player))
         {
             if (BuyCost() is { } cost)
@@ -95,9 +95,9 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
                 {
                     group.ReturnTargetExpense();
                     StrategicMap strategicMap = Engine.StrategicMap;
-                    Player? playerGems = strategicMap.Players.GetPlayers(army.Player);
-                    strategicMap.Players.GetPlayers(army.Player).SetGems(playerGems.Gems - cost);
-                    Engine.StrategicMap.Players.GetPlayers(army.Player).MagicControl.Spells.Add(SpellId!.Value);
+                    Player? playerGems = strategicMap.Players[army.Player];
+                    strategicMap.Players[army.Player].SetGems(playerGems.Gems - cost);
+                    Engine.StrategicMap.Players[army.Player].MagicControl.Spells.Add(SpellId!.Value);
                 }
             }
         }
@@ -146,7 +146,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     public override bool CanDoubleClick() => CanEnter(Engine.StrategicMap.SeatedPlayer);
 
     // WizardsTower.pas:99
-    public bool ValidAITarget(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 && !IsRazed && SpellId is { } spellId && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.Spells.IndexOf(spellId) == -1 && Engine.GamePack.SpellControl[spellId].CastDuration > 0;
+    public bool ValidAITarget(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 && !IsRazed && SpellId is { } spellId && Engine.StrategicMap.Players[player].MagicControl.Spells.IndexOf(spellId) == -1 && Engine.GamePack.SpellControl[spellId].CastDuration > 0;
 
     // WizardsTower.pas:163
     public void GenerateSettings() => SpellId = Engine.GamePack.SpellControl.GetRandomSpell(_spellLevel, _spellLevel, spheres: _magicSpheres);
@@ -154,7 +154,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     // WizardsTower.pas:174
     public bool CanEnter(PlayerId? player)
     {
-        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
         return armyHexSprite is not null && armyHexSprite.Army.Player == player;
     }
 
@@ -184,7 +184,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
             return new Verdict.Refused();
         }
 
-        Player buyer = Engine.StrategicMap.Players.GetPlayers(player);
+        Player buyer = Engine.StrategicMap.Players[player];
         return buyer.MagicControl.Spells.IndexOf(spellId) != -1
             ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_spellIsAlreadyResearchedText))
             : BuyCost() is { } cost && buyer.Gems >= cost
@@ -201,7 +201,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
             return verdict;
         }
 
-        if (Engine.StrategicMap.Players.GetPlayers(player).IsBusy)
+        if (Engine.StrategicMap.Players[player].IsBusy)
         {
             return new Verdict.Refused();
         }

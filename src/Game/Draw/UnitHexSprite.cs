@@ -300,7 +300,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
             (x, y) = HexGeometry.HexToPixel(field.HexX, field.HexY);
         }
 
-        HexSprite? hexSprite = field.GetMaxLevelNoneTransparentHexSprite();
+        HexSprite? hexSprite = field.FindMaxLevelNoneTransparentHexSprite();
         _showPriority = 1_744_830_464 + ((y + 34 + 6) << 13) + x + 16;
         if (hexSprite != this && hexSprite is not null && hexSprite.GetShowPriority() >= _showPriority)
         {

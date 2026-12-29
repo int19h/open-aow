@@ -39,7 +39,7 @@ public sealed partial class EventWindowBattle670Tests
         StrategicMap map = ui.Engine.StrategicMap;
         PlayerId human = map.SeatedPlayer!.Value;
         map.RequestCombatType = true;
-        ui.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
+        ui.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
         List<string> messages = [];
         LegacyApplication.MessageHandler = messages.Add;
         List<string> failures = [];
@@ -256,7 +256,7 @@ public sealed partial class EventWindowBattle670Tests
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
         PlayerId human = map.SeatedPlayer!.Value;
-        Player player = map.Players.GetPlayers(human);
+        Player player = map.Players[human];
         PropertyInfo status = typeof(Player).GetProperty(nameof(Player.GameOverStatus))!;
         List<string> reported = [];
 
@@ -304,13 +304,13 @@ public sealed partial class EventWindowBattle670Tests
         PlayerId human = map.SeatedPlayer!.Value;
         PlayerId other = Computer(map);
         Hero hero = map.UnitControl.Units.OfType<Hero>().First(unit => unit.Player == human && unit.ArmyOwner is not null);
-        Army army = map.Players.GetPlayers(human).Armies.GetArmy(0);
+        Army army = map.Players[human].Armies[0];
         (_, ArmyHexSprite wanderers) = PlaceArmies(map, human, computer: PlayerId.Independent);
-        PlayerStructureList structures = map.Players.GetPlayers(human).Structures;
-        City city = Enumerable.Range(0, count: structures.Count).Select(structures.GetStructure).OfType<City>().First();
+        PlayerStructureList structures = map.Players[human].Structures;
+        City city = Enumerable.Range(0, count: structures.Count).Select(index => structures[index]).OfType<City>().First();
 
         // The log of a fast battle.
-        ui.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
+        ui.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
         CombatLogbook? logbook = null;
         map.ExecutingEventLog += KeepLogbook;
         (ArmyHexSprite defender, ArmyHexSprite attacker) = PlaceEnemies(map);

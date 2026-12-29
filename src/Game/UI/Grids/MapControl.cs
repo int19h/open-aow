@@ -174,7 +174,7 @@ public sealed class MapControl : Component
 
         ReleaseHexSpriteMap();
         _linkedMap = map;
-        _linkedPlayers = [.. Enumerable.Range(0, map.Players.Count).Select(map.Players.GetPlayers)];
+        _linkedPlayers = [.. Enumerable.Range(0, map.Players.Count).Select(index => map.Players[index])];
         map.Mouse.DoubleClicked += DoubleClick;
         map.DayStarted += ChangeDay;
         map.CurrentPlayerChanged += StrategicMap_CurrentPlayerChanged;
@@ -467,7 +467,7 @@ public sealed class MapControl : Component
             if (TurnEnded is not null)
             {
                 // The event comes from the engine that the control listens to.
-                Player? listed = _engine!.StrategicMap.Players.GetPlayers(e.PlayerIndex);
+                Player? listed = _engine!.StrategicMap.Players.FindPlayer(e.PlayerIndex);
                 // A player of the map ends the turn.
                 TurnEnded(e.PlayerIndex, automatic: !listed!.SingleProcessCycle);
             }

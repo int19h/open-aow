@@ -1,6 +1,7 @@
 // Translated from AoWHeroJoinDlg.pas.
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Events;
@@ -90,7 +91,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
 
             int x = (unitRectangle.Right + unitRectangle.Left) / 2;
             int y = (unitRectangle.Top + unitRectangle.Bottom) / 2;
-            Units.Alignment alignment = _units.GetUnit(index).GetAlignment();
+            Units.Alignment alignment = _units[index].GetAlignment();
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
@@ -100,7 +101,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
             info = default;
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = _units.GetUnit(index).Show(x - 33, y - 35, lockedSurface: surface, info);
+            _ = _units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
             if (((_selection >>> index) & 1) == 0)
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
@@ -191,7 +192,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
             int count = _units.Count;
             if (slot < count)
             {
-                Troop? troop = _units.GetUnit(slot);
+                Troop? troop = _units.ItemOrNull(slot);
                 UI.General.SelectedUnit = troop;
                 if (button == MouseButton.Left)
                 {

@@ -1,9 +1,9 @@
 // Translated from ILTer.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Session;
-
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl.Host;
@@ -115,7 +115,7 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
     {
         bool canPlaceHere = true;
         int count = Resource.TerrainList.Count;
-        TerrainType = GetValidTerrainType(mapContainer.GetMapLevel(hexLevel), hexX, hexY);
+        TerrainType = GetValidTerrainType(mapContainer[hexLevel], hexX, hexY);
         HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (canPlaceHere && walk.HexNumber < count)
         {
@@ -123,7 +123,7 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
             FootprintCell<OverlayType> overlay = GetOverlay(walk.HexNumber);
             if ((terrainType.Value is not null || overlay.Value is not null) && walk.X >= 0 && walk.Y >= 0 && walk.X < mapContainer.Width && walk.Y < mapContainer.Height)
             {
-                HexSprite? hexSprite = mapContainer.GetField(walk.X, walk.Y, hexLevel).GetMaxLevelNoneTransparentHexSprite();
+                HexSprite? hexSprite = mapContainer.GetField(walk.X, walk.Y, hexLevel).FindMaxLevelNoneTransparentHexSprite();
                 canPlaceHere = hexSprite is null || CanPlaceOnHexSprite(hexSprite);
             }
 
@@ -155,7 +155,7 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
         if (result)
         {
             result = false;
-            TerrainType = GetValidTerrainType(mapContainer.GetMapLevel(hexLevel), hexX, hexY);
+            TerrainType = GetValidTerrainType(mapContainer[hexLevel], hexX, hexY);
             if (TerrainType.Value is not null)
             {
                 ApplyStoredTerrainImage();
@@ -181,7 +181,7 @@ public class ImageLibraryTerrainMapObject(CustomNode? owner) : MultiHexMapObject
         {
             int index = GetTerrainTypeImage(terrainType);
             ImageSequenceList? sequences = Resource.ImageSequenceList;
-            return sequences is null ? Resource.ImageLibrary.ImageExist(index) : sequences.GetImageSequence(index) is not null;
+            return sequences is null ? Resource.ImageLibrary.ImageExist(index) : sequences.ItemOrNull(index) is not null;
         }
         else
         {

@@ -776,11 +776,11 @@ public sealed class RandomBattleMapGenerator
             TacticalBattleUnit? unit;
             for (; i <= last; i += 1)
             {
-                if (combatMap.Combat.CombatData.GetObjects(i) is CombatUnit)
+                if (combatMap.Combat.CombatData[i] is CombatUnit)
                 {
-                    if (combatMap.Combat.CombatData.GetObjects(i).IsEnabled)
+                    if (combatMap.Combat.CombatData[i].IsEnabled)
                     {
-                        if (combatMap.Combat.CombatData.GetObjects(i).Position >>> 4 == position)
+                        if (combatMap.Combat.CombatData[i].Position >>> 4 == position)
                         {
                             _ = units.Add(combatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i));
                             // The line above added the unit.
@@ -870,7 +870,7 @@ public sealed class RandomBattleMapGenerator
         int lastAttackerIndex = engineCombatMap.Combat.Sides[(int)CombatSideIndex.Attacker].Count - 1;
         for (; position <= lastAttackerIndex; position += 1)
         {
-            if (Creator.Engine.CombatMap.Combat.Sides[(int)CombatSideIndex.Attacker].GetObjects(position).IsEnabled)
+            if (Creator.Engine.CombatMap.Combat.Sides[(int)CombatSideIndex.Attacker][position].IsEnabled)
             {
                 direction = SetupUnit(CombatSideIndex.Attacker, index: position, direction);
             }
@@ -881,9 +881,9 @@ public sealed class RandomBattleMapGenerator
         for (; position <= lastDefenderIndex; position += 1)
         {
             CombatMap getObjectsCombatMap = Creator.Engine.CombatMap;
-            if (getObjectsCombatMap.Combat.Sides[(int)CombatSideIndex.Defender].GetObjects(position) is CombatUnit)
+            if (getObjectsCombatMap.Combat.Sides[(int)CombatSideIndex.Defender][position] is CombatUnit)
             {
-                if (getObjectsCombatMap.Combat.Sides[(int)CombatSideIndex.Defender].GetObjects(position).IsEnabled)
+                if (getObjectsCombatMap.Combat.Sides[(int)CombatSideIndex.Defender][position].IsEnabled)
                 {
                     direction = SetupUnit(CombatSideIndex.Defender, index: position, direction);
                 }
@@ -943,7 +943,7 @@ public sealed class RandomBattleMapGenerator
                 if (isPlaced)
                 {
                     // The items that a site hands to the battle have no empty slot.
-                    Items.GetItem(position)!.SetOwner(itemHexSprite.Items);
+                    Items[position]!.SetOwner(itemHexSprite.Items);
                 }
                 else
                 {

@@ -148,7 +148,7 @@ public sealed partial class CombatPredictorUnit : IDisposable
         {
             for (int i = _opponents.Count - 1; i >= 0; i--)
             {
-                opponent = _opponents.GetUnits(i);
+                opponent = _opponents[i]!;
                 if (opponent.Troop is null || opponent.Troop.IsDisposed)
                 {
                     Debug.Assert(opponent.Troop is null, message: "CombatPredictor timing gate broke: cached opponent troop was disposed before UpdateTargets.");

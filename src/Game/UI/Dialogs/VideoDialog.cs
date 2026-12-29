@@ -193,7 +193,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
             UI.General.PlayButtonSound(2);
         }
 
-        UI.Engine.Registry.SetAllowResolutionSwitches(ResolutionCheckBox.Checked);
+        UI.Engine.Registry.WriteAllowResolutionSwitches(ResolutionCheckBox.Checked);
     }
 
     // AoWVideoDlg.pas:239
@@ -209,7 +209,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     // AoWVideoDlg.pas:245
     public void DlgShow()
     {
-        bool allowResolutionSwitches = UI.Engine.Registry.GetAllowResolutionSwitches();
+        bool allowResolutionSwitches = UI.Engine.Registry.ReadAllowResolutionSwitches();
         UI.VideoDialog.ResolutionCheckBox.Checked = allowResolutionSwitches;
     }
 

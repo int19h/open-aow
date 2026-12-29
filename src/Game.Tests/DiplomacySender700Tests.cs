@@ -94,9 +94,9 @@ public sealed class DiplomacySender700Tests(ITestOutputHelper output)
         StrategicMap map = form.UI.Engine.StrategicMap;
         PlayerId id = Enumerable.Range(1, count: map.Players.Count - 1)
             .Select(static index => PlayerId.FromInt32(index))
-            .First(player => map.Players.GetPlayers(player).PlayerType is not (PlayerType.Human or PlayerType.Independent or PlayerType.Free)
-                && map.Players.GetPlayers(player).Status == PlayerStatus.Playing);
-        return map.Players.GetPlayers(id);
+            .First(player => map.Players[player].PlayerType is not (PlayerType.Human or PlayerType.Independent or PlayerType.Free)
+                && map.Players[player].Status == PlayerStatus.Playing);
+        return map.Players[id];
     }
 
     private static Button NamedButton(Panel panel, string name)

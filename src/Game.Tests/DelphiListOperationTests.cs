@@ -133,9 +133,9 @@ public sealed class DelphiListOperationTests
             }
 
             map.Players.SetNumberOfPlayers(3);
-            Player seated = map.Players.GetPlayers(1) ?? throw new InvalidOperationException("The seated player is missing.");
-            Player playerA = map.Players.GetPlayers(2) ?? throw new InvalidOperationException("Player 2 is missing.");
-            Player playerB = map.Players.GetPlayers(3) ?? throw new InvalidOperationException("Player 3 is missing.");
+            Player seated = map.Players.FindPlayer(1) ?? throw new InvalidOperationException("The seated player is missing.");
+            Player playerA = map.Players.FindPlayer(2) ?? throw new InvalidOperationException("Player 2 is missing.");
+            Player playerB = map.Players.FindPlayer(3) ?? throw new InvalidOperationException("Player 3 is missing.");
             seated.Status = PlayerStatus.Playing;
             playerA.Status = PlayerStatus.Playing;
             playerB.Status = PlayerStatus.Playing;

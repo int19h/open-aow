@@ -34,7 +34,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
                 // The defender heals as fast as the shooter hits.
                 for (int i = 0; i < map.Combat.CombatData.Count; i++)
                 {
-                    if (map.Combat.CombatData.GetObjects(i) is TacticalBattleUnit unit)
+                    if (map.Combat.CombatData[i] is TacticalBattleUnit unit)
                     {
                         if (unit.Troop == defender)
                         {
@@ -88,7 +88,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
                 }
 
                 isMoved = true;
-                TacticalBattleUnit unit = Enumerable.Range(0, count: map.Combat.CombatData.Count).Select(map.Combat.CombatData.GetObjects).OfType<TacticalBattleUnit>().Single(unit => unit.Troop == ally);
+                TacticalBattleUnit unit = Enumerable.Range(0, count: map.Combat.CombatData.Count).Select(index => map.Combat.CombatData[index]).OfType<TacticalBattleUnit>().Single(unit => unit.Troop == ally);
                 output.WriteLine($"ally side {unit.Side}, player {unit.CombatPlayer}, defender {map.Combat.CombatData.DefenderPlayer}, flee hexes {map.FleeLocations.Count}");
                 foreach (FleeLocation location in map.FleeLocations)
                 {
@@ -148,7 +148,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
                 {
                     CombatPlayerId? seated = map.SeatedCombatPlayer;
                     FleeLocation location = map.FleeLocations[0];
-                    foreach (TacticalBattleUnit unit in Enumerable.Range(0, count: map.Combat.CombatData.Count).Select(map.Combat.CombatData.GetObjects).OfType<TacticalBattleUnit>().Where(static unit => unit.UnitHexSpriteOrNull is not null).ToList())
+                    foreach (TacticalBattleUnit unit in Enumerable.Range(0, count: map.Combat.CombatData.Count).Select(index => map.Combat.CombatData[index]).OfType<TacticalBattleUnit>().Where(static unit => unit.UnitHexSpriteOrNull is not null).ToList())
                     {
                         // Its player sits at the screen and selects it.
                         map.SetSeatedCombatPlayer(unit.CombatPlayer);
@@ -191,8 +191,8 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
         (City city, MapCoordinate from) = siege.FindQuietCity();
         foreach (PlayerId player in new[] { PlayerId.Player1, PlayerId.Player2 })
         {
-            map.Players.GetPlayers(player).Status = PlayerStatus.Playing;
-            map.Players.GetPlayers(player).PlayerType = PlayerType.Human;
+            map.Players[player].Status = PlayerStatus.Playing;
+            map.Players[player].PlayerType = PlayerType.Human;
         }
 
         map.Players.SetDiplomaticRelation(PlayerId.Player1, otherPlayer: PlayerId.Player2, relation: DiplomaticRelation.War);
@@ -216,7 +216,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
         }
 
         map.SynchronizeEnd();
-        EventLogbook book = map.Players.GetPlayers(PlayerId.Player2).EventLogbook;
+        EventLogbook book = map.Players[PlayerId.Player2].EventLogbook;
         CombatEventLog log = Enumerable.Range(0, count: book.Count).Select(index => book[index]).OfType<CombatEventLog>().Last();
         Assert.Equal(PlayerId.Player1, city.Player);
         Assert.Equal((int)CombatResult.NoDefenders, log.Logbook.FinalData.CombatResult);
@@ -240,10 +240,10 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
     private static void PlaceAlly(StrategicMap map, Unit troop, PlayerId ally, PlayerId enemy)
     {
         PlayerId third = PlayerId.Player3;
-        map.Players.GetPlayers(third).Status = PlayerStatus.Playing;
+        map.Players[third].Status = PlayerStatus.Playing;
         map.Players.SetDiplomaticRelation(third, otherPlayer: ally, relation: DiplomaticRelation.Alliance);
         map.Players.SetDiplomaticRelation(third, otherPlayer: enemy, relation: DiplomaticRelation.War);
-        City city = map.Players.GetPlayers(PlayerId.Player2).Structures.OfType<City>().Single(city => city.Owner?.GetArmyHexSprite() is { } army && army.Army.Units.Count == 1 && city.WallType == (int)WallType.Wood && HasNeighbour(city));
+        City city = map.Players[PlayerId.Player2].Structures.OfType<City>().Single(city => city.Owner?.FindArmyHexSprite() is { } army && army.Army.Units.Count == 1 && city.WallType == (int)WallType.Wood && HasNeighbour(city));
         ArmyHexSprite sprite = new(null) { Holder = map.Engine };
         sprite.Army.SetPlayer(third);
         Assert.True(sprite.Army.AddUnit(troop));
@@ -264,7 +264,7 @@ public sealed class BattleRules681Tests(ITestOutputHelper output)
             for (int direction = 1; direction <= 6; direction++)
             {
                 (int x, int y) = HexGeometry.CenterHexNumberToHex(city.MapCoordinate.X, city.MapCoordinate.Y, hexNumber: direction);
-                if (map.MapContainer.GetField(x, y, city.MapCoordinate.MapLevel).GetArmyHexSprite() is not null)
+                if (map.MapContainer.GetField(x, y, city.MapCoordinate.MapLevel).FindArmyHexSprite() is not null)
                 {
                     return true;
                 }

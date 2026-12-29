@@ -507,7 +507,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     {
         if (ValidateHero())
         {
-            if (!UI.Engine.StrategicMap.Players.GetPlayers(Hero.Player).IsBusy)
+            if (!UI.Engine.StrategicMap.Players[Hero.Player].IsBusy)
             {
                 HeroUpgradeTokenEvent eventValue = new(null) { Holder = UI.Engine };
                 eventValue.Setup(Hero);

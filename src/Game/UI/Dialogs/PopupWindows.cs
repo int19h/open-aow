@@ -111,7 +111,7 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
         }
 
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        _ = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Surrender();
+        _ = strategicMap.Players[strategicMap.SeatedPlayer].Surrender();
     }
 
     // AoWPWindows.pas:115

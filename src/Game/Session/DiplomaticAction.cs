@@ -86,16 +86,16 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
             {
                 Reaction = DiplomaticActionReaction.Ignore;
                 StrategicMap strategicMap = Engine.StrategicMap;
-                EventLog? log = strategicMap.Players.GetPlayers(Target).EventLogbook.FindId(EventLogId);
+                EventLog? log = strategicMap.Players[Target].EventLogbook.FindId(EventLogId);
                 // The assertion proves the log for the lines below.
                 Assert(log is DiplomaticActionEventLog, message: "", file: "Diplomacy.pas", line: 697);
-                strategicMap.Players.GetPlayers(Source).EventLogbook.AddEvent(log!);
+                strategicMap.Players[Source].EventLogbook.AddEvent(log!);
                 StrategicMap engineStrategicMap = Engine.StrategicMap;
-                Player? sourcePlayer = engineStrategicMap.Players.GetPlayers(Source);
-                engineStrategicMap.Players.GetPlayers(Source).SetGems(sourcePlayer.Gems + EscrowGold);
+                Player? sourcePlayer = engineStrategicMap.Players[Source];
+                engineStrategicMap.Players[Source].SetGems(sourcePlayer.Gems + EscrowGold);
                 StrategicMap getPlayersStrategicMap = Engine.StrategicMap;
-                Player? sourcePlayerForMana = getPlayersStrategicMap.Players.GetPlayers(Source);
-                getPlayersStrategicMap.Players.GetPlayers(Source).MagicControl.SetMana(sourcePlayerForMana.MagicControl.Mana + EscrowMana);
+                Player? sourcePlayerForMana = getPlayersStrategicMap.Players[Source];
+                getPlayersStrategicMap.Players[Source].MagicControl.SetMana(sourcePlayerForMana.MagicControl.Mana + EscrowMana);
                 EscrowGold = 0;
                 EscrowMana = 0;
             }
@@ -110,12 +110,12 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
             (byte _, int gold, int mana) = Proposal.ToFields();
             EscrowGold = gold;
             StrategicMap strategicMap = Engine.StrategicMap;
-            Player? sourcePlayer = strategicMap.Players.GetPlayers(Source);
-            strategicMap.Players.GetPlayers(Source).SetGems(sourcePlayer.Gems - gold);
+            Player? sourcePlayer = strategicMap.Players[Source];
+            strategicMap.Players[Source].SetGems(sourcePlayer.Gems - gold);
             EscrowMana = mana;
             StrategicMap engineStrategicMap = Engine.StrategicMap;
-            Player? sourcePlayerForMana = engineStrategicMap.Players.GetPlayers(Source);
-            engineStrategicMap.Players.GetPlayers(Source).MagicControl.SetMana(sourcePlayerForMana.MagicControl.Mana - mana);
+            Player? sourcePlayerForMana = engineStrategicMap.Players[Source];
+            engineStrategicMap.Players[Source].MagicControl.SetMana(sourcePlayerForMana.MagicControl.Mana - mana);
             Proposal.Sent(this);
             _sent = true;
         }
@@ -127,12 +127,12 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         Reaction = DiplomaticActionReaction.Accept;
         RetrieveDefaultMessage(Source, target: PlayerIdExtensions.ToOriginal(Target), other: OtherPlayer, Reaction);
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player? targetPlayer = strategicMap.Players.GetPlayers(Target);
-        strategicMap.Players.GetPlayers(Target).SetGems(targetPlayer.Gems + EscrowGold);
+        Player? targetPlayer = strategicMap.Players[Target];
+        strategicMap.Players[Target].SetGems(targetPlayer.Gems + EscrowGold);
         EscrowGold = 0;
         StrategicMap engineStrategicMap = Engine.StrategicMap;
-        Player? targetPlayerForMana = engineStrategicMap.Players.GetPlayers(Target);
-        engineStrategicMap.Players.GetPlayers(Target).MagicControl.SetMana(targetPlayerForMana.MagicControl.Mana + EscrowMana);
+        Player? targetPlayerForMana = engineStrategicMap.Players[Target];
+        engineStrategicMap.Players[Target].MagicControl.SetMana(targetPlayerForMana.MagicControl.Mana + EscrowMana);
         EscrowMana = 0;
         ApplyRelationModifiers();
         Proposal.Accepted(this);
@@ -143,18 +143,18 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     {
         Reaction = Proposal.RejectReaction(this);
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player? sourcePlayer = strategicMap.Players.GetPlayers(Source);
-        strategicMap.Players.GetPlayers(Source).SetGems(sourcePlayer.Gems + EscrowGold);
+        Player? sourcePlayer = strategicMap.Players[Source];
+        strategicMap.Players[Source].SetGems(sourcePlayer.Gems + EscrowGold);
         EscrowGold = 0;
         StrategicMap engineStrategicMap = Engine.StrategicMap;
-        Player? sourcePlayerForMana = engineStrategicMap.Players.GetPlayers(Source);
-        engineStrategicMap.Players.GetPlayers(Source).MagicControl.SetMana(sourcePlayerForMana.MagicControl.Mana + EscrowMana);
+        Player? sourcePlayerForMana = engineStrategicMap.Players[Source];
+        engineStrategicMap.Players[Source].MagicControl.SetMana(sourcePlayerForMana.MagicControl.Mana + EscrowMana);
         EscrowMana = 0;
         RetrieveDefaultMessage(Source, target: PlayerIdExtensions.ToOriginal(Target), other: OtherPlayer, Reaction);
         // As in the original the log is read without a test. The target answers from the log that holds the proposal.
-        DiplomaticActionEventLog log = Engine.StrategicMap.Players.GetPlayers(Target).EventLogbook.FindId<DiplomaticActionEventLog>(EventLogId)!;
+        DiplomaticActionEventLog log = Engine.StrategicMap.Players[Target].EventLogbook.FindId<DiplomaticActionEventLog>(EventLogId)!;
         log.SetDiplomaticAction(this);
-        Engine.StrategicMap.Players.GetPlayers(Source).EventLogbook.AddEvent(log);
+        Engine.StrategicMap.Players[Source].EventLogbook.AddEvent(log);
     }
 
     // Diplomacy.pas:722
@@ -170,8 +170,8 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
             List<PlayerId> peace = [];
             List<PlayerId> war = [];
             List<PlayerId> unknown = [];
-            strategicMap.Players.GetPlayers(Target).AIControl.ListPeaceWarUnknownPlayers(peace, war, unknown);
-            strategicMap.Players.GetPlayers(Target).AIControl.ListIdealPeaceWarPlayers(idealPeace, war: idealWar);
+            strategicMap.Players[Target].AIControl.ListPeaceWarUnknownPlayers(peace, war, unknown);
+            strategicMap.Players[Target].AIControl.ListIdealPeaceWarPlayers(idealPeace, war: idealWar);
             Proposal.AnswerAI(this, player, relation, idealPeace, idealWar);
         }
         else
@@ -193,9 +193,9 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         }
 
         StrategicMap strategicMap = Engine.StrategicMap;
-        return strategicMap.Players.GetPlayers(Source).Gems < gold
+        return strategicMap.Players[Source].Gems < gold
             ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText))
-            : strategicMap.Players.GetPlayers(Source).MagicControl.Mana < mana
+            : strategicMap.Players[Source].MagicControl.Mana < mana
                 ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughManaText))
                 : Proposal.CanSend(this);
     }
@@ -209,7 +209,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
             return verdict;
         }
 
-        if (Engine.StrategicMap.Players.GetPlayers(Source).IsBusy)
+        if (Engine.StrategicMap.Players[Source].IsBusy)
         {
             return new Verdict.Refused();
         }
@@ -238,7 +238,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
             return verdict;
         }
 
-        if (Engine.StrategicMap.Players.GetPlayers(Target).IsBusy)
+        if (Engine.StrategicMap.Players[Target].IsBusy)
         {
             return new Verdict.Refused();
         }
@@ -266,7 +266,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
             return verdict;
         }
 
-        if (Engine.StrategicMap.Players.GetPlayers(Target).IsBusy)
+        if (Engine.StrategicMap.Players[Target].IsBusy)
         {
             return new Verdict.Refused();
         }
@@ -300,12 +300,12 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     // Diplomacy.pas:938
     public void UpdateAIDiplomaticActionsLog(PlayerId? player)
     {
-        Player? recordingPlayer = Engine.StrategicMap.Players.GetPlayers(player);
+        Player? recordingPlayer = Engine.StrategicMap.Players[player];
         if (recordingPlayer.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5)
         {
             DiplomaticAction action = Copy<DiplomaticAction>(Engine);
             action.Proposal = action.Proposal with { Message = [] };
-            _ = Engine.StrategicMap.Players.GetPlayers(player).DiplomaticActions.AddChild(action);
+            _ = Engine.StrategicMap.Players[player].DiplomaticActions.AddChild(action);
         }
     }
 
@@ -315,21 +315,21 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         TextControl textControl = engine.GamePack.TextControl;
         StrategicMap strategicMap = engine.StrategicMap;
         DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(source, otherPlayer: target);
-        Player? sourcePlayer = strategicMap.Players.GetPlayers(source);
+        Player? sourcePlayer = strategicMap.Players[source];
         string sourceRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[sourcePlayer.RequiredRace]);
-        Player? targetPlayer = engine.StrategicMap.Players.GetPlayers(target);
+        Player? targetPlayer = engine.StrategicMap.Players[target];
         string targetRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[targetPlayer.RequiredRace]);
         string otherRace;
         if (otherPlayerNumber > 0)
         {
-            Player? otherPlayer = engine.StrategicMap.Players.GetPlayers(otherPlayerNumber);
+            Player? otherPlayer = engine.StrategicMap.Players[otherPlayerNumber];
             otherRace = AbilityRules.TranslateResourceString(engine, text: GameTables.RaceNamesPluralTexts[otherPlayer.RequiredRace]);
         }
         else
         {
             otherRace = "";
         }
-        Player? sourcePlayerForAlignment = engine.StrategicMap.Players.GetPlayers(source);
+        Player? sourcePlayerForAlignment = engine.StrategicMap.Players[source];
         Alignment alignment = engine.GamePack.RaceResources.GetRaceResource(sourcePlayerForAlignment.PlayerRace).Alignment;
         proposal.DefaultMessage(new DiplomaticMessageText(alignment: (alignment is not (Alignment.PureGood or Alignment.Good)) ? ((alignment is not (Alignment.Evil or Alignment.PureEvil))
             ? 1

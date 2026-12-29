@@ -58,7 +58,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
         using HeldLock mapChangedLock = strategicMap.LockMapChangedEventUntilRedraw();
-        MapLevel mapLevel = strategicMap.MapContainer.GetMapLevel(0);
+        MapLevel mapLevel = strategicMap.MapContainer[0];
         // Issue 518 (docs/specs/deviations.md section 25): a neighbour off the level is skipped. The
         // original read that hex with no bounds test.
         MapField mapField;
@@ -128,7 +128,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
         using HeldLock mapChangedLock = strategicMap.LockMapChangedEventUntilRedraw();
-        MapLevel mapLevel = strategicMap.MapContainer.GetMapLevel(0);
+        MapLevel mapLevel = strategicMap.MapContainer[0];
         int index;
         MapField mapField;
         for (int y = 1, last = mapLevel.Height - 1; y <= last; y++)

@@ -437,8 +437,8 @@ public sealed class TranslateTextStreamTests
                 Startup.InitializeAll();
                 _engine = Startup.CreateEngine(PlayerInput.Unattended);
                 CombatClasses.Register(_engine);
-                _engine.Registry.SetLanguage(GameSettings.Language.Italian);
-                _engine.Registry.SetAutoSave(false);
+                _engine.Registry.WriteLanguage(GameSettings.Language.Italian);
+                _engine.Registry.WriteAutoSave(false);
                 string hss = scenarioSet ?? Path.Combine(InstalledSave.Root, "Release", "Release.hss");
                 _ = _engine.LoadHss(hss, edit: false, progress: null, profile: GameProfile.ScenarioSet);
             }

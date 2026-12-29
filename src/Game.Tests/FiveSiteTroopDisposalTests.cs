@@ -1,5 +1,6 @@
 using System.Reflection;
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.AI;
@@ -342,7 +343,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(unit.UnitStatus.Contains(UnitStatuses.Killed));
         Assert.True(unit.IsRetired);
         Assert.True(army.IsDisposed);
-        Assert.Null(world.Field(2, 2).GetArmyHexSprite());
+        Assert.Null(world.Field(2, 2).FindArmyHexSprite());
         Assert.Equal(eventCount + 1, player.EventLogbook.Count);
         ArmyEventLog log = Assert.IsType<ArmyEventLog>(player.EventLogbook[^1]);
         Assert.Equal("Units Crushed", log.ArmyText);
@@ -460,7 +461,7 @@ public sealed class FiveSiteTroopDisposalTests
         CombatUnit? targetUnit = null;
         for (int i = 0; i < battle.CombatData.Count; i++)
         {
-            if (battle.CombatData.GetObjects(i) is CombatUnit candidate)
+            if (battle.CombatData[i] is CombatUnit candidate)
             {
                 if (ReferenceEquals(candidate.Troop, attacker))
                 {
@@ -1122,7 +1123,7 @@ public sealed class FiveSiteTroopDisposalTests
         CombatUnit? retiredCombatUnit = null;
         for (int i = 0; i < battle.CombatData.Count; i++)
         {
-            if (battle.CombatData.GetObjects(i) is CombatUnit candidate && ReferenceEquals(candidate.Troop, defenderRetired))
+            if (battle.CombatData[i] is CombatUnit candidate && ReferenceEquals(candidate.Troop, defenderRetired))
             {
                 retiredCombatUnit = candidate;
                 break;
@@ -1157,7 +1158,7 @@ public sealed class FiveSiteTroopDisposalTests
             // Party updates and reassignment skip non-null SetOwner for a retired troop.
             retiredCombatUnit.UpdateParty();
             Assert.Null(defenderRetired.Owner);
-            retiredCombatUnit.SetParty(battle.CombatData.Parties.GetParty(0));
+            retiredCombatUnit.SetParty(battle.CombatData.Parties.ItemOrNull(0));
             Assert.Null(defenderRetired.Owner);
 
             battle.Deactivate();
@@ -3110,10 +3111,10 @@ public sealed class FiveSiteTroopDisposalTests
         ArmyEventLog eventLog = new(null, holder: EngineFixture.Engine);
         eventLog.ArmyView.Setup(army, selection: 255);
 
-        Hero infoHeroCopy = Assert.IsType<Hero>(infoLog.ArmyView.Units.GetUnit(0));
-        Leader infoLeaderCopy = Assert.IsType<Leader>(infoLog.ArmyView.Units.GetUnit(1));
-        Hero eventHeroCopy = Assert.IsType<Hero>(eventLog.ArmyView.Units.GetUnit(0));
-        Leader eventLeaderCopy = Assert.IsType<Leader>(eventLog.ArmyView.Units.GetUnit(1));
+        Hero infoHeroCopy = Assert.IsType<Hero>(infoLog.ArmyView.Units.GetUnitOrNull(0));
+        Leader infoLeaderCopy = Assert.IsType<Leader>(infoLog.ArmyView.Units.GetUnitOrNull(1));
+        Hero eventHeroCopy = Assert.IsType<Hero>(eventLog.ArmyView.Units.GetUnitOrNull(0));
+        Leader eventLeaderCopy = Assert.IsType<Leader>(eventLog.ArmyView.Units.GetUnitOrNull(1));
 
         Assert.False(infoHeroCopy.Registered);
         Assert.False(infoLeaderCopy.Registered);
@@ -3345,7 +3346,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.False(registeredHero.IsDisposed);
 
         // Detach via ArmyHexSprite.Dispose -> Army.Dispose -> Army.Clear (registered hero stays alive).
-        ArmyHexSprite sprite = Assert.IsType<ArmyHexSprite>(secondArmy.GetArmyHexSprite());
+        ArmyHexSprite sprite = Assert.IsType<ArmyHexSprite>(secondArmy.FindArmyHexSprite());
         sprite.Dispose();
         Assert.Null(registeredHero.Owner);
         Assert.True(registeredHero.Registered);
@@ -4446,7 +4447,7 @@ public sealed class FiveSiteTroopDisposalTests
         using FastBattle battle = SetUpFastBattle(logActions: false);
         battle.Initialize();
         battle.Activate();
-        CombatParty party = battle.CombatData.Parties.GetParty((byte)(FindCombatUnit(battle, troop: attacker)!.Position >>> 4))!;
+        CombatParty party = battle.CombatData.Parties.ItemOrNull((byte)(FindCombatUnit(battle, troop: attacker)!.Position >>> 4))!;
         CombatUnit probe = battle.CreateCombatUnit();
         probe.SetParty(party);
 
@@ -4984,7 +4985,7 @@ public sealed class FiveSiteTroopDisposalTests
         world.Map.UnitDestroyed += OnUnitDestroyed;
         SummonSpellTokenEvent spell = new(null) { Holder = EngineFixture.Engine };
         spell.Initialize(SpellId.DispelMagic, playerIndex: PlayerId.Player2, sourceId: caster.UnitId, mana: 0);
-        spell.UnitIndices.Items.Add(new UnitReference(EngineFixture.Engine.GamePack.UnitResources.GetUnitResource(0)));
+        spell.UnitIndices.Items.Add(new UnitReference(EngineFixture.Engine.GamePack.UnitResources[0]));
         try
         {
             _ = spell.Process(caster, executeCount: 0);
@@ -5026,7 +5027,7 @@ public sealed class FiveSiteTroopDisposalTests
             }
         }
 
-        Assert.Null(world.Field(3, 3).GetArmyHexSprite());
+        Assert.Null(world.Field(3, 3).FindArmyHexSprite());
         Unit? summoned = null;
         void OnUnitDestroyed(object? sender, TroopEventArgs e)
         {
@@ -5039,7 +5040,7 @@ public sealed class FiveSiteTroopDisposalTests
         world.Map.UnitDestroyed += OnUnitDestroyed;
         SummonSpellTokenEvent spell = new(null) { Holder = EngineFixture.Engine };
         spell.Initialize(SpellId.DispelMagic, playerIndex: PlayerId.Player2, sourceId: caster.UnitId, mana: 0);
-        spell.UnitIndices.Items.Add(new UnitReference(EngineFixture.Engine.GamePack.UnitResources.GetUnitResource(0)));
+        spell.UnitIndices.Items.Add(new UnitReference(EngineFixture.Engine.GamePack.UnitResources[0]));
         try
         {
             _ = spell.Process(caster, executeCount: 0);
@@ -5122,8 +5123,8 @@ public sealed class FiveSiteTroopDisposalTests
         _ = world.Map.Players[PlayerId.Player1].Armies.AddChild(army);
         Unit unit = world.AddUnitToArmy(army, player: PlayerId.Player1);
         Assert.Equal(1, army.Count);
-        Assert.Null(field.GetArmyHexSprite());
-        Assert.Null(army.GetArmyHexSprite());
+        Assert.Null(field.FindArmyHexSprite());
+        Assert.Null(army.FindArmyHexSprite());
         DisbandUnitTokenEvent tokenEvent = new(null)
         {
             Holder = EngineFixture.Engine,
@@ -5879,7 +5880,7 @@ public sealed class FiveSiteTroopDisposalTests
         using ExplorationSiteResource siteResource = new(null!) { Holder = EngineFixture.Engine };
         using DisposalWorld world = new();
         (Army attackerArmy, _) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
-        ArmyHexSprite attackerSprite = world.Field(1, 1).GetArmyHexSprite()!;
+        ArmyHexSprite attackerSprite = world.Field(1, 1).FindArmyHexSprite()!;
         ExplorationSite site = new(null!) { Holder = EngineFixture.Engine };
         site.SetResource(siteResource);
         SetStoredHex(site, x: 2, y: 1);
@@ -5950,7 +5951,7 @@ public sealed class FiveSiteTroopDisposalTests
         using ExplorationSiteResource siteResource = new(null!) { Holder = EngineFixture.Engine };
         using DisposalWorld world = new();
         (Army attackerArmy, _) = world.PlaceUnitArmy(x: 1, y: 1, player: PlayerId.Player1);
-        ArmyHexSprite attackerSprite = world.Field(1, 1).GetArmyHexSprite()!;
+        ArmyHexSprite attackerSprite = world.Field(1, 1).FindArmyHexSprite()!;
         ExplorationSite site = new(null!) { Holder = EngineFixture.Engine };
         site.SetResource(siteResource);
         SetStoredHex(site, x: 2, y: 1);
@@ -6025,7 +6026,7 @@ public sealed class FiveSiteTroopDisposalTests
 
         int terrain = field.TerrainNumber;
         int overlay = field.OverlayType.ToOriginal();
-        Assert.True(boat.GetTransporter());
+        Assert.True(boat.IsTransporter());
         Assert.Equal(MoveTypes.None, boat.MoveTypes & MoveTypes.Walking);
         Assert.Equal(MoveTypes.Swimming, boat.MoveTypes & MoveTypes.Swimming);
         Assert.False(boat.ValidTerrain(terrain, overlayType: overlay));
@@ -6082,7 +6083,7 @@ public sealed class FiveSiteTroopDisposalTests
         field.SetTerrain(TerrainType.Water);
         Assert.True(possessed.ExpandAbility(AbilityId.Possessed));
         possessed.SetHitPoints(0);
-        UnitResource replacementResource = EngineFixture.Engine.GamePack.UnitResources.GetUnitResource(152);
+        UnitResource? replacementResource = EngineFixture.Engine.GamePack.UnitResources.GetUnitResourceOrNull(152);
         Unit probe = new(null)
         {
             Holder = EngineFixture.Engine,
@@ -6246,7 +6247,7 @@ public sealed class FiveSiteTroopDisposalTests
             Player = PlayerId.Independent,
             UnitId = unitId,
         };
-        unit.SetUnitResource(EngineFixture.Engine.GamePack.UnitResources.GetUnitResource(0));
+        unit.SetUnitResource(EngineFixture.Engine.GamePack.UnitResources.GetUnitResourceOrNull(0));
         unit.SetHitPoints(5);
         unit.MovePoints = 16;
         Assert.True(defenders.AddUnit(unit));
@@ -6267,7 +6268,7 @@ public sealed class FiveSiteTroopDisposalTests
             added.SetOwner(resources);
         }
 
-        UnitResource resource = resources.GetUnitResource(index);
+        UnitResource resource = resources[index];
         _ = resource.Abilities[(int)Unit.Rank.None].ExpandAbility(AbilityId.Walking);
     }
 
@@ -6316,7 +6317,7 @@ public sealed class FiveSiteTroopDisposalTests
         List<Troop> troops = [];
         for (int i = 0; i < data.Count; i++)
         {
-            if (data.GetObjects(i) is CombatUnit { Troop: { } troop })
+            if (data[i] is CombatUnit { Troop: { } troop })
             {
                 troops.Add(troop);
             }
@@ -6419,7 +6420,7 @@ public sealed class FiveSiteTroopDisposalTests
     {
         for (int i = 0; i < battle.CombatData.Count; i++)
         {
-            if (battle.CombatData.GetObjects(i) is CombatUnit candidate && ReferenceEquals(candidate.Troop, troop))
+            if (battle.CombatData[i] is CombatUnit candidate && ReferenceEquals(candidate.Troop, troop))
             {
                 return candidate;
             }
@@ -6543,7 +6544,7 @@ public sealed class FiveSiteTroopDisposalTests
                 AudioHost.SoundSystem = null;
                 RtlHost.Settings = new MemorySettingsStore();
                 EngineFixture.Engine.Registry = new GameSettings();
-                EngineFixture.Engine.Registry.SetAutoSave(false);
+                EngineFixture.Engine.Registry.WriteAutoSave(false);
 
                 _pack = new GamePack(null, holder: EngineFixture.Engine);
                 _packScope = EngineFixture.UsePack(_pack);

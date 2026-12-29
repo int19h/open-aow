@@ -20,9 +20,9 @@ public class TacticalBattleEndCombatTokenEvent(CustomNode? owner) : TokenEvent(o
         for (int i = 0, last = Engine.CombatMap.Combat.CombatData.Count - 1; i <= last; i++)
         {
             CombatMap combatMap = Engine.CombatMap;
-            if (combatMap.Combat.CombatData.GetObjects(i) is not null && combatMap.Combat.CombatData.GetObjects(i) is CombatUnit && combatMap.Combat.CombatData.GetObjects(i).IsEnabled && combatMap.Combat.CombatData.GetObjects(i).CombatPlayer == combatMap.CurrentCombatPlayer)
+            if (combatMap.Combat.CombatData[i] is not null && combatMap.Combat.CombatData[i] is CombatUnit && combatMap.Combat.CombatData[i].IsEnabled && combatMap.Combat.CombatData[i].CombatPlayer == combatMap.CurrentCombatPlayer)
             {
-                combatMap.Combat.CombatData.GetObjects(i).Surrender();
+                combatMap.Combat.CombatData[i].Surrender();
             }
         }
 

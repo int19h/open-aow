@@ -194,7 +194,7 @@ public partial class MoveControl(GameMap owner)
         MoveControlSettings settings = Settings;
         while (i < settings.SubMoves.Count)
         {
-            PathFindingStep pathFindingStep = settings.SubMoves.GetSubMove(i);
+            PathFindingStep pathFindingStep = settings.SubMoves[i];
             if (mapField.HexX == pathFindingStep.Location.X && mapField.HexY == pathFindingStep.Location.Y && mapField.HexLevel == pathFindingStep.Location.MapLevel)
             {
                 int points = settings.GetMovePoints(pathFindingStep.Origin.X, pathFindingStep.Origin.Y, pathFindingStep.Origin.MapLevel);
@@ -347,7 +347,7 @@ public partial class MoveControl(GameMap owner)
         if (pathFindingStep.MovePointLines.Count != 0)
         {
             Settings.SetupLevel(pathFindingStep.Location.MapLevel);
-            SetMapL(Map.MapContainer.GetMapLevel(pathFindingStep.Location.MapLevel));
+            SetMapL(Map.MapContainer[pathFindingStep.Location.MapLevel]);
             int direction = pathFindingStep.MovePointLines[0].Direction;
             int count = pathFindingStep.MovePointLines[0].Count;
             (int x, int y) = HexGeometry.CenterHexNumberToHex(pathFindingStep.Location.X, pathFindingStep.Location.Y, hexNumber: direction);
@@ -375,7 +375,7 @@ public partial class MoveControl(GameMap owner)
                 int count = Settings.SubMoves.Count;
                 if (Settings.SubMoveIndex < count)
                 {
-                    if (ProcessSubMove(Settings.SubMoves.GetSubMove(Settings.SubMoveIndex)))
+                    if (ProcessSubMove(Settings.SubMoves[Settings.SubMoveIndex]))
                     {
                         Settings.SubMoveIndex += 1;
                     }

@@ -109,7 +109,7 @@ public partial class Surface
     public virtual int Height => throw AbstractErrorException.Create("Abstract Error");
 
     // GFXE.pas:11954
-    public virtual PixelFormat GetPixelFormatId()
+    public virtual PixelFormat ReadPixelFormatId()
     {
         PixelFormat result;
         if (Lock() is { IsReady: true, Surface: var lockedSurface })
@@ -461,5 +461,5 @@ public partial class Surface
     // GFXE.pas:12258
     public virtual GraphicsResult Resize(int width, int height) => GraphicsResult.NotSupported;
 
-    public PixelFormat PixelFormatId => GetPixelFormatId();
+    public PixelFormat PixelFormatId => ReadPixelFormatId();
 }

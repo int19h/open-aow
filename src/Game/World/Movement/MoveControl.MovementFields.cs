@@ -17,7 +17,7 @@ public partial class MoveControl
             return;
         }
 
-        SetMapL(Map.MapContainer.GetMapLevel(mapLevel));
+        SetMapL(Map.MapContainer[mapLevel]);
         MapField? currentField = MapLevel.GetField(x, y);
         int points = Settings.GetMovePoints(currentField.HexX, currentField.HexY, currentField.HexLevel);
         bool hasFailed = points == 0xffffff;

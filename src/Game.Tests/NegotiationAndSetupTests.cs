@@ -28,7 +28,7 @@ public sealed class NegotiationAndSetupTests
 
         public override MoveTypes MoveTypes => MoveTypes.Walking;
 
-        public override bool GetTransporter() => false;
+        public override bool IsTransporter() => false;
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
@@ -78,7 +78,7 @@ public sealed class NegotiationAndSetupTests
             Map.Players[1].SetGems(100);
             PlayerCommunicationControl communicationControl = new(Map);
             _ = communicationControl.Setup(2);
-            communicationControl.GetPlayers(1).ConnectionMode = ConnectionMode.Local;
+            communicationControl[1].ConnectionMode = ConnectionMode.Local;
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communicationControl);
             Map.TokenManager.Initialize(Map.PlayerCommunicator);
             MapField origin = level.GetField(1, 1);

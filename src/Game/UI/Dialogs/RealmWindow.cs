@@ -69,19 +69,19 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void UpdateIncome()
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        Player? playerGems = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
+        Player? playerGems = strategicMap.Players[strategicMap.SeatedPlayer];
         TreasuryLabel.Text = playerGems.Gems.ToString(CultureInfo.InvariantCulture);
-        int upkeep = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Upkeep;
-        Player? playerIncome = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
+        int upkeep = strategicMap.Players[strategicMap.SeatedPlayer].Upkeep;
+        Player? playerIncome = strategicMap.Players[strategicMap.SeatedPlayer];
         NetIncomeLabel.Text = (playerIncome.Income - upkeep).ToString(CultureInfo.InvariantCulture);
-        Player? player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
+        Player? player = strategicMap.Players[strategicMap.SeatedPlayer];
         IncomeLabel.Text = player.Income.ToString(CultureInfo.InvariantCulture);
         UpkeepLabel.Text = upkeep.ToString(CultureInfo.InvariantCulture);
         IncomeMemo.Items.Clear();
         IncomeValueMemo.Items.Clear();
         UpkeepValueMemo.Items.Clear();
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        int baseIncome = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).BaseIncome;
+        int baseIncome = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].BaseIncome;
         if (baseIncome != 0)
         {
             string externalIncome = UI.Engine.TranslateResourceString(s_externalIncomeText);
@@ -122,7 +122,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         }
 
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
-        Player? playerArmyUpkeep = getPlayersStrategicMap.Players.GetPlayers(getPlayersStrategicMap.SeatedPlayer);
+        Player? playerArmyUpkeep = getPlayersStrategicMap.Players[getPlayersStrategicMap.SeatedPlayer];
         _ = UpkeepValueMemo.Items.Add(playerArmyUpkeep.ArmyUpkeep.ToString(CultureInfo.InvariantCulture));
     }
 
@@ -139,10 +139,10 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         CityRelationList.Items.Clear();
         CityActionList.Items.Clear();
         CityEnchantmentList.Items.Clear();
-        for (int i = 0, last = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Structures.Count - 1; i <= last; i++)
+        for (int i = 0, last = UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].Structures.Count - 1; i <= last; i++)
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            PlayerStructure structure = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Structures.GetStructure(i);
+            PlayerStructure? structure = strategicMap.Players[strategicMap.SeatedPlayer].Structures[i];
             if (structure is City found)
             {
                 City city = found;
@@ -191,10 +191,10 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     {
         PlaceNameList.Items.Clear();
         PlaceActionList.Items.Clear();
-        for (int i = 0, last = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Structures.Count - 1; i <= last; i++)
+        for (int i = 0, last = UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].Structures.Count - 1; i <= last; i++)
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            PlayerStructure place = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Structures.GetStructure(i);
+            PlayerStructure? place = strategicMap.Players[strategicMap.SeatedPlayer].Structures[i];
             if (place is not City)
             {
                 string editName = place.EditName();
@@ -211,15 +211,15 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         HeroNameList.Items.Clear();
         HeroHealthList.Items.Clear();
         HeroLevelList.Items.Clear();
-        for (int i = 0, last = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Armies.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].Armies.GetCount() - 1; i <= last; i++)
         {
-            for (int j = 0, lastJ = UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).Armies.GetArmy(i).Units.Count - 1; j <= lastJ; j++)
+            for (int j = 0, lastJ = UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].Armies[i].Units.Count - 1; j <= lastJ; j++)
             {
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
-                Troop? unit = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(i).Units.GetUnit(j);
+                Troop? unit = strategicMap.Players[strategicMap.SeatedPlayer].Armies[i].Units.GetUnitOrNull(j);
                 if (unit is Hero hero)
                 {
-                    Army army = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(i);
+                    Army? army = strategicMap.Players[strategicMap.SeatedPlayer].Armies[i];
                     string name = unit.GetName();
                     _ = HeroNameList.Items.AddObject(name, item: army);
                     int hitPoints = unit.GetHitPoints();
@@ -291,7 +291,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void DrawArmyUnit(int column, in Rect drawRectangle, int drawItem, ref LockedSurface lockedSurface)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        if (column < strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(drawItem).Units.Count)
+        if (column < strategicMap.Players[strategicMap.SeatedPlayer].Armies[drawItem].Units.Count)
         {
             Rect oldClip = lockedSurface.ClipRectangle;
             int unitHeight = Unit1List.ItemHeight - 6;
@@ -301,7 +301,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                 return;
             }
 
-            Troop? unit = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(drawItem).Units.GetUnit(column);
+            Troop? unit = strategicMap.Players[strategicMap.SeatedPlayer].Armies[drawItem].Units[column];
             if ((int)unit.GetAlignment() < UI.Graphics.UnitBackgrounds.Count)
             {
                 Units.Alignment alignment = unit.GetAlignment();
@@ -386,13 +386,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void Unit1LBChange(ListBox listBox, int slot)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(listBox.Selected).Units.Count > 0)
+        if (strategicMap.Players[strategicMap.SeatedPlayer].Armies[listBox.Selected].Units.Count > 0)
         {
             listBox.PopupMenu = UI.UnitBanner.BannerMenu;
-            Troop? troop = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(listBox.Selected).Units.GetUnit(slot);
+            Troop? troop = strategicMap.Players[strategicMap.SeatedPlayer].Armies[listBox.Selected].Units.GetUnitOrNull(slot);
             UI.General.SelectedUnit = troop;
             // An army of the list stands on the map.
-            ArmyHexSprite armyHexSprite = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(listBox.Selected).GetArmyHexSprite()!;
+            ArmyHexSprite armyHexSprite = strategicMap.Players[strategicMap.SeatedPlayer].Armies[listBox.Selected].FindArmyHexSprite()!;
             strategicMap.Select(armyHexSprite, center: true);
             Window.Priority = Window.Priority;
         }
@@ -505,7 +505,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     // The list keeps a hero who dies while it is open. The hero and maybe the army are on no hex then. Both
     // lists keep the hero in each row.
     private ArmyHexSprite? FindHeroArmy(int index)
-        => HeroHealthList.Items.Objects[index] is { HasLeftGame: false } ? HeroNameList.Items.Objects[index]!.GetArmyHexSprite() : null;
+        => HeroHealthList.Items.Objects[index] is { HasLeftGame: false } ? HeroNameList.Items.Objects[index]!.FindArmyHexSprite() : null;
 
     // AoWRealm.pas:513
     public void HeroListDoubleClick(ListBox sender)
@@ -841,9 +841,9 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void Unit1LBDoubleClick(ListBox sender, int slot)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(sender.Selected).Units.Count > 0)
+        if (strategicMap.Players[strategicMap.SeatedPlayer].Armies[sender.Selected].Units.Count > 0)
         {
-            Troop? troop = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Armies.GetArmy(sender.Selected).Units.GetUnit(slot);
+            Troop? troop = strategicMap.Players[strategicMap.SeatedPlayer].Armies[sender.Selected].Units.GetUnitOrNull(slot);
             UI.General.SelectedUnit = troop;
             UI.UnitWindow.ShowUnit();
         }
@@ -919,12 +919,12 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
-            Player? players = strategicMap.Players.GetPlayers(player);
+            Player? players = strategicMap.Players[player];
             income = 0;
             int structureIndex = 0;
             for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
             {
-                PlayerStructure structure = players.Structures.GetStructure(structureIndex);
+                PlayerStructure structure = players.Structures[structureIndex];
                 if (structure.EngineClass.ClassId == BuildersGuild.ClassId && structure.Player == player)
                 {
                     income += structure.GetIncome();
@@ -944,12 +944,12 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
-            Player? players = strategicMap.Players.GetPlayers(player);
+            Player? players = strategicMap.Players[player];
             income = 0;
             int structureIndex = 0;
             for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
             {
-                PlayerStructure structure = players.Structures.GetStructure(structureIndex);
+                PlayerStructure structure = players.Structures[structureIndex];
                 if (structure.EngineClass.ClassId == City.ClassId && structure.Player == player)
                 {
                     income += structure.GetIncome();
@@ -969,12 +969,12 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
-            Player? players = strategicMap.Players.GetPlayers(player);
+            Player? players = strategicMap.Players[player];
             income = 0;
             int structureIndex = 0;
             for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
             {
-                PlayerStructure structure = players.Structures.GetStructure(structureIndex);
+                PlayerStructure structure = players.Structures[structureIndex];
                 if (structure.EngineClass.ClassId == Farm.ClassId && structure.Player == player)
                 {
                     income += structure.GetIncome();
@@ -994,12 +994,12 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
-            Player? players = strategicMap.Players.GetPlayers(player);
+            Player? players = strategicMap.Players[player];
             income = 0;
             int structureIndex = 0;
             for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
             {
-                PlayerStructure structure = players.Structures.GetStructure(structureIndex);
+                PlayerStructure structure = players.Structures[structureIndex];
                 if (structure.EngineClass.ClassId == Mine.ClassId && structure.Player == player)
                 {
                     income += structure.GetIncome();

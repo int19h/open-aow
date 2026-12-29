@@ -1,4 +1,5 @@
 // Translated from CombatRoad.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
@@ -35,7 +36,7 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
         x = imageX;
         TacticalArithmetic.SubtractFrom(ref y, amount: pixelYSurface, procedure: "TCombatRoad.Show");
         // The road resources of the game set all have image sequences, and the first slot holds one.
-        CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList!.GetImageSequence(0)!.ImageLibrary;
+        CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList![0]!.ImageLibrary;
         ImageDraw.Required(imageLibrary, index: _images[0]).Show(x, y, lockedSurface);
         for (int i = 1; i <= 6; i++)
         {
@@ -144,10 +145,10 @@ public class CombatRoad(CustomNode? owner) : AbstractRoad(owner)
         public override LibraryImage? GetCellImage()
         {
             LibraryImage? result = null;
-            if (ImageSequenceList is not null && ImageSequenceList.Count > 0 && ImageSequenceList.GetImageSequence(0) is not null)
+            if (ImageSequenceList is not null && ImageSequenceList.Count > 0 && ImageSequenceList.ItemOrNull(0) is not null)
             {
                 // The test above found the sequence. A library file that is not there links no library.
-                result = ImageSequenceList.GetImageSequence(0)!.ImageLibraryOrNull?.GetSafe(10);
+                result = ImageSequenceList[0]!.ImageLibraryOrNull?.GetSafe(10);
             }
 
             result ??= base.GetCellImage();

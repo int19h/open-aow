@@ -279,7 +279,7 @@ public sealed class MappingTableTests
             Assert.Equal(CatalogMaps.Items.NameOf(item.LibraryId!.Value.Value, library: "SystemLibrary"), item.KindKey?.Name);
         }
 
-        TextControlItem[] texts = [.. Enumerable.Range(0, pack.TextControl.Count).Select(pack.TextControl.GetItem).Select(item => item!)];
+        TextControlItem[] texts = [.. Enumerable.Range(0, pack.TextControl.Count).Select(index => pack.TextControl[index]).Select(item => item!)];
         AssertInstalledRows(CatalogMaps.Text,
             expected: texts.Select(item => (CatalogName.ForText(item), item.Id)).ToArray());
         foreach (TextControlItem item in texts)

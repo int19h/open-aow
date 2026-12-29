@@ -51,10 +51,10 @@ public class PoisonPlantSpell : GlobalTargetSpell
         bool result = base.ValidTargetSelectionMapField(field) && field.TerrainNumber is (>= (sbyte)TerrainType.Grass and <= (sbyte)TerrainType.Wasteland) or (sbyte)TerrainType.Dirt;
         // { Original precedence also accepts these overlays without the terrain test. }
         result = (result && field.OverlayType is null) || field.OverlayType is (>= OverlayType.DenseVegetation and <= OverlayType.Road) or OverlayType.LightVegetation;
-        result = result && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.GetArmyHexSprite() is null;
+        result = result && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.FindArmyHexSprite() is null;
         if (result)
         {
-            ArmyHexSprite? armyHexSprite = field.GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = field.FindArmyHexSprite();
             if (armyHexSprite is not null)
             {
                 return !armyHexSprite.VisibleForSeatedPlayer();
@@ -70,7 +70,7 @@ public class PoisonPlantSpell : GlobalTargetSpell
         bool result = base.ValidTargetMapField(field) && field.TerrainNumber is (>= (sbyte)TerrainType.Grass and <= (sbyte)TerrainType.Wasteland) or (sbyte)TerrainType.Dirt;
         // { Original precedence also accepts these overlays without the terrain test. }
         result = (result && field.OverlayType is null) || field.OverlayType is (>= OverlayType.DenseVegetation and <= OverlayType.Road) or OverlayType.LightVegetation;
-        return result && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.GetArmyHexSprite() is null;
+        return result && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.FindArmyHexSprite() is null;
     }
 
     private static readonly string s_poisonPlantsText = "Poison Plants";

@@ -1,6 +1,7 @@
 // Translated from AoWE.pas.
 using System.Globalization;
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Draw.Animations;
@@ -61,11 +62,11 @@ public class DispelMagicAbilityTokenEvent(CustomNode? owner) : TokenEvent(owner)
             int mana = ability.GetDispelMana(source!);
             for (int i = enchantments.Count - 1; i >= 0; i--)
             {
-                int chance = enchantments.GetEnchantments(i).DispelChance(mana);
+                int chance = enchantments[i].DispelChance(mana);
                 if (chance > Engine.StrategicMap.Random(100))
                 {
                     count += 1;
-                    _ = enchantments.GetEnchantments(i).Dispel();
+                    _ = enchantments[i].Dispel();
                 }
             }
 
@@ -93,7 +94,7 @@ public class DispelMagicAbilityTokenEvent(CustomNode? owner) : TokenEvent(owner)
             if (engineStrategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
             {
                 ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-                animation.SetImageSequence(ability.ImageSequences.GetImageSequence(0));
+                animation.SetImageSequence(ability.ImageSequences.ItemOrNull(0));
                 _ = engineStrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
             }
 

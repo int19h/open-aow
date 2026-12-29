@@ -53,7 +53,7 @@ public class CombatWall : CombatObject
     public override int GetTargetStrength() => !_locked ? !Combat.CombatData.WallBreached ? 10 : 1 : 0;
 
     // Combat.pas:1752
-    public override bool GetLocked() => _locked;
+    public override bool IsLocked() => _locked;
 
     // Combat.pas:1731
     public override int GetDefense() => 0;

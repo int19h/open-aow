@@ -143,7 +143,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         UnitCollection units = armyHexSprite.Army.Units;
         for (int i = 0, last = units.Count - 1; i <= last; i++)
         {
-            Troop? troop = units.GetUnit(i);
+            Troop? troop = units[i];
             if (!troop.ImmunityTypes.Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying))
             {
                 int damage = troop.ExecuteDamageRole(4, damage: 3, damageTypes: DamageTypes.Poison);
@@ -209,7 +209,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
     {
         if (PoisonPlantActive())
         {
-            ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
             if (armyHexSprite is not null && player == armyHexSprite.Army.Player)
             {
                 TriggerArmyDamage(armyHexSprite);
