@@ -39,7 +39,7 @@ public class WarpParty : Spell
 
             WarpPartyTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
-            tokenEvent.ArmyId = armyOwner.CreateId(255);
+            tokenEvent.ArmyId = armyOwner.CreateId(TroopSelection.All(armyOwner));
             // The army of a unit that casts on the map has its sprite there.
             MapCoordinate warpLocation = CalculateWarpLocation(armyOwner.FindArmyHexSprite()!);
             tokenEvent.WarpLocation = warpLocation;
@@ -69,7 +69,7 @@ public class WarpParty : Spell
     public MapCoordinate CalculateWarpLocation(ArmyHexSprite armyHexSprite)
     {
         DelphiList<MapField> candidates = [];
-        MovePointTable table = armyHexSprite.Army.CreateMovePointTable(255);
+        MovePointTable table = armyHexSprite.Army.CreateMovePointTable(TroopSelection.All(armyHexSprite.Army));
         int hexY = armyHexSprite.HexY;
         int hexX = armyHexSprite.HexX;
         HexNumberWalkData walk = new(hexX, hexY, radius: 10);

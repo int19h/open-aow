@@ -62,7 +62,7 @@ public sealed class ArmyLock685Tests
             (Army army, Unit first) = world.PlaceArmy(x: 2, y: 2, player: PlayerId.Player1);
             FailingUnit unit = new() { Holder = EngineFixture.Engine, UnitResource = first.UnitResource, Player = PlayerId.Player1, UnitId = 9_000, MoraleValue = 50 };
             world.Join(army, troop: unit);
-            int selection = 1 << army.Units.FindIndex(troop => troop == unit);
+            TroopSelection selection = TroopSelection.Of(army.Units, selected: [unit]);
             using ArmyHSList armies = new(null) { Holder = EngineFixture.Engine };
             unit.QuestionsBeforeFailure = from;
             bool isThrown = false;
@@ -114,7 +114,7 @@ public sealed class ArmyLock685Tests
 
         ArmyHexSprite loaded = Assert.Single(board.ArmiesOn(board.From));
         Assert.Equal((2, 0), (loaded.Army.Units.Count, loaded.Army.UpdateCount));
-        loaded.Army.Kill(255);
+        loaded.Army.Kill(TroopSelection.All(loaded.Army));
         Assert.Empty(board.ArmiesOn(board.From));
     }
 

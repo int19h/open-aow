@@ -346,7 +346,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(unitHexSprite.Unit.Player);
         MoveControlSettings.Player = PlayerId.FromOriginal(playerNumber);
         MoveControlSettings.ArmyHexSprite = unitHexSprite;
-        MoveControlSettings.Selection = 0;
+        MoveControlSettings.SelectedUnits = default;
         MoveControlSettings.SetDestinationPosition(x, y, mapLevel);
         _ = MoveControlSettings.MovePointTable;
         MovePointTable movePointTable = unitHexSprite.Unit.Troop.CreateMovePointTable();

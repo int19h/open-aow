@@ -44,7 +44,7 @@ public sealed class BlankTerrainIndexTests
         using LevelMap map = LevelMap.Open(width: 30, height: 30);
         Tornado spell = new(null, holder: EngineFixture.Engine);
         ArmyHexSprite army = PlaceArmy(map.Field(15, 15));
-        Assert.Equal(MapCoordinate.None, spell.CalculateWarpLocation(army, selection: 0));
+        Assert.Equal(MapCoordinate.None, spell.CalculateWarpLocation(army, units: default));
     }
 
     // GlobalSpells.pas:660. The same army table is indexed with the field terrain. A blank hex on
@@ -91,7 +91,7 @@ public sealed class BlankTerrainIndexTests
         try
         {
             Assert.True(army.AddUnit(troop));
-            Assert.Equal(0, cave.CanEnterSelection(army.Units));
+            Assert.True(cave.CanEnterSelection(army.Units).IsEmpty);
         }
         finally
         {
@@ -109,7 +109,7 @@ public sealed class BlankTerrainIndexTests
         Army army = new(null) { Holder = EngineFixture.Engine };
         try
         {
-            Assert.Equal(-1, cave.EnterMovePoints(army, selection: 0));
+            Assert.Equal(-1, cave.EnterMovePoints(army, units: default));
         }
         finally
         {
@@ -431,12 +431,12 @@ public sealed class BlankTerrainIndexTests
         MapField grass = RingField(map, army: army, skip: 0);
         MapField blank = RingField(map, army: army, skip: 1);
         grass.SetTerrain(TerrainType.Grass);
-        MovePointTable table = army.Army.CreateMovePointTable(1);
+        MovePointTable table = army.Army.CreateMovePointTable(TroopSelection.Of(army.Army.Units, selected: [troop]));
         Assert.Equal((sbyte)TerrainType.Grass, grass.TerrainNumber);
         Assert.NotEqual(MovePoints.Impassable, Tornado.SpellTableCost(table, terrainType: grass.TerrainNumber, overlayType: grass.OverlayType.ToOriginal()));
         Assert.Equal(MovePoints.Impassable, Tornado.SpellTableCost(table, terrainType: blank.TerrainNumber, overlayType: blank.OverlayType.ToOriginal()));
         Assert.True(spell.ValidWarpLocation(army, grass.HexX, grass.HexY, mapLevel: grass.HexLevel.TruncateToSByte()));
-        Assert.Equal(grass.Location, spell.CalculateWarpLocation(army, selection: 1));
+        Assert.Equal(grass.Location, spell.CalculateWarpLocation(army, units: TroopSelection.Of(army.Army.Units, selected: [troop])));
     }
 
     // GlobalSpells.pas:660. The same grass field sits on the Warp Party walk. The army holds one
@@ -452,7 +452,7 @@ public sealed class BlankTerrainIndexTests
         MapField grass = RingField(map, army: army, skip: 0);
         MapField blank = RingField(map, army: army, skip: 1);
         grass.SetTerrain(TerrainType.Grass);
-        MovePointTable table = army.Army.CreateMovePointTable(255);
+        MovePointTable table = army.Army.CreateMovePointTable(TroopSelection.All(army.Army));
         Assert.Equal((sbyte)TerrainType.Grass, grass.TerrainNumber);
         Assert.NotEqual(-1, table.CostOf(grass.TerrainNumber, overlayIndex: grass.OverlayType.ToOriginal() - MovementTables.FirstOverlay));
         Assert.Equal(-1, table.CostOf(blank.TerrainNumber, overlayIndex: blank.OverlayType.ToOriginal() - MovementTables.FirstOverlay));

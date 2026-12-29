@@ -104,7 +104,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
     {
         if (base.Resource.TerrainList.Terrain[visit.HexNumber].IsCovered)
         {
-            if (!sprite.Army.ImmunityTypes(255).Contains(DamageTypes.Poison))
+            if (!sprite.Army.ImmunityTypes(TroopSelection.All(sprite.Army)).Contains(DamageTypes.Poison))
             {
                 return true;
             }

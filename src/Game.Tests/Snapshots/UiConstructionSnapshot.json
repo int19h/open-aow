@@ -2042,6 +2042,8 @@
           "$jsonText": {
             "$type": "Aow.Game.UI.Controls.ComboBox",
             "ComboBox.Closed": null,
+            "ComboBox.ILEIndex": 0,
+            "ComboBox.ILFIndex": 0,
             "ComboBox.ItemDrawn": null,
             "ComboBox.ItemHeight": 0,
             "ComboBox.ListBorderHeight": 0,
@@ -2051,8 +2053,6 @@
             "ComboBox.PriorityOpened": 0,
             "ComboBox._firstShownItem": 0,
             "ComboBox._hoverItem": -1,
-            "ComboBox.ILEIndex": 0,
-            "ComboBox.ILFIndex": 0,
             "ComboBox._imageLibraryEdit": null,
             "ComboBox._imageLibraryFrame": null,
             "ComboBox._imageLibraryTextureNormal": null,
@@ -2196,6 +2196,8 @@
           "$jsonText": {
             "$type": "Aow.Game.UI.Controls.ComboBox",
             "ComboBox.Closed": null,
+            "ComboBox.ILEIndex": 0,
+            "ComboBox.ILFIndex": 0,
             "ComboBox.ItemDrawn": null,
             "ComboBox.ItemHeight": 0,
             "ComboBox.ListBorderHeight": 0,
@@ -2205,8 +2207,6 @@
             "ComboBox.PriorityOpened": 0,
             "ComboBox._firstShownItem": 0,
             "ComboBox._hoverItem": -1,
-            "ComboBox.ILEIndex": 0,
-            "ComboBox.ILFIndex": 0,
             "ComboBox._imageLibraryEdit": null,
             "ComboBox._imageLibraryFrame": null,
             "ComboBox._imageLibraryTextureNormal": null,
@@ -2345,6 +2345,8 @@
             "$jsonText": {
               "$type": "Aow.Game.UI.Controls.ComboBox",
               "ComboBox.Closed": null,
+              "ComboBox.ILEIndex": 0,
+              "ComboBox.ILFIndex": 0,
               "ComboBox.ItemDrawn": null,
               "ComboBox.ItemHeight": 0,
               "ComboBox.ListBorderHeight": 0,
@@ -2354,8 +2356,6 @@
               "ComboBox.PriorityOpened": 0,
               "ComboBox._firstShownItem": 0,
               "ComboBox._hoverItem": 0,
-              "ComboBox.ILEIndex": 0,
-              "ComboBox.ILFIndex": 0,
               "ComboBox._imageLibraryEdit": null,
               "ComboBox._imageLibraryFrame": null,
               "ComboBox._imageLibraryTextureNormal": null,
@@ -9972,7 +9972,12 @@
             "ControlWindow.Unit8Frame": null,
             "ControlWindow.Unit8Gauge": null,
             "ControlWindow.Unit8MovesIcon": null,
-            "ControlWindow._selection": 0,
+            "ControlWindow._selection": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
         }
@@ -10595,7 +10600,12 @@
             "HeroJoinDialog._done": null,
             "HeroJoinDialog._faceUnit": null,
             "HeroJoinDialog._hasLayout": false,
-            "HeroJoinDialog._selection": 0,
+            "HeroJoinDialog._selection": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "HeroJoinDialog._units": null,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
@@ -11384,7 +11394,12 @@
             "PartyJoinDialog._done": null,
             "PartyJoinDialog._faceUnit": null,
             "PartyJoinDialog._hasLayout": false,
-            "PartyJoinDialog._selection": 0,
+            "PartyJoinDialog._selection": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "PartyJoinDialog._units": null,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
@@ -13744,8 +13759,6 @@
             "Scanner.Incremental": false,
             "Scanner.Level": null,
             "Scanner.PreviousWidth": 0,
-            "Scanner._tLeft": -1,
-            "Scanner._tTop": -1,
             "Scanner.TileBoxChanged": null,
             "Scanner.UpdateStep": 0,
             "Scanner._armies": false,
@@ -13768,6 +13781,8 @@
             "Scanner._previousHeight": 0,
             "Scanner._steps": 1,
             "Scanner._tHeight": -1,
+            "Scanner._tLeft": -1,
+            "Scanner._tTop": -1,
             "Scanner._tWidth": -1,
             "Scanner._tilesImageLibrary": null,
             "UIComponent.Aligned": false,
@@ -13892,8 +13907,6 @@
             "Scanner.Incremental": false,
             "Scanner.Level": null,
             "Scanner.PreviousWidth": 0,
-            "Scanner._tLeft": -1,
-            "Scanner._tTop": -1,
             "Scanner.TileBoxChanged": null,
             "Scanner.UpdateStep": 0,
             "Scanner._armies": false,
@@ -13916,6 +13929,8 @@
             "Scanner._previousHeight": 0,
             "Scanner._steps": 1,
             "Scanner._tHeight": -1,
+            "Scanner._tLeft": -1,
+            "Scanner._tTop": -1,
             "Scanner._tWidth": -1,
             "Scanner._tilesImageLibrary": null,
             "UIComponent.Aligned": false,
@@ -14026,8 +14041,6 @@
               "Scanner.Incremental": false,
               "Scanner.Level": null,
               "Scanner.PreviousWidth": 0,
-              "Scanner._tLeft": -1,
-              "Scanner._tTop": -1,
               "Scanner.TileBoxChanged": null,
               "Scanner.UpdateStep": 0,
               "Scanner._armies": false,
@@ -14050,6 +14063,8 @@
               "Scanner._previousHeight": 0,
               "Scanner._steps": 1,
               "Scanner._tHeight": -1,
+              "Scanner._tLeft": -1,
+              "Scanner._tTop": -1,
               "Scanner._tWidth": -1,
               "Scanner._tilesImageLibrary": null,
               "UIComponent.Aligned": false,

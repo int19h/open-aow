@@ -6,6 +6,7 @@ using Aow.Game.Draw;
 
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 
 using Aow.Rtl;
@@ -48,7 +49,7 @@ public partial class MoveControl(GameMap owner)
     private DelphiList<MapField> _processedMapFields = null!;
 
     public ArmyHexSprite? ArmyHexSprite { get; private set; }
-    public int Selection { get; private set; }
+    public TroopSelection SelectedUnits { get; private set; }
     public ArmyHexSprite? TransporterArmy { get; private set; }
 
     // Activate chooses the cost of a step.

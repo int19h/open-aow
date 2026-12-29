@@ -361,7 +361,7 @@ public sealed class NetworkTroopHoldTests
             _ = path.AddMapCoordinate(2, 2, mapLevel: 0);
             ArmyCombatMoveTokenEvent move = new(null) { Holder = EngineFixture.Engine };
             int selection = splitSelection ? 1 : 0b11;
-            Assert.True(move.Setup(attackerSprite, selection: selection, path: path, mode: ArmyMoveModes.None));
+            Assert.True(move.Setup(attackerSprite, units: SelectionMasks.Read(attackerSprite.Army.Units, selection), path: path, mode: ArmyMoveModes.None));
 
             ExecuteResult result = ExecuteResult.Retry;
             for (int step = 0; step < 8 && result == ExecuteResult.Retry; step++)
@@ -457,7 +457,7 @@ public sealed class NetworkTroopHoldTests
             _ = path.AddMapCoordinate(2, 2, mapLevel: 0);
             ArmyCombatMoveTokenEvent move = new(null) { Holder = EngineFixture.Engine };
             int selection = splitSelection ? 1 : 0b11;
-            Assert.True(move.Setup(attackerSprite, selection: selection, path: path, mode: ArmyMoveModes.None));
+            Assert.True(move.Setup(attackerSprite, units: SelectionMasks.Read(attackerSprite.Army.Units, selection), path: path, mode: ArmyMoveModes.None));
 
             // Execute through TokenExecutor so Validate, InitializeMove (splitting when partial),
             // SetupCombat (ProbeCombatParties, ClearEvents, CreateId, FinishMove, RequestCombatTypeCallback,
@@ -531,7 +531,7 @@ public sealed class NetworkTroopHoldTests
             _ = path.AddMapCoordinate(3, 2, mapLevel: 0);
             _ = path.AddMapCoordinate(2, 2, mapLevel: 0);
             ArmyCombatMoveTokenEvent move = new(null) { Holder = EngineFixture.Engine };
-            Assert.True(move.Setup(attackerSprite, selection: 1, path: path, mode: ArmyMoveModes.None));
+            Assert.True(move.Setup(attackerSprite, units: TroopSelection.Of(attackerSprite.Army.Units, selected: [attackerSprite.Army.Units[0]]), path: path, mode: ArmyMoveModes.None));
 
             ExecuteResult result = ExecuteResult.Retry;
             for (int step = 0; step < 8 && result == ExecuteResult.Retry; step++)

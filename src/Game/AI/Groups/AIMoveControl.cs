@@ -365,7 +365,7 @@ public sealed class AIMoveControl : EngineObject
         _pathSettings.SetDestinationPosition(Settings.Destination);
         _pathSettings.MovePointsMax = Settings.MovePointsMax;
         _pathSettings.ArmyHexSprite = Settings.ArmyHexSprite;
-        _pathSettings.Selection = Settings.Selection;
+        _pathSettings.SelectedUnits = Settings.SelectedUnits;
         _pathSettings.Mode = Settings.MoveMode;
         if (Settings.Transporter is null)
         {

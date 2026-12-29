@@ -56,18 +56,18 @@ public partial class AIMoveExecutorControl : EngineObject
     }
 
     // AIGroup.pas:4738
-    public virtual (AIMoveExecutorMove?, byte MoveResult) CreateMove(AIMoveExecutorArmy army, int selection, int x, int y, int mapLevel, CreateMoveModes mode)
+    public virtual (AIMoveExecutorMove?, byte MoveResult) CreateMove(AIMoveExecutorArmy army, TroopSelection units, int x, int y, int mapLevel, CreateMoveModes mode)
     {
         AIMoveExecutorMove? move = null;
         // The units of the executor stand on the field that their entries name, so the field has their army.
-        (ArmyHexSprite? armyHexSprite, int armySelection) = army.RetrieveArmy(selection);
+        (ArmyHexSprite? armyHexSprite, TroopSelection armySelection) = army.RetrieveArmy(units);
         byte moveResult = 0;
         using MoveControlSettings settings = new(null) { Holder = CreationHolder() };
         int points;
         if (mode.Contains(CreateMoveModes.SurroundNearest))
         {
-            settings.MovePointsMax = army.MovePoints(255);
-            settings.SetupArmy(armyHexSprite!, selection: armySelection);
+            settings.MovePointsMax = army.MovePoints(army.AllUnits());
+            settings.SetupArmy(armyHexSprite!, units: armySelection);
             Engine.StrategicMap.MoveControl.ProcessMove(settings);
             MapLevel level = Engine.StrategicMap.MapContainer[mapLevel];
             List<SurroundCandidate> candidates = [];
@@ -80,7 +80,7 @@ public partial class AIMoveExecutorControl : EngineObject
                     MapField mapField = Engine.StrategicMap.MapContainer.GetField(walk.X, walk.Y, mapLevel);
                     if (points != 16777215 && (mapField.GetPlayer() is null || mapField.GetPlayer() == army.Player))
                     {
-                        if (CanMoveTo(army, selection, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel) == selection)
+                        if (CanMoveTo(army, units, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel).SameUnits(units))
                         {
                             candidates.Add(new SurroundCandidate(Location: new MapCoordinate((sbyte)walk.X, (sbyte)walk.Y, (sbyte)mapLevel), MovePoints: points));
                         }
@@ -103,7 +103,7 @@ public partial class AIMoveExecutorControl : EngineObject
         else
         {
             settings.MovePointsMax = Executor.MovePointsMax;
-            settings.SetupArmy(armyHexSprite!, selection: armySelection);
+            settings.SetupArmy(armyHexSprite!, units: armySelection);
             settings.SetDestinationPosition(x, y, mapLevel);
             Engine.StrategicMap.MoveControl.ProcessMove(settings);
         }
@@ -113,7 +113,7 @@ public partial class AIMoveExecutorControl : EngineObject
             int position = settings.Path.MovePointsToPosition(points);
             if (!mode.Contains(CreateMoveModes.Surround) && settings.Path[position].Location.X == Executor.Destination.X && settings.Path[position].Location.Y == Executor.Destination.Y && settings.Path[position].Location.MapLevel == Executor.Destination.MapLevel)
             {
-                army.SetMoveResult(selection, moveResult: 2);
+                army.SetMoveResult(units, moveResult: 2);
             }
 
             moveResult = position == 0 ? (byte)2 : (byte)0;
@@ -132,7 +132,7 @@ public partial class AIMoveExecutorControl : EngineObject
                     {
                         PathStep stepForY = settings.Path[position];
                         PathStep stepForLevel = settings.Path[position];
-                        isBlocked = CanMoveTo(army, selection, settings.Path[position].Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel) != selection;
+                        isBlocked = !CanMoveTo(army, units, settings.Path[position].Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel).SameUnits(units);
                     }
 
                     if (!isBlocked)
@@ -150,7 +150,7 @@ public partial class AIMoveExecutorControl : EngineObject
                 if (position < settings.Path.Count - 1)
                 {
                     move = new AIMoveExecutorMove(null) { Holder = CreationHolder() };
-                    move.AddUnits(army, selection);
+                    move.AddUnits(army, selection: units);
                     for (int i = position, last = settings.Path.Count - 1; i <= last; i++)
                     {
                         PathStep step = settings.Path[i];
@@ -175,8 +175,8 @@ public partial class AIMoveExecutorControl : EngineObject
 
             if (Executor.Destination.X == settings.Source.X && Executor.Destination.Y == settings.Source.Y && Executor.Destination.MapLevel == settings.Source.MapLevel)
             {
-                army.SetMoveResult(selection, moveResult: 2);
-                army.SetStatus(selection, status: AIMoveExecutorUnitStatus.Done);
+                army.SetMoveResult(units, moveResult: 2);
+                army.SetStatus(units, status: AIMoveExecutorUnitStatus.Done);
             }
         }
 
@@ -184,7 +184,7 @@ public partial class AIMoveExecutorControl : EngineObject
     }
 
     // AIGroup.pas:4854
-    public virtual int CanMoveTo(AIMoveExecutorArmy army, int selection, int x, int y, int mapLevel)
+    public virtual TroopSelection CanMoveTo(AIMoveExecutorArmy army, TroopSelection units, int x, int y, int mapLevel)
     {
         int unitCount = 0;
         int transporterCount = 0;
@@ -192,7 +192,7 @@ public partial class AIMoveExecutorControl : EngineObject
         bool isAllowed = true;
         MapField mapField = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         ArmyHexSprite? armyHexSprite = mapField.FindArmyHexSprite();
-        int result = 0;
+        TroopSelection result = default;
         int position;
         if (armyHexSprite is not null && armyHexSprite.Army.Player == army.Player)
         {
@@ -236,7 +236,7 @@ public partial class AIMoveExecutorControl : EngineObject
                 if (move.Path[0].Location.X == x && move.Path[0].Location.Y == y && move.Path[0].Location.MapLevel == mapLevel)
                 {
                     unitCount += move.Count;
-                    transporter = move.Transporter(255);
+                    transporter = move.Transporter(move.AllUnits());
                     if (transporter is not null)
                     {
                         transporterCount += 1;
@@ -248,7 +248,7 @@ public partial class AIMoveExecutorControl : EngineObject
                 }
             }
 
-            transporter = army.Transporter(selection);
+            transporter = army.Transporter(units);
             if (transporter is null || transporterCount == 0)
             {
                 if (transporter is not null)
@@ -259,43 +259,35 @@ public partial class AIMoveExecutorControl : EngineObject
                     }
                 }
 
-                int excess = army.SelectionCount(selection) + unitCount - capacity;
+                int excess = units.Count + unitCount - capacity;
                 if (excess > 0)
                 {
                     if (transporter is null)
                     {
-                        position = 8;
-                        selection = army.ValidateSelection(selection);
-                        result = selection;
-                        while (excess != 0 && result != 0)
+                        result = units;
+                        while (excess > 0 && !result.IsEmpty)
                         {
-                            position -= 1;
-                            if ((selection & 0b1000_0000) != 0)
-                            {
-                                result &= ~(1 << position);
-                                excess -= 1;
-                            }
-
-                            selection = (selection & 0b0111_1111) << 1;
+                            result = TroopSelection.Of(result, selected: result.Take(result.Count - 1));
+                            excess -= 1;
                         }
                     }
                     else
                     {
-                        result = 0;
+                        result = default;
                     }
                 }
                 else
                 {
-                    result = selection;
+                    result = units;
                 }
             }
             else
             {
-                result = 0;
+                result = default;
             }
         }
 
-        return !isAllowed ? 0 : result;
+        return isAllowed ? result : default;
     }
 
     // AIGroup.pas:4952

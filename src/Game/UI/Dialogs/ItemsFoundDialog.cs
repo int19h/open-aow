@@ -9,6 +9,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 
 using Aow.Rtl;
@@ -45,7 +46,7 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
             ArmyHexSprite? army = strategicMap.MapContainer.GetFieldMapCoordinate(Event.Location).FindArmyHexSprite();
             if (army is not null && army.Army.Player == strategicMap.SeatedPlayer)
             {
-                return army.Army.Hero(255, types: RosterTables.AllHeroTypes);
+                return army.Army.Hero(TroopSelection.All(army.Army), types: RosterTables.AllHeroTypes);
             }
         }
 

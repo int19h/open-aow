@@ -2,7 +2,6 @@
 using Aow.Engine.Nodes;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
-using Aow.Rtl;
 
 namespace Aow.Game.Units;
 
@@ -23,14 +22,14 @@ public class UnitSelector : IDisposable
     public string Caption { get; set; } = "";
     public UnitUserList Units { get; }
 
-    public virtual int Selection
+    public virtual TroopSelection SelectedUnits
     {
         get;
-        set => field = value & Selectable;
+        set => field = TroopSelection.Of(SelectableUnits, selected: value);
     }
 
     public bool IsCanceled { get; }
-    public int Selectable { get; private set; }
+    public TroopSelection SelectableUnits { get; private set; }
 
     /// <summary>The unit whose ability asks for a target. It can leave the game while the player chooses.</summary>
     public Troop? SourceUnit { get; private set; }
@@ -63,20 +62,13 @@ public class UnitSelector : IDisposable
         Units.Clear();
         _ = Units.AddUnits(units);
         Units.SortUnits();
-        // { Original accumulates FSelectable rather than clearing it on a new setup. }
-        for (int i = Units.Count - 1; i >= 0; i--)
-        {
-            // { The original hard-casts to TUnit, which a hero passes through to the virtual calls. }
-            if (CanSelectUnit(Units[i]))
-            {
-                Selectable = (Selectable | (1 << i)).TruncateToByte();
-            }
-        }
+        SelectableUnits = TroopSelection.Of(Units.Units, selected: Units.Units.Where(CanSelectUnit));
+        SelectedUnits = default;
     }
 
     // Ability.PAS:623
     public virtual Verdict CanSelect()
-        => Selection == 0
+        => SelectedUnits.IsEmpty
             ? new Verdict.Refused(AbilityRules.TranslateResourceString(Creator.Engine, text: GameText.NoUnitSelectedText))
             : Verdict.Allow;
 

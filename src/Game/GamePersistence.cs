@@ -99,6 +99,10 @@ public static class GamePersistence
         }
     }
 
+    /// <summary>Selected unit ids with a live all-units state or a snapshot, including an empty snapshot.</summary>
+    public static bool SelectedUnits(this IPersister persister, IReadOnlyList<int> offered, IList<int> selected, bool all)
+        => persister.UnitSelection("SelectedUnits", offered, selected, all, allWhenAbsent: persister.OwnDocument());
+
     /// <summary>
     /// A TUnitIndexListCollection stream: the flat TUnitIndexList of its groups. The document
     /// cuts it into groups of the schema's size.

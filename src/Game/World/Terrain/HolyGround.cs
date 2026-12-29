@@ -136,7 +136,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
         _ = log.ArmyMessages.Add(holyGroundDamage);
         log.ArmyIcon = 2;
         log.Player = army.Army.Player;
-        log.ArmyView.Setup(army.Army, selection: 255);
+        log.ArmyView.Setup(army.Army, units: TroopSelection.All(army.Army));
         Army armyLocal = army.Army;
         for (int i = 0, last = armyLocal.Units.Count - 1; i <= last; i++)
         {

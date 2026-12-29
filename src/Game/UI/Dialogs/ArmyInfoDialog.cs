@@ -60,7 +60,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = Event.ArmyView.Units[index].Show(x - 33, y - 35, lockedSurface, info);
-            if (((Event.Selection >>> index) & 1) == 0)
+            if (!Event.SelectedUnits.Contains(Event.ArmyView.Units[index]))
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
                 image.ShowClipped(x - (image.Width / 2), y - (image.Height / 2), lockedSurface);
@@ -139,8 +139,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
         faceRectangle.Top = FaceFrame.WinTop + Window.WinTop;
         faceRectangle.Bottom = FaceFrame.WinHeight + faceRectangle.Top;
 
-        Event.ArmyView.Units.Where((_, index) => (Event.Selection & (1 << index)) != 0).FirstOrDefault()
-            ?.ShowFace(faceRectangle, lockedSurface);
+        Event.SelectedUnits.FirstOrDefault()?.ShowFace(faceRectangle, lockedSurface);
     }
 
     // AoWArmyInfoDlg.pas:161

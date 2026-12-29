@@ -369,8 +369,9 @@ public sealed partial class EventWindowBattle670Tests
         {
             Arena arena = new(null) { Holder = map };
             arena.SetOwnerWithoutNotify(map.MapContainer.GetField(10, 10, 0));
-            EnterArenaEventLog log = new(null, holder: map) { Arena = arena, Trainable = 1 };
+            EnterArenaEventLog log = new(null, holder: map) { Arena = arena };
             log.UnitIds.Add(hero.UnitId);
+            log.TrainableUnits = TroopSelection.Of(hero.ArmyOwner!.Units, selected: [hero]);
             return log;
         });
         Try("Password", make: () => new PasswordEventLog(null, holder: map));
@@ -400,8 +401,9 @@ public sealed partial class EventWindowBattle670Tests
 
         EventLog NewInformation(int selection)
         {
-            ArmyInfoEventLog log = new(null, holder: map) { Player = human, Selection = selection };
-            log.ArmyView.Setup(hero.ArmyOwner!, selection: 255);
+            ArmyInfoEventLog log = new(null, holder: map) { Player = human };
+            log.ArmyView.Setup(hero.ArmyOwner!, units: TroopSelection.All(hero.ArmyOwner!));
+            log.SelectCopies(SelectionMasks.Read(log.ArmyView.Units, selection));
             return log;
         }
 

@@ -55,7 +55,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                         index = MoveSettingsList.IndexOfMoveObject(armyHexSprite);
                         if (index == -1)
                         {
-                            _ = AddMoveArmy(armyHexSprite, selection: 255);
+                            _ = AddMoveArmy(armyHexSprite, units: TroopSelection.All(armyHexSprite.Army));
                             Update();
                             Creator.Engine.StrategicMap.Selection.SelectLocationHexSprite(armyHexSprite);
                             SetCurrentMove(null);
@@ -144,7 +144,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             MoveControlSettings.Player = armyHexSprite.Army.Player;
             MoveControlSettings.ArmyHexSprite = armyHexSprite;
             MoveControlSettings.SetDestinationPosition(x, y, mapLevel);
-            MoveControlSettings.Units.AddUnits(armyHexSprite.Army.Units, selection: settings.Selection.TruncateToByte());
+            MoveControlSettings.Units.AddUnits(settings.SelectedUnits);
             StrategicMap strategicMap = Creator.Engine.StrategicMap;
             if (strategicMap.ExplorationEnabled)
             {
@@ -152,7 +152,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             }
 
             _ = MoveControlSettings.MovePointTable;
-            MovePointTable movePointTable = armyHexSprite.Army.CreateMovePointTable(settings.Selection.TruncateToByte());
+            MovePointTable movePointTable = armyHexSprite.Army.CreateMovePointTable(settings.SelectedUnits);
             MoveControlSettings.MovePointTable = movePointTable;
             strategicMap.MoveControl.ProcessMove(MoveControlSettings);
             if (MoveControlSettings.Path.Count != 0)
@@ -341,7 +341,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                         int cost = AbilityRules.RoadConstructionCost(armyHexSprite.Army.Player, moveSettings.Path, moveSettings.MovePoints, engine: Creator.Engine);
                         if (cost <= Creator.Engine.StrategicMap.Players[armyHexSprite.Army.Player].Gems)
                         {
-                            if (ArmyHexSprite.MoveArmy(armyHexSprite, Selection, moveSettings.Path, mode: ArmyMoveModes.SelectEndLocation | ArmyMoveModes.BuildRoads, force: false))
+                            if (ArmyHexSprite.MoveArmy(armyHexSprite, units: SelectedUnits, moveSettings.Path, mode: ArmyMoveModes.SelectEndLocation | ArmyMoveModes.BuildRoads, force: false))
                             {
                                 moveSettings.Path.Clear();
                                 StrategicMap strategicMap = Creator.Engine.StrategicMap;
@@ -365,9 +365,9 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                         PathStep nextStepForY = moveSettings.Path[0];
                         PathStep nextStepForX = moveSettings.Path[0];
                         armyHexSprite.Army.SetDestinationPosition(nextStepForX.Location.X, nextStepForY.Location.Y, mapLevel: nextStepForLevel.Location.MapLevel);
-                        if (ArmyHexSprite.MoveArmy(armyHexSprite, Selection, moveSettings.Path))
+                        if (ArmyHexSprite.MoveArmy(armyHexSprite, units: SelectedUnits, moveSettings.Path))
                         {
-                            int movePoints = armyHexSprite.Army.MovePoints(255);
+                            int movePoints = armyHexSprite.Army.MovePoints(TroopSelection.All(armyHexSprite.Army));
                             if (moveSettings.Path.MovePointsToPosition(movePoints) > 0)
                             {
                                 Army army = armyHexSprite.Army;
@@ -436,13 +436,13 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
     }
 
     // Army.PAS:3590
-    public int AddMoveArmy(ArmyHexSprite armyHexSprite, int selection)
+    public int AddMoveArmy(ArmyHexSprite armyHexSprite, TroopSelection units)
     {
         int index = AddMoveObject(armyHexSprite);
-        MoveSettingsList[index].Selection = selection;
-        int movePoints = armyHexSprite.Army.MovePoints(selection);
+        MoveSettingsList[index].SelectedUnits = units;
+        int movePoints = armyHexSprite.Army.MovePoints(units);
         MoveSettingsList[index].MovePoints = movePoints;
-        int moves = armyHexSprite.Army.Moves(selection);
+        int moves = armyHexSprite.Army.Moves(units);
         MoveSettingsList[index].Moves = moves;
         return index;
     }
@@ -451,26 +451,26 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
     public ArmyHexSprite? ArmyHexSprite => CurrentMoveSettings?.MoveObject as ArmyHexSprite;
 
     // Army.PAS:3607
-    public int Selection => CurrentMoveSettings?.Selection.TruncateToByte() ?? 0;
+    public TroopSelection SelectedUnits => CurrentMoveSettings?.SelectedUnits ?? default;
 
     // Army.PAS:3614
-    public void SetSelection(int selection)
+    public void SetSelection(TroopSelection units)
     {
         EndRoadModeIfBuilderGone();
         if (CurrentMove is not null)
         {
-            selection = ArmyHexSprite!.Army.ValidateMoveSelection(selection).TruncateToByte();
+            units = ArmyHexSprite!.Army.ValidateMoveSelection(units);
             if (_mode == SelectedArmyMode.BuildRoads)
             {
-                selection = (selection | (1 << ArmyHexSprite.Army.Units.IndexOfId(_roadBuilderId))).TruncateToByte();
+                units = units.Including(ArmyHexSprite.Army.Units[ArmyHexSprite.Army.Units.IndexOfId(_roadBuilderId)]);
             }
 
-            if (selection != 0)
+            if (!units.IsEmpty)
             {
-                CurrentMoveSettings!.Selection = selection;
-                int points = ArmyHexSprite.Army.MovePoints(selection);
+                CurrentMoveSettings!.SelectedUnits = units;
+                int points = ArmyHexSprite.Army.MovePoints(units);
                 CurrentMoveSettings!.MovePoints = points;
-                int moves = ArmyHexSprite.Army.Moves(selection);
+                int moves = ArmyHexSprite.Army.Moves(units);
                 CurrentMoveSettings!.Moves = moves;
             }
 
@@ -485,7 +485,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         if (CurrentMove is not null)
         {
             MoveSettings moveSettings = CurrentMoveSettings!;
-            return ((ArmyHexSprite)CurrentMoveSettings!.MoveObject!).Army.MoveTypes(moveSettings.Selection.TruncateToByte());
+            return ((ArmyHexSprite)CurrentMoveSettings!.MoveObject!).Army.MoveTypes(moveSettings.SelectedUnits);
         }
         else
         {
@@ -561,7 +561,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             Creator.Engine.StrategicMap.Selection.UnselectLocation();
             for (int i = 0, last = armies.Count - 1; i <= last; i++)
             {
-                _ = AddMoveArmy(armies[i], selection: 255);
+                _ = AddMoveArmy(armies[i], units: TroopSelection.All(armies[i].Army));
                 ArmyHexSprite armyHexSprite = armies[i];
                 Creator.Engine.StrategicMap.Selection.SelectLocationHexSprite(armyHexSprite);
             }
@@ -589,7 +589,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         ArmyHexSprite? armyHexSprite = field.FindArmyHexSprite();
         if (armyHexSprite is not null)
         {
-            isValid = isValid && armyHexSprite.Army.Transporter(255) is null;
+            isValid = isValid && armyHexSprite.Army.Transporter(TroopSelection.All(armyHexSprite.Army)) is null;
         }
 
         return isValid && _mode != SelectedArmyMode.BuildRoads;
@@ -606,7 +606,12 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
     {
         if (ArmyHexSprite is not null)
         {
-            int selection = Selection;
+            TroopSelection selection = SelectedUnits;
+            if (!selection.IsLiveAll)
+            {
+                selection = ArmyHexSprite.Army.ValidateSelection(selection);
+                CurrentMoveSettings!.SelectedUnits = selection;
+            }
             _ = MoveControlSettings.MovePointTable;
             MovePointTable movePointTable = ArmyHexSprite.Army.CreateMovePointTable(selection);
             MoveControlSettings.MovePointTable = movePointTable;
@@ -615,8 +620,13 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         ArmyHexSprite? armyHexSprite;
         for (int i = 0, last = MoveSettingsList.Count - 1; i <= last; i++)
         {
-            int armySelection = MoveSettingsList[i].Selection.TruncateToByte();
             armyHexSprite = (ArmyHexSprite)MoveSettingsList[i].MoveObject!;
+            TroopSelection armySelection = MoveSettingsList[i].SelectedUnits;
+            if (!armySelection.IsLiveAll)
+            {
+                armySelection = armyHexSprite.Army.ValidateSelection(armySelection);
+                MoveSettingsList[i].SelectedUnits = armySelection;
+            }
             int movePoints = armyHexSprite.Army.MovePoints(armySelection);
             MoveSettingsList[i].MovePoints = movePoints;
             int moves = armyHexSprite.Army.Moves(armySelection);
@@ -713,7 +723,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                     ActivateMoveSelection();
                 }
 
-                _ = AddMoveArmy(armyHexSprite, selection: 255);
+                _ = AddMoveArmy(armyHexSprite, units: TroopSelection.All(armyHexSprite.Army));
                 CurrentMove = 0;
                 Update();
             }
@@ -758,7 +768,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                 ActivateMoveSelection();
             }
 
-            _ = AddMoveArmy(armyHexSprite, selection: 255);
+            _ = AddMoveArmy(armyHexSprite, units: TroopSelection.All(armyHexSprite.Army));
             CurrentMove = 0;
             Creator.Engine.StrategicMap.Selection.UnselectLocation();
             Creator.Engine.StrategicMap.Selection.SelectLocationHexSprite(armyHexSprite);
@@ -907,7 +917,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                     ",",
                     locationForLevel.MapLevel.ToString(CultureInfo.InvariantCulture)
                     }));
-                    bool isArmyMoveReady = armyDefaultMoveTokenEvent.Setup((ArmyHexSprite)moveSettingsLocal.MoveObject!, selection: moveSettingsLocal.Selection.TruncateToByte(), path: movePath, mode: ArmyMoveModes.None);
+                    bool isArmyMoveReady = armyDefaultMoveTokenEvent.Setup((ArmyHexSprite)moveSettingsLocal.MoveObject!, units: moveSettingsLocal.SelectedUnits, path: movePath, mode: ArmyMoveModes.None);
                     if (isArmyMoveReady)
                     {
                         multiMoveTokenEvent.Events.Add(armyDefaultMoveTokenEvent);
@@ -957,13 +967,13 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             transporters = 0;
             capacity = 8;
             MoveSettings settingsAtIndex = moves[index];
-            AddArmy((ArmyHexSprite)moves[index].MoveObject!, selection: settingsAtIndex.Selection.TruncateToByte());
+            AddArmy((ArmyHexSprite)moves[index].MoveObject!, units: settingsAtIndex.SelectedUnits);
             MapCoordinate moveLocation = moves[index].MoveLocation;
             MapField mapField = moves.Engine.StrategicMap.MapContainer.GetField(moveLocation.X, moveLocation.Y, moveLocation.MapLevel);
             ArmyHexSprite? armyHexSprite = mapField.FindArmyHexSprite();
             if (armyHexSprite is not null)
             {
-                AddArmy(armyHexSprite, selection: 255);
+                AddArmy(armyHexSprite, units: TroopSelection.All(armyHexSprite.Army));
             }
             for (number = moves.Count - 1; number >= 0; number--)
             {
@@ -978,7 +988,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
                     }
                     if (isSameDestination)
                     {
-                        AddArmy((ArmyHexSprite)moveSettings.MoveObject!, selection: moveSettings.Selection.TruncateToByte());
+                        AddArmy((ArmyHexSprite)moveSettings.MoveObject!, units: moveSettings.SelectedUnits);
                     }
                 }
             }
@@ -986,11 +996,11 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         }
         return isValid;
         [CompilerGenerated]
-        void AddArmy(ArmyHexSprite armyHexSprite, int selection)
+        void AddArmy(ArmyHexSprite armyHexSprite, TroopSelection units)
         {
-            int selectedCount = armyHexSprite.Army.SelectionCount(selection);
+            int selectedCount = armyHexSprite.Army.SelectionCount(units);
             unitCount += selectedCount;
-            Troop? troop = armyHexSprite.Army.Transporter(selection);
+            Troop? troop = armyHexSprite.Army.Transporter(units);
             if (troop is not null)
             {
                 transporters++;

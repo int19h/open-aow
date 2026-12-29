@@ -95,7 +95,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                         finder.Selector.TargetInfo = targetInfo;
                     }
 
-                    int moves = Army.Moves(Selection);
+                    int moves = Army.Moves(SelectedUnits);
                     finder.Selector.MovePointsMax = moves;
                 });
                 Enter(Step.MoveToGuardTarget);
@@ -104,14 +104,14 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 _ = Targets.Validate();
                 if (Targets.Count != 0)
                 {
-                    if (Army.Moves(Selection) != Army.MovePoints(Selection) || Group.GuardLocation != Location)
+                    if (Army.Moves(SelectedUnits) != Army.MovePoints(SelectedUnits) || Group.GuardLocation != Location)
                     {
                         using MoveControlSettings settings = new(null) { Player = Army.Player, Holder = CreationHolder() };
                         settings.Mode |= MoveModes.AI;
                         settings.SetSourcePosition(Army.Location);
-                        settings.MovePointsMax = Army.MovePoints(Selection);
+                        settings.MovePointsMax = Army.MovePoints(SelectedUnits);
                         settings.ArmyHexSprite = ArmyHexSprite;
-                        settings.Selection = Selection;
+                        settings.SelectedUnits = SelectedUnits;
                         settings.MovePointTable = MovePointTable;
                         Engine.StrategicMap.MoveControl.ProcessMove(settings);
                         for (int i = Targets.Count - 1; i >= 0; i--)

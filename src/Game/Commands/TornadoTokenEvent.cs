@@ -78,40 +78,37 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
             if (ArmyId is not null && !mapField.IsMagicShieldActive())
             {
                 // Validate found the army by this id, and no other event runs until this one ends.
-                (ArmyHexSprite armyHexSprite, int selection) = ArmyId.RetrieveArmy()!.Value;
+                (ArmyHexSprite armyHexSprite, TroopSelection selection) = ArmyId.RetrieveArmyUnits()!.Value;
                 bool isExposed = !(mapField.OverlayType == OverlayType.DenseVegetation || mapField.FindNoneTransparentHexSprite(typeof(Structure)) is not null);
                 Troop? troopObject;
-                for (int unitIndex = 0, last = armyHexSprite.Army.Units.Count - 1; unitIndex <= last; unitIndex++)
+                Troop[] offered = [.. selection];
+                List<Troop> survivors = [.. selection];
+                for (int unitIndex = 0; unitIndex < offered.Length; unitIndex++)
                 {
-                    if ((selection & (1 << unitIndex)) != 0)
+                    troopObject = offered[unitIndex];
+                    int chance = troopObject.UnitLevel switch
                     {
-                        troopObject = armyHexSprite.Army.Units[unitIndex];
-                        int chance = troopObject.UnitLevel switch
-                        {
-                            1 => 90,
-                            2 => 70,
-                            3 => 50,
-                            4 => 30,
-                            _ => 30,
-                        };
-                        if (!isExposed)
-                        {
-                            chance /= 2;
-                        }
+                        1 => 90,
+                        2 => 70,
+                        3 => 50,
+                        4 => 30,
+                        _ => 30,
+                    };
+                    if (!isExposed)
+                    {
+                        chance /= 2;
+                    }
 
-                        if (chance < Engine.StrategicMap.Random(100))
-                        {
-                            selection &= ~(1 << unitIndex);
-                        }
+                    if (chance < Engine.StrategicMap.Random(100))
+                    {
+                        _ = survivors.Remove(troopObject);
                     }
                 }
 
-                if (armyHexSprite.Army.Transporter(255) is not null)
-                {
-                    selection = armyHexSprite.Army.Transporter(selection) is not null ? 255 : 0;
-                }
-
-                if (selection != 0)
+                TroopSelection affected = TroopSelection.Of(selection, selected: survivors);
+                Troop? transporter = armyHexSprite.Army.Transporter(TroopSelection.All(armyHexSprite.Army));
+                TroopSelection selected = transporter is null ? affected : affected.Contains(transporter) ? TroopSelection.All(armyHexSprite.Army) : default;
+                if (!selected.IsEmpty)
                 {
                     ArmyEventLog log = new(null, holder: CreationHolder()) { Player = source.Player };
                     string tornado = AbilityRules.TranslateResourceString(Engine, text: GameText.TornadoText);
@@ -119,9 +116,9 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                     string tornadoText = AbilityRules.TranslateResourceString(Engine, text: GameText.TornadoText);
                     _ = log.ArmyMessages.Add(tornadoText);
                     log.ArmyIcon = 2;
-                    log.ArmyView.Setup(armyHexSprite.Army, selection);
+                    log.ArmyView.Setup(armyHexSprite.Army, units: selected);
                     EventLog.DistributeLocationEventLog(y: armyHexSprite.HexY, x: armyHexSprite.HexX, log: log, player: PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(EventPlayerIndex)), mapLevel: armyHexSprite.HexLevel, execute: true);
-                    MapCoordinate location = Engine.GamePack.SpellControl.GetSpell<Tornado>(SpellId.Tornado).CalculateWarpLocation(armyHexSprite, selection);
+                    MapCoordinate location = Engine.GamePack.SpellControl.GetSpell<Tornado>(SpellId.Tornado).CalculateWarpLocation(armyHexSprite, units: selected);
                     if (location != MapCoordinate.None)
                     {
                         StrategicMap watchingStrategicMap = Engine.StrategicMap;
@@ -161,17 +158,14 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                         };
                         byte ownerPlayerNumber = (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player);
                         mapField = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(location);
-                        if (armyHexSprite.Army.ValidateSelection(255) != selection)
+                        if (!selected.IsAllOf(armyHexSprite.Army))
                         {
-                            for (int unitIndex = armyHexSprite.Army.Units.Count - 1; unitIndex >= 0; unitIndex--)
+                            for (int unitIndex = selected.Count - 1; unitIndex >= 0; unitIndex--)
                             {
-                                if ((selection & (1 << unitIndex)) != 0)
-                                {
-                                    troopObject = armyHexSprite.Army.Units[unitIndex];
-                                    _ = movedUnits.AddUnit(troopObject);
-                                    ArmyHexSprite? placed = troopObject.Place(location.X, location.Y, mapLevel: location.MapLevel, player: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player)), mode: UnitPlaceModes.None);
-                                    placed?.Army.UpdateExploration();
-                                }
+                                troopObject = selected[unitIndex];
+                                _ = movedUnits.AddUnit(troopObject);
+                                ArmyHexSprite? placed = troopObject.Place(location.X, location.Y, mapLevel: location.MapLevel, player: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player)), mode: UnitPlaceModes.None);
+                                placed?.Army.UpdateExploration();
                             }
                         }
                         else

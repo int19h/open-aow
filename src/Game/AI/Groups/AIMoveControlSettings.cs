@@ -3,6 +3,7 @@ using Aow.Engine.Nodes;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
@@ -39,7 +40,7 @@ public class AIMoveControlSettings : EngineObject
     public MoveModes MoveMode { get; set; }
     // Setup sets it before the control reads the settings.
     public ArmyHexSprite ArmyHexSprite { get; private set; } = null!;
-    public int Selection { get; private set; }
+    public TroopSelection SelectedUnits { get; private set; }
     public AIMoveControlStatus Status { get; set; }
     public int MovePoints { get; set; }
     public MovePath TransportPath { get; }
@@ -64,7 +65,7 @@ public class AIMoveControlSettings : EngineObject
         MovePoints = -1;
         TransportPath.Clear();
         Destination = MapCoordinate.None;
-        Selection = 0;
+        SelectedUnits = default;
     }
 
     // AIGroup.pas:3887
@@ -80,17 +81,17 @@ public class AIMoveControlSettings : EngineObject
         => SetDestinationPosition(new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)level));
 
     // AIGroup.pas:3901
-    public void Setup(ArmyHexSprite army, int selection, int x, int y, int mapLevel)
+    public void Setup(ArmyHexSprite army, TroopSelection units, int x, int y, int mapLevel)
     {
         int hexLevel = army.HexLevel;
         int hexY = army.HexY;
         SetSourcePosition(army.HexX, hexY, hexLevel);
         SetDestinationPosition(x, y, mapLevel);
         ArmyHexSprite = army;
-        Selection = selection;
+        SelectedUnits = units;
         Player = army.Army.Player;
         _ = MovePointTable;
-        MovePointTable movePointTable = army.Army.CreateMovePointTable(selection);
+        MovePointTable movePointTable = army.Army.CreateMovePointTable(units);
         MovePointTable = movePointTable;
     }
 }

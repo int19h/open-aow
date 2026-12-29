@@ -3462,3 +3462,39 @@ The search is for a step in a window that needs a living player and fails when t
 | product tests | `SuspendSettingsTests.TheWayToTheBackgroundWritesWhatDisposeWrites` reads the file after the event and again after `Dispose`, and the bytes are equal. `AnExceptionOnTheWayToTheBackgroundGoesToTheLog` and `OnlyTheBackgroundAndTheEndOnTheWindowThreadSave` check the watch. `EventWindowBattle670Tests.TheLayoutSavedDuringABattleKeepsThePlaceOfTheWorldMap`, `AMapWindowThatFillsItsSpaceIsSavedAsNoPlace`, `ABattlePlaceDoesNotBecomeThePlaceOfAWorldMapThatFillsItsSpace` and `TheLayoutSavedDuringABattleWithoutSoundsKeepsTheHeightOfTheChatWindow` save before, during and after a battle |
 | oracle, scenarios, frames | unaffected. No compared run goes to the background |
 | persistence | saves are unaffected. `settings.json` keeps its form |
+
+## 330. Concealed units keep their identity while an army changes (issue 748)
+
+**Original.** `TArmy.FConcealedUnits` is a byte whose bit i names the unit at slot i. `TArmy.Update` sorts the units and then fills the byte again. A removal or a new order inside `BeginUpdate` leaves the old byte in place until the update. A read in that window names the unit that moved into the slot. With concealed A and visible B, bit 0 selects A. Removing A makes it select B.
+
+**Port.** `Army.ConcealedUnits` holds the concealed troops themselves. A read against the current army drops a troop that left, so the example has no concealed current unit. `ConcealedUnitsCount`, crown display and player visibility no longer retarget the old slot. The full update rebuilds the list in army order as before. No compared recording reaches the stale window, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `TroopSelectionTests.ConcealedSelectionKeepsIdentityWhenAnEarlierUnitLeaves` removes the first unit under `BeginUpdate` and finds no concealed current unit |
+| oracle, scenarios, frames | unaffected. The stale window is outside the compared runs |
+| persistence | unaffected. Concealment is not stored on an army |
+
+## 331. A selected army keeps the chosen units after a removal or a new order (issue 748)
+
+**Original.** `TSelectedArmy.FSelectedUnits` is a byte whose bit i names the unit at slot i. A removal or a new order of the army leaves that byte in place. The next update and the next order read the units at the old slots. With A, B and C in an army and bit 1 set, removing A changes the choice from B to C.
+
+**Port.** `SelectedArmy.SelectedUnits` holds the chosen troops themselves. `Update` drops a troop that left and keeps the identity of every troop that remains, independent of its slot. A new order carries the same references. No compared recording reaches the stale choice, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `TroopSelectionTests.SelectedArmyKeepsTheChosenUnitAfterAnEarlierOneLeaves` chooses the second of three units, removes the first under `BeginUpdate`, and finds the same unit id in the choice |
+| oracle, scenarios, frames | unaffected. The stale choice is outside the compared runs |
+| persistence | unaffected. The selected army is runtime state |
+
+## 332. A second unit-selector setup drops the first accepted choice (issue 748)
+
+**Original.** `TUnitSelector.Setup` fills the selectable-unit mask but leaves the selected-unit mask from the previous setup. When the second list has fewer slots or different units, the old bits select no unit or another unit. `THealingUnitSelector.Setup` inherits this behavior.
+
+**Port.** `UnitSelector.Setup` replaces both `SelectableUnits` and `SelectedUnits` for the new unit list. A second setup starts with an empty accepted choice. No compared recording opens one selector for two lists, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `UnitSelectorTests.ASecondSetupDropsTheUnitsAcceptedByTheFirst` accepts a wounded hero, sets up the selector with a healthy hero, and finds both selections empty |
+| oracle, scenarios, frames | unaffected. A compared run does not reuse one selector for two lists |
+| persistence | unaffected. Selector choices are runtime state |

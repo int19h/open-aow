@@ -135,7 +135,7 @@ public sealed class NegotiateTransactionTests
                 Object = cityTarget ? NegotiateObject.City : NegotiateObject.Army,
                 Gold = offeredGold,
                 Offer = reject ? NegotiateTokenEvent.NegotiateOffer.ForceOffer : NegotiateTokenEvent.NegotiateOffer.OfferBribe,
-                ArmyId = BuyerArmy.CreateId(1),
+                ArmyId = BuyerArmy.CreateId(TroopSelection.Of(BuyerArmy.Units, selected: [BuyerArmy.Units[0]])),
                 Location = new MapCoordinate(2, 1, 0),
                 MovePoints = movePoints,
                 Result = reject ? NegotiateTokenEvent.NegotiateResult.Reject : NegotiateTokenEvent.NegotiateResult.Accept,

@@ -104,7 +104,7 @@ public sealed class FailedBattle624Tests
         MovePath path = [];
         _ = path.AddMapCoordinate(3, 2, mapLevel: 0);
         _ = path.AddMapCoordinate(2, 2, mapLevel: 0);
-        Assert.True(move.Setup(world.Field(2, 2).FindArmyHexSprite()!, selection: 0xFF, path: path, mode: ArmyMoveModes.None));
+        Assert.True(move.Setup(world.Field(2, 2).FindArmyHexSprite()!, units: TroopSelection.All(world.Field(2, 2).FindArmyHexSprite()!.Army), path: path, mode: ArmyMoveModes.None));
         MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(move, value: CombatType.Fast);
         ExecuteResult result = ExecuteResult.Retry;
         for (int step = 0; step < 200 && result == ExecuteResult.Retry; step++)

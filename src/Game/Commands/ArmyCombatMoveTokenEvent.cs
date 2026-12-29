@@ -162,9 +162,9 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
     }
 
     // MoveT.PAS:2504
-    public override bool Setup(ArmyHexSprite armyHexSprite, int selection, MovePath path, ArmyMoveModes mode)
+    public override bool Setup(ArmyHexSprite armyHexSprite, TroopSelection units, MovePath path, ArmyMoveModes mode)
     {
-        bool result = base.Setup(armyHexSprite, selection, path, mode);
+        bool result = base.Setup(armyHexSprite, units, path, mode);
         if (result && armyHexSprite.Army.Player == TargetPlayer)
         {
             result = false;
@@ -190,9 +190,9 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
             if (_combatType != CombatType.None)
             {
                 // The request that starts a new move names its army.
-                (ArmyHexSprite Sprite, int Selection)? army = request.ArmyId!.RetrieveArmy();
+                (ArmyHexSprite Sprite, TroopSelection Selection)? army = request.ArmyId!.RetrieveArmyUnits();
                 ArmyHexSprite = army?.Sprite;
-                Selection = army?.Selection ?? 0;
+                SelectedUnits = army?.Selection ?? default;
                 if (ArmyHexSprite is not null)
                 {
                     while (Path.Count > 2)
@@ -205,7 +205,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                         Path.List[1] = Path.List[1] with { MoveCost = 0 };
                     }
 
-                    ArmyCombatMoveTokenEvent? move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(ArmyHexSprite, selection: Selection, path: Path, mode: ArmyMoveModes.None);
+                    ArmyCombatMoveTokenEvent? move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(ArmyHexSprite, units: SelectedUnits, path: Path, mode: ArmyMoveModes.None);
                     if (move is not null)
                     {
                         // { created combat move }
@@ -587,7 +587,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                         Location = new MapCoordinate((sbyte)field.HexX, (sbyte)field.HexY, (sbyte)field.HexLevel),
                         TokenEvent = this,
                         CreateNewMove = true,
-                        ArmyId = ArmyHexSprite.Army.CreateId(Selection),
+                        ArmyId = ArmyHexSprite.Army.CreateId(SelectedUnits),
                     };
                     if (Engine.Registry.ReadCombatResolveMode() == GameSettings.CombatResolveMode.Choose)
                     {
@@ -741,25 +741,25 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                 if (armyHexSprite is not null)
                 {
                     Army? army = armyHexSprite.Army;
-                    int selection = 0;
+                    List<Troop> selected = [];
                     for (int i = army.Units.Count - 1; i >= 0; i--)
                     {
-                        selection = (selection << 1).TruncateToByte();
                         if (army.Units[i].UnitStatus.Contains(UnitStatuses.Moving))
                         {
-                            selection |= 1;
                             Troop? troop = army.Units[i];
+                            selected.Add(troop);
                             army.Units[i].UnitStatus = troop.UnitStatus & ~UnitStatuses.Moving;
                         }
                     }
 
-                    if (selection != 0)
+                    TroopSelection selection = TroopSelection.Of(army.Units, selected: selected);
+                    if (!selection.IsEmpty)
                     {
                         MapField field = strategicMap.MapContainer.GetField(combat.CombatData.Location.X, combat.CombatData.Location.Y, combat.CombatData.Location.MapLevel);
                         MoveArmyTokenEvent? move;
                         if (field.GetPlayer() == armyHexSprite.Army.Player)
                         {
-                            move = CreateArmyMoveMapCoordinateTokenEvent(armyHexSprite, selection, combat.CombatData.Location.X, combat.CombatData.Location.Y, mapLevel: combat.CombatData.Location.MapLevel, action: MoveAction.Normal);
+                            move = CreateArmyMoveMapCoordinateTokenEvent(armyHexSprite, units: selection, combat.CombatData.Location.X, combat.CombatData.Location.Y, mapLevel: combat.CombatData.Location.MapLevel, action: MoveAction.Normal);
                         }
                         else if (!GateSwitches.EmulateOriginalBugs && field.FindArmyHexSprite() is not null)
                         {
@@ -768,7 +768,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                         }
                         else
                         {
-                            ArmyCombatMoveTokenEvent? combatMove = CreateCombatMoveMapCoordinateTokenEvent(armyHexSprite, selection: selection, x: combat.CombatData.Location.X, y: combat.CombatData.Location.Y, mapLevel: combat.CombatData.Location.MapLevel);
+                            ArmyCombatMoveTokenEvent? combatMove = CreateCombatMoveMapCoordinateTokenEvent(armyHexSprite, units: selection, x: combat.CombatData.Location.X, y: combat.CombatData.Location.Y, mapLevel: combat.CombatData.Location.MapLevel);
                             combatMove?._ignoreDefenders = true;
 
                             move = combatMove;
@@ -840,19 +840,19 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
         }
     }
 
-    private static MoveArmyTokenEvent? CreateArmyMoveMapCoordinateTokenEvent(ArmyHexSprite armyHexSprite, int selection, int x, int y, int mapLevel, MoveAction action)
+    private static MoveArmyTokenEvent? CreateArmyMoveMapCoordinateTokenEvent(ArmyHexSprite armyHexSprite, TroopSelection units, int x, int y, int mapLevel, MoveAction action)
     {
-        using MoveControlSettings moveControlSettings = CreateMoveControlSettings(armyHexSprite, selection: selection, x: x, y: y, mapLevel: mapLevel);
-        return moveControlSettings.Path.Count == 0 ? null : ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, selection: selection, path: moveControlSettings.Path, action: action, mode: ArmyMoveModes.None);
+        using MoveControlSettings moveControlSettings = CreateMoveControlSettings(armyHexSprite, units: units, x: x, y: y, mapLevel: mapLevel);
+        return moveControlSettings.Path.Count == 0 ? null : ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, units: units, path: moveControlSettings.Path, action: action, mode: ArmyMoveModes.None);
     }
 
-    private static ArmyCombatMoveTokenEvent? CreateCombatMoveMapCoordinateTokenEvent(ArmyHexSprite armyHexSprite, int selection, int x, int y, int mapLevel)
+    private static ArmyCombatMoveTokenEvent? CreateCombatMoveMapCoordinateTokenEvent(ArmyHexSprite armyHexSprite, TroopSelection units, int x, int y, int mapLevel)
     {
-        using MoveControlSettings moveControlSettings = CreateMoveControlSettings(armyHexSprite, selection: selection, x: x, y: y, mapLevel: mapLevel);
-        return moveControlSettings.Path.Count == 0 ? null : ArmyHexSprite.CreateArmyCombatMoveTokenEvent(armyHexSprite, selection: selection, path: moveControlSettings.Path, mode: ArmyMoveModes.None);
+        using MoveControlSettings moveControlSettings = CreateMoveControlSettings(armyHexSprite, units: units, x: x, y: y, mapLevel: mapLevel);
+        return moveControlSettings.Path.Count == 0 ? null : ArmyHexSprite.CreateArmyCombatMoveTokenEvent(armyHexSprite, units: units, path: moveControlSettings.Path, mode: ArmyMoveModes.None);
     }
 
-    private static MoveControlSettings CreateMoveControlSettings(ArmyHexSprite armyHexSprite, int selection, int x, int y, int mapLevel)
+    private static MoveControlSettings CreateMoveControlSettings(ArmyHexSprite armyHexSprite, TroopSelection units, int x, int y, int mapLevel)
     {
         MoveControlSettings settings = new(null) { Holder = armyHexSprite };
         int hexLevel = armyHexSprite.HexLevel;
@@ -860,10 +860,10 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
         settings.SetSourcePosition(armyHexSprite.HexX, hexY, hexLevel);
         settings.Player = armyHexSprite.Army.Player;
         settings.ArmyHexSprite = armyHexSprite;
-        settings.Selection = selection;
+        settings.SelectedUnits = units;
         settings.SetDestinationPosition(x, y, mapLevel);
         _ = settings.MovePointTable;
-        MovePointTable movePointTable = armyHexSprite.Army.CreateMovePointTable(selection);
+        MovePointTable movePointTable = armyHexSprite.Army.CreateMovePointTable(units);
         settings.MovePointTable = movePointTable;
         armyHexSprite.Engine.StrategicMap.MoveControl.ProcessMove(settings);
 

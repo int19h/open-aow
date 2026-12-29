@@ -398,7 +398,12 @@
               "DelphiList\u00601._count": 0,
               "DelphiList\u00601._items": []
             },
-            "MoveControlSettings.Selection": 0,
+            "MoveControlSettings.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveControlSettings.Source": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": -1,

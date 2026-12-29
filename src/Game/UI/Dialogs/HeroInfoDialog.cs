@@ -77,7 +77,7 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = ArmyInfo.ArmyView.Units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
-            if (((ArmyInfo.Selection >>> index) & 1) == 0)
+            if (!ArmyInfo.SelectedUnits.Contains(ArmyInfo.ArmyView.Units[index]))
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
                 image.ShowClipped(x - (image.Width / 2), y - (image.Height / 2), lockedSurface: surface);
@@ -104,15 +104,14 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
         faceRectangle.Bottom = FaceFrame.WinHeight + faceRectangle.Top;
 
         // ArmyInfoEventLog.View picks this dialog only when the selection has a hero.
-        Hero hero = ArmyInfo.ArmyView.Hero(ArmyInfo.Selection, types: RosterTables.AllHeroTypes)!;
+        Hero hero = ArmyInfo.ArmyView.Hero(ArmyInfo.SelectedUnits, types: RosterTables.AllHeroTypes)!;
         if (hero.GetFace() is not null)
         {
             hero.ShowFace(faceRectangle, lockedSurface: surface);
         }
         else
         {
-            ArmyInfo.ArmyView.Units.Where((_, index) => ((1 << index) & ArmyInfo.Selection) != 0).FirstOrDefault()
-                ?.ShowFace(faceRectangle, lockedSurface: surface);
+            ArmyInfo.SelectedUnits.FirstOrDefault()?.ShowFace(faceRectangle, lockedSurface: surface);
         }
     }
 
@@ -165,7 +164,7 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
         dialog.ArmyInfo = eventValue;
         string text = eventValue.Messages.Text;
         dialog.MessageMemo.Items.Text = text;
-        Hero? hero = dialog.ArmyInfo.ArmyView.Hero(dialog.ArmyInfo.Selection, types: RosterTables.AllHeroTypes);
+        Hero? hero = dialog.ArmyInfo.ArmyView.Hero(dialog.ArmyInfo.SelectedUnits, types: RosterTables.AllHeroTypes);
         if (hero is not null)
         {
             dialog.HeroNameLabel.Text = hero.HeroName;

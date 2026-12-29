@@ -4,6 +4,7 @@ using Aow.Game.AI.Groups;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
@@ -81,10 +82,10 @@ public sealed class FailedMoveTests
 
         MoveControlSettings NewSettings(MapCoordinate from)
         {
-            MoveControlSettings settings = new(null) { Holder = sprite, Player = sprite.Army.Player, ArmyHexSprite = sprite, Selection = 1 << unitIndex };
+            MoveControlSettings settings = new(null) { Holder = sprite, Player = sprite.Army.Player, ArmyHexSprite = sprite, SelectedUnits = TroopSelection.Of(sprite.Army.Units, selected: [sprite.Army.Units[unitIndex]]) };
             settings.SetSourcePosition(from);
             settings.SetDestinationPosition(target);
-            settings.MovePointTable = sprite.Army.CreateMovePointTable(settings.Selection);
+            settings.MovePointTable = sprite.Army.CreateMovePointTable(settings.SelectedUnits);
             return settings;
         }
 
@@ -114,7 +115,7 @@ public sealed class FailedMoveTests
             using AIMoveTargetSelector selector = new(null) { Holder = session.Engine };
             selector.Reset();
             selector.SourceLocation = sprite.MapCoordinate;
-            selector.Units.AddUnits(sprite.Army.Units, selection: 1 << unitIndex);
+            selector.Units.AddUnits(TroopSelection.Of(sprite.Army.Units, selected: [sprite.Army.Units[unitIndex]]));
             AITargetInfo targetInfo = selector.TargetInfo;
             targetInfo.Player = sprite.Army.Player;
             selector.TargetInfo = targetInfo;
@@ -126,7 +127,7 @@ public sealed class FailedMoveTests
             }
 
             _ = selector.MovePointTable;
-            selector.MovePointTable = sprite.Army.CreateMovePointTable(1 << unitIndex);
+            selector.MovePointTable = sprite.Army.CreateMovePointTable(TroopSelection.Of(sprite.Army.Units, selected: [sprite.Army.Units[unitIndex]]));
             map.SynchronizeBegin();
             try
             {

@@ -156,7 +156,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
             _ = path.AddMapCoordinate(location.X, location.Y, mapLevel: location.MapLevel);
             _ = path.AddMapCoordinate(from.X, from.Y, mapLevel: from.MapLevel);
             ArmyCombatMoveTokenEvent tokenEvent = new(null) { Holder = Map.Engine };
-            Assert.True(tokenEvent.Setup(attackingSprite, selection: (1 << attackers.Count) - 1, path: path, mode: ArmyMoveModes.None));
+            Assert.True(tokenEvent.Setup(attackingSprite, units: TroopSelection.All(attackingSprite.Army), path: path, mode: ArmyMoveModes.None));
             MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(tokenEvent, value: CombatType.Fast);
             // A played turn is synchronized. The combat log refuses an event on a map that is not.
             Map.SynchronizeBegin();
@@ -422,7 +422,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                 _ = path.AddMapCoordinate(location.X, location.Y, mapLevel: location.MapLevel);
                 _ = path.AddMapCoordinate(from.X, from.Y, mapLevel: from.MapLevel);
                 ArmyCombatMoveTokenEvent tokenEvent = new(null) { Holder = Map.Engine };
-                Assert.True(tokenEvent.Setup(attackingSprite, selection: 1, path: path, mode: ArmyMoveModes.None));
+                Assert.True(tokenEvent.Setup(attackingSprite, units: TroopSelection.Of(attackingSprite.Army.Units, selected: [attackingSprite.Army.Units[0]]), path: path, mode: ArmyMoveModes.None));
                 MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(tokenEvent, value: CombatType.Fast);
                 Map.SynchronizeBegin();
                 int executionsBefore = _session.Engine.Hooks.TacticalExecutions;

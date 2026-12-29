@@ -791,7 +791,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         if (armyHexSprite is not null && armyHexSprite.Army.Player == dialog.UI.Engine.StrategicMap.SeatedPlayer)
         {
             dialog.ItemBagMemo.Visible = false;
-            Hero? hero = armyHexSprite.Army.Hero(255, types: RosterTables.AllHeroTypes);
+            Hero? hero = armyHexSprite.Army.Hero(TroopSelection.All(armyHexSprite.Army), types: RosterTables.AllHeroTypes);
             dialog.MainButton.Visible = hero is not null;
             string pickupText = dialog.UI.Engine.TranslateResourceString(s_pickupText);
             dialog.MainButton.Text = pickupText;

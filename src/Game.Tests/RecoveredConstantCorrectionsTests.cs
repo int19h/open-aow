@@ -261,6 +261,8 @@ public sealed class RecoveredConstantCorrectionsTests
 
         public int Int32List(string name, IList<int> items, int defaultValue) => defaultValue;
 
+        public bool UnitSelection(string name, IReadOnlyList<int> offered, IList<int> selected, bool all, bool allWhenAbsent) => all;
+
         public byte ByteList(string name, IList<byte> items, byte defaultValue) => defaultValue;
 
         public void Children(string name, IChildCollection children)

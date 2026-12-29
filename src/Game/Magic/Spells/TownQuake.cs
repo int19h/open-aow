@@ -96,7 +96,7 @@ public class TownQuake : CityTargetSpell
         string townQuake = AbilityRules.TranslateResourceString(Engine, text: s_townQuakeText);
         _ = log.ArmyMessages.Add(townQuake);
         log.ArmyIcon = 2;
-        log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
+        log.ArmyView.Setup(armyHexSprite.Army, units: TroopSelection.All(armyHexSprite.Army));
         using (armyHexSprite.Army.BeginUpdate())
         {
             bool isDamaged = false;

@@ -296,7 +296,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
         _ = path.AddMapCoordinate(location.X, location.Y, mapLevel: location.MapLevel);
         _ = path.AddMapCoordinate(head.X, head.Y, mapLevel: head.MapLevel);
         ArmyCombatMoveTokenEvent tokenEvent = new(null) { Holder = session.Engine };
-        Assert.True(tokenEvent.Setup(attacking, selection: (1 << attackers.Length) - 1, path: path, mode: ArmyMoveModes.None));
+        Assert.True(tokenEvent.Setup(attacking, units: TroopSelection.All(attacking.Army), path: path, mode: ArmyMoveModes.None));
         MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(tokenEvent, value: CombatType.Fast);
         // A played turn is synchronized. The combat log refuses an event on a map that is not.
         map.SynchronizeBegin();
@@ -521,9 +521,9 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
         settings.SetSourcePosition(army.HexX, army.HexY, army.HexLevel);
         settings.Player = army.Army.Player;
         settings.ArmyHexSprite = army;
-        settings.Selection = 1;
+        settings.SelectedUnits = TroopSelection.Of(army.Army.Units, selected: [army.Army.Units[0]]);
         settings.SetDestinationPosition(destination.X, destination.Y, destination.MapLevel);
-        settings.MovePointTable = army.Army.CreateMovePointTable(selection: 1);
+        settings.MovePointTable = army.Army.CreateMovePointTable(settings.SelectedUnits);
         session.Map.MoveControl.ProcessMove(settings);
         return settings.Path;
     }

@@ -500,7 +500,12 @@
       ],
       "MoveControl.MovePointsLimit": 0,
       "MoveControl.Player": 0,
-      "MoveControl.Selection": 0,
+      "MoveControl.SelectedUnits": {
+        "$type": "Aow.Game.Units.TroopSelection",
+        "TroopSelection.IsLiveAll": false,
+        "TroopSelection._order": null,
+        "TroopSelection._units": null
+      },
       "MoveControl.Settings": null,
       "MoveControl.Source": {
         "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -2190,19 +2195,19 @@
             "$type": "Aow.Game.Draw.Animations.Animation",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2226,19 +2231,19 @@
             "$type": "Aow.Game.Draw.Animations.Animation",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2258,19 +2263,19 @@
               "$type": "Aow.Game.Draw.Animations.Animation",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -2294,19 +2299,19 @@
             "$type": "Aow.Game.Draw.Animations.BlastStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2333,19 +2338,19 @@
             "$type": "Aow.Game.Draw.Animations.BlastStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2368,19 +2373,19 @@
               "$type": "Aow.Game.Draw.Animations.BlastStorm",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -2407,19 +2412,19 @@
             "$type": "Aow.Game.Draw.Animations.BloodShrineAnimation",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2443,19 +2448,19 @@
             "$type": "Aow.Game.Draw.Animations.BloodShrineAnimation",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2475,19 +2480,19 @@
               "$type": "Aow.Game.Draw.Animations.BloodShrineAnimation",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -2511,19 +2516,19 @@
             "$type": "Aow.Game.Draw.Animations.DeathStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2550,19 +2555,19 @@
             "$type": "Aow.Game.Draw.Animations.DeathStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2585,19 +2590,19 @@
               "$type": "Aow.Game.Draw.Animations.DeathStorm",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -2624,19 +2629,19 @@
             "$type": "Aow.Game.Draw.Animations.DivineStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2663,19 +2668,19 @@
             "$type": "Aow.Game.Draw.Animations.DivineStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2698,19 +2703,19 @@
               "$type": "Aow.Game.Draw.Animations.DivineStorm",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -2737,19 +2742,19 @@
             "$type": "Aow.Game.Draw.Animations.FireStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2775,19 +2780,19 @@
             "$type": "Aow.Game.Draw.Animations.FireStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2809,19 +2814,19 @@
               "$type": "Aow.Game.Draw.Animations.FireStorm",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -2847,19 +2852,19 @@
             "$type": "Aow.Game.Draw.Animations.IceStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2886,19 +2891,19 @@
             "$type": "Aow.Game.Draw.Animations.IceStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -2921,19 +2926,19 @@
               "$type": "Aow.Game.Draw.Animations.IceStorm",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -2960,19 +2965,19 @@
             "$type": "Aow.Game.Draw.Animations.ImageSequenceAnimation",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3001,19 +3006,19 @@
             "$type": "Aow.Game.Draw.Animations.ImageSequenceAnimation",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3038,19 +3043,19 @@
               "$type": "Aow.Game.Draw.Animations.ImageSequenceAnimation",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -3079,19 +3084,19 @@
             "$type": "Aow.Game.Draw.Animations.LightningStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3118,19 +3123,19 @@
             "$type": "Aow.Game.Draw.Animations.LightningStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3153,19 +3158,19 @@
               "$type": "Aow.Game.Draw.Animations.LightningStorm",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -3192,19 +3197,19 @@
             "$type": "Aow.Game.Draw.Animations.PestilenceStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3231,19 +3236,19 @@
             "$type": "Aow.Game.Draw.Animations.PestilenceStorm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3266,19 +3271,19 @@
               "$type": "Aow.Game.Draw.Animations.PestilenceStorm",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -3305,19 +3310,19 @@
             "$type": "Aow.Game.Draw.Animations.SpringOfLifeAnimation",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3341,19 +3346,19 @@
             "$type": "Aow.Game.Draw.Animations.SpringOfLifeAnimation",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3373,19 +3378,19 @@
               "$type": "Aow.Game.Draw.Animations.SpringOfLifeAnimation",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -3409,19 +3414,19 @@
             "$type": "Aow.Game.Draw.Animations.Storm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3447,19 +3452,19 @@
             "$type": "Aow.Game.Draw.Animations.Storm",
             "Animation.AnimationLevel": 26,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3481,19 +3486,19 @@
               "$type": "Aow.Game.Draw.Animations.Storm",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -3519,19 +3524,19 @@
             "$type": "Aow.Game.Draw.Animations.TwinkleAnimation",
             "Animation.AnimationLevel": 28,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3540,10 +3545,10 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
+            "TwinkleAnimation.Mode": 0,
             "TwinkleAnimation._count": 0,
             "TwinkleAnimation._duration": 0,
             "TwinkleAnimation._imageSequence": null,
-            "TwinkleAnimation.Mode": 0,
             "TwinkleAnimation._radius": 0,
             "TwinkleAnimation._startDelay": 0
           }
@@ -3561,19 +3566,19 @@
             "$type": "Aow.Game.Draw.Animations.TwinkleAnimation",
             "Animation.AnimationLevel": 28,
             "Animation.AnimationMap": null,
-            "Animation.StoredDimensions": {
-              "$type": "Aow.Rtl.Rect",
-              "Rect.Bottom": 0,
-              "Rect.Left": 0,
-              "Rect.Right": 0,
-              "Rect.Top": 0
-            },
             "Animation.FrameCounter": 0,
             "Animation.Location": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
               "MapCoordinate.X": 0,
               "MapCoordinate.Y": 0
+            },
+            "Animation.StoredDimensions": {
+              "$type": "Aow.Rtl.Rect",
+              "Rect.Bottom": 0,
+              "Rect.Left": 0,
+              "Rect.Right": 0,
+              "Rect.Top": 0
             },
             "Animation.Tag": 0,
             "Animation._newFrame": null,
@@ -3582,10 +3587,10 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
+            "TwinkleAnimation.Mode": 0,
             "TwinkleAnimation._count": 0,
             "TwinkleAnimation._duration": 0,
             "TwinkleAnimation._imageSequence": null,
-            "TwinkleAnimation.Mode": 0,
             "TwinkleAnimation._radius": 0,
             "TwinkleAnimation._startDelay": 0
           }
@@ -3599,19 +3604,19 @@
               "$type": "Aow.Game.Draw.Animations.TwinkleAnimation",
               "Animation.AnimationLevel": 26,
               "Animation.AnimationMap": null,
-              "Animation.StoredDimensions": {
-                "$type": "Aow.Rtl.Rect",
-                "Rect.Bottom": 0,
-                "Rect.Left": 0,
-                "Rect.Right": 0,
-                "Rect.Top": 0
-              },
               "Animation.FrameCounter": 0,
               "Animation.Location": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
                 "MapCoordinate.X": 0,
                 "MapCoordinate.Y": 0
+              },
+              "Animation.StoredDimensions": {
+                "$type": "Aow.Rtl.Rect",
+                "Rect.Bottom": 0,
+                "Rect.Left": 0,
+                "Rect.Right": 0,
+                "Rect.Top": 0
               },
               "Animation.Tag": 0,
               "Animation._newFrame": null,
@@ -3620,10 +3625,10 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
+              "TwinkleAnimation.Mode": 0,
               "TwinkleAnimation._count": 0,
               "TwinkleAnimation._duration": 0,
               "TwinkleAnimation._imageSequence": null,
-              "TwinkleAnimation.Mode": 0,
               "TwinkleAnimation._radius": 0,
               "TwinkleAnimation._startDelay": 0
             }
@@ -19027,7 +19032,12 @@
             "EngineObject._owner": null,
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -19116,7 +19126,12 @@
             "EngineObject._owner": "$owner",
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -20084,7 +20099,12 @@
             "$type": "Aow.Game.World.Structures.Dungeon",
             "Dungeon.Prisoners": {
               "$type": "Aow.Game.Units.PrisonersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -20141,7 +20161,12 @@
             "EngineObject._owner": null,
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -20212,7 +20237,12 @@
             "$type": "Aow.Game.World.Structures.Dungeon",
             "Dungeon.Prisoners": {
               "$type": "Aow.Game.Units.PrisonersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -20269,7 +20299,12 @@
             "EngineObject._owner": "$owner",
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -20904,7 +20939,12 @@
             "EngineObject._owner": null,
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -20978,7 +21018,12 @@
             "EngineObject._owner": "$owner",
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -22315,7 +22360,12 @@
             "EngineObject._owner": null,
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -22404,7 +22454,12 @@
             "EngineObject._owner": "$owner",
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -24414,7 +24469,12 @@
             "EngineObject._owner": null,
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -24503,7 +24563,12 @@
             "EngineObject._owner": "$owner",
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -26654,7 +26719,12 @@
             "EngineObject._owner": null,
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -26743,7 +26813,12 @@
             "EngineObject._owner": "$owner",
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -27833,7 +27908,12 @@
             "EngineObject._owner": null,
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -27922,7 +28002,12 @@
             "EngineObject._owner": "$owner",
             "ExplorationSite.Defenders": {
               "$type": "Aow.Game.World.Structures.DefendersArmy",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,

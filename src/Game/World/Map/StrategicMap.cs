@@ -1462,13 +1462,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                     armyIndex = 0;
                 }
 
-                if (left == 0 || player.Armies[armyIndex].Hero(255, types: HeroTypes.Hero | HeroTypes.Leader | HeroTypes.HeroLeader | HeroTypes.Merchant) is not null)
+                if (left == 0 || player.Armies[armyIndex].Hero(TroopSelection.All(player.Armies[armyIndex]), types: HeroTypes.Hero | HeroTypes.Leader | HeroTypes.HeroLeader | HeroTypes.Merchant) is not null)
                 {
                     break;
                 }
             }
 
-            if (player.Armies[armyIndex].Hero(255, types: HeroTypes.Hero | HeroTypes.Leader | HeroTypes.HeroLeader | HeroTypes.Merchant) is not null)
+            if (player.Armies[armyIndex].Hero(TroopSelection.All(player.Armies[armyIndex]), types: HeroTypes.Hero | HeroTypes.Leader | HeroTypes.HeroLeader | HeroTypes.Merchant) is not null)
             {
                 Army army = Players[SeatedPlayer].Armies[armyIndex];
                 CenterViewTo(army.Location.X, army.Location.Y, army.Location.MapLevel);
@@ -1504,13 +1504,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                     armyIndex = 0;
                 }
 
-                if (left == 0 || (player.Armies[armyIndex].MovePoints(255) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None))
+                if (left == 0 || (player.Armies[armyIndex].MovePoints(TroopSelection.All(player.Armies[armyIndex])) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None))
                 {
                     break;
                 }
             }
 
-            if (player.Armies[armyIndex].MovePoints(255) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None)
+            if (player.Armies[armyIndex].MovePoints(TroopSelection.All(player.Armies[armyIndex])) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None)
             {
                 Army army = Players[SeatedPlayer].Armies[armyIndex];
                 CenterViewTo(army.Location.X, army.Location.Y, army.Location.MapLevel);
@@ -1546,13 +1546,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                     armyIndex = player.Armies.Count - 1;
                 }
 
-                if (left == 0 || (player.Armies[armyIndex].MovePoints(255) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None))
+                if (left == 0 || (player.Armies[armyIndex].MovePoints(TroopSelection.All(player.Armies[armyIndex])) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None))
                 {
                     break;
                 }
             }
 
-            if (player.Armies[armyIndex].MovePoints(255) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None)
+            if (player.Armies[armyIndex].MovePoints(TroopSelection.All(player.Armies[armyIndex])) > 1 && (player.Armies[armyIndex].UserMode & (ArmyUserModes.Guard | ArmyUserModes.TurnDone)) == ArmyUserModes.None)
             {
                 Army army = Players[SeatedPlayer].Armies[armyIndex];
                 CenterViewTo(army.Location.X, army.Location.Y, army.Location.MapLevel);

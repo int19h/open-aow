@@ -490,7 +490,7 @@ public class FortifyAIGroupControl : AIGroupControl
         settings.SetSourcePosition(location);
         settings.MovePointsMax = radius;
         settings.ArmyHexSprite = null;
-        settings.Selection = 0;
+        settings.SelectedUnits = default;
         int moveTypesIndex = (byte)MoveTypes.Flying;
         settings.MovePointTable = MovementTables.MovePointTables[moveTypesIndex];
         Engine.StrategicMap.MoveControl.ProcessMove(settings);

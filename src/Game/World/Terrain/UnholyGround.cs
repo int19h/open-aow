@@ -172,7 +172,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
 
         log.Player = armyLocal.Player;
         // The original asks the hex for its army, which can be another one (deviations.md section 220).
-        log.ArmyView.Setup(armyLocal, selection: 255);
+        log.ArmyView.Setup(armyLocal, units: TroopSelection.All(armyLocal));
 
         log.ValidateGameOver();
         if (damaged != 0)
