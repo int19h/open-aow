@@ -277,6 +277,6 @@ public sealed class ScreensNothingTests
 
     private sealed class Carrier(CustomNode? owner) : Unit(owner)
     {
-        public override bool GetTransporter() => true;
+        public override bool IsTransporter() => true;
     }
 }

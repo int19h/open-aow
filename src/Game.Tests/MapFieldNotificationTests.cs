@@ -41,7 +41,7 @@ public sealed class MapFieldNotificationTests
 
         public override int UnitGraphicsResourceIndex => 0;
 
-        public override bool GetTransporter() => false;
+        public override bool IsTransporter() => false;
 
         public override int GetTransportCapacity() => 0;
 

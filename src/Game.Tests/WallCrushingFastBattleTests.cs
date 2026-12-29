@@ -73,7 +73,7 @@ public sealed class WallCrushingFastBattleTests
         Assert.Equal(6, damage);
         Assert.Equal(DamageTypes.Wall, types);
         Assert.Equal(1, combat.Logbook.Actions.Count);
-        DamageCombatAction action = Assert.IsType<DamageCombatAction>(combat.Logbook.Actions.GetCombatActions(0));
+        DamageCombatAction action = Assert.IsType<DamageCombatAction>(combat.Logbook.Actions[0]);
         Assert.Equal(1, action.SourceId);
         Assert.Equal(2, action.TargetId);
         Assert.Equal(4, action.Damage);

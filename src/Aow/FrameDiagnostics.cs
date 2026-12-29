@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game;
 using Aow.Game.Draw.Images;
@@ -113,7 +114,7 @@ internal sealed class FrameDiagnostics : IDisposable
 
         HexSpriteMapViewer viewer = ui.MapWindow.MapViewer;
         Window window = ui.MapWindow.MainWindow;
-        MapLevel level = map.MapContainer.GetMapLevel(viewer.SceneL);
+        MapLevel level = map.MapContainer[viewer.SceneL];
         List<object> objects = [];
         for (int y = 0; y < level.Height; y++)
         {
@@ -137,7 +138,7 @@ internal sealed class FrameDiagnostics : IDisposable
                     {
                         for (int index = 0; index < list.Count; index++)
                         {
-                            for (ImageSequence? sequence = list.GetImageSequence(index); sequence is not null; sequence = sequence.Next)
+                            for (ImageSequence? sequence = list.ItemOrNull(index); sequence is not null; sequence = sequence.Next)
                             {
                                 sequences.Add(new
                                 {

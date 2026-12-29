@@ -33,7 +33,7 @@ public sealed class TacticalBattleItemHexSprite(CustomNode? owner) : ItemHexSpri
             for (int i = Items.Count - 1; i >= 0; i--)
             {
                 // The list has an item at every index below its count.
-                Items.GetItem(i)!.SetOwner(items);
+                Items[i].SetOwner(items);
             }
         }
         else
@@ -49,7 +49,7 @@ public sealed class TacticalBattleItemHexSprite(CustomNode? owner) : ItemHexSpri
             for (int i = Items.Count - 1; i >= 0; i--)
             {
                 // The list has an item at every index below its count.
-                Items.GetItem(i)!.SetOwner(itemHexSprite.Items);
+                Items[i].SetOwner(itemHexSprite.Items);
             }
         }
     }

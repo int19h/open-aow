@@ -8,7 +8,7 @@ public sealed class CombatSide(CustomNode? owner) : OwningNode(owner), IChildLis
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a CombatObject, so the cast never fails.
-    public CombatObject this[int index] => GetChild<CombatObject>(index);
+    public new CombatObject this[int index] => GetChild<CombatObject>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is CombatObject;
 
@@ -20,11 +20,8 @@ public sealed class CombatSide(CustomNode? owner) : OwningNode(owner), IChildLis
     public int Strength { get; private set; }
     public int ConquerCount { get; private set; }
 
-    // Combat.pas:6008
-    public CombatObject GetObjects(int index) => this[index];
-
     // The caller sets up only units on the side it reads here, so the cast never fails there.
-    public T GetObjects<T>(int index) where T : CombatObject => (T)GetObjects(index);
+    public T GetObjects<T>(int index) where T : CombatObject => (T)this[index];
 
     // Combat.pas:6026
     public int GetUndestroyedConquerObjects() => this.Count(static combatObject =>

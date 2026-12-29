@@ -1,11 +1,11 @@
 // Translated from CityWall.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-
 using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
@@ -166,7 +166,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
             _playSound = true;
             StrategicMap strategicMap = Engine.StrategicMap;
             MapCoordinate battleLocation = Engine.BattleLocation;
-            MapField field = strategicMap.MapContainer.GetMapLevel(battleLocation.MapLevel).GetField(battleLocation.X, battleLocation.Y);
+            MapField field = strategicMap.MapContainer[battleLocation.MapLevel].GetField(battleLocation.X, battleLocation.Y);
             City? city = field.FindNoneTransparentHexSprite<City>();
             if (city is not null)
             {
@@ -194,7 +194,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 RemoveFromMap();
                 int hexY = HexY;
                 int hexX = HexX;
-                UpdateMapFields(Engine.CombatMap.MapContainer.GetMapLevel(0), hexX, hexY);
+                UpdateMapFields(Engine.CombatMap.MapContainer[0], hexX, hexY);
                 Dispose();
             }
             else
@@ -296,7 +296,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
         pixelYSurface = surfaceY;
         int hexY = HexY;
         int hexX = HexX;
-        int terrainOffset = Engine.CombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).TerrainNumber switch
+        int terrainOffset = Engine.CombatMap.MapContainer[0].GetField(hexX, hexY).TerrainNumber switch
         {
             3 => 10,
             5 or 7 or 12 => 20,
@@ -305,7 +305,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
         int sequenceBase = TacticalArithmetic.Add(WallIsIndex[WallType - 1], right: terrainOffset, procedure: "TCityWall.Show");
         int sequenceIndex = TacticalArithmetic.Add(sequenceBase, right: _damageImage, procedure: "TCityWall.Show");
         // The wall resources of the game set all have image sequences.
-        ImageSequence? sequence = base.Resource.ImageSequenceList!.GetImageSequence(sequenceIndex);
+        ImageSequence? sequence = base.Resource.ImageSequenceList!.ItemOrNull(sequenceIndex);
         if (sequence is not null)
         {
             do

@@ -39,9 +39,9 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
         {
             using (troop.PinOperation())
             {
-                if (troop.GetRace() == 5 && PlayerIdExtensions.ToOriginal(troop.Player) > 0 && strategicMap.Players.GetPlayers(troop.Player).PlayerRace == 5 && (troop.GetAbilityEnabled(AbilityId.ConcealmentEnchantment) || troop.GetAbilityEnabled(AbilityId.WaterWalking) || troop.GetAbilityEnabled(AbilityId.WindWalking)))
+                if (troop.GetRace() == 5 && PlayerIdExtensions.ToOriginal(troop.Player) > 0 && strategicMap.Players[troop.Player].PlayerRace == 5 && (troop.GetAbilityEnabled(AbilityId.ConcealmentEnchantment) || troop.GetAbilityEnabled(AbilityId.WaterWalking) || troop.GetAbilityEnabled(AbilityId.WindWalking)))
                 {
-                    strategicMap.Players.GetPlayers(troop.Player).HeroEmerging = true;
+                    strategicMap.Players[troop.Player].HeroEmerging = true;
                 }
 
                 if (!troop.GetAbilityEnabled(AbilityId.Summoned))
@@ -65,7 +65,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
                     {
                         // The test above found that an army owns the unit.
                         troop.ArmyOwner!.SetPlayer(PlayerId.Independent);
-                        armyHexSprite = troop.ArmyOwner.GetArmyHexSprite();
+                        armyHexSprite = troop.ArmyOwner.FindArmyHexSprite();
                     }
 
                     if (armyHexSprite is not null)
@@ -81,7 +81,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
                         }
                         else
                         {
-                            Troop groupTroop = armyHexSprite.Army.Units.GetUnit(groupTroopIndex);
+                            Troop groupTroop = armyHexSprite.Army.Units[groupTroopIndex];
                             int troopIndex = armyHexSprite.Army.Units.IndexOf(troop);
                             // A unit without a group fails in AddUnit as before.
                             armyHexSprite.Army.SetGroup((1 << troopIndex).TruncateToByte(), groupTroop.Group!);
@@ -108,7 +108,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 engineStrategicMap.SelectedArmy.Unselect();
             }
 
-            Engine.StrategicMap.Players.GetPlayers(Player).UpdateIncome();
+            Engine.StrategicMap.Players[Player].UpdateIncome();
         }
 
         return ExecuteResult.Done;

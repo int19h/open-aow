@@ -428,7 +428,7 @@ internal sealed class FrameFixture
                     sbyte y = checked((sbyte)coordinate1.Y);
                     sbyte level = checked((sbyte)coordinate1.MapLevel);
                     object[] Items(ItemCollection list) => [.. Enumerable.Range(0, list.Count)
-                        .Select(index => list.GetItem(index))
+                        .Select(index => list[index])
                         .OfType<Item>()
                         .Select(item => (object)new { FItemID = item.ItemId, name = item.Name, type = item.ItemType.ToString() })];
                     heroes.Add(new
@@ -453,7 +453,7 @@ internal sealed class FrameFixture
                     List<object> cities = [];
                     for (int playerIndex = 0; playerIndex < world.Players.Count; playerIndex++)
                     {
-                        Player player = world.Players.GetPlayers(playerIndex);
+                        Player player = world.Players[playerIndex];
                         players.Add(new { index = playerIndex, units = player.GetUnitCount(), gold = player.Gems });
                         cities.AddRange(player.Structures.OfType<City>().Select(city => (object)new
                         {
@@ -480,7 +480,7 @@ internal sealed class FrameFixture
                 CombatData data = combatMap.Combat.CombatData;
                 for (int i = 0; i < data.Count; i++)
                 {
-                    if (data.GetObjects(i) is TacticalBattleUnit unit && unit.UnitHexSpriteOrNull is { } sprite)
+                    if (data[i] is TacticalBattleUnit unit && unit.UnitHexSpriteOrNull is { } sprite)
                     {
                         (int x, int y) = HexGeometry.HexToPixel(sprite.HexX, sprite.HexY);
                         units.Add(new

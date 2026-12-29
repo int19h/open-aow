@@ -68,7 +68,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
             log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducedFormat), args: [unitName, cityName]);
             log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-            EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
+            EventLogbook logbook = strategicMap.Players[log.Player].EventLogbook;
             logbook.AddEvent(log);
         }
 
@@ -83,13 +83,13 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
         CityProductionEventLog log = new(null, holder: CreationHolder());
         StrategicMap strategicMap = Engine.StrategicMap;
         log.Player = city.Player;
-        UnitProduction? unitProduction = UnitProductions.GetItem(Settings.UnitProductionIndex);
-        string unitName = Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).GetUnitName();
+        UnitProduction? unitProduction = UnitProductions[Settings.UnitProductionIndex];
+        string unitName = Engine.GamePack.UnitResources[unitProduction.UnitIndex].GetUnitName();
         string cityName = City.GetName();
         log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.InstalledFormat), args: [unitName, cityName]);
         log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-        EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
+        EventLogbook logbook = strategicMap.Players[log.Player].EventLogbook;
         logbook.AddEvent(log);
     }
 
@@ -118,8 +118,8 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
     // City.pas:710
     public override int UnitProductionTime(int index)
     {
-        int unitIndex = UnitProductions.GetItem(index).UnitIndex;
-        UnitResource? unitResource = Engine.GamePack.UnitResources.GetUnitResource(unitIndex);
+        int unitIndex = UnitProductions[index].UnitIndex;
+        UnitResource? unitResource = Engine.GamePack.UnitResources[unitIndex];
         int citySize = City.Size;
         int result = unitResource.Level - (citySize / 2) + 1;
         return result < 1 ? 1 : result;

@@ -136,7 +136,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             }
 
             log.Player = PlayerId.FromOriginal((sbyte)playerNumber);
-            EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+            EventLogbook logbook = Engine.StrategicMap.Players[playerNumber].EventLogbook;
             logbook.AddEvent(log);
         }
 
@@ -204,7 +204,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     // (deviations.md section 321).
     protected void Step(PlayerId? player, string name, Action step, string location)
     {
-        if (GateSwitches.EmulateOriginalBugs || Engine.StrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
+        if (GateSwitches.EmulateOriginalBugs || Engine.StrategicMap.Players[player].PlayerType == PlayerType.Human)
         {
             step();
             return;
@@ -229,7 +229,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             // The gold credit reads Income. Port mode refreshes the crop cache first.
             if (!GateSwitches.EmulateOriginalBugs)
             {
-                Step(player, name: "crop income", step: () => strategicMap.Players.GetPlayers(player).RefreshCropIncome(), location: nameof(NewTurn));
+                Step(player, name: "crop income", step: () => strategicMap.Players[player].RefreshCropIncome(), location: nameof(NewTurn));
             }
 
             Step(player, name: "gold and morale", step: () => CreditGoldAndMorale(player), location: nameof(NewTurn));
@@ -241,7 +241,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             name: "day",
             step: () =>
             {
-                Player? turnPlayerForDay = lockUpdateVisibilityStrategicMap.Players.GetPlayers(player);
+                Player? turnPlayerForDay = lockUpdateVisibilityStrategicMap.Players[player];
                 turnPlayerForDay.Day += 1;
             },
             location: nameof(NewTurn));
@@ -258,7 +258,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         // original (deviations.md section 144).
         if (!GateSwitches.EmulateOriginalBugs)
         {
-            Step(player, name: "mana victory", step: () => Engine.StrategicMap.Players.GetPlayers(player).MagicControl.CheckManaVictory(), location: nameof(NewTurn));
+            Step(player, name: "mana victory", step: () => Engine.StrategicMap.Players[player].MagicControl.CheckManaVictory(), location: nameof(NewTurn));
         }
 
         StrategicMap debugSaveMap = Engine.StrategicMap;
@@ -289,28 +289,28 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     private void CreditGoldAndMorale(PlayerId? player)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player? turnPlayer = strategicMap.Players.GetPlayers(player);
-        Player? turnPlayerForIncome = strategicMap.Players.GetPlayers(player);
-        int upkeep = strategicMap.Players.GetPlayers(player).Upkeep;
-        strategicMap.Players.GetPlayers(player).SetGems(turnPlayer.Gems + turnPlayerForIncome.Income - upkeep);
+        Player? turnPlayer = strategicMap.Players[player];
+        Player? turnPlayerForIncome = strategicMap.Players[player];
+        int upkeep = strategicMap.Players[player].Upkeep;
+        strategicMap.Players[player].SetGems(turnPlayer.Gems + turnPlayerForIncome.Income - upkeep);
         StrategicMap engineStrategicMap = Engine.StrategicMap;
-        if (engineStrategicMap.Players.GetPlayers(player).Gems < 0)
+        if (engineStrategicMap.Players[player].Gems < 0)
         {
-            engineStrategicMap.Players.GetPlayers(player).SetGems(0);
+            engineStrategicMap.Players[player].SetGems(0);
             StrategicMap getPlayersStrategicMap = Engine.StrategicMap;
-            Player? turnPlayerForMorale = getPlayersStrategicMap.Players.GetPlayers(player);
+            Player? turnPlayerForMorale = getPlayersStrategicMap.Players[player];
             turnPlayerForMorale.MoraleValue = (turnPlayerForMorale.MoraleValue - 5).TruncateToSByte();
-            if (getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue < -50)
+            if (getPlayersStrategicMap.Players[player].MoraleValue < -50)
             {
-                getPlayersStrategicMap.Players.GetPlayers(player).MoraleValue = -50;
+                getPlayersStrategicMap.Players[player].MoraleValue = -50;
             }
         }
         else
         {
-            Engine.StrategicMap.Players.GetPlayers(player).MoraleValue = 0;
+            Engine.StrategicMap.Players[player].MoraleValue = 0;
         }
 
-        Engine.StrategicMap.Players.GetPlayers(player).SetEndTurn(false);
+        Engine.StrategicMap.Players[player].SetEndTurn(false);
     }
 
     // PlayerC.PAS:133
@@ -378,7 +378,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 StrategicMap getPlayersStrategicMap = Engine.StrategicMap;
                 for (int playerNumber = 0, last = getPlayersStrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                 {
-                    if (getPlayersStrategicMap.Players.GetPlayers(playerNumber).PlayerType == PlayerType.Human)
+                    if (getPlayersStrategicMap.Players[playerNumber].PlayerType == PlayerType.Human)
                     {
                         playerCommunicationControl.SetConnectionMode(PlayerId.FromInt32(playerNumber), mode: ConnectionMode.Local);
                     }
@@ -400,9 +400,9 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         StrategicMap strategicMap = Engine.StrategicMap;
         for (int playerNumber = 0, last = strategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
-            if (playerNumber == 0 || strategicMap.Players.GetPlayers(playerNumber).PlayerType != PlayerType.Independent)
+            if (playerNumber == 0 || strategicMap.Players[playerNumber].PlayerType != PlayerType.Independent)
             {
-                strategicMap.Players.GetPlayers(playerNumber).Status = PlayerStatus.Playing;
+                strategicMap.Players[playerNumber].Status = PlayerStatus.Playing;
             }
         }
     }
@@ -421,13 +421,13 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     }
 
     // PlayerC.PAS:236
-    public virtual void SetPlayerGameOverStatus(PlayerId? player, GameOverStatus status) => Engine.StrategicMap.Players.GetPlayers(player).SetGameOverStatus(status);
+    public virtual void SetPlayerGameOverStatus(PlayerId? player, GameOverStatus status) => Engine.StrategicMap.Players[player].SetGameOverStatus(status);
 
     // PlayerC.PAS:241
     public virtual void GameOver(PlayerId? player, GameOverStatus status)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(player).GameOverStatus != status && strategicMap.Players.GetPlayers(player).Status != PlayerStatus.Terminated)
+        if (strategicMap.Players[player].GameOverStatus != status && strategicMap.Players[player].Status != PlayerStatus.Terminated)
         {
             using (strategicMap.LockGameOverEvent())
             {
@@ -448,7 +448,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                         {
                             for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                             {
-                                if (playerNumber != PlayerIdExtensions.ToOriginal(player) && Engine.StrategicMap.Players.GetPlayers(playerNumber).Status == PlayerStatus.Playing && Engine.StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus != GameOverStatus.Lost)
+                                if (playerNumber != PlayerIdExtensions.ToOriginal(player) && Engine.StrategicMap.Players[playerNumber].Status == PlayerStatus.Playing && Engine.StrategicMap.Players[playerNumber].GameOverStatus != GameOverStatus.Lost)
                                 {
                                     SetPlayerGameOverStatus(PlayerId.FromOriginal((sbyte)playerNumber), status: GameOverStatus.Won);
                                 }
@@ -462,7 +462,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     {
                         for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                         {
-                            if (playerNumber != PlayerIdExtensions.ToOriginal(player) && Engine.StrategicMap.Players.GetPlayers(playerNumber).Status == PlayerStatus.Playing && Engine.StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus != GameOverStatus.Lost)
+                            if (playerNumber != PlayerIdExtensions.ToOriginal(player) && Engine.StrategicMap.Players[playerNumber].Status == PlayerStatus.Playing && Engine.StrategicMap.Players[playerNumber].GameOverStatus != GameOverStatus.Lost)
                             {
                                 StrategicMap getDiplomaticRelationStrategicMap = Engine.StrategicMap;
                                 if (getDiplomaticRelationStrategicMap.Players.GetDiplomaticRelation(player, otherPlayer: PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.Alliance && getDiplomaticRelationStrategicMap.AlliedVictory)
@@ -482,7 +482,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     }
 
     // PlayerC.PAS:274
-    public virtual void GameOverEventHandled(PlayerId? player) => Engine.StrategicMap.Players.GetPlayers(player).Status = PlayerStatus.Terminated;
+    public virtual void GameOverEventHandled(PlayerId? player) => Engine.StrategicMap.Players[player].Status = PlayerStatus.Terminated;
 
     // The prompt names the file the save writes. A stored name the host refuses stays
     // unexpanded. The caller assigns the exit state only after this name is known.
@@ -617,7 +617,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         using HeldLock relationsLock = strategicMap.LockRelationsChangedUntilRefresh();
         if (player == strategicMap.SeatedPlayer)
         {
-            Player? endingPlayer = strategicMap.Players.GetPlayers(player);
+            Player? endingPlayer = strategicMap.Players[player];
             endingPlayer.SetEndTurn(true);
             if (endingPlayer is not null)
             {
@@ -660,7 +660,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
         {
             int playerNumber = _disconnectedPlayers[i].PlayerIndex;
             StrategicMap strategicMap = Engine.StrategicMap;
-            if (strategicMap.Players.GetPlayers(playerNumber).GameOverStatus == GameOverStatus.None)
+            if (strategicMap.Players[playerNumber].GameOverStatus == GameOverStatus.None)
             {
                 // The setup of the map activates the first token control, and one is active from then on.
                 if (strategicMap.TokenManager.PlayerReady(strategicMap.CurrentPlayer) && strategicMap.TokenManager.TokenExecutor.ActiveTokenControl!.Count == 0)

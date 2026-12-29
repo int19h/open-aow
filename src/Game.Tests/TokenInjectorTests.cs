@@ -397,7 +397,7 @@ public sealed class TokenInjectorTests
         replay.InstallField();
         replay.Map.Day = 2;
         replay.Map.CurrentPlayer = PlayerId.Player1;
-        replay.Map.Players.GetPlayers(PlayerId.Player1).PlayerType = PlayerType.Cpu3;
+        replay.Map.Players[PlayerId.Player1].PlayerType = PlayerType.Cpu3;
         _ = replay.Map.AIExecutor.ActivatePlayer(PlayerId.Player1);
         Assert.True(replay.Map.AIExecutor.Status.Contains(AIExecutorStatuses.Enabled));
 
@@ -431,7 +431,7 @@ public sealed class TokenInjectorTests
         replay.InstallField();
         replay.Map.Day = 1;
         replay.Map.CurrentPlayer = PlayerId.Player1;
-        Player player = replay.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = replay.Map.Players[PlayerId.Player1];
         player.LockBusy();
 
         string eventsText = "{\"seat\":1,\"queue\":\"player\",\"origin\":\"human\",\"counter\":0,\"round\":0,\"addCounter\":0,\"addRound\":0,\"addDay\":2,\"addIndex\":0,\"addFrames\":0,\"day\":2,\"class\":\"SyncTokenEvent\",\"event\":{\"TokenCounter\":-1,\"SyncValue\":11}}\n";
@@ -513,7 +513,7 @@ public sealed class TokenInjectorTests
         replay.InstallField();
         replay.Map.Day = 2;
         replay.Map.CurrentPlayer = PlayerId.Player1;
-        replay.Map.Players.GetPlayers(PlayerId.Player1).PlayerType = PlayerType.Human;
+        replay.Map.Players[PlayerId.Player1].PlayerType = PlayerType.Human;
 
         // First human input is flipped to ai (skipped), leaving the second input waiting at addIndex 1.
         string eventsText =
@@ -542,8 +542,8 @@ public sealed class TokenInjectorTests
         replay.InstallField();
         replay.Map.Day = 2;
         replay.Map.CurrentPlayer = PlayerId.Player1;
-        replay.Map.Players.GetPlayers(PlayerId.Player1).PlayerType = PlayerType.Human;
-        replay.Map.Players.GetPlayers(PlayerId.Player2).PlayerType = PlayerType.Cpu3;
+        replay.Map.Players[PlayerId.Player1].PlayerType = PlayerType.Human;
+        replay.Map.Players[PlayerId.Player2].PlayerType = PlayerType.Cpu3;
 
         // Human input on seat 1 is flipped to ai at addIndex 0 while AI activity on seat 2 adds
         // NegotiateTokenEvent, advancing the add clock to 1.
@@ -572,7 +572,7 @@ public sealed class TokenInjectorTests
         replay.InstallField();
         replay.Map.Day = 2;
         replay.Map.CurrentPlayer = PlayerId.Player1;
-        replay.Map.Players.GetPlayers(PlayerId.Player1).PlayerType = PlayerType.Cpu3;
+        replay.Map.Players[PlayerId.Player1].PlayerType = PlayerType.Cpu3;
 
         string eventsText = "{\"seat\":1,\"queue\":\"player\",\"origin\":\"host\",\"counter\":0,\"round\":0,\"addCounter\":0,\"addRound\":0,\"addDay\":2,\"addIndex\":0,\"addFrames\":0,\"day\":2,\"class\":\"SyncTokenEvent\",\"event\":{\"TokenCounter\":-1,\"SyncValue\":25}}\n";
         RecordedStream stream = RecordedStream.Parse(new StringReader(eventsText));
@@ -841,7 +841,7 @@ public sealed class TokenInjectorTests
         replay.InstallField();
         replay.Map.Day = 1;
         replay.Map.CurrentPlayer = PlayerId.Player1;
-        Player player = replay.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = replay.Map.Players[PlayerId.Player1];
         player.LockBusy();
 
         string eventsText = "{\"seat\":1,\"queue\":\"player\",\"origin\":\"human\",\"counter\":0,\"round\":0,\"addCounter\":0,\"addRound\":0,\"addDay\":2,\"addIndex\":0,\"addFrames\":0,\"day\":2,\"class\":\"SyncTokenEvent\",\"event\":{\"TokenCounter\":-1,\"SyncValue\":707}}\n";
@@ -1261,8 +1261,8 @@ public sealed class TokenInjectorTests
             nonePlaying.Map.TurnOrder.Clear();
             nonePlaying.Map.TurnOrder.Add(PlayerId.Independent);
             nonePlaying.Map.TurnOrder.Add(PlayerId.Player1);
-            nonePlaying.Map.Players.GetPlayers(0).Status = PlayerStatus.Terminated;
-            nonePlaying.Map.Players.GetPlayers(1).Status = PlayerStatus.Terminated;
+            nonePlaying.Map.Players[0].Status = PlayerStatus.Terminated;
+            nonePlaying.Map.Players[1].Status = PlayerStatus.Terminated;
             nonePlaying.Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
             TurnPlayerControl control = Assert.IsType<TurnPlayerControl>(nonePlaying.Map.PlayerControl);
 
@@ -1277,10 +1277,10 @@ public sealed class TokenInjectorTests
         {
             allCpu.InstallField();
             allCpu.Map.Day = 1;
-            allCpu.Map.Players.GetPlayers(0).PlayerType = PlayerType.Independent;
-            allCpu.Map.Players.GetPlayers(0).Status = PlayerStatus.Playing;
-            allCpu.Map.Players.GetPlayers(1).PlayerType = PlayerType.Cpu1;
-            allCpu.Map.Players.GetPlayers(1).Status = PlayerStatus.Playing;
+            allCpu.Map.Players[0].PlayerType = PlayerType.Independent;
+            allCpu.Map.Players[0].Status = PlayerStatus.Playing;
+            allCpu.Map.Players[1].PlayerType = PlayerType.Cpu1;
+            allCpu.Map.Players[1].Status = PlayerStatus.Playing;
             allCpu.Map.Players.Update();
             Assert.Empty(allCpu.Map.Players.LocalHumanPlayers);
             allCpu.Map.TurnOrder.Clear();
@@ -1389,11 +1389,11 @@ public sealed class TokenInjectorTests
         IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
 
         resumeMap.Map.Day = 2;
-        Player independent = resumeMap.Map.Players.GetPlayers(0);
+        Player independent = resumeMap.Map.Players[0];
         independent.PlayerType = PlayerType.Independent;
         independent.Status = PlayerStatus.Playing;
         independent.View = new MapCoordinate(X: 5, Y: 5, MapLevel: 0);
-        Player playerOne = resumeMap.Map.Players.GetPlayers(1);
+        Player playerOne = resumeMap.Map.Players[1];
         playerOne.PlayerType = PlayerType.Cpu1;
         playerOne.Status = PlayerStatus.Playing;
         resumeMap.Map.Players.Update();
@@ -1437,7 +1437,7 @@ public sealed class TokenInjectorTests
 
         FortifyAIGroup emptyGroup = new(map.Map.AIGroupManager!) { Holder = EngineFixture.Engine, GroupId = 17, Player = PlayerId.Player1, Status = AIGroupStatuses.Done, StoredLeaderId = 41 };
         Hero hero = new(null!) { Holder = EngineFixture.Engine, UnitId = 99 };
-        _ = map.Map.Players.GetPlayers(PlayerId.Player1)!.Heroes.AddChild(hero);
+        _ = map.Map.Players[PlayerId.Player1]!.Heroes.AddChild(hero);
         _ = map.Map.HeroControl!.RegisterHero(hero);
 
         SegmentStateSnapshot snapshot = SegmentStateSnapshot.Capture(map.Map);
@@ -1490,8 +1490,8 @@ public sealed class TokenInjectorTests
     {
         using ReplayMap map = new();
         map.InstallField();
-        map.Map.MapContainer!.GetMapLevel(0).GetField(0, 0).SetFogCount(3);
-        Player independent = map.Map.Players.GetPlayers(0)!;
+        map.Map.MapContainer![0].GetField(0, 0).SetFogCount(3);
+        Player independent = map.Map.Players.FindPlayer(0)!;
         Hero hero = new(null!) { Holder = EngineFixture.Engine, UnitId = 126 };
         _ = independent.Heroes.AddChild(hero);
         Hero carried = new(null!) { Holder = EngineFixture.Engine, UnitId = 70 };
@@ -1530,7 +1530,7 @@ public sealed class TokenInjectorTests
         unit.DefensiveStrength = 11;
         unit.MoraleValue = 40;
         map.Map.UnitControl!.RegisterUnit(unit);
-        Player independent = map.Map.Players.GetPlayers(0)!;
+        Player independent = map.Map.Players.FindPlayer(0)!;
         independent.SetArmyUpkeep(5);
         independent.SetMagicUpkeep(7);
         independent.AIBudget.ProductionGoldUpkeep = 13;
@@ -1632,12 +1632,12 @@ public sealed class TokenInjectorTests
         IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
 
         resumeMap.Map.Day = 1;
-        Player independent = resumeMap.Map.Players.GetPlayers(0);
+        Player independent = resumeMap.Map.Players[0];
         independent.PlayerType = PlayerType.Independent;
         independent.Status = PlayerStatus.Playing;
         // A saved Player.View at (26, 15) causes ResetSeatedPlayerView to compute pixel Y = 28 (height 31).
         independent.View = new MapCoordinate(X: 26, Y: 15, MapLevel: 0);
-        Player playerOne = resumeMap.Map.Players.GetPlayers(1);
+        Player playerOne = resumeMap.Map.Players[1];
         playerOne.PlayerType = PlayerType.Cpu1;
         playerOne.Status = PlayerStatus.Playing;
         resumeMap.Map.Players.Update();
@@ -1686,7 +1686,7 @@ public sealed class TokenInjectorTests
         recorded.InstallField();
         recorded.Map.Day = 2;
         recorded.Map.CurrentPlayer = PlayerId.Player1;
-        recorded.Map.Players.GetPlayers(PlayerId.Player1).PlayerType = PlayerType.Cpu3;
+        recorded.Map.Players[PlayerId.Player1].PlayerType = PlayerType.Cpu3;
         EngineFixture.Engine.Random.Seed = 123_456_789;
         recorded.Map.DefendersSeed = 123_456_789;
         using StringWriter events = new() { NewLine = "\n" };
@@ -1726,7 +1726,7 @@ public sealed class TokenInjectorTests
         replay.InstallField();
         replay.Map.Day = 2;
         replay.Map.CurrentPlayer = PlayerId.Player1;
-        replay.Map.Players.GetPlayers(PlayerId.Player1).PlayerType = PlayerType.Cpu3;
+        replay.Map.Players[PlayerId.Player1].PlayerType = PlayerType.Cpu3;
         EngineFixture.Engine.Random.Seed = 123_456_789;
         replay.Map.DefendersSeed = 123_456_789;
         using StringWriter events = new() { NewLine = "\n" };

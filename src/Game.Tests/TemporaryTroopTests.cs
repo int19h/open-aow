@@ -328,7 +328,7 @@ public sealed class TemporaryTroopTests
         GameEngine engine = EngineFixture.Engine;
         CombatPredictor predictor = new(engine);
         predictor.AddWall(WallType.Wood);
-        CombatPredictorUnit? slot = predictor.Sides[1].GetUnits(0);
+        CombatPredictorUnit? slot = predictor.Sides[1][0];
         Assert.NotNull(slot);
         Assert.NotNull(slot.Troop);
         WallCombatant wall = Assert.IsType<WallCombatant>(slot.Troop);

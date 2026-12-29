@@ -45,10 +45,10 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
             for (int playerIndex = 1, last = UI.Engine.StrategicMap.Players.Count - 1; playerIndex <= last; playerIndex++)
             {
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
-                if (playerIndex != PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) && strategicMap.Players.GetPlayers(playerIndex).Status != PlayerStatus.Terminated && strategicMap.PlayerCommunicator.PlayerCommunicationControl.Players[playerIndex].ConnectionMode == ConnectionMode.Remote)
+                if (playerIndex != PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) && strategicMap.Players[playerIndex].Status != PlayerStatus.Terminated && strategicMap.PlayerCommunicator.PlayerCommunicationControl.Players[playerIndex].ConnectionMode == ConnectionMode.Remote)
                 {
                     PlayerCommunicationSettings? player = strategicMap.PlayerCommunicator.PlayerCommunicationControl.Players[playerIndex];
-                    Player? playerLeader = strategicMap.Players.GetPlayers(playerIndex);
+                    Player? playerLeader = strategicMap.Players[playerIndex];
                     // Every player above the independents has a leader, and a leader that fell stays with his player.
                     _ = UI.ChatWindow.PlayerList.Items.AddObject(playerLeader.Leader!.HeroName, item: IntToObject(player.SystemId));
                     UI.ChatWindow.PlayerList.Selected = 0;
@@ -292,7 +292,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
             {
                 if (strategicMap.Players.FindPlayer(player) is not null)
                 {
-                    if (strategicMap.Players.GetPlayers(player).Status == PlayerStatus.Playing)
+                    if (strategicMap.Players[player].Status == PlayerStatus.Playing)
                     {
                         strategicMap.PlayerDisconnected(PlayerId.FromOriginal(player));
                     }

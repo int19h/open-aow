@@ -65,7 +65,7 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
 
         for (int i = 0; i < Units.Count; i++)
         {
-            Units.GetUnit(i).MoraleValue = persister.Narrow<sbyte>($"MoraleValues[{i}]", MoraleValues[i]);
+            Units[i].MoraleValue = persister.Narrow<sbyte>($"MoraleValues[{i}]", MoraleValues[i]);
         }
     }
 
@@ -89,10 +89,10 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
         {
             if ((selection & 1) != 0)
             {
-                Troop troop = army.Units.GetUnit(i).Copy<Troop>(Engine);
+                Troop troop = army.Units[i].Copy<Troop>(Engine);
                 troop.SetOwner(this);
                 troop.EndCreationHold();
-                Troop unit = army.Units.GetUnit(i);
+                Troop unit = army.Units[i];
                 int count = Units.Count;
                 MoraleValues[count - 1] = unit.MoraleValue;
                 for (int player = 1, lastPlayer = Engine.StrategicMap.Players.Count - 1; player <= lastPlayer; player++)

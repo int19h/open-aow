@@ -80,14 +80,14 @@ public sealed class GlobalMagicControl : EngineObject
         while (mana > 0 && Enchantments.Count != 0
             && (GateSwitches.EmulateOriginalBugs ? OriginalOutOfManaIndex(player) : CheapestPaidEnchantmentIndex(player)) is { } index)
         {
-            GlobalEnchantment enchantment = Enchantments.GetEnchantments(index);
+            GlobalEnchantment enchantment = Enchantments[index];
             int upkeep = enchantment.Upkeep;
             mana -= upkeep;
             PlayerMagicEventLog log = new(null, holder: CreationHolder())
             {
                 Player = player,
                 Mode = PlayerMagicEventLog.EventMode.OutOfMana,
-                EnchantmentName = Enchantments.GetEnchantments(index).GetName(),
+                EnchantmentName = Enchantments[index].GetName(),
             };
             EventLog.DistributeEventLog(log, execute: false);
             bool deactivated = enchantment.Deactivate(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
@@ -113,8 +113,8 @@ public sealed class GlobalMagicControl : EngineObject
         int index = Enchantments.Count - 1;
         for (int enchantmentIndex = index; enchantmentIndex >= 0; enchantmentIndex--)
         {
-            GlobalEnchantment enchantment = Enchantments.GetEnchantments(enchantmentIndex);
-            if (enchantment.PlayerIndex == player && enchantment.Upkeep < Enchantments.GetEnchantments(index).Upkeep)
+            GlobalEnchantment enchantment = Enchantments[enchantmentIndex];
+            if (enchantment.PlayerIndex == player && enchantment.Upkeep < Enchantments[index].Upkeep)
             {
                 index = enchantmentIndex;
             }
@@ -131,7 +131,7 @@ public sealed class GlobalMagicControl : EngineObject
         int lowestUpkeep = 0;
         for (int enchantmentIndex = Enchantments.Count - 1; enchantmentIndex >= 0; enchantmentIndex--)
         {
-            GlobalEnchantment enchantment = Enchantments.GetEnchantments(enchantmentIndex);
+            GlobalEnchantment enchantment = Enchantments[enchantmentIndex];
             int upkeep = enchantment.Upkeep;
             if (enchantment.PlayerIndex == player && upkeep > 0 && (index is null || upkeep < lowestUpkeep))
             {
@@ -148,9 +148,9 @@ public sealed class GlobalMagicControl : EngineObject
     {
         for (int i = Enchantments.Count - 1; i >= 0; i--)
         {
-            if (player == Enchantments.GetEnchantments(i).PlayerIndex)
+            if (player == Enchantments[i].PlayerIndex)
             {
-                _ = Enchantments.GetEnchantments(i).Remove(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
+                _ = Enchantments[i].Remove(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
             }
         }
     }
@@ -201,7 +201,7 @@ public sealed class GlobalMagicControl : EngineObject
         ActiveEnchantments = GlobalEnchantmentTypes.None;
         for (int i = Enchantments.Count - 1; i >= 0; i--)
         {
-            GlobalEnchantment enchantments = Enchantments.GetEnchantments(i);
+            GlobalEnchantment enchantments = Enchantments[i];
             ActiveEnchantments |= enchantments.EnchantmentType.ToFlag();
         }
     }
@@ -254,20 +254,20 @@ public sealed class GlobalMagicControl : EngineObject
     public bool ExecuteDispelEnchantment(PlayerId? player, int enchantmentId)
     {
         int index = IndexOfId(enchantmentId);
-        return index != -1 && Enchantments.GetEnchantments(index).Dispel(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
+        return index != -1 && Enchantments[index].Dispel(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
     }
 
     // Spells.PAS:2714
     public bool ExecuteRemoveEnchantment(PlayerId? player, int enchantmentId)
     {
         int index = IndexOfId(enchantmentId);
-        return index != -1 && Enchantments.GetEnchantments(index).Remove(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
+        return index != -1 && Enchantments[index].Remove(PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(player)));
     }
 
     // Spells.PAS:2716
     public bool RemoveEnchantment(PlayerId? player, GlobalEnchantment enchantment)
     {
-        if (!Engine.StrategicMap.Players.GetPlayers(player).IsBusy && IndexOfId(enchantment.EnchantmentId) != -1)
+        if (!Engine.StrategicMap.Players[player].IsBusy && IndexOfId(enchantment.EnchantmentId) != -1)
         {
             Verdict verdict = enchantment.CanRemove(player);
             if (verdict.IsAllowed)

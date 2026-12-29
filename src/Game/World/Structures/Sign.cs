@@ -76,14 +76,14 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
     // Sign.pas:125
     public bool CanChangeText()
     {
-        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
         return armyHexSprite is not null && (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) == (byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer);
     }
 
     // Sign.pas:134
     public bool ChangeText(PlayerId? player, DelphiStringCollection text)
     {
-        if (!Engine.StrategicMap.Players.GetPlayers(player).IsBusy && CanChangeText())
+        if (!Engine.StrategicMap.Players[player].IsBusy && CanChangeText())
         {
             UpdateSignTokenEvent tokenEvent = new(null) { Holder = CreationHolder(), Location = new MapCoordinate(HexX, HexY, HexLevel) };
             tokenEvent.Text.Assign(text);

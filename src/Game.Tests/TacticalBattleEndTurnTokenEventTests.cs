@@ -31,7 +31,7 @@ public sealed class TacticalBattleEndTurnTokenEventTests
             AudioHost.SoundSystem = null;
             strategicMap = new StrategicMap(null, holder: EngineFixture.Engine);
             EngineFixture.SetMap(strategicMap);
-            Player? independentPlayer = strategicMap.Players.GetPlayers(0);
+            Player? independentPlayer = strategicMap.Players.FindPlayer(0);
             Assert.NotNull(independentPlayer);
             independentPlayer.PlayerType = PlayerType.Cpu1;
             TokenManager manager = strategicMap.TokenManager ?? throw new InvalidOperationException("The map has no token manager.");
@@ -54,7 +54,7 @@ public sealed class TacticalBattleEndTurnTokenEventTests
 
             Assert.Empty(battle.CombatData.TurnOrder);
             Assert.Equal((byte)2, actual: battle.CombatData.TurnOrderDefault);
-            CombatUnit loadedUnit = Assert.IsType<CombatUnit>(battle.CombatData.GetObjects(0));
+            CombatUnit loadedUnit = Assert.IsType<CombatUnit>(battle.CombatData[0]);
             Assert.Equal(new CombatPlayerId(2), actual: loadedUnit.CombatPlayer);
             // The loaded unit has no troop, so it is not enabled. A live troop makes the end-turn
             // search stop on combat player 2, which is the stored default.

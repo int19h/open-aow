@@ -37,7 +37,7 @@ public class GamePack : EngineNode, IChildList<GamePackChild>
 
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only the kinds of HSSetChild, so the read never fails. The list has no empty slots.
-    public GamePackChild this[int index] => GamePackChild.Of(GetChild(index)!);
+    public new GamePackChild this[int index] => GamePackChild.Of(GetChild(index)!);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is ResourceCollection or MapObjectResourceTerrainControl or ControlStyleObject;
 

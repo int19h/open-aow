@@ -81,7 +81,7 @@ public class CityTargetSpell : Spell
     {
         bool playSound = false;
         int hexLevel = targetCity.HexLevel;
-        MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(hexLevel);
+        MapLevel level = Engine.StrategicMap.MapContainer[hexLevel];
         int hexY = targetCity.HexY;
         int hexX = targetCity.HexX;
         HexNumberWalkData walk = new(hexX, hexY, radius: 0);
@@ -162,7 +162,7 @@ public class CityTargetSpell : Spell
     // CitySpells.pas:359
     public virtual bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
-        if (Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (Engine.StrategicMap.Players[source.Player].IsBusy)
         {
             return false;
         }
@@ -218,7 +218,7 @@ public class CityTargetSpell : Spell
     public bool ValidateTarget(TargetSelectionControl targetSelection, sbyte x, sbyte y, sbyte mapLevel)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        MapLevel level = strategicMap.MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = strategicMap.MapContainer[mapLevel];
         if (_source is { IsInPlay: true } source && x >= 0 && y >= 0 && x < level.Width && y < level.Height)
         {
             MapField field = level.GetField(x, y);

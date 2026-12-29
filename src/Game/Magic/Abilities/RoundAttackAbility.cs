@@ -48,7 +48,7 @@ public class RoundAttackAbility : TouchAbility
         for (int i = combat.Sides[(int)target.Side].Count - 1; i >= 0; i--)
         {
             CombatSideIndex side = target.Side;
-            other = combat.Sides[(int)side].GetObjects(i);
+            other = combat.Sides[(int)side][i];
             if (other != target && other.IsEnabled && other.Position >>> 4 == target.Position >>> 4 && (!other.GetAbilityEnabled(AbilityId.Flying) || source.GetAbilityEnabled(AbilityId.Flying)) && !source.FastBattleWallInBetween(other.Position) && other.FastBattleRoundDistance() <= combat.Round - 1 && (damageTypes & ~other.ImmunityTypes) != DamageTypes.None)
             {
                 _ = targets.Add(other);
@@ -130,7 +130,7 @@ public class RoundAttackAbility : TouchAbility
             {
                 // { Preserve the original saved registers. }
                 CombatSideIndex side = defender.Side;
-                CombatObject target = combat.Sides[(int)side].GetObjects(i);
+                CombatObject? target = combat.Sides[(int)side][i];
                 // { Original tests Defender's flying ability here, rather than Target's. }
                 if (target != defender && target.IsEnabled && target.Position >>> 4 == defender.Position >>> 4 && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)) && !attacker.FastBattleWallInBetween(target.Position) && target.FastBattleRoundDistance() <= combat.RoundDistance && (damageTypes & ~target.ImmunityTypes) != DamageTypes.None)
                 {

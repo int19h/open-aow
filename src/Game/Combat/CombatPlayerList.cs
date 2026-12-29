@@ -9,7 +9,7 @@ public sealed class CombatPlayerList(CustomNode? owner) : OwningNode(owner), ICh
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a CombatPlayer, so the cast never fails.
-    public CombatPlayer this[int index] => GetChild<CombatPlayer>(index);
+    public new CombatPlayer this[int index] => GetChild<CombatPlayer>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is CombatPlayer;
 

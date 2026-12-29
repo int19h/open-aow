@@ -10,15 +10,11 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a MoveSettings, so the cast never fails.
-    public MoveSettings this[int index] => GetChild<MoveSettings>(index);
+    public new MoveSettings this[int index] => GetChild<MoveSettings>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is MoveSettings;
 
     int IChildSink<MoveSettings>.AddChild(MoveSettings child) => AddChild(child);
-
-    // Structur.PAS:4040
-    // inherited FChildren
-    public MoveSettings GetMoveSettings(int index) => this[index];
 
     // Structur.PAS:4045. The place of the next move without a valid end, and null when every move has one.
     public int? GetNoneValidMove()
@@ -51,7 +47,7 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
     {
         for (int i = Count - 1; i >= 0; i--)
         {
-            MoveSettings settings = GetMoveSettings(i);
+            MoveSettings settings = this[i];
             settings.MovePosition = settings.Path.MovePointsToPosition(settings.MovePoints);
             settings.Valid = settings.Path.Count == 0 || settings.MovePosition == settings.Path.Count - 1;
         }
@@ -60,18 +56,18 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
         {
             if (validate(this, index))
             {
-                GetMoveSettings(index).Valid = true;
+                this[index].Valid = true;
                 for (int otherIndex = 0, last = Count - 1; otherIndex <= last; otherIndex++)
                 {
                     if (index != otherIndex)
                     {
-                        MapCoordinate moveLocation = GetMoveSettings(index).MoveLocation;
-                        MapCoordinate otherMoveLocation = GetMoveSettings(otherIndex).MoveLocation;
+                        MapCoordinate moveLocation = this[index].MoveLocation;
+                        MapCoordinate otherMoveLocation = this[otherIndex].MoveLocation;
                         if (moveLocation == otherMoveLocation)
                         {
-                            if (GetMoveSettings(index).MovePrio < GetMoveSettings(otherIndex).MovePrio)
+                            if (this[index].MovePrio < this[otherIndex].MovePrio)
                             {
-                                GetMoveSettings(otherIndex).Valid = false;
+                                this[otherIndex].Valid = false;
                             }
                         }
                     }
@@ -79,11 +75,11 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
             }
             else
             {
-                MoveSettings moveSettings = GetMoveSettings(index);
+                MoveSettings moveSettings = this[index];
                 moveSettings.MovePosition += 1;
-                MoveSettings settingsForPosition = GetMoveSettings(index);
-                MoveSettings settingsForPath = GetMoveSettings(index);
-                GetMoveSettings(index).Valid = settingsForPosition.MovePosition == settingsForPath.Path.Count - 1;
+                MoveSettings settingsForPosition = this[index];
+                MoveSettings settingsForPath = this[index];
+                this[index].Valid = settingsForPosition.MovePosition == settingsForPath.Path.Count - 1;
             }
         }
     }

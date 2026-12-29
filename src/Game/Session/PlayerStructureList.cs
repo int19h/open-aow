@@ -18,7 +18,4 @@ public sealed class PlayerStructureList(CustomNode? owner) : ObservableEventList
 
     // Only the list of the structures that a player owns names him.
     public Player? Player { get; init; }
-
-    // Player.PAS:1
-    public PlayerStructure GetStructure(int index) => this[index];
 }

@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
@@ -180,7 +181,7 @@ public sealed class ObjectLifetimeTests
         WeakReference particle;
         try
         {
-            Assert.Null(control[SpellId.EarthMastery].CastImages.GetImageSequence(0));
+            Assert.Null(control[SpellId.EarthMastery].CastImages.ItemOrNull(0));
             particle = ShowParticle();
         }
         finally

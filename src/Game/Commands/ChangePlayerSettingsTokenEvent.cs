@@ -26,7 +26,7 @@ public class ChangePlayerSettingsTokenEvent(CustomNode? owner) : TokenEvent(owne
     // MoveT.PAS:1898
     public override ExecuteResult Execute(TokenExecutor executor)
     {
-        Engine.StrategicMap.Players.GetPlayers(Player).Settings = Settings;
+        Engine.StrategicMap.Players[Player].Settings = Settings;
         return ExecuteResult.Done;
     }
 }

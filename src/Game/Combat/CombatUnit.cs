@@ -1,6 +1,7 @@
 // Translated from AoWE.pas.
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Draw;
@@ -12,6 +13,7 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
 using Aow.Rtl.Host;
+
 namespace Aow.Game.Combat;
 
 // Troop. Party. Disabled. WallCombatFeaturesValue. Inherited: FID.
@@ -85,10 +87,9 @@ public class CombatUnit : CombatObject
             AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
             AbilityDamageValues values = default;
             int abilityValue;
-            Ability? ability;
             for (int i = abilities.Count - 1; i >= 0; i--)
             {
-                ability = abilities.GetAbility(i);
+                Ability ability = abilities[i]!;
                 if (troop.GetAbilityEnabled(ability.AbilityId))
                 {
                     values = ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: values);
@@ -115,7 +116,7 @@ public class CombatUnit : CombatObject
 
             if (troop.GetAbilityEnabled(AbilityId.SpellCasting))
             {
-                ability = Engine.GamePack.AbilityControl[AbilityId.SpellCasting];
+                Ability ability = Engine.GamePack.AbilityControl[AbilityId.SpellCasting];
                 values = ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: values);
                 if (values.SourceDamage > 0)
                 {
@@ -196,7 +197,7 @@ public class CombatUnit : CombatObject
     internal virtual int ExecuteDispelledSummonDamageCore(int damage) => ExecuteDamage(damage);
 
     // Combat.pas:1142
-    public override bool GetLocked() => Troop.GetAbilityEnabled(AbilityId.Frozen) || Troop.GetAbilityEnabled(AbilityId.Webbed) || Troop.GetAbilityEnabled(AbilityId.Stunned) || Troop.GetAbilityEnabled(AbilityId.Entangled) || Troop.GetAbilityEnabled(AbilityId.TurnedUndead);
+    public override bool IsLocked() => Troop.GetAbilityEnabled(AbilityId.Frozen) || Troop.GetAbilityEnabled(AbilityId.Webbed) || Troop.GetAbilityEnabled(AbilityId.Stunned) || Troop.GetAbilityEnabled(AbilityId.Entangled) || Troop.GetAbilityEnabled(AbilityId.TurnedUndead);
 
     // Combat.pas:1459
     public override int GetAttack() => Troop.GetAttack();
@@ -316,7 +317,7 @@ public class CombatUnit : CombatObject
         if (Disabled && combatObject is CombatUnit combatUnit)
         {
             Troop? troop = combatUnit.TroopOrNull;
-            if (troop is not null && troop.GetTransporter() && combatUnit.Position >>> 4 == Position >>> 4)
+            if (troop is not null && troop.IsTransporter() && combatUnit.Position >>> 4 == Position >>> 4)
             {
                 DestroyObject();
             }
@@ -343,12 +344,12 @@ public class CombatUnit : CombatObject
             {
                 if ((Position & 0xF) <= 7)
                 {
-                    party = Combat.CombatData.Parties.GetParty((byte)(Position >>> 4));
+                    party = Combat.CombatData.Parties.ItemOrNull((byte)(Position >>> 4));
                     if (party is not null && party.PlayerIndex == CombatPlayer)
                     {
                         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
                         ArmyHexSprite? placed;
-                        if (Engine.StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus == GameOverStatus.Lost)
+                        if (Engine.StrategicMap.Players[playerNumber].GameOverStatus == GameOverStatus.Lost)
                         {
                             placed = Troop.Place(party.Location.X, party.Location.Y, mapLevel: party.Location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
                         }
@@ -367,13 +368,13 @@ public class CombatUnit : CombatObject
             }
             else
             {
-                party = (Position & 0xF) <= 7 ? Combat.CombatData.Parties.GetParty((byte)(Position >>> 4)) : null;
+                party = (Position & 0xF) <= 7 ? Combat.CombatData.Parties.ItemOrNull((byte)(Position >>> 4)) : null;
 
                 if (party is null || party.Location.IsPlaced)
                 {
                     sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
                     ArmyHexSprite? placed;
-                    if (Engine.StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus == GameOverStatus.Lost)
+                    if (Engine.StrategicMap.Players[playerNumber].GameOverStatus == GameOverStatus.Lost)
                     {
                         placed = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, mapLevel: Combat.CombatData.Location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.ScanArea);
                     }
@@ -434,22 +435,22 @@ public class CombatUnit : CombatObject
         {
             case 0:
                 int unitGraphicsResourceIndex = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? unitGraphicsResource = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex);
+                UnitGraphicsResource? unitGraphicsResource = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex];
                 _ = unitGraphicsResource.SfxLibraries[2].Play(0);
                 break;
             case 1:
                 int resourceIndex = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? fUnitGraphicsResourcesUnitGraphicsResource = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(resourceIndex);
+                UnitGraphicsResource? fUnitGraphicsResourcesUnitGraphicsResource = Engine.GamePack.UnitGraphicsResources[resourceIndex];
                 _ = fUnitGraphicsResourcesUnitGraphicsResource.SfxLibraries[2].Play(1);
                 break;
             case 2:
                 int unitGraphicsResourceIndex2 = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? unitGraphicsResource2 = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex2);
+                UnitGraphicsResource? unitGraphicsResource2 = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex2];
                 _ = unitGraphicsResource2.SfxLibraries[3].Play(0);
                 break;
             case 3:
                 int unitGraphicsResourceIndex3 = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? unitGraphicsResource3 = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex3);
+                UnitGraphicsResource? unitGraphicsResource3 = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex3];
                 _ = unitGraphicsResource3.SfxLibraries[4].Play(0);
                 break;
             default:
@@ -763,7 +764,7 @@ public class CombatUnit : CombatObject
         if (Status.Contains(CombatObjectStatuses.Activated))
         {
             // As in the original the party of an active unit is read without a test.
-            party = Combat.CombatData.Parties.GetParty((byte)(Position >>> 4));
+            party = Combat.CombatData.Parties.ItemOrNull((byte)(Position >>> 4));
             if (CombatPlayer != party!.PlayerIndex || Status.Contains(CombatObjectStatuses.Destroyed) || TroopOrNull is { IsRetired: true })
             {
                 party = null;

@@ -39,7 +39,7 @@ public class PassiveAIGroup : AIGroup, IAIGroupClass
         {
             for (int i = units.Count - 1; i >= 0; i--)
             {
-                Troop troop = units.GetUnit(i);
+                Troop troop = units[i];
                 if (selector.Defenders.IndexOf(troop) == -1)
                 {
                     _ = recruitable.AddUnit(troop);

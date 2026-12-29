@@ -69,7 +69,7 @@ public class FireMastery : GlobalEnchantmentSpell
     {
         int chance = Engine.AnimationDetail switch { 0 => 2, 2 => 5, _ => 3 };
         StrategicMap? map = Engine.StrategicMap;
-        MapLevel level = map.MapContainer.GetMapLevel(map.ViewMapLevel);
+        MapLevel level = map.MapContainer[map.ViewMapLevel];
         int maxX = map.ViewHexX + map.ViewWidthHex - 1, maxY = map.ViewHexY + map.ViewHeightHex - 1;
         for (int x = map.ViewHexX; x <= maxX; x++)
         {

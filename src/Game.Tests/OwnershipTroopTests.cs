@@ -1,4 +1,5 @@
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Formats.Schema;
@@ -119,7 +120,7 @@ public sealed class OwnershipTroopTests
         Assert.Same(first, army.Units[0]);
         Assert.Null(army.Units[1]);
         Assert.Null(army.Units[2]);
-        Assert.Same(second, army.Units.GetUnit(3));
+        Assert.Same(second, army.Units.GetUnitOrNull(3));
         IOwner<EngineObject> read = army;
         Assert.Same(second, read[3]);
         node.Dispose();
@@ -293,7 +294,7 @@ public sealed class OwnershipTroopTests
         Assert.Same(stored, library.GetChild(0));
         Assert.Same(library, library.Heroes.Holder);
         Assert.Same(stored, library.Heroes.FindHero(3));
-        Assert.Same(stored, library.Heroes.GetHero(0));
+        Assert.Same(stored, library.Heroes.GetHeroOrNull(0));
         Assert.Null(library.Heroes.GetHeroOrNull(1));
         Assert.Null(stored.ArmyOwner);
         Assert.Null(stored.UnitHolder);
@@ -303,7 +304,7 @@ public sealed class OwnershipTroopTests
         Assert.Null(referenced.Owner);
         Assert.True(referenced.Owner is not HeroLibrary);
         Assert.Same(referenced, list.Heroes[0]);
-        Assert.Same(referenced, list.GetHero(0));
+        Assert.Same(referenced, list.ItemOrNull(0));
         Assert.Same(list, list.Heroes.Holder);
     }
 

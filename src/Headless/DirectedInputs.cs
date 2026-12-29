@@ -140,7 +140,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         {
             for (int i = 1; i < map.Players.Count; i++)
             {
-                if (map.Players.GetPlayers(i).Leader is Leader hero && !hero.HeroStatus.Contains(HeroStatuses.Died))
+                if (map.Players[i].Leader is Leader hero && !hero.HeroStatus.Contains(HeroStatuses.Died))
                 {
                     _livingLeaders.Add((i, hero.UnitId));
                 }
@@ -160,17 +160,17 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
 
         if (spell is SpellId globalSpell)
         {
-            Act("research-spell", alwaysMarks: true, outsideStream: true, action: () => _ = map.Players.GetPlayers(_caster).MagicControl.ExecuteSpellResearched(globalSpell));
+            Act("research-spell", alwaysMarks: true, outsideStream: true, action: () => _ = map.Players[_caster].MagicControl.ExecuteSpellResearched(globalSpell));
             Act("cast-global", alwaysMarks: true, outsideStream: true, action: CastGlobal);
         }
 
         if (dispel is SpellId dispelSpell && dispelSpellObject is not null)
         {
             _dispeller = SelectDispeller();
-            _dispellerLevel = (byte)map.Players.GetPlayers(_dispeller).Leader!.Level; // SelectDispeller takes a player with a leader.
+            _dispellerLevel = (byte)map.Players[_dispeller].Leader!.Level; // SelectDispeller takes a player with a leader.
             _baseMana = dispelSpellObject.BaseManaCost;
             _researchCost = dispelSpellObject.ResearchCost;
-            Act("research-spell", alwaysMarks: true, outsideStream: true, action: () => _ = map.Players.GetPlayers(_dispeller).MagicControl.ExecuteSpellResearched(dispelSpell));
+            Act("research-spell", alwaysMarks: true, outsideStream: true, action: () => _ = map.Players[_dispeller].MagicControl.ExecuteSpellResearched(dispelSpell));
         }
     }
 
@@ -197,7 +197,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         {
             for (int i = 1; i < map.Players.Count; i++)
             {
-                if (map.Players.GetPlayers(i).Leader is Leader hero && !hero.HeroStatus.Contains(HeroStatuses.Died))
+                if (map.Players[i].Leader is Leader hero && !hero.HeroStatus.Contains(HeroStatuses.Died))
                 {
                     _livingLeaders.Add((i, hero.UnitId));
                 }
@@ -212,7 +212,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         if (dispel is not null && dispelSpellObject is not null)
         {
             _dispeller = SelectDispeller();
-            _dispellerLevel = (byte)map.Players.GetPlayers(_dispeller).Leader!.Level; // SelectDispeller takes a player with a leader.
+            _dispellerLevel = (byte)map.Players[_dispeller].Leader!.Level; // SelectDispeller takes a player with a leader.
             _baseMana = dispelSpellObject.BaseManaCost;
             _researchCost = dispelSpellObject.ResearchCost;
         }
@@ -238,14 +238,14 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
                 if (spell is SpellId globalSpell && !_replayedCasterResearch)
                 {
                     _replayedCasterResearch = true;
-                    Act("research-spell", alwaysMarks: true, outsideStream: true, action: () => _ = map.Players.GetPlayers(_caster).MagicControl.ExecuteSpellResearched(globalSpell));
+                    Act("research-spell", alwaysMarks: true, outsideStream: true, action: () => _ = map.Players[_caster].MagicControl.ExecuteSpellResearched(globalSpell));
                     return true;
                 }
 
                 if (dispel is SpellId dispelSpell && !_replayedDispellerResearch)
                 {
                     _replayedDispellerResearch = true;
-                    Act("research-spell", alwaysMarks: true, outsideStream: true, action: () => _ = map.Players.GetPlayers(_dispeller).MagicControl.ExecuteSpellResearched(dispelSpell));
+                    Act("research-spell", alwaysMarks: true, outsideStream: true, action: () => _ = map.Players[_dispeller].MagicControl.ExecuteSpellResearched(dispelSpell));
                     return true;
                 }
 
@@ -407,13 +407,13 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             return;
         }
 
-        _manaAfterDispel = map.Players.GetPlayers(_watchPlayer).MagicControl.Mana;
+        _manaAfterDispel = map.Players[_watchPlayer].MagicControl.Mana;
     }
 
     private void ObserveDispel()
     {
         _watchMana = false;
-        int after = _manaAfterDispel ?? map.Players.GetPlayers(_watchPlayer).MagicControl.Mana;
+        int after = _manaAfterDispel ?? map.Players[_watchPlayer].MagicControl.Mana;
         bool gone = !HasEnchantment(_watchEnchantment);
         if (gone)
         {
@@ -443,7 +443,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
 
     private void Dispel()
     {
-        Player player = map.Players.GetPlayers(_dispeller);
+        Player player = map.Players[_dispeller];
         Leader? hero = player.Leader;
         if (hero is null || hero.HeroStatus.Contains(HeroStatuses.Died))
         {
@@ -537,7 +537,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
     // target is in reach. The input stops when the leader is dead or the target is gone.
     private void AttackWithLeader(LeaderAttackTarget target)
     {
-        Player player = map.Players.GetPlayers(target.Player);
+        Player player = map.Players[target.Player];
         Leader? hero = player.Leader;
         if (hero is null || hero.HeroStatus.Contains(HeroStatuses.Died))
         {
@@ -563,7 +563,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
             return;
         }
 
-        if (ArmyOf(unit, owner: map.Players.GetPlayers(unit.Player)) is not Army targetArmy)
+        if (ArmyOf(unit, owner: map.Players[unit.Player]) is not Army targetArmy)
         {
             _attackDone = true;
             AttackRequests.Add(new { target_off_map = true });
@@ -571,7 +571,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         }
 
         int slot = army.Units.IndexOf(hero);
-        ArmyHexSprite? sprite = army.GetArmyHexSprite();
+        ArmyHexSprite? sprite = army.FindArmyHexSprite();
         MapCoordinate here = army.Location;
         MapCoordinate there = targetArmy.Location;
         bool busy = player.IsBusy;
@@ -608,7 +608,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         ArmyCollection armies = owner.Armies;
         for (int i = 0; i < armies.Count; i++)
         {
-            Army army = armies.GetArmy(i);
+            Army army = armies[i];
             if (army.Units.IndexOf(troop) >= 0)
             {
                 return army;
@@ -620,7 +620,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
 
     private void EndEnchantment()
     {
-        Player player = map.Players.GetPlayers(_caster);
+        Player player = map.Players[_caster];
         Leader? hero = player.Leader;
         if (hero is null || hero.HeroStatus.Contains(HeroStatuses.Died))
         {
@@ -668,12 +668,12 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
 
     // Both selections read the level of a leader that the filter above has seen.
     private int SelectCaster() => Enumerable.Range(1, count: map.Players.Count - 1)
-        .Where(playerNumber => map.Players.GetPlayers(playerNumber).Leader is not null)
-        .OrderBy(playerNumber => (byte)map.Players.GetPlayers(playerNumber).Leader!.Level).ThenBy(playerNumber => playerNumber).Last();
+        .Where(playerNumber => map.Players[playerNumber].Leader is not null)
+        .OrderBy(playerNumber => (byte)map.Players[playerNumber].Leader!.Level).ThenBy(playerNumber => playerNumber).Last();
 
     private int SelectDispeller() => Enumerable.Range(1, count: map.Players.Count - 1)
-        .Where(playerNumber => playerNumber != _caster && map.Players.GetPlayers(playerNumber).Leader is Leader hero && !hero.HeroStatus.Contains(HeroStatuses.Died))
-        .OrderBy(playerNumber => (byte)map.Players.GetPlayers(playerNumber).Leader!.Level).ThenBy(playerNumber => -playerNumber).Last();
+        .Where(playerNumber => playerNumber != _caster && map.Players[playerNumber].Leader is Leader hero && !hero.HeroStatus.Contains(HeroStatuses.Died))
+        .OrderBy(playerNumber => (byte)map.Players[playerNumber].Leader!.Level).ThenBy(playerNumber => -playerNumber).Last();
 
     private GlobalEnchantment? ForeignEnchantment(int playerNumber)
     {
@@ -681,7 +681,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         GlobalEnchantmentList list = map.GlobalMagicControl.Enchantments;
         for (int i = 0; i < list.Count; i++)
         {
-            GlobalEnchantment entry = list.GetEnchantments(i);
+            GlobalEnchantment entry = list[i];
             if (entry.PlayerIndex != id)
             {
                 return entry;
@@ -697,7 +697,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         GlobalEnchantmentList list = map.GlobalMagicControl.Enchantments;
         for (int i = 0; i < list.Count; i++)
         {
-            GlobalEnchantment entry = list.GetEnchantments(i);
+            GlobalEnchantment entry = list[i];
             if (entry.PlayerIndex == id)
             {
                 return entry;
@@ -712,7 +712,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         GlobalEnchantmentList list = map.GlobalMagicControl.Enchantments;
         for (int i = 0; i < list.Count; i++)
         {
-            if (list.GetEnchantments(i).EnchantmentId == id)
+            if (list[i].EnchantmentId == id)
             {
                 return true;
             }
@@ -723,7 +723,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
 
     private void CastGlobal()
     {
-        Player player = map.Players.GetPlayers(_caster);
+        Player player = map.Players[_caster];
         Leader? hero = player.Leader;
         if (hero is null || hero.HeroStatus.Contains(HeroStatuses.Died))
         {
@@ -759,7 +759,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         ItemControl control = map.ItemControl;
         for (int index = 1; index < map.Players.Count; index++)
         {
-            Leader? hero = map.Players.GetPlayers(index).Leader;
+            Leader? hero = map.Players[index].Leader;
             if (hero is null)
             {
                 continue;

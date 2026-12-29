@@ -47,7 +47,7 @@ public partial class PowerNode : PlayerStructure
         base.Activate();
         if (Player is not null)
         {
-            _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
+            _ = Engine.StrategicMap.Players[Player].MagicControl.RegisterPowerSource(_powerSource);
         }
     }
 
@@ -56,7 +56,7 @@ public partial class PowerNode : PlayerStructure
     {
         if (Player is not null)
         {
-            _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
+            _ = Engine.StrategicMap.Players[Player].MagicControl.UnregisterPowerSource(_powerSource);
         }
 
         base.Deactivate();
@@ -105,7 +105,7 @@ public partial class PowerNode : PlayerStructure
                     {
                         if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: Engine))
                         {
-                            priority = 50 - (Engine.StrategicMap.Players.GetPlayers(info.Player).Income / 2);
+                            priority = 50 - (Engine.StrategicMap.Players[info.Player].Income / 2);
                             if (priority < 25)
                             {
                                 priority = 25;
@@ -149,13 +149,13 @@ public partial class PowerNode : PlayerStructure
             {
                 if (Player is not null)
                 {
-                    _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
+                    _ = Engine.StrategicMap.Players[Player].MagicControl.UnregisterPowerSource(_powerSource);
                 }
 
                 base.SetPlayer(player);
                 if (Player is not null)
                 {
-                    _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
+                    _ = Engine.StrategicMap.Players[Player].MagicControl.RegisterPowerSource(_powerSource);
                 }
             }
             else

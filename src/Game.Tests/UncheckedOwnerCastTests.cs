@@ -195,7 +195,7 @@ public sealed class UncheckedOwnerCastTests
     public void DisjunctionWardAndCheatRunForANonHero()
     {
         using MapScope scope = new();
-        Player player = scope.Map.Players.GetPlayers(1);
+        Player player = scope.Map.Players[1];
         player.PlayerType = PlayerType.Human;
         player.MagicControl.CheatEnabled = true;
         Troop troop = new(null) { Holder = EngineFixture.Engine, UnitId = 42, Player = PlayerId.Player1 };
@@ -215,6 +215,6 @@ public sealed class UncheckedOwnerCastTests
 
         scope.Map.GlobalMagicControl.ActiveEnchantments = GlobalEnchantmentTypes.None;
         Assert.True(caster.CanCast().IsAllowed);
-        Assert.True(caster.GetEnoughMana());
+        Assert.True(caster.HasEnoughMana());
     }
 }

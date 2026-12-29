@@ -757,7 +757,7 @@ public sealed class FileDialogPreviewErrorTests
         map.ConnectionType = PlayerConnectionType.Email;
         map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Email);
         _ = Assert.IsType<PbemPlayerControl>(map.PlayerControl);
-        Player player = map.Players.GetPlayers(PlayerId.Independent);
+        Player player = map.Players[PlayerId.Independent];
         player.Status = PlayerStatus.Playing;
         player.PbemSettings.Status = PbemPlayerStatuses.Playing;
         map.FileName = "bad\u0000.asg";
@@ -1705,8 +1705,8 @@ public sealed class FileDialogPreviewErrorTests
         EngineFixture.Engine.Registry = new GameSettings();
         try
         {
-            EngineFixture.Engine.Registry.SetLocalEmailAddress("ada@example.test");
-            Assert.Contains("ada@example.test", EngineFixture.Engine.Registry.GetLocalEmailAddress(), comparisonType: StringComparison.Ordinal);
+            EngineFixture.Engine.Registry.WriteLocalEmailAddress("ada@example.test");
+            Assert.Contains("ada@example.test", EngineFixture.Engine.Registry.ReadLocalEmailAddress(), comparisonType: StringComparison.Ordinal);
             int shownPbem = run.Shown.Count;
             Exception? pbemError = Record.Exception(pbem.NewPBEMGameBtnClick);
             Assert.True(run.Shown.Count > shownPbem);

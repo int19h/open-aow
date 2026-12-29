@@ -69,8 +69,8 @@ public sealed class UnitIndexList
     {
         // UnitRes.PAS:256 tests the first item twice.
         Assert(unitResources.GetUnitResourceOrNull(leftUnitIndex) is not null, message: "Undefined UnitResource Used!", file: "UnitRes.PAS", line: 256);
-        UnitResource rightResource = unitResources.GetUnitResource(rightUnitIndex);
-        UnitResource leftResource = unitResources.GetUnitResource(leftUnitIndex);
+        UnitResource rightResource = unitResources[rightUnitIndex];
+        UnitResource leftResource = unitResources[leftUnitIndex];
         return rightResource.Level - leftResource.Level;
     }
 }

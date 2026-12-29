@@ -1,4 +1,5 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Units;
@@ -11,7 +12,7 @@ public sealed class CombatPartyList(CustomNode? owner) : OwningNode(owner), IChi
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a CombatParty, so the cast never fails.
-    public CombatParty this[int index] => GetChild<CombatParty>(index);
+    public new CombatParty this[int index] => GetChild<CombatParty>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is CombatParty;
 
@@ -39,7 +40,7 @@ public sealed class CombatPartyList(CustomNode? owner) : OwningNode(owner), IChi
     public CombatParty CreateParty(Battle combat, byte position, CombatPlayerId combatPlayerIndex, int x, int y, int mapLevel, Army? army)
     {
         CombatParty party;
-        if (GetParty(position) is null)
+        if (this.ItemOrNull(position) is null)
         {
             party = new CombatParty(null)
             {
@@ -66,9 +67,6 @@ public sealed class CombatPartyList(CustomNode? owner) : OwningNode(owner), IChi
 
         return party;
     }
-
-    // Combat2.pas:96
-    public CombatParty? GetParty(byte position) => position < Count ? this[position] : null;
 
     // Combat2.pas:99
     public void Activate(Battle combat)

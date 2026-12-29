@@ -21,7 +21,7 @@ public partial class PrisonersJoinEventLog(CustomNode? owner, EngineObject holde
     {
         StrategicMap strategicMap = Engine.StrategicMap;
         Dungeon? dungeon = strategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindOwnedChild<Dungeon>(Dungeon.ClassId);
-        if (dungeon is not null && !strategicMap.Players.GetPlayers(Player).IsBusy)
+        if (dungeon is not null && !strategicMap.Players[Player].IsBusy)
         {
             StructureTokenEvent tokenEvent = dungeon.CreateTokenEvent();
             dungeon.SetupTokenEvent(tokenEvent);
@@ -45,15 +45,15 @@ public partial class PrisonersJoinEventLog(CustomNode? owner, EngineObject holde
         {
             for (int i = 0, last = dungeon.Prisoners.Units.Count - 1; i <= last; i++)
             {
-                UnitType unitType = dungeon.Prisoners.Units.GetUnit(i).UnitType;
+                UnitType unitType = dungeon.Prisoners.Units[i].UnitType;
                 if (unitType is UnitType.Humanoid or UnitType.Creature)
                 {
-                    int index = dungeon.Prisoners.Units.GetUnit(i).UnitGraphicsResourceIndex;
+                    int index = dungeon.Prisoners.Units[i].UnitGraphicsResourceIndex;
                     if (Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResourceOrNull(index) is not null)
                     {
                         // The sample is presentation: it comes from the sound generator (issue 417).
                         int random = SoundRandom.Pick(15);
-                        UnitGraphicsResource? unitGraphicsResource = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(index);
+                        UnitGraphicsResource? unitGraphicsResource = Engine.GamePack.UnitGraphicsResources[index];
                         _ = unitGraphicsResource.SfxLibraries[3].Play(0, volume: 100, looped: false, delay: random, panning: SamplePanning.Center, callback: null);
                     }
                 }

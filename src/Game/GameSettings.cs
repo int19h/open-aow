@@ -144,7 +144,7 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:250
-    public Rect GetRectangle(int index)
+    public Rect ReadRectangle(int index)
     {
         Rect result;
         if (index >= 0)
@@ -161,7 +161,7 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:260
-    public void SetRectangle(int index, Rect rectangle)
+    public void WriteRectangle(int index, Rect rectangle)
     {
         if (index >= 0)
         {
@@ -170,7 +170,7 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:280
-    public string GetString(int index)
+    public string ReadString(int index)
     {
         string result = "";
         if (index >= 0)
@@ -186,7 +186,7 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:287
-    public void SetString(int index, string value)
+    public void WriteString(int index, string value)
     {
         if (index >= 0)
         {
@@ -198,7 +198,7 @@ public sealed partial class GameSettings : DelphiRegistry
     public bool Developer => false;
 
     // AoWReg.pas:329
-    public bool GetSkipIntro()
+    public bool ReadSkipIntro()
     {
         bool result = false;
         Boolean("General", name: "Skip Intro", value: ref result, mode: ReadWriteMode.Read);
@@ -206,10 +206,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:335
-    public void SetSkipIntro(bool enabled) => Boolean("General", name: "Skip Intro", value: ref enabled, mode: ReadWriteMode.Write);
+    public void WriteSkipIntro(bool enabled) => Boolean("General", name: "Skip Intro", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:340
-    public int GetDisplayMode()
+    public int ReadDisplayMode()
     {
         int result = 1;
         Int32("Video", "Display Mode", ref result, mode: ReadWriteMode.Read);
@@ -217,10 +217,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:346
-    public void SetDisplayMode(int displayMode) => Int32("Video", "Display Mode", ref displayMode, mode: ReadWriteMode.Write);
+    public void WriteDisplayMode(int displayMode) => Int32("Video", "Display Mode", ref displayMode, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:351
-    public int GetDisplayWidth()
+    public int ReadDisplayWidth()
     {
         int result = 640;
         Int32("Video", "Display Width", ref result, mode: ReadWriteMode.Read);
@@ -228,10 +228,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:357
-    public void SetDisplayWidth(int width) => Int32("Video", "Display Width", ref width, mode: ReadWriteMode.Write);
+    public void WriteDisplayWidth(int width) => Int32("Video", "Display Width", ref width, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:362
-    public int GetDisplayHeight()
+    public int ReadDisplayHeight()
     {
         int result = 480;
         Int32("Video", "Display Height", ref result, mode: ReadWriteMode.Read);
@@ -239,10 +239,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:368
-    public void SetDisplayHeight(int height) => Int32("Video", "Display Height", ref height, mode: ReadWriteMode.Write);
+    public void WriteDisplayHeight(int height) => Int32("Video", "Display Height", ref height, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:384
-    public bool GetAllowResolutionSwitches()
+    public bool ReadAllowResolutionSwitches()
     {
         bool result = false;
         Boolean("Video", name: "Allow Resolution Switches", value: ref result, mode: ReadWriteMode.Read);
@@ -250,10 +250,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:390
-    public void SetAllowResolutionSwitches(bool enabled) => Boolean("Video", name: "Allow Resolution Switches", value: ref enabled, mode: ReadWriteMode.Write);
+    public void WriteAllowResolutionSwitches(bool enabled) => Boolean("Video", name: "Allow Resolution Switches", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:395
-    public bool GetDebugMode()
+    public bool ReadDebugMode()
     {
         bool result = false;
         Boolean("General", name: "Debug Mode", value: ref result, mode: ReadWriteMode.Read);
@@ -261,17 +261,17 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:401
-    public void SetDebugMode(bool enabled) => Boolean("General", name: "Debug Mode", value: ref enabled, mode: ReadWriteMode.Write);
+    public void WriteDebugMode(bool enabled) => Boolean("General", name: "Debug Mode", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:428
-    public void SetLanguage(Language language)
+    public void WriteLanguage(Language language)
     {
         int languageOrdinal = (int)language;
         Int32("General", "Language", ref languageOrdinal, mode: ReadWriteMode.Write);
     }
 
     // AoWReg.pas:436
-    public int GetSoundQuality()
+    public int ReadSoundQuality()
     {
         int result = 3;
         Int32("Sound", "Sound Quality", ref result, mode: ReadWriteMode.Read);
@@ -279,10 +279,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:442
-    public void SetSoundQuality(int quality) => Int32("Sound", "Sound Quality", ref quality, mode: ReadWriteMode.Write);
+    public void WriteSoundQuality(int quality) => Int32("Sound", "Sound Quality", ref quality, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:447
-    public int GetMusicVolume()
+    public int ReadMusicVolume()
     {
         int result = 50;
         Int32("Sound", "Music Volume", ref result, mode: ReadWriteMode.Read);
@@ -290,10 +290,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:453
-    public void SetMusicVolume(int volume) => Int32("Sound", "Music Volume", ref volume, mode: ReadWriteMode.Write);
+    public void WriteMusicVolume(int volume) => Int32("Sound", "Music Volume", ref volume, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:458
-    public int GetSfxVolume()
+    public int ReadSfxVolume()
     {
         int result = 50;
         Int32("Sound", "SFX Volume", ref result, mode: ReadWriteMode.Read);
@@ -301,10 +301,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:464
-    public void SetSfxVolume(int volume) => Int32("Sound", "SFX Volume", ref volume, mode: ReadWriteMode.Write);
+    public void WriteSfxVolume(int volume) => Int32("Sound", "SFX Volume", ref volume, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:469
-    public Rect GetMainWindowPosition()
+    public Rect ReadMainWindowPosition()
     {
         Rect result = default;
         Rectangle("Workspace", name: "Main Window Position", rectangle: ref result, mode: ReadWriteMode.Read);
@@ -312,10 +312,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:475
-    public void SetMainWindowPosition(Rect rectangle) => Rectangle("Workspace", name: "Main Window Position", ref rectangle, mode: ReadWriteMode.Write);
+    public void WriteMainWindowPosition(Rect rectangle) => Rectangle("Workspace", name: "Main Window Position", ref rectangle, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:480
-    public WindowState GetMainWindowState()
+    public WindowState ReadMainWindowState()
     {
         int windowStateOrdinal = 0;
         Int32("Workspace", "Main Window State", ref windowStateOrdinal, mode: ReadWriteMode.Read);
@@ -323,14 +323,14 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:489
-    public void SetMainWindowState(WindowState windowState)
+    public void WriteMainWindowState(WindowState windowState)
     {
         int windowStateOrdinal = (int)windowState;
         Int32("Workspace", "Main Window State", ref windowStateOrdinal, mode: ReadWriteMode.Write);
     }
 
     // AoWReg.pas:519
-    public bool GetSfxEnabled()
+    public bool ReadSfxEnabled()
     {
         bool result = true;
         Boolean("Sound", name: "Sound Effects Enabled", value: ref result, mode: ReadWriteMode.Read);
@@ -338,10 +338,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:525
-    public void SetSfxEnabled(bool enabled) => Boolean("Sound", name: "Sound Effects Enabled", value: ref enabled, mode: ReadWriteMode.Write);
+    public void WriteSfxEnabled(bool enabled) => Boolean("Sound", name: "Sound Effects Enabled", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:530
-    public bool GetMusicEnabled()
+    public bool ReadMusicEnabled()
     {
         bool result = true;
         Boolean("Sound", name: "Music Enabled", value: ref result, mode: ReadWriteMode.Read);
@@ -349,10 +349,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:536
-    public void SetMusicEnabled(bool enabled) => Boolean("Sound", name: "Music Enabled", value: ref enabled, mode: ReadWriteMode.Write);
+    public void WriteMusicEnabled(bool enabled) => Boolean("Sound", name: "Music Enabled", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:541
-    public bool GetUseDirectSound()
+    public bool ReadUseDirectSound()
     {
         bool result = false;
         Boolean("Sound", name: "Use DirectSound", value: ref result, mode: ReadWriteMode.Read);
@@ -360,10 +360,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:547
-    public void SetUseDirectSound(bool enabled) => Boolean("Sound", name: "Use DirectSound", value: ref enabled, mode: ReadWriteMode.Write);
+    public void WriteUseDirectSound(bool enabled) => Boolean("Sound", name: "Use DirectSound", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:552
-    public DetailLevel GetDetailLevel()
+    public DetailLevel ReadDetailLevel()
     {
         int detailLevelOrdinal = 2;
         Int32("Workspace", "Detail Level", ref detailLevelOrdinal, mode: ReadWriteMode.Read);
@@ -371,14 +371,14 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:561
-    public void SetDetailLevel(DetailLevel detailLevel)
+    public void WriteDetailLevel(DetailLevel detailLevel)
     {
         int detailLevelOrdinal = (int)detailLevel;
         Int32("Workspace", "Detail Level", ref detailLevelOrdinal, mode: ReadWriteMode.Write);
     }
 
     // AoWReg.pas:569
-    public string GetStartupDirectory()
+    public string ReadStartupDirectory()
     {
         string result = "";
         String("General", "Startup Directory", ref result, mode: ReadWriteMode.Read);
@@ -386,10 +386,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:575
-    public void SetStartupDirectory(string directory) => String("General", "Startup Directory", ref directory, mode: ReadWriteMode.Write);
+    public void WriteStartupDirectory(string directory) => String("General", "Startup Directory", ref directory, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:580
-    public bool GetLogTokenEvents()
+    public bool ReadLogTokenEvents()
     {
         bool result = false;
         Boolean("General", name: "Log Token Events", value: ref result, mode: ReadWriteMode.Read);
@@ -397,10 +397,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:586
-    public void SetLogTokenEvents(bool enabled) => Boolean("General", name: "Log Token Events", value: ref enabled, mode: ReadWriteMode.Write);
+    public void WriteLogTokenEvents(bool enabled) => Boolean("General", name: "Log Token Events", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:591
-    public bool GetAutoSave()
+    public bool ReadAutoSave()
     {
         bool result = true;
         Boolean("General", name: "Auto Save", value: ref result, mode: ReadWriteMode.Read);
@@ -408,10 +408,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:597
-    public void SetAutoSave(bool enabled) => Boolean("General", name: "Auto Save", value: ref enabled, mode: ReadWriteMode.Write);
+    public void WriteAutoSave(bool enabled) => Boolean("General", name: "Auto Save", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:602
-    public bool GetAutoDebugSave()
+    public bool ReadAutoDebugSave()
     {
         bool result = false;
         Boolean("General", name: "Auto Debug Save", value: ref result, mode: ReadWriteMode.Read);
@@ -419,10 +419,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:608
-    public void SetAutoDebugSave(bool enabled) => Boolean("General", name: "Auto Debug Save", value: ref enabled, mode: ReadWriteMode.Write);
+    public void WriteAutoDebugSave(bool enabled) => Boolean("General", name: "Auto Debug Save", value: ref enabled, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:646
-    public CombatResolveMode GetCombatResolveMode()
+    public CombatResolveMode ReadCombatResolveMode()
     {
         CombatResolveMode result = CombatResolveMode.Choose;
         Bytes("General", name: "Combat Resolve Mode", buffer: Rtl.Bytes.Of(ref result), byteCount: 1, mode: ReadWriteMode.Read);
@@ -430,10 +430,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:652
-    public void SetCombatResolveMode(CombatResolveMode combatResolveMode) => Bytes("General", name: "Combat Resolve Mode", buffer: Rtl.Bytes.Of(ref combatResolveMode), byteCount: 1, mode: ReadWriteMode.Write);
+    public void WriteCombatResolveMode(CombatResolveMode combatResolveMode) => Bytes("General", name: "Combat Resolve Mode", buffer: Rtl.Bytes.Of(ref combatResolveMode), byteCount: 1, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:657
-    public MovementSpeed GetMovementSpeed()
+    public MovementSpeed ReadMovementSpeed()
     {
         MovementSpeed result = MovementSpeed.Normal;
         Bytes("General", name: "Movement Speed", buffer: Rtl.Bytes.Of(ref result), byteCount: 1, mode: ReadWriteMode.Read);
@@ -441,10 +441,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:663
-    public void SetMovementSpeed(MovementSpeed movementSpeed) => Bytes("General", name: "Movement Speed", buffer: Rtl.Bytes.Of(ref movementSpeed), byteCount: 1, mode: ReadWriteMode.Write);
+    public void WriteMovementSpeed(MovementSpeed movementSpeed) => Bytes("General", name: "Movement Speed", buffer: Rtl.Bytes.Of(ref movementSpeed), byteCount: 1, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:668
-    public string GetLocalEmailAddress()
+    public string ReadLocalEmailAddress()
     {
         string result = "";
         String("Email", "Local Email Address", ref result, mode: ReadWriteMode.Read);
@@ -452,10 +452,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:674
-    public void SetLocalEmailAddress(string address) => String("Email", "Local Email address", ref address, mode: ReadWriteMode.Write);
+    public void WriteLocalEmailAddress(string address) => String("Email", "Local Email address", ref address, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:679
-    public string GetSmtpServer()
+    public string ReadSmtpServer()
     {
         string result = "";
         String("Email", "SMTP Server", ref result, mode: ReadWriteMode.Read);
@@ -463,10 +463,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:685
-    public void SetSmtpServer(string server) => String("Email", "SMTP Server", ref server, mode: ReadWriteMode.Write);
+    public void WriteSmtpServer(string server) => String("Email", "SMTP Server", ref server, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:690
-    public string GetPop3Server()
+    public string ReadPop3Server()
     {
         string result = "";
         String("Email", "POP3 Server", ref result, mode: ReadWriteMode.Read);
@@ -474,10 +474,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:696
-    public void SetPop3Server(string server) => String("Email", "POP3 Server", ref server, mode: ReadWriteMode.Write);
+    public void WritePop3Server(string server) => String("Email", "POP3 Server", ref server, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:710
-    public string GetPop3UserName()
+    public string ReadPop3UserName()
     {
         string result = "";
         String("Email", "POP3 UserName", ref result, mode: ReadWriteMode.Read);
@@ -485,10 +485,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:716
-    public void SetPop3UserName(string userName) => String("Email", "POP3 UserName", ref userName, mode: ReadWriteMode.Write);
+    public void WritePop3UserName(string userName) => String("Email", "POP3 UserName", ref userName, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:721
-    public string GetPop3Password()
+    public string ReadPop3Password()
     {
         string result = "";
         String("Email", "POP3 Password", ref result, mode: ReadWriteMode.Read);
@@ -497,14 +497,14 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:728
-    public void SetPop3Password(string password)
+    public void WritePop3Password(string password)
     {
         password = TransformPassword(password);
         String("Email", "POP3 Password", ref password, mode: ReadWriteMode.Write);
     }
 
     // AoWReg.pas:734
-    public string GetAttachmentDirectory()
+    public string ReadAttachmentDirectory()
     {
         string result = "";
         String("Email", "Attachment Directory", ref result, mode: ReadWriteMode.Read);
@@ -512,7 +512,7 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:740
-    public void SetAttachmentDirectory(string directory)
+    public void WriteAttachmentDirectory(string directory)
     {
         if (directory.Length > 0 && directory[^1] != 92)
         {
@@ -523,7 +523,7 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:747
-    public int GetCheckEmailFrequency()
+    public int ReadCheckEmailFrequency()
     {
         int result = 1;
         Int32("Email", "Check Email Frequency", ref result, mode: ReadWriteMode.Read);
@@ -531,10 +531,10 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:753
-    public void SetCheckEmailFrequency(int frequency) => Int32("Email", "Check Email Frequency", ref frequency, mode: ReadWriteMode.Write);
+    public void WriteCheckEmailFrequency(int frequency) => Int32("Email", "Check Email Frequency", ref frequency, mode: ReadWriteMode.Write);
 
     // AoWReg.pas:758
-    public int GetEmailGamesCrc()
+    public int ReadEmailGamesCrc()
     {
         string serialNumber = "";
         String("General", "Serial number", ref serialNumber, mode: ReadWriteMode.Read);
@@ -565,7 +565,7 @@ public sealed partial class GameSettings : DelphiRegistry
     }
 
     // AoWReg.pas:783
-    public void SetEmailGamesCrc(int checksum)
+    public void WriteEmailGamesCrc(int checksum)
     {
         string serialNumber = $"4G5F6JHH-{unchecked((uint)checksum).ToString("X8", provider: CultureInfo.InvariantCulture)}-6AG66554-98LK0FG3";
         String("General", "Serial number", ref serialNumber, mode: ReadWriteMode.Write);
@@ -577,7 +577,7 @@ public sealed partial class GameSettings : DelphiRegistry
         => throw new NotImplementedException();
 
     // Automatic and English retain the shipped forcing behavior.
-    public Language GetLanguage()
+    public Language ReadLanguage()
     {
         int languageOrdinal = 0;
         Int32("General", "Language", ref languageOrdinal, mode: ReadWriteMode.Read);

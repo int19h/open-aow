@@ -83,10 +83,10 @@ public class FortifyAIGroupControl : AIGroupControl
                 targetIndex = Targets.FindIndex(static target => !target.Status.Contains(AIGroupTargetFlags.Done));
                 if (targetIndex >= 0)
                 {
-                    int surroundingEnemyStrength = GetSurroundingEnemyStrength(Targets.GetTargets(targetIndex).Location, radius: 70);
-                    Targets.GetTargets(targetIndex).DataA = surroundingEnemyStrength;
-                    AIGroupControlTarget target = Targets.GetTargets(targetIndex);
-                    Targets.GetTargets(targetIndex).Status = target.Status | AIGroupTargetFlags.Done;
+                    int surroundingEnemyStrength = GetSurroundingEnemyStrength(Targets[targetIndex].Location, radius: 70);
+                    Targets[targetIndex].DataA = surroundingEnemyStrength;
+                    AIGroupControlTarget target = Targets[targetIndex];
+                    Targets[targetIndex].Status = target.Status | AIGroupTargetFlags.Done;
                 }
                 else
                 {
@@ -98,38 +98,38 @@ public class FortifyAIGroupControl : AIGroupControl
                 _ = Targets.Validate();
                 AIGroupControlTarget? newTarget = null;
                 targetIndex = Targets.IndexOfMapCoordinate(Location);
-                AIGroupControlTarget? currentTarget = targetIndex == -1 ? null : Targets.GetTargets(targetIndex);
+                AIGroupControlTarget? currentTarget = targetIndex == -1 ? null : Targets[targetIndex];
 
                 {
                     targetIndex = 0;
                     int last = Targets.Count - 1;
                     for (; targetIndex <= last; targetIndex += 1)
                     {
-                        AIGroupControlTarget targetData = Targets.GetTargets(targetIndex);
-                        AIGroupControlTarget targetMovePoints = Targets.GetTargets(targetIndex);
-                        Targets.GetTargets(targetIndex).DataB = (targetData.Data.Priority * 10) + (targetMovePoints.MovePoints * -2);
-                        int excess = Targets.GetTargets(targetIndex).DataA - StrengthMax;
+                        AIGroupControlTarget targetData = Targets[targetIndex];
+                        AIGroupControlTarget targetMovePoints = Targets[targetIndex];
+                        Targets[targetIndex].DataB = (targetData.Data.Priority * 10) + (targetMovePoints.MovePoints * -2);
+                        int excess = Targets[targetIndex].DataA - StrengthMax;
                         if (excess > 0)
                         {
-                            AIGroupControlTarget target = Targets.GetTargets(targetIndex);
+                            AIGroupControlTarget target = Targets[targetIndex];
                             target.DataB -= excess >>> 4;
                         }
 
-                        excess = Targets.GetTargets(targetIndex).PathStrength;
+                        excess = Targets[targetIndex].PathStrength;
                         if (excess > 0)
                         {
-                            AIGroupControlTarget target = Targets.GetTargets(targetIndex);
+                            AIGroupControlTarget target = Targets[targetIndex];
                             target.DataB -= excess >>> 3;
                         }
 
-                        if (Targets.GetTargets(targetIndex).Location != Location)
+                        if (Targets[targetIndex].Location != Location)
                         {
-                            AIGroupControlTarget targetLocation = Targets.GetTargets(targetIndex);
-                            ArmyHexSprite? army = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(targetLocation.Location).GetArmyHexSprite();
+                            AIGroupControlTarget targetLocation = Targets[targetIndex];
+                            ArmyHexSprite? army = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(targetLocation.Location).FindArmyHexSprite();
                             if (army is not null)
                             {
                                 int count = army.Army.Units.Count;
-                                AIGroupControlTarget target = Targets.GetTargets(targetIndex);
+                                AIGroupControlTarget target = Targets[targetIndex];
                                 target.DataB -= count << 2;
                             }
                         }
@@ -137,17 +137,17 @@ public class FortifyAIGroupControl : AIGroupControl
                 }
 
                 Targets.SortOnPriority();
-                if (Targets.Count != 0 && Targets.GetTargets(0) != currentTarget)
+                if (Targets.Count != 0 && Targets[0] != currentTarget)
                 {
                     Targets.SortOnDataB();
                     bool isBetterTarget = currentTarget is null;
                     if (!isBetterTarget)
                     {
-                        AIGroupControlTarget target = Targets.GetTargets(0);
+                        AIGroupControlTarget target = Targets[0];
                         isBetterTarget = currentTarget!.Data.Priority < target.Data.Priority;
                     }
 
-                    newTarget = isBetterTarget ? Targets.GetTargets(0) : currentTarget;
+                    newTarget = isBetterTarget ? Targets[0] : currentTarget;
                 }
 
                 _fortifyLocation = newTarget is not null && newTarget != currentTarget
@@ -211,7 +211,7 @@ public class FortifyAIGroupControl : AIGroupControl
                 Enter(Step.FindArmiesNearSite);
                 break;
             case Step.FindArmiesNearSite:
-                if (StrengthMax >= _enemyStrength && Group.GetAdjacent())
+                if (StrengthMax >= _enemyStrength && Group.HasAdjacentArmy())
                 {
                     Targets.Clear();
                     StartPlugin(new AIGroupTargetFinder(null) { Holder = CreationHolder() }, setup: finder =>
@@ -392,11 +392,11 @@ public class FortifyAIGroupControl : AIGroupControl
                 {
                     if (city.WallType == 0)
                     {
-                        if (city.FortifyCost() is { } fortifyCost && Engine.StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
+                        if (city.FortifyCost() is { } fortifyCost && Engine.StrategicMap.Players[Group.Player].AIBudget.RequestExpense(fortifyCost, mana: 0))
                         {
                             if (city.Fortify(false) && city.FortifyCost() is { } paidCost)
                             {
-                                _ = Engine.StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(paidCost, mana: 0);
+                                _ = Engine.StrategicMap.Players[Group.Player].AIBudget.ExpenseMade(paidCost, mana: 0);
                             }
                         }
                     }
@@ -404,11 +404,11 @@ public class FortifyAIGroupControl : AIGroupControl
                     {
                         if (city.WallType == 1 && Engine.StrategicMap.Day > 29)
                         {
-                            if (city.FortifyCost() is { } fortifyCost && Engine.StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
+                            if (city.FortifyCost() is { } fortifyCost && Engine.StrategicMap.Players[Group.Player].AIBudget.RequestExpense(fortifyCost, mana: 0))
                             {
                                 if (city.Fortify(false) && city.FortifyCost() is { } paidCost)
                                 {
-                                    _ = Engine.StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(paidCost, mana: 0);
+                                    _ = Engine.StrategicMap.Players[Group.Player].AIBudget.ExpenseMade(paidCost, mana: 0);
                                 }
                             }
                         }
@@ -534,18 +534,18 @@ public class FortifyAIGroupControl : AIGroupControl
             _requiredStrength = Round(_requiredStrength * strategicMap.Day * 0.1);
         }
 
-        PlayerStatistics statistics = Engine.StrategicMap.Players.GetPlayers(Group.Player).Statistics;
+        PlayerStatistics statistics = Engine.StrategicMap.Players[Group.Player].Statistics;
         if (statistics.TurnInfo.Count > 0)
         {
             int count = statistics.TurnInfo.Count;
-            strength = statistics.TurnInfo.GetTurnInfo(count - 1).ArmyStrength >>> 1;
+            strength = statistics.TurnInfo[count - 1].ArmyStrength >>> 1;
             if (strength < _requiredStrength)
             {
                 _requiredStrength = strength;
             }
 
             int turnInfoCount = statistics.TurnInfo.Count;
-            strength = Round(statistics.TurnInfo.GetTurnInfo(turnInfoCount - 1).ArmyStrength * 0.1);
+            strength = Round(statistics.TurnInfo[turnInfoCount - 1].ArmyStrength * 0.1);
             if (strength > 50_000)
             {
                 strength = 50_000;
@@ -581,13 +581,13 @@ public class FortifyAIGroupControl : AIGroupControl
             while (index != 0 && excess > 0)
             {
                 index -= 1;
-                if (units.GetUnit(index) is not Leader)
+                if (units[index] is not Leader)
                 {
-                    excess -= units.GetUnit(index).GetStrengthMax(AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
+                    excess -= units[index].GetStrengthMax(AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
                     if (excess >= 0)
                     {
-                        _ = passive.AddUnit(units.GetUnit(index));
-                        _ = units.DeleteUnit(units.GetUnit(index));
+                        _ = passive.AddUnit(units[index]);
+                        _ = units.DeleteUnit(units[index]);
                     }
                 }
             }
@@ -611,7 +611,7 @@ public class FortifyAIGroupControl : AIGroupControl
         while (!result && index != 0)
         {
             index -= 1;
-            Troop? troop = Group.Units.GetUnit(index);
+            Troop? troop = Group.Units[index];
             result = troop.GetAbilityEnabled(AbilityId.SpellCasting) && Engine.GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(troop);
         }
 

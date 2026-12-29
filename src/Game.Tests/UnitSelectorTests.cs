@@ -40,7 +40,7 @@ public sealed class UnitSelectorTests
             _ = units.AddUnit(new WoundedHero(2, hits: 4, hitPoints: 10));
             selector.Setup(null, units.Units);
             // The sort puts the higher unit id first, so the wounded hero is item 0.
-            Assert.Equal(2, selector.Units.GetUnit(0).UnitId);
+            Assert.Equal(2, selector.Units[0].UnitId);
             Assert.Equal(0b01, selector.Selectable);
         }
         finally

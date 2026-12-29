@@ -19,9 +19,6 @@ public sealed class ItemGFXList : ResourceCollection, IChildList<ItemGraphics>
     // Army.PAS:5176
     public ItemGFXList(CustomNode? owner) : base(owner) => SetControlStyle(ControlStyles.SaveLoad | ControlStyles.FixedChild | ControlStyles.ArrayMode);
 
-    // Army.PAS:5182
-    public ItemGraphics? GetItemGraphics(int index) => index >= 0 && index < Count ? this[index] : null;
-
     // Army.PAS:5189
     public int FindItemTypeGraphics(ItemType itemType)
         => ((IReadOnlyList<ItemGraphics>)this).FindIndex(itemType, match: static (sought, graphics) => graphics is not null && graphics.ItemType == sought);

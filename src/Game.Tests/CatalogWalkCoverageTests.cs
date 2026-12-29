@@ -77,7 +77,7 @@ public sealed class CatalogWalkCoverageTests
 
             map = new StrategicMap(null, holder: EngineFixture.Engine);
             mapScope = EngineFixture.UseMap(map);
-            Player? caster = map.Players.GetPlayers(PlayerId.Player1);
+            Player? caster = map.Players.FindPlayer(PlayerId.Player1);
             Assert.NotNull(caster);
             caster.PlayerType = PlayerType.Human;
             caster.MagicControl.CheatEnabled = true;

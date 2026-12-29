@@ -26,7 +26,7 @@ public class Disjunction : Spell
         for (int i = 0, last = Engine.StrategicMap.GlobalMagicControl.Enchantments.Count - 1; i <= last; i++)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            if (strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).PlayerIndex != source.Player && strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).VisibleForPlayer(source.Player) && Engine.StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).CanDispel(source.Player).IsAllowed)
+            if (strategicMap.GlobalMagicControl.Enchantments[i].PlayerIndex != source.Player && strategicMap.GlobalMagicControl.Enchantments[i].VisibleForPlayer(source.Player) && Engine.StrategicMap.GlobalMagicControl.Enchantments[i].CanDispel(source.Player).IsAllowed)
             {
                 count += 1;
             }

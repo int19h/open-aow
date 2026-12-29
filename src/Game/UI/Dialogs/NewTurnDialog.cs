@@ -73,11 +73,11 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
                 _done = done;
                 NewTurn = eventValue;
                 TurnMessageLabel.Text = eventValue.Text;
-                string name = UI.Engine.StrategicMap.Players.GetPlayers(eventValue.TurnPlayer).GetName();
+                string name = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer].GetName();
                 PlayerNameLabel.Text = name;
                 if (eventValue.TurnPlayer != PlayerId.Independent)
                 {
-                    Player? player = UI.Engine.StrategicMap.Players.GetPlayers(eventValue.TurnPlayer);
+                    Player? player = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer];
                     string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[player.RequiredRace]);
                     PlayerRaceLabel.Text = raceNamesPlural;
                 }
@@ -90,7 +90,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
 
                 string day = UI.Engine.TranslateResourceString(GameText.DayText);
                 TurnLabel.Text = $"{day} {dayNumber.ToString(CultureInfo.InvariantCulture)}";
-                int race = UI.Engine.StrategicMap.Players.GetPlayers(eventValue.TurnPlayer).PlayerRace ?? RaceNumber.Independents;
+                int race = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer].PlayerRace ?? RaceNumber.Independents;
 
                 LeftShield.CurrentImage = race + 26;
                 RightShield.CurrentImage = race + 26;
@@ -150,22 +150,22 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
         if (combatMap is not null)
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            if (strategicMap.Players.GetPlayers(combatMap.SeatedPlayer).Leader is not null)
+            if (strategicMap.Players[combatMap.SeatedPlayer].Leader is not null)
             {
                 faceRectangle = new Rect(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
                 // The test above read the leader.
-                strategicMap.Players.GetPlayers(combatMap.SeatedPlayer).Leader!.ShowFace(faceRectangle, lockedSurface: surface);
+                strategicMap.Players[combatMap.SeatedPlayer].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
             }
         }
         else
         {
             StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
             // The window is open only while it holds its event.
-            if (engineStrategicMap.Players.GetPlayers(NewTurn.TurnPlayer).Leader is not null)
+            if (engineStrategicMap.Players[NewTurn.TurnPlayer].Leader is not null)
             {
                 faceRectangle = new Rect(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
                 // The test above read the leader.
-                engineStrategicMap.Players.GetPlayers(NewTurn.TurnPlayer).Leader!.ShowFace(faceRectangle, lockedSurface: surface);
+                engineStrategicMap.Players[NewTurn.TurnPlayer].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
             }
         }
     }

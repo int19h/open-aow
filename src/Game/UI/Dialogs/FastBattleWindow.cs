@@ -1,4 +1,5 @@
 // Translated from FastCombatWin.pas.
+using Aow.Engine.Collections;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -11,6 +12,7 @@ using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiAssert;
+
 namespace Aow.Game.UI.Dialogs;
 
 // phase, phase frame, animation frame, and shield indices/opacities, combat viewer, completion
@@ -83,7 +85,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             int pixelY = default;
             for (int i = 0, last = combat.CombatData.Count - 1; i <= last; i++)
             {
-                CombatObject objectValue = combat.CombatData.GetObjects(i);
+                CombatObject objectValue = combat.CombatData[i];
                 if (objectValue.Position != 128)
                 {
                     // A position without a panel goes on from the place of the object before it.
@@ -101,7 +103,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                         pixelY += 38;
                     }
 
-                    CombatObject combatObject = combat.CombatData.GetObjects(i);
+                    CombatObject combatObject = combat.CombatData[i];
                     _viewer.ShowFieldObject(combatObject, frame: _animationFrame, direction: 3, pixelX, pixelY, surface);
                 }
             }
@@ -113,8 +115,8 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     {
         bool HasWall(int firstPartyIndex, int secondPartyIndex)
         {
-            CombatParty? firstParty = _viewer.Combat.CombatData.Parties.GetParty((byte)firstPartyIndex);
-            CombatParty? secondParty = _viewer.Combat.CombatData.Parties.GetParty((byte)secondPartyIndex);
+            CombatParty? firstParty = _viewer.Combat.CombatData.Parties.ItemOrNull((byte)firstPartyIndex);
+            CombatParty? secondParty = _viewer.Combat.CombatData.Parties.ItemOrNull((byte)secondPartyIndex);
             bool firstHasWall = firstParty is not null && firstParty.Wall != 0;
             bool secondHasWall = secondParty is not null && secondParty.Wall != 0;
             return firstHasWall ^ secondHasWall;
@@ -227,10 +229,10 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         {
             for (int partyIndex = 0; partyIndex <= 7; partyIndex++)
             {
-                if (combat.CombatData.Parties.GetParty((byte)partyIndex) is not null)
+                if (combat.CombatData.Parties.ItemOrNull((byte)partyIndex) is not null)
                 {
                     // The test above found the party.
-                    if (combat.CombatData.Parties.GetParty((byte)partyIndex)!.Army.Units.Count == 0)
+                    if (combat.CombatData.Parties[(byte)partyIndex]!.Army.Units.Count == 0)
                     {
                         if (_viewer.Logbook.FinalData.CombatResult is not ((byte)CombatResult.CannotInflictDamage or (byte)CombatResult.Undecided or (byte)CombatResult.CannotBreachWall))
                         {
@@ -258,7 +260,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         else
         {
             CombatPlayer player = data.Players.GetPlayers(data.AttackerPlayer);
-            left = RaceNumber.ToOriginal(UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace);
+            left = RaceNumber.ToOriginal(UI.Engine.StrategicMap.Players[player.Player].PlayerRace);
         }
 
         int leftOpacity = data.Players.GetPlayers(data.CurrentPlayer).SideIndex != 0 ? 60 : 100;
@@ -276,7 +278,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         else
         {
             CombatPlayer player = data.Players.GetPlayers(data.DefenderPlayer);
-            right = RaceNumber.ToOriginal(UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace);
+            right = RaceNumber.ToOriginal(UI.Engine.StrategicMap.Players[player.Player].PlayerRace);
         }
 
         int rightOpacity = data.Players.GetPlayers(data.CurrentPlayer).SideIndex != 1 ? 60 : 100;
@@ -628,11 +630,11 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                 6 => dialog.Party7Background,
                 _ => dialog.Party2Background, // Parties 1 and 7 share this panel and never occur together.
             };
-            CombatParty? party = combat.CombatData.Parties.GetParty((byte)partyIndex);
+            CombatParty? party = combat.CombatData.Parties.ItemOrNull((byte)partyIndex);
             if (party is not null)
             {
                 PlayerId? partyPlayer = combat.CombatData.Players.GetPlayers(party.PlayerIndex).Player;
-                int partyRace = partyPlayer != PlayerId.Independent ? RaceNumber.ToOriginal(dialog.UI.Engine.StrategicMap.Players.GetPlayers(partyPlayer).PlayerRace) : 12;
+                int partyRace = partyPlayer != PlayerId.Independent ? RaceNumber.ToOriginal(dialog.UI.Engine.StrategicMap.Players[partyPlayer].PlayerRace) : 12;
                 image.CurrentImage = partyRace + 21;
                 image.Visible = true;
             }
@@ -654,7 +656,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             else
             {
                 CombatPlayer player = combat.CombatData.Players.GetPlayers(combat.CombatData.AttackerPlayer);
-                raceIndex = RaceNumber.ToOriginal(dialog.UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace);
+                raceIndex = RaceNumber.ToOriginal(dialog.UI.Engine.StrategicMap.Players[player.Player].PlayerRace);
                 RaceResource? raceResource = dialog.UI.Engine.GamePack.RaceResources.GetRaceResource(raceIndex);
                 dialog.LeftSideLabel.Text = raceResource.RaceName;
             }
@@ -667,7 +669,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             else
             {
                 CombatPlayer player = combat.CombatData.Players.GetPlayers(combat.CombatData.DefenderPlayer);
-                raceIndex = RaceNumber.ToOriginal(dialog.UI.Engine.StrategicMap.Players.GetPlayers(player.Player).PlayerRace);
+                raceIndex = RaceNumber.ToOriginal(dialog.UI.Engine.StrategicMap.Players[player.Player].PlayerRace);
                 RaceResource? raceResource = dialog.UI.Engine.GamePack.RaceResources.GetRaceResource(raceIndex);
                 dialog.RightSideLabel.Text = raceResource.RaceName;
             }

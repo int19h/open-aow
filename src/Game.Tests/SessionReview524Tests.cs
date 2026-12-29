@@ -112,7 +112,7 @@ public sealed class SessionReview524Tests
         string emailIn = Path.Combine(folder, "EmailIn");
         _ = Directory.CreateDirectory(emailIn);
         string previousStartup = EngineFixture.Engine.StartupDirectory;
-        string previousAddress = EngineFixture.Engine.Registry.GetLocalEmailAddress();
+        string previousAddress = EngineFixture.Engine.Registry.ReadLocalEmailAddress();
         try
         {
             string incomingPath = Path.Combine(folder, "incoming.asg");
@@ -127,7 +127,7 @@ public sealed class SessionReview524Tests
             using (StrategicMap initial = openedInitial.Value
                 ?? throw new InvalidOperationException(openedInitial.Record?.ToString() ?? "The PBEM fixture did not load."))
             {
-                Player seat = initial.Players.GetPlayers(initial.CurrentPlayer);
+                Player seat = initial.Players[initial.CurrentPlayer];
                 EmailGame game = seat.PbemSettings.EmailGame;
                 name = game.Name;
                 day = initial.Day;
@@ -138,7 +138,7 @@ public sealed class SessionReview524Tests
 
             string previousPath = Path.Combine(emailIn, name + ".asg");
             File.Copy(PbemSendHostTests.PbemTurnFactAttribute.TurnFile, destFileName: previousPath);
-            EngineFixture.Engine.Registry.SetLocalEmailAddress(address);
+            EngineFixture.Engine.Registry.WriteLocalEmailAddress(address);
             using EmailGameControl control = new(null) { Holder = EngineFixture.Engine };
             EmailGame local = control.CreateEmailGame(name, emailAddress: address);
             local.UniqueLocalId = localId;
@@ -154,7 +154,7 @@ public sealed class SessionReview524Tests
                 {
                     preview.MapDestroying += (_, _) => incomingDisposals++;
                     StrategicMap incoming = (StrategicMap)preview;
-                    EmailGame game = incoming.Players.GetPlayers(incoming.CurrentPlayer).PbemSettings.EmailGame;
+                    EmailGame game = incoming.Players[incoming.CurrentPlayer].PbemSettings.EmailGame;
                     game.UniqueLocalId = localId;
                     game.UniqueId = uniqueId;
                     return;
@@ -178,7 +178,7 @@ public sealed class SessionReview524Tests
         {
             EngineFixture.Engine.FailPreviewRead = null;
             EngineFixture.Engine.StartupDirectory = previousStartup;
-            EngineFixture.Engine.Registry.SetLocalEmailAddress(previousAddress);
+            EngineFixture.Engine.Registry.WriteLocalEmailAddress(previousAddress);
             Directory.Delete(folder, recursive: true);
         }
     }
@@ -190,7 +190,7 @@ public sealed class SessionReview524Tests
         string emailIn = Path.Combine(folder, "EmailIn");
         _ = Directory.CreateDirectory(emailIn);
         string previousStartup = EngineFixture.Engine.StartupDirectory;
-        string previousAddress = EngineFixture.Engine.Registry.GetLocalEmailAddress();
+        string previousAddress = EngineFixture.Engine.Registry.ReadLocalEmailAddress();
         try
         {
             string incomingPath = Path.Combine(folder, "incoming.asg");
@@ -203,7 +203,7 @@ public sealed class SessionReview524Tests
             using (StrategicMap initial = openedInitial.Value
                 ?? throw new InvalidOperationException(openedInitial.Record?.ToString() ?? "The PBEM fixture did not load."))
             {
-                Player seat = initial.Players.GetPlayers(initial.CurrentPlayer);
+                Player seat = initial.Players[initial.CurrentPlayer];
                 EmailGame game = seat.PbemSettings.EmailGame;
                 name = game.Name;
                 day = initial.Day;
@@ -214,7 +214,7 @@ public sealed class SessionReview524Tests
             const int uniqueId = 12_345;
             string previousPath = Path.Combine(emailIn, name + ".asg");
             File.Copy(PbemSendHostTests.PbemTurnFactAttribute.TurnFile, destFileName: previousPath);
-            EngineFixture.Engine.Registry.SetLocalEmailAddress(address);
+            EngineFixture.Engine.Registry.WriteLocalEmailAddress(address);
             using EmailGameControl control = new(null) { Holder = EngineFixture.Engine };
             EmailGame local = control.CreateEmailGame(name, emailAddress: address);
             local.UniqueLocalId = localId;
@@ -230,7 +230,7 @@ public sealed class SessionReview524Tests
                 {
                     preview.MapDestroying += (_, _) => incomingDisposals++;
                     StrategicMap incoming = (StrategicMap)preview;
-                    EmailGame game = incoming.Players.GetPlayers(incoming.CurrentPlayer).PbemSettings.EmailGame;
+                    EmailGame game = incoming.Players[incoming.CurrentPlayer].PbemSettings.EmailGame;
                     game.UniqueLocalId = localId;
                     game.UniqueId = uniqueId;
                     return;
@@ -258,7 +258,7 @@ public sealed class SessionReview524Tests
         {
             EngineFixture.Engine.FailPreviewRead = null;
             EngineFixture.Engine.StartupDirectory = previousStartup;
-            EngineFixture.Engine.Registry.SetLocalEmailAddress(previousAddress);
+            EngineFixture.Engine.Registry.WriteLocalEmailAddress(previousAddress);
             Directory.Delete(folder, recursive: true);
         }
     }

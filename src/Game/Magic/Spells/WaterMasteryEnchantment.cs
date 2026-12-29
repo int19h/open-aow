@@ -33,8 +33,8 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     {
         _ = base.Deactivate(player);
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
-        strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.WaterMastery);
+        Player playerLocal = strategicMap.Players[PlayerIndex];
+        strategicMap.Players[PlayerIndex].MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.WaterMastery);
         strategicMap.UpdateVisibility();
         // { Original uses Fire for Water Mastery. }
         Engine.StrategicMap.GlobalMagicControl.DecrementDoubleSphereManaCount(MagicSphere.Fire);
@@ -45,7 +45,7 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     public override Verdict CanActivate(PlayerId? player)
     {
         Verdict verdict = base.CanActivate(player);
-        return verdict.IsAllowed && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery)
+        return verdict.IsAllowed && Engine.StrategicMap.Players[player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery)
             ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
@@ -55,8 +55,8 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     {
         _ = base.Activate(player);
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
-        strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments | PlayerEnchantmentTypes.WaterMastery);
+        Player playerLocal = strategicMap.Players[PlayerIndex];
+        strategicMap.Players[PlayerIndex].MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments | PlayerEnchantmentTypes.WaterMastery);
         strategicMap.UpdateVisibility();
         // { Original uses Fire for Water Mastery. }
         Engine.StrategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(MagicSphere.Fire);

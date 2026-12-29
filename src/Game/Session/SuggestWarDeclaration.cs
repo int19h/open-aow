@@ -14,7 +14,7 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
 
     public override string Name(DiplomaticAction action)
     {
-        string name = action.Engine.StrategicMap.Players.GetPlayers(action.OtherPlayer).GetName();
+        string name = action.Engine.StrategicMap.Players[action.OtherPlayer].GetName();
         return AbilityRules.Format(AbilityRules.TranslateResourceString(action.Engine, text: s_suggestWarFormat), arguments: [name]);
     }
 
@@ -40,9 +40,9 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
         if (Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) != DiplomaticRelation.War)
         {
             StrategicMap strategicMap = action.Engine.StrategicMap;
-            strategicMap.Players.GetPlayers(action.OtherPlayer).PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Target)));
+            strategicMap.Players[action.OtherPlayer].PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Target)));
             strategicMap.Players.SetDiplomaticRelation(action.Target, otherPlayer: action.OtherPlayer, relation: DiplomaticRelation.War);
-            DiplomaticAction? war = action.Engine.StrategicMap.Players.GetPlayers(action.Target).CreateDiplomaticAction(new DeclareWar(), target: action.OtherPlayer, other: null);
+            DiplomaticAction? war = action.Engine.StrategicMap.Players[action.Target].CreateDiplomaticAction(new DeclareWar(), target: action.OtherPlayer, other: null);
             if (war is not null)
             {
                 Broadcast(war, excludedPlayer: action.Source, viewer: action.OtherPlayer);
@@ -60,7 +60,7 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
         _ = Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) == DiplomaticRelation.War
             ? action.Accept()
             : action.OtherPlayer is { } otherPlayer && idealWar.Contains(otherPlayer)
-                ? action.Engine.StrategicMap.Players.GetPlayers(action.Target).AIControl.CanDeclareWar(action.OtherPlayer)
+                ? action.Engine.StrategicMap.Players[action.Target].AIControl.CanDeclareWar(action.OtherPlayer)
                     ? action.Engine.StrategicMap.Random(5) == 1 && action.Engine.StrategicMap.Random(550) + 250 < action.EscrowGold + action.EscrowMana
                         ? action.Accept()
                         : action.Reject()

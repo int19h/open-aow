@@ -813,14 +813,14 @@ public sealed class TokenInjector : IDisposable
 
         if (_nextIndex < _steps.Count && _steps[_nextIndex].Input is { Queue: TokenEventQueue.Player, Seat: { } seat })
         {
-            Player? player = _map.Players.GetPlayers(seat);
+            Player? player = _map.Players.FindPlayer(seat);
             if (player is not null && (player.IsBusy || !_map.TokenManager.PlayerReady(seat)))
             {
                 return true;
             }
         }
 
-        return _map.Players.GetPlayers(_map.CurrentPlayer) is { } currentPlayer && currentPlayer.IsBusy;
+        return _map.Players.FindPlayer(_map.CurrentPlayer) is { } currentPlayer && currentPlayer.IsBusy;
     }
 
     private bool IsWaitingForAddFrames()

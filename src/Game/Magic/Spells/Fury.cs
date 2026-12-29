@@ -43,7 +43,7 @@ public class Fury : UnitSpell
         result = result && !target.GetAbilityEnabled(AbilityId.Fury);
         if (result)
         {
-            if (Engine.StrategicMap.Players.GetPlayers(target.Player).PlayerType != PlayerType.Human && target is Leader)
+            if (Engine.StrategicMap.Players[target.Player].PlayerType != PlayerType.Human && target is Leader)
             {
                 return false;
             }

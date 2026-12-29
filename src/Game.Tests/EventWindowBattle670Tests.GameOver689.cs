@@ -120,7 +120,7 @@ public sealed partial class EventWindowBattle670Tests
 
         static PlayerId? LastPerson(StrategicMap map, PlayerId human)
         {
-            Player other = map.Players.GetPlayers(SeatSecondHuman(map));
+            Player other = map.Players[SeatSecondHuman(map)];
             other.Status = PlayerStatus.Terminated;
             map.Players.Update();
             return null;
@@ -204,7 +204,7 @@ public sealed partial class EventWindowBattle670Tests
         StrategicMap? map = ui.Engine.StrategicMapOrNull;
         Window title = ui.TitleWindow.MainWindow;
         bool isTitle = map is null && ui.TitleScene.Window.Visible && !title.Visible && ui.Engine.Campaign is null && OverlayIsClear(ui);
-        bool isMap = map is not null && !title.Visible && !ui.TitleScene.Window.Visible && fallen is not null && map.Players.GetPlayers(fallen).Status == PlayerStatus.Terminated && map.GameStatus != StrategicMapGameStatus.Terminated && map.CurrentPlayer == second;
+        bool isMap = map is not null && !title.Visible && !ui.TitleScene.Window.Visible && fallen is not null && map.Players[fallen].Status == PlayerStatus.Terminated && map.GameStatus != StrategicMapGameStatus.Terminated && map.CurrentPlayer == second;
         bool isRight = expected switch
         {
             WayOut.Title => isTitle,
@@ -265,10 +265,10 @@ public sealed partial class EventWindowBattle670Tests
         int before = ExecuteMessageCount(report);
         DuringPlay(map, () => map.PlayerControl.GameOver(human, status: GameOverStatus.Lost));
         Run(form, count: 8);
-        Player fallen = map.Players.GetPlayers(human);
-        Player other = map.Players.GetPlayers(second);
+        Player fallen = map.Players[human];
+        Player other = map.Players[second];
         int tokens = map.TokenManager.TokenControls[human].Count;
-        bool turnHasOwner = map.GameStatus == StrategicMapGameStatus.Terminated || (map.CurrentPlayer != human && map.Players.GetPlayers(map.CurrentPlayer).Status == PlayerStatus.Playing) || tokens > 0;
+        bool turnHasOwner = map.GameStatus == StrategicMapGameStatus.Terminated || (map.CurrentPlayer != human && map.Players[map.CurrentPlayer].Status == PlayerStatus.Playing) || tokens > 0;
         int messages = ExecuteMessageCount(report) - before;
 
         // The handoff opens the next person's turn window, and that window holds the queue lock.
@@ -285,7 +285,7 @@ public sealed partial class EventWindowBattle670Tests
         }
 
         List<string> failures = [];
-        Note(failures, label: "hot seat", isRight: fallen.Status == PlayerStatus.Terminated && map.Players.GetPlayers(second).Status == PlayerStatus.Playing && map.GameStatus != StrategicMapGameStatus.Terminated && OverlayIsClear(ui) && ui.PyreScreen.GameOverEvent is null && !ui.PyreScreen.DeadPanel.Visible && map.AILockCount == 0 && !map.HasPendingEventLogs && OpenWindows(ui).Count == 0 && messages == 1 && turnHasOwner && MusicIsBack(ui), text: $"fallen={fallen.Status} other={other.Status} otherNow={map.Players.GetPlayers(second).Status} game={map.GameStatus} current={map.CurrentPlayer} tokens={tokens} overlay={OverlayText(ui)} held={ui.PyreScreen.GameOverEvent is not null} panel={ui.PyreScreen.DeadPanel.Visible} locks={map.AILockCount} pending={map.HasPendingEventLogs} seated={map.SeatedPlayer} open=[{string.Join(", ", values: OpenWindows(ui))}] messages={messages}");
+        Note(failures, label: "hot seat", isRight: fallen.Status == PlayerStatus.Terminated && map.Players[second].Status == PlayerStatus.Playing && map.GameStatus != StrategicMapGameStatus.Terminated && OverlayIsClear(ui) && ui.PyreScreen.GameOverEvent is null && !ui.PyreScreen.DeadPanel.Visible && map.AILockCount == 0 && !map.HasPendingEventLogs && OpenWindows(ui).Count == 0 && messages == 1 && turnHasOwner && MusicIsBack(ui), text: $"fallen={fallen.Status} other={other.Status} otherNow={map.Players[second].Status} game={map.GameStatus} current={map.CurrentPlayer} tokens={tokens} overlay={OverlayText(ui)} held={ui.PyreScreen.GameOverEvent is not null} panel={ui.PyreScreen.DeadPanel.Visible} locks={map.AILockCount} pending={map.HasPendingEventLogs} seated={map.SeatedPlayer} open=[{string.Join(", ", values: OpenWindows(ui))}] messages={messages}");
         Finish(report, failures: failures);
     }
 
@@ -493,7 +493,7 @@ public sealed partial class EventWindowBattle670Tests
         log.Handled();
         int tokens = map.TokenManager.TokenControls[second].Count;
         Run(form, count: 8);
-        Note(failures, label: "hot seat", isRight: map.CurrentPlayer == second && tokens == terminated && map.Players.GetPlayers(second).Status == PlayerStatus.Playing, text: $"current={map.CurrentPlayer} second={second} tokens={terminated}->{tokens}");
+        Note(failures, label: "hot seat", isRight: map.CurrentPlayer == second && tokens == terminated && map.Players[second].Status == PlayerStatus.Playing, text: $"current={map.CurrentPlayer} second={second} tokens={terminated}->{tokens}");
 
         map = Restart(form, file: file);
         human = map.SeatedPlayer!.Value;
@@ -565,7 +565,7 @@ public sealed partial class EventWindowBattle670Tests
         HeadlessDisplayHost host = (HeadlessDisplayHost)form.Display.Host;
         host.DesktopSize = (1_280, 960);
         host.Fullscreen = true;
-        ui.Engine.Registry.SetAllowResolutionSwitches(true);
+        ui.Engine.Registry.WriteAllowResolutionSwitches(true);
         VideoDialog.SetVideoSize(ui.VideoDialog, width: 1_280, height: 960);
         VideoDialog.SetVideoMode(ui.VideoDialog, fullScreen: VideoDialog.ScreenMode.Windowed);
         VideoDialog.SetVideoMode(ui.VideoDialog, fullScreen: VideoDialog.ScreenMode.Game);
@@ -620,8 +620,8 @@ public sealed partial class EventWindowBattle670Tests
         ForgetPyrePictures(ui);
         DuringPlay(map, () => map.PlayerControl.GameOver(human, status: GameOverStatus.Lost));
         Run(form, count: 5);
-        Player fallen = map.Players.GetPlayers(human);
-        _ = report.AppendLine($"emulated defeat: fallen={fallen.Status} other={map.Players.GetPlayers(second).Status} overlay={OverlayText(ui)} held={ui.PyreScreen.GameOverEvent is not null} locks={map.AILockCount}");
+        Player fallen = map.Players[human];
+        _ = report.AppendLine($"emulated defeat: fallen={fallen.Status} other={map.Players[second].Status} overlay={OverlayText(ui)} held={ui.PyreScreen.GameOverEvent is not null} locks={map.AILockCount}");
         Assert.Equal(PlayerStatus.Playing, actual: fallen.Status);
         Assert.Equal(249, actual: ui.General.Manager.PendingOverlayPriority);
         Assert.NotNull(ui.PyreScreen.GameOverEvent);
@@ -647,12 +647,12 @@ public sealed partial class EventWindowBattle670Tests
     private static PlayerId SeatSecondHuman(StrategicMap map)
     {
         PlayerId secondId = Computer(map);
-        Player second = map.Players.GetPlayers(secondId);
+        Player second = map.Players[secondId];
         second.PlayerType = PlayerType.Human;
         second.Status = PlayerStatus.Playing;
         if (map.PlayerCommunicator.PlayerCommunicationControlOrNull is { } control)
         {
-            control.GetPlayers(PlayerIdExtensions.ToOriginal(secondId)).ConnectionMode = ConnectionMode.Local;
+            control[PlayerIdExtensions.ToOriginal(secondId)].ConnectionMode = ConnectionMode.Local;
         }
 
         map.Players.Update();

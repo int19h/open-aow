@@ -50,9 +50,6 @@ public sealed class ImageNode : LibraryImage, ILibraryImageClass
     // ImageLib.pas:1308
     public override string Info() => "Image Node";
 
-    // ImageLib.pas:1330
-    public LibraryImage GetImage(int index) => Images[index];
-
     // ImageLib.pas:1335
     public LibraryImage? GetSafeImage(int index) => index >= 0 && index < Count ? Images[index] : null;
 
@@ -331,5 +328,5 @@ public sealed class ImageNode : LibraryImage, ILibraryImageClass
 
     public int Count { get; internal set; }
 
-    public LibraryImage this[int index] => GetImage(index);
+    public LibraryImage this[int index] => Images[index];
 }

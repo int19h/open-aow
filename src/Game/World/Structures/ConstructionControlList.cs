@@ -8,14 +8,11 @@ public sealed class ConstructionControlList(CustomNode? owner) : OwningNode(owne
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a ConstructionControl, so the cast never fails.
-    public ConstructionControl this[int index] => GetChild<ConstructionControl>(index);
+    public new ConstructionControl this[int index] => GetChild<ConstructionControl>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is ConstructionControl;
 
     int IChildSink<ConstructionControl>.AddChild(ConstructionControl child) => AddChild(child);
-
-    // AoWAb.PAS:5519
-    public ConstructionControl GetConstructionControl(int index) => this[index];
 
     // AoWAb.PAS:5523
     public ConstructionControl? FindId(int id)

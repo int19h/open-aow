@@ -54,7 +54,7 @@ public sealed class ReadabilityReachTests
             _ = troop.CreateMovePointTable();
 
             world.Map.Players.SetDiplomaticRelation(PlayerId.Player2, otherPlayer: PlayerId.Player1, relation: DiplomaticRelation.War);
-            world.Map.Players.GetPlayers(PlayerId.Player2).MagicControl.SetActiveEnchantments(PlayerEnchantmentTypes.WaterMastery);
+            world.Map.Players[PlayerId.Player2].MagicControl.SetActiveEnchantments(PlayerEnchantmentTypes.WaterMastery);
             Assert.Equal(3, city.VisibilityRange());
             Assert.Equal(4, pool.VisibilityRange());
             Assert.Equal(3, structure.VisibilityRange());
@@ -214,7 +214,7 @@ public sealed class ReadabilityReachTests
     {
         using SurfaceMap world = new();
         world.Map.Status |= HexSpriteMapStatuses.Editting;
-        Player player = world.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = world.Map.Players[PlayerId.Player1];
         world.Map.TokenManager.CreatePlayer(player.PlayerIndex);
         AIPlayerControl control = new(null) { Holder = EngineFixture.Engine, Player = player };
         AutoProduceAIPlayerAction action = new(null) { Holder = EngineFixture.Engine, Control = control };
@@ -300,7 +300,7 @@ public sealed class ReadabilityReachTests
             Hero hero = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
             try
             {
-                _ = Call("EnsureAnarchyCity", world.Map, world.Map.Players.GetPlayers(PlayerId.Player1), hero);
+                _ = Call("EnsureAnarchyCity", world.Map, world.Map.Players.FindPlayer(PlayerId.Player1), hero);
                 _ = Call("EnsureRazedCity", world.Map, hero);
             }
             finally

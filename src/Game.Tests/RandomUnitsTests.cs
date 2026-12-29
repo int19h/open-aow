@@ -33,7 +33,7 @@ public sealed class RandomUnitsTests
         EngineFixture.SetMap(strategicMap);
         try
         {
-            Assert.Same(resource, resourceList.GetUnitResource(defaultIndex));
+            Assert.Same(resource, resourceList.GetUnitResourceOrNull(defaultIndex));
             Assert.Equal(UnitType.Humanoid, actual: resource.UnitType);
 
             int filledValue = RandomUnits.FillWithRandomUnits(indexes, units: list.Units, level: level, budget: budget, types: UnitTypes.Humanoid | UnitTypes.Creature);

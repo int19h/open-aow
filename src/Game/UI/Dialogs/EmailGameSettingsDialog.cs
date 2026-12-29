@@ -66,7 +66,7 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
                     object? objectValue = EmailAddresses.Objects[i];
                     int index = _setupControl.Settings.IndexOfRace(ObjectToInt(objectValue).TruncateToByte());
                     string emailAddress = EmailAddresses[i];
-                    _setupControl.Settings.GetSettings(index).EmailAddress = emailAddress;
+                    _setupControl.Settings[index].EmailAddress = emailAddress;
                 }
 
                 _setupControl.Settings.EmailGameName = EmailGameNameEdit.Text;
@@ -94,9 +94,9 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
     // AoWEmailGameSettingsDlg.pas:146
     public void LocalEmailAddressEditUpdate()
     {
-        if (UI.Engine.Registry.GetLocalEmailAddress() != LocalEmailAddressEdit.Text)
+        if (UI.Engine.Registry.ReadLocalEmailAddress() != LocalEmailAddressEdit.Text)
         {
-            string localEmailAddress = UI.Engine.Registry.GetLocalEmailAddress();
+            string localEmailAddress = UI.Engine.Registry.ReadLocalEmailAddress();
             LocalEmailAddressEdit.Text = localEmailAddress;
         }
     }
@@ -170,7 +170,7 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
         EmailAddresses.Clear();
         PlayerScrollBar.Visible = true;
         PlayerScrollBar.Position = 0;
-        string localEmailAddress = UI.Engine.Registry.GetLocalEmailAddress();
+        string localEmailAddress = UI.Engine.Registry.ReadLocalEmailAddress();
         LocalEmailAddressEdit.Text = localEmailAddress;
     }
 
@@ -182,10 +182,10 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
         SetupControl setupControl = _setupControl;
         for (int i = 0, last = setupControl.Settings.Count - 1; i <= last; i++)
         {
-            if (setupControl.Settings.GetSettings(i).Behavior.PlayerType == 0)
+            if (setupControl.Settings[i].Behavior.PlayerType == 0)
             {
-                PlayerSetupSettings? setting = setupControl.Settings.GetSettings(i);
-                string localEmailAddress = UI.Engine.Registry.GetLocalEmailAddress();
+                PlayerSetupSettings? setting = setupControl.Settings[i];
+                string localEmailAddress = UI.Engine.Registry.ReadLocalEmailAddress();
                 _ = EmailAddresses.AddObject(localEmailAddress, item: IntToObject(setting.Race));
             }
         }

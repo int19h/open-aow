@@ -1,6 +1,6 @@
 // Translated from AoWUnitWindow.pas.
 using System.Collections.Immutable;
-
+using Aow.Engine.Collections;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -11,7 +11,6 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Rtl;
-
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
 using static Aow.Rtl.IntegerObjects;
@@ -141,31 +140,31 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                     int count = hero.GetItemsOnGround()!.Count;
                     if (_groundOffset < count)
                     {
-                        Item item = hero.GetItemsOnGround()!.GetItem(_groundOffset)!;
+                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset)!;
                         Ground1CheckBox.Tag = item.ItemId;
                     }
 
                     if (_groundOffset + 1 < count)
                     {
-                        Item item = hero.GetItemsOnGround()!.GetItem(_groundOffset + 1)!;
+                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset + 1)!;
                         Ground2CheckBox.Tag = item.ItemId;
                     }
 
                     if (_groundOffset + 2 < count)
                     {
-                        Item item = hero.GetItemsOnGround()!.GetItem(_groundOffset + 2)!;
+                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset + 2)!;
                         Ground3CheckBox.Tag = item.ItemId;
                     }
 
                     if (_groundOffset + 3 < count)
                     {
-                        Item item = hero.GetItemsOnGround()!.GetItem(_groundOffset + 3)!;
+                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset + 3)!;
                         Ground4CheckBox.Tag = item.ItemId;
                     }
 
                     if (_groundOffset + 4 < count)
                     {
-                        Item item = hero.GetItemsOnGround()!.GetItem(_groundOffset + 4)!;
+                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset + 4)!;
                         Ground5CheckBox.Tag = item.ItemId;
                     }
                 }
@@ -548,7 +547,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         // A dead hero has no player, and nobody moves his items.
         if (UI.General.SelectedUnit is { Player: not null })
         {
-            if (!UI.Engine.StrategicMap.Players.GetPlayers(UI.General.SelectedUnit.Player).IsBusy)
+            if (!UI.Engine.StrategicMap.Players[UI.General.SelectedUnit.Player].IsBusy)
             {
                 if (button == MouseButton.Right)
                 {
@@ -683,7 +682,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                     slotIndex = UI.General.SelectedUnits.FindLastIndex(static unit => unit != -1);
                 }
 
-                Troop? troop = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[slotIndex]);
+                Troop? troop = UI.General.UnitList.Units.GetUnitOrNull(UI.General.SelectedUnits[slotIndex]);
                 UI.General.SelectedUnit = troop;
                 ShowUnit();
             }
@@ -710,7 +709,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                     slotIndex = 0;
                 }
 
-                Troop? troop = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[slotIndex]);
+                Troop? troop = UI.General.UnitList.Units.GetUnitOrNull(UI.General.SelectedUnits[slotIndex]);
                 UI.General.SelectedUnit = troop;
                 ShowUnit();
             }

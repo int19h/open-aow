@@ -30,7 +30,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
         if (playerValue != 0)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            if (strategicMap.Players.GetPlayers(playerValue).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery))
+            if (strategicMap.Players[playerValue].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery))
             {
                 UpdateFire(2, hasExplosions: !strategicMap.RequestCombatType);
             }
@@ -44,15 +44,15 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
     public override bool Deactivate(PlayerId? player)
     {
         _ = base.Deactivate(player);
-        Player playerLocal = Engine.StrategicMap.Players.GetPlayers(PlayerIndex);
+        Player playerLocal = Engine.StrategicMap.Players[PlayerIndex];
         PlayerMagicControl playerMagicControl = playerLocal.MagicControl;
         playerMagicControl.SetActiveEnchantments(playerMagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.FireMastery);
 
         for (int i = playerLocal.Armies.Count - 1; i >= 0; i--)
         {
-            for (int j = playerLocal.Armies.GetArmy(i).Units.Count - 1; j >= 0; j--)
+            for (int j = playerLocal.Armies[i].Units.Count - 1; j >= 0; j--)
             {
-                playerLocal.Armies.GetArmy(i).Units.GetUnit(j).ResetFireMasteryProtection();
+                playerLocal.Armies[i].Units[j].ResetFireMasteryProtection();
             }
         }
 
@@ -63,7 +63,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
 
     // GlobalEnchantmentSpells.pas:1653
     public override Verdict CanActivate(PlayerId? player)
-        => Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery)
+        => Engine.StrategicMap.Players[player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery)
             ? new Verdict.Refused(Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : Verdict.Allow;
 
@@ -74,15 +74,15 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
         // { Original doubles Water. }
         StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(MagicSphere.Water);
-        Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
+        Player playerLocal = strategicMap.Players[PlayerIndex];
         PlayerMagicControl playerMagicControl = playerLocal.MagicControl;
         playerMagicControl.SetActiveEnchantments(playerMagicControl.ActiveEnchantments | PlayerEnchantmentTypes.FireMastery);
 
         for (int i = playerLocal.Armies.Count - 1; i >= 0; i--)
         {
-            for (int j = playerLocal.Armies.GetArmy(i).Units.Count - 1; j >= 0; j--)
+            for (int j = playerLocal.Armies[i].Units.Count - 1; j >= 0; j--)
             {
-                playerLocal.Armies.GetArmy(i).Units.GetUnit(j).SetFireMasteryProtection();
+                playerLocal.Armies[i].Units[j].SetFireMasteryProtection();
             }
         }
 
@@ -96,7 +96,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
         Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         for (int mapLevel = 0, last = Engine.StrategicMap.MapContainer.LevelCount - 1; mapLevel <= last; mapLevel++)
         {
-            MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
+            MapLevel level = Engine.StrategicMap.MapContainer[mapLevel];
             for (int y = 1, lastY = level.Height - 1; y <= lastY; y++)
             {
                 for (int x = 1, lastX = level.Width - 2; x <= lastX; x++)

@@ -1,4 +1,5 @@
 // Translated from CombatFire.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
@@ -81,7 +82,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
             {
                 int fireHexY = HexY;
                 int fireHexX = HexX;
-                combatMap.MapContainer.GetMapLevel(0).GetField(fireHexX, fireHexY).Visit<ICombatStrikeTarget>(static (target, visit) => target.TakeFireDamage(visit));
+                combatMap.MapContainer[0].GetField(fireHexX, fireHexY).Visit<ICombatStrikeTarget>(static (target, visit) => target.TakeFireDamage(visit));
                 for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
                 {
                     int centerHexY = HexY;
@@ -106,7 +107,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
         int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "TCombatFire.Show");
         pixelYSurface = surfaceY;
         GameEngine engine = Engine;
-        ImageSequence? sequence = engine.GamePack.ImageSequences.GetImageSequence(60);
+        ImageSequence? sequence = engine.GamePack.ImageSequences.ItemOrNull(60);
         if (sequence is not null)
         {
             do

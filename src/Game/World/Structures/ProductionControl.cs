@@ -96,7 +96,7 @@ public partial class ProductionControl : EngineObject
     {
         if (Status == ProductionControlStatus.Producing)
         {
-            Queue.GetItem(0).Order.Cancel(this);
+            Queue[0].Order.Cancel(this);
             if (Settings.GroupId != 0)
             {
                 UnregisterGroupProduction();
@@ -104,12 +104,12 @@ public partial class ProductionControl : EngineObject
 
             if (GetPlayer() is { } playerId)
             {
-                Player? player = Engine.StrategicMap.Players.GetPlayers(playerId);
+                Player? player = Engine.StrategicMap.Players[playerId];
                 int cancelProductionReturnGold = CancelProductionReturnGold();
-                Engine.StrategicMap.Players.GetPlayers(playerId).SetGems(player.Gems + cancelProductionReturnGold);
-                Player? playerForMana = Engine.StrategicMap.Players.GetPlayers(playerId);
+                Engine.StrategicMap.Players[playerId].SetGems(player.Gems + cancelProductionReturnGold);
+                Player? playerForMana = Engine.StrategicMap.Players[playerId];
                 int cancelProductionReturnMana = CancelProductionReturnMana();
-                Engine.StrategicMap.Players.GetPlayers(playerId).MagicControl.SetMana(playerForMana.MagicControl.Mana + cancelProductionReturnMana);
+                Engine.StrategicMap.Players[playerId].MagicControl.SetMana(playerForMana.MagicControl.Mana + cancelProductionReturnMana);
             }
 
             Settings.Clear();
@@ -135,7 +135,7 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:497
     public virtual bool ExecuteAIResearch(int index)
     {
-        if (!UnitProductions.GetItem(index).Researched)
+        if (!UnitProductions[index].Researched)
         {
             ExecuteDeleteProductions();
             ProductionItem item = new(null)
@@ -196,7 +196,7 @@ public partial class ProductionControl : EngineObject
             Queue.GetItemOrNull(index)?.Dispose();
             if (Queue.Count != 0)
             {
-                _ = ExecuteProduction(Queue.GetItem(0));
+                _ = ExecuteProduction(Queue[0]);
             }
             else
             {
@@ -244,7 +244,7 @@ public partial class ProductionControl : EngineObject
             case 3:
                 if (Queue.Count != 0 && Status == ProductionControlStatus.Waiting)
                 {
-                    _ = ExecuteProduction(Queue.GetItem(0));
+                    _ = ExecuteProduction(Queue[0]);
                 }
 
                 return ExecuteResult.Done;
@@ -286,7 +286,7 @@ public partial class ProductionControl : EngineObject
     public virtual int QueueSizeMax => 5;
 
     // Structur.PAS:282
-    public virtual bool GetQueueLocked()
+    public virtual bool IsQueueLocked()
         => Queue.Count >= QueueSizeMax
             || Queue.FindLastIndex(this, match: static (control, item) => control.LockQueueProduction(item)) >= 0;
 
@@ -300,7 +300,7 @@ public partial class ProductionControl : EngineObject
     public virtual bool UnitProduced() => false;
 
     // Structur.PAS:636
-    public virtual void UnitResearched() => UnitProductions.GetItem(Settings.UnitProductionIndex).Researched = true;
+    public virtual void UnitResearched() => UnitProductions[Settings.UnitProductionIndex].Researched = true;
 
     // Structur.PAS:219
     public virtual void Update()
@@ -317,8 +317,8 @@ public partial class ProductionControl : EngineObject
         if (UnitProductions.GetItemOrNull(index) is not null)
         {
             Unit unit = new(null) { Holder = CreationHolder() };
-            UnitProduction? unitProduction = UnitProductions.GetItem(index);
-            unit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex));
+            UnitProduction? unitProduction = UnitProductions[index];
+            unit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(unitProduction.UnitIndex));
             return unit;
         }
         else
@@ -340,7 +340,7 @@ public partial class ProductionControl : EngineObject
         {
             if (Queue.Count != 0)
             {
-                _ = ExecuteProduction(Queue.GetItem(0));
+                _ = ExecuteProduction(Queue[0]);
             }
             else
             {
@@ -358,7 +358,7 @@ public partial class ProductionControl : EngineObject
 
                 if (Settings.TurnsLeft == 0)
                 {
-                    Queue.GetItem(0).Order.Complete(this, player);
+                    Queue[0].Order.Complete(this, player);
                 }
             }
         }
@@ -366,7 +366,7 @@ public partial class ProductionControl : EngineObject
         // City.pas:496, PrdPlace.pas:231
         if (Status == ProductionControlStatus.Producing && player == Settings.Player && Settings.TurnsLeft == 0)
         {
-            Queue.GetItem(0).Order.Completed(this);
+            Queue[0].Order.Completed(this);
         }
     }
 
@@ -397,7 +397,7 @@ public partial class ProductionControl : EngineObject
         if (canDelete)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-            canDelete = !Engine.StrategicMap.Players.GetPlayers(playerNumber).IsBusy;
+            canDelete = !Engine.StrategicMap.Players[playerNumber].IsBusy;
         }
         if (canDelete)
         {
@@ -421,7 +421,7 @@ public partial class ProductionControl : EngineObject
         if (canDelete)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-            canDelete = !Engine.StrategicMap.Players.GetPlayers(playerNumber).IsBusy;
+            canDelete = !Engine.StrategicMap.Players[playerNumber].IsBusy;
         }
         if (canDelete)
         {
@@ -446,8 +446,8 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:577
     public virtual int UnitProductionGold(int index)
     {
-        int unitIndex = UnitProductions.GetItem(index).UnitIndex;
-        return Engine.GamePack.UnitResources.GetUnitResource(unitIndex).ObtainValue;
+        int unitIndex = UnitProductions[index].UnitIndex;
+        return Engine.GamePack.UnitResources[unitIndex].ObtainValue;
     }
 
     // Structur.PAS:590
@@ -456,8 +456,8 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:585
     public virtual int UnitProductionGoldUpkeep(int index)
     {
-        UnitProduction? unitProduction = UnitProductions.GetItem(index);
-        return (Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).Level + 1) * 2;
+        UnitProduction? unitProduction = UnitProductions[index];
+        return (Engine.GamePack.UnitResources[unitProduction.UnitIndex].Level + 1) * 2;
     }
 
     // Structur.PAS:593
@@ -466,8 +466,8 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:596
     public virtual int UnitProductionTime(int index)
     {
-        int unitIndex = UnitProductions.GetItem(index).UnitIndex;
-        return Engine.GamePack.UnitResources.GetUnitResource(unitIndex).Level;
+        int unitIndex = UnitProductions[index].UnitIndex;
+        return Engine.GamePack.UnitResources[unitIndex].Level;
     }
 
     // Structur.PAS:604
@@ -480,7 +480,7 @@ public partial class ProductionControl : EngineObject
         if (canProduce)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-            canProduce = !Engine.StrategicMap.Players.GetPlayers(playerNumber).IsBusy;
+            canProduce = !Engine.StrategicMap.Players[playerNumber].IsBusy;
         }
         if (canProduce)
         {
@@ -509,8 +509,8 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:641
     public virtual int UnitResearchGold(int index)
     {
-        int unitIndex = UnitProductions.GetItem(index).UnitIndex;
-        return Engine.GamePack.UnitResources.GetUnitResource(unitIndex).ObtainValue;
+        int unitIndex = UnitProductions[index].UnitIndex;
+        return Engine.GamePack.UnitResources[unitIndex].ObtainValue;
     }
 
     // Structur.PAS:649
@@ -519,8 +519,8 @@ public partial class ProductionControl : EngineObject
     // Structur.PAS:652
     public virtual int UnitResearchTime(int index)
     {
-        int unitIndex = UnitProductions.GetItem(index).UnitIndex;
-        return Engine.GamePack.UnitResources.GetUnitResource(unitIndex).Level;
+        int unitIndex = UnitProductions[index].UnitIndex;
+        return Engine.GamePack.UnitResources[unitIndex].Level;
     }
 
     // Structur.PAS:660
@@ -536,7 +536,7 @@ public partial class ProductionControl : EngineObject
         if (canResearch)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-            canResearch = !Engine.StrategicMap.Players.GetPlayers(playerNumber).IsBusy;
+            canResearch = !Engine.StrategicMap.Players[playerNumber].IsBusy;
         }
         if (canResearch)
         {
@@ -605,7 +605,7 @@ public partial class ProductionControl : EngineObject
     public void GroupProductionProduced(Troop troop, int groupId)
     {
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-        AIGroup? group = Engine.StrategicMap.Players.GetPlayers(playerNumber).AIGroups.FindId(groupId);
+        AIGroup? group = Engine.StrategicMap.Players[playerNumber].AIGroups.FindId(groupId);
         group?.UnitProduced(this, troop);
     }
 
@@ -613,7 +613,7 @@ public partial class ProductionControl : EngineObject
     public bool Produce(ProductionItem item, bool isQueued)
     {
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-        if (!Engine.StrategicMap.Players.GetPlayers(playerNumber).IsBusy)
+        if (!Engine.StrategicMap.Players[playerNumber].IsBusy)
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
             tokenEvent.Command = 0;
@@ -637,11 +637,11 @@ public partial class ProductionControl : EngineObject
         if (canRetry)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-            canRetry = !Engine.StrategicMap.Players.GetPlayers(playerNumber).IsBusy;
+            canRetry = !Engine.StrategicMap.Players[playerNumber].IsBusy;
         }
         if (canRetry)
         {
-            Verdict verdict = CanExecuteProduction(Queue.GetItem(0));
+            Verdict verdict = CanExecuteProduction(Queue[0]);
             if (verdict.IsAllowed)
             {
                 ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
@@ -665,7 +665,7 @@ public partial class ProductionControl : EngineObject
         if (canChange)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-            canChange = !Engine.StrategicMap.Players.GetPlayers(playerNumber).IsBusy;
+            canChange = !Engine.StrategicMap.Players[playerNumber].IsBusy;
         }
         if (canChange)
         {
@@ -687,7 +687,7 @@ public partial class ProductionControl : EngineObject
     public void ProductionDone()
     {
         using HeldLock update = BeginUpdate();
-        if (LoopQueue && LoopableProduction(Queue.GetItem(0)))
+        if (LoopQueue && LoopableProduction(Queue[0]))
         {
             int count = Queue.Count;
             Queue.MoveChild(0, target: count - 1);
@@ -699,7 +699,7 @@ public partial class ProductionControl : EngineObject
 
         if (Queue.Count != 0)
         {
-            bool started = ExecuteProduction(Queue.GetItem(0));
+            bool started = ExecuteProduction(Queue[0]);
             if (!started && !GateSwitches.EmulateOriginalBugs)
             {
                 Settings.Clear();
@@ -722,7 +722,7 @@ public partial class ProductionControl : EngineObject
     public int? FindOptimalResearchProduction(CombatPredictor? predictor, int gold)
     {
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
-        Player? player = Engine.StrategicMap.Players.GetPlayers(playerNumber);
+        Player? player = Engine.StrategicMap.Players[playerNumber];
         Unit unit = new(null)
         {
             Holder = CreationHolder()
@@ -730,21 +730,21 @@ public partial class ProductionControl : EngineObject
         List<ResearchProduction> productions = [];
         for (int productionIndex = UnitProductions.Count - 1; productionIndex >= 0; productionIndex--)
         {
-            if (!UnitProductions.GetItem(productionIndex).Researched)
+            if (!UnitProductions[productionIndex].Researched)
             {
                 bool isIncluded = UnitResearchGold(productionIndex) <= gold;
                 int priority;
                 if (predictor is not null)
                 {
-                    UnitProduction? unitProduction = UnitProductions.GetItem(productionIndex);
-                    unit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex));
+                    UnitProduction? unitProduction = UnitProductions[productionIndex];
+                    unit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(unitProduction.UnitIndex));
                     priority = predictor.Usefullness(unit);
                     // { Original replaces the affordability check here. }
                     isIncluded = (priority & 0b1000_0000_0000_0000_0000_0000) != 0;
                 }
                 else
                 {
-                    priority = RosterTables.GetUnitIndexAIPriority(UnitProductions.GetItem(productionIndex).UnitIndex, player: player.PlayerIndex, relation: 0, engine: Engine) ?? RosterTables.NoPriority;
+                    priority = RosterTables.GetUnitIndexAIPriority(UnitProductions[productionIndex].UnitIndex, player: player.PlayerIndex, relation: 0, engine: Engine) ?? RosterTables.NoPriority;
                 }
 
                 if (isIncluded)

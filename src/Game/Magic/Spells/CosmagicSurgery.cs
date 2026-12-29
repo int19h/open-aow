@@ -1,10 +1,8 @@
 // Translated from UnitSpells.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.Combat;
-
 using Aow.Game.Magic.Abilities;
-
 using Aow.Game.Units;
 
 namespace Aow.Game.Magic.Spells;
@@ -44,8 +42,8 @@ public class CosmagicSurgery : UnitSpell
                 Holder = CreationHolder(),
                 CasterUnit = source,
                 CasterSpellId = SpellId,
-                Target = targets.GetUnit(0),
-                FaceIndex = targets.GetUnit(0) is Hero faceTarget ? faceTarget.FaceIndex : 0,
+                Target = targets.ItemOrNull(0),
+                FaceIndex = targets.ItemOrNull(0) is Hero faceTarget ? faceTarget.FaceIndex : 0,
             };
 
             Engine.LocalInput.ChooseSpellTargets(caster);

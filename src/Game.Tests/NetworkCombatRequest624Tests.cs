@@ -334,7 +334,7 @@ public sealed class NetworkCombatRequest624Tests
             _ = path.AddMapCoordinate(toX, toY, mapLevel: 0);
             _ = path.AddMapCoordinate(fromX, fromY, mapLevel: 0);
             ArmyCombatMoveTokenEvent move = new(null) { Holder = EngineFixture.Engine };
-            Assert.True(move.Setup(World.Field(fromX, fromY).GetArmyHexSprite()!, selection: 0xFF, path: path, mode: ArmyMoveModes.None));
+            Assert.True(move.Setup(World.Field(fromX, fromY).FindArmyHexSprite()!, selection: 0xFF, path: path, mode: ArmyMoveModes.None));
             return move;
         }
 
@@ -432,7 +432,7 @@ public sealed class NetworkCombatRequest624Tests
         {
             for (int turn = 0; turn < 4 && Map.CurrentPlayer != player; turn++)
             {
-                if (Map.Players.GetPlayers(Map.CurrentPlayer).PlayerType == PlayerType.Human)
+                if (Map.Players[Map.CurrentPlayer].PlayerType == PlayerType.Human)
                 {
                     Execute(new EndTurnTokenEvent(null) { Holder = EngineFixture.Engine, Player = Map.CurrentPlayer, Day = Map.Day });
                 }

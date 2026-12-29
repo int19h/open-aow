@@ -1,4 +1,5 @@
 // Translated from GlobalSpells.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
@@ -36,7 +37,7 @@ public class ResurrectHero : Spell
             int mapLevel = location.MapLevel;
             _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
             TwinkleAnimation animation = new(null) { Holder = CreationHolder() };
-            animation.Setup(CastImages.GetImageSequence(0), mode: TwinkleModes.Rotate, count: 50, radius: 64, duration: 50, startDelay: 30);
+            animation.Setup(CastImages.ItemOrNull(0), mode: TwinkleModes.Rotate, count: 50, radius: 64, duration: 50, startDelay: 30);
             _ = Engine.StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
             StrategicMap strategicMap = Engine.StrategicMap;
             if (source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
@@ -108,7 +109,7 @@ public class ResurrectHero : Spell
     public override bool Activate(Troop source)
     {
         _ = base.Activate(source);
-        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players[source.Player].IsBusy)
         {
             SpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);

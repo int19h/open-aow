@@ -54,7 +54,7 @@ public class FreezeWater : GlobalTargetSpell
         }
 
         sbyte terrainNumber = field.TerrainNumber;
-        return (terrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater) && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.GetArmyHexSprite() is null;
+        return (terrainNumber is (sbyte)TerrainType.Water or (sbyte)TerrainType.UndergroundWater) && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.FindArmyHexSprite() is null;
     }
 
     public override bool ValidTargetSelectionMapField(MapField field)
@@ -70,7 +70,7 @@ public class FreezeWater : GlobalTargetSpell
             return false;
         }
 
-        ArmyHexSprite? armyHexSprite = field.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = field.FindArmyHexSprite();
         return armyHexSprite is null || !armyHexSprite.VisibleForSeatedPlayer();
     }
 

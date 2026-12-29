@@ -34,7 +34,7 @@ public sealed partial class TacticalBattle
             for (int i = 0; i < CombatData.Players.Count; i++)
             {
                 PlayerId? player = CombatData.Players[i].Player;
-                if (strategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)
+                if (strategicMap.Players[player].PlayerType != PlayerType.Human)
                 {
                     RestorePlayerConnection(strategicMap.PlayerCommunicator.PlayerCommunicationControl, playerNumber: PlayerIdExtensions.ToOriginal(player));
                 }

@@ -32,7 +32,7 @@ public class CityWallDoor(CustomNode? owner) : CityWall(owner)
             int hexY = HexY;
             int hexX = HexX;
             CombatMap doorCombatMap = Engine.CombatMap;
-            TacticalBattleUnitHexSprite? unitHexSprite = doorCombatMap.MapContainer.GetMapLevel(0).GetField(hexX, hexY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
+            TacticalBattleUnitHexSprite? unitHexSprite = doorCombatMap.MapContainer[0].GetField(hexX, hexY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
             if (unitHexSprite is not null)
             {
                 if (unitHexSprite.Unit.Side != CombatSideIndex.Defender)

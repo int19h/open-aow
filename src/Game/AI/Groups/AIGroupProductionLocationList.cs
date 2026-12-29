@@ -10,7 +10,7 @@ public class AIGroupProductionLocationList(CustomNode? owner) : OwningNode(owner
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIGroupProductionLocation, so the cast never fails.
-    public AIGroupProductionLocation this[int index] => Locations[index];
+    public new AIGroupProductionLocation this[int index] => Locations[index];
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIGroupProductionLocation;
 
@@ -18,9 +18,6 @@ public class AIGroupProductionLocationList(CustomNode? owner) : OwningNode(owner
 
     /// <summary>The production locations of this list, in their stored order.</summary>
     public AIGroupProductionLocationCollection Locations => new(this);
-
-    // AIGroup.pas:907
-    public AIGroupProductionLocation GetProductionLocation(int index) => Locations.GetProductionLocation(index);
 
     // AIGroup.pas:919
     public void SortOnMovePoints() => Locations.SortOnMovePoints();

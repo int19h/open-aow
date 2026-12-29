@@ -9,7 +9,7 @@ public class CombatActionList(CustomNode? owner) : ReferenceNode(owner), IChildL
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a CombatAction, so the cast never fails.
-    public CombatAction this[int index] => Actions[index];
+    public new CombatAction this[int index] => Actions[index];
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is CombatAction;
 
@@ -27,7 +27,4 @@ public class CombatActionList(CustomNode? owner) : ReferenceNode(owner), IChildL
             DeleteChildAt(i);
         }
     }
-
-    // Combat2.pas:729
-    public CombatAction GetCombatActions(int index) => Actions.GetCombatActions(index);
 }

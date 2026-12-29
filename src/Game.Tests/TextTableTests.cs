@@ -366,7 +366,7 @@ public sealed partial class TextTableTests
     {
         RtlHost.Settings = new MemorySettingsStore();
         EngineFixture.Engine.Registry = new GameSettings();
-        EngineFixture.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
+        EngineFixture.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
         using IDisposable mapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         EngineFixture.SetMap(MapWithOnePlayer());
         WithModule(ui => new GamePlayDialog(ui), body: dialog =>

@@ -44,7 +44,7 @@ public class ConstructStructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 int x = location.X;
                 int y = location.Y;
                 int mapLevel = location.MapLevel;
-                MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
+                MapLevel level = Engine.StrategicMap.MapContainer[mapLevel];
                 HexNumberWalkData walk = new(x, y, radius: 0);
                 while (walk.HexNumber < resource.TerrainList.Count)
                 {
@@ -66,8 +66,8 @@ public class ConstructStructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
                     (string text, int gold, int days) = control.GetInfo(troop);
                     _ = structure.ExecuteBuild(troop, days);
                     StrategicMap strategicMap = Engine.StrategicMap;
-                    Player? player = strategicMap.Players.GetPlayers(troop.Player);
-                    strategicMap.Players.GetPlayers(troop.Player).SetGems(player.Gems - gold);
+                    Player? player = strategicMap.Players[troop.Player];
+                    strategicMap.Players[troop.Player].SetGems(player.Gems - gold);
                     troop.Killed();
                     return ExecuteResult.Done;
                 }

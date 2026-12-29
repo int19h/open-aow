@@ -31,7 +31,7 @@ public class Watcher : GlobalTargetSpell
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (!strategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (!strategicMap.Players[source.Player].IsBusy)
         {
             WatcherTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);

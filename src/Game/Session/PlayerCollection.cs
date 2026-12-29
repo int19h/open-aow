@@ -1,8 +1,8 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Magic;
-
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -16,9 +16,14 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
 
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a Player, so the cast never fails.
-    public Player this[int index] => GetChild<Player>(index);
+    public new Player this[int index] => GetChild<Player>(index);
 
-    public Player this[PlayerId player] => this[player.Index];
+    // Null and a player the map does not have throw. Nullable reads call FindPlayer.
+    public Player this[PlayerId? player] => player is null
+        ? throw new ArgumentNullException(nameof(player))
+        : FindPlayer(player) ?? throw new KeyNotFoundException($"No player {player} in the map.");
+
+    public Player this[PlayerId player] => this[(PlayerId?)player];
 
     public IEnumerable<PlayerId> Ids
     {
@@ -95,7 +100,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         SetNumberOfPlayers(other.NumberOfPlayers);
         for (int i = 0, last = Count - 1; i <= last; i++)
         {
-            Player? sourcePlayer = other.GetPlayers(i);
+            Player? sourcePlayer = other[i];
             this[i].Assign(sourcePlayer, engine);
         }
     }
@@ -108,7 +113,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         {
             if (otherPlayerNumber != PlayerIdExtensions.ToOriginal(player))
             {
-                if (GetPlayers(otherPlayerNumber).Status == PlayerStatus.Playing)
+                if (this[otherPlayerNumber].Status == PlayerStatus.Playing)
                 {
                     if (relations.Contains(GetDiplomaticRelation(player, otherPlayer: PlayerId.FromOriginal((sbyte)otherPlayerNumber)).ToFlag()))
                     {
@@ -133,14 +138,14 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
             {
                 for (int otherPlayerNumber = 1, last = Count - 1; otherPlayerNumber <= last; otherPlayerNumber++)
                 {
-                    if (GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is null && GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is not null)
+                    if (this[player].GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is null && this[otherPlayer].GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is not null)
                     {
-                        GetPlayers(player).PlayerSeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber));
+                        this[player].PlayerSeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber));
                     }
 
-                    if (GetPlayers(otherPlayer).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is null && GetPlayers(player).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is not null)
+                    if (this[otherPlayer].GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is null && this[player].GetFirstDaySeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber)) is not null)
                     {
-                        GetPlayers(otherPlayer).PlayerSeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber));
+                        this[otherPlayer].PlayerSeen(PlayerId.FromOriginal((sbyte)otherPlayerNumber));
                     }
                 }
             }
@@ -174,7 +179,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
     {
         for (int i = 0; i < Count; i++)
         {
-            GetPlayers(i)?.BeginUpdate().KeepRaised();
+            FindPlayer(i)?.BeginUpdate().KeepRaised();
         }
 
         return new HeldLock("players update", release: EndUpdate);
@@ -193,20 +198,11 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         release.Finish();
     }
 
-    // Player.PAS:1552
-    // The rules ask for players the map has, so the readers read on. The original answers nil
-    // outside the list, and so do these. A reader that asks whether the player exists asks FindPlayer.
-    public Player GetPlayers(int index) => (index >= 0 && index < Count ? this[index] : null)!;
-
-    public Player GetPlayers(PlayerId player) => GetPlayers(player.Index);
-
-    public Player GetPlayers(PlayerId? player) => (player is PlayerId id ? GetPlayers(id) : null)!;
-
     /// <summary>The player, or null when the map has none under this index.</summary>
-    public Player? FindPlayer(int index) => GetPlayers(index);
+    public Player? FindPlayer(int index) => this.ItemOrNull(index);
 
     /// <inheritdoc cref="FindPlayer(int)"/>
-    public Player? FindPlayer(PlayerId? player) => GetPlayers(player);
+    public Player? FindPlayer(PlayerId? player) => player is null ? null : FindPlayer(player.Value.Index);
 
     // Player.PAS:1559
     public bool AreActivePlayersAllied
@@ -243,7 +239,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
             Player player = GetChildInRange<Player>(playerNumber);
             for (int j = player.Heroes.Count - 1; j >= 0; j--)
             {
-                result += player.Heroes.GetHero(j).GetLevel();
+                result += player.Heroes[j].GetLevel();
                 count += 1;
             }
         }
@@ -315,7 +311,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
 
         while (Count > playerCount + 1)
         {
-            GetPlayers(Count - 1).Dispose();
+            this[Count - 1].Dispose();
             int count = Count;
             DeleteChildAt(count - 1);
         }
@@ -396,7 +392,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
                 int otherPlayerNumber = 1;
                 while (isValid && otherPlayerNumber != Count)
                 {
-                    isValid = otherPlayerNumber == playerNumber || GetPlayers(otherPlayerNumber).PlayerRace != player.PlayerRace;
+                    isValid = otherPlayerNumber == playerNumber || this[otherPlayerNumber].PlayerRace != player.PlayerRace;
                     otherPlayerNumber += 1;
                 }
             }

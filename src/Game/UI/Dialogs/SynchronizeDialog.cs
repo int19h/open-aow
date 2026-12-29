@@ -1,5 +1,6 @@
 // Translated from AoWSyncDlg.pas.
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -20,16 +21,16 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
     public Image RightShield { get; private set; } = null!;
 
     // AoWSyncDlg.pas:45
-    public PlayerSetupSettings? GetPlayerSetup()
+    public PlayerSetupSettings? FindPlayerSetup()
     {
         int index = UI.SetupEvents.SetupControl.Settings.IndexOfRemoteId(UI.SetupEvents.SetupControl.RemotePlayer.RemoteId);
-        return index != -1 ? UI.SetupEvents.SetupControl.Settings.GetSettings(index) : null;
+        return index != -1 ? UI.SetupEvents.SetupControl.Settings.ItemOrNull(index) : null;
     }
 
     // AoWSyncDlg.pas:54
     public void FaceFramePreDraw(LockedSurface surface)
     {
-        PlayerSetupSettings? settings = GetPlayerSetup();
+        PlayerSetupSettings? settings = FindPlayerSetup();
         if (settings is not null)
         {
             Rect faceRectangle = new(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
@@ -40,7 +41,7 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
     // AoWSyncDlg.pas:67
     public void DlgShow()
     {
-        PlayerSetupSettings? settings = GetPlayerSetup();
+        PlayerSetupSettings? settings = FindPlayerSetup();
         if (settings is not null)
         {
             if (!UI.SetupEvents.SetupControl.Settings.CustomizeLeaders)
@@ -48,7 +49,7 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
                 int remotePlayerIndex = UI.SetupEvents.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(UI.SetupEvents.SetupControl.RemotePlayer.RemoteId);
                 if (remotePlayerIndex != -1)
                 {
-                    RemotePlayer player = UI.SetupEvents.SetupControl.Settings.RemotePlayers.GetPlayers(remotePlayerIndex);
+                    RemotePlayer player = UI.SetupEvents.SetupControl.Settings.RemotePlayers[remotePlayerIndex];
                     PlayerNameLabel.Text = player.Name;
                 }
                 else

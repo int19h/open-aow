@@ -38,7 +38,7 @@ public class GroupControlAIPlayerAction(CustomNode? owner) : AIPlayerAction(owne
                     int index = Control.Player.AIGroups.FindIndex(static group => !group.Status.Contains(AIGroupStatuses.Done));
                     if (index >= 0)
                     {
-                        ActivateGroupControl(Control.Player.AIGroups.GetGroups(index));
+                        ActivateGroupControl(Control.Player.AIGroups[index]);
                     }
                     else
                     {

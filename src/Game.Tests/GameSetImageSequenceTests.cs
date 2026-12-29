@@ -1,4 +1,5 @@
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Formats;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic;
@@ -84,7 +85,7 @@ public sealed class GameSetImageSequenceTests
                 continue;
             }
 
-            if (RequiresSlot0(resourceClass) && resource.ImageSequenceList.GetImageSequence(0) is null)
+            if (RequiresSlot0(resourceClass) && resource.ImageSequenceList.ItemOrNull(0) is null)
             {
                 failures.Add($"{resourceClass} '{resource.Name}' id {resource.ResourceId} has no sequence in slot 0");
             }

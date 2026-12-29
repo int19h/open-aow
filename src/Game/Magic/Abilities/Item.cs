@@ -1,6 +1,7 @@
 // Translated from AoWE.pas.
 using System.Diagnostics.CodeAnalysis;
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
@@ -261,7 +262,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         ThrowIfDisposed();
         if (ItemType == ItemType.Scroll && _spellId is { } spellId)
         {
-            if (Engine.StrategicMap.Players.GetPlayers(hero.Player).MagicControl.Spells.IndexOf(spellId) == -1)
+            if (Engine.StrategicMap.Players[hero.Player].MagicControl.Spells.IndexOf(spellId) == -1)
             {
                 return Verdict.Allow;
             }
@@ -281,7 +282,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public bool Use(Hero hero)
     {
         ThrowIfDisposed();
-        if (CanUse(hero).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(hero.Player).IsBusy)
+        if (CanUse(hero).IsAllowed && !Engine.StrategicMap.Players[hero.Player].IsBusy)
         {
             ItemTokenEvent tokenEvent = new(null)
             {
@@ -309,7 +310,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
             switch (ItemType)
             {
                 case ItemType.Scroll:
-                    _ = Engine.StrategicMap.Players.GetPlayers(hero.Player).MagicControl.ExecuteSpellResearched(SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId)));
+                    _ = Engine.StrategicMap.Players[hero.Player].MagicControl.ExecuteSpellResearched(SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId)));
                     if (Engine.StrategicMap.SeatedPlayer == hero.Player)
                     {
                         _ = AudioPlayback.PlaySample("SFX\\ATTACK\\MAGICB01.WAV");
@@ -378,7 +379,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public LibraryImage? GetImage()
     {
         ThrowIfDisposed();
-        return Engine.GamePack.ItemGraphicsResources.GetItemGraphics(_itemGraphicsIndex)?.ItemImage;
+        return Engine.GamePack.ItemGraphicsResources.ItemOrNull<ItemGraphics>(_itemGraphicsIndex)?.ItemImage;
     }
 
     // Army.PAS:4369

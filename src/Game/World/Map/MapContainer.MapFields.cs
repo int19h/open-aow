@@ -5,12 +5,12 @@ namespace Aow.Game.World.Map;
 
 public partial class MapContainer
 {
-    public MapField GetField(int x, int y, int level) => GetMapLevel(level).GetField(x, y);
+    public MapField GetField(int x, int y, int level) => this[level].GetField(x, y);
     public MapField GetFieldMapCoordinate(MapCoordinate location) => GetField(location.X, location.Y, location.MapLevel);
 
     public void RemoveHexSprite(int x, int y, int level, HexSprite sprite)
     {
-        if (GetMapLevel(level).GetField(x, y).RemoveHexSprite(sprite) != -1 && sprite.Level <= 15)
+        if (this[level].GetField(x, y).RemoveHexSprite(sprite) != -1 && sprite.Level <= 15)
         {
             Map.InvalidateStaticScene(x, y, level);
         }
@@ -18,7 +18,7 @@ public partial class MapContainer
 
     public void InsertHexSprite(int x, int y, int level, HexSprite sprite, int hexNumber)
     {
-        _ = GetMapLevel(level).GetField(x, y).AddHexSprite(sprite, hexNumber);
+        _ = this[level].GetField(x, y).AddHexSprite(sprite, hexNumber);
         if (sprite.Level <= 15)
         {
             Map.InvalidateStaticScene(x, y, level);

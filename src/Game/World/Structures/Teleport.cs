@@ -137,7 +137,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
             MapField field = Engine.StrategicMap.MapContainer.GetField(Destination.X, Destination.Y, Destination.MapLevel);
             if (armyHexSprite.Army.ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()))
             {
-                ArmyHexSprite? otherArmy = field.GetArmyHexSprite();
+                ArmyHexSprite? otherArmy = field.FindArmyHexSprite();
                 // CanAddUnits returns 0 (Ok) when the destination accepts the army and non-zero when it rejects.
                 return otherArmy is null || (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) != (byte)PlayerIdExtensions.ToOriginal(otherArmy.Army.Player) || otherArmy.Army.CanAddUnits(armyHexSprite.Army.Units) == 0;
             }
@@ -149,7 +149,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
     // Teleport.pas:208
     public bool CanTeleport(PlayerId? player)
     {
-        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
         // { Original only checks destination X here; X=0 is rejected. }
         return armyHexSprite is not null && player == armyHexSprite.Army.Player && !State.Contains(States.Razed) && Destination.X > 0;
     }
@@ -161,7 +161,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
         if (CanTeleport(player))
         {
             // CanTeleport has found the army.
-            ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
+            ArmyHexSprite armyHexSprite = Owner.FindArmyHexSprite()!;
             if (CanTeleportArmy(armyHexSprite))
             {
                 armyHexSprite.Army.ResetDestinationPosition();
@@ -181,7 +181,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                 {
                     if (PlayerIdExtensions.ToOriginal(field.GetPlayer()) > -1 && field.GetPlayer() != armyHexSprite.Army.Player)
                     {
-                        if (!Engine.StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player).IsBusy)
+                        if (!Engine.StrategicMap.Players[armyHexSprite.Army.Player].IsBusy)
                         {
                             // { Original passes action before mode. }
                             TokenEvent? tokenEvent = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, selection: 255, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
@@ -214,7 +214,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                 else
                 {
                     sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
-                    Player? fieldPlayer = Engine.StrategicMap.Players.GetPlayers(fieldPlayerNumber);
+                    Player? fieldPlayer = Engine.StrategicMap.Players[fieldPlayerNumber];
                     string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[fieldPlayer.RequiredRace]);
                     string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
                     Engine.StrategicMap.ShowMessage(messageText);

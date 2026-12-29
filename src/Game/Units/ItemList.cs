@@ -14,7 +14,7 @@ public class ItemList(CustomNode? owner) : ObservableNode(owner), IChildList<Ite
     public ItemCollection Items => new(this);
 
     // The child in slot index, read as the original reads the list, without a range check.
-    public Item this[int index] => Items[index];
+    public virtual Item this[int index] => Items[index];
 
     // An item list takes items only. A list of one kind of item narrows that through AcceptsItem,
     // and cannot widen it.
@@ -86,9 +86,6 @@ public class ItemList(CustomNode? owner) : ObservableNode(owner), IChildList<Ite
         base.OnChange();
         _changed?.Invoke(this);
     }
-
-    // Army.PAS:4587
-    public virtual Item? GetItem(int index) => Items.GetItem(index);
 
     // Army.PAS:4596
     public virtual MapCoordinate Location => MapCoordinate.None;

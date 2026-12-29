@@ -14,7 +14,7 @@ public sealed partial class HexSpriteSelection(CustomNode? owner) : ControlStyle
 
     // The sprite in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a sprite, so the cast never fails.
-    public HexSprite this[int index] => GetChild<HexSprite>(index);
+    public new HexSprite this[int index] => GetChild<HexSprite>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is HexSprite;
 
@@ -103,9 +103,6 @@ public sealed partial class HexSpriteSelection(CustomNode? owner) : ControlStyle
 
     // HSEngine.pas:3740
     public HexSprite? FindClass(Type spriteClass) => this.FirstOrDefault(spriteClass.IsInstanceOfType);
-
-    // HSEngine.pas:3756
-    public HexSprite GetHexSprite(int index) => this[index];
 
     // HSEngine.pas:3790
     public void SelectLocationHexSprite(HexSprite hexSprite)

@@ -1,5 +1,7 @@
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Game.Draw.Images;
+using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 
@@ -128,5 +130,38 @@ public sealed class NumberListTests
             pack.UnitResources = previous;
             resources.Dispose();
         }
+    }
+
+    [Fact]
+    public void ChildListAndDelphiListBoundsFollowTheirStorage()
+    {
+        PlayerCollection players = new(null);
+        try
+        {
+            Assert.Same(players[0], players[0]);
+            _ = Assert.Throws<IndexOutOfRangeException>(() => players[-1]);
+            Assert.Null(players[players.Count]);
+            _ = Assert.Throws<IndexOutOfRangeException>(() => players[int.MaxValue]);
+            Assert.Null(players.ItemOrNull(-1));
+            Assert.Null(players.ItemOrNull(players.Count));
+            Assert.Null(players.ItemOrNull(int.MaxValue));
+        }
+        finally
+        {
+            players.Dispose();
+        }
+
+        ImageSequenceList sequences = new(null, imageLibrary: null);
+        ImageSequence sequence = new(sequences);
+        _ = sequences.Add(sequence);
+        Assert.Same(sequence, sequences[0]);
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => sequences[-1]);
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => sequences[sequences.Count]);
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => sequences[int.MaxValue]);
+        Assert.Null(sequences.ItemOrNull(-1));
+        Assert.Null(sequences.ItemOrNull(sequences.Count));
+        Assert.Null(sequences.ItemOrNull(int.MaxValue));
+        sequences.Delete(0);
+        Assert.Null(sequences.List[0]);
     }
 }

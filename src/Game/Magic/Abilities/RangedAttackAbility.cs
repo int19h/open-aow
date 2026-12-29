@@ -74,7 +74,7 @@ public class RangedAttackAbility : AdjustableAbility
         AbilityDamageValues values = default;
         for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
         {
-            CombatObject target = commands.TargetSide.GetObjects(i);
+            CombatObject target = commands.TargetSide[i];
             if (target.IsEnabled && FastBattleValidRoundDistance(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(wallSituation: commands.Source.Combat.GetWallSituation(commands.Source, target), attacker: commands.Source, defender: target, damageValues: values);
@@ -82,7 +82,7 @@ public class RangedAttackAbility : AdjustableAbility
                 {
                     FastBattleCommand command = new(AbilityId)
                     {
-                        Target = commands.TargetSide.GetObjects(i),
+                        Target = commands.TargetSide[i],
                         MoveCost = 1,
                         ExpectedDamageValue = AbilityRules.DamageValueToDamageEvaluation(values.SourceDamage, targetDamageValue: values.TargetDamage, commands.Source, target)
                     };

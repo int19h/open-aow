@@ -35,7 +35,7 @@ public class MountainMapObject(CustomNode? owner) : Hexes.Terrain(owner)
                 if (x >= 0 && y >= 0 && x < mapContainer.Width && y < mapContainer.Height)
                 {
                     MapField mapField = mapContainer.GetField(x, y, hexLevel);
-                    HexSprite? hexSprite = mapField.GetMaxLevelNoneTransparentHexSprite();
+                    HexSprite? hexSprite = mapField.FindMaxLevelNoneTransparentHexSprite();
                     isValid = hexSprite is not null && hexSprite.EngineClass.ClassId == ClassId
                         ? ValidMountainOverlap(mapField, overlay: list.Overlay[hexNumber].ToOriginal())
                         : hexSprite is null || hexSprite.Level < 10;

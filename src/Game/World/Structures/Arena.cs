@@ -41,8 +41,8 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
                     Troop? troop = strategicMap.UnitControl.FindUnitInPlay(unitId);
                     if (troop is not null && UnitTrainCost(troop) is { } unitTrainCost)
                     {
-                        Player? player = strategicMap.Players.GetPlayers(tokenEvent.Param);
-                        strategicMap.Players.GetPlayers(tokenEvent.Param).SetGems(player.Gems - unitTrainCost);
+                        Player? player = strategicMap.Players[tokenEvent.Param];
+                        strategicMap.Players[tokenEvent.Param].SetGems(player.Gems - unitTrainCost);
                         ExecuteTrainUnit(troop);
                     }
                 }
@@ -133,7 +133,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
 
             return !isTrainable
                 ? new Verdict.Refused()
-                : Engine.StrategicMap.Players.GetPlayers(player).Gems >= totalCost
+                : Engine.StrategicMap.Players[player].Gems >= totalCost
                     ? Verdict.Allow
                     : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText));
         }
@@ -152,7 +152,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             return verdict;
         }
 
-        if (Engine.StrategicMap.Players.GetPlayers(player).IsBusy)
+        if (Engine.StrategicMap.Players[player].IsBusy)
         {
             return new Verdict.Refused();
         }
@@ -171,7 +171,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
     // Arena.pas:215
     public bool CanEnter(PlayerId? player)
     {
-        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
         return armyHexSprite is not null && armyHexSprite.Army.Player == player;
     }
 
@@ -182,12 +182,12 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
         {
             EnterArenaEventLog log = new(null, holder: CreationHolder()) { Arena = this };
             // CanEnter has found the army.
-            ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
+            ArmyHexSprite armyHexSprite = Owner.FindArmyHexSprite()!;
             for (int unitIndex = 0, last = armyHexSprite.Army.Units.Count - 1; unitIndex <= last; unitIndex++)
             {
-                Troop? troop = armyHexSprite.Army.Units.GetUnit(unitIndex);
+                Troop? troop = armyHexSprite.Army.Units[unitIndex];
                 log.UnitIds.Add(troop.UnitId);
-                if (UnitTrainCost(armyHexSprite.Army.Units.GetUnit(unitIndex)) is not null)
+                if (UnitTrainCost(armyHexSprite.Army.Units.GetUnitOrNull(unitIndex)) is not null)
                 {
                     log.Trainable = (log.Trainable | (1 << unitIndex)).TruncateToByte();
                 }

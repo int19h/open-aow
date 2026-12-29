@@ -389,7 +389,7 @@ public sealed class AIMoveControl : EngineObject
         else
         {
             _mode = AIMoveControlMode.TransporterCanMove;
-            ArmyHexSprite? armyHexSprite = Settings.Transporter.ArmyOwner?.GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = Settings.Transporter.ArmyOwner?.FindArmyHexSprite();
             _pathSettings.TransporterArmy = armyHexSprite;
             if (Settings.Source.MapLevel == Settings.Destination.MapLevel)
             {

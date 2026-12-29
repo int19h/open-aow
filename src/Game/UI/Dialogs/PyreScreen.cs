@@ -173,7 +173,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         SavedSongStatus = AudioPlayback.BackupSongStatus();
         _ = (AudioHost.SoundSystem?.FadeMusicVolume(0, speed: 1));
         UI.General.Manager.OverlayPriority = 249;
-        switch (UI.Engine.StrategicMap.Players.GetPlayers(eventValue.Player).GameOverStatus)
+        switch (UI.Engine.StrategicMap.Players[eventValue.Player].GameOverStatus)
         {
             case GameOverStatus.Lost:
                 _animation = AudioPlayback.PlaySample("Sfx\\Attack\\Fireloop.wav", volume: 64, looped: true, delay: 0, panning: SamplePanning.Center, callback: null);
@@ -217,7 +217,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
             faceRectangle.Top = DeadPanel.AbsoluteTop + LeaderFaceFrame.WinTop + 35;
             faceRectangle.Bottom = faceRectangle.Top + 128;
             // A leader that fell stays with the player.
-            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader!.ShowFace(faceRectangle, lockedSurface);
+            strategicMap.Players[strategicMap.SeatedPlayer].Leader!.ShowFace(faceRectangle, lockedSurface);
         }
     }
 
@@ -253,7 +253,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         string text;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         // The screen is open only with its log.
-        switch (strategicMap.Players.GetPlayers(GameOverEvent!.Player).GameOverStatus)
+        switch (strategicMap.Players[GameOverEvent!.Player].GameOverStatus)
         {
             case GameOverStatus.Lost:
                 int frame = _animationFrame / 3 % 9;
@@ -262,12 +262,12 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
                     frame = 0;
                 }
                 ImageDraw.Required(UI.Graphics.PyreFrames, index: frame).Show(DeadPanel.AbsoluteLeft + PyreAnimationView.WinLeft, DeadPanel.AbsoluteTop + PyreAnimationView.WinTop, lockedSurface);
-                text = $"{strategicMap.Players.GetPlayers(GameOverEvent.Player).GetNameWithRace()}, {UI.Engine.TranslateResourceString(s_yourReignHasEndedText)}";
+                text = $"{strategicMap.Players[GameOverEvent.Player].GetNameWithRace()}, {UI.Engine.TranslateResourceString(s_yourReignHasEndedText)}";
                 UI.Fonts.Age15BlackOnBrown.SetTextCentered(x, y, text, lockedSurface);
                 break;
             case GameOverStatus.Won:
                 ImageDraw.Required(UI.Graphics.VictoryFrames, index: 0).Show(DeadPanel.AbsoluteLeft + PyreAnimationView.WinLeft, DeadPanel.AbsoluteTop, lockedSurface);
-                text = $"{UI.Engine.StrategicMap.Players.GetPlayers(GameOverEvent.Player).GetNameWithRace()}, {UI.Engine.TranslateResourceString(s_youWereVictoriousText)}";
+                text = $"{UI.Engine.StrategicMap.Players[GameOverEvent.Player].GetNameWithRace()}, {UI.Engine.TranslateResourceString(s_youWereVictoriousText)}";
                 UI.Fonts.Age15WhiteOnGrey.SetTextCentered(x, y, text, lockedSurface);
                 break;
             case GameOverStatus.None:
@@ -308,7 +308,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = window.UI.Engine.StrategicMap;
         for (int playerIndex = 1, last = strategicMap.Players.Count - 1; playerIndex <= last; playerIndex++)
         {
-            if (strategicMap.Players.GetPlayers(playerIndex).PlayerType != PlayerType.Independent)
+            if (strategicMap.Players[playerIndex].PlayerType != PlayerType.Independent)
             {
                 window.Players.Add(PlayerId.FromInt32(playerIndex));
             }
@@ -321,7 +321,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
             window.Controls[controlIndex].Checked = condition;
         }
 
-        if (window.UI.Engine.Campaign is not null && window.UI.Engine.StrategicMap.Players.GetPlayers(window.UI.Engine.StrategicMap.SeatedPlayer).GameOverStatus == GameOverStatus.Lost)
+        if (window.UI.Engine.Campaign is not null && window.UI.Engine.StrategicMap.Players[window.UI.Engine.StrategicMap.SeatedPlayer].GameOverStatus == GameOverStatus.Lost)
         {
             string replay = window.UI.Engine.TranslateResourceString(s_replayText);
             window.ContinueButton.Text = replay;

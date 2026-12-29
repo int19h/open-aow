@@ -129,7 +129,7 @@ public sealed class ClassFamilyTests
         AIPlayerActionClass[] classes = [AIPlayerActionClass.Of<EndTurnAIPlayerAction>(), AIPlayerActionClass.Of<InitializeAIPlayerAction>(), AIPlayerActionClass.Of<GroupControlLoopAIPlayerAction>()];
         manager.RegisterClasses(classes);
         Assert.Equal(3, manager.Count);
-        List<AIPlayerActionClass> registered = [.. Enumerable.Range(0, count: 3).Select(manager.GetRegisteredClasses)];
+        List<AIPlayerActionClass> registered = [.. Enumerable.Range(0, count: 3).Select(index => manager[index])];
         foreach (AIPlayerActionClass c in classes)
         {
             Assert.Contains(c, collection: registered);

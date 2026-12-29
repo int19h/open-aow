@@ -1,4 +1,5 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Catalog;
 using Aow.Game.Magic;
@@ -21,13 +22,8 @@ public sealed class UnitResourceList : ResourceCollection, IChildList<UnitResour
     // UnitRes.PAS:206
     public UnitResourceList(CustomNode? owner) : base(owner) => SetControlStyle(ControlStyles.SaveLoad | ControlStyles.FixedChild | ControlStyles.ArrayMode);
 
-    // UnitRes.PAS:212
-    // A caller passes the index of a resource that the game set holds. Another index still reads as
-    // null, and a reader that asks for one asks GetUnitResourceOrNull.
-    public UnitResource GetUnitResource(int index) => (index >= 0 && index < Count ? this[index] : null)!;
-
     /// <summary>The resource under the index, or null when the game set has none.</summary>
-    public UnitResource? GetUnitResourceOrNull(int index) => GetUnitResource(index);
+    public UnitResource? GetUnitResourceOrNull(int index) => this.ItemOrNull<UnitResource>(index);
 
     public CatalogKey KeyOf(UnitResource resource)
     {

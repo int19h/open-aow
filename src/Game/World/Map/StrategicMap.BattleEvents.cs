@@ -81,5 +81,5 @@ public sealed partial class StrategicMap
     private bool IsStillDue(in ExecuteEventLogInfo info)
         => !info.HasWaitedForBattle || info.Log.IsDueAfterBattle(info.Seat, hasFallen: info.WasSeatPlaying && !IsPlaying(info.Seat));
 
-    private bool IsPlaying(PlayerId? seat) => seat is not null && Players.GetPlayers(seat).GameOverStatus == GameOverStatus.None;
+    private bool IsPlaying(PlayerId? seat) => seat is not null && Players[seat].GameOverStatus == GameOverStatus.None;
 }

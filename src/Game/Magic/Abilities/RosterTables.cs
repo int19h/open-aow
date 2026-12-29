@@ -30,7 +30,7 @@ internal static class RosterTables
                 }
                 else
                 {
-                    Player relationPlayer = engine.StrategicMap.Players.GetPlayers(player);
+                    Player relationPlayer = engine.StrategicMap.Players[player];
                     Alignment alignment = gamePack.RaceResources.GetRaceResource(relationPlayer.PlayerRace).Alignment;
                     relationValue = AlignmentTables.AlignmentStatusValues[(int)resource.Alignment][(int)alignment];
                 }

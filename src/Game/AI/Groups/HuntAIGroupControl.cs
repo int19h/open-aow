@@ -21,7 +21,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
         MapField field = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location);
         if (field.GetPlayer() != Group.Player)
         {
-            ArmyHexSprite? army = field.GetArmyHexSprite();
+            ArmyHexSprite? army = field.FindArmyHexSprite();
             if (army is not null)
             {
                 HuntAIGroup group = Group;
@@ -84,9 +84,9 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 if (Targets.Count != 0)
                 {
                     SetupME();
-                    AIGroupControlTarget targetForLevel = Targets.GetTargets(0);
-                    AIGroupControlTarget targetForY = Targets.GetTargets(0);
-                    ExecuteME(Targets.GetTargets(0).Location.X, targetForY.Location.Y, mapLevel: targetForLevel.Location.MapLevel);
+                    AIGroupControlTarget targetForLevel = Targets[0];
+                    AIGroupControlTarget targetForY = Targets[0];
+                    ExecuteME(Targets[0].Location.X, targetForY.Location.Y, mapLevel: targetForLevel.Location.MapLevel);
                     Targets.Delete(0);
                 }
                 else

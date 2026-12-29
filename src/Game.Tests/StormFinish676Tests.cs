@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Formats;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
@@ -56,7 +57,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         StrategicMap map = form.UI.Engine.StrategicMap;
         PlayerId human = map.SeatedPlayer!.Value;
         Hero caster = PlaceCaster(map);
-        Leader leader = map.Players.GetPlayers(human).Leader!;
+        Leader leader = map.Players[human].Leader!;
         MapCoordinate place = leader.Location;
         _ = report.AppendLine($"leader at {place}");
         leader.SetHitPoints(1);
@@ -68,7 +69,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
 
         RunStorm(form, report, caster);
         Assert.True(leader.HasLeftGame, userMessage: report.ToString());
-        Note(form, report, label: $"status {map.Players.GetPlayers(human).GameOverStatus}, game {map.GameStatus}, caster of {caster.Player}");
+        Note(form, report, label: $"status {map.Players[human].GameOverStatus}, game {map.GameStatus}, caster of {caster.Player}");
         Assert.Equal(0, actual: CountStorms(map));
     });
 
@@ -77,14 +78,14 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         PlayerId human = map.SeatedPlayer!.Value;
-        map.Players.GetPlayers(human).MagicControl.CheatEnabled = true;
-        Leader leader = map.Players.GetPlayers(human).Leader!;
+        map.Players[human].MagicControl.CheatEnabled = true;
+        Leader leader = map.Players[human].Leader!;
         leader.SetHitPoints(1);
         Cast(map, caster: leader, spellId: SpellId.FireStorm, target: leader.Location);
         RunStorm(form, report, caster: leader);
         Assert.True(leader.HasLeftGame, userMessage: report.ToString());
         Run(form, count: 5);
-        Note(form, report, label: $"status {map.Players.GetPlayers(human).GameOverStatus}, game {map.GameStatus}");
+        Note(form, report, label: $"status {map.Players[human].GameOverStatus}, game {map.GameStatus}");
         Assert.Equal(0, actual: CountStorms(map));
     });
 
@@ -227,7 +228,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         StrategicMap map = form.UI.Engine.StrategicMap;
         (AltarOfIce altar, ArmyHexSprite army, WaitingEvent waiting) = WaitWithATarget(form, report);
         _ = altar.Target();
-        map.Players.GetPlayers(altar.Player).MagicControl.SetMana(0);
+        map.Players[altar.Player].MagicControl.SetMana(0);
         waiting.IsDone = true;
         Run(form, count: 60);
         Note(form, report, label: $"refused, second choice open={altar.Targeting}, hit points {CountHitPoints(army)}");
@@ -245,7 +246,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         StrategicMap map = form.UI.Engine.StrategicMap;
         (AltarOfIce altar, ArmyHexSprite army, WaitingEvent waiting) = WaitWithATarget(form, report, isCharged: true);
         MapCoordinate target = army.Location;
-        int mana = map.Players.GetPlayers(altar.Player).MagicControl.Mana;
+        int mana = map.Players[altar.Player].MagicControl.Mana;
         Assert.Equal(0, actual: altar.TargetMana());
         _ = altar.Target();
         Assert.True(altar.Targeting);
@@ -255,14 +256,14 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         Assert.False(altar.Targeting);
         RunStorm(form, report, caster: null);
         AssertWindowsOpen(form, report);
-        Assert.Equal(mana, actual: map.Players.GetPlayers(altar.Player).MagicControl.Mana);
+        Assert.Equal(mana, actual: map.Players[altar.Player].MagicControl.Mana);
 
         _ = altar.Target();
         Assert.True(altar.Targeting);
         Click(map, target);
         AwaitStorm(form);
         RunStorm(form, report, caster: null);
-        Assert.Equal(mana - 500, actual: map.Players.GetPlayers(altar.Player).MagicControl.Mana);
+        Assert.Equal(mana - 500, actual: map.Players[altar.Player].MagicControl.Mana);
     });
 
     // A click while the event of the player still waits is refused. The choice stays, and a later click counts.
@@ -337,7 +338,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         Move(map, army: other, move: new MoveArmyTokenEvent(null) { Holder = map }, start: next, target: start);
         Run(form, count: 60);
         int armyCount = map.MapContainer.GetField(start.X, start.Y, start.MapLevel).HexSpriteList.OfType<ArmyHexSprite>().Distinct().Count();
-        _ = report.AppendLine($"armies on the hex {armyCount}, units {map.MapContainer.GetField(start.X, start.Y, start.MapLevel).GetArmyHexSprite()?.Army.Units.Count}");
+        _ = report.AppendLine($"armies on the hex {armyCount}, units {map.MapContainer.GetField(start.X, start.Y, start.MapLevel).FindArmyHexSprite()?.Army.Units.Count}");
         Assert.Equal(1, actual: armyCount);
         Assert.False(army.Moving());
     });
@@ -483,7 +484,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         MapCoordinate center = new((sbyte)x, (sbyte)y, 0);
         MapCoordinate[] way = [center with { X = (sbyte)(x - 1) }, center, center with { X = (sbyte)(x + 1) }, center with { X = (sbyte)(x + 2) }];
         ArmyHexSprite army = PlaceArmyAt(map, player: human, place: way[0]);
-        Troop walker = army.Army.Units.GetUnit(0);
+        Troop walker = army.Army.Units[0];
         _ = PlaceArmyAt(map, player: ally, place: way[2]);
         List<string> results = [];
         foreach (MapCoordinate[] burning in new[] { new[] { way[1] }, [way[0], way[1]] })
@@ -603,19 +604,19 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         for (int playerIndex = 1; town is null && playerIndex < map.Players.Count; playerIndex++)
         {
             PlayerId player = PlayerId.FromInt32(playerIndex);
-            if (map.Players.GetPlayers(player).Status != PlayerStatus.Playing)
+            if (map.Players[player].Status != PlayerStatus.Playing)
             {
                 continue;
             }
 
-            foreach (City city in map.Players.GetPlayers(player).Structures.OfType<City>())
+            foreach (City city in map.Players[player].Structures.OfType<City>())
             {
                 if (city.Owner is null || city.HexLevel != 0)
                 {
                     continue;
                 }
 
-                ArmyHexSprite? standing = city.Owner.GetArmyHexSprite();
+                ArmyHexSprite? standing = city.Owner.FindArmyHexSprite();
                 if (standing is not null && standing.Army.Player != player)
                 {
                     continue;
@@ -641,8 +642,8 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         MapCoordinate middle = new(town.HexX, town.HexY, town.HexLevel);
         PlayerId owner = garrison.Army.Player!.Value;
         ArmyHexSprite mover = PlaceArmyAt(map, player: owner, place: start);
-        int garrisonUnit = garrison.Army.Units.GetUnit(0).UnitId;
-        int moverUnit = mover.Army.Units.GetUnit(0).UnitId;
+        int garrisonUnit = garrison.Army.Units[0].UnitId;
+        int moverUnit = mover.Army.Units[0].UnitId;
         WaitingMove move = new(1) { Holder = map };
         Cross(map, army: mover, move: move, way: [start, middle, beyond]);
         Run(form, count: 100);
@@ -679,19 +680,19 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         for (int playerIndex = 1; town is null && playerIndex < map.Players.Count; playerIndex++)
         {
             PlayerId player = PlayerId.FromInt32(playerIndex);
-            if (map.Players.GetPlayers(player).Status != PlayerStatus.Playing)
+            if (map.Players[player].Status != PlayerStatus.Playing)
             {
                 continue;
             }
 
-            foreach (City city in map.Players.GetPlayers(player).Structures.OfType<City>())
+            foreach (City city in map.Players[player].Structures.OfType<City>())
             {
                 if (city.Owner is null || city.HexLevel != 0)
                 {
                     continue;
                 }
 
-                ArmyHexSprite? standing = city.Owner.GetArmyHexSprite();
+                ArmyHexSprite? standing = city.Owner.FindArmyHexSprite();
                 if (standing is not null && standing.Army.Player != player)
                 {
                     continue;
@@ -717,8 +718,8 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         MapCoordinate middle = new(town.HexX, town.HexY, town.HexLevel);
         PlayerId owner = garrison.Army.Player!.Value;
         ArmyHexSprite mover = PlaceArmyAt(map, player: owner, place: start);
-        int garrisonUnit = garrison.Army.Units.GetUnit(0).UnitId;
-        int moverUnit = mover.Army.Units.GetUnit(0).UnitId;
+        int garrisonUnit = garrison.Army.Units[0].UnitId;
+        int moverUnit = mover.Army.Units[0].UnitId;
         WaitingMove move = new(1) { Holder = map };
         Cross(map, army: mover, move: move, way: [start, middle, beyond]);
         Run(form, count: 100);
@@ -726,12 +727,12 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         Assert.True(mover.Army.Mode.Contains(ArmyModes.Moving));
         Assert.False(garrison.Army.Mode.Contains(ArmyModes.Moving));
         ArmyHexSprite extra = PlaceArmyAt(map, player: owner, place: start);
-        int extraUnit = extra.Army.Units.GetUnit(0).UnitId;
+        int extraUnit = extra.Army.Units[0].UnitId;
         MapField townField = map.MapContainer.GetField(middle.X, middle.Y, level: middle.MapLevel);
         Assert.True(extra.MoveTo(townField, moveCost: 0));
         extra.Army.Mode |= ArmyModes.Moving;
         List<ArmyHexSprite> stacked = [.. townField.HexSpriteList.OfType<ArmyHexSprite>().Where(sprite => sprite.Owner == townField)];
-        ArmyHexSprite shown = townField.GetArmyHexSprite()!;
+        ArmyHexSprite shown = townField.FindArmyHexSprite()!;
         int restingCount = stacked.Count(sprite => !sprite.Army.Mode.Contains(ArmyModes.Moving));
         _ = report.AppendLine($"stacked {stacked.Count}, resting {restingCount}, shown moving {shown.Army.Mode.Contains(ArmyModes.Moving)}");
         Assert.Equal(3, actual: stacked.Count);
@@ -756,7 +757,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     private static List<MapCoordinate> OpenNeighbours(StrategicMap map, MapCoordinate center)
     {
         List<MapCoordinate> found = [];
-        MapLevel level = map.MapContainer.GetMapLevel(center.MapLevel);
+        MapLevel level = map.MapContainer[center.MapLevel];
         for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
         {
             (int x, int y) = HexGeometry.CenterHexNumberToHex(center.X, center.Y, hexNumber: hexNumber);
@@ -766,7 +767,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
             }
 
             MapField field = level.GetField(x, y);
-            if (field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null && field.TryGetTerrain() is TerrainType.Grass or TerrainType.Dirt or TerrainType.Steppe or TerrainType.Desert or TerrainType.Snow or TerrainType.Wasteland or TerrainType.Earth)
+            if (field.FindArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null && field.TryGetTerrain() is TerrainType.Grass or TerrainType.Dirt or TerrainType.Steppe or TerrainType.Desert or TerrainType.Snow or TerrainType.Wasteland or TerrainType.Earth)
             {
                 found.Add(new MapCoordinate(x, y, center.MapLevel));
             }
@@ -781,7 +782,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         {
             for (int i = 0; i < sprite.Army.Units.Count; i++)
             {
-                if (sprite.Army.Units.GetUnit(i).UnitId == unitId)
+                if (sprite.Army.Units[i].UnitId == unitId)
                 {
                     return sprite;
                 }
@@ -795,7 +796,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     {
         for (int levelIndex = 0; levelIndex < map.MapContainer.LevelCount; levelIndex++)
         {
-            MapLevel level = map.MapContainer.GetMapLevel(levelIndex);
+            MapLevel level = map.MapContainer[levelIndex];
             for (int y = 0; y < level.Height; y++)
             {
                 for (int x = 0; x < level.Width; x++)
@@ -823,7 +824,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         PlayerId ally = OtherPlayer(map);
         map.Players.SetDiplomaticRelation(human, otherPlayer: ally, relation: DiplomaticRelation.Alliance);
         ArmyHexSprite army = PlaceArmy(map, player: human, troop: null);
-        Troop walker = army.Army.Units.GetUnit(0);
+        Troop walker = army.Army.Units[0];
         (MapCoordinate start, MapCoordinate middle, MapCoordinate target) = Line(army);
         _ = PlaceArmyAt(map, player: ally, place: middle);
         CrossingMove failing = new()
@@ -862,7 +863,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         map.Players.SetDiplomaticRelation(human, otherPlayer: mover, relation: DiplomaticRelation.Alliance);
         ArmyHexSprite army = PlaceArmy(map, player: mover, troop: null);
         (MapCoordinate start, MapCoordinate middle, MapCoordinate target) = Line(army);
-        Troop allied = PlaceArmyAt(map, player: human, place: middle).Army.Units.GetUnit(0);
+        Troop allied = PlaceArmyAt(map, player: human, place: middle).Army.Units[0];
         int stopCount = 0;
         void Block()
         {
@@ -870,7 +871,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
             _ = PlaceArmyAt(map, player: PlayerId.Independent, place: target);
         }
 
-        map.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
+        map.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
         MoveArmyTokenEvent move = isCombat ? new CrossingCombatMove() { Holder = map, OnTheWay = Block } : new CrossingMove() { Holder = map, OnTheWay = Block };
         Cross(map, army, move: move, start, middle, target);
         Run(form, count: 200);
@@ -882,7 +883,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     }
 
     private static PlayerId OtherPlayer(StrategicMap map)
-        => Enumerable.Range(1, count: map.Players.Count - 1).Select(static index => PlayerId.FromInt32(index)).First(player => player != map.SeatedPlayer && map.Players.GetPlayers(player).Status == PlayerStatus.Playing);
+        => Enumerable.Range(1, count: map.Players.Count - 1).Select(static index => PlayerId.FromInt32(index)).First(player => player != map.SeatedPlayer && map.Players[player].Status == PlayerStatus.Playing);
 
     // The hex of the army and the next two to the east.
     private static (MapCoordinate Start, MapCoordinate Middle, MapCoordinate Target) Line(ArmyHexSprite army)
@@ -1004,7 +1005,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
-        City city = map.Players.GetPlayers(map.SeatedPlayer!.Value).Structures.OfType<City>().First(static city => city.Owner is not null);
+        City city = map.Players[map.SeatedPlayer!.Value].Structures.OfType<City>().First(static city => city.Owner is not null);
         City.Modes modeAtRest = city.Mode;
         MapCoordinate place = new(city.HexX, city.HexY, city.HexLevel);
         EnginePersistableFactory factory = new(ui.Engine);
@@ -1027,7 +1028,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         ui.Engine.SaveHsm(name676, progress: null, profile: GameProfile.WorldMap);
         Assert.Equal(modeAtRest | City.Modes.TownQuake, actual: city.Mode);
         Load(ui, name: name676);
-        City loaded = ui.Engine.StrategicMap.Players.GetPlayers(ui.Engine.StrategicMap.SeatedPlayer!.Value).Structures.OfType<City>().Single(city => new MapCoordinate(city.HexX, city.HexY, city.HexLevel) == place);
+        City loaded = ui.Engine.StrategicMap.Players[ui.Engine.StrategicMap.SeatedPlayer!.Value].Structures.OfType<City>().Single(city => new MapCoordinate(city.HexX, city.HexY, city.HexLevel) == place);
         _ = report.AppendLine($"mode of a new save: {loaded.Mode}");
         Assert.Equal(modeAtRest | City.Modes.WarMode, actual: older.Mode);
         Assert.Equal(modeAtRest, actual: loaded.Mode);
@@ -1115,7 +1116,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         map.TargetSelection.Deactivate();
         RunStorm(form, report, caster: null);
         int hitPointsAfter = CountHitPoints(army);
-        Note(form, report, label: $"hit points {hitPoints} to {hitPointsAfter}, mana {map.Players.GetPlayers(altar.Player).MagicControl.Mana}, recharged {altar.RechargeDays}");
+        Note(form, report, label: $"hit points {hitPoints} to {hitPointsAfter}, mana {map.Players[altar.Player].MagicControl.Mana}, recharged {altar.RechargeDays}");
         Assert.True(hitPointsAfter < hitPoints, userMessage: report.ToString());
         AssertWindowsOpen(form, report);
         _ = altar.Target();
@@ -1129,7 +1130,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         StrategicMap map = form.UI.Engine.StrategicMap;
         PlaySimultaneously(form);
         PlayerId human = map.SeatedPlayer!.Value;
-        map.Players.GetPlayers(human).MagicControl.SetMana(2_000);
+        map.Players[human].MagicControl.SetMana(2_000);
         AltarOfIce altar = PlaceAltar(map);
         map.SynchronizeBegin();
         altar.SetPlayer(human);
@@ -1147,7 +1148,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
 
         for (int i = 0; i < army.Army.Units.Count; i++)
         {
-            army.Army.Units.GetUnit(i).SetHitPoints(100);
+            army.Army.Units[i].SetHitPoints(100);
         }
 
         WaitingEvent waiting = AddWaitingEvent(form);
@@ -1174,7 +1175,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     private static WaitingEvent AddWaitingEvent(MainForm form)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
-        PlayerId other = Enumerable.Range(1, count: map.Players.Count - 1).Select(static index => PlayerId.FromInt32(index)).First(player => player != map.SeatedPlayer && map.Players.GetPlayers(player).Status == PlayerStatus.Playing);
+        PlayerId other = Enumerable.Range(1, count: map.Players.Count - 1).Select(static index => PlayerId.FromInt32(index)).First(player => player != map.SeatedPlayer && map.Players[player].Status == PlayerStatus.Playing);
         WaitingEvent waiting = new() { Holder = map };
         map.TokenManager.GetTokenControl(other).AddEvent(waiting);
         Run(form, count: 2);
@@ -1194,7 +1195,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     private static AltarOfIce PlaceAltar(StrategicMap map)
     {
         AltarOfIce.Resource resource = map.Engine.GamePack.MapObjectResourceList.FindChild<AltarOfIce.Resource>(AltarOfIce.Resource.ClassId)!;
-        MapLevel level = map.MapContainer.GetMapLevel(0);
+        MapLevel level = map.MapContainer[0];
         (int grassX, int grassY) = FindFreeGrass(map);
         for (int y = 6; y < level.Height - 6; y++)
         {
@@ -1215,7 +1216,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         int sum = 0;
         for (int i = 0; i < (army.ArmyOrNull?.Units.Count ?? 0); i++)
         {
-            sum += army.Army.Units.GetUnit(i).GetHitPoints();
+            sum += army.Army.Units[i].GetHitPoints();
         }
 
         return sum;
@@ -1328,9 +1329,9 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     private static Hero PlaceCaster(StrategicMap map)
     {
         PlayerId human = map.SeatedPlayer!.Value;
-        map.Players.GetPlayers(human).MagicControl.CheatEnabled = true;
+        map.Players[human].MagicControl.CheatEnabled = true;
         Hero hero = new(null) { Holder = map, Player = human, HeroName = "Caster" };
-        hero.SetHeroResourceIndex(Enumerable.Range(1, count: 50).First(index => map.Engine.GamePack.HeroResources.GetHeroResource(index) is not null));
+        hero.SetHeroResourceIndex(Enumerable.Range(1, count: 50).First(index => map.Engine.GamePack.HeroResources.ItemOrNull<HeroResource>(index) is not null));
         _ = PlaceArmy(map, player: human, troop: hero);
         hero.SetHitPoints(1);
         return hero;
@@ -1349,7 +1350,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
         HashSet<Storm> storms = [];
         for (int mapLevel = 0; mapLevel < map.MapContainer.LevelCount; mapLevel++)
         {
-            MapLevel level = map.MapContainer.GetMapLevel(mapLevel);
+            MapLevel level = map.MapContainer[mapLevel];
             for (int y = 0; y < level.Height; y++)
             {
                 for (int x = 0; x < level.Width; x++)
@@ -1456,7 +1457,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     // A hex of grass that the human sees, with no army or structure on it or next to it.
     private static (int X, int Y) FindFreeGrass(StrategicMap map, MapCoordinate? near = null)
     {
-        MapLevel level = map.MapContainer.GetMapLevel(0);
+        MapLevel level = map.MapContainer[0];
         for (int y = 6; y < level.Height - 6; y++)
         {
             for (int x = 6; x < level.Width - 6; x++)
@@ -1466,7 +1467,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
                 {
                     (int nextX, int nextY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: hexNumber);
                     MapField field = level.GetField(nextX, nextY);
-                    isFree = field.TryGetTerrain() is TerrainType.Grass && field.GetArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
+                    isFree = field.TryGetTerrain() is TerrainType.Grass && field.FindArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
                 }
 
                 if (isFree)

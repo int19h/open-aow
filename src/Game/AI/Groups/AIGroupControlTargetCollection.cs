@@ -32,13 +32,6 @@ public readonly struct AIGroupControlTargetCollection : IReadOnlyList<AIGroupCon
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // AIGroup.pas:684
-    public AIGroupControlTarget GetTargets(int index)
-    {
-        DelphiAssert.Assert(index >= 0 && index < Count, message: "", file: "AIGroup.pas", line: 687);
-        return this[index];
-    }
-
     // AIGroup.pas:696
     public void SortOnPriority() => Holder.SortChildren<AIGroupControlTarget>(ComparePriority);
 

@@ -108,7 +108,7 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
     internal static void NegotiateArmy(PlayerId? player, ArmyHexSprite armyHexSprite, int selection, int x, int y, int mapLevel, int movePoints)
     {
         StrategicMap strategicMap = armyHexSprite.Engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
+        if (strategicMap.Players[player].PlayerType == PlayerType.Human)
         {
             if (player == strategicMap.SeatedPlayer)
             {
@@ -128,7 +128,7 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
                 }
             }
         }
-        else if (armyHexSprite.Engine.StrategicMap.Players.GetPlayers(player).IsLocal)
+        else if (armyHexSprite.Engine.StrategicMap.Players[player].IsLocal)
         {
             NegotiateRequestEventLog negotiateRequestEventLog = new(null, holder: armyHexSprite)
             {
@@ -140,7 +140,7 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
             bool isAccepted = armyHexSprite.Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).Fold<INegotiationParty, bool>(
                 false,
                 fold: (isAnyAccepted, party, visit) => party.IncomingNegotiateRequest(negotiateRequestEventLog, visit: visit) || isAnyAccepted);
-            _ = isAccepted && armyHexSprite.Engine.StrategicMap.Players.GetPlayers(player).Gems >= negotiateRequestEventLog.Gold
+            _ = isAccepted && armyHexSprite.Engine.StrategicMap.Players[player].Gems >= negotiateRequestEventLog.Gold
                 ? negotiateRequestEventLog.Accept()
                 : negotiateRequestEventLog.Reject();
         }

@@ -178,8 +178,8 @@ public sealed class EmailTurnFolderTests : IDisposable
             }
 
             int crc = EngineServices.GetCrc32(garbage, size: garbage.Length);
-            EngineFixture.Engine.Registry.SetEmailGamesCrc(crc);
-            Assert.Equal(crc, EngineFixture.Engine.Registry.GetEmailGamesCrc());
+            EngineFixture.Engine.Registry.WriteEmailGamesCrc(crc);
+            Assert.Equal(crc, EngineFixture.Engine.Registry.ReadEmailGamesCrc());
             Assert.True(RtlHost.Files.FileExists(fileName));
             using CollectingLoggerFactory logs = new();
             using (RtlHost.IsolateLoggerFactory(logs))
@@ -218,7 +218,7 @@ public sealed class EmailTurnFolderTests : IDisposable
             }
 
             int crc = EngineServices.GetCrc32(garbage, size: garbage.Length);
-            EngineFixture.Engine.Registry.SetEmailGamesCrc(crc + 1);
+            EngineFixture.Engine.Registry.WriteEmailGamesCrc(crc + 1);
             using CollectingLoggerFactory logs = new();
             using (RtlHost.IsolateLoggerFactory(logs))
             {
@@ -256,7 +256,7 @@ public sealed class EmailTurnFolderTests : IDisposable
             }
 
             RtlHost.Files = new EmailIndexRefusal(layered);
-            EngineFixture.Engine.Registry.SetEmailGamesCrc(0);
+            EngineFixture.Engine.Registry.WriteEmailGamesCrc(0);
             using CollectingLoggerFactory logs = new();
             using (RtlHost.IsolateLoggerFactory(logs))
             {

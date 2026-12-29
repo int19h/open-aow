@@ -55,7 +55,7 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
                 break;
             case 1:
                 Buttons = MessageEventLogButtons.YesNo;
-                string name = Engine.StrategicMap.Players.GetPlayers(_disconnectedPlayer).GetName();
+                string name = Engine.StrategicMap.Players[_disconnectedPlayer].GetName();
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_connectionTimeOutFormat), arguments: [name]);
                 Message.Text = format;
                 _ = Message.Add("");
@@ -66,7 +66,7 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
                 Buttons = MessageEventLogButtons.YesNo;
                 if (_disconnectedPlayer is not null)
                 {
-                    string disconnectedPlayerName = Engine.StrategicMap.Players.GetPlayers(_disconnectedPlayer).GetName();
+                    string disconnectedPlayerName = Engine.StrategicMap.Players[_disconnectedPlayer].GetName();
                     string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_connectionLostFormat), arguments: [disconnectedPlayerName]);
                     Message.Text = formattedText;
                 }

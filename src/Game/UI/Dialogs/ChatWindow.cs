@@ -79,7 +79,7 @@ public sealed partial class ChatWindow(UIContext ui) : UIModule(ui)
             // { Original leaves player zero without a race color. }
             if (playerIndex > 0 && playerIndex < strategicMap.Players.Count)
             {
-                Player? player = strategicMap.Players.GetPlayers(playerIndex);
+                Player? player = strategicMap.Players[playerIndex];
                 PlayerList.TextColor = AbilityRules.RaceColors[player.RequiredRace];
             }
         }

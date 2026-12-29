@@ -102,7 +102,7 @@ public class CombatSpell : Spell
             AbilityDamageValues values = default;
             for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
             {
-                CombatObject target = commands.TargetSide.GetObjects(i);
+                CombatObject target = commands.TargetSide[i];
                 if (target.IsEnabled && target.FastBattleRoundDistance() <= distance)
                 {
                     values = FastBattleGetDamageValues(wallSituation: commands.Source.Combat.GetWallSituation(commands.Source, target), source: commands.Source, target: target, values: values);
@@ -110,7 +110,7 @@ public class CombatSpell : Spell
                     {
                         FastBattleSpellCommand command = new(AbilityId.SpellCasting, creator: this)
                         {
-                            Target = commands.TargetSide.GetObjects(i),
+                            Target = commands.TargetSide[i],
                             MoveCost = 1,
                             SpellId = SpellId,
                             ExpectedDamageValue = AbilityRules.DamageValueToDamageEvaluation(values.SourceDamage, targetDamageValue: values.TargetDamage, commands.Source, target)
@@ -165,7 +165,7 @@ public class CombatSpell : Spell
             for (int objectIndex = combat.Sides[(int)target.Side].Count - 1; objectIndex >= 0; objectIndex--)
             {
                 CombatSideIndex side = target.Side;
-                other = combat.Sides[(int)side].GetObjects(objectIndex);
+                other = combat.Sides[(int)side][objectIndex];
                 bool isAffected = other != target && other.IsEnabled && other.Position >>> 4 == target.Position >>> 4 && distance >= other.FastBattleRoundDistance();
                 if (isAffected)
                 {
@@ -254,7 +254,7 @@ public class CombatSpell : Spell
                 for (int i = combat.Sides[(int)target.Side].Count - 1; i >= 0; i--)
                 {
                     CombatSideIndex side = target.Side;
-                    CombatObject other = combat.Sides[(int)side].GetObjects(i);
+                    CombatObject? other = combat.Sides[(int)side][i];
                     if (target != other && other.IsEnabled && other.Position >>> 4 == target.Position >>> 4 && other.FastBattleRoundDistance() <= distance && (damageTypes & ~other.ImmunityTypes) != DamageTypes.None)
                     {
                         count += 1;

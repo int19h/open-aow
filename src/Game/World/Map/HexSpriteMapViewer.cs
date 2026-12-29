@@ -65,7 +65,7 @@ public sealed class HexSpriteMapViewer : Component
     // HSEngine.pas:4794
     public void VerifyStaticSurface(Surface surface)
     {
-        if (StaticSurface is not null && StaticSurface.GetPixelFormatId() != surface.GetPixelFormatId())
+        if (StaticSurface is not null && StaticSurface.ReadPixelFormatId() != surface.ReadPixelFormatId())
         {
             StaticSurface = null;
         }
@@ -74,7 +74,7 @@ public sealed class HexSpriteMapViewer : Component
         {
             if (StaticSurface is null)
             {
-                PixelFormat pixelFormatId = surface.GetPixelFormatId();
+                PixelFormat pixelFormatId = surface.ReadPixelFormatId();
                 StaticSurface = new DataSurface(_sceneWidth, _sceneHeight, pixelFormatId, palette: null);
             }
             else
@@ -290,14 +290,14 @@ public sealed class HexSpriteMapViewer : Component
     // Port extension: the scene-sized surface that ShowScene draws on when the scene exceeds the map.
     public Surface VerifyCenteredSurface(Surface surface)
     {
-        if (CenteredSurface is not null && CenteredSurface.GetPixelFormatId() != surface.GetPixelFormatId())
+        if (CenteredSurface is not null && CenteredSurface.ReadPixelFormatId() != surface.ReadPixelFormatId())
         {
             CenteredSurface = null;
         }
 
         if (CenteredSurface is null)
         {
-            CenteredSurface = new DataSurface(_sceneWidth, _sceneHeight, pixelFormatId: surface.GetPixelFormatId(), palette: null);
+            CenteredSurface = new DataSurface(_sceneWidth, _sceneHeight, pixelFormatId: surface.ReadPixelFormatId(), palette: null);
         }
         else if (CenteredSurface.Width != _sceneWidth || CenteredSurface.Height != _sceneHeight)
         {

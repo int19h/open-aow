@@ -32,15 +32,15 @@ public class EarthMasteryEnchantment : GlobalEnchantment
     public override bool Deactivate(PlayerId? player)
     {
         _ = base.Deactivate(player);
-        Player playerLocal = Engine.StrategicMap.Players.GetPlayers(PlayerIndex);
+        Player playerLocal = Engine.StrategicMap.Players[PlayerIndex];
         PlayerMagicControl playerMagicControl = playerLocal.MagicControl;
         playerMagicControl.SetActiveEnchantments(playerMagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.EarthMastery);
 
         for (int i = playerLocal.Armies.Count - 1; i >= 0; i--)
         {
-            for (int j = playerLocal.Armies.GetArmy(i).Units.Count - 1; j >= 0; j--)
+            for (int j = playerLocal.Armies[i].Units.Count - 1; j >= 0; j--)
             {
-                playerLocal.Armies.GetArmy(i).Units.GetUnit(j).ResetEarthMasteryStoneSkin();
+                playerLocal.Armies[i].Units[j].ResetEarthMasteryStoneSkin();
             }
         }
 
@@ -53,7 +53,7 @@ public class EarthMasteryEnchantment : GlobalEnchantment
     public override Verdict CanActivate(PlayerId? player)
     {
         Verdict verdict = base.CanActivate(player);
-        return verdict.IsAllowed && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EarthMastery)
+        return verdict.IsAllowed && Engine.StrategicMap.Players[player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EarthMastery)
             ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [Name]))
             : verdict;
     }
@@ -65,15 +65,15 @@ public class EarthMasteryEnchantment : GlobalEnchantment
         // { Original doubles Air. }
         StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(MagicSphere.Air);
-        Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
+        Player playerLocal = strategicMap.Players[PlayerIndex];
         PlayerMagicControl playerMagicControl = playerLocal.MagicControl;
         playerMagicControl.SetActiveEnchantments(playerMagicControl.ActiveEnchantments | PlayerEnchantmentTypes.EarthMastery);
 
         for (int i = playerLocal.Armies.Count - 1; i >= 0; i--)
         {
-            for (int j = playerLocal.Armies.GetArmy(i).Units.Count - 1; j >= 0; j--)
+            for (int j = playerLocal.Armies[i].Units.Count - 1; j >= 0; j--)
             {
-                playerLocal.Armies.GetArmy(i).Units.GetUnit(j).SetEarthMasteryStoneSkin();
+                playerLocal.Armies[i].Units[j].SetEarthMasteryStoneSkin();
             }
         }
 

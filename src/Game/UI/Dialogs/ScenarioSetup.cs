@@ -2,6 +2,7 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Game.Audio;
 using Aow.Game.Draw;
 using Aow.Game.Host;
@@ -239,7 +240,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                         match: static (sought, player) => player.RemoteId != sought);
                     if (remotePlayerIndex >= 0)
                     {
-                        SetupControl.SetHostRemoteId(settings.RemotePlayers.GetPlayers(remotePlayerIndex).RemoteId);
+                        SetupControl.SetHostRemoteId(settings.RemotePlayers[remotePlayerIndex].RemoteId);
                     }
                 }
 
@@ -280,14 +281,14 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             int remotePlayerIndex = SetupControl.Settings.RemotePlayers.IndexOfRemoteId(ObjectToInt(objectValue));
             if (remotePlayerIndex != -1)
             {
-                if (SetupControl.Settings.RemotePlayers.GetPlayers(remotePlayerIndex).MapValidation == MapValidationInfo.Invalid)
+                if (SetupControl.Settings.RemotePlayers[remotePlayerIndex].MapValidation == MapValidationInfo.Invalid)
                 {
                     UI.Fonts.Age8Shadow.Color = Color.Red;
                     UI.Fonts.Age8Shadow.SetText(drawRectangle.Right - 8, drawRectangle.Top + 4, text: "X", lockedSurface);
                 }
                 else
                 {
-                    if (SetupControl.Settings.RemotePlayers.GetPlayers(remotePlayerIndex).MapValidation == MapValidationInfo.InvalidMap)
+                    if (SetupControl.Settings.RemotePlayers[remotePlayerIndex].MapValidation == MapValidationInfo.InvalidMap)
                     {
                         UI.Fonts.Age8Shadow.Color = Color.Green;
                         UI.Fonts.Age8Shadow.SetText(drawRectangle.Right - 8, drawRectangle.Top + 4, text: "X", lockedSurface);
@@ -563,7 +564,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             setup.PreferredRaceList.Items.Clear();
             for (int i = 0, last = control.Settings.RemotePlayers.Count - 1; i <= last; i++)
             {
-                RemotePlayer player = control.Settings.RemotePlayers.GetPlayers(i);
+                RemotePlayer player = control.Settings.RemotePlayers[i];
                 _ = setup.PlayerList.Items.AddObject(player.Name, item: IntToObject(player.RemoteId));
                 if (player.PreferredRace is { } race)
                 {
@@ -591,7 +592,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
 
             setup.UpdateTurnLimit();
             setup.UpdateTurnTime();
-            bool condition = setup.SetupControl.IsHost && setup.SetupControl.GetPlayerSetupValid();
+            bool condition = setup.SetupControl.IsHost && setup.SetupControl.IsPlayerSetupValid();
             setup.StartButton.Visible = condition;
             bool host = setup.SetupControl.IsHost;
             setup.PickScenarioButton.Visible = host;
@@ -616,11 +617,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 _ = setup.PreferredRaceComboBox.Items.AddObject(none, item: IntToObject(-1));
                 for (int i = 0, last = setup.SetupControl.Settings.Count - 1; i <= last; i++)
                 {
-                    if (!setup.SetupControl.Settings.GetSettings(i).Status.Contains(PlayerSetupStatuses.Fixed))
+                    if (!setup.SetupControl.Settings[i].Status.Contains(PlayerSetupStatuses.Fixed))
                     {
-                        PlayerSetupSettings? settingRace = setup.SetupControl.Settings.GetSettings(i);
+                        PlayerSetupSettings? settingRace = setup.SetupControl.Settings[i];
                         string raceNamesPlural = setup.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[settingRace.Race]);
-                        PlayerSetupSettings? setting = setup.SetupControl.Settings.GetSettings(i);
+                        PlayerSetupSettings? setting = setup.SetupControl.Settings[i];
                         _ = setup.PreferredRaceComboBox.Items.AddObject(raceNamesPlural, item: IntToObject(setting.Race));
                     }
                 }
@@ -635,29 +636,29 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             }
 
             int indexOfRace = control.Settings.IndexOfRace(0);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(indexOfRace), playerBox: setup.Side1PlayerComboBox, behaviorBox: setup.Side1BehaviorComboBox, icon: setup.Side1PlayerIcon, playerName: setup.Side1PlayerLabel, info: setup.Side1InfoLabel, fog: setup.Side1FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(indexOfRace), playerBox: setup.Side1PlayerComboBox, behaviorBox: setup.Side1BehaviorComboBox, icon: setup.Side1PlayerIcon, playerName: setup.Side1PlayerLabel, info: setup.Side1InfoLabel, fog: setup.Side1FogPanel);
             int fSettingsIndexOfRace = control.Settings.IndexOfRace(1);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(fSettingsIndexOfRace), playerBox: setup.Side2PlayerComboBox, behaviorBox: setup.Side2BehaviorComboBox, icon: setup.Side2PlayerIcon, playerName: setup.Side2PlayerLabel, info: setup.Side2InfoLabel, fog: setup.Side2FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(fSettingsIndexOfRace), playerBox: setup.Side2PlayerComboBox, behaviorBox: setup.Side2BehaviorComboBox, icon: setup.Side2PlayerIcon, playerName: setup.Side2PlayerLabel, info: setup.Side2InfoLabel, fog: setup.Side2FogPanel);
             int settingsIndexForSide3 = control.Settings.IndexOfRace(2);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide3), playerBox: setup.Side3PlayerComboBox, behaviorBox: setup.Side3BehaviorComboBox, icon: setup.Side3PlayerIcon, playerName: setup.Side3PlayerLabel, info: setup.Side3InfoLabel, fog: setup.Side3FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide3), playerBox: setup.Side3PlayerComboBox, behaviorBox: setup.Side3BehaviorComboBox, icon: setup.Side3PlayerIcon, playerName: setup.Side3PlayerLabel, info: setup.Side3InfoLabel, fog: setup.Side3FogPanel);
             int settingsIndexForSide4 = control.Settings.IndexOfRace(3);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide4), playerBox: setup.Side4PlayerComboBox, behaviorBox: setup.Side4BehaviorComboBox, icon: setup.Side4PlayerIcon, playerName: setup.Side4PlayerLabel, info: setup.Side4InfoLabel, fog: setup.Side4FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide4), playerBox: setup.Side4PlayerComboBox, behaviorBox: setup.Side4BehaviorComboBox, icon: setup.Side4PlayerIcon, playerName: setup.Side4PlayerLabel, info: setup.Side4InfoLabel, fog: setup.Side4FogPanel);
             int settingsIndexForSide5 = control.Settings.IndexOfRace(4);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide5), playerBox: setup.Side5PlayerComboBox, behaviorBox: setup.Side5BehaviorComboBox, icon: setup.Side5PlayerIcon, playerName: setup.Side5PlayerLabel, info: setup.Side5InfoLabel, fog: setup.Side5FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide5), playerBox: setup.Side5PlayerComboBox, behaviorBox: setup.Side5BehaviorComboBox, icon: setup.Side5PlayerIcon, playerName: setup.Side5PlayerLabel, info: setup.Side5InfoLabel, fog: setup.Side5FogPanel);
             int settingsIndexForSide6 = control.Settings.IndexOfRace(5);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide6), playerBox: setup.Side6PlayerComboBox, behaviorBox: setup.Side6BehaviorComboBox, icon: setup.Side6PlayerIcon, playerName: setup.Side6PlayerLabel, info: setup.Side6InfoLabel, fog: setup.Side6FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide6), playerBox: setup.Side6PlayerComboBox, behaviorBox: setup.Side6BehaviorComboBox, icon: setup.Side6PlayerIcon, playerName: setup.Side6PlayerLabel, info: setup.Side6InfoLabel, fog: setup.Side6FogPanel);
             int settingsIndexForSide7 = control.Settings.IndexOfRace(6);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide7), playerBox: setup.Side7PlayerComboBox, behaviorBox: setup.Side7BehaviorComboBox, icon: setup.Side7PlayerIcon, playerName: setup.Side7PlayerLabel, info: setup.Side7InfoLabel, fog: setup.Side7FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide7), playerBox: setup.Side7PlayerComboBox, behaviorBox: setup.Side7BehaviorComboBox, icon: setup.Side7PlayerIcon, playerName: setup.Side7PlayerLabel, info: setup.Side7InfoLabel, fog: setup.Side7FogPanel);
             int settingsIndexForSide8 = control.Settings.IndexOfRace(7);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide8), playerBox: setup.Side8PlayerComboBox, behaviorBox: setup.Side8BehaviorComboBox, icon: setup.Side8PlayerIcon, playerName: setup.Side8PlayerLabel, info: setup.Side8InfoLabel, fog: setup.Side8FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide8), playerBox: setup.Side8PlayerComboBox, behaviorBox: setup.Side8BehaviorComboBox, icon: setup.Side8PlayerIcon, playerName: setup.Side8PlayerLabel, info: setup.Side8InfoLabel, fog: setup.Side8FogPanel);
             int settingsIndexForSide9 = control.Settings.IndexOfRace(8);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide9), playerBox: setup.Side9PlayerComboBox, behaviorBox: setup.Side9BehaviorComboBox, icon: setup.Side9PlayerIcon, playerName: setup.Side9PlayerLabel, info: setup.Side9InfoLabel, fog: setup.Side9FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide9), playerBox: setup.Side9PlayerComboBox, behaviorBox: setup.Side9BehaviorComboBox, icon: setup.Side9PlayerIcon, playerName: setup.Side9PlayerLabel, info: setup.Side9InfoLabel, fog: setup.Side9FogPanel);
             int settingsIndexForSide10 = control.Settings.IndexOfRace(9);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide10), playerBox: setup.Side10PlayerComboBox, behaviorBox: setup.Side10BehaviorComboBox, icon: setup.Side10PlayerIcon, playerName: setup.Side10PlayerLabel, info: setup.Side10InfoLabel, fog: setup.Side10FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide10), playerBox: setup.Side10PlayerComboBox, behaviorBox: setup.Side10BehaviorComboBox, icon: setup.Side10PlayerIcon, playerName: setup.Side10PlayerLabel, info: setup.Side10InfoLabel, fog: setup.Side10FogPanel);
             int settingsIndexForSide11 = control.Settings.IndexOfRace(10);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide11), playerBox: setup.Side11PlayerComboBox, behaviorBox: setup.Side11BehaviorComboBox, icon: setup.Side11PlayerIcon, playerName: setup.Side11PlayerLabel, info: setup.Side11InfoLabel, fog: setup.Side11FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide11), playerBox: setup.Side11PlayerComboBox, behaviorBox: setup.Side11BehaviorComboBox, icon: setup.Side11PlayerIcon, playerName: setup.Side11PlayerLabel, info: setup.Side11InfoLabel, fog: setup.Side11FogPanel);
             int settingsIndexForSide12 = control.Settings.IndexOfRace(11);
-            UpdateScenarioRow(setup, settings: control.Settings.GetSettings(settingsIndexForSide12), playerBox: setup.Side12PlayerComboBox, behaviorBox: setup.Side12BehaviorComboBox, icon: setup.Side12PlayerIcon, playerName: setup.Side12PlayerLabel, info: setup.Side12InfoLabel, fog: setup.Side12FogPanel);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide12), playerBox: setup.Side12PlayerComboBox, behaviorBox: setup.Side12BehaviorComboBox, icon: setup.Side12PlayerIcon, playerName: setup.Side12PlayerLabel, info: setup.Side12InfoLabel, fog: setup.Side12FogPanel);
             if (setup.SetupControl.IsRemote)
             {
                 string connection = setup.UI.SetupEvents.DirectPlay.ConnectionType switch
@@ -671,7 +672,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 SetupSettings setupSettings = setup.SetupControl.Settings;
                 int hostIndex = setupSettings.RemotePlayers.IndexOfRemoteId(setupSettings.HostRemoteId);
 
-                string hostName = hostIndex != -1 ? setup.SetupControl.Settings.RemotePlayers.GetPlayers(hostIndex).Name : "?";
+                string hostName = hostIndex != -1 ? setup.SetupControl.Settings.RemotePlayers[hostIndex].Name : "?";
 
                 setup.HostNameLabel.Visible = true;
                 setup.FileNameLabel.Visible = true;
@@ -737,7 +738,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 {
                     int namePlayerIndex = setup.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(settings.Behavior.Flags);
                     playerName.Text = namePlayerIndex != -1
-                        ? setup.SetupControl.Settings.RemotePlayers.GetPlayers(namePlayerIndex).Name
+                        ? setup.SetupControl.Settings.RemotePlayers[namePlayerIndex].Name
                         : setup.UI.Engine.TranslateResourceString(GameTables.HumanText);
                 }
                 else
@@ -762,7 +763,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                         if (takenPlayerIndex != -1)
                         {
                             // Any race is null and is not this row's race.
-                            info.Text = setup.SetupControl.Settings.RemotePlayers.GetPlayers(takenPlayerIndex).PreferredRace == settings.Race
+                            info.Text = setup.SetupControl.Settings.RemotePlayers[takenPlayerIndex].PreferredRace == settings.Race
                                 ? setup.UI.Engine.TranslateResourceString(GameText.TakenText)
                                 : setup.UI.Engine.TranslateResourceString(GameText.ForcedText);
                         }

@@ -82,7 +82,7 @@ public class DispelMagicAbility : TouchAbility
         AbilityDamageValues values = default;
         for (int i = 0, last = commands.SourceSide.Count - 1; i <= last; i++)
         {
-            CombatObject target = commands.SourceSide.GetObjects(i);
+            CombatObject target = commands.SourceSide[i];
             if (target.IsEnabled && CanTouch(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);

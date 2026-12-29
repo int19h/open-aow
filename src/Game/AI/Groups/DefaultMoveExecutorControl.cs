@@ -24,7 +24,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                         ? CreateMoveModes.Surround
                         : CreateMoveModes.None;
 
-                    (move, moveResult) = CreateMove(armies.GetArmies(0), selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode);
+                    (move, moveResult) = CreateMove(armies[0], selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode);
                     if (move is not null)
                     {
                         if (!Executor.Mode.Contains(AIMoveExecutorModes.Simultaneous) || (Executor.Mode.Contains(AIMoveExecutorModes.Attack) && moveResult == 2))
@@ -34,7 +34,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                     }
                     else
                     {
-                        armies.GetArmies(0).SetStatus(255, status: AIMoveExecutorUnitStatus.Done);
+                        armies[0].SetStatus(255, status: AIMoveExecutorUnitStatus.Done);
                     }
                 }
                 else
@@ -65,7 +65,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                 armies = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Done);
                 while (cannotMove && index != armies.Count)
                 {
-                    (_, moveResult) = CreateMove(armies.GetArmies(index), selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode: CreateMoveModes.DoNotQueue | CreateMoveModes.Surround);
+                    (_, moveResult) = CreateMove(armies[index], selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode: CreateMoveModes.DoNotQueue | CreateMoveModes.Surround);
                     cannotMove = moveResult != 0;
 
                     index += 1;
@@ -77,7 +77,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                     move = null;
                     while (move is null && index != armies.Count)
                     {
-                        (move, _) = CreateMove(armies.GetArmies(index), selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode: CreateMoveModes.None);
+                        (move, _) = CreateMove(armies[index], selection: 255, Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode: CreateMoveModes.None);
                         if (move is not null)
                         {
                             Executor.ExecuteMoves();

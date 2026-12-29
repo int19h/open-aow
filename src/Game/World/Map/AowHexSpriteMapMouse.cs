@@ -30,7 +30,7 @@ public sealed class AowHexSpriteMapMouse : GameMapMouse
             base.Down(button, shift, viewX, viewY);
         }
 
-        if (HexSpriteMap.Engine.Registry.GetDebugMode())
+        if (HexSpriteMap.Engine.Registry.ReadDebugMode())
         {
             int hexX = HexX;
             int hexY = HexY;

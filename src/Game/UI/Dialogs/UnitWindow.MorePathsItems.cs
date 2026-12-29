@@ -12,7 +12,7 @@ public sealed partial class UnitWindow
     public void Gnd1Change(CheckBox check)
     {
         // A dead hero has no player, and nobody moves his items.
-        if (UI.General.SelectedUnit is not Hero { Player: not null } hero || UI.Engine.StrategicMap.Players.GetPlayers(hero.Player).IsBusy || !check.Checked)
+        if (UI.General.SelectedUnit is not Hero { Player: not null } hero || UI.Engine.StrategicMap.Players[hero.Player].IsBusy || !check.Checked)
         {
             return;
         }

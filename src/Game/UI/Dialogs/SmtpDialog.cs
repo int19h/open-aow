@@ -67,7 +67,7 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
     public void StartSending()
     {
         ResetProgress();
-        string smtpServer = UI.Engine.Registry.GetSmtpServer();
+        string smtpServer = UI.Engine.Registry.ReadSmtpServer();
         SmtpSender.Host = smtpServer;
         ShowMessage(SmtpSender.NotAvailableText);
         SendThreadTerminated(success: false);
@@ -160,7 +160,7 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
         try
         {
             dialog.SmtpSender.Message = dialog.MailMessage;
-            string smtpServer = dialog.UI.Engine.Registry.GetSmtpServer();
+            string smtpServer = dialog.UI.Engine.Registry.ReadSmtpServer();
             dialog.SmtpSender.Host = smtpServer;
             dialog.SmtpSender.WinsockLoaded = true;
             MailMessage mailMessage = dialog.MailMessage;

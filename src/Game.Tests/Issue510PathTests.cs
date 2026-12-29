@@ -134,7 +134,7 @@ public sealed class Issue510PathTests
         using DriveScope scope = new();
         Assert.True(scope.Map.AIExecutor.ActivatePlayer(PlayerId.Player1));
         scope.MarkRemote();
-        Assert.True(scope.Map.Players.GetPlayers(PlayerId.Player1).IsBusy);
+        Assert.True(scope.Map.Players[PlayerId.Player1].IsBusy);
 
         scope.Cycle();
 
@@ -156,7 +156,7 @@ public sealed class Issue510PathTests
         Assert.True(scope.Map.AIExecutor.ActivatePlayer(PlayerId.Player1));
         Assert.True(scope.Map.AIExecutor.ActivatePlayer(PlayerId.Player2));
         scope.MarkRemote();
-        Assert.True(scope.Map.Players.GetPlayers(PlayerId.Independent).IsBusy);
+        Assert.True(scope.Map.Players[PlayerId.Independent].IsBusy);
 
         scope.Cycle();
         scope.Cycle();
@@ -314,7 +314,7 @@ public sealed class Issue510PathTests
 
     private sealed class QuietStart : IDisposable
     {
-        private readonly bool _previousAutoSave = EngineFixture.Engine.Registry.GetAutoSave();
+        private readonly bool _previousAutoSave = EngineFixture.Engine.Registry.ReadAutoSave();
         private readonly SoundSystem? _previousSound = AudioHost.SoundSystem;
 
         private readonly ConstructionUndo _undo = new();
@@ -325,8 +325,8 @@ public sealed class Issue510PathTests
             {
                 AudioHost.SoundSystem = null;
                 _undo.Keep(() => AudioHost.SoundSystem = _previousSound);
-                EngineFixture.Engine.Registry.SetAutoSave(false);
-                _undo.Keep(() => EngineFixture.Engine.Registry.SetAutoSave(_previousAutoSave));
+                EngineFixture.Engine.Registry.WriteAutoSave(false);
+                _undo.Keep(() => EngineFixture.Engine.Registry.WriteAutoSave(_previousAutoSave));
             }
             catch
             {
@@ -372,7 +372,7 @@ public sealed class Issue510PathTests
 
         public StrategicMap Map { get; }
 
-        public Player PlayerAt(int index) => Map.Players.GetPlayers(index) ?? throw new InvalidOperationException("The player is missing.");
+        public Player PlayerAt(int index) => Map.Players.FindPlayer(index) ?? throw new InvalidOperationException("The player is missing.");
 
         public void MakeEveryPlayerCpu()
         {

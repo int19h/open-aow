@@ -38,7 +38,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
             {
                 TerrainType = FootprintCell<TerrainType>.OfOptional(info.TryGetTerrain());
                 ImageIndex = GetTerrainTypeImage(info.TryGetTerrain());
-                HexSprite? hexSprite = info.MapField.GetMaxLevelNoneTransparentHexSprite();
+                HexSprite? hexSprite = info.MapField.FindMaxLevelNoneTransparentHexSprite();
                 if ((hexSprite is not null && hexSprite.Level > Level && hexSprite is not AbstractRoad) || (info.OverlayType is not null and not OverlayType.Road))
                 {
                     Dispose();
@@ -86,7 +86,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
     public override bool CanPlace(MapContainer mapContainer, int hexX, int hexY, int hexLevel)
     {
         MapField field = mapContainer.GetField(hexX, hexY, hexLevel);
-        HexSprite? hexSprite = field.GetMaxLevelNoneTransparentHexSprite();
+        HexSprite? hexSprite = field.FindMaxLevelNoneTransparentHexSprite();
         return field.FindOwnedHexSprite(typeof(Fire)) is null && (hexSprite is null || hexSprite.Level < 10 || hexSprite is AbstractRoad);
     }
 
@@ -130,7 +130,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
             return;
         }
 
-        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(player);
         if (armyHexSprite is not null && PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) == playerNumber && PlayerIdExtensions.ToOriginal(CropOwner.Player) > 0 && playerNumber != PlayerIdExtensions.ToOriginal(CropOwner.Player))
         {

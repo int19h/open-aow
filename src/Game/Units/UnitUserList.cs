@@ -224,7 +224,7 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
     {
         for (int index = units.Count - 1; index >= 0; index--)
         {
-            _ = AddUnit(units.GetUnit(index));
+            _ = AddUnit(units[index]);
         }
 
         return true;
@@ -237,7 +237,7 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
         {
             if (((1 << index) & selection) != 0)
             {
-                _ = AddUnit(units.GetUnit(index));
+                _ = AddUnit(units[index]);
             }
         }
     }
@@ -253,7 +253,4 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
 
     // Unit.PAS:2265
     public Troop? FindId(int id) => Units.FindId(id);
-
-    // Unit.PAS:2277
-    public Troop GetUnit(int index) => Units.GetUnit(index);
 }

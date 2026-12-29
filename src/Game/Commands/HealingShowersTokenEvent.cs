@@ -68,15 +68,15 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && level.Height > walk.Y)
                 {
-                    if (!level.GetField(walk.X, walk.Y).GetMagicShieldActive())
+                    if (!level.GetField(walk.X, walk.Y).IsMagicShieldActive())
                     {
-                        ArmyHexSprite? armyHexSprite = level.GetField(walk.X, walk.Y).GetArmyHexSprite();
+                        ArmyHexSprite? armyHexSprite = level.GetField(walk.X, walk.Y).FindArmyHexSprite();
                         if (armyHexSprite is not null)
                         {
                             bool isHealed = false;
                             for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
                             {
-                                Troop? troopObject = armyHexSprite.Army.Units.GetUnit(i);
+                                Troop? troopObject = armyHexSprite.Army.Units[i];
                                 if (troopObject.GetHitPoints() < troopObject.Hits)
                                 {
                                     troopObject.SetHitPoints((sbyte)(troopObject.GetHitPoints() + 5));
@@ -156,7 +156,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Location.X, Location.Y);
             pixelX -= pixelXSurface;
             pixelY -= pixelYSurface;
-            int count = Engine.Registry.GetDetailLevel() switch
+            int count = Engine.Registry.ReadDetailLevel() switch
             {
                 DetailLevel.Low => 50,
                 DetailLevel.High => 160,

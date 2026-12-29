@@ -8,7 +8,7 @@ namespace Aow.Game.Units;
 public sealed class HeroList(CustomNode? owner) : ReferenceNode(owner), IChildList<Hero>, IHeroHolder
 {
     // The hero in slot index, without a range check.
-    public Hero this[int index] => Heroes[index];
+    public new Hero this[int index] => Heroes[index];
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is Hero;
 
@@ -144,7 +144,4 @@ public sealed class HeroList(CustomNode? owner) : ReferenceNode(owner), IChildLi
 
     // Hero.PAS:2395
     public Hero? FindHero(int id) => Heroes.FindHero(id);
-
-    // Hero.PAS:2407
-    public Hero GetHero(int index) => Heroes.GetHero(index);
 }

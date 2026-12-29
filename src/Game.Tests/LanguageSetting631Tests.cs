@@ -14,23 +14,23 @@ public sealed class LanguageSetting631Tests
         try
         {
             GameSettings settings = new();
-            settings.SetLanguage(GameSettings.Language.Spanish);
-            Assert.Equal(GameSettings.Language.Spanish, settings.GetLanguage());
-            Assert.Equal(4, (int)settings.GetLanguage());
-            Assert.Equal(5, LocalizationLanguage.Column((int)settings.GetLanguage()));
+            settings.WriteLanguage(GameSettings.Language.Spanish);
+            Assert.Equal(GameSettings.Language.Spanish, settings.ReadLanguage());
+            Assert.Equal(4, (int)settings.ReadLanguage());
+            Assert.Equal(5, LocalizationLanguage.Column((int)settings.ReadLanguage()));
 
-            settings.SetLanguage(GameSettings.Language.Italian);
-            Assert.Equal(GameSettings.Language.Italian, settings.GetLanguage());
-            Assert.Equal(5, (int)settings.GetLanguage());
-            Assert.Equal(4, LocalizationLanguage.Column((int)settings.GetLanguage()));
+            settings.WriteLanguage(GameSettings.Language.Italian);
+            Assert.Equal(GameSettings.Language.Italian, settings.ReadLanguage());
+            Assert.Equal(5, (int)settings.ReadLanguage());
+            Assert.Equal(4, LocalizationLanguage.Column((int)settings.ReadLanguage()));
 
-            settings.SetLanguage(GameSettings.Language.German);
-            Assert.Equal(2, LocalizationLanguage.Column((int)settings.GetLanguage()));
-            settings.SetLanguage(GameSettings.Language.French);
-            Assert.Equal(3, LocalizationLanguage.Column((int)settings.GetLanguage()));
-            settings.SetLanguage(GameSettings.Language.English);
-            Assert.Equal(GameSettings.Language.English, settings.GetLanguage());
-            Assert.Equal(1, LocalizationLanguage.Column((int)settings.GetLanguage()));
+            settings.WriteLanguage(GameSettings.Language.German);
+            Assert.Equal(2, LocalizationLanguage.Column((int)settings.ReadLanguage()));
+            settings.WriteLanguage(GameSettings.Language.French);
+            Assert.Equal(3, LocalizationLanguage.Column((int)settings.ReadLanguage()));
+            settings.WriteLanguage(GameSettings.Language.English);
+            Assert.Equal(GameSettings.Language.English, settings.ReadLanguage());
+            Assert.Equal(1, LocalizationLanguage.Column((int)settings.ReadLanguage()));
         }
         finally
         {

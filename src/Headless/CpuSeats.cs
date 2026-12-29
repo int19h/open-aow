@@ -20,7 +20,7 @@ internal static class CpuSeats
         {
             for (int i = 0; i < map.Players.Count; i++)
             {
-                Player? player = map.Players.GetPlayers(i);
+                Player? player = map.Players[i];
                 if (player is { PlayerType: PlayerType.Human, Status: PlayerStatus.Playing })
                 {
                     _ = map.AIExecutor.ActivatePlayer(PlayerId.FromOriginal((sbyte)i));
@@ -30,7 +30,7 @@ internal static class CpuSeats
             return;
         }
 
-        Player? current = map.Players.GetPlayers(map.CurrentPlayer);
+        Player? current = map.Players.FindPlayer(map.CurrentPlayer);
         if (current is { PlayerType: PlayerType.Human, Status: PlayerStatus.Playing })
         {
             _ = map.AIExecutor.ActivatePlayer(map.CurrentPlayer);

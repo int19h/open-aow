@@ -39,8 +39,8 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         result = result && index != -1;
         if (result)
         {
-            GlobalEnchantment globalEnchantment = strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(index);
-            int mana = strategicMap.Players.GetPlayers(source.Player).MagicControl.Mana + source.CastingProgress;
+            GlobalEnchantment globalEnchantment = strategicMap.GlobalMagicControl.Enchantments[index];
+            int mana = strategicMap.Players[source.Player].MagicControl.Mana + source.CastingProgress;
             int requiredMana = Round((double)(globalEnchantment.DispelMana * 0.02) * DispelChance) + EventMana;
             return requiredMana <= mana;
         }
@@ -54,7 +54,7 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         _ = base.Process(source, executeCount);
         StrategicMap strategicMap = Engine.StrategicMap;
         int index = strategicMap.GlobalMagicControl.IndexOfId(EnchantmentId);
-        GlobalEnchantment enchantment = strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(index);
+        GlobalEnchantment enchantment = strategicMap.GlobalMagicControl.Enchantments[index];
         MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
@@ -66,8 +66,8 @@ public class DisjunctionTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         _ = Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
         int mana = Round((double)(enchantment.DispelMana * 0.02) * DispelChance);
         StrategicMap engineStrategicMap = Engine.StrategicMap;
-        Player? player = engineStrategicMap.Players.GetPlayers(source.Player);
-        engineStrategicMap.Players.GetPlayers(source.Player).MagicControl.SetMana(player.MagicControl.Mana - mana);
+        Player? player = engineStrategicMap.Players[source.Player];
+        engineStrategicMap.Players[source.Player].MagicControl.SetMana(player.MagicControl.Mana - mana);
         if (Engine.StrategicMap.Random(100) < DispelChance)
         {
             if (Engine.StrategicMap.SeatedPlayer == source.Player)

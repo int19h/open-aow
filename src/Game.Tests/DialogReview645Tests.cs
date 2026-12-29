@@ -135,7 +135,7 @@ public sealed class DialogReview645Tests
         using UnitMapScope scope = new();
         scope.Map.SeatedPlayer = PlayerId.Player1;
         scope.Map.Players.SetNumberOfPlayers(2);
-        Player player = scope.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = scope.Map.Players[PlayerId.Player1];
         player.PlayerType = PlayerType.Human;
         player.Status = PlayerStatus.Playing;
         Leader leader = new(null) { Holder = EngineFixture.Engine };

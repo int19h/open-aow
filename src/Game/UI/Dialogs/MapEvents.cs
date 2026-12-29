@@ -231,7 +231,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     public void TheMapEndTurn(sbyte player, bool cancelled)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == player && strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GameOverStatus == GameOverStatus.None)
+        if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == player && strategicMap.Players[strategicMap.SeatedPlayer].GameOverStatus == GameOverStatus.None)
         {
             if (cancelled)
             {
@@ -323,7 +323,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                if (strategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)
+                if (strategicMap.Players[player].PlayerType != PlayerType.Human)
                 {
                     update = false;
                 }
@@ -338,7 +338,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                Player? playerLocal = strategicMap.Players.GetPlayers(player);
+                Player? playerLocal = strategicMap.Players[player];
                 UI.TaskBar.WorldGoldTotalLabel.Text = playerLocal.Gems.ToString(CultureInfo.InvariantCulture);
                 if (UI.RealmWindow.Window.Visible && UI.RealmWindow.HeaderTabs.Selected == 0)
                 {
@@ -387,7 +387,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                if (strategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)
+                if (strategicMap.Players[player].PlayerType != PlayerType.Human)
                 {
                     update = false;
                 }
@@ -399,8 +399,8 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                int upkeep = strategicMap.Players.GetPlayers(player).Upkeep;
-                int netIncome = strategicMap.Players.GetPlayers(player).Income - upkeep;
+                int upkeep = strategicMap.Players[player].Upkeep;
+                int netIncome = strategicMap.Players[player].Income - upkeep;
                 if (netIncome >= 0)
                 {
                     UI.TaskBar.WorldGoldSignLabel.Text = "+";
@@ -476,7 +476,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                if (strategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human)
+                if (strategicMap.Players[player].PlayerType != PlayerType.Human)
                 {
                     update = false;
                 }
@@ -489,9 +489,9 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                Player? playerLocal = strategicMap.Players.GetPlayers(player);
+                Player? playerLocal = strategicMap.Players[player];
                 UI.TaskBar.WorldManaTotalLabel.Text = playerLocal.MagicControl.Mana.ToString(CultureInfo.InvariantCulture);
-                int netIncome = strategicMap.Players.GetPlayers(player).MagicControl.GetManaIncome() - UI.Engine.StrategicMap.Players.GetPlayers(player).MagicControl.GetManaUpkeep();
+                int netIncome = strategicMap.Players[player].MagicControl.GetManaIncome() - UI.Engine.StrategicMap.Players[player].MagicControl.GetManaUpkeep();
                 if (netIncome >= 0)
                 {
                     UI.TaskBar.WorldManaSignLabel.Text = "+";
@@ -563,7 +563,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             StrategicMap strategicMap = UI.Engine.StrategicMap;
             if (strategicMap.Status.Contains(HexSpriteMapStatuses.Activated) && !turnButton.Animating)
             {
-                turnButton.CurrentPlayer = player > -1 ? strategicMap.Players.GetPlayers(player).PlayerRace ?? RaceNumber.Independents : -2;
+                turnButton.CurrentPlayer = player > -1 ? strategicMap.Players[player].PlayerRace ?? RaceNumber.Independents : -2;
                 turnButton.LastPlayer = -1;
             }
 
@@ -787,7 +787,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         dialog.StructureLine.ImageMiddle = imageMiddle;
         LibraryImage? imageBottom = dialog.UI.Graphics.MiscArt[37];
         dialog.StructureLine.ImageBottom = imageBottom;
-        ArmyHexSprite? armyHexSprite = items.Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = items.Owner.FindArmyHexSprite();
         if (armyHexSprite is not null && armyHexSprite.Army.Player == dialog.UI.Engine.StrategicMap.SeatedPlayer)
         {
             dialog.ItemBagMemo.Visible = false;
@@ -958,7 +958,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             " ",
             upkeepManaText
         });
-        Player? players = dialog.UI.Engine.StrategicMap.Players.GetPlayers(hero.Player);
+        Player? players = dialog.UI.Engine.StrategicMap.Players[hero.Player];
         string playerManaText = dialog.UI.Engine.TranslateResourceString(GameText.ManaText);
         dialog.CastingManaLabel.Text = $"{playerManaText}: {players.MagicControl.Mana.ToString(CultureInfo.InvariantCulture)}";
         dialog.Unit1CheckBox.Checked = false;

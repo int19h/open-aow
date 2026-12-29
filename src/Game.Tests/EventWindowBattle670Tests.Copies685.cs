@@ -27,7 +27,7 @@ public sealed partial class EventWindowBattle670Tests
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
         PlayerId human = map.SeatedPlayer!.Value;
-        ui.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
+        ui.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
         FastBattleWindow dialog = ui.FastBattleWindow;
         List<string> messages = [];
         LegacyApplication.MessageHandler = messages.Add;

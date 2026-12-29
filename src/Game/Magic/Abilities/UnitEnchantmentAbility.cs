@@ -64,7 +64,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
                 : source is not null && PlayerIdExtensions.ToOriginal(source.Player) == data.Enchantment.Source
                     ? AbilityRules.TranslateResourceString(Engine, text: GameText.ManaText)
                     // A map with fixed leaders can have a player without one (deviations.md section 142).
-                    : strategicMap.Players.GetPlayers(data.Enchantment.Source).Leader?.HeroName
+                    : strategicMap.Players[data.Enchantment.Source].Leader?.HeroName
                         ?? AbilityRules.TranslateResourceString(Engine, text: GameTables.UnknownText);
         }
         else
@@ -123,7 +123,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
             StrategicMap? strategicMap = owner.FindEngine()?.StrategicMapOrNull;
             if (strategicMap is not null && data.Enchantment.Source > Enchantment.NoSource)
             {
-                _ = strategicMap.Players.GetPlayers(data.Enchantment.Source).MagicControl.UnregisterEnchantment(data.Enchantment);
+                _ = strategicMap.Players[data.Enchantment.Source].MagicControl.UnregisterEnchantment(data.Enchantment);
             }
 
             owner.RemoveOwnAbility(AbilityId);

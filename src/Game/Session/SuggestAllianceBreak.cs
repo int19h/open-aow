@@ -13,7 +13,7 @@ public sealed record SuggestAllianceBreak(int Gold = 0, int Mana = 0) : OfferPro
 
     public override string Name(DiplomaticAction action)
     {
-        string name = action.Engine.StrategicMap.Players.GetPlayers(action.OtherPlayer).GetName();
+        string name = action.Engine.StrategicMap.Players[action.OtherPlayer].GetName();
         return AbilityRules.Format(AbilityRules.TranslateResourceString(action.Engine, text: s_suggestAllianceBreakFormat), arguments: [name]);
     }
 
@@ -36,7 +36,7 @@ public sealed record SuggestAllianceBreak(int Gold = 0, int Mana = 0) : OfferPro
         if (Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) == DiplomaticRelation.Alliance)
         {
             action.Engine.StrategicMap.Players.SetDiplomaticRelation(action.Target, otherPlayer: action.OtherPlayer, relation: DiplomaticRelation.Peace);
-            DiplomaticAction? broken = action.Engine.StrategicMap.Players.GetPlayers(action.Target).CreateDiplomaticAction(new BreakAlliance(), target: action.OtherPlayer, other: null);
+            DiplomaticAction? broken = action.Engine.StrategicMap.Players[action.Target].CreateDiplomaticAction(new BreakAlliance(), target: action.OtherPlayer, other: null);
             if (broken is not null)
             {
                 Broadcast(broken, excludedPlayer: action.Source, viewer: action.OtherPlayer);

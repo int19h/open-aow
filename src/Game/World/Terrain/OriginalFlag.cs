@@ -11,5 +11,5 @@ internal static class OriginalFlag
 
     // A player without a race shows the flag of no owner too.
     public static int Of(PlayerId? owner, StrategicMap strategicMap)
-        => owner is { } player && strategicMap.Players.GetPlayers(player).PlayerRace is { } race ? race : Unowned;
+        => owner is { } player && strategicMap.Players[player].PlayerRace is { } race ? race : Unowned;
 }

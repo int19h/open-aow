@@ -34,7 +34,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
                 (_attackerField, _defenderField) = FindOpenPair();
                 foreach (PlayerId player in new[] { PlayerId.Player1, PlayerId.Player2 })
                 {
-                    Map.Players.GetPlayers(player).Status = PlayerStatus.Playing;
+                    Map.Players[player].Status = PlayerStatus.Playing;
                 }
 
                 Map.Players.SetDiplomaticRelation(PlayerId.Player1, otherPlayer: PlayerId.Player2, relation: DiplomaticRelation.War);
@@ -56,7 +56,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
             UnitResourceList resources = Map.Engine.GamePack.UnitResources;
             for (int i = 0; i < resources.Count; i++)
             {
-                if (resources.GetUnitResource(i) is { } resource)
+                if (resources[i] is { } resource)
                 {
                     Unit unit = new(null) { Holder = Map.Engine };
                     unit.SetUnitResource(resource);
@@ -107,7 +107,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
             int hitPointsLeft = 0;
             for (int i = 0; i < battle.CombatData.Count; i++)
             {
-                if (battle.CombatData.GetObjects(i) is CombatUnit { Side: CombatSideIndex.Defender } unit && unit.IsEnabled)
+                if (battle.CombatData[i] is CombatUnit { Side: CombatSideIndex.Defender } unit && unit.IsEnabled)
                 {
                     hitPointsLeft += unit.HitPoints;
                 }
@@ -117,8 +117,8 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
             battle.Deactivate();
             battle.Finalize();
             Map.DestroyCombat();
-            _attackerField.GetArmyHexSprite()?.Dispose();
-            _defenderField.GetArmyHexSprite()?.Dispose();
+            _attackerField.FindArmyHexSprite()?.Dispose();
+            _defenderField.FindArmyHexSprite()?.Dispose();
             return fought;
         }
 
@@ -141,7 +141,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
         // Two neighboring grass hexes with no army and no structure within two hexes.
         private (MapField Attacker, MapField Defender) FindOpenPair()
         {
-            MapLevel level = Map.MapContainer.GetMapLevel(0);
+            MapLevel level = Map.MapContainer[0];
             for (int y = 8; y < level.Height - 8; y++)
             {
                 for (int x = 8; x < level.Width - 8; x++)
@@ -152,7 +152,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
                         for (int dx = -3; dx <= 3 && isOpen; dx++)
                         {
                             MapField field = level.GetField(x + dx, y + dy);
-                            isOpen = field.GetArmyHexSprite() is null && field.GetPlayer() is null && field.TryGetTerrain() is TerrainType.Grass;
+                            isOpen = field.FindArmyHexSprite() is null && field.GetPlayer() is null && field.TryGetTerrain() is TerrainType.Grass;
                         }
                     }
 
@@ -331,7 +331,7 @@ public sealed class StalledFastBattleTests(ITestOutputHelper output)
                 int left = 0;
                 for (int i = 0; i < battle.CombatData.Count; i++)
                 {
-                    left += battle.CombatData.GetObjects(i).HitPoints;
+                    left += battle.CombatData[i].HitPoints;
                 }
 
                 quiet = left == hitPoints ? quiet + 1 : 0;

@@ -32,14 +32,14 @@ public class TerminatePlayerTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override ExecuteResult Execute(TokenExecutor executor)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        strategicMap.Players.GetPlayers(Player).PlayerType = PlayerType.Cpu3;
+        strategicMap.Players[Player].PlayerType = PlayerType.Cpu3;
         // Only a player who leaves a network game sends this event, and such a game has the control.
         RemotePlayerCommunicationControl remotePlayerCommunicationControl = (RemotePlayerCommunicationControl)strategicMap.PlayerCommunicator.PlayerCommunicationControl;
         remotePlayerCommunicationControl.SetConnectionMode(PlayerIdExtensions.ToOriginal(Player), mode: ConnectionMode.Global);
         remotePlayerCommunicationControl.SetSystemId(PlayerIdExtensions.ToOriginal(Player), systemId: 0);
         strategicMap.CancelCombatRequestOf(Player);
 
-        if (!strategicMap.Players.GetPlayers(Player).SingleProcessCycle)
+        if (!strategicMap.Players[Player].SingleProcessCycle)
         {
             strategicMap.PlayerControl.EndTurn(Player);
         }
@@ -49,7 +49,7 @@ public class TerminatePlayerTokenEvent(CustomNode? owner) : TokenEvent(owner)
         if (engineStrategicMap.SeatedPlayer != Player)
         {
             MessageEventLog log = new(null, holder: CreationHolder()) { Buttons = MessageEventLogButtons.Ok, Layout = MessageEventLogLayout.Normal };
-            string name = Engine.StrategicMap.Players.GetPlayers(Player).GetName();
+            string name = Engine.StrategicMap.Players[Player].GetName();
             string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_leftGameFormat), arguments: [name]);
             _ = log.Message.Add(format);
             // { Append the departure message, as in the original. }

@@ -140,7 +140,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
         Army armyLocal = army.Army;
         for (int i = 0, last = armyLocal.Units.Count - 1; i <= last; i++)
         {
-            Troop? troop = armyLocal.Units.GetUnit(i);
+            Troop? troop = armyLocal.Units[i];
             bool condition = troop.GetAlignment() != Alignment.Unaligned;
             if (condition)
             {
@@ -206,7 +206,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
     // HolyG.pas:154
     public void NewTurn(PlayerId player)
     {
-        ArmyHexSprite? army = Owner.GetArmyHexSprite();
+        ArmyHexSprite? army = Owner.FindArmyHexSprite();
         if (army is not null && player == army.Army.Player)
         {
             TriggerArmyDamage(army);

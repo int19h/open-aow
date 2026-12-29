@@ -140,7 +140,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
             _ = AudioPlayback.PlaySample("SFX\\EVENTS\\MANA.WAV");
         }
 
-        Player? player = Engine.StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player);
+        Player? player = Engine.StrategicMap.Players[armyHexSprite.Army.Player];
         player.MagicControl.SetMana(player.MagicControl.Mana + _amount);
 
         LocationTextEventLog log = new(null, holder: CreationHolder());
@@ -149,7 +149,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_manaCrystalsFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
         log.SetLocation(level: HexLevel, y: HexY, x: HexX);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-        EventLogbook logbook = eventLogMap.Players.GetPlayers(armyHexSprite.Army.Player).EventLogbook;
+        EventLogbook logbook = eventLogMap.Players[armyHexSprite.Army.Player].EventLogbook;
         logbook.AddEvent(log);
         Dispose();
     }

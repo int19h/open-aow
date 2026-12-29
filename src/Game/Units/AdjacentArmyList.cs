@@ -11,14 +11,11 @@ public sealed class AdjacentArmyList(CustomNode? owner) : OwningNode(owner), ICh
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AdjacentArmy, so the cast never fails.
-    public AdjacentArmy this[int index] => GetChild<AdjacentArmy>(index);
+    public new AdjacentArmy this[int index] => GetChild<AdjacentArmy>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AdjacentArmy;
 
     int IChildSink<AdjacentArmy>.AddChild(AdjacentArmy child) => AddChild(child);
-
-    // AIGroup.pas:5071
-    public AdjacentArmy GetAdjacentArmies(int index) => this[index];
 
     // AIGroup.pas:5076
     public int IndexOfLocation(MapCoordinate location) => this.FindLastIndex(adjacentArmy => adjacentArmy.Location == location);
@@ -27,12 +24,12 @@ public sealed class AdjacentArmyList(CustomNode? owner) : OwningNode(owner), ICh
     public AdjacentArmy? GetSlowestArmy() => this.Where(army => army.GetMovementDays() > -1).MaxBy(army => army.GetMovementDays());
 
     // AIGroup.pas:5106
-    public bool GetAdjacent()
+    public bool HasAdjacentArmies()
     {
         MapCoordinateList locations = [];
         for (int i = 0, last = Count - 1; i <= last; i++)
         {
-            _ = locations.Add(GetAdjacentArmies(i).Location);
+            _ = locations.Add(this[i].Location);
         }
 
         bool result = MapCoordinateList.LocationsConnected(locations);

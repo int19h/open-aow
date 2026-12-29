@@ -44,7 +44,7 @@ public class FreezeWaterTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
     // GlobalTargetSpells.pas:641
     public TerrainType? ChangeTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
     {
-        if (mapField.GetArmyHexSprite() is null)
+        if (mapField.FindArmyHexSprite() is null)
         {
             if (terrainType == TerrainType.Water)
             {

@@ -104,7 +104,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         return true;
     }
 
-    private bool CanPay() => Engine.StrategicMap.Players.GetPlayers(Player).Gems >= Gold;
+    private bool CanPay() => Engine.StrategicMap.Players[Player].Gems >= Gold;
 
     private MoveArmyTokenEvent? CreateMove(MoveAction action)
     {
@@ -155,15 +155,15 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         }
 
         StrategicMap strategicMap = Engine.StrategicMap;
-        Player? player = strategicMap.Players.GetPlayers(Player);
-        strategicMap.Players.GetPlayers(Player).SetGems(player.Gems - Gold);
+        Player? player = strategicMap.Players[Player];
+        strategicMap.Players[Player].SetGems(player.Gems - Gold);
         if (EventLogId != -1)
         {
             StrategicMap engineStrategicMap = Engine.StrategicMap;
-            EventLog? log = engineStrategicMap.Players.GetPlayers(Player).EventLogbook.FindId(EventLogId);
+            EventLog? log = engineStrategicMap.Players[Player].EventLogbook.FindId(EventLogId);
             if (log is not null)
             {
-                engineStrategicMap.Players.GetPlayers(Player).EventLogbook.RemoveEvent(log);
+                engineStrategicMap.Players[Player].EventLogbook.RemoveEvent(log);
             }
         }
 

@@ -1,4 +1,5 @@
 // Translated from AoWTC.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
@@ -36,9 +37,9 @@ public sealed class TacticalBattleOozeHexSprite(CustomNode? owner) : SingleHexSp
         GameEngine engine = Engine;
         ImageSequence? sequence = Owner.TerrainNumber switch
         {
-            3 or 6 or 13 => engine.GamePack.ImageSequences.GetImageSequence(26),
-            12 => engine.GamePack.ImageSequences.GetImageSequence(27),
-            _ => engine.GamePack.ImageSequences.GetImageSequence(25),
+            3 or 6 or 13 => engine.GamePack.ImageSequences.ItemOrNull(26),
+            12 => engine.GamePack.ImageSequences.ItemOrNull(27),
+            _ => engine.GamePack.ImageSequences.ItemOrNull(25),
         };
         while (sequence is not null)
         {

@@ -221,7 +221,7 @@ public sealed class GlobalEnchantmentLifetimeTests
         Assert.False(enchantment.IsDisposed);
         Assert.Equal(1, scope.Map.GlobalMagicControl.Enchantments.Count);
 
-        Player player = scope.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = scope.Map.Players[PlayerId.Player1];
         _ = player.MagicControl.AIOverrideUpkeep(1_000, amount: 10);
 
         Assert.True(enchantment.IsDisposed);
@@ -274,7 +274,7 @@ public sealed class GlobalEnchantmentLifetimeTests
         Assert.True(secondTemporary.IsDisposed);
         Assert.Null(secondTemporary.Owner);
         Assert.Equal(1, scope.Map.GlobalMagicControl.Enchantments.Count);
-        Assert.Same(active, scope.Map.GlobalMagicControl.Enchantments.GetEnchantments(0));
+        Assert.Same(active, scope.Map.GlobalMagicControl.Enchantments[0]);
 
         Assert.Equal(0, spell.AIUpkeepPriority());
         Assert.Equal(1, scope.Map.GlobalMagicControl.Enchantments.Count);
@@ -312,7 +312,7 @@ public sealed class GlobalEnchantmentLifetimeTests
         Assert.True(enchantment.Activate(PlayerId.Player1));
         Assert.Same(externalOwner, enchantment.Owner);
         Assert.Equal(1, scope.Map.GlobalMagicControl.Enchantments.Count);
-        Assert.Same(enchantment, scope.Map.GlobalMagicControl.Enchantments.GetEnchantments(0));
+        Assert.Same(enchantment, scope.Map.GlobalMagicControl.Enchantments[0]);
         Assert.True(enchantment.EnchantmentStatus.Contains(GlobalEnchantmentStatuses.Activated));
 
         Assert.True(enchantment.Deactivate(PlayerId.Player1));
@@ -451,7 +451,7 @@ public sealed class GlobalEnchantmentLifetimeTests
                 onError: static _ => false);
 
             Assert.Equal(1, reloadedScope.Map.GlobalMagicControl.Enchantments.Count);
-            FloodEnchantment reloaded = Assert.IsType<FloodEnchantment>(reloadedScope.Map.GlobalMagicControl.Enchantments.GetEnchantments(0));
+            FloodEnchantment reloaded = Assert.IsType<FloodEnchantment>(reloadedScope.Map.GlobalMagicControl.Enchantments[0]);
             Assert.True(reloaded.Removed);
             Assert.Equal(1, reloaded.RestoreDays);
             Assert.Equal(PlayerId.Player2, reloaded.DispelPlayer);
@@ -540,7 +540,7 @@ public sealed class GlobalEnchantmentLifetimeTests
         using UiHost host = new();
         using MapScope scope = new();
         scope.Map.SeatedPlayer = PlayerId.Player1;
-        Player player = scope.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = scope.Map.Players[PlayerId.Player1];
         player.Leader = player.LeaderSetup;
 
         HatredEnchantment first = new(null, holder: EngineFixture.Engine) { EnchantmentManaUpkeep = 10 };

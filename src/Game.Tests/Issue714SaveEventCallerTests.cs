@@ -20,7 +20,7 @@ public sealed class Issue714SaveEventCallerTests
         Assert.True(run.SaveWindowVisible, userMessage: "the e-mail end of turn did not open the save window");
         run.SaveAs("kept");
 
-        Player player = run.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = run.Map.Players[PlayerId.Player1];
         Assert.True(player.PbemSettings.Status.Contains(PbemPlayerStatuses.TurnDone));
         Assert.False(player.PbemSettings.Status.Contains(PbemPlayerStatuses.Playing));
         Assert.True(File.Exists(EmailFile(run, name: "kept.asg")), userMessage: string.Join(separator: " | ", values: run.Warnings));
@@ -34,7 +34,7 @@ public sealed class Issue714SaveEventCallerTests
         run.Map.PlayerControl.EndTurn(PlayerId.Player1);
         RefuseCreate(action: () => run.SaveAs("kept"));
 
-        Player player = run.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = run.Map.Players[PlayerId.Player1];
         Assert.True(player.PbemSettings.Status.Contains(PbemPlayerStatuses.Playing));
         Assert.False(player.PbemSettings.Status.Contains(PbemPlayerStatuses.TurnDone));
         Assert.Contains("Could not save", string.Join(separator: "\n", values: run.Warnings), comparisonType: StringComparison.Ordinal);
@@ -48,7 +48,7 @@ public sealed class Issue714SaveEventCallerTests
         run.Map.PlayerControl.EndTurn(PlayerId.Player1);
         run.CloseSave();
 
-        Player player = run.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = run.Map.Players[PlayerId.Player1];
         Assert.True(player.PbemSettings.Status.Contains(PbemPlayerStatuses.Playing));
         Assert.False(run.Map.ExitPending);
         Assert.False(File.Exists(EmailFile(run, name: "kept.asg")));
@@ -149,14 +149,14 @@ public sealed class Issue714SaveEventCallerTests
         run.Map.FileName = "Valley.hsm";
         run.UseCampaign("story.cam");
         run.UseEmailTurn();
-        Player player = run.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = run.Map.Players[PlayerId.Player1];
         player.Status = PlayerStatus.Playing;
         player.PlayerType = PlayerType.Human;
         player.PbemSettings.Status = PbemPlayerStatuses.Playing;
         player.PbemSettings.EmailGame.Name = "Autumn";
         run.Map.CurrentPlayer = PlayerId.Player1;
         // The player who is still playing is the next turn, so ending this turn does not start a day.
-        Player next = run.Map.Players.GetPlayers(0);
+        Player next = run.Map.Players[0];
         next.Status = PlayerStatus.Playing;
         next.PlayerType = PlayerType.Cpu1;
         run.Map.TurnOrder.Add(PlayerId.Player1);

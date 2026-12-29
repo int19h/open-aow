@@ -27,7 +27,7 @@ public class NewCombatTurnCombatAction(CustomNode? owner) : CombatAction(owner)
         combat.CombatData.CurrentPlayer = CombatPlayer;
         for (int i = combat.CombatData.Count - 1; i >= 0; i--)
         {
-            combat.CombatData.GetObjects(i).NewTurn(CombatPlayer);
+            combat.CombatData[i].NewTurn(CombatPlayer);
         }
     }
 

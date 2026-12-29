@@ -8,14 +8,11 @@ public sealed class AIMoveExecutorMoveQueue(CustomNode? owner) : OwningNode(owne
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIMoveExecutorMove.
-    public AIMoveExecutorMove this[int index] => GetChild<AIMoveExecutorMove>(index);
+    public new AIMoveExecutorMove this[int index] => GetChild<AIMoveExecutorMove>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIMoveExecutorMove;
 
     int IChildSink<AIMoveExecutorMove>.AddChild(AIMoveExecutorMove child) => AddChild(child);
-
-    // AIGroup.pas:4508
-    public AIMoveExecutorMove GetMoves(int index) => this[index];
 
     // AIGroup.pas:4513
     public void Reset()

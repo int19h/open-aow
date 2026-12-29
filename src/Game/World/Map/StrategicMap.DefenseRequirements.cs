@@ -11,7 +11,7 @@ public sealed partial class StrategicMap
     // also wrote a mid-field partial sum on a throw, and no caller catches around this method.
     public BattleFieldInfo RetrieveBattleFieldInfo(int x, int y, int mapLevel, int radius, BattleFieldInfo info)
     {
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.Radius <= radius)
         {

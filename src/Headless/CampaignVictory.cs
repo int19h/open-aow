@@ -1,3 +1,4 @@
+using Aow.Engine.Collections;
 using Aow.Game;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -46,7 +47,7 @@ internal sealed class CampaignVictory(GameEngine engine, PlayerType seatType, in
         }
 
         int seat = CampaignPlay.CampaignSeat(map);
-        Player player = map.Players.GetPlayers(seat) ?? throw new InvalidDataException("The map has no campaign seat.");
+        Player player = map.Players.FindPlayer(seat) ?? throw new InvalidDataException("The map has no campaign seat.");
         if (player.PlayerType != PlayerType.Human)
         {
             throw new InvalidDataException($"Player {seat} is {player.PlayerType}, not the human campaign seat.");
@@ -59,7 +60,7 @@ internal sealed class CampaignVictory(GameEngine engine, PlayerType seatType, in
     public void BeforeSetGameOverStatus(Player player, GameOverStatus status)
     {
         if (status != GameOverStatus.Won || player.GameOverStatus != GameOverStatus.None || Day is not null
-            || Seat < 0 || engine.StrategicMapOrNull is not { } map || !ReferenceEquals(player, map.Players.GetPlayers(Seat))
+            || Seat < 0 || engine.StrategicMapOrNull is not { } map || !ReferenceEquals(player, map.Players.FindPlayer(Seat))
             || player.PlayerType == PlayerType.Human)
         {
             return;
@@ -89,7 +90,7 @@ internal sealed class CampaignVictory(GameEngine engine, PlayerType seatType, in
         int[] itemIds = new int[transfer.Items.Count];
         for (int index = 0; index < itemIds.Length; index++)
         {
-            itemIds[index] = transfer.Items.GetItem(index)?.ItemId ?? 0;
+            itemIds[index] = transfer.Items.ItemOrNull(index)?.ItemId ?? 0;
         }
 
         // Retrieve keeps experience and level on the hero and moves the hero's items onto the
@@ -97,7 +98,7 @@ internal sealed class CampaignVictory(GameEngine engine, PlayerType seatType, in
         object[] heroes = new object[transfer.Heroes.Count];
         for (int index = 0; index < heroes.Length; index++)
         {
-            Hero hero = transfer.Heroes.GetHero(index);
+            Hero hero = transfer.Heroes[index];
             heroes[index] = HeroRecord(hero.HeroName, nickname: hero.Nickname, unitId: hero.UnitId, level: hero.Level, experience: hero.Experience, itemIds: itemIds);
         }
 

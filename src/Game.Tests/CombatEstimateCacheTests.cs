@@ -348,7 +348,7 @@ public sealed class CombatEstimateCacheTests
             for (int ordinal = (int)DamageType.Fire; ordinal <= (int)DamageType.NonSpecific; ordinal++)
             {
                 DamageType damageType = (DamageType)ordinal;
-                int expected = Enumerable.Range(0, side.Count).Sum(index => side.GetUnits(index)!.Troop!.GetStrength(damageType));
+                int expected = Enumerable.Range(0, side.Count).Sum(index => side[index]!.Troop!.GetStrength(damageType));
                 Assert.Equal(expected, side.Strength[(int)damageType]);
             }
         }

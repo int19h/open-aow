@@ -390,7 +390,7 @@ internal static partial class SpellSweep
     {
         for (int i = 0; i < battle.CombatData.Count; i++)
         {
-            if (battle.CombatData.GetObjects(i) is not TacticalBattleUnit unit
+            if (battle.CombatData[i] is not TacticalBattleUnit unit
                 || ReferenceEquals(unit, caster)
                 || unit.Side == caster.Side
                 || unit.Side == CombatSideIndex.Neutral
@@ -416,7 +416,7 @@ internal static partial class SpellSweep
     {
         UnitResourceList resources = Engine(map).GamePack.UnitResources;
         int seen = 0;
-        UnitResource? preferred = resources.GetUnitResource(222);
+        UnitResource? preferred = resources.GetUnitResourceOrNull(222);
         if (preferred is not null && preferred.UnitType != UnitType.Machine)
         {
             if (seen == skip)
@@ -429,7 +429,7 @@ internal static partial class SpellSweep
 
         for (int i = 0; i < resources.Count; i++)
         {
-            UnitResource? resource = resources.GetUnitResource(i);
+            UnitResource? resource = resources[i];
             if (resource is null || resource.UnitType == UnitType.Machine || ReferenceEquals(resource, preferred))
             {
                 continue;
@@ -452,7 +452,7 @@ internal static partial class SpellSweep
         int seen = 0;
         for (int i = 0; i < resources.Count; i++)
         {
-            UnitResource? resource = resources.GetUnitResource(i);
+            UnitResource? resource = resources[i];
             if (resource is null || resource.UnitType != UnitType.Machine)
             {
                 continue;
@@ -484,7 +484,7 @@ internal static partial class SpellSweep
 
         TacticalBattleUnitHexSprite sprite = new(null) { Holder = Engine(map) };
         sprite.Initialize(caster);
-        MapLevel level = container.GetMapLevel(0);
+        MapLevel level = container[0];
         for (int y = 0; y < level.Height; y++)
         {
             for (int x = 0; x < level.Width; x++)
@@ -509,7 +509,7 @@ internal static partial class SpellSweep
     {
         for (int i = 0; i < battle.CombatData.Count; i++)
         {
-            if (battle.CombatData.GetObjects(i) is TacticalBattleUnit unit
+            if (battle.CombatData[i] is TacticalBattleUnit unit
                 && !ReferenceEquals(unit, caster)
                 && unit.Side != caster.Side
                 && unit.Side != CombatSideIndex.Neutral

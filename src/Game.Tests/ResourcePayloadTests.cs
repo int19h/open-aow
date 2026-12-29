@@ -206,7 +206,7 @@ public sealed class ResourcePayloadTests
         stream.Write(BitConverter.GetBytes(list.Count));
         for (int i = 0; i < list.Count; i++)
         {
-            ImageSequence? sequence = list.GetImageSequence(i);
+            ImageSequence? sequence = list[i];
             stream.WriteByte(sequence is null ? (byte)1 : (byte)0);
             sequence?.SaveToStream(stream);
         }
@@ -253,7 +253,7 @@ public sealed class ResourcePayloadTests
         List<int> indices = [];
         for (int i = 0; i < list.Count; i++)
         {
-            for (ImageSequence? sequence = list.GetImageSequence(i); sequence is not null; sequence = sequence.Next)
+            for (ImageSequence? sequence = list.ItemOrNull(i); sequence is not null; sequence = sequence.Next)
             {
                 indices.Add(sequence.ImageIndex);
             }

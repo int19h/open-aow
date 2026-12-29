@@ -1,3 +1,4 @@
+using Aow.Engine.Collections;
 using Aow.Game.Audio;
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
@@ -194,8 +195,8 @@ public partial class ArmyHexSprite
             }
 
             ImageSequence? sequence = Direction == 0
-                ? UnitGraphicsResource.Sequences.GetImageSequence(27)
-                : UnitGraphicsResource.Sequences.GetImageSequence(Direction + 23);
+                ? UnitGraphicsResource.Sequences.ItemOrNull(27)
+                : UnitGraphicsResource.Sequences.ItemOrNull(Direction + 23);
 
             while (sequence is not null)
             {

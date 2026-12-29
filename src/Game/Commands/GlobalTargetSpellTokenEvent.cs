@@ -1,5 +1,6 @@
 // Translated from GlobalTargetSpells.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Draw.Animations;
@@ -42,7 +43,7 @@ public class GlobalTargetSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(ow
     public void PlayDefaultEffects(int x, int y, int mapLevel)
     {
         GamePack gamePack = Engine.GamePack;
-        if (gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
+        if (gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ItemOrNull(0) is not null)
         {
             ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
             animation.SetImageSequence(gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);

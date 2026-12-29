@@ -33,13 +33,6 @@ public readonly struct AIGroupProductionLocationCollection : IReadOnlyList<AIGro
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // AIGroup.pas:907
-    public AIGroupProductionLocation GetProductionLocation(int index)
-    {
-        DelphiAssert.Assert(index >= 0 && index < Count, message: "", file: "AIGroup.pas", line: 909);
-        return this[index];
-    }
-
     // AIGroup.pas:919
     public void SortOnMovePoints() => Holder.SortChildren<AIGroupProductionLocation>(CompareMovePoints);
 

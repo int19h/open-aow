@@ -32,9 +32,6 @@ public readonly struct MoveTargetCollection : IReadOnlyList<MoveTarget>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // AIGroup.pas:4240
-    public MoveTarget GetTarget(int index) => this[index];
-
     // AIGroup.pas:4245
     public int IndexOfMapCoordinate(MapCoordinate location) => this.FindLastIndex(target => target.Location == location);
 

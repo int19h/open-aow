@@ -33,7 +33,7 @@ public sealed record Fortify : ProductionOrder
         // A finished wall has no price. The old -1 compared as enough gold and then paid -1.
         return city.FortifyCost() is not { } fortifyCost
             ? new Verdict.Refused()
-            : control.Engine.StrategicMap.Players.GetPlayers(control.GetPlayer()).Gems >= fortifyCost
+            : control.Engine.StrategicMap.Players[control.GetPlayer()].Gems >= fortifyCost
                 ? Verdict.Allow
                 : new Verdict.Refused(AbilityRules.TranslateResourceString(control.Engine, text: GameText.NotEnoughGoldText));
     }
@@ -59,8 +59,8 @@ public sealed record Fortify : ProductionOrder
         {
             control.Settings.Gold = fortifyCost;
             StrategicMap strategicMap = control.Engine.StrategicMap;
-            Player playerGems = strategicMap.Players.GetPlayers(control.GetPlayer());
-            strategicMap.Players.GetPlayers(control.GetPlayer()).SetGems(playerGems.Gems - fortifyCost);
+            Player playerGems = strategicMap.Players[control.GetPlayer()];
+            strategicMap.Players[control.GetPlayer()].SetGems(playerGems.Gems - fortifyCost);
         }
         else
         {

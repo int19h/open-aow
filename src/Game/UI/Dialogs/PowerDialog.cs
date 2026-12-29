@@ -30,7 +30,7 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
     {
         Window.Visible = true;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        PlayerMagicControl control = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).MagicControl;
+        PlayerMagicControl control = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl;
         PowerSlider.Position = control.ResearchPercentage;
         int netPower = control.GetNetPower();
         PowerLabel.Text = netPower.ToString(CultureInfo.InvariantCulture);
@@ -41,16 +41,16 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
     public void UpdatePower()
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        int manaPower = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).MagicControl.GetNetPower();
-        int pointsLeft = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).MagicControl.ResearchPointsLeft;
-        int upkeep = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).MagicControl.GetManaUpkeep();
-        SpellId? spellId = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).MagicControl.ResearchSpellId;
+        int manaPower = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.GetNetPower();
+        int pointsLeft = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ResearchPointsLeft;
+        int upkeep = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.GetManaUpkeep();
+        SpellId? spellId = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ResearchSpellId;
         int researchPower = Round((double)(PowerSlider.Position * manaPower) / 100);
         manaPower -= researchPower;
         if (spellId is SpellId researchSpellId)
         {
             StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-            int turns = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).MagicControl.ResearchTurns(researchPower, points: pointsLeft);
+            int turns = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].MagicControl.ResearchTurns(researchPower, points: pointsLeft);
             Spell? spell = UI.Engine.GamePack.SpellControl[researchSpellId];
             SpellNameLabel.Text = spell.SpellName;
             string formatTurnsString = FormatTurnsString(UI.Engine, turns: turns);
@@ -84,7 +84,7 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(0);
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).MagicControl.ChangePowerSettings(PowerSlider.Position))
+        if (strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ChangePowerSettings(PowerSlider.Position))
         {
             Window.Visible = false;
         }

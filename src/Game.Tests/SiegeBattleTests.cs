@@ -100,7 +100,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
             UnitResourceList resources = Map.Engine.GamePack.UnitResources;
             for (int i = 0; i < resources.Count; i++)
             {
-                if (resources.GetUnitResource(i) is { } resource)
+                if (resources[i] is { } resource)
                 {
                     Unit candidate = new(null) { Holder = Map.Engine };
                     candidate.SetUnitResource(resource);
@@ -130,8 +130,8 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
             (City city, MapCoordinate from) = FindQuietCity();
             PlayerId attackingPlayer = attackers[0] is Hero { Player: { } heroPlayer } ? heroPlayer : PlayerId.Player1;
             PlayerId defendingPlayer = attackingPlayer == PlayerId.Player2 ? PlayerId.Player1 : PlayerId.Player2;
-            Map.Players.GetPlayers(attackingPlayer)!.Status = PlayerStatus.Playing;
-            Map.Players.GetPlayers(defendingPlayer)!.Status = PlayerStatus.Playing;
+            Map.Players[attackingPlayer]!.Status = PlayerStatus.Playing;
+            Map.Players[defendingPlayer]!.Status = PlayerStatus.Playing;
             Map.Players.SetDiplomaticRelation(attackingPlayer, otherPlayer: defendingPlayer, relation: DiplomaticRelation.War);
             city.SetPlayer(defendingPlayer);
             city.WallType = (int)WallType.Wood;
@@ -166,7 +166,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                 _session.DrainPlayer(attackingPlayer);
                 Map.SynchronizeEnd();
                 // The fast battle's result and rounds, from the attacker's combat event log.
-                EventLogbook logbook = Map.Players.GetPlayers(attackingPlayer)!.EventLogbook;
+                EventLogbook logbook = Map.Players[attackingPlayer]!.EventLogbook;
                 CombatData? data = logbook.Count > 0 && logbook[^1] is CombatEventLog { Logbook: { } combatLogbook } ? combatLogbook.FinalData : null;
                 CombatLogbook? actionLogbook = logbook.Count > 0 && logbook[^1] is CombatEventLog { Logbook: { } actions } ? actions : null;
                 return new SiegeOutcome((CombatResult)(data?.CombatResult ?? 0), Frames: 0, HasMeleeFled: false, HasShooterFled: false, DefenderHitPointsLost: DefenderHitPointsLost(defender, defenderHitPoints), State: "fast", IsCityTaken: city.Player == attackingPlayer)
@@ -180,7 +180,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
             if (Map.Combat is null && GateSwitches.EmulateOriginalBugs)
             {
                 Map.SynchronizeEnd();
-                EventLogbook logbook = Map.Players.GetPlayers(attackingPlayer)!.EventLogbook;
+                EventLogbook logbook = Map.Players[attackingPlayer]!.EventLogbook;
                 CombatLogbook? actionLogbook = logbook.Count > 0 && logbook[^1] is CombatEventLog { Logbook: { } actions } ? actions : null;
                 return new SiegeOutcome(CombatResult.CannotBreachWall, Frames: 0, HasMeleeFled: false, HasShooterFled: false, DefenderHitPointsLost: 0, State: "refused", IsCityTaken: false)
                 {
@@ -260,7 +260,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         {
             for (int i = 0; troop is not null && i < battle.CombatData.Count; i++)
             {
-                if (battle.CombatData.GetObjects(i) is TacticalBattleUnit unit && unit.Troop == troop)
+                if (battle.CombatData[i] is TacticalBattleUnit unit && unit.Troop == troop)
                 {
                     return unit;
                 }
@@ -308,7 +308,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                             && !spell.CombatInfo.DamageTypes.Contains(DamageTypes.Wall)
                             && spell.BaseManaCost <= hero.GetCastingPointsMax())
                         {
-                            PlayerMagicControl magic = Map.Players.GetPlayers(hero.Player).MagicControl;
+                            PlayerMagicControl magic = Map.Players[hero.Player].MagicControl;
                             magic.Spells.Clear();
                             magic.Spells.Add(SpellId.FromInt32(i));
                             // A cast spends the hero's casting points and the player's mana.
@@ -329,7 +329,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         {
             for (int i = 0; i < Map.Players.Count; i++)
             {
-                if (Map.Players.GetPlayers(i) is not { } player)
+                if (Map.Players[i] is not { } player)
                 {
                     continue;
                 }
@@ -350,7 +350,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         {
             MapContainer container = Map.MapContainer;
             MapCoordinate location = city.MapCoordinate;
-            if (container.GetField(location.X, location.Y, location.MapLevel).GetArmyHexSprite() is not null)
+            if (container.GetField(location.X, location.Y, location.MapLevel).FindArmyHexSprite() is not null)
             {
                 return null;
             }
@@ -365,7 +365,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                 }
 
                 MapField field = container.GetField(x, y, location.MapLevel);
-                if (field.GetArmyHexSprite() is not null)
+                if (field.FindArmyHexSprite() is not null)
                 {
                     return null;
                 }
@@ -387,8 +387,8 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
             PlayerId attackingPlayer = Map.SeatedPlayer is PlayerId seated && seated != PlayerId.Independent ? seated : PlayerId.Player1;
             Map.SeatedPlayer = attackingPlayer;
             PlayerId defendingPlayer = attackingPlayer == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
-            Map.Players.GetPlayers(attackingPlayer)!.Status = PlayerStatus.Playing;
-            Map.Players.GetPlayers(defendingPlayer)!.Status = PlayerStatus.Playing;
+            Map.Players[attackingPlayer]!.Status = PlayerStatus.Playing;
+            Map.Players[defendingPlayer]!.Status = PlayerStatus.Playing;
             Map.Players.SetDiplomaticRelation(attackingPlayer, otherPlayer: defendingPlayer, relation: DiplomaticRelation.War);
             city.SetPlayer(defendingPlayer);
             city.WallType = (int)WallType.Wood;
@@ -668,7 +668,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         Unit defender = siege.NewUnit(IsMeleeOnly, preference: StrongestFirst);
 
         (bool isCityTaken, int defenderHitPointsLost, CombatResult result, int rounds, string choiceTrace, bool emulationState) = siege.AutoResolve([hero], defender);
-        output.WriteLine($"hero {hero.GetName()} spells {string.Join(",", values: siege.Map.Players.GetPlayers(hero.Player).MagicControl.Spells)}, defender {defender.GetName()}: taken {isCityTaken}, lost {defenderHitPointsLost}, result {result}, rounds {rounds}, choices {choiceTrace}, emulation {emulationState}");
+        output.WriteLine($"hero {hero.GetName()} spells {string.Join(",", values: siege.Map.Players[hero.Player].MagicControl.Spells)}, defender {defender.GetName()}: taken {isCityTaken}, lost {defenderHitPointsLost}, result {result}, rounds {rounds}, choices {choiceTrace}, emulation {emulationState}");
 
         Assert.True(emulatesOriginalBugs ? defenderHitPointsLost == 0 : defenderHitPointsLost > 0, userMessage: $"Defender hit points lost {defenderHitPointsLost}, city taken {isCityTaken}.");
     }

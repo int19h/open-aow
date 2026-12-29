@@ -50,7 +50,7 @@ internal static class HeroArrival
     /// </summary>
     internal static List<Hero>? ListDeadWithRoom(Spell spell, Troop source)
     {
-        int levelMaximum = spell.Engine.StrategicMap.Players.GetPlayers(source.Player).BaseHeroJoinLevel + 2;
+        int levelMaximum = spell.Engine.StrategicMap.Players[source.Player].BaseHeroJoinLevel + 2;
         return ListWithRoom(spell, source, isWanted: hero => hero.HeroStatus.Contains(HeroStatuses.Died) && hero is not Leader && hero.GetLevel() <= levelMaximum);
     }
 

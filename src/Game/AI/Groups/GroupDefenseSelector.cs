@@ -48,10 +48,10 @@ public sealed class GroupDefenseSelector : IDisposable
         bool result = false;
         MapCoordinate location = new((sbyte)x, (sbyte)y, (sbyte)mapLevel);
         DefensePriority priority = (DefensePriority)Creator.Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).GetDefensePriority();
-        Player? defendingPlayer = Creator.Engine.StrategicMap.Players.GetPlayers(player);
+        Player? defendingPlayer = Creator.Engine.StrategicMap.Players[player];
         for (int i = defendingPlayer.AIGroups.Count - 1; i >= 0; i--)
         {
-            AIGroup group = defendingPlayer.AIGroups.GetGroups(i);
+            AIGroup group = defendingPlayer.AIGroups[i];
             if (group.DefendLocation(location, priority))
             {
                 _ = units.AddUnits(group.Units);
@@ -112,7 +112,7 @@ public sealed class GroupDefenseSelector : IDisposable
         ObjectDisposedException.ThrowIf(IsDisposed, instance: this);
         DefenseRequirements strengths = default;
         Defenders.Clear();
-        MapLevel level = Creator.Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = Creator.Engine.StrategicMap.MapContainer[mapLevel];
         DefenseLocation = MapCoordinate.None;
         UnitUserList candidates = new(null)
         {
@@ -138,9 +138,9 @@ public sealed class GroupDefenseSelector : IDisposable
                     int index = 0;
                     Troop? troop;
                     DamageType damageType;
-                    while (candidates.Count != index && candidates.GetUnit(index).GroupId != group.GroupId)
+                    while (candidates.Count != index && candidates[index].GroupId != group.GroupId)
                     {
-                        troop = candidates.GetUnit(index);
+                        troop = candidates[index];
                         for (int damageTypeOrdinal = (int)DamageType.Fire; damageTypeOrdinal <= (int)DamageType.NonSpecific; damageTypeOrdinal++)
                         {
                             damageType = (DamageType)damageTypeOrdinal;
@@ -158,7 +158,7 @@ public sealed class GroupDefenseSelector : IDisposable
                     int last = Defenders.Count - 1;
                     for (; index <= last; index += 1)
                     {
-                        troop = Defenders.GetUnit(index);
+                        troop = Defenders[index];
                         for (int damageTypeOrdinal = (int)DamageType.Fire; damageTypeOrdinal <= (int)DamageType.NonSpecific; damageTypeOrdinal++)
                         {
                             damageType = (DamageType)damageTypeOrdinal;
@@ -173,12 +173,12 @@ public sealed class GroupDefenseSelector : IDisposable
                     while (true)
                     {
                         Array10<int> required = strengths.DamageStrengths;
-                        if (EnoughStrength(required) || candidates.Count <= index || candidates.GetUnit(index).GroupId != group.GroupId)
+                        if (EnoughStrength(required) || candidates.Count <= index || candidates[index].GroupId != group.GroupId)
                         {
                             break;
                         }
 
-                        troop = candidates.GetUnit(index);
+                        troop = candidates[index];
                         if (Defenders.IndexOfChild(troop) == -1 && UsefulUnit(troop, strengths: required))
                         {
                             _ = Defenders.AddUnit(troop);

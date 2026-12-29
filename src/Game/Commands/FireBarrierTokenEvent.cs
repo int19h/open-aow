@@ -38,7 +38,7 @@ public class FireBarrierTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
             {
                 MapField mapField = level.Field[walk.X, walk.Y];
                 GamePack gamePack = Engine.GamePack;
-                if (((GlobalTargetSpell)(object)gamePack.SpellControl[SpellId.FireBarrier]).ValidTargetMapField(mapField) && mapField.GetArmyHexSprite() is null)
+                if (((GlobalTargetSpell)(object)gamePack.SpellControl[SpellId.FireBarrier]).ValidTargetMapField(mapField) && mapField.FindArmyHexSprite() is null)
                 {
                     Fire? fire = gamePack.FireControl.PlaceFire(walk.X, walk.Y, mapLevel: Location.MapLevel, fireType: FireType.Large);
                     if (fire is not null)

@@ -67,7 +67,7 @@ public class UnitSelector : IDisposable
         for (int i = Units.Count - 1; i >= 0; i--)
         {
             // { The original hard-casts to TUnit, which a hero passes through to the virtual calls. }
-            if (CanSelectUnit(Units.GetUnit(i)))
+            if (CanSelectUnit(Units[i]))
             {
                 Selectable = (Selectable | (1 << i)).TruncateToByte();
             }

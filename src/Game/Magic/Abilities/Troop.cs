@@ -882,7 +882,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public virtual int GetTransportCapacity() => 0;
 
     // Unit.PAS:846
-    public virtual bool GetTransporter() => GetTransportCapacity() != 0;
+    public virtual bool IsTransporter() => GetTransportCapacity() != 0;
 
     // Unit.PAS:1205
     public virtual UnitGender Gender => UnitGender.Neutral;
@@ -989,27 +989,27 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         if (player == Player && PlayerIdExtensions.ToOriginal(Player) > 0)
         {
-            if (Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery))
+            if (Engine.StrategicMap.Players[Player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.FireMastery))
             {
                 SetFireMasteryProtection();
             }
 
-            if (Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EarthMastery))
+            if (Engine.StrategicMap.Players[Player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EarthMastery))
             {
                 SetEarthMasteryStoneSkin();
             }
 
-            if (Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
+            if (Engine.StrategicMap.Players[Player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
             {
                 SetLifeMasteryBlessing();
             }
 
-            if (Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
+            if (Engine.StrategicMap.Players[Player].MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
             {
                 ExecuteLifeMasteryFearRole();
             }
 
-            if (Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery))
+            if (Engine.StrategicMap.Players[Player].MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery))
             {
                 ExecuteDeathMasteryCurseRole();
             }
@@ -1193,7 +1193,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         }
 
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (!strategicMap.UnlimitedMoves || strategicMap.Players.GetPlayers(Player).PlayerType != PlayerType.Human)
+        if (!strategicMap.UnlimitedMoves || strategicMap.Players[Player].PlayerType != PlayerType.Human)
         {
             MovePoints = cost > MovePoints ? 0 : (MovePoints - cost).TruncateToSByte();
         }
@@ -1242,7 +1242,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         bool isSeatedPlayer = Engine.StrategicMap.SeatedPlayer == Player;
         // ArmyOwner is Owner as an army, which the condition tests.
-        bool isAllowed = isSeatedPlayer && GetTransporter() && Owner is Army ? ArmyOwner!.UnitsInTransporter() == 0 : isSeatedPlayer;
+        bool isAllowed = isSeatedPlayer && IsTransporter() && Owner is Army ? ArmyOwner!.UnitsInTransporter() == 0 : isSeatedPlayer;
         return isAllowed ? Verdict.Allow : new Verdict.Refused();
     }
 
@@ -1263,7 +1263,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             if (GetRace() is null)
             {
                 StrategicMap strategicMap = Engine.StrategicMap;
-                Player players = strategicMap.Players.GetPlayers(player);
+                Player players = strategicMap.Players[player];
                 Alignment alignment = Engine.GamePack.RaceResources.GetRaceResource(players.PlayerRace).Alignment;
                 if (GetAlignment() != Alignment.Unaligned)
                 {
@@ -1342,7 +1342,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 AIGroup? group = Group;
                 if (group is not null && group.GroupClass.Behavior == GroupBehavior.Refuge)
                 {
-                    Player players = Engine.StrategicMap.Players.GetPlayers(player);
+                    Player players = Engine.StrategicMap.Players[player];
                     Alignment alignment = Engine.GamePack.RaceResources.GetRaceResource(players.PlayerRace).Alignment;
                     return (GetAlignment() == Alignment.Unaligned && UnitType != UnitType.Machine) || AlignmentTables.AlignmentToDiplomaticRelation(GetAlignment(), alignment) == DiplomaticRelation.Peace;
                 }
@@ -1471,7 +1471,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             }
             else
             {
-                Player players = Engine.StrategicMap.Players.GetPlayers(player);
+                Player players = Engine.StrategicMap.Players[player];
                 Alignment playerAlignment = Engine.GamePack.RaceResources.GetRaceResource(players.PlayerRace).Alignment;
                 Alignment unitAlignment = GetAlignment();
                 return AlignmentTables.AlignmentToStatusValue[(int)unitAlignment][(int)playerAlignment];
@@ -1503,7 +1503,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         {
             if (GetUpkeep() != 0 && player > 0 && !GetAbilityEnabled(AbilityId.Summoned))
             {
-                value += strategicMap.Players.GetPlayers(player).MoraleValue;
+                value += strategicMap.Players[player].MoraleValue;
             }
 
             for (int i = Owner.Count - 1; i >= 0; i--)
@@ -1551,7 +1551,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = list.Count - 1; i >= 0; i--)
         {
-            Ability ability = list.GetAbility(i);
+            Ability? ability = list[i];
             if (ability is UnitEnchantmentAbility && GetAbilityEnabled(ability.AbilityId))
             {
                 _ = RemoveAbility(ability.AbilityId);
@@ -1575,13 +1575,13 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = list.Count - 1; i >= 0; i--)
         {
-            Ability ability = list.GetAbility(i);
+            Ability? ability = list[i];
             if (ability is UnitEnchantmentAbility && GetAbilityEnabled(ability.AbilityId))
             {
                 UnitEnchantmentAbilityData data = GetAbilityData<UnitEnchantmentAbilityData>(ability.AbilityId);
                 if (data.Enchantment.Source > Enchantment.NoSource)
                 {
-                    _ = Engine.StrategicMap.Players.GetPlayers(data.Enchantment.Source).MagicControl.RegisterEnchantment(data.Enchantment);
+                    _ = Engine.StrategicMap.Players[data.Enchantment.Source].MagicControl.RegisterEnchantment(data.Enchantment);
                 }
             }
         }
@@ -1592,7 +1592,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = list.Count - 1; i >= 0; i--)
         {
-            Ability ability = list.GetAbility(i);
+            Ability? ability = list[i];
             if (ability is UnitEnchantmentAbility && GetAbilityEnabled(ability.AbilityId))
             {
                 UnitEnchantmentAbilityData data = GetAbilityData<UnitEnchantmentAbilityData>(ability.AbilityId);
@@ -1607,13 +1607,13 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = list.Count - 1; i >= 0; i--)
         {
-            Ability ability = list.GetAbility(i);
+            Ability? ability = list[i];
             if (ability is UnitEnchantmentAbility && GetAbilityEnabled(ability.AbilityId))
             {
                 UnitEnchantmentAbilityData data = GetAbilityData<UnitEnchantmentAbilityData>(ability.AbilityId);
                 if (data.Enchantment.Source > Enchantment.NoSource)
                 {
-                    _ = Engine.StrategicMap.Players.GetPlayers(data.Enchantment.Source).MagicControl.UnregisterEnchantment(data.Enchantment);
+                    _ = Engine.StrategicMap.Players[data.Enchantment.Source].MagicControl.UnregisterEnchantment(data.Enchantment);
                 }
             }
         }
@@ -1648,7 +1648,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
-            UnitEnchantment? enchantment = AbilityToEnchantment(abilities.GetAbility(i).AbilityId);
+            UnitEnchantment? enchantment = AbilityToEnchantment(abilities[i]!.AbilityId);
             if (enchantment is not null)
             {
                 _ = list.AddChild(enchantment);
@@ -1726,7 +1726,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
-            Ability ability = abilities.GetAbility(i);
+            Ability ability = abilities[i]!;
             if (GetAbilityEnabled(ability.AbilityId))
             {
                 info = ability.GetDamageValues(this, defender: target, wallSituation: (WallSituation)mode, damageValues: info);
@@ -1764,7 +1764,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     }
 
     // Unit.PAS:831
-    public bool GetTransporting()
+    public bool IsTransporting()
     {
         MapCoordinate location = Location;
         int hexX = location.X;
@@ -1795,7 +1795,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         MovePointTable table = MovementTables.MovePointTables[moveTypesToInt32];
         if (PlayerIdExtensions.ToOriginal(Player) > 0)
         {
-            if (strategicMap.Players.GetPlayers(Player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads))
+            if (strategicMap.Players[Player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads))
             {
                 for (int terrain = 0; terrain <= 15; terrain++)
                 {
@@ -1808,8 +1808,8 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
             if (GetAbilityEnabled(AbilityId.Sailing) || GetAbilityEnabled(AbilityId.Flying) || GetAbilityEnabled(AbilityId.WindWalking))
             {
-                bool faster = strategicMap.Players.GetPlayers(Player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.AirMastery);
-                bool slower = strategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.AirMastery);
+                bool faster = strategicMap.Players[Player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.AirMastery);
+                bool slower = strategicMap.Players[Player].MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.AirMastery);
                 if (faster && !slower)
                 {
                     for (int overlay = -1; overlay <= 11; overlay++)
@@ -1915,7 +1915,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 {
                     for (int player = 1, last = Engine.StrategicMap.Players.Count - 1; player <= last; player++)
                     {
-                        if (player != PlayerIdExtensions.ToOriginal(Player) && Engine.StrategicMap.Players.GetPlayers(Player).DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)player)) == DiplomaticRelation.War && field.GetExplored(PlayerId.FromOriginal(player)) && !Engine.StrategicMap.VisibleForPlayer(walk.X, walk.Y, mapField.HexLevel, player: PlayerId.FromOriginal((sbyte)player)))
+                        if (player != PlayerIdExtensions.ToOriginal(Player) && Engine.StrategicMap.Players[Player].DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)player)) == DiplomaticRelation.War && field.GetExplored(PlayerId.FromOriginal(player)) && !Engine.StrategicMap.VisibleForPlayer(walk.X, walk.Y, mapField.HexLevel, player: PlayerId.FromOriginal((sbyte)player)))
                         {
                             field.SetExplored(PlayerId.FromOriginal(player), isExplored: false);
                         }
@@ -2010,7 +2010,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public bool ConcealedOnMapField(MapField field)
     {
         bool result;
-        if (!GetAbilityEnabled(AbilityId.Invisibility) && !field.GetConcealmentActive())
+        if (!GetAbilityEnabled(AbilityId.Invisibility) && !field.IsConcealmentActive())
         {
             result = GetAbilityEnabled(AbilityId.UndergroundConcealment) && field.HexLevel != 0;
             if (field.OverlayType != OverlayType.DenseVegetation || !(GetAbilityEnabled(AbilityId.Concealment) || GetAbilityEnabled(AbilityId.ConcealmentEnchantment)))
@@ -2254,12 +2254,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(Player);
         if (player > 0)
         {
-            if (!Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
+            if (!Engine.StrategicMap.Players[player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
             {
                 ResetLifeMasteryBlessing();
             }
 
-            if (!Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
+            if (!Engine.StrategicMap.Players[Player].MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.LifeMastery))
             {
                 ResetLifeMasteryFear();
             }
@@ -2292,7 +2292,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(Player);
         if (player > 0)
         {
-            if (!Engine.StrategicMap.Players.GetPlayers(player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery))
+            if (!Engine.StrategicMap.Players[player].MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.DeathMastery))
             {
                 if (GetAbilityEnabled(AbilityId.Cursed))
                 {
@@ -2315,7 +2315,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         _ = location.X;
         _ = location.Y;
         int hexLevel = location.MapLevel;
-        return (hexLevel != 0 && !GetAbilityEnabled(AbilityId.NightVision)) || (hexLevel == 0 && PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery))
+        return (hexLevel != 0 && !GetAbilityEnabled(AbilityId.NightVision)) || (hexLevel == 0 && PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery))
             ? (result + 1) >>> 1
             : result;
     }
@@ -2334,7 +2334,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             PlayerId? fieldPlayer = field.GetPlayer();
             if (mode.Contains(UnitPlaceModes.NeglectEmptyPlayerLocation) || fieldPlayer == player || fieldPlayer is null || player is null)
             {
-                ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
+                ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindArmyHexSprite();
                 return armyHexSprite is not null
                     ? !mode.Contains(UnitPlaceModes.CreateNewArmy) && (player is null || armyHexSprite.Army.Player == player) && armyHexSprite.Army.CanAddUnit(this)
                     : ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
@@ -2380,7 +2380,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         {
             if (CanPlace(walk.X, walk.Y, mapLevel, player, mode))
             {
-                ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(walk.X, walk.Y, mapLevel).GetArmyHexSprite();
+                ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(walk.X, walk.Y, mapLevel).FindArmyHexSprite();
                 if (armyHexSprite is null)
                 {
                     armyHexSprite = new ArmyHexSprite(null) { Holder = CreationHolder() };
@@ -2610,7 +2610,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:1899
     public bool Disband()
     {
-        if (CanDisband().IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
+        if (CanDisband().IsAllowed && !Engine.StrategicMap.Players[Player].IsBusy)
         {
             DisbandUnitTokenEvent tokenEvent = new(null)
             {
@@ -2724,7 +2724,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         Array.Clear(_offensiveStrength);
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
-            Ability ability = abilities.GetAbility(i);
+            Ability ability = abilities[i]!;
             if (!GetAbilityEnabled(ability.AbilityId))
             {
                 continue;

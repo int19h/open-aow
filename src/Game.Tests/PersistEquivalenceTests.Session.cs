@@ -317,7 +317,7 @@ public sealed partial class PersistEquivalenceTests
                 // The setup of a leader has the player that holds it, as in each stored map.
                 for (int i = 0; i < players.Count; i++)
                 {
-                    players.GetPlayers(i).LeaderSetup.Player = PlayerId.FromInt32(i);
+                    players[i].LeaderSetup.Player = PlayerId.FromInt32(i);
                 }
             }
 

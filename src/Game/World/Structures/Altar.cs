@@ -96,9 +96,9 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
             {
                 _runningStorm = CreateStorm();
                 StrategicMap strategicMap = Engine.StrategicMap;
-                Player? player = strategicMap.Players.GetPlayers(Player);
+                Player? player = strategicMap.Players[Player];
                 int targetMana = TargetMana();
-                strategicMap.Players.GetPlayers(Player).MagicControl.SetMana(player.MagicControl.Mana - targetMana);
+                strategicMap.Players[Player].MagicControl.SetMana(player.MagicControl.Mana - targetMana);
                 RechargeDays = 0;
                 // A choice that showed a lower price ends, so no click pays the new one (deviations.md section 181).
                 if (_previewStorm is not null && TargetMana() != targetMana)
@@ -170,9 +170,9 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
                 if (netDamage > TargetMana() * 0.75)
                 {
                     StrategicMap requestMap = Engine.StrategicMap;
-                    Player? budgetPlayer = requestMap.Players.GetPlayers(player);
+                    Player? budgetPlayer = requestMap.Players[player];
                     int targetMana = TargetMana();
-                    if (requestMap.Players.GetPlayers(player).AIBudget.RequestBudgetExpense(0, mana: targetMana, budget: budgetPlayer.AIBudget.DefaultBudget, usePool: true))
+                    if (requestMap.Players[player].AIBudget.RequestBudgetExpense(0, mana: targetMana, budget: budgetPlayer.AIBudget.DefaultBudget, usePool: true))
                     {
                         BattleFieldInfo friendly = BattleFieldInfo.SetupBattleFieldInfo(player, relation: 0, requests: BattleFieldInfoRequests.None, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
                         friendly.EnemyRelations = DiplomaticRelations.None;
@@ -190,9 +190,9 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
                             if (StormTargetSelected(target.X, target.Y, mapLevel: target.MapLevel))
                             {
                                 StrategicMap expenseMap = Engine.StrategicMap;
-                                Player? expensePlayer = expenseMap.Players.GetPlayers(player);
+                                Player? expensePlayer = expenseMap.Players[player];
                                 int targetManaForExpense = TargetMana();
-                                _ = expenseMap.Players.GetPlayers(player).AIBudget.BudgetExpenseMade(0, mana: targetManaForExpense, budget: expensePlayer.AIBudget.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
+                                _ = expenseMap.Players[player].AIBudget.BudgetExpenseMade(0, mana: targetManaForExpense, budget: expensePlayer.AIBudget.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
                             }
                         }
                     }
@@ -229,7 +229,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     // Altar.pas:110
     public virtual bool StormTargetSelected(int x, int y, int mapLevel)
     {
-        if (CanTarget().IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
+        if (CanTarget().IsAllowed && !Engine.StrategicMap.Players[Player].IsBusy)
         {
             StructureTokenEvent tokenEvent = CreateTokenEvent();
             SetupTokenEvent(tokenEvent);
@@ -250,7 +250,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
 
     // Altar.pas:153
     public virtual Verdict CanTarget()
-        => TargetMana() <= Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.Mana
+        => TargetMana() <= Engine.StrategicMap.Players[Player].MagicControl.Mana
             ? Verdict.Allow
             : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughManaText));
 
@@ -259,7 +259,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
         TargetSelectionControl selection = strategicMap.TargetSelection;
-        if (!IsRazed && PlayerIdExtensions.ToOriginal(Player) >= 0 && TargetMana() <= strategicMap.Players.GetPlayers(Player).MagicControl.Mana && CanTarget().IsAllowed && _previewStorm is null && _runningStorm is null)
+        if (!IsRazed && PlayerIdExtensions.ToOriginal(Player) >= 0 && TargetMana() <= strategicMap.Players[Player].MagicControl.Mana && CanTarget().IsAllowed && _previewStorm is null && _runningStorm is null)
         {
             selection.Initialize(this);
             selection.TargetMode |= TargetSelectionModes.ValidateDistance | TargetSelectionModes.ExternalFloater;

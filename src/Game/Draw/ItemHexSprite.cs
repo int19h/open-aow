@@ -61,7 +61,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int result = 1_744_830_464 + ((pixelY + 33) << 13) + pixelX + 16;
-        HexSprite? hexSprite = Owner.GetMaxLevelNoneTransparentHexSprite();
+        HexSprite? hexSprite = Owner.FindMaxLevelNoneTransparentHexSprite();
         if (hexSprite != this && hexSprite is not null)
         {
             if (result <= hexSprite.GetShowPriority())

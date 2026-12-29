@@ -35,7 +35,7 @@ public class CommandAbility : TouchAbility
 
         for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
         {
-            CombatObject target = commands.TargetSide.GetObjects(i);
+            CombatObject target = commands.TargetSide[i];
             if (target.IsEnabled && target.FastBattleRoundDistance() <= distance && CanTouch(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
@@ -43,7 +43,7 @@ public class CommandAbility : TouchAbility
                 {
                     FastBattleCommand command = new(AbilityId)
                     {
-                        Target = commands.TargetSide.GetObjects(i),
+                        Target = commands.TargetSide[i],
                         ExpectedDamageValue = AbilityRules.DamageValueToDamageEvaluation(values.SourceDamage, targetDamageValue: values.TargetDamage, commands.Source, target),
                         MoveCost = 0
                     };

@@ -1,10 +1,10 @@
 // Translated from ExploreS.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
-
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
@@ -93,7 +93,7 @@ public partial class ExplorationSite : Structure
         {
             int image = terrainNumber + 100;
             // The image file of a site holds sequences, and not every terrain has an explored one.
-            return Resource.ImageSequenceList!.GetImageSequence(image << 0) is not null ? image : terrainNumber;
+            return Resource.ImageSequenceList!.ItemOrNull(image << 0) is not null ? image : terrainNumber;
         }
     }
 
@@ -151,7 +151,7 @@ public partial class ExplorationSite : Structure
     // ExploreS.pas:148
     public virtual bool ExecuteSearch(CombatType combatType)
     {
-        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
         if (armyHexSprite is not null && CanSearch(armyHexSprite.Army.Player))
         {
             sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player);
@@ -186,9 +186,9 @@ public partial class ExplorationSite : Structure
                                 StrategicMap eventLogMap = Engine.StrategicMap;
                                 eventValue.SetCombatLogbook(combat.Logbook);
                                 // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-                                EventLogbook eventValueControl = eventLogMap.Players.GetPlayers(player).EventLogbook;
+                                EventLogbook eventValueControl = eventLogMap.Players[player].EventLogbook;
                                 eventValueControl.AddEvent(eventValue);
-                                if (PlayerIdExtensions.ToOriginal(eventLogMap.SeatedPlayer) == player && eventLogMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
+                                if (PlayerIdExtensions.ToOriginal(eventLogMap.SeatedPlayer) == player && eventLogMap.Players[player].PlayerType == PlayerType.Human)
                                 {
                                     _ = eventValue.Execute(false, trigger: ExecuteTrigger.Event, done: null);
                                 }
@@ -226,9 +226,9 @@ public partial class ExplorationSite : Structure
                             StrategicMap strategicMap = Engine.StrategicMap;
                             eventValue.SetCombatLogbook(combat.Logbook);
                             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-                            EventLogbook eventValueControl = strategicMap.Players.GetPlayers(player).EventLogbook;
+                            EventLogbook eventValueControl = strategicMap.Players[player].EventLogbook;
                             eventValueControl.AddEvent(eventValue);
-                            if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == player && strategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
+                            if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == player && strategicMap.Players[player].PlayerType == PlayerType.Human)
                             {
                                 _ = eventValue.Execute(false, trigger: ExecuteTrigger.Event, done: null);
                             }
@@ -255,7 +255,7 @@ public partial class ExplorationSite : Structure
     // ExploreS.pas:258
     public virtual bool Search()
     {
-        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
         if (armyHexSprite is not null && CanSearch(armyHexSprite.Army.Player))
         {
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
@@ -274,7 +274,7 @@ public partial class ExplorationSite : Structure
             }
             else
             {
-                if (!playerList.GetPlayers(armyHexSprite.Army.Player).IsBusy)
+                if (!playerList[armyHexSprite.Army.Player].IsBusy)
                 {
                     StructureTokenEvent tokenEvent = CreateTokenEvent();
                     SetupTokenEvent(tokenEvent);
@@ -304,7 +304,7 @@ public partial class ExplorationSite : Structure
         TeardownSequence search = new();
         for (int i = 0, last = data.Count - 1; i <= last; i++)
         {
-            CombatObject objectValue = data.GetObjects(i);
+            CombatObject? objectValue = data[i];
             if (objectValue is CombatUnit combatUnit && objectValue.Player == PlayerId.Independent)
             {
                 search.Step("take a defender back", step: () => TakeDefenderBack(combatUnit));
@@ -381,7 +381,7 @@ public partial class ExplorationSite : Structure
     {
         if (!Explored)
         {
-            ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
             return armyHexSprite is not null && armyHexSprite.Army.Player == player;
         }
         else

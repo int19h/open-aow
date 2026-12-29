@@ -1,9 +1,11 @@
 // Translated from CitySpells.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Audio;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Animations;
+using Aow.Game.Draw.Images;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -34,15 +36,16 @@ public class Anarchy : CityTargetSpell
                 Text = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), args: [SpellName]),
             };
             log.SetLocation(level: targetCity.HexLevel, y: targetCity.HexY, x: targetCity.HexX);
-            EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(targetCity.Player).EventLogbook;
+            EventLogbook logbook = Engine.StrategicMap.Players[targetCity.Player].EventLogbook;
             logbook.AddEvent(log);
             PlayDefaultCityEffects(source, targetCity);
             _ = targetCity.ValidateObservation(source.Player);
             // The city resources of the game all have image sequences.
-            if (targetCity.Resource.ImageSequenceList!.GetImageSequence(16) is not null)
+            ImageSequenceList sequences = targetCity.Resource.ImageSequenceList!;
+            if (sequences.ItemOrNull(16) is { } sequence)
             {
                 ImageSequenceAnimation animation = new(null, show: ShowAnimation) { Holder = CreationHolder() };
-                animation.SetImageSequence(targetCity.Resource.ImageSequenceList.ImageSequences[16]);
+                animation.SetImageSequence(sequence);
                 animation.SetPixelXOffset(animation.PixelXOffset - 16);
                 animation.SetPixelYOffset(animation.PixelYOffset - 16);
                 animation.Looped = true;

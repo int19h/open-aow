@@ -180,7 +180,7 @@ public sealed class Issue666WindowTests
         resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
         IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
         place.SetResource(resource);
-        place.SetOwnerWithoutNotify(host.Scope.Map.MapContainer.GetMapLevel(0).GetField(0, 0));
+        place.SetOwnerWithoutNotify(host.Scope.Map.MapContainer[0].GetField(0, 0));
         place.SetPlayer(PlayerId.Player1);
         ProductionScreen screen = host.Production(place);
         host.Scope.Map.StructureChanged += (_, args) =>
@@ -282,7 +282,7 @@ public sealed class Issue666WindowTests
         try
         {
             shown.Player = PlayerId.Player2;
-            _ = host.Scope.Map.Players.GetPlayers(PlayerId.Player1).Structures.RemoveChild(shown);
+            _ = host.Scope.Map.Players[PlayerId.Player1].Structures.RemoveChild(shown);
 
             UpdateWindow(screen.Window);
 
@@ -313,7 +313,7 @@ public sealed class Issue666WindowTests
         try
         {
             shown.Player = PlayerId.Player2;
-            _ = host.Scope.Map.Players.GetPlayers(PlayerId.Player1).Structures.RemoveChild(shown);
+            _ = host.Scope.Map.Players[PlayerId.Player1].Structures.RemoveChild(shown);
 
             UpdateWindow(screen.Window);
 
@@ -420,7 +420,7 @@ public sealed class Issue666WindowTests
         _ = host.AddEnchantment(upkeep: 9);
         MagicWindow.RefreshMagicWindow(host.Window);
         host.Window.SelectEnchantment(IndexOf(host.Window.EnchantmentList, held: low));
-        _ = host.Scope.Map.Players.GetPlayers(PlayerId.Player1).MagicControl.Enchantments.RemoveChild(low);
+        _ = host.Scope.Map.Players[PlayerId.Player1].MagicControl.Enchantments.RemoveChild(low);
 
         MagicWindow.RefreshMagicWindow(host.Window);
 
@@ -777,8 +777,8 @@ public sealed class Issue666WindowTests
             Scope.Map.SeatedPlayer = PlayerId.Player1;
             if (owners)
             {
-                Scope.Map.Players.GetPlayers(PlayerId.Independent).Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Amy" };
-                Scope.Map.Players.GetPlayers(PlayerId.Player2).Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Zara" };
+                Scope.Map.Players[PlayerId.Independent].Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Amy" };
+                Scope.Map.Players[PlayerId.Player2].Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Zara" };
             }
 
             Anarchy = AddEnchantment(Scope.Map, name: "Anarchy", id: 1, player: PlayerId.Player2);
@@ -867,15 +867,15 @@ public sealed class Issue666WindowTests
             Scope = new UnitMapScope();
             AddPlayers(Scope.Map);
             Scope.Map.SeatedPlayer = PlayerId.Player1;
-            Scope.Map.Players.GetPlayers(PlayerId.Player1).Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Amy" };
-            Scope.Map.Players.GetPlayers(PlayerId.Player2).Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Zara" };
+            Scope.Map.Players[PlayerId.Player1].Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Amy" };
+            Scope.Map.Players[PlayerId.Player2].Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Zara" };
             Ui = new UIContext(EngineFixture.Engine);
             Owner = new Component();
             General general = Ui.Add(new General(Ui));
             general.Manager = new WindowManager(Owner);
             Window = Ui.Add(new MagicWindow(Ui));
             DialogControls.Fill(Window, Owner);
-            Magic = Scope.Map.Players.GetPlayers(PlayerId.Player1).MagicControl;
+            Magic = Scope.Map.Players[PlayerId.Player1].MagicControl;
         }
 
         internal UnitMapScope Scope { get; }
@@ -948,7 +948,7 @@ public sealed class Issue666WindowTests
             ProductionPlace place = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
             if (listed)
             {
-                _ = Scope.Map.Players.GetPlayers(PlayerId.Player1).Structures.AddChild(place);
+                _ = Scope.Map.Players[PlayerId.Player1].Structures.AddChild(place);
             }
 
             return place;
@@ -959,7 +959,7 @@ public sealed class Issue666WindowTests
             City city = new(null, holder: EngineFixture.Engine) { Player = PlayerId.Player1 };
             if (listed)
             {
-                _ = Scope.Map.Players.GetPlayers(PlayerId.Player1).Structures.AddChild(city);
+                _ = Scope.Map.Players[PlayerId.Player1].Structures.AddChild(city);
             }
 
             return city;
@@ -997,7 +997,7 @@ public sealed class Issue666WindowTests
             resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);
             place.SetResource(resource);
-            place.SetOwnerWithoutNotify(Scope.Map.MapContainer.GetMapLevel(0).GetField(x, y));
+            place.SetOwnerWithoutNotify(Scope.Map.MapContainer[0].GetField(x, y));
             SetStoredHex(place, x: x, y: y);
             place.SetPlayer(PlayerId.Player1);
             return place;

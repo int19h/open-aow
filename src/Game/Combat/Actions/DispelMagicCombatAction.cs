@@ -97,10 +97,10 @@ public class DispelMagicCombatAction(CustomNode? owner) : SingleTargetCombatActi
             generateTarget.Troop.ListEnchantments(enchantmentList);
             for (int i = enchantmentList.Count - 1; i >= 0; i--)
             {
-                int chance = enchantmentList.GetEnchantments(i).DispelChance(dispelMana);
+                int chance = enchantmentList[i].DispelChance(dispelMana);
                 if (chance > Engine.StrategicMap.Random(100))
                 {
-                    Enchantment enchantment = enchantmentList.GetEnchantments(i);
+                    Enchantment enchantment = enchantmentList[i];
                     EnchantmentIds.Add(enchantment.EnchantmentId);
                 }
             }

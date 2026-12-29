@@ -13,14 +13,11 @@ public sealed class AIMoveExecutorArmyList(CustomNode? owner) : OwningNode(owner
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIMoveExecutorArmy.
-    public AIMoveExecutorArmy this[int index] => GetChild<AIMoveExecutorArmy>(index);
+    public new AIMoveExecutorArmy this[int index] => GetChild<AIMoveExecutorArmy>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIMoveExecutorArmy;
 
     int IChildSink<AIMoveExecutorArmy>.AddChild(AIMoveExecutorArmy child) => AddChild(child);
-
-    // AIGroup.pas:4642
-    public AIMoveExecutorArmy GetArmies(int index) => this[index];
 
     // AIGroup.pas:4647
     public int IndexOf(ArmyHexSprite army, int selection)

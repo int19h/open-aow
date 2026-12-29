@@ -56,7 +56,7 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
     internal (ArmyHexSprite? Sprite, int Selection, bool IsComplete) FindArmy(int selection)
     {
         int armySelection = 0;
-        ArmyHexSprite? sprite = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetArmyHexSprite();
+        ArmyHexSprite? sprite = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindArmyHexSprite();
         if (sprite is not null)
         {
             foreach (AIMoveExecutorUnit unit in this)

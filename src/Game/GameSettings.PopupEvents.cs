@@ -3,27 +3,27 @@ namespace Aow.Game;
 
 public sealed partial class GameSettings
 {
-    public WindowPopupEvents GetClassicWindowPopupEvents()
+    public WindowPopupEvents ReadClassicWindowPopupEvents()
     {
         byte image = 0xff;
         Bytes("General", name: "Classic Window Popup Events", buffer: Rtl.Bytes.Of(ref image), byteCount: 1, mode: ReadWriteMode.Read);
         return (WindowPopupEvents)image;
     }
 
-    public void SetClassicWindowPopupEvents(WindowPopupEvents popupEvents)
+    public void WriteClassicWindowPopupEvents(WindowPopupEvents popupEvents)
     {
         byte image = (byte)popupEvents;
         Bytes("General", name: "Classic Window Popup Events", buffer: Rtl.Bytes.Of(ref image), byteCount: 1, mode: ReadWriteMode.Write);
     }
 
-    public WindowPopupEvents GetSimultaneousWindowPopupEvents()
+    public WindowPopupEvents ReadSimultaneousWindowPopupEvents()
     {
         byte image = 0xef;
         Bytes("General", name: "Simultaneous Window Popup Events", buffer: Rtl.Bytes.Of(ref image), byteCount: 1, mode: ReadWriteMode.Read);
         return (WindowPopupEvents)image;
     }
 
-    public void SetSimultaneousWindowPopupEvents(WindowPopupEvents popupEvents)
+    public void WriteSimultaneousWindowPopupEvents(WindowPopupEvents popupEvents)
     {
         byte image = (byte)popupEvents;
         Bytes("General", name: "Simultaneous Window Popup Events", buffer: Rtl.Bytes.Of(ref image), byteCount: 1, mode: ReadWriteMode.Write);

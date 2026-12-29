@@ -62,7 +62,7 @@ public sealed partial class StrategicMap
             {
                 int playerNumber = PlayerIdExtensions.ToOriginal(localHuman);
                 WriteTokenLog($"Local Player: {playerNumber.ToString(CultureInfo.InvariantCulture)}");
-                WriteTokenLog($"Local Race: {AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[Engine.StrategicMap.Players.GetPlayers(localHuman).RequiredRace])}");
+                WriteTokenLog($"Local Race: {AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[Engine.StrategicMap.Players[localHuman].RequiredRace])}");
             }
             TokenEventLogging = true;
         }

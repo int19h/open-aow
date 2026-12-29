@@ -38,8 +38,8 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                     for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                     {
                         StrategicMap strategicMap = Engine.StrategicMap;
-                        Player player = strategicMap.Players.GetPlayers(playerNumber);
-                        strategicMap.Players.GetPlayers(playerNumber).SetGems(player.Gems + 1_000);
+                        Player player = strategicMap.Players[playerNumber];
+                        strategicMap.Players[playerNumber].SetGems(player.Gems + 1_000);
                     }
                 }
 
@@ -49,8 +49,8 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                     for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                     {
                         StrategicMap engineStrategicMap = Engine.StrategicMap;
-                        Player player = engineStrategicMap.Players.GetPlayers(playerNumber);
-                        engineStrategicMap.Players.GetPlayers(playerNumber).MagicControl.SetMana(player.MagicControl.Mana + 1_000);
+                        Player player = engineStrategicMap.Players[playerNumber];
+                        engineStrategicMap.Players[playerNumber].MagicControl.SetMana(player.MagicControl.Mana + 1_000);
                     }
                 }
 
@@ -84,9 +84,9 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
                 break;
             case 4:
-                bool wasCheatEnabled = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.CanCheat;
-                Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.CheatEnabled = !wasCheatEnabled;
-                if (Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.CanCheat)
+                bool wasCheatEnabled = Engine.StrategicMap.Players[Player].MagicControl.CanCheat;
+                Engine.StrategicMap.Players[Player].MagicControl.CheatEnabled = !wasCheatEnabled;
+                if (Engine.StrategicMap.Players[Player].MagicControl.CanCheat)
                 {
                     string spellCheatEnabled = AbilityRules.TranslateResourceString(Engine, text: s_spellCheatEnabledText);
                     Engine.StrategicMap.ShowMessage(spellCheatEnabled);
@@ -101,7 +101,7 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                     StrategicMap skipStrategicMap = Engine.StrategicMap;
                     foreach (Player? player in skipStrategicMap.Players.Skip(1))
                     {
-                        bool isCheatEnabled = skipStrategicMap.Players.GetPlayers(Player).MagicControl.CanCheat;
+                        bool isCheatEnabled = skipStrategicMap.Players[Player].MagicControl.CanCheat;
                         player.MagicControl.CheatEnabled = isCheatEnabled;
                     }
                 }
@@ -126,12 +126,12 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 break;
             case 7:
                 {
-                    for (int i = Engine.StrategicMap.Players.GetPlayers(0).Structures.Count - 1; i >= 0; i--)
+                    for (int i = Engine.StrategicMap.Players[0].Structures.Count - 1; i >= 0; i--)
                     {
                         StrategicMap getStructureStrategicMap = Engine.StrategicMap;
-                        if (getStructureStrategicMap.Players.GetPlayers(0).Structures.GetStructure(i).EngineClass.ClassId == World.Structures.City.ClassId)
+                        if (getStructureStrategicMap.Players[0].Structures[i].EngineClass.ClassId == World.Structures.City.ClassId)
                         {
-                            getStructureStrategicMap.Players.GetPlayers(0).Structures.GetStructure(i).SetPlayer(Player);
+                            getStructureStrategicMap.Players[0].Structures[i].SetPlayer(Player);
                         }
                     }
                 }

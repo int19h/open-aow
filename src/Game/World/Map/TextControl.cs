@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Catalog;
 using Aow.Game.Magic;
@@ -14,7 +15,7 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
 
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a TextControlItem, so the cast never fails.
-    public TextControlItem this[int index] => GetChild<TextControlItem>(index);
+    public new TextControlItem this[int index] => GetChild<TextControlItem>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is TextControlItem;
 
@@ -32,15 +33,12 @@ public sealed class TextControl(CustomNode? owner) : OwningNode(owner), IChildLi
         return new(CatalogKey.BaseModId, Name: name);
     }
 
-    // Structur.PAS:4419
-    public TextControlItem? GetItem(int index) => index >= 0 && index < Count ? this[index] : null;
-
     // Structur.PAS:4426
     public void Delete(int index)
     {
-        if (GetItem(index) is not null)
+        if (this.ItemOrNull(index) is not null)
         {
-            GetItem(index)?.Dispose();
+            this.ItemOrNull(index)?.Dispose();
         }
     }
 

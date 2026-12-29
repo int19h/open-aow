@@ -7,7 +7,7 @@ public class DiplomaticActionList(CustomNode? owner) : ReferenceNode(owner), ICh
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a DiplomaticAction, so the cast never fails.
-    public DiplomaticAction this[int index] => Actions[index];
+    public new DiplomaticAction this[int index] => Actions[index];
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is DiplomaticAction;
 
@@ -15,9 +15,6 @@ public class DiplomaticActionList(CustomNode? owner) : ReferenceNode(owner), ICh
 
     /// <summary>The actions of this list, in their stored order.</summary>
     public DiplomaticActionCollection Actions => new(this);
-
-    // Diplomacy.pas:1097
-    public DiplomaticAction GetDiplomaticActions(int index) => Actions.GetDiplomaticActions(index);
 
     // Diplomacy.pas:1100
     public DiplomaticAction? FindLastAction(int kind, DiplomaticActionReaction reaction, PlayerId? source, PlayerId? target, int otherPlayerNumber)

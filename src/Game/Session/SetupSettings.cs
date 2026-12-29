@@ -12,7 +12,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a PlayerSetupSettings, so the cast never fails.
-    public PlayerSetupSettings this[int index] => GetChild<PlayerSetupSettings>(index);
+    public new PlayerSetupSettings this[int index] => GetChild<PlayerSetupSettings>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is PlayerSetupSettings;
 
@@ -102,10 +102,6 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
         FileName = "";
         AlwaysViewTacticalBattle = false;
     }
-
-    // AoWSetup.pas:359
-    // The setup asks for the players of the map. An index out of range still answers null, as in the original.
-    public PlayerSetupSettings GetSettings(int index) => (index >= 0 && index < Count ? this[index] : null)!;
 
     // AoWSetup.pas:378
     public int IndexOfRemoteId(int remoteId) => this.FindIndex(remoteId, match: static (sought, setting) => setting.Behavior.Flags == sought);

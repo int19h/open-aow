@@ -85,23 +85,23 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         if (UI.General.SelectedUnits[index] != -1)
         {
             // A slot with a unit has a selected army.
-            if (UI.General.UnitList!.Units.GetUnit(UI.General.SelectedUnits[index]).GetPreviewImage() is not null)
+            if (UI.General.UnitList!.Units[UI.General.SelectedUnits[index]].GetPreviewImage() is not null)
             {
                 if (!lockedSurface.TryNarrowClip(unitRectangle))
                 {
                     return;
                 }
 
-                if ((int)UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).GetAlignment() < UI.Graphics.UnitBackgrounds.Count)
+                if ((int)UI.General.UnitList.Units[UI.General.SelectedUnits[index]].GetAlignment() < UI.Graphics.UnitBackgrounds.Count)
                 {
-                    Units.Alignment alignment = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).GetAlignment();
+                    Units.Alignment alignment = UI.General.UnitList.Units[UI.General.SelectedUnits[index]].GetAlignment();
                     LibraryImage? unitBackground = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
                     unitBackground.ShowClipped(unitRectangle.Left + ((unitRectangle.Right - unitRectangle.Left - unitBackground.Width) / 2), unitRectangle.Top + ((unitRectangle.Bottom - unitRectangle.Top - unitBackground.Height) / 2), lockedSurface);
                 }
 
                 // The test above found the image.
-                LibraryImage? previewImage = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).GetPreviewImage();
-                _ = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[index]).Show(unitRectangle.Left + ((unitRectangle.Right - unitRectangle.Left - previewImage!.Width) / 2), unitRectangle.Top + ((unitRectangle.Bottom - unitRectangle.Top - previewImage.Height) / 2), lockedSurface, info: UI.General.UnitShowInfo);
+                LibraryImage? previewImage = UI.General.UnitList.Units[UI.General.SelectedUnits[index]].GetPreviewImage();
+                _ = UI.General.UnitList.Units[UI.General.SelectedUnits[index]].Show(unitRectangle.Left + ((unitRectangle.Right - unitRectangle.Left - previewImage!.Width) / 2), unitRectangle.Top + ((unitRectangle.Bottom - unitRectangle.Top - previewImage.Height) / 2), lockedSurface, info: UI.General.UnitShowInfo);
             }
         }
     }
@@ -133,7 +133,7 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
     {
         if (UI.General.UnitList is not null && UI.General.SelectedUnits[slot] > -1 && UI.General.UnitList.Units.GetUnitOrNull(UI.General.SelectedUnits[slot]) is not null)
         {
-            Troop troop = UI.General.UnitList.Units.GetUnit(UI.General.SelectedUnits[slot]);
+            Troop? troop = UI.General.UnitList.Units.GetUnitOrNull(UI.General.SelectedUnits[slot]);
             UI.General.SelectedUnit = troop;
             if (button == MouseButton.Left)
             {

@@ -9,7 +9,7 @@ public sealed class SfxSequence(CustomNode? owner) : OwningNode(owner), IChildLi
 {
     // The sound effect in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a Sfx, so the read never fails.
-    public Sfx this[int index] => GetChild<Sfx>(index);
+    public new Sfx this[int index] => GetChild<Sfx>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is Sfx;
 
@@ -23,9 +23,6 @@ public sealed class SfxSequence(CustomNode? owner) : OwningNode(owner), IChildLi
         base.PersistFields(persister);
         Id = persister.Int32("Id", value: Id);
     }
-
-    // Sound.pas:1052
-    public Sfx GetSfx(int index) => this[index];
 
     // Sound.pas:1063. The sample comes from the sound generator, not from RandSeed (issue 417).
     public Sample? Play() => Count != 0 ? this[SoundRandom.Pick(Count)].Play() : null;

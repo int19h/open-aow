@@ -351,8 +351,8 @@ public sealed class AIUncheckedIndexTests
         Assert.Equal(PlayerId.Player1, map.AIExecutor.Player);
         communication.SetConnectionMode(mode: ConnectionMode.Remote, index: PlayerId.Player1);
         communication.SetConnectionMode(mode: ConnectionMode.Remote, index: PlayerId.Player2);
-        Assert.True(map.Players.GetPlayers(PlayerId.Player1).IsBusy);
-        Assert.True(map.Players.GetPlayers(PlayerId.Player2).IsBusy);
+        Assert.True(map.Players[PlayerId.Player1].IsBusy);
+        Assert.True(map.Players[PlayerId.Player2].IsBusy);
         map.AIExecutor.CaptureTokenCycles(5);
 
         map.AIExecutor.Process();

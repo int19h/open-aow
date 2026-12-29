@@ -72,8 +72,8 @@ public sealed record Loot : ProductionOrder
         using HeldLock update = control.BeginUpdate();
         Log(control, city, text: Format(AbilityRules.TranslateResourceString(control.Engine, text: s_cityLootedFormat), args: [city.GetName(), (city.Income * 3).ToString(CultureInfo.InvariantCulture)]));
         StrategicMap strategicMap = control.Engine.StrategicMap;
-        Player? playerGems = strategicMap.Players.GetPlayers(control.GetPlayer());
-        strategicMap.Players.GetPlayers(control.GetPlayer()).SetGems(playerGems.Gems + (city.Income * 3));
+        Player? playerGems = strategicMap.Players[control.GetPlayer()];
+        strategicMap.Players[control.GetPlayer()].SetGems(playerGems.Gems + (city.Income * 3));
         city.Overlay.Mode = CityOverlayHexSprite.OverlayMode.Idle;
         city.SetRazed(true);
     }

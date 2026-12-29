@@ -156,7 +156,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     public virtual bool IsEnabled => ((CombatObjectStatuses.Destroyed | CombatObjectStatuses.Fled) & Status) == CombatObjectStatuses.None;
 
     // Combat.pas:5706
-    public virtual bool GetLocked() => false;
+    public virtual bool IsLocked() => false;
 
     // Combat.pas:5709
     public virtual void SetCombatPlayer(CombatPlayerId? combatPlayerIndex)
@@ -610,7 +610,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
         CombatSide side = Combat.Sides[(int)opponentSide];
         for (int i = side.Count - 1; i >= 0; i--)
         {
-            CombatObject target = side.GetObjects(i);
+            CombatObject target = side[i];
             if (!target.Status.Contains(CombatObjectStatuses.Destroyed))
             {
                 (int combatValue, int damageValue) = GetTargetCombatValueDamageValue(target);

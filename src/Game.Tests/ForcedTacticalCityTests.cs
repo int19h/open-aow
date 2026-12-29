@@ -151,17 +151,17 @@ public sealed class ForcedTacticalCityTests
                 communication.Setup(Map.Players.Count);
                 for (int i = 0; i < Map.Players.Count; i++)
                 {
-                    Player? seated = Map.Players.GetPlayers(i);
+                    Player? seated = Map.Players[i];
                     communication.SetConnectionMode(
                         mode: seated?.PlayerType == PlayerType.Human ? ConnectionMode.Local : ConnectionMode.Global,
                         index: PlayerId.FromInt32(i));
                 }
 
                 _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
-                Map.Players.GetPlayers(PlayerId.Player1)!.Status = PlayerStatus.Playing;
-                Map.Players.GetPlayers(PlayerId.Player2)!.Status = PlayerStatus.Playing;
-                Map.Players.GetPlayers(PlayerId.Player1)!.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
-                Map.Players.GetPlayers(PlayerId.Player2)!.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
+                Map.Players[PlayerId.Player1]!.Status = PlayerStatus.Playing;
+                Map.Players[PlayerId.Player2]!.Status = PlayerStatus.Playing;
+                Map.Players[PlayerId.Player1]!.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
+                Map.Players[PlayerId.Player2]!.DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
                 MapContainer container = new(null) { Holder = EngineFixture.Engine, Map = Map };
                 MapLevel level = new(container);
@@ -281,7 +281,7 @@ public sealed class ForcedTacticalCityTests
         EngineFixture.Engine.Hooks.TacticalInitialized = () =>
         {
             Battle combat = board.Map.Combat ?? throw new InvalidOperationException("The battle is missing.");
-            started = new StartedBattle(combat.CombatResult, Wall: (WallType)combat.CombatData.WallType, PartyWall: (WallType)combat.CombatData.Parties.GetParty(0)!.Wall);
+            started = new StartedBattle(combat.CombatResult, Wall: (WallType)combat.CombatData.WallType, PartyWall: (WallType)combat.CombatData.Parties[0].Wall);
         };
         try
         {
@@ -355,7 +355,7 @@ public sealed class ForcedTacticalCityTests
     // The fast battle records its result on the attacker's combat event, then releases the battle.
     private static CombatResult? BattleResult(StrategicMap map)
     {
-        EventLogbook? events = map.Players.GetPlayers(PlayerId.Player1)?.EventLogbook;
+        EventLogbook? events = map.Players.FindPlayer(PlayerId.Player1)?.EventLogbook;
         if (events is null)
         {
             return null;
@@ -424,7 +424,7 @@ public sealed class ForcedTacticalCityTests
         AssertTheSiegeBattleStarts(() =>
         {
             StrategicMap map = EngineFixture.Engine.StrategicMapOrNull ?? throw new InvalidOperationException("The map is missing.");
-            Player player = map.Players.GetPlayers(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
+            Player player = map.Players.FindPlayer(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
             player.PlayerType = PlayerType.Human;
             player.MagicControl.CheatEnabled = canCastWallSpell;
             // A blank resource: the hero's statistics read it, and the fixed members above stand in for the rest.

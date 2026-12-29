@@ -110,7 +110,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
             StrategicMap strategicMap = Engine.StrategicMap;
             RestoreDays = CountDomain.FitSteppingSigned(strategicMap.PlayMode == PlayMode.Simultaneous ? 2 : 1);
 
-            strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.Update();
+            strategicMap.Players[PlayerIndex].MagicControl.Update();
             Engine.StrategicMap.GlobalMagicControl.Update();
             return true;
         }

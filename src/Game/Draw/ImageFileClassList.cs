@@ -8,9 +8,6 @@ namespace Aow.Game.Draw;
 // { The implementation list of image file classes (TList of TImageFileClass). }
 public sealed class ImageFileClassList : DelphiList<ImageFileClass>
 {
-    // GFXE.pas:941
-    internal ImageFileClass? GetClasses(int index) => this[index];
-
     // GFXE.pas:949
     public ImageFileClass? FindClass(string extension)
     {

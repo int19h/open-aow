@@ -187,22 +187,22 @@ internal static class Verification
         {
             RtlHost.Settings = new JsonSettingsStore(directory);
             GameSettings registry = new();
-            Equal(0xffUL, (ulong)registry.GetClassicWindowPopupEvents(), label: "classic popup default");
-            Equal(0xefUL, (ulong)registry.GetSimultaneousWindowPopupEvents(), label: "simultaneous popup default");
-            registry.SetClassicWindowPopupEvents(WindowPopupEvents.Combat | WindowPopupEvents.HeroJoin);
-            registry.SetSimultaneousWindowPopupEvents(WindowPopupEvents.Diplomacy | WindowPopupEvents.HeroUpgrade);
+            Equal(0xffUL, (ulong)registry.ReadClassicWindowPopupEvents(), label: "classic popup default");
+            Equal(0xefUL, (ulong)registry.ReadSimultaneousWindowPopupEvents(), label: "simultaneous popup default");
+            registry.WriteClassicWindowPopupEvents(WindowPopupEvents.Combat | WindowPopupEvents.HeroJoin);
+            registry.WriteSimultaneousWindowPopupEvents(WindowPopupEvents.Diplomacy | WindowPopupEvents.HeroUpgrade);
             RtlHost.Settings = new JsonSettingsStore(directory);
             registry = new GameSettings();
-            Equal(0x81UL, (ulong)registry.GetClassicWindowPopupEvents(), label: "classic popup persisted byte");
-            Equal(0x42UL, (ulong)registry.GetSimultaneousWindowPopupEvents(), label: "simultaneous popup persisted byte");
+            Equal(0x81UL, (ulong)registry.ReadClassicWindowPopupEvents(), label: "classic popup persisted byte");
+            Equal(0x42UL, (ulong)registry.ReadSimultaneousWindowPopupEvents(), label: "simultaneous popup persisted byte");
             // Use a fresh store for the complete missing-value battery.
             directory = Path.Combine(s_scratch, "settings-defaults");
             RtlHost.Settings = new JsonSettingsStore(directory);
             registry = new GameSettings();
-            Equal(640, registry.GetDisplayWidth(), label: "missing width default");
-            Equal(480, registry.GetDisplayHeight(), label: "missing height default");
-            Equal(50, registry.GetMusicVolume(), label: "missing volume default");
-            Equal(false, actual: registry.GetSkipIntro(), label: "missing bool default");
+            Equal(640, registry.ReadDisplayWidth(), label: "missing width default");
+            Equal(480, registry.ReadDisplayHeight(), label: "missing height default");
+            Equal(50, registry.ReadMusicVolume(), label: "missing volume default");
+            Equal(false, actual: registry.ReadSkipIntro(), label: "missing bool default");
             (string Section, string Kind, string[] Names)[] schemas =
             [
                 ("General","boolean",["Debug Mode","Skip Intro","Auto Save","Auto Debug Save","Fast Movement Enabled","Log Token Events"]),
@@ -279,11 +279,11 @@ internal static class Verification
                 }
             }
 
-            Equal(-10, registry.GetMainWindowPosition().Left, label: "transpiled rectangle getter");
-            Equal(-123, registry.GetDisplayWidth(), label: "transpiled integer getter");
-            Equal(true, actual: registry.GetMusicEnabled(), label: "transpiled boolean getter");
-            Equal("é test €", registry.GetLocalEmailAddress(), label: "transpiled string getter");
-            Equal((byte)0xA5, (byte)registry.GetMovementSpeed(), label: "transpiled binary getter");
+            Equal(-10, registry.ReadMainWindowPosition().Left, label: "transpiled rectangle getter");
+            Equal(-123, registry.ReadDisplayWidth(), label: "transpiled integer getter");
+            Equal(true, actual: registry.ReadMusicEnabled(), label: "transpiled boolean getter");
+            Equal("é test €", registry.ReadLocalEmailAddress(), label: "transpiled string getter");
+            Equal((byte)0xA5, (byte)registry.ReadMovementSpeed(), label: "transpiled binary getter");
             JsonSettingsStore store = (JsonSettingsStore)RtlHost.Settings;
             store.Write("Software/Classes/AgeOfWondersMap", "ignored");
             Check(store.Read("Software/Classes/AgeOfWondersMap") is null, label: "association ignored");

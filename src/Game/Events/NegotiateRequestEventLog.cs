@@ -45,7 +45,7 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
         if (verdict.IsAllowed)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            if (strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human && strategicMap.Players.GetPlayers(Player).IsBusy)
+            if (strategicMap.Players[Player].PlayerType == PlayerType.Human && strategicMap.Players[Player].IsBusy)
             {
                 return verdict;
             }
@@ -70,7 +70,7 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
         if (verdict.IsAllowed)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            if (strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human && strategicMap.Players.GetPlayers(Player).IsBusy)
+            if (strategicMap.Players[Player].PlayerType == PlayerType.Human && strategicMap.Players[Player].IsBusy)
             {
                 return verdict;
             }

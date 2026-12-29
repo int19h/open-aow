@@ -1,4 +1,5 @@
 // Translated from NetworkE.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Rtl;
 
@@ -46,15 +47,10 @@ public class PlayerCommunicationControl
     // NetworkE.pas:503
     // Every player of the map has settings. An index out of range still answers null, as in the original,
     // and a reader that asks for that reads FindPlayer.
-    public PlayerCommunicationSettings GetPlayers(int index)
-    {
-        return (index >= 0 && index < PlayerCommunicationSettingsList.Count
-            ? PlayerCommunicationSettingsList.Players[index]
-            : null)!;
-    }
+    public PlayerCommunicationSettings this[int index] => PlayerCommunicationSettingsList.Players[index];
 
     /// <summary>The settings of the player, or null when the index is out of range.</summary>
-    public PlayerCommunicationSettings? FindPlayer(int index) => GetPlayers(index);
+    public PlayerCommunicationSettings? FindPlayer(int index) => PlayerCommunicationSettingsList.ItemOrNull(index);
 
     // NetworkE.pas:522
     public bool Setup(int count)
@@ -78,7 +74,7 @@ public class PlayerCommunicationControl
 
     public sealed class PlayersAccessor(PlayerCommunicationControl target)
     {
-        public PlayerCommunicationSettings this[int index] => target.GetPlayers(index);
+        public PlayerCommunicationSettings this[int index] => target[index];
     }
 
     public PlayersAccessor Players => new(this);

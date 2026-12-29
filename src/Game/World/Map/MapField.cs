@@ -527,10 +527,10 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     public int GetCombatTerrainTag() => Ask<ICombatTerrainSource, int>(static (source, visit) => source.GetCombatTerrainTag(visit)) ?? 0;
 
     // AoWHSMap.PAS:122
-    public bool GetConcealmentActive() => Fold<SmokeCloud, bool>(false, fold: static (isActive, cloud, visit) => cloud.IsConcealing(visit) || isActive);
+    public bool IsConcealmentActive() => Fold<SmokeCloud, bool>(false, fold: static (isActive, cloud, visit) => cloud.IsConcealing(visit) || isActive);
 
     // AoWHSMap.PAS:132
-    public bool GetMagicShieldActive() => Fold<Structure, bool>(false, fold: static (isActive, structure, visit) => structure.IsMagicShieldActive(visit) || isActive);
+    public bool IsMagicShieldActive() => Fold<Structure, bool>(false, fold: static (isActive, structure, visit) => structure.IsMagicShieldActive(visit) || isActive);
 
     // AoWHSMap.PAS:142
     public ProductionControl? GetProductionControl() => AskReference<PlayerStructure, ProductionControl>(static (structure, visit) => structure.GetProductionControl(visit));
@@ -560,7 +560,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
 
     // AoWHSMap.PAS:214
     // Only ArmyHexSprite registers 131607, and the game has no subclass of it. A field with no army has none.
-    public ArmyHexSprite? GetArmyHexSprite() => FindOwnedChild<ArmyHexSprite>(ArmyHexSprite.ClassId);
+    public ArmyHexSprite? FindArmyHexSprite() => FindOwnedChild<ArmyHexSprite>(ArmyHexSprite.ClassId);
 
     // AoWHSMap.PAS:218
     public void RestoreTerrain() => Visit<ImageLibraryTerrainMapObject>(static (terrain, visit) => terrain.RestoreTerrain(visit));
@@ -590,7 +590,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     internal static int IgnitionChance(MapField mapField)
     {
         int result;
-        if (mapField.TerrainType is (>= Map.TerrainType.Grass and <= Map.TerrainType.Wasteland) or Map.TerrainType.Dirt && mapField.FindOwnedChild(Fire.ClassId) is null && !mapField.GetMagicShieldActive())
+        if (mapField.TerrainType is (>= Map.TerrainType.Grass and <= Map.TerrainType.Wasteland) or Map.TerrainType.Dirt && mapField.FindOwnedChild(Fire.ClassId) is null && !mapField.IsMagicShieldActive())
         {
             result = mapField.OverlayType == Map.OverlayType.DenseVegetation
                 ? mapField.TerrainType == Map.TerrainType.Snow ? 40 : mapField.TerrainType == Map.TerrainType.Desert ? 80 : 60

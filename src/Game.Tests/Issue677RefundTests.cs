@@ -257,7 +257,7 @@ public sealed class Issue677RefundTests
         using Board board = Board.Open();
         board.Add(new Upgrade());
         board.Finish();
-        Player second = board.Map.Players.GetPlayers(PlayerId.Player2);
+        Player second = board.Map.Players[PlayerId.Player2];
         second.PlayerType = PlayerType.Human;
         second.SetGems(400);
 
@@ -276,7 +276,7 @@ public sealed class Issue677RefundTests
         using Board board = Board.Open();
         board.Add(new Upgrade());
         board.Finish();
-        Player second = board.Map.Players.GetPlayers(PlayerId.Player2);
+        Player second = board.Map.Players[PlayerId.Player2];
         second.PlayerType = PlayerType.Human;
         second.SetGems(400);
 
@@ -810,10 +810,10 @@ public sealed class Issue677RefundTests
                 map.Races.GetRace(0).SetPlayerRelationValue(PlayerId.Player1, relationValue: 50);
                 map.Races.GetRace(1).SetPlayerRelationValue(PlayerId.Player1, relationValue: 50);
 
-                Player player = map.Players.GetPlayers(PlayerId.Player1);
+                Player player = map.Players[PlayerId.Player1];
                 player.PlayerType = PlayerType.Human;
                 player.Status = PlayerStatus.Playing;
-                Player second = map.Players.GetPlayers(PlayerId.Player2);
+                Player second = map.Players[PlayerId.Player2];
                 second.PlayerType = PlayerType.Human;
                 map.Day = 0;
                 map.SynchronizeBegin();

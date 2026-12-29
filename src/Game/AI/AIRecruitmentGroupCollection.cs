@@ -1,5 +1,4 @@
 using System.Collections;
-using Aow.Rtl;
 
 namespace Aow.Game.AI;
 
@@ -30,13 +29,6 @@ public readonly struct AIRecruitmentGroupCollection : IReadOnlyList<AIRecruitmen
     }
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-    // AIGroup.pas:800
-    public AIRecruitmentGroup GetRecruitmentGroups(int index)
-    {
-        DelphiAssert.Assert(index >= 0 && index < Count, message: "", file: "AIGroup.pas", line: 802);
-        return this[index];
-    }
 
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
     public override bool Equals(object? obj)
