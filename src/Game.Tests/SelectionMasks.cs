@@ -1,10 +1,11 @@
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Units;
 
-namespace Aow.Game.Units;
+namespace Aow.Game.Tests;
 
-internal static class ArmySelectionMask
+internal static class SelectionMasks
 {
-    public static TroopSelection Read(IReadOnlyList<Troop> units, int selection)
+    internal static TroopSelection Read(IReadOnlyList<Troop> units, int selection)
     {
         byte mask = unchecked((byte)selection);
         if (mask == byte.MaxValue)
@@ -24,7 +25,7 @@ internal static class ArmySelectionMask
         return TroopSelection.Of(units, selected: selected);
     }
 
-    public static int Write(TroopSelection selection, IReadOnlyList<Troop> units)
+    internal static int Write(TroopSelection selection, IReadOnlyList<Troop> units)
     {
         if (selection.IsLiveAll)
         {
@@ -52,32 +53,7 @@ internal static class ArmySelectionMask
         return mask;
     }
 
-    public static (List<int> UnitIds, bool IsAll) ReadIds(IReadOnlyList<int> unitIds, int selection)
-    {
-        byte mask = unchecked((byte)selection);
-        if (mask == byte.MaxValue)
-        {
-            return ([.. unitIds], true);
-        }
-
-        if (unitIds.Count < 8 && (mask & ~((1 << unitIds.Count) - 1)) != 0)
-        {
-            throw new InvalidDataException("The selection names a slot outside the offered units.");
-        }
-
-        List<int> selected = [];
-        for (int i = 0; i < unitIds.Count; i++)
-        {
-            if ((mask & (1 << i)) != 0)
-            {
-                selected.Add(unitIds[i]);
-            }
-        }
-
-        return (selected, false);
-    }
-
-    public static int WriteIds(IReadOnlyList<int> selectedUnitIds, IReadOnlyList<int> unitIds, bool isAll)
+    internal static int WriteIds(IReadOnlyList<int> selectedUnitIds, IReadOnlyList<int> unitIds, bool isAll)
     {
         if (isAll)
         {
@@ -106,11 +82,11 @@ internal static class ArmySelectionMask
         return mask;
     }
 
-    private static int IndexOfReference(IReadOnlyList<Troop> units, Troop sought)
+    private static int IndexOfId(IReadOnlyList<int> unitIds, int sought)
     {
-        for (int i = 0; i < units.Count; i++)
+        for (int i = 0; i < unitIds.Count; i++)
         {
-            if (ReferenceEquals(units[i], sought))
+            if (unitIds[i] == sought)
             {
                 return i;
             }
@@ -119,11 +95,11 @@ internal static class ArmySelectionMask
         return -1;
     }
 
-    private static int IndexOfId(IReadOnlyList<int> unitIds, int sought)
+    private static int IndexOfReference(IReadOnlyList<Troop> units, Troop sought)
     {
-        for (int i = 0; i < unitIds.Count; i++)
+        for (int i = 0; i < units.Count; i++)
         {
-            if (unitIds[i] == sought)
+            if (ReferenceEquals(units[i], sought))
             {
                 return i;
             }

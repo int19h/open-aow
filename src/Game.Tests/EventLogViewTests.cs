@@ -367,7 +367,7 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
                 _ = info.ArmyView.AddChild(new Unit(null) { Holder = EngineFixture.Engine });
                 _ = info.ArmyView.AddChild(new JoiningHero(false));
             }
-            info.SelectCopies(ArmySelectionMask.Read(info.ArmyView.Units, selection));
+            info.SelectCopies(SelectionMasks.Read(info.ArmyView.Units, selection));
         }
 
         internal void Prisoner(EventLog log, Troop? troop)

@@ -264,7 +264,7 @@ public sealed class PreparedUnitSpellCastTests
                     "castingReady=" + Hero.CastingReady().ToString(),
                     "castingManaValue=" + Hero.CastingManaValue.ToString(CultureInfo.InvariantCulture),
                     "castingProgress=" + Hero.CastingProgress.ToString(CultureInfo.InvariantCulture),
-                    "selectionMask=" + ArmySelectionMask.Write(caster.SelectedUnits, units: caster.TargetUnits.Units).ToString(CultureInfo.InvariantCulture),
+                    "selectionMask=" + SelectionMasks.Write(caster.SelectedUnits, units: caster.TargetUnits.Units).ToString(CultureInfo.InvariantCulture),
                     "selectionCount=" + caster.GetSelectionCount().ToString(CultureInfo.InvariantCulture),
                     "baseManaCost=" + costSpell.BaseManaCost.ToString(CultureInfo.InvariantCulture),
                     "castingMana=" + Hero.CastingMana(costSpell).ToString(CultureInfo.InvariantCulture),

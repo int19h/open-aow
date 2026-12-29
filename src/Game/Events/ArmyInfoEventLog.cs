@@ -32,6 +32,10 @@ public partial class ArmyInfoEventLog : EventLog
 
     public void SelectAll() => SelectedUnits = TroopSelection.All(ArmyView);
 
+    /// <summary>
+    /// Selects copies in <see cref="ArmyView"/>. A troop is either a copy itself or has the same unit id
+    /// at the same index in its source order and in the view. A chosen troop without that copy is an error.
+    /// </summary>
     public void SelectCopies(TroopSelection units)
     {
         if (units.IsLiveAll)
@@ -43,19 +47,28 @@ public partial class ArmyInfoEventLog : EventLog
         List<Troop> copies = [];
         foreach (Troop troop in units)
         {
+            bool matched = false;
             if (ArmyView.Units.Contains(troop))
             {
                 copies.Add(troop);
-                continue;
+                matched = true;
+            }
+            else
+            {
+                for (int i = 0; i < units.Order.Count; i++)
+                {
+                    if (ReferenceEquals(units.Order[i], troop) && i < ArmyView.Units.Count && ArmyView.Units[i].UnitId == troop.UnitId)
+                    {
+                        copies.Add(ArmyView.Units[i]);
+                        matched = true;
+                        break;
+                    }
+                }
             }
 
-            for (int i = 0; i < units.Order.Count; i++)
+            if (!matched)
             {
-                if (ReferenceEquals(units.Order[i], troop) && i < ArmyView.Units.Count && ArmyView.Units[i].UnitId == troop.UnitId)
-                {
-                    copies.Add(ArmyView.Units[i]);
-                    break;
-                }
+                throw new ArgumentException($"No copy of unit {troop.UnitId} exists in the army view.", paramName: nameof(units));
             }
         }
 

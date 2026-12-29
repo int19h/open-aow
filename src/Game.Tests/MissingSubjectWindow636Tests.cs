@@ -174,6 +174,90 @@ public sealed class MissingSubjectWindow636Tests
         Assert.False(dialog.Window.Visible);
     }
 
+    [InstalledManifestFact(playedSave: true)]
+    public void AnEmptyArenaSlotKeepsTheSelectionAndLabel()
+    {
+        using Windows windows = new();
+        ArenaDialog dialog = windows.Add(new ArenaDialog(windows.UI));
+        EnterArenaEventLog log = new(null, holder: windows.UI.Engine);
+        ArenaDialog.ShowArena(dialog, eventValue: log, done: static _ => { });
+        UpdateWindow(dialog.Window);
+        string text = dialog.SelectionInfoLabel.Text;
+
+        dialog.Unit8CheckBox.Checked = true;
+        dialog.U1Change(dialog.Unit8CheckBox, slot: 7);
+
+        Assert.True(log.SelectedUnits.IsEmpty);
+        Assert.False(dialog.Unit8CheckBox.Checked);
+        Assert.Equal(text, dialog.SelectionInfoLabel.Text);
+    }
+
+    [InstalledManifestFact(playedSave: true)]
+    public void AnEmptyUnitSelectionSlotKeepsTheSelectionAndLabel()
+    {
+        using Windows windows = new();
+        using UnitSelector selector = new(windows.UI.Engine);
+        selector.Setup(windows.Leader, windows.Army.Units);
+        UnitSelectionDialog dialog = windows.Add(new UnitSelectionDialog(windows.UI));
+        dialog.Execute(new UnitSelectionActivation(null) { Holder = windows.UI.Engine, Unit = windows.Leader, UnitSelector = selector });
+        UpdateWindow(dialog.Window);
+        dialog.Unit1CheckBox.Checked = true;
+        dialog.U1Change(dialog.Unit1CheckBox, slot: 0);
+        string text = dialog.SelectionInfoLabel.Text;
+
+        dialog.Unit8CheckBox.Checked = true;
+        dialog.U1Change(dialog.Unit8CheckBox, slot: 7);
+
+        _ = Assert.Single(selector.SelectedUnits);
+        Assert.True(dialog.Unit1CheckBox.Checked);
+        Assert.False(dialog.Unit8CheckBox.Checked);
+        Assert.Equal(text, dialog.SelectionInfoLabel.Text);
+    }
+
+    [InstalledManifestFact(playedSave: true)]
+    public void AnEmptySpellTargetSlotKeepsTheSelectionAndLabel()
+    {
+        using Windows windows = new();
+        UnitSpellCaster caster = new(null) { Holder = windows.UI.Engine, CasterSpellId = SpellId.WindWalking, CasterUnit = windows.Leader };
+        windows.UI.Engine.GamePack.SpellControl.GetSpell<UnitSpell>(SpellId.WindWalking).SetupUnitSelectionControl(caster, source: windows.Leader, targets: windows.Army.Units);
+        CastUnitSpellDialog dialog = windows.Add(new CastUnitSpellDialog(windows.UI));
+        dialog.Caster = caster;
+        UpdateWindow(dialog.Window);
+        dialog.Unit1CheckBox.Checked = true;
+        dialog.U1Change(dialog.Unit1CheckBox, slot: 0);
+        string text = dialog.SelectionInfoLabel.Text;
+
+        dialog.Unit8CheckBox.Checked = true;
+        dialog.U1Change(dialog.Unit8CheckBox, slot: 7);
+
+        _ = Assert.Single(caster.SelectedUnits);
+        Assert.True(dialog.Unit1CheckBox.Checked);
+        Assert.False(dialog.Unit8CheckBox.Checked);
+        Assert.Equal(text, dialog.SelectionInfoLabel.Text);
+        dialog.ClearCaster();
+    }
+
+    [InstalledManifestFact(playedSave: true)]
+    public void ThePartyWindowTreatsAStaleSlotAndANullListAsAbsent()
+    {
+        using Windows windows = new();
+        ControlWindow dialog = windows.Add(new ControlWindow(windows.UI));
+        _ = windows.Map.SelectedArmy.AddMoveArmy(windows.Army.FindArmyHexSprite()!, units: TroopSelection.All(windows.Army));
+        windows.Map.SelectedArmy.SetCurrentMove(0);
+        Array.Fill(windows.General.SelectedUnits, value: -1);
+        windows.General.SelectedUnits[0] = windows.Army.Units.Count + 4;
+        windows.General.UnitList = windows.Army;
+
+        dialog.CheckStart();
+        dialog.CheckEnd();
+
+        CheckBox[] checks = [dialog.Unit1CheckBox, dialog.Unit2CheckBox, dialog.Unit3CheckBox, dialog.Unit4CheckBox, dialog.Unit5CheckBox, dialog.Unit6CheckBox, dialog.Unit7CheckBox, dialog.Unit8CheckBox];
+        Assert.All(checks, box => Assert.False(box.Checked));
+        windows.General.UnitList = null;
+        dialog.CheckStart();
+        dialog.CheckEnd();
+    }
+
     private static int QueuedOrders(Windows windows) => windows.Map.TokenManager.GetTokenControl(PlayerId.Player1).Count;
 
     [InstalledManifestTheory(playedSave: true)]

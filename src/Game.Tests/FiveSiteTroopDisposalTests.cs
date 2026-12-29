@@ -193,7 +193,7 @@ public sealed class FiveSiteTroopDisposalTests
         try
         {
             // Both units desert: summoned is killed and explicitly disposed, and regular becomes independent.
-            army.Desert(ArmySelectionMask.Read(army.Units, selection: 0b11));
+            army.Desert(SelectionMasks.Read(army.Units, selection: 0b11));
         }
         finally
         {
@@ -278,7 +278,7 @@ public sealed class FiveSiteTroopDisposalTests
         opponentPredictor.AddOpponent(summoned, behindWall: 0);
 
         // Desert only summoned (bit 0). Stale predictor slots do not keep summoned alive.
-        army.Desert(ArmySelectionMask.Read(army.Units, selection: 0b01));
+        army.Desert(SelectionMasks.Read(army.Units, selection: 0b01));
 
         Assert.True(summoned.IsDisposed);
         Assert.True(summoned.IsRetired);
@@ -395,7 +395,7 @@ public sealed class FiveSiteTroopDisposalTests
         using UnitUserList temporaryList = new(null) { Holder = EngineFixture.Engine };
         _ = temporaryList.AddUnit(summoned);
 
-        army.Desert(ArmySelectionMask.Read(army.Units, selection: 0b01));
+        army.Desert(SelectionMasks.Read(army.Units, selection: 0b01));
 
         Assert.True(summoned.IsRetired);
         Assert.False(summoned.IsDisposed);
@@ -803,7 +803,7 @@ public sealed class FiveSiteTroopDisposalTests
             OverviewUnitHexSprite disposeSprite = new(null) { Holder = EngineFixture.Engine };
             disposeSprite.SetU(secondSummoned);
 
-            army.Desert(ArmySelectionMask.Read(army.Units, selection: 0b011));
+            army.Desert(SelectionMasks.Read(army.Units, selection: 0b011));
 
             Assert.True(firstSummoned.IsRetired);
             Assert.False(firstSummoned.IsDisposed);
@@ -869,7 +869,7 @@ public sealed class FiveSiteTroopDisposalTests
         using CombatUnit combatUnit = new(null) { Holder = EngineFixture.Engine };
         combatUnit.SetUnit(summoned);
 
-        army.Desert(ArmySelectionMask.Read(army.Units, selection: 0b01));
+        army.Desert(SelectionMasks.Read(army.Units, selection: 0b01));
 
         Assert.True(summoned.IsRetired);
         Assert.False(summoned.IsDisposed);
@@ -1234,7 +1234,7 @@ public sealed class FiveSiteTroopDisposalTests
         predictor.AddUnit(keeper);
         predictor.AddOpponent(defender, behindWall: 0);
 
-        attackerArmy.Desert(ArmySelectionMask.Read(attackerArmy.Units, selection: 0b01));
+        attackerArmy.Desert(SelectionMasks.Read(attackerArmy.Units, selection: 0b01));
         Assert.True(summoned.IsDisposed);
         Assert.False(keeper.IsDisposed);
 
@@ -6173,7 +6173,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(boat.ValidTerrain(terrain, overlayType: overlay));
         Assert.Contains(passenger, collection: army.GetUnitsInTransporter());
         Assert.True(army.ValidateMoveSelection(boatSelection).IsEmpty);
-        Assert.Equal(0b11, ArmySelectionMask.Write(army.ValidateMoveSelection(passengerSelection.Including(boat)), units: army.Units));
+        Assert.Equal(0b11, SelectionMasks.Write(army.ValidateMoveSelection(passengerSelection.Including(boat)), units: army.Units));
         Assert.False(boat.CanDisband().IsAllowed);
 
         Assert.True(land.AddUnit(passenger));

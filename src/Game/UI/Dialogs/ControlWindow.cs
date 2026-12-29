@@ -165,14 +165,14 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
         for (int i = 0; i < checks.Length; i++)
         {
-            int index = UI.General.SelectedUnits[i];
-            if (!checks[i].Checked && index != -1)
+            if (!checks[i].Checked && SelectedUnitAt(i) is { } troop)
             {
-                selected.Add(UI.General.UnitList!.Units[index]);
+                selected.Add(troop);
             }
         }
 
-        _selection = TroopSelection.Of(UI.General.UnitList!.Units, selected: selected);
+        IReadOnlyList<Troop> order = UI.General.UnitList is { } unitList ? unitList.Units : Array.Empty<Troop>();
+        _selection = TroopSelection.Of(order, selected: selected);
     }
 
     // AOWControlWin.pas:375
@@ -180,14 +180,11 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         _selection = strategicMap.SelectedArmy.SelectedUnits;
-        Unit1CheckBox.Checked = UI.General.SelectedUnits[0] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[0]]);
-        Unit2CheckBox.Checked = UI.General.SelectedUnits[1] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[1]]);
-        Unit3CheckBox.Checked = UI.General.SelectedUnits[2] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[2]]);
-        Unit4CheckBox.Checked = UI.General.SelectedUnits[3] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[3]]);
-        Unit5CheckBox.Checked = UI.General.SelectedUnits[4] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[4]]);
-        Unit6CheckBox.Checked = UI.General.SelectedUnits[5] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[5]]);
-        Unit7CheckBox.Checked = UI.General.SelectedUnits[6] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[6]]);
-        Unit8CheckBox.Checked = UI.General.SelectedUnits[7] != -1 && !_selection.Contains(UI.General.UnitList!.Units[UI.General.SelectedUnits[7]]);
+        CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
+        for (int i = 0; i < checks.Length; i++)
+        {
+            checks[i].Checked = SelectedUnitAt(i) is { } troop && !_selection.Contains(troop);
+        }
         Unit1Frame.ImageLibraryIndexFrame = Unit1CheckBox.Checked ? 26 : 12;
 
         Unit2Frame.ImageLibraryIndexFrame = Unit2CheckBox.Checked ? 26 : 12;
@@ -204,16 +201,30 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
 
         Unit8Frame.ImageLibraryIndexFrame = Unit8CheckBox.Checked ? 26 : 12;
 
-        TroopSelection selection = strategicMap.SelectedArmy.SelectedUnits;
-        // The party window is open only while an army is selected.
-        MoveTypes partyMove = UI.General.UnitList!.GetPartyMoves(selection);
-        int moveIconIndex = UI.General.MoveTypesToInt32(partyMove);
-        MoveIcon.CurrentImage = moveIconIndex;
-        int movePoints = UI.General.UnitList.MovePoints(selection);
-        MovesLabel.Text = movePoints.ToString(CultureInfo.InvariantCulture);
-        Army.PartyStatus partyStatus = strategicMap.SelectedArmy.ArmyHexSprite!.Army.GetPartyStatus(selection);
-        string partyStatusText = UI.Engine.TranslateResourceString(s_partyStatusTexts[(int)partyStatus]);
-        PartyStatusLabel.Text = partyStatusText;
+        if (UI.General.UnitList is { } unitList)
+        {
+            TroopSelection selection = strategicMap.SelectedArmy.SelectedUnits;
+            // The party window is open only while an army is selected.
+            MoveTypes partyMove = unitList.GetPartyMoves(selection);
+            int moveIconIndex = UI.General.MoveTypesToInt32(partyMove);
+            MoveIcon.CurrentImage = moveIconIndex;
+            int movePoints = unitList.MovePoints(selection);
+            MovesLabel.Text = movePoints.ToString(CultureInfo.InvariantCulture);
+            Army.PartyStatus partyStatus = strategicMap.SelectedArmy.ArmyHexSprite!.Army.GetPartyStatus(selection);
+            string partyStatusText = UI.Engine.TranslateResourceString(s_partyStatusTexts[(int)partyStatus]);
+            PartyStatusLabel.Text = partyStatusText;
+        }
+    }
+
+    private Troop? SelectedUnitAt(int slot)
+    {
+        if (UI.General.UnitList is not { } unitList)
+        {
+            return null;
+        }
+
+        int index = UI.General.SelectedUnits[slot];
+        return index >= 0 && index < unitList.Units.Count ? unitList.Units[index] : null;
     }
 
     // AOWControlWin.pas:407
@@ -222,7 +233,11 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         if (button == MouseButton.Right)
         {
             CheckStart();
-            UI.Engine.StrategicMap.SelectedArmy.SetSelection(TroopSelection.Of(UI.General.UnitList!.Units, selected: UI.General.UnitList.Units.Where(troop => !_selection.Contains(troop))));
+            if (UI.General.UnitList is { } unitList)
+            {
+                UI.Engine.StrategicMap.SelectedArmy.SetSelection(TroopSelection.Of(unitList.Units, selected: unitList.Units.Where(troop => !_selection.Contains(troop))));
+            }
+
             CheckEnd();
         }
     }

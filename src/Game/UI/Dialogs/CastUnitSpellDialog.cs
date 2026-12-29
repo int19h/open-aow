@@ -4,7 +4,6 @@ using System.Globalization;
 using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
@@ -172,10 +171,12 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
         }
 
         TroopSelection oldSelection = Caster.SelectedUnits;
-        Troop troop = Caster.TargetUnits[slot];
-        Caster.SetSelection(sender.Checked
-            ? Caster.AllowMultipleTargets ? oldSelection.Including(troop) : TroopSelection.Of(Caster.ValidUnits, selected: [troop])
-            : oldSelection.Except(troop));
+        if (Caster.TargetUnits.ItemOrNull(slot) is { } troop)
+        {
+            Caster.SetSelection(sender.Checked
+                ? Caster.AllowMultipleTargets ? oldSelection.Including(troop) : TroopSelection.Of(Caster.ValidUnits, selected: [troop])
+                : oldSelection.Except(troop));
+        }
         CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
         for (int unitIndex = 0; unitIndex < checks.Length; unitIndex++)
         {

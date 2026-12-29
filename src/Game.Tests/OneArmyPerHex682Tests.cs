@@ -204,9 +204,9 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         ArmyHexSprite source = Assert.Single(board.ArmiesOn(board.From));
         Assert.Single(board.ArmiesOn(board.Target)).Army.SetPlayer(PlayerId.Player1);
         TownGate gate = board.Map.Engine.GamePack.SpellControl.GetSpell<TownGate>(SpellId.TownGate);
-        Assert.True(gate.ValidTeleportLocation(source, units: ArmySelectionMask.Read(source.Army.Units, selection), board.Target.X, board.Target.Y, mapLevel: board.Target.MapLevel));
+        Assert.True(gate.ValidTeleportLocation(source, units: SelectionMasks.Read(source.Army.Units, selection), board.Target.X, board.Target.Y, mapLevel: board.Target.MapLevel));
         using TownGateTokenEvent token = gate.CreateTokenEvent();
-        token.ArmyId = source.Army.CreateId(ArmySelectionMask.Read(source.Army.Units, selection));
+        token.ArmyId = source.Army.CreateId(SelectionMasks.Read(source.Army.Units, selection));
         token.TeleportLocation = board.Target;
         board.Map.SynchronizeBegin();
         _ = typeof(TownGate).GetMethod("ExecuteTokenEvent", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(gate, parameters: [token, hero, 0]);

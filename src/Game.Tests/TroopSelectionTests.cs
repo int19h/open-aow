@@ -20,20 +20,20 @@ public sealed class TroopSelectionTests
         Assert.True(army.AddUnit(first));
         Assert.True(army.AddUnit(second));
 
-        TroopSelection all = ArmySelectionMask.Read(army.Units, selection: 255);
+        TroopSelection all = SelectionMasks.Read(army.Units, selection: 255);
         Assert.True(all.IsLiveAll);
-        Assert.Equal(255, ArmySelectionMask.Write(all, units: army.Units));
+        Assert.Equal(255, SelectionMasks.Write(all, units: army.Units));
 
-        TroopSelection snapshot = ArmySelectionMask.Read(army.Units, selection: 0b11);
+        TroopSelection snapshot = SelectionMasks.Read(army.Units, selection: 0b11);
         Assert.False(snapshot.IsLiveAll);
-        Assert.Equal(0b11, ArmySelectionMask.Write(snapshot, units: army.Units));
+        Assert.Equal(0b11, SelectionMasks.Write(snapshot, units: army.Units));
 
         Unit third = new(null) { Holder = EngineFixture.Engine, UnitId = 13 };
         Assert.True(army.AddUnit(third));
         Assert.Equal(3, all.Count);
         Assert.Equal(2, snapshot.Count);
-        Assert.Equal(255, ArmySelectionMask.Write(all, units: army.Units));
-        Assert.Equal(0b11, ArmySelectionMask.Write(snapshot, units: army.Units));
+        Assert.Equal(255, SelectionMasks.Write(all, units: army.Units));
+        Assert.Equal(0b11, SelectionMasks.Write(snapshot, units: army.Units));
     }
 
     [Fact]

@@ -170,29 +170,29 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        Troop troop = Event.Units[slot];
-        Event.SelectedUnits = sender.Checked
-            ? !Event.IsCanceled ? TroopSelection.Of(Event.SelectableUnits, selected: [troop]) : Event.SelectedUnits.Including(troop)
-            : Event.SelectedUnits.Except(troop);
-
-        Unit1CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(0)!);
-        Unit2CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(1)!);
-        Unit3CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(2)!);
-        Unit4CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(3)!);
-        Unit5CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(4)!);
-        Unit6CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(5)!);
-        Unit7CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(6)!);
-        Unit8CheckBox.Checked = Event.SelectedUnits.Contains(Event.Units.ItemOrNull(7)!);
-        if (Event.SelectableUnits.Contains(troop))
+        Troop? troop = Event.Units.ItemOrNull(slot);
+        if (troop is not null)
         {
-            if (sender.Checked)
+            Event.SelectedUnits = sender.Checked
+                ? !Event.IsCanceled ? TroopSelection.Of(Event.SelectableUnits, selected: [troop]) : Event.SelectedUnits.Including(troop)
+                : Event.SelectedUnits.Except(troop);
+            if (Event.SelectableUnits.Contains(troop))
             {
-                UI.General.PlayButtonSound(1);
+                if (sender.Checked)
+                {
+                    UI.General.PlayButtonSound(1);
+                }
+                else
+                {
+                    UI.General.PlayButtonSound(2);
+                }
             }
-            else
-            {
-                UI.General.PlayButtonSound(2);
-            }
+        }
+
+        CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
+        for (int i = 0; i < checks.Length; i++)
+        {
+            checks[i].Checked = Event.Units.ItemOrNull(i) is { } listed && Event.SelectedUnits.Contains(listed);
         }
 
         if (!Event.SelectedUnits.IsEmpty)

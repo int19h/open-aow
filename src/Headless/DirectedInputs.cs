@@ -576,7 +576,7 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         MapCoordinate there = targetArmy.Location;
         bool busy = player.IsBusy;
         TroopSelection selected = target.WholeArmy ? TroopSelection.All(army) : TroopSelection.Of(army.Units, selected: [hero]);
-        int selection = ArmySelectionMask.Write(selected, units: army.Units);
+        int selection = target.WholeArmy ? (1 << army.Units.Count) - 1 : 1 << slot;
         bool moved = sprite is not null && slot < 8 && army.Units.Count <= 8 && !busy
             && ArmyHexSprite.MoveArmyMapCoordinate(sprite, units: selected, there.X, there.Y, mapLevel: there.MapLevel, force: false);
         AttackRequests.Add(new

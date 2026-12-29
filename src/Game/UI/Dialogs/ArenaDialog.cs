@@ -117,31 +117,26 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
     // AoWArenaDlg.pas:170
     public void U1Change(CheckBox sender, int slot)
     {
-        if (Event[slot] is not { } troop)
+        if (Event[slot] is { } troop)
         {
-            return;
+            Event.SelectedUnits = sender.Checked ? Event.SelectedUnits.Including(troop) : Event.SelectedUnits.Except(troop);
+            if (Event.TrainableUnits.Contains(troop))
+            {
+                if (sender.Checked)
+                {
+                    UI.General.PlayButtonSound(1);
+                }
+                else
+                {
+                    UI.General.PlayButtonSound(2);
+                }
+            }
         }
 
-        Event.SelectedUnits = sender.Checked ? Event.SelectedUnits.Including(troop) : Event.SelectedUnits.Except(troop);
-
-        Unit1CheckBox.Checked = Event[0] is { } first && Event.SelectedUnits.Contains(first);
-        Unit2CheckBox.Checked = Event[1] is { } second && Event.SelectedUnits.Contains(second);
-        Unit3CheckBox.Checked = Event[2] is { } third && Event.SelectedUnits.Contains(third);
-        Unit4CheckBox.Checked = Event[3] is { } fourth && Event.SelectedUnits.Contains(fourth);
-        Unit5CheckBox.Checked = Event[4] is { } fifth && Event.SelectedUnits.Contains(fifth);
-        Unit6CheckBox.Checked = Event[5] is { } sixth && Event.SelectedUnits.Contains(sixth);
-        Unit7CheckBox.Checked = Event[6] is { } seventh && Event.SelectedUnits.Contains(seventh);
-        Unit8CheckBox.Checked = Event[7] is { } eighth && Event.SelectedUnits.Contains(eighth);
-        if (Event.TrainableUnits.Contains(troop))
+        CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
+        for (int i = 0; i < checks.Length; i++)
         {
-            if (sender.Checked)
-            {
-                UI.General.PlayButtonSound(1);
-            }
-            else
-            {
-                UI.General.PlayButtonSound(2);
-            }
+            checks[i].Checked = Event[i] is { } listed && Event.SelectedUnits.Contains(listed);
         }
 
         if (!Event.SelectedUnits.IsEmpty)

@@ -909,7 +909,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     {
         // The event refuses a path whose first steps have another price than the map gives them.
         MoveControlSettings settings = new(null) { Holder = map, MovePointsMax = 100 };
-        settings.SetupArmy(army, units: ArmySelectionMask.Read(army.Army.Units, selection));
+        settings.SetupArmy(army, units: SelectionMasks.Read(army.Army.Units, selection));
         settings.Mode |= MoveModes.AI;
         map.MoveControl.ProcessMove(settings);
         MovePath path = [];
@@ -920,7 +920,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
             _ = path.Add(new PathStep(Location: way[i], MoveCost: (sbyte)moveCost));
         }
 
-        Assert.True(move.Setup(army, units: ArmySelectionMask.Read(army.Army.Units, selection), path: path, mode: ArmyMoveModes.None));
+        Assert.True(move.Setup(army, units: SelectionMasks.Read(army.Army.Units, selection), path: path, mode: ArmyMoveModes.None));
         // The player of the army does not have to be the one whose turn it is.
         map.TokenManager.TokenExecutor.AddSystemEvent(move);
 
@@ -1090,7 +1090,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
     private static void Move(StrategicMap map, ArmyHexSprite army, MoveArmyTokenEvent move, MapCoordinate start, MapCoordinate target, int selection = 255)
     {
         MovePath path = [new PathStep(Location: target, MoveCost: 0), new PathStep(Location: start, MoveCost: 0)];
-        Assert.True(move.Setup(army, units: ArmySelectionMask.Read(army.Army.Units, selection), path: path, mode: ArmyMoveModes.None));
+        Assert.True(move.Setup(army, units: SelectionMasks.Read(army.Army.Units, selection), path: path, mode: ArmyMoveModes.None));
         map.TokenManager.GetTokenControl(army.Army.Player).AddEvent(move);
     }
 

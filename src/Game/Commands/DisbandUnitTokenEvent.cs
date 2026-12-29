@@ -76,14 +76,16 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
                         if (groupTroopIndex == -1)
                         {
                             int troopIndex = armyHexSprite.Army.Units.IndexOf(troop);
-                            armyHexSprite.Army.SetBehavior(TroopSelection.Of(armyHexSprite.Army.Units, selected: [armyHexSprite.Army.Units[troopIndex]]), behavior);
+                            TroopSelection selectedUnits = troopIndex >= 0 && troopIndex < armyHexSprite.Army.Units.Count ? TroopSelection.Of(armyHexSprite.Army.Units, selected: [armyHexSprite.Army.Units[troopIndex]]) : default;
+                            armyHexSprite.Army.SetBehavior(selectedUnits, behavior);
                         }
                         else
                         {
                             Troop groupTroop = armyHexSprite.Army.Units[groupTroopIndex];
                             int troopIndex = armyHexSprite.Army.Units.IndexOf(troop);
+                            TroopSelection selectedUnits = troopIndex >= 0 && troopIndex < armyHexSprite.Army.Units.Count ? TroopSelection.Of(armyHexSprite.Army.Units, selected: [armyHexSprite.Army.Units[troopIndex]]) : default;
                             // A unit without a group fails in AddUnit as before.
-                            armyHexSprite.Army.SetGroup(TroopSelection.Of(armyHexSprite.Army.Units, selected: [armyHexSprite.Army.Units[troopIndex]]), groupTroop.Group!);
+                            armyHexSprite.Army.SetGroup(selectedUnits, groupTroop.Group!);
                         }
                     }
                     else if (troop.Owner is null)

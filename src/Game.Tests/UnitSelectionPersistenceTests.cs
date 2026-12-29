@@ -32,7 +32,7 @@ public sealed class UnitSelectionPersistenceTests
         Assert.Equal(2, selectedNames.Length);
         Assert.Equal("Unit[22]", selectedNames[0]);
         Assert.Equal("Unit[23]", selectedNames[1]);
-        Assert.Equal(0b0110, ArmySelectionMask.WriteIds(Load(log, image: Image(log)).SelectedUnits, log.UnitIds, isAll: false));
+        Assert.Equal(0b0110, SelectionMasks.WriteIds(Load(log, image: Image(log)).SelectedUnits, log.UnitIds, isAll: false));
 
         log.SelectUnits([]);
         Assert.Empty(Names(Document(log)));
@@ -90,7 +90,7 @@ public sealed class UnitSelectionPersistenceTests
         _ = Load(loaded, image: Image(full));
         Assert.Equal(2, loaded.ArmyView.Units.Count);
         Assert.Equal(2, loaded.SelectedUnits.Count);
-        Assert.Equal(0b11, ArmySelectionMask.Write(loaded.SelectedUnits, units: loaded.ArmyView.Units));
+        Assert.Equal(0b11, SelectionMasks.Write(loaded.SelectedUnits, units: loaded.ArmyView.Units));
 
         full.SelectCopies(default);
         Assert.Empty(Names(Document(full)));
@@ -108,8 +108,25 @@ public sealed class UnitSelectionPersistenceTests
         using ArmyInfoEventLog log = new(null, holder: EngineFixture.Engine);
         log.ArmyView.Setup(source, units: TroopSelection.All(source));
         log.SelectCopies(TroopSelection.Of(source.Units, selected: [unit]));
-        Assert.Equal(0b01, ArmySelectionMask.Write(log.SelectedUnits, units: log.ArmyView.Units));
+        Assert.Equal(0b01, SelectionMasks.Write(log.SelectedUnits, units: log.ArmyView.Units));
         Assert.Equal([log.ArmyView.Units[0]], log.SelectedUnits.ToArray());
+    }
+
+    [Fact]
+    public void SelectCopiesRefusesAUnitWhosePositionHasNoCopy()
+    {
+        using UnitMapScope scope = new();
+        using UnitResourceScope resources = new();
+        using Army source = new(null) { Holder = EngineFixture.Engine };
+        Unit first = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 31, UnitResource = resources.Resource });
+        Unit second = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 32, UnitResource = resources.Resource });
+        Assert.True(source.AddUnit(first));
+        Assert.True(source.AddUnit(second));
+        using ArmyInfoEventLog log = new(null, holder: EngineFixture.Engine);
+        log.ArmyView.Setup(source, units: TroopSelection.Of(source.Units, selected: [second]));
+
+        _ = Assert.Throws<ArgumentException>(() => log.SelectCopies(TroopSelection.Of(source.Units, selected: [second])));
+        Assert.Empty(log.SelectedUnits);
     }
 
     [Fact]

@@ -403,7 +403,7 @@ public sealed partial class EventWindowBattle670Tests
         {
             ArmyInfoEventLog log = new(null, holder: map) { Player = human };
             log.ArmyView.Setup(hero.ArmyOwner!, units: TroopSelection.All(hero.ArmyOwner!));
-            log.SelectCopies(ArmySelectionMask.Read(log.ArmyView.Units, selection));
+            log.SelectCopies(SelectionMasks.Read(log.ArmyView.Units, selection));
             return log;
         }
 
