@@ -62,14 +62,14 @@ public sealed class EngineBoundaryTests
             {
                 public class Node
                 {
-                    public Aow.Game.GameEngine? Engine => null;
+                    public Aow.Game.GameEngine? GetEngine() => null;
                 }
             }
             """);
         Diagnostic diagnostic = Assert.Single(diagnostics);
         Assert.Equal(EngineBoundaryAnalyzer.DiagnosticId, diagnostic.Id);
-        Assert.Equal(("P:Aow.Engine.Node.Engine~Aow.Game.GameEngine", "T:Aow.Game.GameEngine"), Reference(diagnostic));
-        Assert.Contains("P:Aow.Engine.Node.Engine~Aow.Game.GameEngine,T:Aow.Game.GameEngine", diagnostic.GetMessage(), comparisonType: StringComparison.Ordinal);
+        Assert.Equal(("M:Aow.Engine.Node.GetEngine~Aow.Game.GameEngine", "T:Aow.Game.GameEngine"), Reference(diagnostic));
+        Assert.Contains("M:Aow.Engine.Node.GetEngine~Aow.Game.GameEngine,T:Aow.Game.GameEngine", diagnostic.GetMessage(), comparisonType: StringComparison.Ordinal);
     }
 
     [Fact]
