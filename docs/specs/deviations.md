@@ -3450,3 +3450,16 @@ The search is for a step in a window that needs a living player and fails when t
 | product tests | `FileDialogPreviewErrorTests.ARefusedPreviewLogsThePathAndTheCode`, `AnEmptySentenceSaysTheFileWasNotRead`, `APathThatIsTheWholeMessageSaysTheFileIsNotThere`, `AQuotedPathWithAnApostropheLeavesTheReason`, `AMissingFileADeniedFileAndAFullDiskLoseThePath`, `ASentenceKeepsTheMemberPathAndTheValue` and the other preview and open assertions in that class. `DroppedObjectReportTests.AConversionDropShowsTheSentenceAndLogsTheCode` |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected. The save is left as it is |
+
+
+## 319. Concealed units keep their identity while an army changes (issue 748)
+
+**Original.** `TArmy.FConcealedUnits` is a byte whose bit i names the unit at slot i. `TArmy.Update` sorts the units and then fills the byte again. A removal or a new order inside `BeginUpdate` leaves the old byte in place until the update. A read in that window names the unit that moved into the slot. With concealed A and visible B, bit 0 selects A. Removing A makes it select B.
+
+**Port.** `Army.ConcealedUnits` holds the concealed troops themselves. A read against the current army drops a troop that left, so the example has no concealed current unit. `ConcealedUnitsCount`, crown display and player visibility no longer retarget the old slot. The full update rebuilds the list in army order as before. No compared recording reaches the stale window, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `TroopSelectionTests.ConcealedSelectionKeepsIdentityWhenAnEarlierUnitLeaves` removes the first unit under `BeginUpdate` and finds no concealed current unit |
+| oracle, scenarios, frames | unaffected. The stale window is outside the compared runs |
+| persistence | unaffected. Concealment is not stored on an army |

@@ -28,6 +28,8 @@ public sealed class IdentityHashCarrierTests
         ["Aow.Engine.Buffers.Array10`1"] = "open inline array",
         ["Aow.Engine.Buffers.Array16`1"] = "open inline array",
         ["Aow.Engine.Buffers.Array41`1"] = "open inline array",
+        ["Aow.Game.Units.TroopSelection"] = "SameUnits is the only comparison. There is no equality or hash contract.",
+        ["Aow.Game.Units.TroopSelection+Enumerator"] = "The enumerator has no equality or hash contract.",
     };
 
     /// <summary>

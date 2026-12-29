@@ -81,27 +81,24 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
         => PlayerSets.Contains(ConcealedForPlayers, player);
 
     // Army.PAS:100
-    public void Setup(Army army, int selection)
+    public void Setup(Army army, int selection) => Setup(army, units: ArmySelectionMask.Read(army.Units, selection));
+
+    public void Setup(Army army, TroopSelection units)
     {
         AssignSettings(army);
         Location = new MapCoordinate(army.Location.X, army.Location.Y, army.Location.MapLevel);
-        for (int i = 0, last = army.Units.Count - 1; i <= last; i++)
+        foreach (Troop sourceUnit in units)
         {
-            if ((selection & 1) != 0)
+            Troop troop = sourceUnit.Copy<Troop>(Engine);
+            troop.SetOwner(this);
+            troop.EndCreationHold();
+            int sourceIndex = army.Units.IndexOf(sourceUnit);
+            int count = Units.Count;
+            MoraleValues[count - 1] = sourceUnit.MoraleValue;
+            for (int player = 1, lastPlayer = Engine.StrategicMap.Players.Count - 1; player <= lastPlayer; player++)
             {
-                Troop troop = army.Units[i].Copy<Troop>(Engine);
-                troop.SetOwner(this);
-                troop.EndCreationHold();
-                Troop unit = army.Units[i];
-                int count = Units.Count;
-                MoraleValues[count - 1] = unit.MoraleValue;
-                for (int player = 1, lastPlayer = Engine.StrategicMap.Players.Count - 1; player <= lastPlayer; player++)
-                {
-                    SetUnitConcealedForPlayer(value: army.GetUnitConcealedForPlayer(i, player: PlayerId.FromOriginal((sbyte)player)), index: Units.Count - 1, player: PlayerId.FromOriginal((sbyte)player));
-                }
+                SetUnitConcealedForPlayer(value: army.GetUnitConcealedForPlayer(sourceIndex, player: PlayerId.FromOriginal((sbyte)player)), index: Units.Count - 1, player: PlayerId.FromOriginal((sbyte)player));
             }
-
-            selection >>>= 1;
         }
     }
 

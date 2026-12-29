@@ -172,6 +172,7 @@ public abstract class PropertyCodec
             "map-fields" => new MapFieldsCodec(),
             "campaign-map" => new CampaignMapCodec(),
             "coordinate" => CoordinateCodec.Create(source, path),
+            "unit-selection" => new UnitSelectionCodec(),
             "enum" => new EnumCodec(TypeName(source, key: "enum"), width: CheckedWidth(source, path, kind: "enum"), signed: Signed(source)),
             "set" => new SetCodec(TypeName(source, key: "set"), width: CheckedWidth(source, path, kind: "set")),
             "int-array" => new FixedArrayCodec(CheckedWidth(source, path, kind: "int-array"), signed: Signed(source), count: Count(source)),

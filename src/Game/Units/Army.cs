@@ -71,7 +71,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
     private int _visibilityRanges;
 
-    public int ConcealedUnits { get; private set; }
+    public TroopSelection ConcealedUnits { get; private set; }
 
     // Army.PAS:336
     public override void Dispose()
@@ -465,16 +465,15 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:343
-    public void Kill(int selection)
+    public void Kill(int selection) => Kill(ArmySelectionMask.Read(Units, selection));
+
+    public void Kill(TroopSelection units)
     {
         using (BeginUpdate())
         {
-            for (int unitIndex = Units.Count - 1; unitIndex >= 0; unitIndex--)
+            for (int unitIndex = units.Count - 1; unitIndex >= 0; unitIndex--)
             {
-                if (((selection >>> unitIndex) & 1) != 0)
-                {
-                    Units[unitIndex].Killed();
-                }
+                units[unitIndex].Killed();
             }
         }
     }
@@ -522,107 +521,82 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:394
-    public bool HealUnits(int selection)
+    public bool HealUnits(int selection) => HealUnits(ArmySelectionMask.Read(Units, selection));
+
+    public bool HealUnits(TroopSelection units)
     {
         bool result = false;
-        for (int i = 0, last = Units.Count - 1; i <= last; i++)
+        foreach (Troop troop in units)
         {
-            if ((selection & 1) != 0)
+            if (troop.GetHitPoints() != troop.Hits)
             {
-                Troop troop = Units[i];
-                if (troop.GetHitPoints() != troop.Hits)
-                {
-                    result = true;
-                    troop.SetHitPoints((sbyte)troop.Hits);
-                }
+                result = true;
+                troop.SetHitPoints((sbyte)troop.Hits);
             }
-
-            selection >>>= 1;
         }
 
         return result;
     }
 
     // Army.PAS:423
-    public AIGroup? GetGroup(int selection)
+    public AIGroup? GetGroup(int selection) => GetGroup(ArmySelectionMask.Read(Units, selection));
+
+    public AIGroup? GetGroup(TroopSelection units)
     {
         AIGroup? result = null;
-        bool hasDifferentGroups = false;
-        int unitIndex = 0;
         bool found = false;
-        while (unitIndex != Units.Count && !hasDifferentGroups)
+        foreach (Troop troop in units)
         {
-            if ((selection & 1) != 0)
+            if (!found)
             {
-                if (!found)
-                {
-                    result = Units[unitIndex].Group;
-                    found = true;
-                }
-                else
-                {
-                    hasDifferentGroups = result != Units[unitIndex].Group;
-                }
+                result = troop.Group;
+                found = true;
             }
-
-            selection >>>= 1;
-            unitIndex += 1;
+            else if (result != troop.Group)
+            {
+                return null;
+            }
         }
 
-        return !found || hasDifferentGroups ? null : result;
+        return !found ? null : result;
     }
 
     // Army.PAS:445
-    public void SetGroup(int selection, AIGroup group)
-    {
-        for (int i = 0, last = Units.Count - 1; i <= last; i++)
-        {
-            if ((selection & 1) != 0)
-            {
-                _ = group.AddUnit(Units[i]);
-            }
+    public void SetGroup(int selection, AIGroup group) => SetGroup(ArmySelectionMask.Read(Units, selection), group: group);
 
-            selection >>>= 1;
+    public void SetGroup(TroopSelection units, AIGroup group)
+    {
+        foreach (Troop troop in units)
+        {
+            _ = group.AddUnit(troop);
         }
     }
 
     // Army.PAS:455
-    public int GetGroupSelection(int groupId)
-    {
-        int result = 0;
-        foreach (Troop troop in Units.Reverse())
-        {
-            result = (result << 1).TruncateToByte();
-            if (groupId == troop.GroupId)
-            {
-                result |= 1;
-            }
-        }
+    public int GetGroupSelection(int groupId) => ArmySelectionMask.Write(GetGroupUnits(groupId), units: Units);
 
-        return result;
-    }
+    public TroopSelection GetGroupUnits(int groupId) => TroopSelection.Of(Units, selected: Units.Where(troop => troop.GroupId == groupId));
 
     // Army.PAS:466
-    public GroupBehavior GetBehavior(int selection)
+    public GroupBehavior GetBehavior(int selection) => GetBehavior(ArmySelectionMask.Read(Units, selection));
+
+    public GroupBehavior GetBehavior(TroopSelection units)
     {
-        AIGroup? group = GetGroup(selection);
+        AIGroup? group = GetGroup(units);
         return group is not null ? group.GroupClass.Behavior : GroupBehavior.None;
     }
 
     // Army.PAS:473
-    public void SetBehavior(int selection, GroupBehavior behavior)
+    public void SetBehavior(int selection, GroupBehavior behavior) => SetBehavior(ArmySelectionMask.Read(Units, selection), behavior: behavior);
+
+    public void SetBehavior(TroopSelection units, GroupBehavior behavior)
     {
         AIGroup? group = Engine.StrategicMap.AIGroupManager.CreateGroup(Player, relation: IndependentRelation, behavior);
         if (group is not null)
         {
-            for (int i = 0, last = Units.Count - 1; i <= last; i++)
+            foreach (Troop troop in units)
             {
-                if ((selection & 1) != 0)
-                {
-                    _ = group.AddUnit(Units[i]);
-                }
-
-                selection >>>= 1;
+                _ = group.AddUnit(troop);
             }
         }
     }
@@ -644,25 +618,24 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:500
     public void InitializeGroupBehavior()
     {
-        int selection = 255;
+        TroopSelection selection = TroopSelection.All(this);
         Hero? hero = Hero(selection, types: HeroTypes.Leader | HeroTypes.HeroLeader);
-        int index;
         if (hero is not null)
         {
-            index = Units.IndexOf(hero);
+            int index = Units.IndexOf(hero);
             if (index != -1)
             {
-                SetBehavior((1 << index).TruncateToByte(), behavior: GroupBehavior.Fortify);
-                selection &= ~(1 << index);
+                SetBehavior(TroopSelection.Of(Units, selected: [hero]), behavior: GroupBehavior.Fortify);
+                selection = selection.Except(hero);
             }
         }
 
         if (IndexOfTransporter(selection) is { } transporterIndex && OldAIBehavior == GroupBehavior.None)
         {
-            selection &= ~(1 << transporterIndex);
+            selection = selection.Except(Units[transporterIndex]);
         }
 
-        if (selection != 0)
+        if (!selection.IsEmpty)
         {
             GroupBehavior behavior = OldAIBehavior;
             if (behavior == GroupBehavior.None)
@@ -681,15 +654,16 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     // Army.PAS:533
     public void UpdateGroupBehavior()
     {
-        int selection = GetGroupSelection(0);
-        if (selection != 0)
+        TroopSelection selection = GetGroupUnits(0);
+        if (!selection.IsEmpty)
         {
             if (IndexOfTransporter(selection) is { } transporterIndex)
             {
-                selection &= ~(1 << transporterIndex);
-                if (Units[transporterIndex].GroupId == 0)
+                Troop transporter = Units[transporterIndex];
+                selection = selection.Except(transporter);
+                if (transporter.GroupId == 0)
                 {
-                    SetBehavior((1 << transporterIndex).TruncateToByte(), behavior: GroupBehavior.Transport);
+                    SetBehavior(TroopSelection.Of(Units, selected: [transporter]), behavior: GroupBehavior.Transport);
                 }
             }
 
@@ -709,7 +683,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 }
             }
 
-            if (selection != 0)
+            if (!selection.IsEmpty)
             {
                 int index = Units.IndexOfBehavior(behavior);
                 if (index == -1)
@@ -726,7 +700,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:560
-    public ArmyId CreateId(int selection)
+    public ArmyId CreateId(int selection) => CreateId(ArmySelectionMask.Read(Units, selection));
+
+    public ArmyId CreateId(TroopSelection units)
     {
         ArmyId id = new(null)
         {
@@ -734,14 +710,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             Location = new MapCoordinate(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel)),
             Player = Player
         };
-        foreach (Troop troop in Units)
+        foreach (Troop troop in units)
         {
-            if ((selection & 1) != 0)
-            {
-                id.UnitIds.Add(troop.UnitId);
-            }
-
-            selection >>>= 1;
+            id.UnitIds.Add(troop.UnitId);
         }
 
         return id;
@@ -785,17 +756,13 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     {
         if (Status.Contains(ArmyStatuses.Activated))
         {
-            bool isConcealed = ConcealedUnits != 0 && Engine.StrategicMap.SeatedPlayer != Player && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && GetConcealedForPlayer(Engine.StrategicMap.SeatedPlayer);
+            bool isConcealed = !ConcealedUnits.IsEmpty && Engine.StrategicMap.SeatedPlayer != Player && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && GetConcealedForPlayer(Engine.StrategicMap.SeatedPlayer);
 
             Leader? leader = Leader(255);
             bool showCrown = leader is not null;
-            if (showCrown && isConcealed)
+            if (showCrown && isConcealed && ConcealedUnits.Contains(leader!))
             {
-                int indexOf = Units.IndexOf(leader);
-                if (((ConcealedUnits >>> indexOf) & 1) != 0)
-                {
-                    showCrown = false;
-                }
+                showCrown = false;
             }
 
             bool hasChanged = false;
@@ -846,40 +813,15 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     public void SetDestinationPosition(int x, int y, int mapLevel) => Destination = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
 
     // Army.PAS:675
-    public int ConcealedUnitsCount()
-    {
-        int selection = ConcealedUnits;
-        int result = 0;
-        while (selection != 0)
-        {
-            if ((selection & 1) != 0)
-            {
-                result += 1;
-            }
-
-            selection >>>= 1;
-        }
-
-        return result;
-    }
+    public int ConcealedUnitsCount() => ValidateSelection(ConcealedUnits).Count;
 
     // Army.PAS:687
     public void UpdateConcealedUnits()
     {
         if (Location.IsPlaced && Location.MapLevel != MapCoordinate.None.MapLevel && Status.Contains(ArmyStatuses.Activated))
         {
-            ConcealedUnits = 0;
-            int unitIndex = Units.Count;
             MapField field = Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
-            while (unitIndex != 0)
-            {
-                unitIndex -= 1;
-                ConcealedUnits = (ConcealedUnits << 1).TruncateToByte();
-                if (Units[unitIndex].ConcealedOnMapField(field))
-                {
-                    ConcealedUnits |= 1;
-                }
-            }
+            ConcealedUnits = TroopSelection.Of(Units, selected: Units.Where(troop => troop.ConcealedOnMapField(field)));
         }
     }
 
@@ -908,25 +850,11 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     public void ValidateTerrain(int terrainType, int overlayType, PlayerId? player)
     {
         Troop? transport = Transporter(255);
-        int selection;
-        if (transport is null || !transport.ValidTerrain(terrainType, overlayType))
-        {
-            selection = 0;
-            for (int unitIndex = Units.Count - 1; unitIndex >= 0; unitIndex--)
-            {
-                selection = (selection << 1).TruncateToByte();
-                if (!Units[unitIndex].ValidTerrain(terrainType, overlayType))
-                {
-                    selection |= 1;
-                }
-            }
-        }
-        else
-        {
-            selection = 0;
-        }
+        TroopSelection selection = transport is null || !transport.ValidTerrain(terrainType, overlayType)
+            ? TroopSelection.Of(Units, selected: Units.Where(troop => !troop.ValidTerrain(terrainType, overlayType)))
+            : default;
 
-        if (selection != 0)
+        if (!selection.IsEmpty)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
             if (!strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && strategicMap.Day != 0)
@@ -964,7 +892,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     for (int unitIndex = 0, last = Units.Count - 1; unitIndex <= last; unitIndex++)
                     {
                         Troop troop = Units[unitIndex];
-                        if (((selection >>> unitIndex) & 1) != 0)
+                        if (selection.Contains(troop))
                         {
                             int hitPoints = troop.GetHitPoints();
                             log.DamageValues.Add(hitPoints.TruncateToByte());
@@ -1203,37 +1131,24 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1211
-    public int ValidateSelection(int selection) => selection & AbilityRules.ArmySelectionMasks[Units.Count];
+    public int ValidateSelection(int selection) => ArmySelectionMask.Write(ValidateSelection(ArmySelectionMask.Read(Units, selection)), units: Units);
+
+    public TroopSelection ValidateSelection(TroopSelection units) => TroopSelection.Of(Units, selected: units);
 
     // Army.PAS:1216
-    public int SelectionCount(int selection)
-    {
-        selection &= AbilityRules.ArmySelectionMasks[Units.Count];
-        int result = 0;
-        while (selection != 0)
-        {
-            if ((selection & 1) != 0)
-            {
-                result += 1;
-            }
+    public int SelectionCount(int selection) => SelectionCount(ArmySelectionMask.Read(Units, selection));
 
-            selection >>>= 1;
-        }
-
-        return result;
-    }
+    public int SelectionCount(TroopSelection units) => ValidateSelection(units).Count;
 
     // Army.PAS:1227
-    public int ValidateMoveSelection(int selection)
-    {
-        int result = ValidateSelection(selection);
-        if (IndexOfTransporter(255) is not null && (UnitsInTransporter() & ~selection) != 0 && Transporter(selection) is not null)
-        {
-            Troop? transporter = Transporter(255);
-            return result & ~(1 << IndexOfChild(transporter));
-        }
+    public int ValidateMoveSelection(int selection) => ArmySelectionMask.Write(ValidateMoveSelection(ArmySelectionMask.Read(Units, selection)), units: Units);
 
-        return result;
+    public TroopSelection ValidateMoveSelection(TroopSelection units)
+    {
+        TroopSelection result = ValidateSelection(units);
+        return IndexOfTransporter(255) is not null && !GetUnitsInTransporter().Except(result).IsEmpty && Transporter(result) is not null
+            ? result.Except(Transporter(255)!)
+            : result;
     }
 
     // Army.PAS:1235
@@ -1243,10 +1158,20 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     public void Unselect() => Status &= ~ArmyStatuses.Selected;
 
     // Army.PAS:1262
-    public bool GetUnitsConcealedForPlayer(int selection, PlayerId? player)
+    public bool GetUnitsConcealedForPlayer(int selection, PlayerId? player) => GetUnitsConcealedForPlayer(ArmySelectionMask.Read(Units, selection), player: player);
+
+    public bool GetUnitsConcealedForPlayer(TroopSelection units, PlayerId? player)
     {
-        selection = ValidateSelection(selection);
-        return selection == (ConcealedUnits & selection) && GetConcealedForPlayer(player);
+        TroopSelection validUnits = ValidateSelection(units);
+        foreach (Troop troop in validUnits)
+        {
+            if (!ConcealedUnits.Contains(troop))
+            {
+                return false;
+            }
+        }
+
+        return GetConcealedForPlayer(player);
     }
 
     // Army.PAS:1298
@@ -1310,72 +1235,60 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1332
-    public DamageTypes ImmunityTypes(int selection)
+    public DamageTypes ImmunityTypes(int selection) => ImmunityTypes(ArmySelectionMask.Read(Units, selection));
+
+    public DamageTypes ImmunityTypes(TroopSelection units)
     {
         DamageTypes result = AbilityRules.AllDamageTypes;
-        int unitIndex = 0;
-        while (result != DamageTypes.None && unitIndex != Units.Count)
+        foreach (Troop troop in units)
         {
-            if ((selection & 1) != 0)
+            if (result == DamageTypes.None)
             {
-                result &= Units[unitIndex].ImmunityTypes;
+                break;
             }
 
-            selection >>>= 1;
-            unitIndex += 1;
+            result &= troop.ImmunityTypes;
         }
 
         return result;
     }
 
     // Army.PAS:1346
-    public int ObtainValue(int selection)
+    public int ObtainValue(int selection) => ObtainValue(ArmySelectionMask.Read(Units, selection));
+
+    public int ObtainValue(TroopSelection units)
     {
         int result = 0;
-        foreach (Troop troop in Units)
+        foreach (Troop troop in units)
         {
-            if ((selection & 1) != 0)
-            {
-                result += troop.GetObtainValue();
-            }
-
-            selection >>>= 1;
+            result += troop.GetObtainValue();
         }
 
         return result;
     }
 
     // Army.PAS:1357
-    public int MovePoints(int selection)
+    public int MovePoints(int selection) => MovePoints(ArmySelectionMask.Read(Units, selection));
+
+    public int MovePoints(TroopSelection units)
     {
-        Troop? transport = Transporter(selection);
-        int result;
+        Troop? transport = Transporter(units);
         if (transport is not null)
         {
             return transport.MovePoints;
         }
-        else
-        {
-            if (selection != 0)
-            {
-                result = 50;
-                foreach (Troop listedTroop in Units)
-                {
-                    if ((selection & 1) != 0)
-                    {
-                        Troop troop = listedTroop;
-                        if (troop.MovePoints < result)
-                        {
-                            result = troop.MovePoints;
-                        }
-                    }
 
-                    selection >>>= 1;
-                }
-            }
-            else
+        if (units.IsEmpty)
+        {
+            return 0;
+        }
+
+        int result = 50;
+        foreach (Troop troop in units)
+        {
+            if (troop.MovePoints < result)
             {
-                return 0;
+                result = troop.MovePoints;
             }
         }
 
@@ -1383,36 +1296,27 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1378
-    public int Moves(int selection)
+    public int Moves(int selection) => Moves(ArmySelectionMask.Read(Units, selection));
+
+    public int Moves(TroopSelection units)
     {
-        Troop? transport = Transporter(selection);
-        int result;
+        Troop? transport = Transporter(units);
         if (transport is not null)
         {
             return transport.Moves;
         }
-        else
-        {
-            if (selection != 0)
-            {
-                result = 50;
-                foreach (Troop listedTroop in Units)
-                {
-                    if ((selection & 1) != 0)
-                    {
-                        Troop troop = listedTroop;
-                        if (troop.Moves < result)
-                        {
-                            result = troop.Moves;
-                        }
-                    }
 
-                    selection >>>= 1;
-                }
-            }
-            else
+        if (units.IsEmpty)
+        {
+            return 0;
+        }
+
+        int result = 50;
+        foreach (Troop troop in units)
+        {
+            if (troop.Moves < result)
             {
-                return 0;
+                result = troop.Moves;
             }
         }
 
@@ -1420,72 +1324,65 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1399
-    public MoveTypes MoveTypes(int selection)
+    public MoveTypes MoveTypes(int selection) => MoveTypes(ArmySelectionMask.Read(Units, selection));
+
+    public MoveTypes MoveTypes(TroopSelection units)
     {
-        Troop? transport = Transporter(selection);
-        MoveTypes result;
+        Troop? transport = Transporter(units);
         if (transport is not null)
         {
             return transport.MoveTypes;
         }
-        else
-        {
-            result = World.Movement.MoveTypes.None;
-            for (int i = 0, last = Units.Count - 1; i <= last; i++)
-            {
-                if ((selection & 1) != 0)
-                {
-                    result |= Units[i].MoveTypes;
-                }
 
-                selection >>>= 1;
-            }
+        MoveTypes result = World.Movement.MoveTypes.None;
+        foreach (Troop troop in units)
+        {
+            result |= troop.MoveTypes;
         }
 
         return result;
     }
 
     // Army.PAS:1416
-    public MoveTypes GetPartyMoves(int selection)
+    public MoveTypes GetPartyMoves(int selection) => GetPartyMoves(ArmySelectionMask.Read(Units, selection));
+
+    public MoveTypes GetPartyMoves(TroopSelection units)
     {
         MoveTypes result = default;
-        Troop? transport = Transporter(selection);
+        Troop? transport = Transporter(units);
         if (transport is null)
         {
             MoveTypes common = AllMoveTypes;
             MoveType? moveType = MoveType.Flying;
-            for (int unitIndex = 0, last = Units.Count - 1; unitIndex <= last; unitIndex++)
+            foreach (Troop troop in units)
             {
-                if (((1 << unitIndex) & selection) != 0)
+                MoveTypes moves = troop.MoveTypes;
+                common &= moves;
+                if (moveType is not null)
                 {
-                    MoveTypes moves = Units[unitIndex].MoveTypes;
-                    common &= moves;
-                    if (moveType is not null)
+                    if (moveType == MoveType.Flying)
                     {
-                        if (moveType == MoveType.Flying)
+                        if (!moves.Contains(World.Movement.MoveTypes.Flying))
                         {
-                            if (!moves.Contains(World.Movement.MoveTypes.Flying))
+                            moveType = moves.Contains(World.Movement.MoveTypes.Swimming) ? MoveType.Swimming : MoveType.Walking;
+                        }
+                    }
+                    else
+                    {
+                        if (moveType == MoveType.Swimming)
+                        {
+                            if (((World.Movement.MoveTypes.Flying | World.Movement.MoveTypes.Swimming) & moves) == World.Movement.MoveTypes.None)
                             {
-                                moveType = moves.Contains(World.Movement.MoveTypes.Swimming) ? MoveType.Swimming : MoveType.Walking;
+                                moveType = MoveType.Walking;
                             }
                         }
                         else
                         {
-                            if (moveType == MoveType.Swimming)
+                            if (moveType == MoveType.Walking)
                             {
-                                if (((World.Movement.MoveTypes.Flying | World.Movement.MoveTypes.Swimming) & moves) == World.Movement.MoveTypes.None)
+                                if (((World.Movement.MoveTypes.Walking | World.Movement.MoveTypes.Flying | ForestryThroughLavaCrossing) & moves) == World.Movement.MoveTypes.None)
                                 {
-                                    moveType = MoveType.Walking;
-                                }
-                            }
-                            else
-                            {
-                                if (moveType == MoveType.Walking)
-                                {
-                                    if (((World.Movement.MoveTypes.Walking | World.Movement.MoveTypes.Flying | ForestryThroughLavaCrossing) & moves) == World.Movement.MoveTypes.None)
-                                    {
-                                        moveType = null;
-                                    }
+                                    moveType = null;
                                 }
                             }
                         }
@@ -1510,26 +1407,23 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1450
-    public int MoveOnMovePoints(int selection, int terrainType, int overlayType)
+    public int MoveOnMovePoints(int selection, int terrainType, int overlayType) => MoveOnMovePoints(ArmySelectionMask.Read(Units, selection), terrainType: terrainType, overlayType: overlayType);
+
+    public int MoveOnMovePoints(TroopSelection units, int terrainType, int overlayType)
     {
         MovePointTable table = default;
         table.Fill(1);
-        Troop? transport = Transporter(selection);
+        Troop? transport = Transporter(units);
         if (transport is not null)
         {
             table = transport.CreateMovePointTable();
         }
         else
         {
-            for (int i = 0, last = Units.Count - 1; i <= last; i++)
+            foreach (Troop troop in units)
             {
-                if ((selection & 1) != 0)
-                {
-                    MovePointTable unitTable = Units[i].CreateMovePointTable();
-                    table.Maximize(unitTable);
-                }
-
-                selection >>>= 1;
+                MovePointTable unitTable = troop.CreateMovePointTable();
+                table.Maximize(unitTable);
             }
         }
 
@@ -1537,12 +1431,14 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1469
-    public MovePointTable CreateMovePointTable(int selection)
+    public MovePointTable CreateMovePointTable(int selection) => CreateMovePointTable(ArmySelectionMask.Read(Units, selection));
+
+    public MovePointTable CreateMovePointTable(TroopSelection units)
     {
         int count = 0;
         MovePointTable table = default;
         table.Fill(1);
-        Troop? transport = Transporter(selection);
+        Troop? transport = Transporter(units);
         if (transport is not null)
         {
             table = transport.CreateMovePointTable();
@@ -1550,16 +1446,11 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         }
         else
         {
-            for (int i = 0, last = Units.Count - 1; i <= last; i++)
+            foreach (Troop troop in units)
             {
-                if ((selection & 1) != 0)
-                {
-                    MovePointTable unitTable = Units[i].CreateMovePointTable();
-                    table.Maximize(unitTable);
-                    count += 1;
-                }
-
-                selection >>>= 1;
+                MovePointTable unitTable = troop.CreateMovePointTable();
+                table.Maximize(unitTable);
+                count += 1;
             }
         }
 
@@ -1571,30 +1462,25 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1494
-    public bool ValidTerrain(int selection, int terrainType, int overlayType)
-    {
-        Troop? transport = Transporter(selection);
-        bool result;
-        if (transport is null)
-        {
-            int unitIndex = 0;
-            result = true;
-            while (unitIndex != Units.Count && result)
-            {
-                if (((1 << unitIndex) & selection) != 0)
-                {
-                    result = Units[unitIndex].ValidTerrain(terrainType, overlayType);
-                }
+    public bool ValidTerrain(int selection, int terrainType, int overlayType) => ValidTerrain(ArmySelectionMask.Read(Units, selection), terrainType: terrainType, overlayType: overlayType);
 
-                unitIndex += 1;
-            }
-        }
-        else
+    public bool ValidTerrain(TroopSelection units, int terrainType, int overlayType)
+    {
+        Troop? transport = Transporter(units);
+        if (transport is not null)
         {
             return transport.ValidTerrain(terrainType, overlayType);
         }
 
-        return result;
+        foreach (Troop troop in units)
+        {
+            if (!troop.ValidTerrain(terrainType, overlayType))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // Army.PAS:1512
@@ -1678,86 +1564,66 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             .Min();
 
     // Army.PAS:1576
-    public Hero? Hero(int selection, HeroTypes types)
-    {
-        int unitIndex = 0;
-        Hero? result = null;
-        while (unitIndex != Units.Count && result is null)
-        {
-            if ((selection & 1) != 0)
-            {
-                Troop troop = Units[unitIndex];
-                if (troop is Hero hero && types.Contains(hero.HeroType.ToFlag()))
-                {
-                    result = hero;
-                }
-            }
+    public Hero? Hero(int selection, HeroTypes types) => Hero(ArmySelectionMask.Read(Units, selection), types: types);
 
-            selection >>>= 1;
-            unitIndex += 1;
+    public Hero? Hero(TroopSelection units, HeroTypes types)
+    {
+        foreach (Troop troop in units)
+        {
+            if (troop is Hero hero && types.Contains(hero.HeroType.ToFlag()))
+            {
+                return hero;
+            }
         }
 
-        return result;
+        return null;
     }
 
     // Army.PAS:1593
-    public Leader? Leader(int selection)
-    {
-        int unitIndex = 0;
-        Leader? result = null;
-        while (unitIndex != Units.Count && result is null)
-        {
-            if ((selection & 1) != 0)
-            {
-                // Class id 131634 is registered only for Leader. GetType matches that class exactly.
-                // A pattern match on its own also matches a subclass. No subclass exists today.
-                // A null unit fails at GetType.
-                Troop troop = Units[unitIndex];
-                if (troop.GetType() == typeof(Leader) && troop is Leader leader)
-                {
-                    result = leader;
-                }
-            }
+    public Leader? Leader(int selection) => Leader(ArmySelectionMask.Read(Units, selection));
 
-            selection >>>= 1;
-            unitIndex += 1;
+    public Leader? Leader(TroopSelection units)
+    {
+        foreach (Troop troop in units)
+        {
+            // Class id 131634 is registered only for Leader. GetType matches that class exactly.
+            // A pattern match on its own also matches a subclass. No subclass exists today.
+            // A null unit fails at GetType.
+            if (troop.GetType() == typeof(Leader) && troop is Leader leader)
+            {
+                return leader;
+            }
         }
 
-        return result;
+        return null;
     }
 
     // Army.PAS:1608
-    public Troop? Transporter(int selection)
-    {
-        int unitIndex = 0;
-        Troop? result = null;
-        while (unitIndex != Units.Count && result is null)
-        {
-            if ((selection & 1) != 0)
-            {
-                if (Units[unitIndex].IsTransporter())
-                {
-                    result = Units[unitIndex];
-                }
-            }
+    public Troop? Transporter(int selection) => Transporter(ArmySelectionMask.Read(Units, selection));
 
-            selection >>>= 1;
-            unitIndex += 1;
+    public Troop? Transporter(TroopSelection units)
+    {
+        foreach (Troop troop in units)
+        {
+            if (troop.IsTransporter())
+            {
+                return troop;
+            }
         }
 
-        return result;
+        return null;
     }
 
     // Army.PAS:1623. No transporter in the selection is an absence, including slot 0 when it is present.
-    public int? IndexOfTransporter(int selection)
+    public int? IndexOfTransporter(int selection) => IndexOfTransporter(ArmySelectionMask.Read(Units, selection));
+
+    public int? IndexOfTransporter(TroopSelection units)
     {
-        int result = Units.Count;
-        while (result != 0)
+        for (int i = units.Count - 1; i >= 0; i--)
         {
-            result -= 1;
-            if (((1 << result) & selection) != 0 && Units[result].IsTransporter())
+            if (units[i].IsTransporter())
             {
-                return result;
+                return Units.IndexOf(units[i]);
             }
         }
 
@@ -1765,30 +1631,17 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1634
-    public int UnitsInTransporter()
+    public int UnitsInTransporter() => ArmySelectionMask.Write(GetUnitsInTransporter(), units: Units);
+
+    public TroopSelection GetUnitsInTransporter()
     {
-        int result;
-        if (Location.IsPlaced)
+        if (!Location.IsPlaced)
         {
-            MapField field = Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
-            int unitIndex = 0;
-            result = 0;
-            while (unitIndex != Units.Count)
-            {
-                if (!Units[unitIndex].ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()))
-                {
-                    result = (result + (1 << unitIndex)).TruncateToByte();
-                }
-
-                unitIndex += 1;
-            }
-        }
-        else
-        {
-            return 0;
+            return default;
         }
 
-        return result;
+        MapField field = Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
+        return TroopSelection.Of(Units, selected: Units.Where(troop => !troop.ValidTerrain(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal())));
     }
 
     // Army.PAS:1652
@@ -1933,23 +1786,12 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1782
-    public AddUnitsResult CanAddUnitSelection(UnitCollection units, int selection)
+    public AddUnitsResult CanAddUnitSelection(UnitCollection units, int selection) => CanAddUnitSelection(units, selectedUnits: ArmySelectionMask.Read(units, selection));
+
+    public AddUnitsResult CanAddUnitSelection(UnitCollection units, TroopSelection selectedUnits)
     {
-        DelphiList<Troop> list = [];
-        int unitIndex = 0;
-        int last = units.Count - 1;
-        for (; unitIndex <= last; unitIndex += 1)
-        {
-            if ((selection & 1) != 0)
-            {
-                _ = list.Add(units.GetUnitOrNull(unitIndex));
-            }
-
-            selection >>>= 1;
-        }
-
-        // The loop above adds units only, so no entry of the list is empty.
-        int transportCount = list.Count(static troop => troop!.IsTransporter());
+        List<Troop> list = [.. selectedUnits];
+        int transportCount = list.Count(static troop => troop.IsTransporter());
 
         if (IndexOfTransporter(255) is not null)
         {
@@ -1964,11 +1806,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 Troop? transport = Transporter(255);
                 if (transport is null)
                 {
-                    unitIndex = 0;
-                    int lastListIndex = list.Count - 1;
-                    for (; unitIndex <= lastListIndex; unitIndex += 1)
+                    for (int unitIndex = 0, lastListIndex = list.Count - 1; unitIndex <= lastListIndex; unitIndex += 1)
                     {
-                        if (list[unitIndex]!.IsTransporter())
+                        if (list[unitIndex].IsTransporter())
                         {
                             transport = list[unitIndex];
                         }
@@ -1984,7 +1824,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             {
                 int count = Units.Count;
                 result = list.Count + count <= 8
-                    ? list.FindIndex(troop => !CanAddUnit(troop!)) >= 0 ? AddUnitsResult.InvalidMoveType : AddUnitsResult.Ok
+                    ? list.FindIndex(troop => !CanAddUnit(troop)) >= 0 ? AddUnitsResult.InvalidMoveType : AddUnitsResult.Ok
                     : AddUnitsResult.TooManyUnits;
             }
         }
@@ -1996,35 +1836,34 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1818
-    public AddUnitsResult AddUnitSelection(UnitCollection units, int selection)
+    public AddUnitsResult AddUnitSelection(UnitCollection units, int selection) => AddUnitSelection(units, selectedUnits: ArmySelectionMask.Read(units, selection));
+
+    public AddUnitsResult AddUnitSelection(UnitCollection units, TroopSelection selectedUnits)
     {
-        AddUnitsResult result = CanAddUnitSelection(units, selection);
+        AddUnitsResult result = CanAddUnitSelection(units, selectedUnits);
         if (result == AddUnitsResult.Ok)
         {
             UnitUserList list;
             using (units.Holder.BeginUpdate())
             {
                 list = new UnitUserList(null) { Holder = CreationHolder() };
-                for (int unitIndex = units.Count - 1; unitIndex >= 0; unitIndex--)
+                for (int unitIndex = selectedUnits.Count - 1; unitIndex >= 0; unitIndex--)
                 {
-                    if (((1 << unitIndex) & selection) != 0)
+                    Troop troop = selectedUnits[unitIndex];
+                    if (troop.IsTransporter())
                     {
-                        Troop troop = units[unitIndex];
-                        if (troop.IsTransporter())
+                        // The transporter pre-check tests capacity only. A false add has
+                        // already cleared the old owner, so the troop ends here.
+                        if (!AddUnit(troop))
                         {
-                            // The transporter pre-check tests capacity only. A false add has
-                            // already cleared the old owner, so the troop ends here.
-                            if (!AddUnit(troop))
-                            {
-                                RetireRefused(troop);
-                            }
+                            RetireRefused(troop);
                         }
-                        else
-                        {
-                            // UnitUserList.AddUnit returns false only when CanAddToList is false,
-                            // and that method returns true. A false result leaves the old owner.
-                            _ = list.AddUnit(troop);
-                        }
+                    }
+                    else
+                    {
+                        // UnitUserList.AddUnit returns false only when CanAddToList is false,
+                        // and that method returns true. A false result leaves the old owner.
+                        _ = list.AddUnit(troop);
                     }
                 }
 
@@ -2044,7 +1883,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:1919
-    public void MakeIndependent(int selection, ArmyHSList armies)
+    public void MakeIndependent(int selection, ArmyHSList armies) => MakeIndependent(ArmySelectionMask.Read(Units, selection), armies: armies);
+
+    public void MakeIndependent(TroopSelection selection, ArmyHSList armies)
     {
         int locationX;
         int locationY;
@@ -2106,14 +1947,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             DelphiList<Troop> units = [];
             try
             {
-                for (int i = 0, last = Units.Count - 1; i <= last; i++)
+                foreach (Troop selectedTroop in selection)
                 {
-                    if ((selection & 1) != 0)
-                    {
-                        _ = units.Add(Units[i]);
-                    }
-
-                    selection >>>= 1;
+                    _ = units.Add(selectedTroop);
                 }
 
                 // The loop above adds units only, so no entry of units is empty. A race index that is set
@@ -2352,7 +2188,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:2091
-    public void Desert(int selection)
+    public void Desert(int selection) => Desert(ArmySelectionMask.Read(Units, selection));
+
+    public void Desert(TroopSelection selection)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
         using (strategicMap.LockGameOverEvent())
@@ -2361,7 +2199,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             int count = SelectionCount(selection);
             ArmyInfoEventLog log = new(null, holder: CreationHolder());
             log.ArmyView.Setup(this, selection: 255);
-            log.Selection = selection;
+            log.SelectCopies(selection);
             log.Player = Player;
             log.Title = AbilityRules.TranslateResourceString(Engine, text: s_desertionText);
             log.Triggers = ExecuteTriggers.User;
@@ -2400,7 +2238,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
             else
             {
-                if (ValidateSelection(255) == selection)
+                if (selection.IsAllOf(this))
                 {
                     if (count == 1)
                     {
@@ -2430,19 +2268,20 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
             EventLog.DistributeLocationEventLog(log, player: null, checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), execute: true);
 
-            for (int unitIndex = Units.Count - 1; unitIndex >= 0; unitIndex--)
+            List<Troop> remaining = [.. selection];
+            for (int unitIndex = selection.Count - 1; unitIndex >= 0; unitIndex--)
             {
-                int bit = 1 << unitIndex;
-                if ((bit & selection) != 0 && Units[unitIndex].GetAbilityEnabled(AbilityId.Summoned))
+                Troop troop = selection[unitIndex];
+                if (troop.GetAbilityEnabled(AbilityId.Summoned))
                 {
-                    _ = units.Add(Units.GetUnitOrNull(unitIndex));
-                    selection &= ~(byte)bit;
+                    _ = units.Add(troop);
+                    _ = remaining.Remove(troop);
                 }
             }
 
             using ArmyHSList armies = new(null) { Holder = CreationHolder() };
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
-            MakeIndependent(selection, armies);
+            MakeIndependent(TroopSelection.Of(Units, selected: remaining), armies: armies);
             while (units.Count != 0)
             {
                 // The loop above adds units only.
@@ -2479,38 +2318,34 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:2155
-    public PartyStatus GetPartyStatus(int selection)
+    public PartyStatus GetPartyStatus(int selection) => GetPartyStatus(ArmySelectionMask.Read(Units, selection));
+
+    public PartyStatus GetPartyStatus(TroopSelection units)
     {
         int morale = 100;
         int count = 0;
         CombatPredictor predictor = new(this);
-        for (int i = 0, last = Units.Count - 1; i <= last; i++)
+        foreach (Troop troop in units)
         {
-            if ((selection & 1) != 0)
+            int unitMorale = troop.MoraleValue;
+            if (troop.UnitType != UnitType.Machine)
             {
-                Troop troop = Units[i];
-                int unitMorale = troop.MoraleValue;
-                if (troop.UnitType != UnitType.Machine)
+                if (unitMorale < morale)
                 {
-                    if (unitMorale < morale)
-                    {
-                        morale = unitMorale;
-                    }
-
-                    count += 1;
+                    morale = unitMorale;
                 }
 
-                if (unitMorale <= 40)
-                {
-                    predictor.AddOpponent(troop, behindWall: 0);
-                }
-                else
-                {
-                    predictor.AddUnit(troop);
-                }
+                count += 1;
             }
 
-            selection >>>= 1;
+            if (unitMorale <= 40)
+            {
+                predictor.AddOpponent(troop, behindWall: 0);
+            }
+            else
+            {
+                predictor.AddUnit(troop);
+            }
         }
 
         PartyStatus result = predictor.Execute() == CombatResult.Defeat
@@ -2533,17 +2368,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
                 if (chance > Engine.StrategicMap.Random(100))
                 {
-                    int selection = 0;
-                    foreach (Troop troop in Units.Reverse())
-                    {
-                        selection = (selection << 1).TruncateToByte();
-                        if (troop.MoraleValue <= 40)
-                        {
-                            selection |= 1;
-                        }
-                    }
-
-                    if (selection != 0)
+                    TroopSelection selection = TroopSelection.Of(Units, selected: Units.Where(troop => troop.MoraleValue <= 40));
+                    if (!selection.IsEmpty)
                     {
                         Desert(selection);
                     }
@@ -2648,40 +2474,23 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:2306
-    public int GetCanJoinSelection(PlayerId? player)
+    public int GetCanJoinSelection(PlayerId? player) => ArmySelectionMask.Write(GetCanJoinUnits(player), units: Units);
+
+    public TroopSelection GetCanJoinUnits(PlayerId? player)
     {
-        int result;
-        if (PlayerIdExtensions.ToOriginal(player) > 0)
+        if (PlayerIdExtensions.ToOriginal(player) <= 0)
         {
-            result = 0;
-            for (int i = Units.Count - 1; i >= 0; i--)
-            {
-                result = (result << 1).TruncateToByte();
-                Troop troop = Units[i];
-                if (troop.CanJoin(player))
-                {
-                    result |= 1;
-                }
-            }
-
-            if (IndexOfTransporter(255) is not null)
-            {
-                if (result != ValidateSelection(255))
-                {
-                    return 0;
-                }
-            }
-        }
-        else
-        {
-            return 0;
+            return default;
         }
 
-        return result;
+        TroopSelection result = TroopSelection.Of(Units, selected: Units.Where(troop => troop.CanJoin(player)));
+        return IndexOfTransporter(255) is not null && !result.IsAllOf(this) ? default : result;
     }
 
     // Army.PAS:2324
-    public int GetJoinSelection(PlayerId? player)
+    public int GetJoinSelection(PlayerId? player) => ArmySelectionMask.Write(GetJoinUnits(player), units: Units);
+
+    public TroopSelection GetJoinUnits(PlayerId? player)
     {
         if (PlayerIdExtensions.ToOriginal(player) > 0)
         {
@@ -2694,25 +2503,22 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
             if (wantsJoin)
             {
-                return GetCanJoinSelection(player);
+                return GetCanJoinUnits(player);
             }
         }
 
-        return 0;
+        return default;
     }
 
     // Army.PAS:2341
-    public int JoinAmount(PlayerId? player, int selection)
+    public int JoinAmount(PlayerId? player, int selection) => JoinAmount(player, units: ArmySelectionMask.Read(Units, selection));
+
+    public int JoinAmount(PlayerId? player, TroopSelection units)
     {
         int result = 0;
-        for (int i = 0, last = Units.Count - 1; i <= last; i++)
+        foreach (Troop troop in units)
         {
-            if ((selection & 1) != 0)
-            {
-                result += Units[i].JoinAmount(player);
-            }
-
-            selection >>>= 1;
+            result += troop.JoinAmount(player);
         }
 
         return result;
@@ -2739,16 +2545,16 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         {
             if (offer.Result == NegotiateTokenEvent.NegotiateResult.Accept)
             {
-                int selection = GetJoinSelection(offer.Player);
+                TroopSelection selection = GetJoinUnits(offer.Player);
                 int joinCount = SelectionCount(selection);
-                if (offer.Mode.Contains(NegotiateModes.PrisonerJoin) || JoinAmount(offer.Player, selection) <= offer.Gold)
+                if (offer.Mode.Contains(NegotiateModes.PrisonerJoin) || JoinAmount(offer.Player, units: selection) <= offer.Gold)
                 {
                     using (BeginUpdate())
                     {
                         offer.Mode |= NegotiateModes.MoveOnAccept;
                         ArmyInfoEventLog log = new(null, holder: CreationHolder());
-                        log.ArmyView.Setup(this, selection);
-                        log.Selection = 255;
+                        log.ArmyView.Setup(this, units: selection);
+                        log.SelectAll();
                         log.Description = "";
                         log.Title = AbilityRules.TranslateResourceString(Engine, text: GameText.PartyJoinText);
                         log.Triggers = ExecuteTriggers.User;
@@ -2780,7 +2586,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                         }
 
                         EventLog.DistributeLocationEventLog(log, player: null, checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel), execute: false);
-                        if (ValidateSelection(255) != selection)
+                        if (!selection.IsAllOf(this))
                         {
                             MapCoordinateList locations = [];
                             if (offer.ArmyHexSprite is not null)
@@ -2812,29 +2618,25 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                             }
 
                             int locationIndex = 0;
-                            int unitIndex = Units.Count;
-                            while (unitIndex != 0)
+                            for (int unitIndex = selection.Count - 1; unitIndex >= 0; unitIndex--)
                             {
-                                unitIndex -= 1;
-                                if ((selection & (1 << unitIndex)) != 0)
+                                Troop troop = selection[unitIndex];
+                                bool isPlaced = false;
+                                while (!isPlaced && locationIndex < locations.Count)
                                 {
-                                    bool isPlaced = false;
-                                    while (!isPlaced && locationIndex < locations.Count)
-                                    {
-                                        MapCoordinate locationForLevel = locations[locationIndex];
-                                        MapCoordinate locationForY = locations[locationIndex];
-                                        MapCoordinate locationForX = locations[locationIndex];
-                                        isPlaced = Units[unitIndex].Place(locationForX.X, locationForY.Y, mapLevel: locationForLevel.MapLevel, offer.Player, mode: UnitPlaceModes.None) is not null;
-                                        if (!isPlaced)
-                                        {
-                                            locationIndex += 1;
-                                        }
-                                    }
-
+                                    MapCoordinate locationForLevel = locations[locationIndex];
+                                    MapCoordinate locationForY = locations[locationIndex];
+                                    MapCoordinate locationForX = locations[locationIndex];
+                                    isPlaced = troop.Place(locationForX.X, locationForY.Y, mapLevel: locationForLevel.MapLevel, offer.Player, mode: UnitPlaceModes.None) is not null;
                                     if (!isPlaced)
                                     {
-                                        _ = Units[unitIndex].Place(Location.X, Location.Y, mapLevel: Location.MapLevel, offer.Player, mode: UnitPlaceModes.ScanArea);
+                                        locationIndex += 1;
                                     }
+                                }
+
+                                if (!isPlaced)
+                                {
+                                    _ = troop.Place(Location.X, Location.Y, mapLevel: Location.MapLevel, offer.Player, mode: UnitPlaceModes.ScanArea);
                                 }
                             }
                         }
@@ -3054,10 +2856,10 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     {
                         if (Player == PlayerId.Independent)
                         {
-                            int selection = GetJoinSelection(info.Player);
-                            if (selection != 0)
+                            TroopSelection selection = GetJoinUnits(info.Player);
+                            if (!selection.IsEmpty)
                             {
-                                int joinAmount = JoinAmount(info.Player, selection);
+                                int joinAmount = JoinAmount(info.Player, units: selection);
                                 data = data with { Cost = joinAmount, TargetType = AITargetType.Negotiate };
                             }
                             else
@@ -3097,34 +2899,22 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     }
 
     // Army.PAS:2623
-    public bool CanCombine(Army army, int selection)
+    public bool CanCombine(Army army, int selection) => CanCombine(army, units: ArmySelectionMask.Read(army.Units, selection));
+
+    public bool CanCombine(Army army, TroopSelection units)
     {
-        selection = army.ValidateSelection(selection);
-        int unitCount = 0;
-        int temporary = selection;
-        while (temporary != 0)
-        {
-            if ((temporary & 1) != 0)
-            {
-                unitCount += 1;
-            }
-
-            temporary >>>= 1;
-        }
-
+        TroopSelection validUnits = army.ValidateSelection(units);
+        int unitCount = validUnits.Count + Units.Count;
         Troop? ownTransporter = Transporter(255);
         int maxCount = ownTransporter is not null ? ownTransporter.GetTransportCapacity() + 1 : 8;
 
-        unitCount += Units.Count;
         if (unitCount <= maxCount)
         {
-            Troop? otherTransporter = army.Transporter(selection);
+            Troop? otherTransporter = army.Transporter(validUnits);
             return otherTransporter is null || (unitCount <= otherTransporter.GetTransportCapacity() + 1 && ownTransporter is null);
         }
-        else
-        {
-            return false;
-        }
+
+        return false;
     }
 
     // Army.PAS:1251

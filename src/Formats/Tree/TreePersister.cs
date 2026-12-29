@@ -992,6 +992,43 @@ internal sealed class MemberPersister : IPersister
         return defaultValue;
     }
 
+    public bool UnitSelection(string name, IReadOnlyList<int> offered, IList<int> selected, bool all, bool allWhenAbsent)
+    {
+        if (Loading)
+        {
+            selected.Clear();
+            TreeValue? found = Take(name);
+            if (found is null)
+            {
+                if (allWhenAbsent)
+                {
+                    foreach (int id in offered)
+                    {
+                        selected.Add(id);
+                    }
+                }
+
+                return allWhenAbsent;
+            }
+
+            if (found is not UnitSelectionNode node)
+            {
+                throw Type(name, expected: "a unit selection");
+            }
+
+            foreach (long id in node.Items)
+            {
+                selected.Add(checked((int)id));
+            }
+
+            return node.IsAll;
+        }
+
+        IEnumerable<long> items = (all ? offered.AsEnumerable() : selected.AsEnumerable()).Select(item => (long)item);
+        Store(name, new UnitSelectionNode(all, items: [.. items]));
+        return all;
+    }
+
     public byte ByteList(string name, IList<byte> items, byte defaultValue)
     {
         if (Loading)

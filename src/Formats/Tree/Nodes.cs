@@ -514,6 +514,16 @@ public sealed class DefaultListNode(int width, long defaultValue, IReadOnlyList<
         => other is DefaultListNode node && node.Width == Width && node.Default == Default && PlainEqual(Items, node.Items);
 }
 
+/// <summary>Selected unit ids. A live all-units selection is distinct from a full snapshot.</summary>
+public sealed class UnitSelectionNode(bool isAll, IReadOnlyList<long> items) : TreeValue
+{
+    public bool IsAll { get; } = isAll;
+    public IReadOnlyList<long> Items { get; } = items;
+
+    public override bool ValueEquals(TreeValue other)
+        => other is UnitSelectionNode node && node.IsAll == IsAll && PlainEqual(Items, node.Items);
+}
+
 /// <summary>One slot of a keyed dynamic member: an object node or the stored null.</summary>
 public readonly record struct SlotEntry(int Slot, TreeValue Value)
 {

@@ -27,7 +27,65 @@ public partial class ArmyInfoEventLog : EventLog
 
     public ArmyView ArmyView { get; }
 
-    public int Selection { get; set; }
+    public TroopSelection SelectedUnits { get; private set; }
+
+    private int? _pendingSelection;
+
+    public int Selection
+    {
+        get
+        {
+            if (_pendingSelection is not int pending)
+            {
+                return ArmySelectionMask.Write(SelectedUnits, units: ArmyView.Units);
+            }
+
+            if (ArmyView.Units.Count == 0)
+            {
+                return pending;
+            }
+
+            ApplySelection(pending);
+            return ArmySelectionMask.Write(SelectedUnits, units: ArmyView.Units);
+        }
+        set
+        {
+            if (ArmyView.Units.Count == 0)
+            {
+                _pendingSelection = value;
+                SelectedUnits = default;
+            }
+            else
+            {
+                ApplySelection(value);
+            }
+        }
+    }
+
+    private void ApplySelection(int selection)
+    {
+        SelectedUnits = ArmySelectionMask.Read(ArmyView.Units, selection: selection);
+        _pendingSelection = null;
+    }
+
+    public void SelectAll()
+    {
+        SelectedUnits = TroopSelection.All(ArmyView);
+        _pendingSelection = null;
+    }
+
+    public void SelectCopies(TroopSelection units)
+    {
+        _pendingSelection = null;
+        if (units.IsLiveAll)
+        {
+            SelectedUnits = TroopSelection.All(ArmyView);
+            return;
+        }
+
+        int[] unitIds = [.. units.Select(troop => troop.UnitId)];
+        SelectedUnits = TroopSelection.Of(ArmyView.Units, selected: ArmyView.Units.Where(troop => unitIds.Contains(troop.UnitId)));
+    }
 
     public DelphiStringCollection Messages { get; }
 
@@ -47,7 +105,16 @@ public partial class ArmyInfoEventLog : EventLog
         base.PersistFields(persister);
         persister.Object("ArmyView", objectValue: ArmyView);
         persister.Lines(name: "Messages", lines: Messages);
-        Selection = persister.RawByte("Selection", value: Selection.TruncateToByte());
+        _ = Selection;
+        int[] offered = [.. ArmyView.Units.Select(troop => troop.UnitId)];
+        List<int> selected = [.. SelectedUnits.Select(troop => troop.UnitId)];
+        bool isAll = persister.SelectedUnits(offered, selected: selected, all: SelectedUnits.IsLiveAll);
+        if (persister.Loading)
+        {
+            SelectedUnits = isAll
+                ? TroopSelection.All(ArmyView)
+                : TroopSelection.Of(ArmyView.Units, selected: ArmyView.Units.Where(troop => selected.Contains(troop.UnitId)));
+        }
         Title = persister.String("Title", value: Title);
         Text = persister.String("Text", value: Text);
         Description = persister.String("Description", value: Description);

@@ -269,6 +269,12 @@ public interface IPersister
     /// </summary>
     int Int32List(string name, IList<int> items, int defaultValue);
 
+    /// <summary>
+    /// Selected unit ids with a distinct all-units state. The original stores a byte. An own document
+    /// leaves out the all-units state and writes a snapshot, including an empty one.
+    /// </summary>
+    bool UnitSelection(string name, IReadOnlyList<int> offered, IList<int> selected, bool all, bool allWhenAbsent);
+
     /// <summary>A list with a stored default of bytes (Delphi <c>TByteList</c>), with the presence of <see cref="Int32List"/>.</summary>
     byte ByteList(string name, IList<byte> items, byte defaultValue);
 
