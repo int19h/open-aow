@@ -113,7 +113,7 @@ running the same code over the same files.
 
 `Language` under `General` (`platform.md` section 8) is 0 automatic, 1 English, 2 German, 3
 French, 4 Spanish, 5 Italian (`Language` (Delphi `TAoWLanguage`)). The dictionary columns are 1 English, 2 German, 3 French, 4 Italian and 5 Spanish. `LocalizationLanguage.Column` is the one mapping from that saved value to a column. With the default (English, or automatic) the
-transpiled forcing code runs as shipped. With another value, `GameSettings.GetLanguage` returns that setting for German, French, Spanish and Italian. `TranslateEngineObjectFromFile` selects the dictionary column with `LocalizationLanguage.Column`. Interface texts and `ResStr.mld` take the same column from `ReadLanguage`. Automatic and English stay on the English column for those interface texts. Two consequences the port states in its settings
+transpiled forcing code runs as shipped. With another value, `GameSettings.ReadLanguage` returns that setting for German, French, Spanish and Italian. `TranslateEngineObjectFromFile` selects the dictionary column with `LocalizationLanguage.Column`. Interface texts and `ResStr.mld` take the same column from `ReadLanguage`. Automatic and English stay on the English column for those interface texts. Two consequences the port states in its settings
 description: the fonts of the English release have no glyphs for some accented characters of the
 other languages until that is checked (open point 1), and a save written in one language holds
 untranslated map texts only, so switching languages later is safe.

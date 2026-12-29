@@ -402,7 +402,7 @@ internal static class PresentationSeedRules
     // method, so these counts are the port-mode calls and not game-seed operations.
     internal static readonly Dictionary<string, int> SynchronizedOps = new()
     {
-        ["AIPlayerControl.GetRandomGroupBehavior"] = 2,
+        ["AIPlayerControl.RollGroupBehavior"] = 2,
         ["TerrainMapObject.TerrainResourcePick"] = 1,
     };
 
@@ -457,7 +457,7 @@ internal static class PresentationSeedRules
             "AbstractRoad.ChangeTerrain",
             "AIGroupProductionControl.Process",
             "AIGroupWanderControl.Process",
-            "AIPlayerControl.GetRandomGroupBehavior",
+            "AIPlayerControl.RollGroupBehavior",
             "AnimateHero.ExecuteTokenEvent",
             "AnimateRuins.ExecuteTokenEvent",
             "Army.IncomingStorm",

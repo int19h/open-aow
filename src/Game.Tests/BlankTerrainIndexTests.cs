@@ -730,7 +730,7 @@ public sealed class BlankTerrainIndexTests
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 0;
     }
 
-    // GetRazed stays true, so ExecuteRebuild reaches the image line. RebuildGold on a plain resource is 0.
+    // IsRazed stays true, so ExecuteRebuild reaches the image line. RebuildGold on a plain resource is 0.
     private sealed class RazedStructure(CustomNode? owner) : Structure(owner)
     {
         public override bool IsRazed => true;

@@ -347,7 +347,7 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
     public sealed class ImageSequencesAccessor(ImageSequenceList target)
     {
         // The image files of the game fill the slots the rules name, so the readers read on. An empty
-        // slot still answers null. A reader that tests the slot asks GetImageSequence.
+        // slot still answers null. A reader that tests the slot asks ItemOrNull.
         [AllowNull]
         public ImageSequence this[int index] { get => target.ItemOrNull(index)!; set => target.SetImageSequence(index, sequence: value); }
     }

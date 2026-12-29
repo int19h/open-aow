@@ -91,7 +91,7 @@ written during initialization, before the map view has a size).
 Run settings of the native harness and the host (2026-10-26). Native runs play with the game's
 sound and music volume at 0 and the enable flags unchanged, so that no sound code path changes.
 Both sides take `--movement-speed normal|fast|turbo` (`General\Movement Speed`, read by
-`GameSettings.GetMovementSpeed` (Delphi `TAoWRegistry`)). Comparisons with the reference runs use normal, as those runs
+`GameSettings.ReadMovementSpeed` (Delphi `TAoWRegistry`)). Comparisons with the reference runs use normal, as those runs
 did. Turbo is safe for new traces: a native and a port run at turbo equal each other for 20 turns,
 and the port at turbo equals the normal-speed reference on all days, so the speed changes the
 animation steps and nothing that is saved. The host's frame rate (`FFPS`, which shortens moves
@@ -345,7 +345,7 @@ the same input give identical saves. What the recovery verified about the origin
   `ReadWrite` ends with `RandSeed := FDefendersSeed`. Drawing code sets `RandSeed` from frame
   counters and positions (`GlobalEnchantmentSpells.pas:707, 1597`, `Animation.pas:547`, restored at
   571), and other drawing code draws from it. The AI draws without a reseed
-  (`AIPlayerControl.GetRandomGroupBehavior`), so its draws depend on every draw before them. The
+  (`AIPlayerControl.RollGroupBehavior`), so its draws depend on every draw before them. The
   headless host draws no pixels, but the frame handlers of the effect sprites run on every frame in
   every host and draw from `RandSeed`: `WorldEffectHexSprite.NewFrame` after a Water Mastery, Earth
   Mastery, Crusade, Spell Ward, Hatred or Harmony cast, and in a tactical battle

@@ -165,7 +165,7 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     CreateMoveModes mode;
                     if (Executor.Moves.Count == 0)
                     {
-                        // GetArmies(index) is the enumerated army.
+                        // this[index] is the enumerated army.
                         // FindIndex returns -1 where the loop left the count.
                         int index = aiMoveExecutorArmyList.FindIndex(static army => !army[0].IsVisited);
                         if (index >= 0)
