@@ -906,7 +906,7 @@ public sealed class NetworkTroopHoldTests
     }
 
     // The token control of the sending player is remote, so TokenControl.AddEvent throws before it
-    // stores the event. The map's own communicator keeps the sender local, so GetBusy lets Send
+    // stores the event. The map's own communicator keeps the sender local, so IsBusy lets Send
     // build the event, and only the token distributor's communicator names the sender remote.
     [Fact]
     public void ADiplomaticSendToARemoteControlStoresNoEvent()

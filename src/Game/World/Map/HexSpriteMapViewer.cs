@@ -9,7 +9,7 @@ namespace Aow.Game.World.Map;
 // shows a map on a surface. FStaticSurface (the static scene, kept between frames),
 // _sceneWidth, _sceneHeight, _sceneX, _sceneY, _sceneL, _staticSurfaceValid, OnSceneChanged
 // (published), FHSMap. SetHSMap points the map's OnCenterView, OnChangeView and OnViewLevel at
-// CenterScene, ChangeScene and SetSceneL
+// CenterScene, ChangeScene and SceneL
 public sealed class HexSpriteMapViewer : Component
 {
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]

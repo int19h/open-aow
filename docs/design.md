@@ -660,7 +660,7 @@ The second stage starts when milestone 2.4 passes and the C# tree becomes the so
   lists. `PlayerCollection` (Delphi `TPlayerList`) is the player list. No struct collection sits beside it, and own documents keep the stored name `PlayerList`. The children of those lists take their list as their typed owner. A reference list stores
   a child that has no owner or that has the list as its owner, and the tree write leaves every
   owner as it is.
-- Every engine object reaches its engine through `GetEngine()` (issue 224), and nothing reads an
+- Every engine object reaches its engine through `Engine` (issue 224), and nothing reads an
   engine global. An object with an owner walks to its owner. An object without one walks to its
   `Holder`, the object that created it and keeps it: the engine for the rules it registers and
   the objects it creates, loads or copies, and the engine again for an object any node creates once

@@ -70,7 +70,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.Equal(resource.Hits, fromDocument.GetHitPoints());
             Assert.Equal(resource.Moves, fromDocument.MovePoints);
 
-            // Rank bonus raises GetHits() above UnitResource.Hits. A normal load clamps to GetHits().
+            // Rank bonus raises Hits above UnitResource.Hits. A normal load clamps to Hits.
             (JsonObject silverDocument, byte[] silverImage) = UnitImageWithStaleStats(resource, hitPoints: 10, movePoints: 30, experience: 2);
             using Unit silver = new(null) { Holder = EngineFixture.Engine };
             TreeReader.Read(OriginalBackend.Read(silverImage, classValue, s_schema, engine: "game"), objectValue: silver, Factory);
