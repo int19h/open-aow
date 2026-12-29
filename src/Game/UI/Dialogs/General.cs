@@ -215,7 +215,8 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         UI.Engine.Registry.WriteRectangle(7, rectangle: infoWindowRectangle);
         if (UI.ChatWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
-            Rect chatWindowRectangle = new(UI.ChatWindow.MainWindow.Alignment.LeftOffset, UI.ChatWindow.MainWindow.Alignment.BottomOffset, UI.ChatWindow.MainWindow.WinWidth, UI.ChatWindow.MainWindow.WinHeight);
+            int chatWindowHeight = UI.MapWindow.IsAtBattlePlace ? UI.CombatMapEvents.ChatHeightBeforeBattle : UI.ChatWindow.MainWindow.WinHeight;
+            Rect chatWindowRectangle = new(UI.ChatWindow.MainWindow.Alignment.LeftOffset, UI.ChatWindow.MainWindow.Alignment.BottomOffset, UI.ChatWindow.MainWindow.WinWidth, chatWindowHeight);
             UI.Engine.Registry.WriteRectangle(8, rectangle: chatWindowRectangle);
         }
         else
@@ -224,30 +225,29 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             UI.Engine.Registry.WriteRectangle(8, rectangle: chatWindowRectangle);
         }
 
-        if (UI.MapWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
+        // The way to the background saves the layout during a battle too, and the map window then stands at its battle place.
+        (AlignWidth worldAlignWidth, Rect mapWindowRectangle) = UI.MapWindow.WorldPlace;
+        if (worldAlignWidth != AlignWidth.Both)
         {
-            Rect mapWindowRectangle = new(UI.MapWindow.MainWindow.Alignment.LeftOffset, UI.MapWindow.MainWindow.Alignment.TopOffset, UI.MapWindow.MainWindow.WinWidth, UI.MapWindow.MainWindow.WinHeight);
             UI.Engine.Registry.WriteRectangle(9, rectangle: mapWindowRectangle);
         }
         else
         {
-            Rect mapWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle(9, rectangle: mapWindowRectangle);
+            UI.Engine.Registry.WriteRectangle(9, rectangle: default);
         }
 
         Rect combatScannerRectangle = new(UI.CombatScanner.CombatScannerWindow.Alignment.RightOffset, UI.CombatScanner.CombatScannerWindow.Alignment.TopOffset, UI.CombatScanner.CombatScannerWindow.WinWidth, UI.CombatScanner.CombatScannerWindow.WinHeight);
         UI.Engine.Registry.WriteRectangle(12, rectangle: combatScannerRectangle);
         Rect combatUnitInfoRectangle = new(UI.CombatUnitInfo.MainWindow.Alignment.RightOffset, UI.CombatUnitInfo.MainWindow.Alignment.BottomOffset, UI.CombatUnitInfo.MainWindow.WinWidth, UI.CombatUnitInfo.MainWindow.WinHeight);
         UI.Engine.Registry.WriteRectangle(10, rectangle: combatUnitInfoRectangle);
-        if (UI.MapWindow.MapAlignWidth != AlignWidth.Both)
+        (AlignWidth battleAlignWidth, Rect mapViewRectangle) = UI.MapWindow.BattlePlace;
+        if (battleAlignWidth != AlignWidth.Both)
         {
-            Rect mapViewRectangle = new(UI.MapWindow.MapRectangle.Left, UI.MapWindow.MapRectangle.Top, UI.MapWindow.MapRectangle.Right, UI.MapWindow.MapRectangle.Bottom);
             UI.Engine.Registry.WriteRectangle(11, rectangle: mapViewRectangle);
         }
         else
         {
-            Rect mapViewRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle(11, rectangle: mapViewRectangle);
+            UI.Engine.Registry.WriteRectangle(11, rectangle: default);
         }
     }
 

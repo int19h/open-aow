@@ -3451,8 +3451,19 @@ The search is for a step in a window that needs a living player and fails when t
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected. The save is left as it is |
 
+## 324. The way to the background saves the settings, and the layout is right during a battle (issue 756)
 
-## 319. Concealed units keep their identity while an army changes (issue 748)
+**Original.** `FormDestroy` saves the layout of the windows and the sound settings. A process that ends without it loses them. `TGeneral.SaveLayout` (`AoWWinMan.pas` 464) reads the place of the map window from the window, and a battle moves that window to its battle place. The original asks the player to leave the battle before it exits, so it does not save during a battle.
+
+**Port.** A phone ends an application in the background without `FormDestroy`. `MainForm.SaveSettings` writes these settings at the exit, when the application goes to the background and when the system ends it. A failure goes to the log and shows no message. An event from a thread other than the window thread saves nothing and leaves a warning in the log. The player can leave the application during a battle, so `SaveLayout` then writes the place that the map window returns to as the place of the world map, and the present place as the battle place. The height of the chat window is the one before the battle. The same holds on a desktop when an error ends the game during a battle.
+
+| layer | handling |
+|---|---|
+| product tests | `SuspendSettingsTests.TheWayToTheBackgroundWritesWhatDisposeWrites` reads the file after the event and again after `Dispose`, and the bytes are equal. `AnExceptionOnTheWayToTheBackgroundGoesToTheLog` and `OnlyTheBackgroundAndTheEndOnTheWindowThreadSave` check the watch. `EventWindowBattle670Tests.TheLayoutSavedDuringABattleKeepsThePlaceOfTheWorldMap`, `AMapWindowThatFillsItsSpaceIsSavedAsNoPlace`, `ABattlePlaceDoesNotBecomeThePlaceOfAWorldMapThatFillsItsSpace` and `TheLayoutSavedDuringABattleWithoutSoundsKeepsTheHeightOfTheChatWindow` save before, during and after a battle |
+| oracle, scenarios, frames | unaffected. No compared run goes to the background |
+| persistence | saves are unaffected. `settings.json` keeps its form |
+
+## 330. Concealed units keep their identity while an army changes (issue 748)
 
 **Original.** `TArmy.FConcealedUnits` is a byte whose bit i names the unit at slot i. `TArmy.Update` sorts the units and then fills the byte again. A removal or a new order inside `BeginUpdate` leaves the old byte in place until the update. A read in that window names the unit that moved into the slot. With concealed A and visible B, bit 0 selects A. Removing A makes it select B.
 
