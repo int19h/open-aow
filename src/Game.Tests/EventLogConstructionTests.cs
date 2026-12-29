@@ -34,7 +34,7 @@ public sealed class EventLogConstructionTests
                     return;
                 }
 
-                EventLog child = GetEvents(GetCount() - 1);
+                EventLog child = GetEvents(Count - 1);
                 bool nil = true;
                 for (Type? type = child.GetType(); type != typeof(EventLog); type = type!.BaseType)
                 {
@@ -160,7 +160,7 @@ public sealed class EventLogConstructionTests
                             state = $"{error.GetType().FullName}:{error.Message}";
                         }
                         Assert.NotNull(value);
-                        actual.Add($"{name}.map{mapped}.owner{owned}.route{route}.fail0", JsonSerializer.Serialize(new { State = state, owner?.Observations, owner?.Changes, Count = owner?.GetCount(), owner?.DestroyEntries }));
+                        actual.Add($"{name}.map{mapped}.owner{owned}.route{route}.fail0", JsonSerializer.Serialize(new { State = state, owner?.Observations, owner?.Changes, owner?.Count, owner?.DestroyEntries }));
                         EngineFixture.Engine.Dictionary = fixture.Dictionary;
                         StrategicMap destroying = EngineFixture.Configure(new StrategicMap(null!, holder: EngineFixture.Engine), value => { value.Status = HexSpriteMapStatuses.Destroying; });
                         EngineFixture.SetMap(destroying);

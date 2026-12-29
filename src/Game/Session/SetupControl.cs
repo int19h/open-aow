@@ -104,7 +104,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:476
     public void SendMessage(SetupMessage message, EngineObject? objectValue, int param2, int param1, int recipient)
     {
-        if (GetRemote())
+        if (IsRemote)
         {
             SetupPackage package = new(null)
             {
@@ -126,7 +126,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:492
     public void SendHostMessage(SetupMessage message, EngineObject? objectValue, int param2, int param1)
     {
-        if (GetRemote())
+        if (IsRemote)
         {
             SetupPackage package = new(null)
             {
@@ -140,7 +140,7 @@ public sealed class SetupControl : Component
 
             package.Param2 = param2;
             package.Param1 = param1;
-            if (!GetHost())
+            if (!IsHost)
             {
                 SendPackage(package, recipient: 0);
             }
@@ -252,7 +252,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:583
     public bool CanSetHostRemoteId(int remoteId)
     {
-        if (GetHost() && remoteId != Settings.HostRemoteId)
+        if (IsHost && remoteId != Settings.HostRemoteId)
         {
             int remotePlayerIndex = Settings.RemotePlayers.IndexOfRemoteId(remoteId);
             return remotePlayerIndex != -1 && Settings.RemotePlayers.GetPlayers(remotePlayerIndex).MapValidation == MapValidationInfo.Valid;
@@ -269,7 +269,7 @@ public sealed class SetupControl : Component
         if (CanSetHostRemoteId(remoteId))
         {
             Settings.HostRemoteId = remoteId;
-            if (GetRemote())
+            if (IsRemote)
             {
                 SendMessage(SetupMessage.Settings, objectValue: Settings, 0, 0, recipient: 0);
             }
@@ -331,14 +331,14 @@ public sealed class SetupControl : Component
                 ConnectPlayer((RemotePlayer)package.Data!);
                 break;
             case SetupMessage.DisconnectPlayer:
-                if (GetHost())
+                if (IsHost)
                 {
                     DisconnectPlayer(package.Param2);
                 }
 
                 break;
             case SetupMessage.UpdatePlayer:
-                if (GetHost())
+                if (IsHost)
                 {
                     // Message id 3 carries a remote player in Data, and the cast stays.
                     // The sender puts the player into the package.
@@ -347,7 +347,7 @@ public sealed class SetupControl : Component
 
                 break;
             case SetupMessage.Settings:
-                if (!GetHost() && _phase == SetupPhase.SetupPlayers)
+                if (!IsHost && _phase == SetupPhase.SetupPlayers)
                 {
                     // The host puts its settings into the package.
                     Settings.Assign(package.Data!, _engine);
@@ -371,7 +371,7 @@ public sealed class SetupControl : Component
 
                 break;
             case SetupMessage.LoadMap:
-                if (!GetHost())
+                if (!IsHost)
                 {
                     // The host puts its settings into the package.
                     Settings.Assign(package.Data!, _engine);
@@ -397,7 +397,7 @@ public sealed class SetupControl : Component
 
                 break;
             case SetupMessage.LeaderCustomized:
-                if (GetHost())
+                if (IsHost)
                 {
                     // Message 8 carries the customized leader in Data. The id selects the class, and the cast stays.
                     // The sender puts the leader into the package.
@@ -406,14 +406,14 @@ public sealed class SetupControl : Component
 
                 break;
             case SetupMessage.MapLoaded:
-                if (GetHost())
+                if (IsHost)
                 {
                     SetPlayerMapLoaded(PlayerId.FromInt32(package.Param2));
                 }
 
                 break;
             case SetupMessage.SetupMap:
-                if (!GetHost())
+                if (!IsHost)
                 {
                     // The host puts its settings into the package.
                     Settings.Assign(package.Data!, _engine);
@@ -422,7 +422,7 @@ public sealed class SetupControl : Component
 
                 break;
             case SetupMessage.SendingMaps:
-                if (!GetHost())
+                if (!IsHost)
                 {
                     _phase = SetupPhase.SendMap;
                     SendingMaps?.Invoke(this);
@@ -430,7 +430,7 @@ public sealed class SetupControl : Component
 
                 break;
             case SetupMessage.MapReceived:
-                if (GetHost() && ValidateSendMap())
+                if (IsHost && ValidateSendMap())
                 {
                     SendMessage(SetupMessage.LoadMap, objectValue: Settings, 0, 0, recipient: 0);
                     LoadMap();
@@ -438,7 +438,7 @@ public sealed class SetupControl : Component
 
                 break;
             case SetupMessage.IncompatibleVersion:
-                if (!GetHost())
+                if (!IsHost)
                 {
                     _host.CloseIncompatibleSession(package.Param2, minorVersion: package.Param1);
                 }
@@ -461,7 +461,7 @@ public sealed class SetupControl : Component
     {
         int settingsIndex = Settings.FindLastIndex(setting =>
         {
-            if (setting.Behavior.PlayerType != 0 || !GetRemote() || setting.Behavior.Flags == RemotePlayer.RemoteId)
+            if (setting.Behavior.PlayerType != 0 || !IsRemote || setting.Behavior.Flags == RemotePlayer.RemoteId)
             {
                 return false;
             }
@@ -522,7 +522,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:727
     public void MapReceived(object buffer, int byteCount)
     {
-        if (!GetHost())
+        if (!IsHost)
         {
             Stream.SetLength(byteCount);
             Move(BufferBytes(buffer)[..byteCount], destination: Stream.GetBuffer().AsSpan(0, length: byteCount), count: byteCount);
@@ -534,7 +534,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:738
     public void SetPlayerMapLoaded(PlayerId playerIndex)
     {
-        if (GetHost())
+        if (IsHost)
         {
             PlayerSetupSettings setting = Settings.GetSettings(playerIndex.Value);
             Settings.GetSettings(playerIndex.Value).Status = setting.Status | PlayerSetupStatuses.Loaded;
@@ -554,10 +554,10 @@ public sealed class SetupControl : Component
             _host.Synchronize();
         }
 
-        if (GetRemote())
+        if (IsRemote)
         {
             int settingsIndex = Settings.IndexOfRemoteId(RemotePlayer.RemoteId);
-            if (GetHost())
+            if (IsHost)
             {
                 SetPlayerMapLoaded(PlayerId.FromInt32(settingsIndex));
             }
@@ -592,7 +592,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:768
     public void LeaderCustomized(PlayerId? index, Leader leader)
     {
-        if (GetHost())
+        if (IsHost)
         {
             Settings.GetSettings(PlayerIdExtensions.ToOriginal(index)).Leader.Assign(leader, _engine);
             PlayerSetupSettings setting = Settings.GetSettings(PlayerIdExtensions.ToOriginal(index));
@@ -610,7 +610,7 @@ public sealed class SetupControl : Component
         _phase = SetupPhase.CustomizeLeaders;
         int settingsIndex = Settings.FindIndex(setting =>
             setting.Behavior.PlayerType == 0
-            && (!GetRemote() || setting.Behavior.Flags == RemotePlayer.RemoteId)
+            && (!IsRemote || setting.Behavior.Flags == RemotePlayer.RemoteId)
             && !setting.Status.Contains(PlayerSetupStatuses.LeaderCustomized));
         bool found = settingsIndex >= 0;
 
@@ -628,7 +628,7 @@ public sealed class SetupControl : Component
             leaderControl.Leader.Assign(settingForLeader.Leader, _engine);
             PlayerSetupSettings setting = Settings.GetSettings(settingsIndex);
             leaderControl.OriginalLeader.Assign(setting.Leader, _engine);
-            if (GetRemote())
+            if (IsRemote)
             {
                 leaderControl.Leader.HeroName = RemotePlayer.Name;
                 leaderControl.OriginalLeader.HeroName = RemotePlayer.Name;
@@ -653,7 +653,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:817
     public void LeaderCustomized(CustomizeLeaderControl control)
     {
-        if (!GetHost())
+        if (!IsHost)
         {
             SendHostMessage(SetupMessage.LeaderCustomized, objectValue: control.OriginalLeader, PlayerIdExtensions.ToOriginal(control.PlayerIndex), 0);
             Settings.GetSettings(PlayerIdExtensions.ToOriginal(control.PlayerIndex)).Leader.Assign(control.OriginalLeader, _engine);
@@ -700,12 +700,12 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:844
     public void RemoveIndependentPlayers()
     {
-        for (int i = _engine.StrategicMap.Players.GetCount() - 1; i >= 1; i--)
+        for (int i = _engine.StrategicMap.Players.Count - 1; i >= 1; i--)
         {
             Player? player = _engine.StrategicMap.Players.GetPlayers(i);
             if (player.PlayerType == PlayerType.Independent)
             {
-                for (int j = player.Structures.GetCount() - 1; j >= 0; j--)
+                for (int j = player.Structures.Count - 1; j >= 0; j--)
                 {
                     player.Structures.GetStructure(j).SetPlayer(PlayerId.Independent);
                 }
@@ -726,7 +726,7 @@ public sealed class SetupControl : Component
     public void SetupMap()
     {
         _phase = SetupPhase.SetupMap;
-        for (int i = 0, last = Settings.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = Settings.Count - 1; i <= last; i++)
         {
             PlayerSetupSettings settingForPlayerId = Settings.GetSettings(i);
             Player? mapPlayer = _engine.StrategicMap.Players.GetPlayers((sbyte)PlayerIdExtensions.ToOriginal(settingForPlayerId.PlayerId));
@@ -764,7 +764,7 @@ public sealed class SetupControl : Component
                 }
             }
 
-            if (GetRemote())
+            if (IsRemote)
             {
                 if (Settings.GetSettings(i).Behavior.PlayerType == 0 && (Settings.MapDay != 0 || !Settings.CustomizeLeaders))
                 {
@@ -782,14 +782,14 @@ public sealed class SetupControl : Component
 
         StrategicMap strategicMap = _engine.StrategicMap;
         strategicMap.ConnectionType = (PlayerConnectionType)Settings.ConnectionType;
-        if (GetRemote())
+        if (IsRemote)
         {
             RemotePlayerCommunicationControl remotePlayerCommunicationControl = new(_engine,
                 sendData: (data, systemId) => _transport.SendData(data, recipient: PlayerId.FromInt32(systemId)));
-            remotePlayerCommunicationControl.Setup(strategicMap.Players.GetCount(), localSystemId: RemotePlayer.RemoteId);
+            remotePlayerCommunicationControl.Setup(strategicMap.Players.Count, localSystemId: RemotePlayer.RemoteId);
             remotePlayerCommunicationControl.SetConnectionMode(0, mode: ConnectionMode.Global);
             remotePlayerCommunicationControl.SetSystemId(0, systemId: RemotePlayer.RemoteId);
-            for (int i = 0, last = Settings.GetCount() - 1; i <= last; i++)
+            for (int i = 0, last = Settings.Count - 1; i <= last; i++)
             {
                 if (Settings.GetSettings(i).Behavior.PlayerType != 0)
                 {
@@ -818,9 +818,9 @@ public sealed class SetupControl : Component
         else
         {
             LocalPlayerCommunicationControl localPlayerCommunicationControl = new(_engine);
-            localPlayerCommunicationControl.Setup(_engine.StrategicMap.Players.GetCount());
+            localPlayerCommunicationControl.Setup(_engine.StrategicMap.Players.Count);
             localPlayerCommunicationControl.SetConnectionMode(PlayerId.Independent, mode: ConnectionMode.Global);
-            for (int i = 0, last = Settings.GetCount() - 1; i <= last; i++)
+            for (int i = 0, last = Settings.Count - 1; i <= last; i++)
             {
                 if (Settings.GetSettings(i).Behavior.PlayerType == 0)
                 {
@@ -881,7 +881,7 @@ public sealed class SetupControl : Component
     public bool ValidateSetupMap()
     {
         bool result;
-        if (GetHost())
+        if (IsHost)
         {
             result = true;
             int index = Settings.Count;
@@ -911,12 +911,12 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:879
     public void UpdateSettings()
     {
-        if (_updateCount == 0 && GetHost())
+        if (_updateCount == 0 && IsHost)
         {
             _updateCount += 1;
             try
             {
-                if (GetRemote())
+                if (IsRemote)
                 {
                     SendMessage(SetupMessage.Settings, objectValue: Settings, 0, 0, recipient: 0);
                 }
@@ -931,10 +931,10 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:898
-    public bool GetRemote() => Status.Contains(SetupStatuses.Remote);
+    public bool IsRemote => Status.Contains(SetupStatuses.Remote);
 
     // AoWSetup.pas:902
-    public bool GetHost() => Settings.HostRemoteId == RemotePlayer.RemoteId;
+    public bool IsHost => Settings.HostRemoteId == RemotePlayer.RemoteId;
 
     // AoWSetup.pas:906
     public void Reset()
@@ -969,8 +969,8 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1276
     public void ResetPlayerSettings(PlayerId index)
     {
-        Assert(GetHost(), message: "", file: "AoWSetup.pas", line: 1278);
-        if (!GetRemote())
+        Assert(IsHost, message: "", file: "AoWSetup.pas", line: 1278);
+        if (!IsRemote)
         {
             if (Settings.GetSettings(index.Value).OriginalBehavior.PlayerType != 0)
             {
@@ -994,7 +994,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1289
     public bool UpdatePreferredRaces()
     {
-        Assert(GetHost(), message: "", file: "AoWSetup.pas", line: 1292);
+        Assert(IsHost, message: "", file: "AoWSetup.pas", line: 1292);
         bool needsAnotherPass = true;
         bool result = false;
         while (needsAnotherPass)
@@ -1045,7 +1045,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:944
     public void ListAvailablePlayers(DelphiStringCollection list)
     {
-        if (GetRemote())
+        if (IsRemote)
         {
             _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[5]));
             for (int i = 0, last = Settings.RemotePlayers.Count - 1; i <= last; i++)
@@ -1146,7 +1146,7 @@ public sealed class SetupControl : Component
             }
 
             hasHuman = hasHuman || Settings.GetSettings(settingsIndex).Behavior.PlayerType == 0;
-            if (result && Settings.GetSettings(settingsIndex).Behavior.PlayerType == 0 && GetRemote())
+            if (result && Settings.GetSettings(settingsIndex).Behavior.PlayerType == 0 && IsRemote)
             {
                 PlayerSetupSettings setting = Settings.GetSettings(settingsIndex);
                 int remotePlayerIndex = Settings.RemotePlayers.IndexOfRemoteId(setting.Behavior.Flags);
@@ -1173,7 +1173,7 @@ public sealed class SetupControl : Component
         {
             settingsIndex -= 1;
             result = true;
-            if (result && Settings.GetSettings(settingsIndex).Behavior.PlayerType == 0 && GetRemote())
+            if (result && Settings.GetSettings(settingsIndex).Behavior.PlayerType == 0 && IsRemote)
             {
                 PlayerSetupSettings setting = Settings.GetSettings(settingsIndex);
                 int remotePlayerIndex = Settings.RemotePlayers.IndexOfRemoteId(setting.Behavior.Flags);
@@ -1190,11 +1190,11 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1064
     public bool PlayerSetupDone()
     {
-        if (GetHost() && GetPlayerSetupValid())
+        if (IsHost && GetPlayerSetupValid())
         {
             PlayerSetupCompleted?.Invoke(this);
 
-            if (GetRemote())
+            if (IsRemote)
             {
                 // A host that throws aborts the loop here, as the throwing handler it replaces did.
                 for (int i = Settings.RemotePlayers.Count - 1; i >= 0; i--)
@@ -1232,7 +1232,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1085
     public void SetPlayerBehavior(int index, byte behaviorMode)
     {
-        if (GetHost() && behaviorMode != Settings.GetSettings(index).BehaviorMode)
+        if (IsHost && behaviorMode != Settings.GetSettings(index).BehaviorMode)
         {
             Settings.GetSettings(index).BehaviorMode = behaviorMode;
             UpdateSettings();
@@ -1242,7 +1242,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1093
     public void SetExplorationEnabled(bool explorationEnabled)
     {
-        if (GetHost() && explorationEnabled != Settings.ExplorationEnabled && Settings.MapDay == 0)
+        if (IsHost && explorationEnabled != Settings.ExplorationEnabled && Settings.MapDay == 0)
         {
             Settings.ExplorationEnabled = explorationEnabled;
             UpdateSettings();
@@ -1252,7 +1252,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1101
     public void SetLeadersOnMap(bool leadersOnMap)
     {
-        if (GetHost() && leadersOnMap != Settings.LeadersOnMap && Settings.MapDay == 0)
+        if (IsHost && leadersOnMap != Settings.LeadersOnMap && Settings.MapDay == 0)
         {
             Settings.LeadersOnMap = leadersOnMap;
             UpdateSettings();
@@ -1262,7 +1262,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1109
     public void SetTacticalBattleAvailability(byte tacticalBattleAvailability)
     {
-        if (GetHost() && tacticalBattleAvailability != Settings.TacticalBattleAvailability)
+        if (IsHost && tacticalBattleAvailability != Settings.TacticalBattleAvailability)
         {
             Settings.TacticalBattleAvailability = tacticalBattleAvailability;
             UpdateSettings();
@@ -1272,7 +1272,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1117
     public void SetAlwaysViewTacticalBattle(bool alwaysViewTacticalBattle)
     {
-        if (GetHost() && alwaysViewTacticalBattle != Settings.AlwaysViewTacticalBattle)
+        if (IsHost && alwaysViewTacticalBattle != Settings.AlwaysViewTacticalBattle)
         {
             Settings.AlwaysViewTacticalBattle = alwaysViewTacticalBattle;
             UpdateSettings();
@@ -1282,7 +1282,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1125
     public void SetAlliedVictory(bool alliedVictory)
     {
-        if (GetHost() && alliedVictory != Settings.AlliedVictory && Settings.MapDay == 0)
+        if (IsHost && alliedVictory != Settings.AlliedVictory && Settings.MapDay == 0)
         {
             Settings.AlliedVictory = alliedVictory;
             UpdateSettings();
@@ -1292,7 +1292,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1133
     public void SetCustomizeLeaders(bool customizeLeaders)
     {
-        if (GetHost() && customizeLeaders != Settings.CustomizeLeaders && Settings.MapDay == 0)
+        if (IsHost && customizeLeaders != Settings.CustomizeLeaders && Settings.MapDay == 0)
         {
             Settings.CustomizeLeaders = customizeLeaders;
             UpdateSettings();
@@ -1302,7 +1302,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1141
     public void SetTurnLimitation(int dayLimit)
     {
-        if (GetHost() && dayLimit != Settings.DayLimit)
+        if (IsHost && dayLimit != Settings.DayLimit)
         {
             Settings.DayLimit = dayLimit;
             UpdateSettings();
@@ -1312,7 +1312,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1149
     public void SetTurnTimeLimitation(int turnTime)
     {
-        if (GetHost() && turnTime != Settings.TurnTime)
+        if (IsHost && turnTime != Settings.TurnTime)
         {
             Settings.TurnTime = turnTime;
             UpdateSettings();
@@ -1322,7 +1322,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1157
     public void SetPlayerId(int index, in SetupPlayerBehavior behavior, bool isForced)
     {
-        if (GetHost())
+        if (IsHost)
         {
             int playerIndex = index;
             if (Settings.GetSettings(playerIndex).Behavior.PlayerType == behavior.PlayerType && Settings.GetSettings(playerIndex).Behavior.Flags == behavior.Flags)
@@ -1336,7 +1336,7 @@ public sealed class SetupControl : Component
             }
 
             int settingsIndex;
-            if (!GetRemote() && Settings.PlayMode == 2 && behavior.PlayerType == 0)
+            if (!IsRemote && Settings.PlayMode == 2 && behavior.PlayerType == 0)
             {
                 settingsIndex = 0;
                 int last = Settings.Count - 1;
@@ -1349,7 +1349,7 @@ public sealed class SetupControl : Component
                 }
             }
 
-            if (GetRemote() && behavior.PlayerType == 0 && behavior.Flags != 0)
+            if (IsRemote && behavior.PlayerType == 0 && behavior.Flags != 0)
             {
                 settingsIndex = Settings.IndexOfRemoteId(behavior.Flags);
                 if (settingsIndex != -1)
@@ -1379,10 +1379,10 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1182
     public void SetPlayMode(int playMode)
     {
-        if (GetHost() && playMode != Settings.PlayMode)
+        if (IsHost && playMode != Settings.PlayMode)
         {
             Settings.PlayMode = playMode;
-            if (!GetRemote() && playMode == 2)
+            if (!IsRemote && playMode == 2)
             {
                 bool isFirst = true;
                 for (int index = 0, last = Settings.Count - 1; index <= last; index++)
@@ -1425,7 +1425,7 @@ public sealed class SetupControl : Component
                 stored(FileBoundary.RecordDropped(fullName, profile: GameProfile.WorldMap, operation: "preview", dropped: dropped[0]));
             }
 
-            if (GetHost() && preview is not null && (!_engine.Demo || preview.ShowAllPlayers) && preview.ConnectionType != PlayerConnectionType.Email)
+            if (IsHost && preview is not null && (!_engine.Demo || preview.ShowAllPlayers) && preview.ConnectionType != PlayerConnectionType.Email)
             {
                 // A throw in the set load tells its record before the throw leaves this pick.
                 FileLogRecord? setRecord = _engine.InitializeHexSpriteSet(_engine.StartupDirectory + preview.HssFileName, progress: null, stored: stored);
@@ -1464,7 +1464,7 @@ public sealed class SetupControl : Component
                 bool isFirstHuman = true;
                 RemotePlayer.PreferredRace = null;
                 RemotePlayer.MapValidation = MapValidationInfo.Valid;
-                for (int i = 0, last = Settings.RemotePlayers.GetCount() - 1; i <= last; i++)
+                for (int i = 0, last = Settings.RemotePlayers.Count - 1; i <= last; i++)
                 {
                     Settings.RemotePlayers.GetPlayers(i).PreferredRace = null;
                     Settings.RemotePlayers.GetPlayers(i).MapValidation = Settings.RemotePlayers.GetPlayers(i).RemoteId == RemotePlayer.RemoteId
@@ -1472,7 +1472,7 @@ public sealed class SetupControl : Component
                         : MapValidationInfo.Unknown;
                 }
 
-                for (int playerNumber = 1, last = preview.Players.GetCount() - 1; playerNumber <= last; playerNumber++)
+                for (int playerNumber = 1, last = preview.Players.Count - 1; playerNumber <= last; playerNumber++)
                 {
                     Player? player = preview.Players.GetPlayers(playerNumber);
                     if (player.Status != PlayerStatus.Terminated)
@@ -1489,7 +1489,7 @@ public sealed class SetupControl : Component
                             settings.Status |= PlayerSetupStatuses.Fixed;
                         }
 
-                        if (GetRemote() && !player.Participating)
+                        if (IsRemote && !player.Participating)
                         {
                             settings.Behavior = settings.Behavior with { PlayerType = 5 };
                             settings.OriginalBehavior = settings.OriginalBehavior with { PlayerType = 5 };
@@ -1527,7 +1527,7 @@ public sealed class SetupControl : Component
     // AoWSetup.pas:1216
     public void EjectPlayer(int remoteId)
     {
-        if (GetHost() && GetRemote() && remoteId != 0)
+        if (IsHost && IsRemote && remoteId != 0)
         {
             int remotePlayerIndex = Settings.RemotePlayers.IndexOfRemoteId(remoteId);
             if (remotePlayerIndex != -1)

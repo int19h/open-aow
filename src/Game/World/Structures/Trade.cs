@@ -17,12 +17,12 @@ public sealed record Trade(int TurnsTotal) : ProductionOrder
     public override CityAction CityAction => CityAction.Trade;
 
     public override string Name(ProductionControl control) => control.MagicSphere() != MagicSphere.None
-        ? AbilityRules.TranslateResourceString(control.GetEngine(), text: GenerateExtraPowerText)
-        : AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.ProduceMerchandiseText);
+        ? AbilityRules.TranslateResourceString(control.Engine, text: GenerateExtraPowerText)
+        : AbilityRules.TranslateResourceString(control.Engine, text: GameText.ProduceMerchandiseText);
 
     public override string NameProgressive(ProductionControl control) => control.MagicSphere() != MagicSphere.None
-        ? AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.GeneratingExtraPowerText)
-        : AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.ProducingMerchandiseText);
+        ? AbilityRules.TranslateResourceString(control.Engine, text: GameText.GeneratingExtraPowerText)
+        : AbilityRules.TranslateResourceString(control.Engine, text: GameText.ProducingMerchandiseText);
 
     public override Verdict CanExecute(ProductionControl control) => Verdict.Allow;
 
@@ -55,7 +55,7 @@ public sealed record Trade(int TurnsTotal) : ProductionOrder
 
     public override void Completed(ProductionControl control) => control.ProductionDone();
 
-    public override int ActivityImage(ProductionPlace place) => place.GetMagicSphere() != MagicSphere.None ? 48 : 47;
+    public override int ActivityImage(ProductionPlace place) => place.MagicSphere != MagicSphere.None ? 48 : 47;
 
     internal static string GenerateExtraPowerText { get; } = "Generate Extra Power";
 }

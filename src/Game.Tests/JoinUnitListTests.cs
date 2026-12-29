@@ -18,7 +18,7 @@ public sealed class JoinUnitListTests
 {
     private static Unit NewUnit(int unitId) => new(null) { Holder = EngineFixture.Engine, UnitId = unitId, Player = PlayerId.Independent };
 
-    private static List<Troop?> Listed(UnitUserList units) => [.. Enumerable.Range(0, count: units.GetCount()).Select(units.GetUnit)];
+    private static List<Troop?> Listed(UnitUserList units) => [.. Enumerable.Range(0, count: units.Count).Select(units.GetUnit)];
 
     [Fact]
     public void AGoneUnitIsSkippedWithItsSelectionBit()

@@ -692,26 +692,6 @@ public sealed partial class Memo : Control
         return key;
     }
 
-    // AoWMemo.pas:340
-    public void SetImageLibraryFrame(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryFrame)
-        {
-            Valid = false;
-            _imageLibraryFrame = value;
-        }
-    }
-
-    // AoWMemo.pas:349
-    public void SetImageLibraryTexture(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryTexture)
-        {
-            Valid = false;
-            _imageLibraryTexture = value;
-        }
-    }
-
     // AoWMemo.pas:296
     public void SetFStrings(DelphiStringList value)
     {
@@ -886,10 +866,32 @@ public sealed partial class Memo : Control
     public bool Editable { get; set; }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryFrame { get => _imageLibraryFrame; set => SetImageLibraryFrame(value); }
+    public InterfaceImageLibrary? ImageLibraryFrame
+    {
+        get => _imageLibraryFrame;
+        set
+        {
+            if (value != _imageLibraryFrame)
+            {
+                Valid = false;
+                _imageLibraryFrame = value;
+            }
+        }
+    }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryTexture { get => _imageLibraryTexture; set => SetImageLibraryTexture(value); }
+    public InterfaceImageLibrary? ImageLibraryTexture
+    {
+        get => _imageLibraryTexture;
+        set
+        {
+            if (value != _imageLibraryTexture)
+            {
+                Valid = false;
+                _imageLibraryTexture = value;
+            }
+        }
+    }
 
     [Published]
     public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetILFIndex(value); }

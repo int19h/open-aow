@@ -24,41 +24,41 @@ public class HolyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTok
     {
         _ = base.Process(source, executeCount);
         CreateHolyGround(source);
-        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1);
-        GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
+        _ = Engine.StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1);
+        Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }
 
     // HolyG.pas:285
     public void CreateHolyGround(Troop caster)
     {
-        MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(Location.MapLevel);
+        MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(Location.MapLevel);
         HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         // The pack of the game holds this resource.
-        HolyGround.Resource resource = GetEngine().GamePack.MapObjectResourceList.FindChild<HolyGround.Resource>(HolyGround.Resource.ClassId)!;
+        HolyGround.Resource resource = Engine.GamePack.MapObjectResourceList.FindChild<HolyGround.Resource>(HolyGround.Resource.ClassId)!;
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 MapField field = level.Field[walk.X, walk.Y];
-                if (GetEngine().GamePack.SpellControl.GetSpell<GlobalTargetSpell>(SpellId.HolyWoods).ValidTargetMapField(field))
+                if (Engine.GamePack.SpellControl.GetSpell<GlobalTargetSpell>(SpellId.HolyWoods).ValidTargetMapField(field))
                 {
                     if (field.GetArmyHexSprite() is null)
                     {
                         field.RestoreTerrain();
                         HolyGround ground = resource.CreateResourceUser<HolyGround>();
-                        ground.Duration = CountDomain.FitSignedDuration(((GetEngine().StrategicMap.Random(11) - 5) / 5) + 3);
+                        ground.Duration = CountDomain.FitSignedDuration(((Engine.StrategicMap.Random(11) - 5) / 5) + 3);
                         ground.Player = caster.Player;
                         ground.OriginalOverlay = field.OverlayType;
-                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
-                        if (GetEngine().StrategicMap.PlaceHex(ground, walk.X, walk.Y, mapLevel: Location.MapLevel))
+                        Engine.StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
+                        if (Engine.StrategicMap.PlaceHex(ground, walk.X, walk.Y, mapLevel: Location.MapLevel))
                         {
                             ground.Mode = HolySummonings.Summoning;
                             ImageSequenceAnimation animation = new(null, show: ground.ShowSummonAnimation, newFrame: ground.NewFrameSummonAnimation) { Holder = CreationHolder() };
-                            animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.HolyWoods].CastImages.ImageSequences[0]);
-                            animation.FrameCounter = -GetEngine().StrategicMap.Random(15);
+                            animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.HolyWoods].CastImages.ImageSequences[0]);
+                            animation.FrameCounter = -Engine.StrategicMap.Random(15);
                             animation.Tag = PlayerIdExtensions.ToOriginal(caster.Player);
-                            _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
+                            _ = Engine.StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
                         }
                         else
                         {

@@ -14,17 +14,17 @@ public sealed class RememberedEngineTests
         OwningNode firstOwner = new(null) { Holder = first };
         OwningNode secondOwner = new(null) { Holder = second };
         EngineObject node = new(null);
-        Assert.Null(node.GetEngine());
+        Assert.Null(node.Engine);
 
         node.SetOwner(firstOwner);
-        Assert.Same(first, node.GetEngine());
+        Assert.Same(first, node.Engine);
         node.SetOwner(null);
-        Assert.Same(first, node.GetEngine());
+        Assert.Same(first, node.Engine);
 
         node.SetOwner(secondOwner);
-        Assert.Same(second, node.GetEngine());
+        Assert.Same(second, node.Engine);
         node.SetOwner(null);
-        Assert.Same(second, node.GetEngine());
+        Assert.Same(second, node.Engine);
         Assert.Null(node.Holder);
     }
 
@@ -35,12 +35,12 @@ public sealed class RememberedEngineTests
         GameEngine owning = new(null);
         OwningNode owner = new(null) { Holder = owning };
         EngineObject node = new(null) { Holder = held };
-        Assert.Same(held, node.GetEngine());
+        Assert.Same(held, node.Engine);
 
         node.SetOwner(owner);
-        Assert.Same(owning, node.GetEngine());
+        Assert.Same(owning, node.Engine);
         node.SetOwner(null);
-        Assert.Same(owning, node.GetEngine());
+        Assert.Same(owning, node.Engine);
         Assert.Same(held, node.Holder);
     }
 }

@@ -11,7 +11,7 @@ public class SlowEnchantmentAbility : UnitEnchantmentAbility
     // PassiveAb.pas:601
     public SlowEnchantmentAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Slow)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SlowText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: GameText.SlowText);
         SelectionTypes = AbilitySelectionTypes.None;
     }
 

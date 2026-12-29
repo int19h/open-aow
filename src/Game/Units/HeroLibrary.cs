@@ -102,17 +102,17 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
     public string GetName()
     {
         string result = LibraryName;
-        return IsEmpty(result) ? AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SystemText) : result;
+        return IsEmpty(result) ? AbilityRules.TranslateResourceString(Engine, text: GameText.SystemText) : result;
     }
 
     // Hero.PAS:2620
     public Hero? FindLibraryId(LibraryId? id) => Heroes.FindLast(hero => id == hero.LibraryId);
 
     // Hero.PAS:2633
-    public void LoadFromFile(string fileName, ICollection<DroppedObject>? dropped = null) => GetEngine().ReadFromFile(fileName, this, progress: null, profile: GameProfile.HeroList, dropped: dropped);
+    public void LoadFromFile(string fileName, ICollection<DroppedObject>? dropped = null) => Engine.ReadFromFile(fileName, this, progress: null, profile: GameProfile.HeroList, dropped: dropped);
 
     // Hero.PAS:2636
-    public void SaveToFile(string fileName) => GetEngine().WriteToFile(fileName, this, progress: null, profile: GameProfile.HeroList);
+    public void SaveToFile(string fileName) => Engine.WriteToFile(fileName, this, progress: null, profile: GameProfile.HeroList);
 
     Hero IReadOnlyList<Hero>.this[int index] => Heroes[index];
 }

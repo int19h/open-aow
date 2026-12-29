@@ -72,10 +72,10 @@ public class RangedAttackAbility : AdjustableAbility
     public override void FastBattlePrefetchCombatCommands(FastBattleCommandList commands)
     {
         AbilityDamageValues values = default;
-        for (int i = 0, last = commands.TargetSide.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
         {
             CombatObject target = commands.TargetSide.GetObjects(i);
-            if (target.GetEnabled() && FastBattleValidRoundDistance(commands.Source, target))
+            if (target.IsEnabled && FastBattleValidRoundDistance(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(wallSituation: commands.Source.Combat.GetWallSituation(commands.Source, target), attacker: commands.Source, defender: target, damageValues: values);
                 if (values.SourceDamage != 0)
@@ -99,7 +99,7 @@ public class RangedAttackAbility : AdjustableAbility
         CombatObject target = command.Target!;
         int penalty = source.Combat.GetWallSituation(source, target) == WallSituation.Target ? 2 : 0;
 
-        if (target.GetEnabled())
+        if (target.IsEnabled)
         {
             for (int i = GetAttackRepeatRangedAttack(source.AbilityOwner) - 1; i >= 0; i--)
             {
@@ -122,8 +122,8 @@ public class RangedAttackAbility : AdjustableAbility
         int hitPoints = defender.GetHitPoints();
         int defense = defender.GetDefense();
         int resistance = defender.GetResistance();
-        DamageTypes immunityTypes = defender.GetImmunityTypes();
-        DamageTypes protectionTypes = defender.GetProtectionTypes();
+        DamageTypes immunityTypes = defender.ImmunityTypes;
+        DamageTypes protectionTypes = defender.ProtectionTypes;
         DamageTypes damageTypesRangedAttack = GetDamageTypesRangedAttack(attacker);
         int damageRangedAttack = GetDamageRangedAttack(attacker);
         int result = AbilityRules.StatisticsToLimitedDamageValue(GetAttackRangedAttack(attacker), damage: damageRangedAttack, damageTypes: damageTypesRangedAttack, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes);
@@ -143,8 +143,8 @@ public class RangedAttackAbility : AdjustableAbility
 
         int hitPoints = defender.GetHitPoints();
         int resistance = defender.GetResistance();
-        DamageTypes immunityTypes = defender.GetImmunityTypes();
-        DamageTypes protectionTypes = defender.GetProtectionTypes();
+        DamageTypes immunityTypes = defender.ImmunityTypes;
+        DamageTypes protectionTypes = defender.ProtectionTypes;
         DamageTypes damageTypesRangedAttack = GetDamageTypesRangedAttack(attacker);
         int damageRangedAttack = GetDamageRangedAttack(attacker);
         int damage = AbilityRules.StatisticsToLimitedDamageValue(GetAttackRangedAttack(attacker), damage: damageRangedAttack, damageTypes: damageTypesRangedAttack, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes);
@@ -173,8 +173,8 @@ public class RangedAttackAbility : AdjustableAbility
         CombatRange range = GetRangeRangedAttack(attacker.AbilityOwner);
         if (wallSituation == WallSituation.None || range is CombatRange.Medium or CombatRange.Long || attacker.GetAbilityEnabled(AbilityId.Flying))
         {
-            DamageTypes protectionTypes = defender.GetProtectionTypes();
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
+            DamageTypes protectionTypes = defender.ProtectionTypes;
+            DamageTypes immunityTypes = defender.ImmunityTypes;
             DamageTypes damageTypes = GetDamageTypesRangedAttack(attacker.AbilityOwner);
             int damage = GetDamageRangedAttack(attacker.AbilityOwner);
             int defense = defender.GetDefense();

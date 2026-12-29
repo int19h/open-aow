@@ -19,8 +19,8 @@ public sealed partial class CombatScanner(UIContext ui) : UIModule(ui)
         {
             Scanner.SetTWidth(UI.MapWindow.MapViewer.SceneWidth / 32);
             Scanner.SetTHeight(UI.MapWindow.MapViewer.SceneHeight / 32);
-            Scanner.SetTLeft((UI.MapWindow.MapViewer.SceneX / 32) - 6);
-            Scanner.SetTTop((UI.MapWindow.MapViewer.SceneY / 32) - 6);
+            Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
+            Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
         }
     }
 

@@ -44,7 +44,7 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
     {
         UnitShowInfo info;
         // A unit that left the game while the window is open has nothing to show.
-        if (index < Event.GetCount() && Event[index] is { } unit)
+        if (index < Event.Count && Event[index] is { } unit)
         {
             Rect saveRectangle = lockedSurface.ClipRectangle;
             Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);
@@ -117,14 +117,7 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
     // AoWArenaDlg.pas:170
     public void U1Change(CheckBox sender, int slot)
     {
-        if (sender.Checked)
-        {
-            Event.SetSelection((Event.Selection | (1 << slot)).TruncateToByte());
-        }
-        else
-        {
-            Event.SetSelection(Event.Selection & ~(1 << slot));
-        }
+        Event.Selection = sender.Checked ? (Event.Selection | (1 << slot)).TruncateToByte() : Event.Selection & ~(1 << slot);
 
         Unit1CheckBox.Checked = (Event.Selection & 1) != 0;
         Unit2CheckBox.Checked = (Event.Selection & 0b0010) != 0;

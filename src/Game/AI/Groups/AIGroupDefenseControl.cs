@@ -11,29 +11,25 @@ public class AIGroupDefenseControl : AIGroupTask
     // AIGroup.pas:1807
     public AIGroupDefenseControl(CustomNode? owner) : base(owner)
     {
-        _selector = new GroupDefenseSelector(this);
+        Selector = new GroupDefenseSelector(this);
         // AIGroup.pas:1811. AoWEPACK.dpl 0x55739F70 holds 0x05 (Produce | OptimizeLocation).
-        _mode = Modes.Produce | Modes.OptimizeLocation;
+        Mode = Modes.Produce | Modes.OptimizeLocation;
         DefendMode = GroupDefendMode.Wait;
         Enter(Step.ChooseDefenders);
     }
 
-    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
-    private readonly GroupDefenseSelector _selector;
-
-    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
-    private readonly Modes _mode;
-
     public GroupDefendMode DefendMode { get; init; }
 
-    internal GroupDefenseSelector Selector => _selector;
+    [field: SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
+    internal GroupDefenseSelector Selector { get; }
 
-    internal Modes Mode => _mode;
+    [field: SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
+    internal Modes Mode { get; }
 
     // AIGroup.pas:1816
     public override void Dispose()
     {
-        _selector.Dispose();
+        Selector.Dispose();
         base.Dispose();
     }
 
@@ -56,10 +52,10 @@ public class AIGroupDefenseControl : AIGroupTask
             case Step.ChooseDefenders:
                 {
                     AIGroupControl aiGroupControl = GroupControl;
-                    _ = _selector.Execute(aiGroupControl.Group, aiGroupControl.Location.X, aiGroupControl.Location.Y, mapLevel: aiGroupControl.Location.MapLevel, units: null);
+                    _ = Selector.Execute(aiGroupControl.Group, aiGroupControl.Location.X, aiGroupControl.Location.Y, mapLevel: aiGroupControl.Location.MapLevel, units: null);
                 }
 
-                if (_selector.Defenders.Count != 0)
+                if (Selector.Defenders.Count != 0)
                 {
                     switch (DefendMode)
                     {
@@ -70,22 +66,22 @@ public class AIGroupDefenseControl : AIGroupTask
                             };
                             {
                                 AIGroupControl aiGroupControl = GroupControl;
-                                _ = _selector.GetDefenders(aiGroupControl.Group.Player, aiGroupControl.Location.X, aiGroupControl.Location.Y, mapLevel: aiGroupControl.Location.MapLevel, units);
+                                _ = Selector.GetDefenders(aiGroupControl.Group.Player, aiGroupControl.Location.X, aiGroupControl.Location.Y, mapLevel: aiGroupControl.Location.MapLevel, units);
                             }
 
                             int index = units.IndexOfBehavior(GroupBehavior.Passive);
                             AIGroup group;
                             if (index == -1)
                             {
-                                group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(GroupControl.Group.Player, relation: GroupControl.Group.IndependentRelation, behavior: GroupBehavior.Passive);
-                                _ = group.AddUnits(_selector.Defenders.Units);
+                                group = Engine.StrategicMap.AIGroupManager.CreateGroup(GroupControl.Group.Player, relation: GroupControl.Group.IndependentRelation, behavior: GroupBehavior.Passive);
+                                _ = group.AddUnits(Selector.Defenders.Units);
                                 _ = group.SetupTarget(GroupControl.Location, movePoints: 0, targetType: AIGroupTargetStatus.None, mode: 2, targetTransporter: null, gold: 0, mana: 0);
                             }
                             else
                             {
                                 // The list found the unit by the behavior of its group.
                                 group = units.GetUnit(index).Group!;
-                                _ = group.AddUnits(_selector.Defenders.Units);
+                                _ = group.AddUnits(Selector.Defenders.Units);
                             }
 
                             units.Dispose();
@@ -93,7 +89,7 @@ public class AIGroupDefenseControl : AIGroupTask
                             break;
                         case GroupDefendMode.Wait:
                             GroupControl.Done();
-                            if (_mode.Contains(Modes.Produce))
+                            if (Mode.Contains(Modes.Produce))
                             {
                                 Enter(Step.Finish);
                             }

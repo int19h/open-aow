@@ -13,7 +13,7 @@ public partial class WaterNode(CustomNode? owner) : ProductionPlace(owner)
     public new const int ClassId = 132_275;
 
     // WaterNode.pas:40
-    public override MagicSphere GetMagicSphere() => MagicSphere.Water;
+    public override MagicSphere MagicSphere => MagicSphere.Water;
 
     public new class Resource : ProductionPlaceResource
     {
@@ -32,7 +32,7 @@ public partial class WaterNode(CustomNode? owner) : ProductionPlace(owner)
         public override int ResourceUserClassId() => WaterNode.ClassId;
 
         // WaterNode.pas:52
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_waterNodeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_waterNodeText);
 
         private static readonly string s_waterNodeText = "Water Node";
 

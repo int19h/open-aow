@@ -28,13 +28,13 @@ public class TutorialMessageEvent(CustomNode? owner) : FlagEvent(owner)
     // FlagEvents.pas:256
     public override bool Trigger(PlayerId? player)
     {
-        if (GetEngine().StrategicMap.SeatedPlayer == player)
+        if (Engine.StrategicMap.SeatedPlayer == player)
         {
             TutorialMessageEventLog log = new(null, holder: CreationHolder());
             string text = _message.Text;
             log.Message.Text = text;
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             strategicMap.TriggerExecuteEventLog(log, isImmediate: TriggerMode == FlagEventTriggerMode.Instant, done: null);
         }
 
@@ -50,7 +50,7 @@ public class TutorialMessageEvent(CustomNode? owner) : FlagEvent(owner)
         public override int ResourceUserClassId() => TutorialMessageEvent.ClassId;
 
         // FlagEvents.pas:274
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_tutorialMessageEventText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_tutorialMessageEventText);
 
         private static readonly string s_tutorialMessageEventText = "Tutorial Message Event";
     }

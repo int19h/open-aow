@@ -64,7 +64,7 @@ public sealed class AIGroupMembershipRule : InvariantRule
 
         if (world.GroupManager is AIGroupManager manager)
         {
-            int count = manager.GetCount();
+            int count = manager.Count;
             for (int i = 0; i < count; i++)
             {
                 EngineObject? child = manager.GetChild(i);
@@ -83,7 +83,7 @@ public sealed class AIGroupMembershipRule : InvariantRule
                 continue;
             }
 
-            int count = group.GetCount();
+            int count = group.Count;
             for (int i = 0; i < count; i++)
             {
                 EngineObject? child = group.GetChild(i);

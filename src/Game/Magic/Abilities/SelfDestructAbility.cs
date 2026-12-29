@@ -12,7 +12,7 @@ public class SelfDestructAbility : TouchAbility
     public SelfDestructAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.SelfDestruct)
     {
         AbilityType = AbilityType.Combat;
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_selfDestructText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_selfDestructText);
         SelectionTypes = AbilitySelectionTypes.Unit;
     }
 
@@ -40,8 +40,8 @@ public class SelfDestructAbility : TouchAbility
             int hitPoints = defender.GetHitPoints();
             int defense = defender.GetDefense();
             int resistance = defender.GetResistance();
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
-            DamageTypes protectionTypes = defender.GetProtectionTypes();
+            DamageTypes immunityTypes = defender.ImmunityTypes;
+            DamageTypes protectionTypes = defender.ProtectionTypes;
             return AbilityRules.StatisticsToLimitedDamageValue(8, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes);
         }
         else
@@ -58,13 +58,13 @@ public class SelfDestructAbility : TouchAbility
             int hitPoints = defender.GetHitPoints();
             int defense = defender.GetDefense();
             int resistance = defender.GetResistance();
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
-            DamageTypes protectionTypes = defender.GetProtectionTypes();
+            DamageTypes immunityTypes = defender.ImmunityTypes;
+            DamageTypes protectionTypes = defender.ProtectionTypes;
             int attackerHitPoints = attacker.GetHitPoints();
             return new AbilityDamageValues(
                 DamageTypes: DamageTypes.Fire | DamageTypes.Wall,
                 SourceDamage: AbilityRules.StatisticsToLimitedDamageValue(8, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes),
-                SourceCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.GetProtectionTypes(), immunityTypes: defender.GetImmunityTypes(), damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall),
+                SourceCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.ProtectionTypes, immunityTypes: defender.ImmunityTypes, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall),
                 TargetDamage: attackerHitPoints * 100,
                 TargetCost: attacker.GetHitPoints());
         }
@@ -86,13 +86,13 @@ public class SelfDestructAbility : TouchAbility
             int hitPoints = defender.HitPoints;
             int defense = defender.GetDefense();
             int resistance = defender.GetResistance();
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
-            DamageTypes protectionTypes = defender.GetProtectionTypes();
+            DamageTypes immunityTypes = defender.ImmunityTypes;
+            DamageTypes protectionTypes = defender.ProtectionTypes;
             int attackerHitPoints = attacker.HitPoints;
             return new AbilityDamageValues(
                 DamageTypes: DamageTypes.Fire | DamageTypes.Wall,
                 SourceDamage: AbilityRules.StatisticsToLimitedDamageValue(8, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes),
-                SourceCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.GetProtectionTypes(), immunityTypes: defender.GetImmunityTypes(), damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall),
+                SourceCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.ProtectionTypes, immunityTypes: defender.ImmunityTypes, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall),
                 TargetDamage: attackerHitPoints * 100,
                 TargetCost: attacker.HitPoints);
         }

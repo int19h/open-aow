@@ -83,10 +83,10 @@ public sealed class MissingSubject636Tests
     {
         using InvariantFlowTests.InstalledSession session = new();
         StrategicMap map = session.Map;
-        Spell spell = map.GetEngine().GamePack.SpellControl[SpellId.FromName(spellName)!.Value];
+        Spell spell = map.Engine.GamePack.SpellControl[SpellId.FromName(spellName)!.Value];
         Hero caster = map.Players.GetPlayers(PlayerId.Player1).Leader!;
         map.SeatedPlayer = PlayerId.Player1;
-        for (int i = map.HeroControl.GetCount() - 1; i >= 0; i--)
+        for (int i = map.HeroControl.Count - 1; i >= 0; i--)
         {
             Hero listed = map.HeroControl[i];
             if (listed != caster && listed is not Leader)
@@ -96,7 +96,7 @@ public sealed class MissingSubject636Tests
         }
 
         // One of these comes. The random generator of the map takes it.
-        Hero[] heroes = [.. Enumerable.Range(0, count: map.HeroControl.GetCount()).Select(index => map.HeroControl[index]).Where(listed => listed != caster && listed is not Leader)];
+        Hero[] heroes = [.. Enumerable.Range(0, count: map.HeroControl.Count).Select(index => map.HeroControl[index]).Where(listed => listed != caster && listed is not Leader)];
         SetProperty(map.Players.GetPlayers(PlayerId.Player1), name: nameof(Player.BaseHeroJoinLevel), value: 100);
         if (spellName == "CallHero")
         {
@@ -107,7 +107,7 @@ public sealed class MissingSubject636Tests
         map.SynchronizeBegin();
         List<string> shown = [];
         map.ShowingMessage += (_, e) => shown.Add(e.Info.Text);
-        MapCoordinate location = caster.GetLocation();
+        MapCoordinate location = caster.Location;
         MapLevel level = map.MapContainer.GetMapLevel(location.MapLevel);
         List<(MapField Field, int Terrain)> terrains = [];
         for (int y = 0; y < level.Height; y++)
@@ -122,7 +122,7 @@ public sealed class MissingSubject636Tests
 
         PlayerMagicControl magic = map.Players.GetPlayers(PlayerId.Player1).MagicControl;
         magic.SetMana(1_000);
-        SpellTokenEvent spellEvent = new(null) { Holder = map.GetEngine() };
+        SpellTokenEvent spellEvent = new(null) { Holder = map.Engine };
         spellEvent.Initialize(spell.SpellId, playerIndex: PlayerId.Player1, sourceId: caster.UnitId, mana: spell.BaseManaCost);
 
         Verdict verdict = spell.CanActivate(caster);

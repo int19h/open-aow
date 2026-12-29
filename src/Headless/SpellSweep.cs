@@ -99,8 +99,8 @@ internal static partial class SpellSweep
                 return;
             }
 
-            MapCoordinate casterLocation = hero.GetLocation();
-            Line($"caster player={PlayerIdExtensions.ToOriginal(player.PlayerIndex).ToString(CultureInfo.InvariantCulture)} points={hero.GetCastingPoints().ToString(CultureInfo.InvariantCulture)} max={hero.GetCastingPointsMax().ToString(CultureInfo.InvariantCulture)} mode={map.PlayMode} day={map.Day.ToString(CultureInfo.InvariantCulture)} seats={map.TurnOrder.Count.ToString(CultureInfo.InvariantCulture)} x={casterLocation.X.ToString(CultureInfo.InvariantCulture)} y={casterLocation.Y.ToString(CultureInfo.InvariantCulture)} level={casterLocation.MapLevel.ToString(CultureInfo.InvariantCulture)} name={OneLine(hero.HeroName)}");
+            MapCoordinate casterLocation = hero.Location;
+            Line($"caster player={PlayerIdExtensions.ToOriginal(player.PlayerIndex).ToString(CultureInfo.InvariantCulture)} points={hero.CastingPoints.ToString(CultureInfo.InvariantCulture)} max={hero.GetCastingPointsMax().ToString(CultureInfo.InvariantCulture)} mode={map.PlayMode} day={map.Day.ToString(CultureInfo.InvariantCulture)} seats={map.TurnOrder.Count.ToString(CultureInfo.InvariantCulture)} x={casterLocation.X.ToString(CultureInfo.InvariantCulture)} y={casterLocation.Y.ToString(CultureInfo.InvariantCulture)} level={casterLocation.MapLevel.ToString(CultureInfo.InvariantCulture)} name={OneLine(hero.HeroName)}");
             Settle(map, player: player);
             int mana = ManaBudget(map);
             for (int index = fromIndex; index < casts.Count; index++)
@@ -227,7 +227,7 @@ internal static partial class SpellSweep
 
         PrepareSubject(map, player: player, hero: hero, entry: entry);
         int cost = hero.CastingMana(entry.Spell);
-        bool channels = cost > hero.GetCastingPoints();
+        bool channels = cost > hero.CastingPoints;
         EffectDigest before = default;
         int manaBefore = 0;
         if (!channels)
@@ -251,12 +251,12 @@ internal static partial class SpellSweep
                 Drain(map, player: player);
             }
 
-            bool started = hero.GetCastingSpellId() == entry.Spell.SpellId;
+            bool started = hero.CastingSpellId == entry.Spell.SpellId;
             bool ready = started && CompleteChannel(map, hero: hero, spellId: entry.Spell.SpellId);
             if (!ready)
             {
                 string channelReason = started ? "channel turn cap" : "channel did not start";
-                Line($"halt index={entry.Index.ToString(CultureInfo.InvariantCulture)} id={Id(entry)} kind={entry.Kind} cost={cost.ToString(CultureInfo.InvariantCulture)} points={hero.GetCastingPoints().ToString(CultureInfo.InvariantCulture)} casting={CastingId(hero).ToString(CultureInfo.InvariantCulture)} progress={hero.CastingManaValue.ToString(CultureInfo.InvariantCulture)} day={map.Day.ToString(CultureInfo.InvariantCulture)} mode={map.PlayMode} reason={channelReason} name={OneLine(entry.Spell.SpellName)}");
+                Line($"halt index={entry.Index.ToString(CultureInfo.InvariantCulture)} id={Id(entry)} kind={entry.Kind} cost={cost.ToString(CultureInfo.InvariantCulture)} points={hero.CastingPoints.ToString(CultureInfo.InvariantCulture)} casting={CastingId(hero).ToString(CultureInfo.InvariantCulture)} progress={hero.CastingManaValue.ToString(CultureInfo.InvariantCulture)} day={map.Day.ToString(CultureInfo.InvariantCulture)} mode={map.PlayMode} reason={channelReason} name={OneLine(entry.Spell.SpellName)}");
                 before = Digest(map);
                 manaBefore = ManaTotal(map);
                 FinishCast(map, hero: hero, entry: entry, watch: watch, castWatch: castWatch, before: before, manaBefore: manaBefore, cost: cost, alreadyHalted: true);
@@ -335,7 +335,7 @@ internal static partial class SpellSweep
 
         public void Force(int seed)
         {
-            _savedSeeds = (map.GetEngine().Random.Seed, map.DefendersSeed);
+            _savedSeeds = (map.Engine.Random.Seed, map.DefendersSeed);
             ApplyCombatRollSeed(map, seed: seed);
         }
 
@@ -453,7 +453,7 @@ internal static partial class SpellSweep
 
     private static MapCoordinate CasterHome(SpellSweepPlayerInput input, Hero hero)
     {
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         if (location.MapLevel >= 0)
         {
             input.CasterHome = location;
@@ -482,7 +482,7 @@ internal static partial class SpellSweep
     {
         Player? caster = map.Players.GetPlayers(hero.Player);
         Player? foreign = caster is null ? null : ForeignPlayer(map, player: caster);
-        MapCoordinate origin = hero.GetLocation();
+        MapCoordinate origin = hero.Location;
         if (foreign is null || origin.MapLevel < 0)
         {
             return;
@@ -560,7 +560,7 @@ internal static partial class SpellSweep
             return;
         }
 
-        Line($"no-target index={entry.Index.ToString(CultureInfo.InvariantCulture)} id={Id(entry)} kind={entry.Kind} ms={watch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture)} cost={cost.ToString(CultureInfo.InvariantCulture)} points={hero.GetCastingPoints().ToString(CultureInfo.InvariantCulture)} casting={CastingId(hero).ToString(CultureInfo.InvariantCulture)} reason={OneLine(reason)} name={OneLine(entry.Spell.SpellName)}");
+        Line($"no-target index={entry.Index.ToString(CultureInfo.InvariantCulture)} id={Id(entry)} kind={entry.Kind} ms={watch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture)} cost={cost.ToString(CultureInfo.InvariantCulture)} points={hero.CastingPoints.ToString(CultureInfo.InvariantCulture)} casting={CastingId(hero).ToString(CultureInfo.InvariantCulture)} reason={OneLine(reason)} name={OneLine(entry.Spell.SpellName)}");
     }
 
     private static void FinishCast(StrategicMap map, Hero hero, CastEntry entry, Stopwatch watch, CastWatch castWatch, EffectDigest before, int manaBefore, int cost, bool alreadyHalted = false, int? tries = null)
@@ -585,7 +585,7 @@ internal static partial class SpellSweep
             return;
         }
 
-        Line($"end index={entry.Index.ToString(CultureInfo.InvariantCulture)} id={Id(entry)} kind={entry.Kind} ms={watch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture)} effect={effect}{triesText} changed={ChangedFields(before, after: after)} cost={cost.ToString(CultureInfo.InvariantCulture)} points={hero.GetCastingPoints().ToString(CultureInfo.InvariantCulture)} casting={CastingId(hero).ToString(CultureInfo.InvariantCulture)} spent={spent.ToString(CultureInfo.InvariantCulture)} name={OneLine(entry.Spell.SpellName)}");
+        Line($"end index={entry.Index.ToString(CultureInfo.InvariantCulture)} id={Id(entry)} kind={entry.Kind} ms={watch.ElapsedMilliseconds.ToString(CultureInfo.InvariantCulture)} effect={effect}{triesText} changed={ChangedFields(before, after: after)} cost={cost.ToString(CultureInfo.InvariantCulture)} points={hero.CastingPoints.ToString(CultureInfo.InvariantCulture)} casting={CastingId(hero).ToString(CultureInfo.InvariantCulture)} spent={spent.ToString(CultureInfo.InvariantCulture)} name={OneLine(entry.Spell.SpellName)}");
     }
 
     private static void ReportThrow(CastEntry entry, Stopwatch watch, List<Exception> errors, CastWatch? recordedWatch = null)
@@ -611,9 +611,9 @@ internal static partial class SpellSweep
             return;
         }
 
-        int points = hero.GetCastingPoints();
+        int points = hero.CastingPoints;
         int casting = CastingId(hero);
-        if (hero.GetCastingSpellId() == entry.Spell.SpellId)
+        if (hero.CastingSpellId == entry.Spell.SpellId)
         {
             Line($"halt index={entry.Index.ToString(CultureInfo.InvariantCulture)} id={Id(entry)} kind={entry.Kind} cost={cost.ToString(CultureInfo.InvariantCulture)} points={points.ToString(CultureInfo.InvariantCulture)} casting={casting.ToString(CultureInfo.InvariantCulture)} reason=still casting name={OneLine(entry.Spell.SpellName)}");
             return;
@@ -694,7 +694,7 @@ internal static partial class SpellSweep
     // Expand returns false only when the stored level equals the max. Stay at or below that max here.
     private static void RaiseToCastingMax(AbilityOwner owner)
     {
-        int maxLevel = owner.GetEngine()?.GamePack.AbilityControl[AbilityId.SpellCasting] is SpellCastingAbility casting
+        int maxLevel = owner.Engine?.GamePack.AbilityControl[AbilityId.SpellCasting] is SpellCastingAbility casting
             ? casting.MaxLevel
             : 5;
         int attemptCount = 0;
@@ -710,7 +710,7 @@ internal static partial class SpellSweep
     // The casting button runs once the channel is ready. End the current player's turn, the same token the button and the AI use, until that happens.
     private static bool CompleteChannel(StrategicMap map, Hero hero, SpellId spellId)
     {
-        if (hero.GetCastingSpellId() == spellId && hero.CastingReady())
+        if (hero.CastingSpellId == spellId && hero.CastingReady())
         {
             return true;
         }
@@ -719,7 +719,7 @@ internal static partial class SpellSweep
         int idleCount = 0;
         int casterTurnCount = 0;
         int seatCount = map.TurnOrder.Count > 0 ? map.TurnOrder.Count : map.Players.Count;
-        while (hero.GetCastingSpellId() == spellId && !hero.CastingReady() && casterTurnCount < ChannelTurnCap)
+        while (hero.CastingSpellId == spellId && !hero.CastingReady() && casterTurnCount < ChannelTurnCap)
         {
             if (map.CurrentPlayer is not PlayerId current || !EnqueueEndTurn(map, player: current))
             {
@@ -727,7 +727,7 @@ internal static partial class SpellSweep
             }
 
             DrainPlayer(map, player: current);
-            if (hero.GetCastingSpellId() != spellId)
+            if (hero.CastingSpellId != spellId)
             {
                 return false;
             }
@@ -747,7 +747,7 @@ internal static partial class SpellSweep
             }
         }
 
-        return hero.GetCastingSpellId() == spellId && hero.CastingReady();
+        return hero.CastingSpellId == spellId && hero.CastingReady();
     }
 
     private static bool EnqueueEndTurn(StrategicMap map, PlayerId player)
@@ -770,7 +770,7 @@ internal static partial class SpellSweep
         return true;
     }
 
-    private static int CastingId(Hero hero) => hero.GetCastingSpellId() is SpellId spellId ? spellId.Value : -1;
+    private static int CastingId(Hero hero) => hero.CastingSpellId is SpellId spellId ? spellId.Value : -1;
 
     private static int ManaTotal(StrategicMap map)
     {
@@ -817,7 +817,7 @@ internal static partial class SpellSweep
 
     private static bool Promised(Spell spell, bool tactical)
     {
-        if (!spell.Enabled)
+        if (!spell.IsEnabled)
         {
             return false;
         }
@@ -889,7 +889,7 @@ internal static partial class SpellSweep
 
     private static void ApplyCombatRollSeed(StrategicMap map, int seed)
     {
-        map.GetEngine().Random.Seed = seed;
+        map.Engine.Random.Seed = seed;
         map.DefendersSeed = seed;
     }
 
@@ -925,7 +925,7 @@ internal static partial class SpellSweep
         TokenExecutor executor = Tokens(map).TokenExecutor;
         bool held = executor.HoldTokenControl;
         executor.HoldTokenControl = true;
-        int savedSeed = map.GetEngine().Random.Seed;
+        int savedSeed = map.Engine.Random.Seed;
         int savedDefendersSeed = map.DefendersSeed;
         bool holdDefenders = forceRebellion || forceTokenRoll;
         int savedViewX = 0;
@@ -959,7 +959,7 @@ internal static partial class SpellSweep
             {
                 if (forceDamageCrit)
                 {
-                    map.GetEngine().Random.Seed = 29;
+                    map.Engine.Random.Seed = 29;
                 }
 
                 if (holdDefenders)
@@ -999,7 +999,7 @@ internal static partial class SpellSweep
             // Either force writes RandSeed. The saved value comes back on both paths, with the defenders seed on its own path.
             if (forceDamageCrit || holdDefenders)
             {
-                map.GetEngine().Random.Seed = savedSeed;
+                map.Engine.Random.Seed = savedSeed;
             }
 
             if (holdDefenders)
@@ -1285,7 +1285,7 @@ internal static partial class SpellSweep
             }
         }
 
-        Line($"footing moves={hero.Moves.ToString(CultureInfo.InvariantCulture)} mask={((byte)hero.GetMoveTypes()).ToString(CultureInfo.InvariantCulture)} member={(member ? "yes" : "no")} units={casterArmy.Units.Count.ToString(CultureInfo.InvariantCulture)} enemy={enemy.Location.X.ToString(CultureInfo.InvariantCulture)},{enemy.Location.Y.ToString(CultureInfo.InvariantCulture)} terrain={terrain.ToString(CultureInfo.InvariantCulture)} overlay={overlay.ToString(CultureInfo.InvariantCulture)} valid={(hero.ValidTerrain(terrain, overlayType: overlay) ? "yes" : "no")} relation={casterArmy.IndependentRelation.ToString(CultureInfo.InvariantCulture)}");
+        Line($"footing moves={hero.Moves.ToString(CultureInfo.InvariantCulture)} mask={((byte)hero.MoveTypes).ToString(CultureInfo.InvariantCulture)} member={(member ? "yes" : "no")} units={casterArmy.Units.Count.ToString(CultureInfo.InvariantCulture)} enemy={enemy.Location.X.ToString(CultureInfo.InvariantCulture)},{enemy.Location.Y.ToString(CultureInfo.InvariantCulture)} terrain={terrain.ToString(CultureInfo.InvariantCulture)} overlay={overlay.ToString(CultureInfo.InvariantCulture)} valid={(hero.ValidTerrain(terrain, overlayType: overlay) ? "yes" : "no")} relation={casterArmy.IndependentRelation.ToString(CultureInfo.InvariantCulture)}");
     }
 
     // Dispel looks at another unit's foreign enchantment. Remedy and Healing Water look at a wounded friend.
@@ -1378,7 +1378,7 @@ internal static partial class SpellSweep
             return null;
         }
 
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not CombatUnit unit
                 || ReferenceEquals(unit, source)
@@ -1404,7 +1404,7 @@ internal static partial class SpellSweep
             return;
         }
 
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is CombatUnit unit && unit.Troop is Troop troop && unit.Side != source.Side && unit.Side != CombatSideIndex.Neutral)
             {
@@ -1449,7 +1449,7 @@ internal static partial class SpellSweep
         }
 
         TacticalBattleUnit? spare = null;
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not TacticalBattleUnit unit || ReferenceEquals(unit, source))
             {
@@ -1461,7 +1461,7 @@ internal static partial class SpellSweep
                 || unit.Side == CombatSideIndex.Neutral
                 || unit.UnitHexSprite is null
                 || unit.Troop is not Troop troop
-                || troop.GetUnitType() == UnitType.Machine
+                || troop.UnitType == UnitType.Machine
                 || unit.GetAbilityEnabled(AbilityId.Decay))
             {
                 continue;
@@ -1479,7 +1479,7 @@ internal static partial class SpellSweep
         // ExecuteDamage rejects a value of 50 or more. Repeat a legal blow until the unit dies.
         // The killing blow places the corpse sprite. DestroyObject leaves the unit sprite and no corpse.
         int guard = 0;
-        while (spare.GetEnabled() && spare.HitPoints > 0 && guard < 40)
+        while (spare.IsEnabled && spare.HitPoints > 0 && guard < 40)
         {
             int blow = spare.HitPoints;
             if (blow > 49)
@@ -1491,7 +1491,7 @@ internal static partial class SpellSweep
             guard++;
         }
 
-        return spare.GetEnabled() && spare.HitPoints > 0
+        return spare.IsEnabled && spare.HitPoints > 0
             ? "the blow left the unit alive"
             : CorpseHexState(map, unit: spare);
     }
@@ -1532,14 +1532,14 @@ internal static partial class SpellSweep
             return;
         }
 
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not CombatUnit unit || ReferenceEquals(unit, source) || unit.Side != source.Side || unit.Troop is not Troop troop)
             {
                 continue;
             }
 
-            if (troop.GetHits() > 1 && troop.GetHitPoints() == troop.GetHits())
+            if (troop.Hits > 1 && troop.GetHitPoints() == troop.Hits)
             {
                 troop.SetHitPoints(1);
             }
@@ -1583,7 +1583,7 @@ internal static partial class SpellSweep
     // A free dirt hex away from the hero, and null when the level has none.
     private static MapCoordinate? FindParkHex(StrategicMap map, Hero hero)
     {
-        MapCoordinate origin = hero.GetLocation();
+        MapCoordinate origin = hero.Location;
         MapLevel mapLevel = Container(map).GetMapLevel(origin.MapLevel);
         for (int y = 0; y < mapLevel.Height; y++)
         {
@@ -1673,7 +1673,7 @@ internal static partial class SpellSweep
             unit.EndCreationHold();
         }
 
-        if (added && wound && unit.GetHits() > 1)
+        if (added && wound && unit.Hits > 1)
         {
             unit.SetHitPoints(1);
         }
@@ -1710,7 +1710,7 @@ internal static partial class SpellSweep
             return;
         }
 
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not CombatUnit unit
                 || ReferenceEquals(unit, source)
@@ -1732,7 +1732,7 @@ internal static partial class SpellSweep
 
     private static void ClearCombatEnchantedBit(Battle battle)
     {
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is CombatUnit unit && unit.Troop is Troop troop)
             {
@@ -1749,7 +1749,7 @@ internal static partial class SpellSweep
             return;
         }
 
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not CombatUnit unit
                 || ReferenceEquals(unit, source)
@@ -1823,7 +1823,7 @@ internal static partial class SpellSweep
 
     private static CombatParty? DefenderParty(Battle battle, TacticalBattleUnit caster)
     {
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not TacticalBattleUnit unit
                 || unit.Side == caster.Side
@@ -1841,7 +1841,7 @@ internal static partial class SpellSweep
     private static int NextPartySlot(Battle battle, byte partyPosition)
     {
         int slot = 0;
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not CombatUnit unit || unit.Position >>> 4 != partyPosition)
             {
@@ -1860,13 +1860,13 @@ internal static partial class SpellSweep
 
     private static bool HasLivingEnemySprite(Battle battle, TacticalBattleUnit caster)
     {
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is TacticalBattleUnit unit
                 && !ReferenceEquals(unit, caster)
                 && unit.Side != caster.Side
                 && unit.Side != CombatSideIndex.Neutral
-                && unit.GetEnabled()
+                && unit.IsEnabled
                 && unit.UnitHexSprite is not null)
             {
                 return true;
@@ -1893,7 +1893,7 @@ internal static partial class SpellSweep
         int originX = sourceSprite.HexX;
         int originY = sourceSprite.HexY;
         int neighborIndex = 0;
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not TacticalBattleUnit unit || ReferenceEquals(unit, source))
             {
@@ -1910,9 +1910,9 @@ internal static partial class SpellSweep
                 continue;
             }
 
-            if (heal && unit.Troop is Troop troop && troop.GetHits() > 0 && troop.GetHitPoints() < troop.GetHits())
+            if (heal && unit.Troop is Troop troop && troop.Hits > 0 && troop.GetHitPoints() < troop.Hits)
             {
-                troop.SetHitPoints((sbyte)troop.GetHits());
+                troop.SetHitPoints((sbyte)troop.Hits);
             }
 
             if (unit.UnitHexSprite is not { } sprite)
@@ -1976,7 +1976,7 @@ internal static partial class SpellSweep
 
     private static CombatUnit? FindCasterUnit(Battle battle, Hero hero)
     {
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is CombatUnit unit && ReferenceEquals(unit.Troop, hero))
             {
@@ -2098,7 +2098,7 @@ internal static partial class SpellSweep
     // a water hex, a neighboring enemy and a razed city beside a standing enemy city.
     private static void PrepareArena(StrategicMap map, Player player, Hero hero)
     {
-        if (hero.GetHits() > 1)
+        if (hero.Hits > 1)
         {
             hero.SetHitPoints(1);
         }
@@ -2112,7 +2112,7 @@ internal static partial class SpellSweep
             enchantment.SetSource(foreign.PlayerIndex);
         }
 
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         List<MapCoordinate> neighbors = EmptyNeighbors(map, origin: location);
         bool placed = false;
         if (neighbors.Count > 0 && foreign is not null)
@@ -2317,7 +2317,7 @@ internal static partial class SpellSweep
             walk.Advance();
         }
 
-        if (!opened && hero.GetHits() > 1)
+        if (!opened && hero.Hits > 1)
         {
             hero.SetHitPoints(1);
         }
@@ -2326,7 +2326,7 @@ internal static partial class SpellSweep
     // Bird's View explores a radius 14 disk. Reveal already set those bits, so the disk is cleared before the before digest.
     private static void ClearCasterExplored(StrategicMap map, Player player, Hero hero)
     {
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         if (location.MapLevel < 0)
         {
             return;
@@ -2369,7 +2369,7 @@ internal static partial class SpellSweep
             return;
         }
 
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         if (location.MapLevel < 0)
         {
             return;
@@ -2499,7 +2499,7 @@ internal static partial class SpellSweep
         int levelCap = player.BaseHeroJoinLevel + 2;
         Hero? unplaced = null;
         Hero? placed = null;
-        for (int i = 0; i < control.GetCount(); i++)
+        for (int i = 0; i < control.Count; i++)
         {
             Hero candidate = control[i];
             if (ReferenceEquals(candidate, caster) || candidate is Leader || candidate.GetLevel() > levelCap)
@@ -2578,7 +2578,7 @@ internal static partial class SpellSweep
         for (int i = 0; i < resources.Count; i++)
         {
             UnitResource? resource = resources[i];
-            if (resource is null || resource.Champion || resource.Hits < 2 || resource.GetMoveTypes().Contains(MoveTypes.Flying))
+            if (resource is null || resource.Champion || resource.Hits < 2 || resource.MoveTypes.Contains(MoveTypes.Flying))
             {
                 continue;
             }
@@ -2604,7 +2604,7 @@ internal static partial class SpellSweep
 
         for (int i = 0; i < party.Units.Count; i++)
         {
-            if (party.Units.GetUnit(i) is not Troop troop || troop.GetMoveTypes().Contains(MoveTypes.Flying))
+            if (party.Units.GetUnit(i) is not Troop troop || troop.MoveTypes.Contains(MoveTypes.Flying))
             {
                 continue;
             }
@@ -2760,7 +2760,7 @@ internal static partial class SpellSweep
     // Dispel on the map accepts only a friendly party, and only a unit that still carries a foreign enchantment.
     private static void EnsureDispellableFriend(StrategicMap map, Hero hero)
     {
-        MapCoordinate origin = hero.GetLocation();
+        MapCoordinate origin = hero.Location;
         if (origin.MapLevel < 0)
         {
             return;
@@ -2816,7 +2816,7 @@ internal static partial class SpellSweep
         for (int i = 0; i < cities.Count; i++)
         {
             City city = cities[i];
-            if (city.GetRazed() || city.Player is null || city.Player == hero.Player)
+            if (city.IsRazed || city.Player is null || city.Player == hero.Player)
             {
                 continue;
             }
@@ -2864,7 +2864,7 @@ internal static partial class SpellSweep
 
     private static MapCoordinate? FindFirstRangeHex(StrategicMap map, Hero hero, int range)
     {
-        MapCoordinate origin = hero.GetLocation();
+        MapCoordinate origin = hero.Location;
         if (origin.MapLevel < 0)
         {
             return null;
@@ -2912,20 +2912,20 @@ internal static partial class SpellSweep
         bool wantsWound = spell.SpellId == SpellId.Remedy || spell.SpellId == SpellId.HealingWater;
         if (wantsWound)
         {
-            if (hero.GetHits() > 1 && hero.GetHitPoints() == hero.GetHits())
+            if (hero.Hits > 1 && hero.GetHitPoints() == hero.Hits)
             {
                 hero.SetHitPoints(1);
             }
         }
-        else if (hero.GetHitPoints() < hero.GetHits())
+        else if (hero.GetHitPoints() < hero.Hits)
         {
-            hero.SetHitPoints((sbyte)hero.GetHits());
+            hero.SetHitPoints((sbyte)hero.Hits);
         }
     }
 
     private static void EnsureWater(StrategicMap map, Hero hero)
     {
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         if (location.MapLevel < 0)
         {
             return;
@@ -2980,7 +2980,7 @@ internal static partial class SpellSweep
                 for (int i = 0; i < cities.Count; i++)
                 {
                     City city = cities[i];
-                    if (city.GetRazed() || city.Player == hero.Player)
+                    if (city.IsRazed || city.Player == hero.Player)
                     {
                         continue;
                     }
@@ -3043,7 +3043,7 @@ internal static partial class SpellSweep
 
         foreach (City city in cities)
         {
-            if (city.GetRazed() || city.Player == hero.Player)
+            if (city.IsRazed || city.Player == hero.Player)
             {
                 continue;
             }
@@ -3059,13 +3059,13 @@ internal static partial class SpellSweep
     }
 
     private static bool OwnedEnemy(City city, Hero hero)
-        => !city.GetRazed() && city.Player is not null && city.Player != hero.Player && city.Player != PlayerId.Independent;
+        => !city.IsRazed && city.Player is not null && city.Player != hero.Player && city.Player != PlayerId.Independent;
 
-    private static bool RazedEnemy(City city, Hero hero) => city.GetRazed() && city.Player != hero.Player;
+    private static bool RazedEnemy(City city, Hero hero) => city.IsRazed && city.Player != hero.Player;
 
     private static bool InSpellRange(Hero hero, City city)
     {
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         return location.MapLevel >= 0 && HexGeometry.DeltaHexToRadius(location.X, location.Y, city.HexX, city.HexY) <= 12;
     }
 
@@ -3186,7 +3186,7 @@ internal static partial class SpellSweep
 
     private static bool ArmyEntered(Battle battle, Army army)
     {
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not CombatUnit unit || unit.Troop is not Troop troop)
             {
@@ -3330,7 +3330,7 @@ internal static partial class SpellSweep
         int standingCount = 0;
         int razedCount = 0;
         int nearestDistance = -1;
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         List<City> cities = [];
         for (int y = 0; y < Container(map).Height; y++)
         {
@@ -3353,7 +3353,7 @@ internal static partial class SpellSweep
                     continue;
                 }
 
-                if (city.GetRazed())
+                if (city.IsRazed)
                 {
                     razedCount++;
                 }
@@ -3369,7 +3369,7 @@ internal static partial class SpellSweep
 
     private static void RazeSpareCity(StrategicMap map, Hero hero)
     {
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         List<City> standingCities = [];
         List<City> razedCities = [];
         for (int y = 0; y < Container(map).Height; y++)
@@ -3386,7 +3386,7 @@ internal static partial class SpellSweep
                     continue;
                 }
 
-                if (city.GetRazed())
+                if (city.IsRazed)
                 {
                     razedCities.Add(city);
                 }
@@ -3660,7 +3660,7 @@ internal static partial class SpellSweep
     {
         if (map.CurrentPlayer != player.PlayerIndex)
         {
-            map.SetCurrentPlayer(player.PlayerIndex);
+            map.CurrentPlayer = player.PlayerIndex;
         }
 
         if (map.SeatedPlayer != player.PlayerIndex)
@@ -3714,11 +3714,11 @@ internal static partial class SpellSweep
             return reason;
         }
 
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         int casting = hero.CastingSpellId is SpellId castingId ? castingId.Value : -1;
         return string.Create(
             CultureInfo.InvariantCulture,
-            handler: $"the spell did not accept the cast points={hero.GetCastingPoints()} max={hero.GetCastingPointsMax()} cost={hero.CastingMana(spell)} busy={player.GetBusy()} casting={casting} level={location.MapLevel}");
+            handler: $"the spell did not accept the cast points={hero.CastingPoints} max={hero.GetCastingPointsMax()} cost={hero.CastingMana(spell)} busy={player.IsBusy} casting={casting} level={location.MapLevel}");
     }
 
     private static void Reveal(StrategicMap map, Player player)
@@ -3779,7 +3779,7 @@ internal static partial class SpellSweep
             }
         }
 
-        int unitCount = Units(map).GetCount();
+        int unitCount = Units(map).Count;
         int hitPointTotal = 0;
         int abilityHash = 1;
         int statusHash = 1;
@@ -3802,7 +3802,7 @@ internal static partial class SpellSweep
             digest = MixContainerFields(digest, map, container: combatContainer);
             if (map.Combat is Battle battle)
             {
-                for (int i = 0; i < battle.CombatData.GetCount(); i++)
+                for (int i = 0; i < battle.CombatData.Count; i++)
                 {
                     CombatObject combatObject = battle.CombatData.GetObjects(i);
                     // A unit's points are already in the troop total. A wall keeps its own.
@@ -3830,7 +3830,7 @@ internal static partial class SpellSweep
         {
             int owner = city.Player is PlayerId ownerId ? PlayerIdExtensions.ToOriginal(ownerId) : -1;
             cityHash = unchecked((cityHash * 31) + owner);
-            cityHash = unchecked((cityHash * 31) + (city.GetRazed() ? 1 : 0));
+            cityHash = unchecked((cityHash * 31) + (city.IsRazed ? 1 : 0));
             cityHash = unchecked((cityHash * 31) + city.UpgradeLevel);
             cityHash = unchecked((cityHash * 31) + (int)city.Enchantments);
             cityHash = unchecked((cityHash * 31) + city.HexX);
@@ -4070,7 +4070,7 @@ internal static partial class SpellSweep
     }
 
     private static GameEngine Engine(StrategicMap map)
-        => map.GetEngine() ?? throw new InvalidOperationException("The spell sweep map has no engine.");
+        => map.Engine ?? throw new InvalidOperationException("The spell sweep map has no engine.");
 
     private static TokenManager Tokens(StrategicMap map)
         => map.TokenManager ?? throw new InvalidOperationException("The spell sweep map has no token manager.");

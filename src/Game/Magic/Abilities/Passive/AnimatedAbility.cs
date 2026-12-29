@@ -9,7 +9,7 @@ public class AnimatedAbility : AdjustableAbility
     // PassiveAb.pas:902
     public AnimatedAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Animated)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_animatedText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_animatedText);
         AbilityType = AbilityType.Handicap;
         SelectionTypes = AbilitySelectionTypes.None;
     }

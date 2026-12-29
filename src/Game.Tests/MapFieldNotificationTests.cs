@@ -27,11 +27,11 @@ public sealed class MapFieldNotificationTests
     {
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         public override int GetHitPoints() => 10;
 
-        public override int GetHits() => 10;
+        public override int Hits => 10;
 
         public override int GetDefense() => 2;
 
@@ -45,7 +45,7 @@ public sealed class MapFieldNotificationTests
 
         public override int GetTransportCapacity() => 0;
 
-        public override UnitType GetUnitType() => default;
+        public override UnitType UnitType => default;
 
         public override UnitSize UnitSize => default;
 
@@ -53,11 +53,11 @@ public sealed class MapFieldNotificationTests
 
         public override string GetName() => "MinimalUnit";
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
-        public override DamageTypes GetImmunityTypes() => immunities;
+        public override DamageTypes ImmunityTypes => immunities;
 
         public override int? GetRace() => null;
 

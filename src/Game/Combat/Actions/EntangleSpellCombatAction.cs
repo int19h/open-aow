@@ -19,7 +19,7 @@ public class EntangleSpellCombatAction(CustomNode? owner) : ExclusiveCombatSpell
             // The action names two objects of the battle, which keeps its objects until it ends.
             CombatObject source = combat.CombatData.FindId(SourceId)!;
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.Entangled].Expand(target.Troop);
+            _ = Engine.GamePack.AbilityControl[AbilityId.Entangled].Expand(target.Troop);
             UnitEnchantmentAbilityData? data = target.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.Entangled);
             data?.EnchantmentPlayerIndex = source.CombatPlayer;
         }

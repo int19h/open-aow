@@ -44,11 +44,12 @@ public sealed class PluginControl : EngineObject
             Sorted = true,
             OnChange = OnChange
         };
-        Engine = null;
+        EngineOrNull = null;
     }
 
     // Engine.pas:9269. Before the engine is set the control reaches it as any node does.
-    public override GameEngine GetEngine() => Engine ?? base.GetEngine();
+    public override GameEngine Engine => EngineOrNull ?? base.Engine;
+    public GameEngine? EngineOrNull { get; set; }
 
     // Engine.pas:9274
     public override ControlStyles GetControlStyle() => EngineServices.Stored | EngineServices.Shared;
@@ -64,6 +65,4 @@ public sealed class PluginControl : EngineObject
             persister.Lines(name: "UsedPlugins", lines: _usedPlugins);
         }
     }
-
-    public GameEngine? Engine { get; set; }
 }

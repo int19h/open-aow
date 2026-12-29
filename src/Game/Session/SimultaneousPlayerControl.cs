@@ -18,15 +18,15 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     // PlayerC.PAS:1343
     public override void NewDay()
     {
-        GetEngine().StrategicMap.Selection.UnselectLocation();
+        Engine.StrategicMap.Selection.UnselectLocation();
         base.NewDay();
-        for (int playerNumber = 0, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+        for (int playerNumber = 0, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             NewTurn(PlayerId.FromOriginal((sbyte)playerNumber));
         }
 
         _ = AudioPlayback.PlaySample("SFX\\EVENTS\\NEWTURN.WAV");
-        if (GetEngine().Registry.GetAutoSave())
+        if (Engine.Registry.GetAutoSave())
         {
             AutoSave();
         }
@@ -35,7 +35,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     // PlayerC.PAS:1258
     public override void NewTurn(PlayerId? player)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (player == strategicMap.SeatedPlayer)
         {
             if (strategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
@@ -48,21 +48,21 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
                         strategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
                     }
 
-                    StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                    StrategicMap engineStrategicMap = Engine.StrategicMap;
                     if (engineStrategicMap.Players.GetPlayers(player).MagicControl.ResearchSpellId is null)
                     {
                         SpellList spells = new();
                         engineStrategicMap.Players.GetPlayers(player).MagicControl.ListResearchSpells(spells, spellTypes: SpellTypes.Combat | SpellTypes.Unit | SpellTypes.Global);
-                        if (spells.GetCount() > 0)
+                        if (spells.Count > 0)
                         {
                             PlayerMagicEventLog research = new(null, holder: CreationHolder()) { Mode = PlayerMagicEventLog.EventMode.StartResearch };
-                            GetEngine().StrategicMap.TriggerExecuteEventLog(research, isImmediate: false, done: null);
+                            Engine.StrategicMap.TriggerExecuteEventLog(research, isImmediate: false, done: null);
                         }
                     }
                 }
                 else
                 {
-                    StrategicMap resetTurnTimerStrategicMap = GetEngine().StrategicMap;
+                    StrategicMap resetTurnTimerStrategicMap = Engine.StrategicMap;
                     resetTurnTimerStrategicMap.ResetTurnTimer();
                     resetTurnTimerStrategicMap.EnableTurnTimer();
                 }
@@ -70,8 +70,8 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
         }
 
         base.NewTurn(player);
-        StrategicMap handSeatToAIStrategicMap = GetEngine().StrategicMap;
-        if (GetEngine().Hooks.HandSeatToAI(handSeatToAIStrategicMap.Players.GetPlayers(player).PlayerType))
+        StrategicMap handSeatToAIStrategicMap = Engine.StrategicMap;
+        if (Engine.Hooks.HandSeatToAI(handSeatToAIStrategicMap.Players.GetPlayers(player).PlayerType))
         {
             if (handSeatToAIStrategicMap.Players.GetPlayers(player).Status == PlayerStatus.Playing)
             {
@@ -83,14 +83,14 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     // PlayerC.PAS:1663
     public override void ValidateTurnTiming()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.TurnTimerEnabled && strategicMap.TurnTimeLeft <= 0)
         {
             if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GameOverStatus == GameOverStatus.None && !strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).SingleProcessCycle)
             {
                 if (strategicMap.TokenManager.PlayerReady(strategicMap.SeatedPlayer))
                 {
-                    _ = AbilityRules.EndPlayerTurn(strategicMap.SeatedPlayer, engine: GetEngine());
+                    _ = AbilityRules.EndPlayerTurn(strategicMap.SeatedPlayer, engine: Engine);
                 }
             }
         }
@@ -100,14 +100,14 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     public override void Setup()
     {
         base.Setup();
-        GetEngine().StrategicMap.TokenManager.TokenExecutor.HoldTokenControl = false;
+        Engine.StrategicMap.TokenManager.TokenExecutor.HoldTokenControl = false;
     }
 
     // PlayerC.PAS:1364
     public override void StartNewMap()
     {
         base.StartNewMap();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.ShowIndependentMoves = false;
         for (int playerNumber = 0, last = strategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
@@ -120,17 +120,17 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
         strategicMap.Players.Update();
         strategicMap.CurrentPlayer = PlayerId.Independent;
         SeatFirstLocalHuman();
-        GetEngine().StrategicMap.NotifySeatedPlayerChanged();
+        Engine.StrategicMap.NotifySeatedPlayerChanged();
         AssertSeatedLocalHuman();
-        GetEngine().StrategicMap.ResetSeatedPlayerView();
-        StrategicMap activateTokenControlStrategicMap = GetEngine().StrategicMap;
+        Engine.StrategicMap.ResetSeatedPlayerView();
+        StrategicMap activateTokenControlStrategicMap = Engine.StrategicMap;
         activateTokenControlStrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(activateTokenControlStrategicMap.CurrentPlayer));
         NewTurnEventLog log = new(null, holder: CreationHolder())
         {
-            TurnPlayer = GetEngine().StrategicMap.SeatedPlayer,
+            TurnPlayer = Engine.StrategicMap.SeatedPlayer,
             Mode = NewTurnEventLogMode.Dialog,
             DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-            Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_letGameBeginText),
+            Text = AbilityRules.TranslateResourceString(Engine, text: s_letGameBeginText),
         };
         ShowStartWindow(log);
 
@@ -141,7 +141,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     // port skips it. Under the switch the empty read seated the independent player and the assert runs.
     internal void AssertSeatedLocalHuman()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Players.LocalHumanPlayers.Count > 0 || GateSwitches.EmulateOriginalBugs)
         {
             Assert(strategicMap.SeatedPlayer != PlayerId.Independent, message: "", file: "PlayerC.PAS", line: 1584);
@@ -151,7 +151,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     // PlayerC.PAS:1639
     public override void StartLoadedMap()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         PlayerId? localHuman = strategicMap.Players.FirstLocalHuman();
         Player? passwordPlayer = localHuman is null ? null : strategicMap.Players.GetPlayers(localHuman);
         if (passwordPlayer is not null && !IsEmpty(passwordPlayer.Settings))
@@ -171,12 +171,12 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     public override void SetPlayerGameOverStatus(PlayerId? player, GameOverStatus status)
     {
         base.SetPlayerGameOverStatus(player, status);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.Players.GetPlayers(player).Status = PlayerStatus.Terminated;
         strategicMap.TokenManager.TokenExecutor.GetTokenControl(player).Active = false;
         strategicMap.Players.Update();
         strategicMap.TriggerPlayerTerminatedEvent(player);
-        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+        StrategicMap engineStrategicMap = Engine.StrategicMap;
         if (engineStrategicMap.Players.LocalHumanPlayers.Count == 0)
         {
             engineStrategicMap.TriggerGameTerminatedEvent();
@@ -190,58 +190,58 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     // PlayerC.PAS:1646
     public override void GameOverEventHandled(PlayerId? player)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (!GateSwitches.EmulateOriginalBugs && strategicMap.SeatedPlayer is null && strategicMap.GameStatus == StrategicMapGameStatus.Terminated)
         {
             return;
         }
 
-        GetEngine().StrategicMap.SetSeatedPlayer(null);
-        GetEngine().StrategicMap.TriggerGameTerminatedEvent();
+        Engine.StrategicMap.SetSeatedPlayer(null);
+        Engine.StrategicMap.TriggerGameTerminatedEvent();
     }
 
     // PlayerC.PAS:1305
     public override void EndTurn(PlayerId? player)
     {
-        GetEngine().StrategicMap.Players.GetPlayers(player).SetEndTurn(true);
+        Engine.StrategicMap.Players.GetPlayers(player).SetEndTurn(true);
         bool areAllDone = true;
         int playerNumber = 1;
-        while (areAllDone && playerNumber != GetEngine().StrategicMap.Players.Count)
+        while (areAllDone && playerNumber != Engine.StrategicMap.Players.Count)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             areAllDone = strategicMap.Players.GetPlayers(playerNumber).Status != PlayerStatus.Playing || strategicMap.Players.GetPlayers(playerNumber).SingleProcessCycle;
             playerNumber += 1;
         }
 
         if (areAllDone)
         {
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             if (engineStrategicMap.SeatedPlayer == player)
             {
                 engineStrategicMap.ClearExecuteEventLogBuffer();
             }
 
-            StrategicMap lockRelationsChangedStrategicMap = GetEngine().StrategicMap;
+            StrategicMap lockRelationsChangedStrategicMap = Engine.StrategicMap;
             using (lockRelationsChangedStrategicMap.LockRelationsChanged())
             {
                 playerNumber = 0;
                 int last = lockRelationsChangedStrategicMap.Players.Count - 1;
                 for (; playerNumber <= last; playerNumber += 1)
                 {
-                    StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
+                    StrategicMap getPlayersStrategicMap = Engine.StrategicMap;
                     if (getPlayersStrategicMap.Players.GetPlayers(playerNumber).Status == PlayerStatus.Playing)
                     {
-                        if (GetEngine().Hooks.HandSeatToAI(getPlayersStrategicMap.Players.GetPlayers(playerNumber).PlayerType))
+                        if (Engine.Hooks.HandSeatToAI(getPlayersStrategicMap.Players.GetPlayers(playerNumber).PlayerType))
                         {
                             getPlayersStrategicMap.AIExecutor.DeactivatePlayer(PlayerId.FromOriginal((sbyte)playerNumber));
                         }
 
                         EndTurnEventLog log = new(null, holder: CreationHolder());
-                        EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                        EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
                         logbook.AddEvent(log);
                     }
 
-                    ITurnCycle.WalkEndTurnBelow(GetEngine().StrategicMap, player: PlayerId.FromInt32(playerNumber));
+                    ITurnCycle.WalkEndTurnBelow(Engine.StrategicMap, player: PlayerId.FromInt32(playerNumber));
                 }
             }
 
@@ -252,7 +252,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     // PlayerC.PAS:1354
     private void StartGameCallback(HeldLock? executorLock)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.ConnectionType != PlayerConnectionType.Network)
         {
             executorLock?.Dispose();
@@ -266,7 +266,7 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     // comes first here, and a window that fails gives it back (deviations.md section 271).
     private void ShowStartWindow(NewTurnEventLog log)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         HeldLock? executorLock = strategicMap.ConnectionType == PlayerConnectionType.Network ? null : strategicMap.AIExecutor.LockUntilDispose();
         bool isShown = false;
         try
@@ -292,24 +292,24 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
     // PlayerC.PAS:1603
     public void ContinueLoadedMap()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         strategicMap.ShowIndependentMoves = false;
         SeatFirstLocalHuman();
         // The seat is final here. Activation left the constructor seat's fog.
         strategicMap.RebuildSeatedFog();
-        GetEngine().StrategicMap.NotifySeatedPlayerChanged();
-        GetEngine().StrategicMap.ResetSeatedPlayerView();
-        for (int playerNumber = 0, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+        Engine.StrategicMap.NotifySeatedPlayerChanged();
+        Engine.StrategicMap.ResetSeatedPlayerView();
+        for (int playerNumber = 0, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             Player? player = engineStrategicMap.Players.GetPlayers(playerNumber);
-            if (player.Status == PlayerStatus.Playing && GetEngine().Hooks.HandSeatToAI(player.PlayerType))
+            if (player.Status == PlayerStatus.Playing && Engine.Hooks.HandSeatToAI(player.PlayerType))
             {
                 _ = engineStrategicMap.AIExecutor.ActivatePlayer(PlayerId.FromOriginal((sbyte)playerNumber));
             }
         }
 
-        StrategicMap getPlayersStrategicMap = GetEngine().StrategicMap;
+        StrategicMap getPlayersStrategicMap = Engine.StrategicMap;
         for (int playerNumber = 0, last = getPlayersStrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             if (getPlayersStrategicMap.Players.GetPlayers(playerNumber).Status != PlayerStatus.Playing)
@@ -321,10 +321,10 @@ public sealed class SimultaneousPlayerControl(CustomNode? owner) : PlayerControl
         getPlayersStrategicMap.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(getPlayersStrategicMap.CurrentPlayer));
         NewTurnEventLog log = new(null, holder: CreationHolder())
         {
-            TurnPlayer = GetEngine().StrategicMap.SeatedPlayer,
+            TurnPlayer = Engine.StrategicMap.SeatedPlayer,
             Mode = NewTurnEventLogMode.Dialog,
             DialogStyle = NewTurnEventLogDialogStyles.Closeable,
-            Text = AbilityRules.TranslateResourceString(GetEngine(), text: s_gameContinuesText),
+            Text = AbilityRules.TranslateResourceString(Engine, text: s_gameContinuesText),
         };
         ShowStartWindow(log);
     }

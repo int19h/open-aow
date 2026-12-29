@@ -27,7 +27,7 @@ public partial class Tower(CustomNode? owner) : PlayerStructure(owner)
             => base.Resource.TerrainList.Terrain[visit.HexNumber].Value is not null
                 && field.FindNoneTransparentHexSprite(typeof(Tower)) == this
                 && !Building
-                && !GetRazed()
+                && !IsRazed
                 ? 2
                 : null;
 
@@ -48,7 +48,7 @@ public partial class Tower(CustomNode? owner) : PlayerStructure(owner)
     }
 
     // Tower.pas:82
-    public override bool GetRazed() => State.Contains(States.Razed);
+    public override bool IsRazed => State.Contains(States.Razed);
 
     // Tower.pas:73
     public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
@@ -130,7 +130,7 @@ public partial class Tower(CustomNode? owner) : PlayerStructure(owner)
         public override int ResourceUserClassId() => Tower.ClassId;
 
         // Tower.pas:121
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TowerText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: GameText.TowerText);
 
     }
 }

@@ -43,7 +43,7 @@ public sealed class HeroResourceList : ResourceCollection, IChildList<HeroResour
         for (int i = 0, last = Count - 1; i <= last; i++)
         {
             HeroResource resource = this[i];
-            if (resource is not null && (GetEngine().User.Contains(EngineUsers.Designer) || !resource.Hidden) && heroTypes.Contains(resource.HeroType.ToFlag()))
+            if (resource is not null && (Engine.User.Contains(EngineUsers.Designer) || !resource.Hidden) && heroTypes.Contains(resource.HeroType.ToFlag()))
             {
                 _ = list.AddObject(resource.Name, item: IntToObject(i));
             }

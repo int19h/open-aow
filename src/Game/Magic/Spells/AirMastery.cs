@@ -16,7 +16,7 @@ public class AirMastery : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:688
     public AirMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AirMastery)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.AirMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.AirMasteryText);
         SpellType = SpellType.Global;
         BaseManaCost = 1;
         SpellLevel = 3;
@@ -30,13 +30,13 @@ public class AirMastery : GlobalEnchantmentSpell
     public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
-        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Air, engine: GetEngine());
-        MapCoordinate location = source.GetLocation();
+        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Air, engine: Engine);
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+        StrategicMap strategicMap = Engine.StrategicMap;
         Animation animation = new(null, show: ShowAnimation)
         {
             Holder = CreationHolder(),
@@ -46,7 +46,7 @@ public class AirMastery : GlobalEnchantmentSpell
             Tag = (strategicMap.ViewWidth & 0xFFFF) | (strategicMap.ViewHeight << 16)
         };
         animation.Activate();
-        _ = GetEngine().GamePack.SpellControl[SpellId.AirMastery].CastSounds.Play(0);
+        _ = Engine.GamePack.SpellControl[SpellId.AirMastery].CastSounds.Play(0);
         CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }
@@ -57,11 +57,11 @@ public class AirMastery : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:701
     public void ShowAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.ViewMapLevel == 0)
         {
             PresentationRandom.Seed = strategicMap.Frame - animation.FrameCounter;
-            int count = GetEngine().AnimationDetail switch
+            int count = Engine.AnimationDetail switch
             {
                 0 => 5,
                 2 => 20,

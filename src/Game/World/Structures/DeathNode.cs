@@ -13,7 +13,7 @@ public partial class DeathNode(CustomNode? owner) : ProductionPlace(owner)
     public new const int ClassId = 132_270;
 
     // DeathNode.pas:40
-    public override MagicSphere GetMagicSphere() => MagicSphere.Death;
+    public override MagicSphere MagicSphere => MagicSphere.Death;
 
     public new class Resource : ProductionPlaceResource
     {
@@ -32,7 +32,7 @@ public partial class DeathNode(CustomNode? owner) : ProductionPlace(owner)
         public override int ResourceUserClassId() => DeathNode.ClassId;
 
         // DeathNode.pas:52
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_deathNodeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_deathNodeText);
 
         private static readonly string s_deathNodeText = "Death Node";
 

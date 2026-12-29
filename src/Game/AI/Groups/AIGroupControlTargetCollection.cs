@@ -16,7 +16,7 @@ public readonly struct AIGroupControlTargetCollection : IReadOnlyList<AIGroupCon
     /// <summary>The list that holds the targets.</summary>
     public AIGroupControlTargetList Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The target in slot index, read as the original reads the list, without a range check. The
     // list admits only control targets.

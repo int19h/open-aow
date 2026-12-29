@@ -43,7 +43,7 @@ public class GroupControlLoopAIPlayerAction(CustomNode? owner) : AIPlayerAction(
         {
             bool busy = false;
             bool done = false;
-            while (!done && !busy && GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft > 0)
+            while (!done && !busy && Engine.StrategicMap.AIExecutor.ProcessTimeLeft > 0)
             {
                 if (_groupControl is null)
                 {

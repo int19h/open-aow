@@ -17,19 +17,19 @@ public sealed record Upgrade : ProductionOrder
     public override CityAction CityAction => CityAction.Upgrade;
 
     public override string Name(ProductionControl control)
-        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.UpgradeText) : base.Name(control);
+        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.Engine, text: GameText.UpgradeText) : base.Name(control);
 
     public override string NameProgressive(ProductionControl control)
-        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.GetEngine(), text: s_upgradingText) : base.NameProgressive(control);
+        => control.ProductionCity() is not null ? AbilityRules.TranslateResourceString(control.Engine, text: s_upgradingText) : base.NameProgressive(control);
 
     public override Verdict CanExecute(ProductionControl control)
     {
         City? city = control.ProductionCity();
         return city is null
             ? base.CanExecute(control)
-            : control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer()).Gems >= city.UpgradeCost()
+            : control.Engine.StrategicMap.Players.GetPlayers(control.GetPlayer()).Gems >= city.UpgradeCost()
                 ? Verdict.Allow
-                : new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.NotEnoughGoldText));
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(control.Engine, text: GameText.NotEnoughGoldText));
     }
 
     public override void Executed(ProductionControl control)
@@ -49,7 +49,7 @@ public sealed record Upgrade : ProductionOrder
         {
             control.Settings.Mana = 0;
         }
-        StrategicMap strategicMap = control.GetEngine().StrategicMap;
+        StrategicMap strategicMap = control.Engine.StrategicMap;
         Player player = strategicMap.Players.GetPlayers(control.GetPlayer());
         strategicMap.Players.GetPlayers(control.GetPlayer()).SetGems(player.Gems - control.Settings.Gold);
         control.Status = ProductionControlStatus.Producing;
@@ -67,7 +67,7 @@ public sealed record Upgrade : ProductionOrder
         city.SetUpgradeLevel(checked(city.UpgradeLevel + 1));
         ChangeRelation(control, city, change: 5);
         control.ProductionDone();
-        Log(control, city, text: DelphiFormat.Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_upgradedFormat), args: [city.GetName()]));
+        Log(control, city, text: DelphiFormat.Format(AbilityRules.TranslateResourceString(control.Engine, text: s_upgradedFormat), args: [city.GetName()]));
     }
 
     public override bool Loopable(ProductionControl control) => control.ProductionCity() is null;

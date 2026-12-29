@@ -17,10 +17,10 @@ public class TacticalBattleEndCombatTokenEvent(CustomNode? owner) : TokenEvent(o
     public override ExecuteResult Execute(TokenExecutor executor)
     {
         _ = base.Execute(executor);
-        for (int i = 0, last = GetEngine().CombatMap.Combat.CombatData.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = Engine.CombatMap.Combat.CombatData.Count - 1; i <= last; i++)
         {
-            CombatMap combatMap = GetEngine().CombatMap;
-            if (combatMap.Combat.CombatData.GetObjects(i) is not null && combatMap.Combat.CombatData.GetObjects(i) is CombatUnit && combatMap.Combat.CombatData.GetObjects(i).GetEnabled() && combatMap.Combat.CombatData.GetObjects(i).CombatPlayer == combatMap.CurrentCombatPlayer)
+            CombatMap combatMap = Engine.CombatMap;
+            if (combatMap.Combat.CombatData.GetObjects(i) is not null && combatMap.Combat.CombatData.GetObjects(i) is CombatUnit && combatMap.Combat.CombatData.GetObjects(i).IsEnabled && combatMap.Combat.CombatData.GetObjects(i).CombatPlayer == combatMap.CurrentCombatPlayer)
             {
                 combatMap.Combat.CombatData.GetObjects(i).Surrender();
             }

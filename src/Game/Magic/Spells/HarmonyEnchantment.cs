@@ -26,7 +26,7 @@ public class HarmonyEnchantment : GlobalEnchantment, ITurnCycle
     public HarmonyEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HarmonyText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: GameText.HarmonyText);
         EnchantmentType = GlobalEnchantmentType.Harmony;
         DispelMana = 50;
     }
@@ -49,11 +49,11 @@ public class HarmonyEnchantment : GlobalEnchantment, ITurnCycle
         _ = base.Deactivate(player);
         if (DaysActive > 10)
         {
-            GetEngine().StrategicMap.Races.RelationOffset -= 40;
+            Engine.StrategicMap.Races.RelationOffset -= 40;
         }
         else
         {
-            GetEngine().StrategicMap.Races.RelationOffset -= DaysActive * 4;
+            Engine.StrategicMap.Races.RelationOffset -= DaysActive * 4;
         }
 
         return true;
@@ -73,7 +73,7 @@ public class HarmonyEnchantment : GlobalEnchantment, ITurnCycle
         DaysActive += 1;
         if (DaysActive <= 10)
         {
-            GetEngine().StrategicMap.Races.RelationOffset += 4;
+            Engine.StrategicMap.Races.RelationOffset += 4;
         }
     }
 }

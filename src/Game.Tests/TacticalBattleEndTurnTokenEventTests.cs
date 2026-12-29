@@ -60,7 +60,7 @@ public sealed class TacticalBattleEndTurnTokenEventTests
             // search stop on combat player 2, which is the stored default.
             Troop troop = new(null) { Holder = EngineFixture.Engine };
             loadedUnit.SetUnit(troop);
-            Assert.True(loadedUnit.GetEnabled());
+            Assert.True(loadedUnit.IsEnabled);
             // NewTurn reads each combat player as TacticalBattlePlayer, including index 2.
             _ = new TacticalBattlePlayer(battle.CombatData.Players);
             _ = new TacticalBattlePlayer(battle.CombatData.Players);

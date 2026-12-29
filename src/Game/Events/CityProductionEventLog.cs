@@ -17,10 +17,10 @@ public partial class CityProductionEventLog(CustomNode? owner, EngineObject hold
         if (trigger == ExecuteTrigger.User)
         {
             City? city = GetCity();
-            if (city is not null && GetEngine().StrategicMap.SeatedPlayer == city.Player)
+            if (city is not null && Engine.StrategicMap.SeatedPlayer == city.Player)
             {
-                GetEngine().StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: true, done);
+                Engine.StrategicMap.CenterViewTo(Location.X, Location.Y, Location.MapLevel);
+                Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: true, done);
             }
         }
 
@@ -28,6 +28,6 @@ public partial class CityProductionEventLog(CustomNode? owner, EngineObject hold
     }
 
     // City.pas:3200
-    public City? GetCity() => GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindNoneTransparentHexSprite<City>();
+    public City? GetCity() => Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindNoneTransparentHexSprite<City>();
 
 }

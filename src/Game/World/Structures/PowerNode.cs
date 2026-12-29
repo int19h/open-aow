@@ -47,7 +47,7 @@ public partial class PowerNode : PlayerStructure
         base.Activate();
         if (Player is not null)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
+            _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
         }
     }
 
@@ -56,7 +56,7 @@ public partial class PowerNode : PlayerStructure
     {
         if (Player is not null)
         {
-            _ = GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
+            _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
         }
 
         base.Deactivate();
@@ -79,13 +79,13 @@ public partial class PowerNode : PlayerStructure
     }
 
     // PowerNode.pas:73
-    public override bool GetRazed() => State.Contains(States.Razed);
+    public override bool IsRazed => State.Contains(States.Razed);
 
     // PowerNode.pas:93
     public override string GetCurrentActivityText()
     {
         int power = GetPower();
-        return Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_generatingPowerFormat), args: [power.ToString(CultureInfo.InvariantCulture)]);
+        return Format(AbilityRules.TranslateResourceString(Engine, text: s_generatingPowerFormat), args: [power.ToString(CultureInfo.InvariantCulture)]);
     }
 
     // PowerNode.pas:96
@@ -94,7 +94,7 @@ public partial class PowerNode : PlayerStructure
         switch (info.Mode)
         {
             case AITargetMode.Attack:
-                if (info.Player != Player && !GetRazed())
+                if (info.Player != Player && !IsRazed)
                 {
                     int priority = data.Priority;
                     if (Player == PlayerId.Independent)
@@ -103,9 +103,9 @@ public partial class PowerNode : PlayerStructure
                     }
                     else
                     {
-                        if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: GetEngine()))
+                        if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: 0, engine: Engine))
                         {
-                            priority = 50 - (GetEngine().StrategicMap.Players.GetPlayers(info.Player).Income / 2);
+                            priority = 50 - (Engine.StrategicMap.Players.GetPlayers(info.Player).Income / 2);
                             if (priority < 25)
                             {
                                 priority = 25;
@@ -149,13 +149,13 @@ public partial class PowerNode : PlayerStructure
             {
                 if (Player is not null)
                 {
-                    _ = GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
+                    _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.UnregisterPowerSource(_powerSource);
                 }
 
                 base.SetPlayer(player);
                 if (Player is not null)
                 {
-                    _ = GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
+                    _ = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.RegisterPowerSource(_powerSource);
                 }
             }
             else
@@ -166,13 +166,13 @@ public partial class PowerNode : PlayerStructure
     }
 
     // PowerNode.pas:67
-    public override int GetPower() => !GetRazed() && !Building ? 10 : 0;
+    public override int GetPower() => !IsRazed && !Building ? 10 : 0;
 
     // PowerNode.pas:145
     public override string GetCombatEventText(Battle combat)
     {
         return combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders
-            ? AbilityRules.TranslateResourceString(GetEngine(), text: s_powerNodeBattleWonText)
+            ? AbilityRules.TranslateResourceString(Engine, text: s_powerNodeBattleWonText)
             : "";
     }
 
@@ -205,7 +205,7 @@ public partial class PowerNode : PlayerStructure
         public override int ResourceUserClassId() => PowerNode.ClassId;
 
         // PowerNode.pas:163
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_powerNodeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_powerNodeText);
 
         private static readonly string s_powerNodeText = "Power Node";
 

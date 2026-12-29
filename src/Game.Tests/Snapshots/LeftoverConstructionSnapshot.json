@@ -8975,8 +8975,8 @@
               "CampaignTransferSettings.SelectedHeroes": [],
               "CampaignTransferSettings.SelectedItems": [],
               "CampaignTransferSettings.SelectedSpheres": [],
-              "CampaignTransferSettings.SelectedTransferGold": 0,
-              "CampaignTransferSettings.SelectedTransferMana": 0,
+              "CampaignTransferSettings._selectedTransferGold": 0,
+              "CampaignTransferSettings._selectedTransferMana": 0,
               "CampaignTransferSettings.SelectedUnits": [],
               "CampaignTransferSettings.TransferGoldMax": 0,
               "CampaignTransferSettings.TransferManaMax": 0,
@@ -9083,8 +9083,8 @@
               "CampaignTransferSettings.SelectedHeroes": [],
               "CampaignTransferSettings.SelectedItems": [],
               "CampaignTransferSettings.SelectedSpheres": [],
-              "CampaignTransferSettings.SelectedTransferGold": 0,
-              "CampaignTransferSettings.SelectedTransferMana": 0,
+              "CampaignTransferSettings._selectedTransferGold": 0,
+              "CampaignTransferSettings._selectedTransferMana": 0,
               "CampaignTransferSettings.SelectedUnits": [],
               "CampaignTransferSettings.TransferGoldMax": 0,
               "CampaignTransferSettings.TransferManaMax": 0,
@@ -9684,9 +9684,9 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
-              "Hero.CastingPoints": 0,
+              "Hero._castingPoints": 0,
               "Hero.CastingProgress": 0,
-              "Hero.CastingSpellId": 0,
+              "Hero._castingSpellId": 0,
               "Hero.Experience": 0,
               "Hero.FaceIndex": 0,
               "Hero.HeroItems": {
@@ -9726,7 +9726,7 @@
               "Hero.LibraryId": -1,
               "Hero.LibraryName": "",
               "Hero.Mode": 0,
-              "Hero.Nickname": "",
+              "Hero._nickname": "",
               "Hero.PowerSource": {
                 "$type": "Aow.Game.Units.HeroPowerSource",
                 "EngineObject.ConstructionHolder": null,
@@ -9761,7 +9761,7 @@
               "Troop.UnitId": -1,
               "Troop.UnitStatus": 0,
               "Troop._battlePins": 0,
-              "Troop._defensiveStrength": 0,
+              "Troop.DefensiveStrength": 0,
               "Troop._holderPins": 0,
               "Troop._offensiveStrength": [
                 0,
@@ -9790,9 +9790,9 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
-              "Hero.CastingPoints": 0,
+              "Hero._castingPoints": 0,
               "Hero.CastingProgress": 0,
-              "Hero.CastingSpellId": 0,
+              "Hero._castingSpellId": 0,
               "Hero.Experience": 0,
               "Hero.FaceIndex": 0,
               "Hero.HeroItems": {
@@ -9832,7 +9832,7 @@
               "Hero.LibraryId": -1,
               "Hero.LibraryName": "",
               "Hero.Mode": 0,
-              "Hero.Nickname": "",
+              "Hero._nickname": "",
               "Hero.PowerSource": {
                 "$type": "Aow.Game.Units.HeroPowerSource",
                 "EngineObject.ConstructionHolder": null,
@@ -9867,7 +9867,7 @@
               "Troop.UnitId": -1,
               "Troop.UnitStatus": 0,
               "Troop._battlePins": 0,
-              "Troop._defensiveStrength": 0,
+              "Troop.DefensiveStrength": 0,
               "Troop._holderPins": 0,
               "Troop._offensiveStrength": [
                 0,
@@ -9930,9 +9930,9 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
-              "Hero.CastingPoints": 0,
+              "Hero._castingPoints": 0,
               "Hero.CastingProgress": 0,
-              "Hero.CastingSpellId": 0,
+              "Hero._castingSpellId": 0,
               "Hero.Experience": 0,
               "Hero.FaceIndex": 0,
               "Hero.HeroItems": {
@@ -9972,7 +9972,7 @@
               "Hero.LibraryId": -1,
               "Hero.LibraryName": "",
               "Hero.Mode": 0,
-              "Hero.Nickname": "",
+              "Hero._nickname": "",
               "Hero.PowerSource": {
                 "$type": "Aow.Game.Units.HeroPowerSource",
                 "EngineObject.ConstructionHolder": null,
@@ -10007,7 +10007,7 @@
               "Troop.UnitId": -1,
               "Troop.UnitStatus": 0,
               "Troop._battlePins": 0,
-              "Troop._defensiveStrength": 0,
+              "Troop.DefensiveStrength": 0,
               "Troop._holderPins": 0,
               "Troop._offensiveStrength": [
                 0,
@@ -10036,9 +10036,9 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
-              "Hero.CastingPoints": 0,
+              "Hero._castingPoints": 0,
               "Hero.CastingProgress": 0,
-              "Hero.CastingSpellId": 0,
+              "Hero._castingSpellId": 0,
               "Hero.Experience": 0,
               "Hero.FaceIndex": 0,
               "Hero.HeroItems": {
@@ -10078,7 +10078,7 @@
               "Hero.LibraryId": -1,
               "Hero.LibraryName": "",
               "Hero.Mode": 0,
-              "Hero.Nickname": "",
+              "Hero._nickname": "",
               "Hero.PowerSource": {
                 "$type": "Aow.Game.Units.HeroPowerSource",
                 "EngineObject.ConstructionHolder": null,
@@ -10113,7 +10113,7 @@
               "Troop.UnitId": -1,
               "Troop.UnitStatus": 0,
               "Troop._battlePins": 0,
-              "Troop._defensiveStrength": 0,
+              "Troop.DefensiveStrength": 0,
               "Troop._holderPins": 0,
               "Troop._offensiveStrength": [
                 0,
@@ -10660,7 +10660,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "PluginControl.Engine": null,
+              "PluginControl.EngineOrNull": null,
               "PluginControl._usedPlugins": {
                 "$type": "Aow.Rtl.DelphiStringList",
                 "DelphiStringCollection.UpdateCount": 0,
@@ -11464,7 +11464,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "PluginControl.Engine": null,
+              "PluginControl.EngineOrNull": null,
               "PluginControl._usedPlugins": {
                 "$type": "Aow.Rtl.DelphiStringList",
                 "DelphiStringCollection.UpdateCount": 0,
@@ -11936,7 +11936,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "MapLevel.Engine": null,
+            "MapLevel.EngineOrNull": null,
             "MapLevel.Height": 0,
             "MapLevel.HexLevel": 0,
             "MapLevel.HexNumberOffsets": [
@@ -11992,7 +11992,7 @@
             "EngineObject.ConstructionHolder": null,
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": "$owner",
-            "MapLevel.Engine": null,
+            "MapLevel.EngineOrNull": null,
             "MapLevel.Height": 0,
             "MapLevel.HexLevel": 0,
             "MapLevel.HexNumberOffsets": [
@@ -12035,7 +12035,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": "$owner",
-              "MapLevel.Engine": null,
+              "MapLevel.EngineOrNull": null,
               "MapLevel.Height": 0,
               "MapLevel.HexLevel": 0,
               "MapLevel.HexNumberOffsets": [
@@ -12120,7 +12120,7 @@
               "SortedNode.Sorted": false,
               "SortedNode.StoredCount": 0
             },
-            "GameMap.Engine": null,
+            "GameMap.EngineOrNull": null,
             "GameMap.ExplorationEnabled": true,
             "GameMap.FPS": 30,
             "GameMap.FileName": "",
@@ -12612,7 +12612,7 @@
               "EngineObject._owner": null,
               "HeroControl.Changed": null,
               "HeroControl.HeroChanged": null,
-              "HeroControl._heroes": {
+              "HeroControl.Heroes": {
                 "$type": "Aow.Game.Units.HeroList",
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
@@ -13059,7 +13059,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "PlayerCommunicator.Engine": "$engine",
+              "PlayerCommunicator._engine": "$engine",
               "PlayerCommunicator.PlayerCommunicationControl": null,
               "PlayerCommunicator.Processed": null,
               "PlayerCommunicator.ReceiveStream": {
@@ -13339,9 +13339,9 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero.CastingPoints": 0,
+                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero.CastingSpellId": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -13381,7 +13381,7 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero.Nickname": "",
+                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -13416,7 +13416,7 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop._defensiveStrength": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -13857,9 +13857,9 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero.CastingPoints": 0,
+                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero.CastingSpellId": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -13899,7 +13899,7 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero.Nickname": "",
+                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -13934,7 +13934,7 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop._defensiveStrength": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -14375,9 +14375,9 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero.CastingPoints": 0,
+                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero.CastingSpellId": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -14417,7 +14417,7 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero.Nickname": "",
+                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -14452,7 +14452,7 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop._defensiveStrength": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -15446,7 +15446,7 @@
               "SortedNode.Sorted": false,
               "SortedNode.StoredCount": 0
             },
-            "GameMap.Engine": null,
+            "GameMap.EngineOrNull": null,
             "GameMap.ExplorationEnabled": true,
             "GameMap.FPS": 30,
             "GameMap.FileName": "",
@@ -15938,7 +15938,7 @@
               "EngineObject._owner": null,
               "HeroControl.Changed": null,
               "HeroControl.HeroChanged": null,
-              "HeroControl._heroes": {
+              "HeroControl.Heroes": {
                 "$type": "Aow.Game.Units.HeroList",
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
@@ -16385,7 +16385,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "PlayerCommunicator.Engine": "$engine",
+              "PlayerCommunicator._engine": "$engine",
               "PlayerCommunicator.PlayerCommunicationControl": null,
               "PlayerCommunicator.Processed": null,
               "PlayerCommunicator.ReceiveStream": {
@@ -16665,9 +16665,9 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero.CastingPoints": 0,
+                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero.CastingSpellId": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -16707,7 +16707,7 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero.Nickname": "",
+                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -16742,7 +16742,7 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop._defensiveStrength": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -17183,9 +17183,9 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero.CastingPoints": 0,
+                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero.CastingSpellId": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -17225,7 +17225,7 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero.Nickname": "",
+                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -17260,7 +17260,7 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop._defensiveStrength": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -17701,9 +17701,9 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero.CastingPoints": 0,
+                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero.CastingSpellId": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -17743,7 +17743,7 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero.Nickname": "",
+                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -17778,7 +17778,7 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop._defensiveStrength": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -18735,7 +18735,7 @@
               "GameMap.DynamicFixedVisibleHexSprite": null,
               "GameMap.DynamicSceneInvalid": false,
               "GameMap.DynamicVisibleHexSprite": null,
-              "GameMap.Engine": null,
+              "GameMap.EngineOrNull": null,
               "GameMap.ExplorationEnabled": false,
               "GameMap.FPS": 0,
               "GameMap.FileName": "",
@@ -18922,7 +18922,7 @@
             "EngineResource.EditIndex": 0,
             "EngineResource.ResourceId": 0,
             "EngineResource.ResourceList": null,
-            "MapObjectResource.Engine": null,
+            "MapObjectResource.EngineOrNull": null,
             "MapObjectResource.ImageLibrary": {
               "$type": "Aow.Game.Draw.Images.ImageLibrary",
               "Component.ComponentState": 0,
@@ -19001,7 +19001,7 @@
                     "EngineResource.EditIndex": 0,
                     "EngineResource.ResourceId": 0,
                     "EngineResource.ResourceList": null,
-                    "MapObjectResource.Engine": null,
+                    "MapObjectResource.EngineOrNull": null,
                     "MapObjectResource.ImageLibrary": null,
                     "MapObjectResource.ImageSequenceList": null,
                     "MapObjectResource.Name": "",
@@ -19016,7 +19016,7 @@
               ],
               "Owner.Removals": 0
             },
-            "MapObjectResource.Engine": null,
+            "MapObjectResource.EngineOrNull": null,
             "MapObjectResource.ImageLibrary": {
               "$type": "Aow.Game.Draw.Images.ImageLibrary",
               "Component.ComponentState": 0,
@@ -19067,7 +19067,7 @@
               "EngineResource.EditIndex": 0,
               "EngineResource.ResourceId": 0,
               "EngineResource.ResourceList": null,
-              "MapObjectResource.Engine": null,
+              "MapObjectResource.EngineOrNull": null,
               "MapObjectResource.ImageLibrary": null,
               "MapObjectResource.ImageSequenceList": null,
               "MapObjectResource.Name": "",
@@ -20270,7 +20270,7 @@
             "EngineResource.EditIndex": 0,
             "EngineResource.ResourceId": 0,
             "EngineResource.ResourceList": null,
-            "MapObjectResource.Engine": null,
+            "MapObjectResource.EngineOrNull": null,
             "MapObjectResource.ImageLibrary": {
               "$type": "Aow.Game.Draw.Images.ImageLibrary",
               "Component.ComponentState": 0,
@@ -20307,8 +20307,8 @@
             "MapObjectResource._level": 26,
             "MultiHexMapObjectResource.ImageOffsetX": 0,
             "MultiHexMapObjectResource.ImageOffsetY": 0,
-            "MultiHexMapObjectResource.MainPointOffsetX": 16,
-            "MultiHexMapObjectResource.MainPointOffsetY": 32
+            "MultiHexMapObjectResource._mainPointOffsetX": 16,
+            "MultiHexMapObjectResource._mainPointOffsetY": 32
           }
         }
       },
@@ -20353,7 +20353,7 @@
                     "EngineResource.EditIndex": 0,
                     "EngineResource.ResourceId": 0,
                     "EngineResource.ResourceList": null,
-                    "MapObjectResource.Engine": null,
+                    "MapObjectResource.EngineOrNull": null,
                     "MapObjectResource.ImageLibrary": null,
                     "MapObjectResource.ImageSequenceList": null,
                     "MapObjectResource.Name": "",
@@ -20362,8 +20362,8 @@
                     "MapObjectResource._level": 0,
                     "MultiHexMapObjectResource.ImageOffsetX": 0,
                     "MultiHexMapObjectResource.ImageOffsetY": 0,
-                    "MultiHexMapObjectResource.MainPointOffsetX": 0,
-                    "MultiHexMapObjectResource.MainPointOffsetY": 0
+                    "MultiHexMapObjectResource._mainPointOffsetX": 0,
+                    "MultiHexMapObjectResource._mainPointOffsetY": 0
                   }
                 }
               ],
@@ -20372,7 +20372,7 @@
               ],
               "Owner.Removals": 0
             },
-            "MapObjectResource.Engine": null,
+            "MapObjectResource.EngineOrNull": null,
             "MapObjectResource.ImageLibrary": {
               "$type": "Aow.Game.Draw.Images.ImageLibrary",
               "Component.ComponentState": 0,
@@ -20409,8 +20409,8 @@
             "MapObjectResource._level": 26,
             "MultiHexMapObjectResource.ImageOffsetX": 0,
             "MultiHexMapObjectResource.ImageOffsetY": 0,
-            "MultiHexMapObjectResource.MainPointOffsetX": 16,
-            "MultiHexMapObjectResource.MainPointOffsetY": 32
+            "MultiHexMapObjectResource._mainPointOffsetX": 16,
+            "MultiHexMapObjectResource._mainPointOffsetY": 32
           }
         }
       },
@@ -20427,7 +20427,7 @@
               "EngineResource.EditIndex": 0,
               "EngineResource.ResourceId": 0,
               "EngineResource.ResourceList": null,
-              "MapObjectResource.Engine": null,
+              "MapObjectResource.EngineOrNull": null,
               "MapObjectResource.ImageLibrary": null,
               "MapObjectResource.ImageSequenceList": null,
               "MapObjectResource.Name": "",
@@ -20436,8 +20436,8 @@
               "MapObjectResource._level": 0,
               "MultiHexMapObjectResource.ImageOffsetX": 0,
               "MultiHexMapObjectResource.ImageOffsetY": 0,
-              "MultiHexMapObjectResource.MainPointOffsetX": 0,
-              "MultiHexMapObjectResource.MainPointOffsetY": 0
+              "MultiHexMapObjectResource._mainPointOffsetX": 0,
+              "MultiHexMapObjectResource._mainPointOffsetY": 0
             }
           }
         ]
@@ -20622,7 +20622,7 @@
             "EngineResource.EditIndex": 0,
             "EngineResource.ResourceId": 0,
             "EngineResource.ResourceList": null,
-            "MapObjectResource.Engine": null,
+            "MapObjectResource.EngineOrNull": null,
             "MapObjectResource.ImageLibrary": {
               "$type": "Aow.Game.Draw.Images.ImageLibrary",
               "Component.ComponentState": 0,
@@ -20659,8 +20659,8 @@
             "MapObjectResource._level": 26,
             "MultiHexMapObjectResource.ImageOffsetX": 0,
             "MultiHexMapObjectResource.ImageOffsetY": 0,
-            "MultiHexMapObjectResource.MainPointOffsetX": 16,
-            "MultiHexMapObjectResource.MainPointOffsetY": 32,
+            "MultiHexMapObjectResource._mainPointOffsetX": 16,
+            "MultiHexMapObjectResource._mainPointOffsetY": 32,
             "Resource.FireType": 0
           }
         }
@@ -20706,7 +20706,7 @@
                     "EngineResource.EditIndex": 0,
                     "EngineResource.ResourceId": 0,
                     "EngineResource.ResourceList": null,
-                    "MapObjectResource.Engine": null,
+                    "MapObjectResource.EngineOrNull": null,
                     "MapObjectResource.ImageLibrary": null,
                     "MapObjectResource.ImageSequenceList": null,
                     "MapObjectResource.Name": "",
@@ -20715,8 +20715,8 @@
                     "MapObjectResource._level": 0,
                     "MultiHexMapObjectResource.ImageOffsetX": 0,
                     "MultiHexMapObjectResource.ImageOffsetY": 0,
-                    "MultiHexMapObjectResource.MainPointOffsetX": 0,
-                    "MultiHexMapObjectResource.MainPointOffsetY": 0,
+                    "MultiHexMapObjectResource._mainPointOffsetX": 0,
+                    "MultiHexMapObjectResource._mainPointOffsetY": 0,
                     "Resource.FireType": 0
                   }
                 }
@@ -20726,7 +20726,7 @@
               ],
               "Owner.Removals": 0
             },
-            "MapObjectResource.Engine": null,
+            "MapObjectResource.EngineOrNull": null,
             "MapObjectResource.ImageLibrary": {
               "$type": "Aow.Game.Draw.Images.ImageLibrary",
               "Component.ComponentState": 0,
@@ -20763,8 +20763,8 @@
             "MapObjectResource._level": 26,
             "MultiHexMapObjectResource.ImageOffsetX": 0,
             "MultiHexMapObjectResource.ImageOffsetY": 0,
-            "MultiHexMapObjectResource.MainPointOffsetX": 16,
-            "MultiHexMapObjectResource.MainPointOffsetY": 32,
+            "MultiHexMapObjectResource._mainPointOffsetX": 16,
+            "MultiHexMapObjectResource._mainPointOffsetY": 32,
             "Resource.FireType": 0
           }
         }
@@ -20782,7 +20782,7 @@
               "EngineResource.EditIndex": 0,
               "EngineResource.ResourceId": 0,
               "EngineResource.ResourceList": null,
-              "MapObjectResource.Engine": null,
+              "MapObjectResource.EngineOrNull": null,
               "MapObjectResource.ImageLibrary": null,
               "MapObjectResource.ImageSequenceList": null,
               "MapObjectResource.Name": "",
@@ -20791,8 +20791,8 @@
               "MapObjectResource._level": 0,
               "MultiHexMapObjectResource.ImageOffsetX": 0,
               "MultiHexMapObjectResource.ImageOffsetY": 0,
-              "MultiHexMapObjectResource.MainPointOffsetX": 0,
-              "MultiHexMapObjectResource.MainPointOffsetY": 0,
+              "MultiHexMapObjectResource._mainPointOffsetX": 0,
+              "MultiHexMapObjectResource._mainPointOffsetY": 0,
               "Resource.FireType": 0
             }
           }

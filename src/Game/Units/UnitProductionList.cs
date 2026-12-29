@@ -45,7 +45,7 @@ public sealed class UnitProductionList(CustomNode? owner) : OwningNode(owner), I
     private static int CompareUnitProductionLevel(UnitProduction leftProduction, UnitProduction rightProduction)
     {
         UnitProduction unitProduction = leftProduction;
-        GamePack gamePack = leftProduction.GetEngine().GamePack;
+        GamePack gamePack = leftProduction.Engine.GamePack;
         int leftLevel = (gamePack.UnitResources.GetUnitResourceOrNull(unitProduction.UnitIndex) is not null) ? (gamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).Level * 2) : 0;
         int rightLevel = (gamePack.UnitResources.GetUnitResourceOrNull(rightProduction.UnitIndex) is not null) ? (gamePack.UnitResources.GetUnitResource(rightProduction.UnitIndex).Level * 2) : 0;
         int comparison = leftLevel - rightLevel;

@@ -97,12 +97,12 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         public Unit NewUnit(Func<Unit, bool> isWanted, Comparison<Unit> preference)
         {
             List<Unit> candidates = [];
-            UnitResourceList resources = Map.GetEngine().GamePack.UnitResources;
+            UnitResourceList resources = Map.Engine.GamePack.UnitResources;
             for (int i = 0; i < resources.Count; i++)
             {
                 if (resources.GetUnitResource(i) is { } resource)
                 {
-                    Unit candidate = new(null) { Holder = Map.GetEngine() };
+                    Unit candidate = new(null) { Holder = Map.Engine };
                     candidate.SetUnitResource(resource);
                     if (isWanted(candidate))
                     {
@@ -155,7 +155,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
             MovePath path = [];
             _ = path.AddMapCoordinate(location.X, location.Y, mapLevel: location.MapLevel);
             _ = path.AddMapCoordinate(from.X, from.Y, mapLevel: from.MapLevel);
-            ArmyCombatMoveTokenEvent tokenEvent = new(null) { Holder = Map.GetEngine() };
+            ArmyCombatMoveTokenEvent tokenEvent = new(null) { Holder = Map.Engine };
             Assert.True(tokenEvent.Setup(attackingSprite, selection: (1 << attackers.Count) - 1, path: path, mode: ArmyMoveModes.None));
             MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(tokenEvent, value: CombatType.Fast);
             // A played turn is synchronized. The combat log refuses an event on a map that is not.
@@ -167,8 +167,8 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                 Map.SynchronizeEnd();
                 // The fast battle's result and rounds, from the attacker's combat event log.
                 EventLogbook logbook = Map.Players.GetPlayers(attackingPlayer)!.EventLogbook;
-                CombatData? data = logbook.GetCount() > 0 && logbook[logbook.GetCount() - 1] is CombatEventLog { Logbook: { } combatLogbook } ? combatLogbook.FinalData : null;
-                CombatLogbook? actionLogbook = logbook.GetCount() > 0 && logbook[logbook.GetCount() - 1] is CombatEventLog { Logbook: { } actions } ? actions : null;
+                CombatData? data = logbook.Count > 0 && logbook[^1] is CombatEventLog { Logbook: { } combatLogbook } ? combatLogbook.FinalData : null;
+                CombatLogbook? actionLogbook = logbook.Count > 0 && logbook[^1] is CombatEventLog { Logbook: { } actions } ? actions : null;
                 return new SiegeOutcome((CombatResult)(data?.CombatResult ?? 0), Frames: 0, HasMeleeFled: false, HasShooterFled: false, DefenderHitPointsLost: DefenderHitPointsLost(defender, defenderHitPoints), State: "fast", IsCityTaken: city.Player == attackingPlayer)
                 {
                     Rounds = data?.Round ?? -1,
@@ -181,7 +181,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
             {
                 Map.SynchronizeEnd();
                 EventLogbook logbook = Map.Players.GetPlayers(attackingPlayer)!.EventLogbook;
-                CombatLogbook? actionLogbook = logbook.GetCount() > 0 && logbook[logbook.GetCount() - 1] is CombatEventLog { Logbook: { } actions } ? actions : null;
+                CombatLogbook? actionLogbook = logbook.Count > 0 && logbook[^1] is CombatEventLog { Logbook: { } actions } ? actions : null;
                 return new SiegeOutcome(CombatResult.CannotBreachWall, Frames: 0, HasMeleeFled: false, HasShooterFled: false, DefenderHitPointsLost: 0, State: "refused", IsCityTaken: false)
                 {
                     ChoiceTrace = ChoiceTrace(actionLogbook),
@@ -258,7 +258,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
 
         private static TacticalBattleUnit? Find(Battle battle, Troop? troop)
         {
-            for (int i = 0; troop is not null && i < battle.CombatData.GetCount(); i++)
+            for (int i = 0; troop is not null && i < battle.CombatData.Count; i++)
             {
                 if (battle.CombatData.GetObjects(i) is TacticalBattleUnit unit && unit.Troop == troop)
                 {
@@ -271,13 +271,13 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
 
         private ArmyHexSprite Place(PlayerId player, MapField field, IReadOnlyList<Troop> units)
         {
-            ArmyHexSprite sprite = new(null) { Holder = Map.GetEngine() };
+            ArmyHexSprite sprite = new(null) { Holder = Map.Engine };
             Army army = sprite.Army ?? throw new InvalidOperationException("The army is missing.");
             army.SetPlayer(player);
             foreach (Troop unit in units)
             {
                 Assert.True(army.AddUnit(unit), userMessage: $"{unit.GetType().Name} owner {unit.Owner?.GetType().Name} retired {unit.IsRetired} army status {army.Status} count {army.Units.Count}");
-                unit.SetMovePoints(unit.Moves);
+                unit.MovePoints = unit.Moves;
             }
 
             sprite.SetOwnerWithoutNotify(field);
@@ -292,7 +292,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         // damage, so the hero is no siege object (AIGroup.pas:6803).
         public Hero SpellOnlyHero(int mana = 1_000)
         {
-            GamePack pack = Map.GetEngine().GamePack;
+            GamePack pack = Map.Engine.GamePack;
             foreach (Troop troop in Map.UnitControl.Units)
             {
                 if (troop is Hero { Owner: Army } hero && hero.GetAbilityEnabled(AbilityId.SpellCasting) && hero.GetCastingPointsMax() > 0 && !HasRangedAttack(hero)
@@ -327,7 +327,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         // A city whose hex and neighbours hold no army, with a grass neighbour free of structures.
         internal (City City, MapCoordinate From) FindQuietCity()
         {
-            for (int i = 0; i < Map.Players.GetCount(); i++)
+            for (int i = 0; i < Map.Players.Count; i++)
             {
                 if (Map.Players.GetPlayers(i) is not { } player)
                 {
@@ -410,7 +410,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                 LayeredFileSystem layered = new(InstalledSave.Root, userDirectory: user.FullName);
                 _ = layered.SetCurrentDirectory(InstalledSave.Root);
                 RtlHost.Files = layered;
-                string logicalFileName = Map.GetEngine()!.StartupDirectory + @"TCMaps\" + stem + ".HSM";
+                string logicalFileName = Map.Engine!.StartupDirectory + @"TCMaps\" + stem + ".HSM";
                 string chosenFileName = FileBoundary.ReadName(logicalFileName);
                 // Plant through the layered store. A host path relative to the install root does not
                 // name the same file once the startup directory is a Delphi path.
@@ -421,7 +421,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
                 MovePath path = [];
                 _ = path.AddMapCoordinate(location.X, location.Y, mapLevel: location.MapLevel);
                 _ = path.AddMapCoordinate(from.X, from.Y, mapLevel: from.MapLevel);
-                ArmyCombatMoveTokenEvent tokenEvent = new(null) { Holder = Map.GetEngine() };
+                ArmyCombatMoveTokenEvent tokenEvent = new(null) { Holder = Map.Engine };
                 Assert.True(tokenEvent.Setup(attackingSprite, selection: 1, path: path, mode: ArmyMoveModes.None));
                 MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(tokenEvent, value: CombatType.Fast);
                 Map.SynchronizeBegin();
@@ -494,7 +494,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
 
     private static bool HasRangedAttack(Troop unit)
     {
-        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(unit.GetEngine().GamePack.AbilityControl.Abilities, first: 22, last: 169))
+        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(unit.Engine.GamePack.AbilityControl.Abilities, first: 22, last: 169))
         {
             int i = abilityRow.Slot;
             AbilityId ability = AbilityId.FromInt32(i);
@@ -508,9 +508,9 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
     }
 
     // The strongest shooter, so that it kills a weak defender in a few rounds.
-    internal static int StrongestFirst(Unit first, Unit second) => (second.GetHits() * 10) + second.GetAttack() - ((first.GetHits() * 10) + first.GetAttack());
+    internal static int StrongestFirst(Unit first, Unit second) => (second.Hits * 10) + second.GetAttack() - ((first.Hits * 10) + first.GetAttack());
 
-    internal static int WeakestFirst(Unit first, Unit second) => first.GetHits() - second.GetHits();
+    internal static int WeakestFirst(Unit first, Unit second) => first.Hits - second.Hits;
 
     [InstalledManifestTheory(playedSave: true)]
     [InlineData(false)]

@@ -14,7 +14,7 @@ public class HighPrayer : CombatSpell
     // CombatSpells.pas:996
     public HighPrayer(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HighPrayer)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_highPrayerText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_highPrayerText);
         CombatInfo = CombatInfo with
         {
             Attack = 6,
@@ -39,7 +39,7 @@ public class HighPrayer : CombatSpell
         };
         if (chargeMana)
         {
-            action.ManaCost = GetCastingManaWithOriginalSlip();
+            action.ManaCost = CastingManaWithOriginalSlip;
         }
 
         return action;
@@ -48,7 +48,7 @@ public class HighPrayer : CombatSpell
     // CombatSpells.pas:1104
     public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject source, CombatObject target)
     {
-        int healing = target.GetHits() - target.HitPoints;
+        int healing = target.Hits - target.HitPoints;
         if (healing > 5)
         {
             healing = 5;
@@ -64,12 +64,12 @@ public class HighPrayer : CombatSpell
         int healingValue = 0;
         CombatSideIndex side = commands.Source.Side;
         CombatSide combatSide = commands.Combat.Sides[(int)side];
-        for (int i = combatSide.GetCount() - 1; i >= 0; i--)
+        for (int i = combatSide.Count - 1; i >= 0; i--)
         {
             CombatObject target = combatSide.GetObjects(i);
             if (target.CombatValue != 0 && target is CombatUnit)
             {
-                healingValue += AbilityRules.DamageValueToDamageEvaluation((target.GetHits() - target.HitPoints) * 100, targetDamageValue: 0, commands.Source, target);
+                healingValue += AbilityRules.DamageValueToDamageEvaluation((target.Hits - target.HitPoints) * 100, targetDamageValue: 0, commands.Source, target);
             }
         }
 
@@ -105,7 +105,7 @@ public class HighPrayer : CombatSpell
     {
         CombatSideIndex side = source.Side;
         CombatSide combatSide = source.Combat.Sides[(int)side];
-        int healingValue = combatSide.Sum(static ally => ally.CombatValue != 0 && ally is CombatUnit ? Math.Min(ally.GetHits() - ally.HitPoints, val2: 5) * 100 : 0);
+        int healingValue = combatSide.Sum(static ally => ally.CombatValue != 0 && ally is CombatUnit ? Math.Min(ally.Hits - ally.HitPoints, val2: 5) * 100 : 0);
 
         return healingValue != 0 ? new AbilityDamageValues(SourceDamage: healingValue, SourceCost: healingValue / 100, TargetDamage: 0, TargetCost: 0, DamageTypes: DamageTypes.Death) : default;
     }

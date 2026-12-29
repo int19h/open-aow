@@ -13,7 +13,7 @@ public partial class FireNode(CustomNode? owner) : ProductionPlace(owner)
     public new const int ClassId = 132_062;
 
     // FireNode.pas:39
-    public override MagicSphere GetMagicSphere() => MagicSphere.Fire;
+    public override MagicSphere MagicSphere => MagicSphere.Fire;
 
     public new class Resource : ProductionPlaceResource
     {
@@ -31,7 +31,7 @@ public partial class FireNode(CustomNode? owner) : ProductionPlace(owner)
         public override int ResourceUserClassId() => FireNode.ClassId;
 
         // FireNode.pas:50
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_fireNodeText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_fireNodeText);
 
         private static readonly string s_fireNodeText = "Fire Node";
 

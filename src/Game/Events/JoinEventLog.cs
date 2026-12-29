@@ -59,11 +59,11 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
         {
             index -= 1;
             int unitId = UnitIds[index];
-            Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnit(unitId);
+            Troop? troop = Engine.StrategicMap.UnitControl.FindUnit(unitId);
             // { Original behavior: missing and dead units do not invalidate the offer. }
             if (troop is not null && troop.Player == PlayerId.Independent)
             {
-                MapCoordinate unitLocation = troop.GetLocation();
+                MapCoordinate unitLocation = troop.Location;
                 int locationX = unitLocation.X;
                 int locationY = unitLocation.Y;
                 int locationMapLevel = unitLocation.MapLevel;
@@ -76,7 +76,7 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
     }
 
     /// <summary>Whether a unit of the offer is still in the game. An offer that lists no unit has none to lose.</summary>
-    public bool HasUnitInPlay() => UnitIds.Count == 0 || UnitIds.Exists(unitId => GetEngine().StrategicMap.UnitControl.FindUnitInPlay(unitId) is not null);
+    public bool HasUnitInPlay() => UnitIds.Count == 0 || UnitIds.Exists(unitId => Engine.StrategicMap.UnitControl.FindUnitInPlay(unitId) is not null);
 
     public override bool IsDueAfterBattle(PlayerId? seat, bool hasFallen) => base.IsDueAfterBattle(seat, hasFallen) && Validate() && HasUnitInPlay();
 
@@ -90,7 +90,7 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
     /// </summary>
     public virtual int ListJoinUnits(UnitUserList units)
     {
-        UnitControl unitControl = GetEngine().StrategicMap.UnitControl;
+        UnitControl unitControl = Engine.StrategicMap.UnitControl;
         int selection = Selection;
         int listedCount = 0;
         for (int i = 0; i < UnitIds.Count; i++)
@@ -112,9 +112,9 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
 
     // Diplomacy.pas:93
     public virtual Verdict Accept()
-        => GetEngine().StrategicMap.Players.GetPlayers(Player).Gems >= Gold
+        => Engine.StrategicMap.Players.GetPlayers(Player).Gems >= Gold
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText));
 
     // Diplomacy.pas:105
     public virtual bool Cancel() => true;

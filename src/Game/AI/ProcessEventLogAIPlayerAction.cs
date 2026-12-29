@@ -17,18 +17,18 @@ public class ProcessEventLogAIPlayerAction(CustomNode? owner) : AIPlayerAction(o
     public override bool Process()
     {
         bool done = false;
-        while (!Control.Player.GetBusy() && !done)
+        while (!Control.Player.IsBusy && !done)
         {
             if (_logIndex == -1)
             {
-                _logIndex = Control.Player.EventLogbook.FindFirstLog(EndTurnEventLog.ClassId, player: Control.Player.PlayerIndex, day: GetEngine().StrategicMap.Day - 1) + 1;
+                _logIndex = Control.Player.EventLogbook.FindFirstLog(EndTurnEventLog.ClassId, player: Control.Player.PlayerIndex, day: Engine.StrategicMap.Day - 1) + 1;
             }
             else
             {
                 _logIndex += 1;
             }
 
-            int count = Control.Player.EventLogbook.GetCount();
+            int count = Control.Player.EventLogbook.Count;
             if (_logIndex < count)
             {
                 EventLog log = Control.Player.EventLogbook[_logIndex];

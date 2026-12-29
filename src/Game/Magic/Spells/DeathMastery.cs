@@ -17,7 +17,7 @@ public class DeathMastery : GlobalEnchantmentSpell
     public DeathMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DeathMastery)
     {
         SpellType = SpellType.Global;
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.DeathMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.DeathMasteryText);
         BaseManaCost = 1;
         SpellLevel = 4;
         // A default, as in the original. Release/Spells.pfs replaces it with Death when the game pack loads.
@@ -30,13 +30,13 @@ public class DeathMastery : GlobalEnchantmentSpell
     public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
-        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Death, engine: GetEngine());
-        MapCoordinate location = source.GetLocation();
+        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Death, engine: Engine);
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+        StrategicMap strategicMap = Engine.StrategicMap;
         Animation animation = new(null, show: ShowAnimation)
         {
             Holder = CreationHolder(),
@@ -58,8 +58,8 @@ public class DeathMastery : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:1593
     public void ShowAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        PresentationRandom.Seed = GetEngine().StrategicMap.Frame - animation.FrameCounter;
-        int count = GetEngine().AnimationDetail switch
+        PresentationRandom.Seed = Engine.StrategicMap.Frame - animation.FrameCounter;
+        int count = Engine.AnimationDetail switch
         {
             0 => 5,
             2 => 20,

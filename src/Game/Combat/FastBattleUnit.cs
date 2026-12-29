@@ -42,7 +42,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
             Troop? troop = Troop;
             combatValue = 0;
             damageValue = 0;
-            AbilityTypeList abilities = GetEngine().GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+            AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
             AbilityDamageValues values = default;
             int abilityValue;
             Ability? ability;
@@ -75,7 +75,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
 
             if (troop.GetAbilityEnabled(AbilityId.SpellCasting))
             {
-                ability = GetEngine().GamePack.AbilityControl[AbilityId.SpellCasting];
+                ability = Engine.GamePack.AbilityControl[AbilityId.SpellCasting];
                 values = ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: values);
                 if (values.SourceDamage > 0)
                 {
@@ -119,7 +119,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         int bestValue = 0;
         WallSituation wall = Combat.CombatData.Players.GetPlayers(CombatPlayer!.Value).SideIndex == 1 ? WallSituation.Source : WallSituation.Target;
 
-        AbilityTypeList abilities = GetEngine().GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+        AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
             Ability? ability = abilities.GetAbility(i);
@@ -286,7 +286,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         FastBattleCommandList fastBattleCommandList = new(this, combat, side: combat.Sides[(int)side]);
         PrefetchCombatCommands(fastBattleCommandList);
 
-        if (fastBattleCommandList.GetCount() == 0)
+        if (fastBattleCommandList.Count == 0)
         {
             if (FastBattleBehindWall())
             {
@@ -307,7 +307,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
 
         if (Side == CombatSideIndex.Defender && AttackerCount == 0 && !Combat.CombatData.GetSideLeaderInvolved(1))
         {
-            for (int i = fastBattleCommandList.GetCount() - 1; i >= 0; i--)
+            for (int i = fastBattleCommandList.Count - 1; i >= 0; i--)
             {
                 FastBattleCommand command = fastBattleCommandList[i];
                 int hitPoints = HitPoints;
@@ -319,7 +319,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         }
 
         bool executed;
-        if (fastBattleCommandList.GetCount() != 0)
+        if (fastBattleCommandList.Count != 0)
         {
             fastBattleCommandList.Sort();
             if (fastBattleCommandList[0].MoveCost <= moveCost)
@@ -327,7 +327,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
                 FastBattleCommand command = fastBattleCommandList[0];
                 FastBattleCommand bestCommand = fastBattleCommandList[0];
                 combat.CommandStarted(command);
-                executed = GetEngine().GamePack.AbilityControl[bestCommand.AbilityId].FastBattleExecuteCombatCommand(this, command: command);
+                executed = Engine.GamePack.AbilityControl[bestCommand.AbilityId].FastBattleExecuteCombatCommand(this, command: command);
                 if (fastBattleCommandList[0].AbilityId == AbilityId.SpellCasting)
                 {
                     UpdateWallSiegeObjectRegistration();
@@ -385,7 +385,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
     {
         if (State.Contains(FastBattleUnitStates.OutsideWall))
         {
-            ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 21).Show(x + 10, y, lockedSurface: surface);
+            ImageDraw.Required(Engine.GamePack.CombatImages, index: 21).Show(x + 10, y, lockedSurface: surface);
         }
 
         base.Show(frame, direction, x, y, surface);
@@ -396,7 +396,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
     {
         if (direction != 6 && State.Contains(FastBattleUnitStates.OutsideWall))
         {
-            ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 21).Show(x + 10, y, lockedSurface: surface);
+            ImageDraw.Required(Engine.GamePack.CombatImages, index: 21).Show(x + 10, y, lockedSurface: surface);
         }
 
         base.ShowAttackAnimation(frame, direction, x, y, surface);
@@ -407,7 +407,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
     {
         if (State.Contains(FastBattleUnitStates.OutsideWall))
         {
-            ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 21).Show(x + 10, y, lockedSurface: surface);
+            ImageDraw.Required(Engine.GamePack.CombatImages, index: 21).Show(x + 10, y, lockedSurface: surface);
         }
 
         // { The original uses the attack animation for this hit-animation override. }
@@ -431,14 +431,14 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         if (troop is Hero hero && Combat.Status.Contains(CombatStatuses.Executing))
         {
             CombatData combatData = Combat.CombatData;
-            hero.DropItemsOnMap(GetEngine().StrategicMap, combatData.Location.X, combatData.Location.Y, mapLevel: combatData.Location.MapLevel);
+            hero.DropItemsOnMap(Engine.StrategicMap, combatData.Location.X, combatData.Location.Y, mapLevel: combatData.Location.MapLevel);
         }
 
         base.KillUnit();
     }
 
     // AIGroup.pas:6803
-    public bool CanCastWallSiegeSpell() => Troop.GetAbilityEnabled(AbilityId.SpellCasting) && GetEngine().GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(Troop);
+    public bool CanCastWallSiegeSpell() => Troop.GetAbilityEnabled(AbilityId.SpellCasting) && Engine.GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(Troop);
 
     // AIGroup.pas:6809
     public void UpdateWallSiegeObjectRegistration()

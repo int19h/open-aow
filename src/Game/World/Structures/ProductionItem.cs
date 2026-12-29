@@ -41,7 +41,7 @@ public sealed class ProductionItem(CustomNode? owner) : EngineObject(owner), IOw
     {
         return Owner is not null
             ? Owner.ProductionControl.GetProductionName(this)
-            : AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.UnknownText);
+            : AbilityRules.TranslateResourceString(Engine, text: GameTables.UnknownText);
     }
 
     // Structur.PAS:77
@@ -49,6 +49,6 @@ public sealed class ProductionItem(CustomNode? owner) : EngineObject(owner), IOw
     {
         return Owner is not null
             ? Owner.ProductionControl.GetProductionNameProgressive(this)
-            : AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.UnknownText);
+            : AbilityRules.TranslateResourceString(Engine, text: GameTables.UnknownText);
     }
 }

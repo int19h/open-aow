@@ -117,7 +117,7 @@ public sealed class HeroList(CustomNode? owner) : ReferenceNode(owner), IChildLi
             return true;
         }
 
-        for (int i = 0; i < libraries.GetCount(); i++)
+        for (int i = 0; i < libraries.Count; i++)
         {
             HeroLibrary library = libraries[i];
             if (ReferenceEquals(library, libraries.SystemLibrary))

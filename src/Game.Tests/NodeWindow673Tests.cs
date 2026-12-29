@@ -41,7 +41,7 @@ public sealed class NodeWindow673Tests
     }
 
     private static int Picks(InvariantFlowTests.InstalledSession session, ProductionPlace node)
-        => session.Map.Players.GetPlayers(node.Player)!.Leader!.GetSpherePicks(node.GetMagicSphere());
+        => session.Map.Players.GetPlayers(node.Player)!.Leader!.GetSpherePicks(node.MagicSphere);
 
     // Every node of the save, owned in turn by each player who has a leader. One owner has picks in its sphere.
     private static IEnumerable<ProductionPlace> Nodes(InvariantFlowTests.InstalledSession session)
@@ -51,9 +51,9 @@ public sealed class NodeWindow673Tests
         bool hasNoPower = false;
         // A played turn is synchronized, and a place that changes its owner writes a log.
         session.Map.SynchronizeBegin();
-        for (int i = 0; i < session.Map.StructureControl.GetCount(); i++)
+        for (int i = 0; i < session.Map.StructureControl.Count; i++)
         {
-            if (session.Map.StructureControl[i] is not ProductionPlace node || node.GetMagicSphere() == MagicSphere.None || node.Building || node.GetRazed())
+            if (session.Map.StructureControl[i] is not ProductionPlace node || node.MagicSphere == MagicSphere.None || node.Building || node.IsRazed)
             {
                 continue;
             }

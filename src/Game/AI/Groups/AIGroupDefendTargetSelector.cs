@@ -139,7 +139,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
                 PathStep stepForLevel = path[index];
                 PathStep stepForY = path[index];
                 PathStep stepForX = path[index];
-                info = GetEngine().StrategicMap.RetrieveBattleFieldInfo(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel, radius: _battleFieldRadius, info);
+                info = Engine.StrategicMap.RetrieveBattleFieldInfo(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel, radius: _battleFieldRadius, info);
                 if (result < info.Strength)
                 {
                     result = info.Strength;
@@ -192,7 +192,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
         AITargetInfo targetInfoForRelation = _selector.TargetInfo;
         targetInfoForRelation.IndependentRelation = (sbyte)control.Group.IndependentRelation;
         _selector.TargetInfo = targetInfoForRelation;
-        switch (GetEngine().StrategicMap.Players.GetPlayers(control.Group.Player).PlayerType)
+        switch (Engine.StrategicMap.Players.GetPlayers(control.Group.Player).PlayerType)
         {
             case PlayerType.Cpu2:
                 _mode |= Modes.CalculateMovePathBfs;

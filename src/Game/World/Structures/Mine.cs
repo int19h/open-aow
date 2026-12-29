@@ -55,7 +55,7 @@ public partial class Mine : PlayerStructure
         base.Activate();
         if (Player is not null)
         {
-            GetEngine().StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).RegisterIncomeSource(_incomeSource);
+            Engine.StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).RegisterIncomeSource(_incomeSource);
         }
     }
 
@@ -64,7 +64,7 @@ public partial class Mine : PlayerStructure
     {
         if (Player is not null)
         {
-            GetEngine().StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).UnregisterIncomeSource(_incomeSource);
+            Engine.StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).UnregisterIncomeSource(_incomeSource);
         }
 
         base.Deactivate();
@@ -90,19 +90,19 @@ public partial class Mine : PlayerStructure
     public override string GetCurrentActivityText()
     {
         int income = GetIncome();
-        return Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducingIncomeFormat), args: [income.ToString(CultureInfo.InvariantCulture)]);
+        return Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingIncomeFormat), args: [income.ToString(CultureInfo.InvariantCulture)]);
     }
 
     // Mine.pas:99
     public override AITargetData UpdateAITarget(in AITargetInfo info, AITargetData data)
     {
-        if (!GetRazed() || Building)
+        if (!IsRazed || Building)
         {
             int candidatePriority = data.Priority;
             switch (info.Mode)
             {
                 case AITargetMode.Attack:
-                    if ((byte)PlayerIdExtensions.ToOriginal(info.Player) != (byte)PlayerIdExtensions.ToOriginal(Player) && !GetRazed())
+                    if ((byte)PlayerIdExtensions.ToOriginal(info.Player) != (byte)PlayerIdExtensions.ToOriginal(Player) && !IsRazed)
                     {
                         if ((byte)PlayerIdExtensions.ToOriginal(Player) == 0)
                         {
@@ -110,9 +110,9 @@ public partial class Mine : PlayerStructure
                         }
                         else
                         {
-                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)), targetIndependentRelation: 0, engine: GetEngine()))
+                            if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)), targetIndependentRelation: 0, engine: Engine))
                             {
-                                candidatePriority = 50 - (GetEngine().StrategicMap.Players.GetPlayers(info.Player).Income / 2);
+                                candidatePriority = 50 - (Engine.StrategicMap.Players.GetPlayers(info.Player).Income / 2);
                                 if (candidatePriority < 25)
                                 {
                                     candidatePriority = 25;
@@ -164,13 +164,13 @@ public partial class Mine : PlayerStructure
             {
                 if (Player is not null)
                 {
-                    GetEngine().StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).UnregisterIncomeSource(_incomeSource);
+                    Engine.StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).UnregisterIncomeSource(_incomeSource);
                 }
 
                 base.SetPlayer(player);
                 if (Player is not null)
                 {
-                    GetEngine().StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).RegisterIncomeSource(_incomeSource);
+                    Engine.StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).RegisterIncomeSource(_incomeSource);
                 }
             }
             else
@@ -181,18 +181,18 @@ public partial class Mine : PlayerStructure
     }
 
     // Mine.pas:85
-    public override int GetIncome() => !GetRazed() && !Building ? 10 : 0;
+    public override int GetIncome() => !IsRazed && !Building ? 10 : 0;
 
     // Mine.pas:178
     public override string GetCombatEventText(Battle combat)
     {
         return combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders
-            ? AbilityRules.TranslateResourceString(GetEngine(), text: s_mineBattleWonText)
+            ? AbilityRules.TranslateResourceString(Engine, text: s_mineBattleWonText)
             : "";
     }
 
     // Mine.pas:158
-    public override bool GetRazed() => (State & (int)Mode.Razed) != 0;
+    public override bool IsRazed => (State & (int)Mode.Razed) != 0;
 
     private static readonly string s_mineBattleWonText = "Mine captured";
 
@@ -215,7 +215,7 @@ public partial class Mine : PlayerStructure
         public override int ResourceUserClassId() => Mine.ClassId;
 
         // Mine.pas:197
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_mineText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_mineText);
 
         private static readonly string s_mineText = "Mine";
 

@@ -230,36 +230,6 @@ public sealed class Frame(Component? owner) : Control(owner)
         return key;
     }
 
-    // AoWFrame.pas:139
-    public void SetImageLibraryFrame(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryFrame)
-        {
-            Valid = false;
-            _imageLibraryFrame = value;
-        }
-    }
-
-    // AoWFrame.pas:148
-    public void SetImageLibraryTexture(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryTexture)
-        {
-            Valid = false;
-            _imageLibraryTexture = value;
-        }
-    }
-
-    // AoWFrame.pas:157
-    public void SetImageLibraryLine(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryLine)
-        {
-            Valid = false;
-            _imageLibraryLine = value;
-        }
-    }
-
     // AoWFrame.pas:86
     public void SetILFIndex(int value)
     {
@@ -294,7 +264,18 @@ public sealed class Frame(Component? owner) : Control(owner)
     public FrameType FrameType { get; set; }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryFrame { get => _imageLibraryFrame; set => SetImageLibraryFrame(value); }
+    public InterfaceImageLibrary? ImageLibraryFrame
+    {
+        get => _imageLibraryFrame;
+        set
+        {
+            if (value != _imageLibraryFrame)
+            {
+                Valid = false;
+                _imageLibraryFrame = value;
+            }
+        }
+    }
 
     [Published]
     public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetILFIndex(value); }
@@ -306,10 +287,32 @@ public sealed class Frame(Component? owner) : Control(owner)
     public int ImageLibraryIndexTexture { get => _imageLibraryIndexTexture; set => SetImageLibraryTileIndex(value); }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryLine { get => _imageLibraryLine; set => SetImageLibraryLine(value); }
+    public InterfaceImageLibrary? ImageLibraryLine
+    {
+        get => _imageLibraryLine;
+        set
+        {
+            if (value != _imageLibraryLine)
+            {
+                Valid = false;
+                _imageLibraryLine = value;
+            }
+        }
+    }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryTexture { get => _imageLibraryTexture; set => SetImageLibraryTexture(value); }
+    public InterfaceImageLibrary? ImageLibraryTexture
+    {
+        get => _imageLibraryTexture;
+        set
+        {
+            if (value != _imageLibraryTexture)
+            {
+                Valid = false;
+                _imageLibraryTexture = value;
+            }
+        }
+    }
 
     [Published]
     public Menu? PopupMenu { get; set; }

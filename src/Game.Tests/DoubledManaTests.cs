@@ -52,8 +52,8 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
                 }
 
                 Hero caster = Caster(combat);
-                Spell spell = combat.GetEngine().GamePack.SpellControl[spellId];
-                UIContext ui = new(combat.GetEngine());
+                Spell spell = combat.Engine.GamePack.SpellControl[spellId];
+                UIContext ui = new(combat.Engine);
                 SpellBook book = LoadBook(ui);
                 try
                 {
@@ -113,7 +113,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
                 if (caster.CastingPoints < lowest)
                 {
                     lowest = caster.CastingPoints;
-                    manaAtLowest = combat.GetEngine().StrategicMap.Players.GetPlayers(caster.Player).MagicControl.Mana;
+                    manaAtLowest = combat.Engine.StrategicMap.Players.GetPlayers(caster.Player).MagicControl.Mana;
                 }
             },
         };
@@ -168,8 +168,8 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
                 }
 
                 (TacticalBattleUnit source, TacticalBattleUnit friend, TacticalBattleUnit enemy) = Participants(combat);
-                GlobalMagicControl global = combat.GetEngine().StrategicMap.GlobalMagicControl;
-                foreach (CatalogSlot<Spell?> row in CatalogSequence.Forward(combat.GetEngine().GamePack.SpellControl.RegisteredSpells))
+                GlobalMagicControl global = combat.Engine.StrategicMap.GlobalMagicControl;
+                foreach (CatalogSlot<Spell?> row in CatalogSequence.Forward(combat.Engine.GamePack.SpellControl.RegisteredSpells))
                 {
                     if (row.Entry is not { } spell || !spell.SpellControlTypes.Contains(SpellControlTypes.Combat))
                     {
@@ -228,8 +228,8 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         using InvariantFlowTests.InstalledSession session = new();
         StrategicMap map = session.Map;
-        Hero hero = map.UnitControl.Units.OfType<Hero>().First(hero => hero.Owner is Army && hero.GetLocation() is { MapLevel: 0, X: > 1 } && map.Players.GetPlayers(hero.Player).Structures.OfType<City>().Any());
-        MapCoordinate location = hero.GetLocation();
+        Hero hero = map.UnitControl.Units.OfType<Hero>().First(hero => hero.Owner is Army && hero.Location is { MapLevel: 0, X: > 1 } && map.Players.GetPlayers(hero.Player).Structures.OfType<City>().Any());
+        MapCoordinate location = hero.Location;
         PlayerMagicControl magic = map.Players.GetPlayers(hero.Player).MagicControl;
         TokenControl tokens = map.TokenManager.GetTokenControl(hero.Player);
         MapCoordinate cityLocation = CityOf(map.Players.GetPlayers(hero.Player)).MapCoordinate;
@@ -265,7 +265,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
                 _ => spell.Activate(hero),
             };
             int expected = emulatesOriginalBugs && spell is not UnitSpell or CosmagicSurgery ? Price : 2 * Price;
-            int? agreed = tokens.GetCount() == 0 ? null : ((SpellTokenEvent)tokens[0]).EventMana;
+            int? agreed = tokens.Count == 0 ? null : ((SpellTokenEvent)tokens[0]).EventMana;
             session.DrainPlayer(hero.Player!.Value);
             int mana = 1_000 - magic.Mana;
             int points = pointsBefore - hero.CastingPoints;
@@ -327,23 +327,23 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
 
     private static bool CastAt(UnitSpell spell, Hero hero)
     {
-        using UnitUserList targets = new(null) { Holder = hero.GetEngine() };
+        using UnitUserList targets = new(null) { Holder = hero.Engine };
         _ = targets.AddUnit(hero);
         return spell.CastSpell(hero, targets);
     }
 
     private static bool CastSurgery(Hero hero)
     {
-        using CosmagicSurgerySpellCaster caster = new(null) { Holder = hero.GetEngine(), CasterUnit = hero, CasterSpellId = SpellId.CosmagicSurgery, Target = hero };
+        using CosmagicSurgerySpellCaster caster = new(null) { Holder = hero.Engine, CasterUnit = hero, CasterSpellId = SpellId.CosmagicSurgery, Target = hero };
         return caster.Cast();
     }
 
     // An enchantment that the test cast before is the target. It goes to an opponent first.
     private static bool CastDisjunction(Hero hero)
     {
-        GlobalEnchantment target = hero.GetEngine().StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(0);
+        GlobalEnchantment target = hero.Engine.StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(0);
         target.PlayerIndex = hero.Player == PlayerId.Player1 ? PlayerId.Player2 : PlayerId.Player1;
-        using DisjunctionSpellCaster caster = new(null) { Holder = hero.GetEngine(), CasterUnit = hero, CasterSpellId = SpellId.Disjunction, Enchantment = target };
+        using DisjunctionSpellCaster caster = new(null) { Holder = hero.Engine, CasterUnit = hero, CasterSpellId = SpellId.Disjunction, Enchantment = target };
         return caster.Cast();
     }
 
@@ -355,7 +355,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
         {
             for (int y = 4; y < level.Height - 4; y++)
             {
-                if (!map.UnitControl.Units.Any(troop => troop.Owner is Army && troop.GetLocation() is { MapLevel: 0 } location && HexGeometry.DeltaHexToRadius(x, y, location.X, location.Y) < 6))
+                if (!map.UnitControl.Units.Any(troop => troop.Owner is Army && troop.Location is { MapLevel: 0 } location && HexGeometry.DeltaHexToRadius(x, y, location.X, location.Y) < 6))
                 {
                     return new MapCoordinate((sbyte)x, (sbyte)y, 0);
                 }
@@ -371,7 +371,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
     private static (Hero Hero, Spell Known) PreparedHero(SiegeBattleTests.Siege siege, int missingPoints)
     {
         Hero hero = siege.SpellOnlyHero();
-        Spell known = siege.Map.GetEngine().GamePack.SpellControl[siege.Map.Players.GetPlayers(hero.Player).MagicControl.Spells[0]];
+        Spell known = siege.Map.Engine.GamePack.SpellControl[siege.Map.Players.GetPlayers(hero.Player).MagicControl.Spells[0]];
         Array.Clear(siege.Map.GlobalMagicControl.DoubleSphereManaCount);
         siege.Map.GlobalMagicControl.IncrementDoubleSphereManaCount(known.MagicSphere);
         hero.SetCastingPoints((2 * known.BaseManaCost) + missingPoints);
@@ -411,7 +411,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
     private static (TacticalBattleUnit Caster, TacticalBattleUnit Friend, TacticalBattleUnit Enemy) Participants(CombatMap combat)
     {
         List<TacticalBattleUnit> units = [];
-        for (int i = 0; i < combat.Combat.CombatData.GetCount(); i++)
+        for (int i = 0; i < combat.Combat.CombatData.Count; i++)
         {
             if (combat.Combat.CombatData.GetObjects(i) is TacticalBattleUnit unit)
             {

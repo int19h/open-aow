@@ -10,7 +10,7 @@ public class HolyChampionAbility : EnhancementAbility
     // PassiveAb.pas:484
     public HolyChampionAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.HolyChampion)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.HolyChampionText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: GameText.HolyChampionText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.HeadItem | AbilitySelectionTypes.TorsoItem | AbilitySelectionTypes.DefenseItem | AbilitySelectionTypes.RingItem | AbilitySelectionTypes.Editor;
     }
 

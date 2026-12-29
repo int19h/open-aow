@@ -46,7 +46,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
     public StrikeCombatAction Strike { get; protected set; }
 
     // CombatTE.pas:209
-    public override MapField GetMapField(MapCoordinate location) => GetEngine().CombatMap.MapContainer.GetField(location.X, location.Y, 0);
+    public override MapField GetMapField(MapCoordinate location) => Engine.CombatMap.MapContainer.GetField(location.X, location.Y, 0);
 
     // CombatTE.pas:234
     public override bool Validate()
@@ -73,7 +73,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
         MapField? mapField;
         void CheckFreeStrike()
         {
-            if (Unit.GetEnabled() && _freeStrikeUnit is null)
+            if (Unit.IsEnabled && _freeStrikeUnit is null)
             {
                 mapField = Unit.UnitHexSprite.Owner;
                 int hexNumber = _neighbour + 1;
@@ -81,10 +81,10 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 {
                     int unitHexY = Unit.UnitHexSprite.HexY;
                     (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Unit.UnitHexSprite.HexX, unitHexY, hexNumber);
-                    TacticalBattleUnitHexSprite? hexSprite = GetEngine().CombatMap.MapContainer.MapLevels[0].GetField(hexX, hexY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
+                    TacticalBattleUnitHexSprite? hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(hexX, hexY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                     // The original passes over a unit that still plays the hit of the last event, and whether it does
                     // differs between the machines of a network game (deviations.md section 230).
-                    if (hexSprite is not null && PreviousUnit != hexSprite.Unit && hexSprite.Unit.GetEnabled() && !hexSprite.Unit.GetLocked() && CombatObject.MeleeDamageTypes(hexSprite.Unit) != DamageTypes.None && hexSprite.Unit.Side != Unit.Side && (!GateSwitches.EmulateOriginalBugs || hexSprite.Action == TacticalBattleUnitHexSprite.SpriteAction.Move) && hexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) == Unit.GetAbilityEnabled(AbilityId.Flying))
+                    if (hexSprite is not null && PreviousUnit != hexSprite.Unit && hexSprite.Unit.IsEnabled && !hexSprite.Unit.GetLocked() && CombatObject.MeleeDamageTypes(hexSprite.Unit) != DamageTypes.None && hexSprite.Unit.Side != Unit.Side && (!GateSwitches.EmulateOriginalBugs || hexSprite.Action == TacticalBattleUnitHexSprite.SpriteAction.Move) && hexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) == Unit.GetAbilityEnabled(AbilityId.Flying))
                     {
                         _neighbour = hexNumber.TruncateToSByte();
                         _freeStrikeUnit = hexSprite.Unit;
@@ -134,8 +134,8 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     case TokenStep.Start:
                         try
                         {
-                            Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Busy);
-                            _freeStrikeUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.StepUp);
+                            Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.Busy;
+                            _freeStrikeUnit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.StepUp;
                             int hexY = _freeStrikeUnit.UnitHexSprite.HexY;
                             int unitHexY = Unit.UnitHexSprite.HexY;
                             int hexX = _freeStrikeUnit.UnitHexSprite.HexX;
@@ -155,18 +155,11 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                         {
                             if (_freeStrikeUnit.UnitHexSprite.ActionDone)
                             {
-                                GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+                                Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
                                 Strike = CombatObject.CreateStrikeCombatAction(_freeStrikeUnit, target: Unit, defensive: true);
-                                if (Strike.Damage == 0)
-                                {
-                                    _freeStrikeUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.MeleeMiss);
-                                }
-                                else
-                                {
-                                    _freeStrikeUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.MeleeHit);
-                                }
+                                _freeStrikeUnit.UnitHexSprite.Action = Strike.Damage == 0 ? TacticalBattleUnitHexSprite.SpriteAction.MeleeMiss : TacticalBattleUnitHexSprite.SpriteAction.MeleeHit;
 
-                                Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Busy);
+                                Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.Busy;
                                 Step = TokenStep.ExecuteStrike;
                             }
                         }
@@ -183,7 +176,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                             {
                                 if (Strike.Damage > 0)
                                 {
-                                    Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Hit);
+                                    Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.Hit;
                                     TacticalBattleUnit.MakeHitBlood(Unit, Strike.Damage);
                                 }
 
@@ -219,11 +212,11 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                             {
                                 if (Strike.Damage > 0)
                                 {
-                                    GetEngine().CombatMap.Combat.ExecuteCombatAction(Strike);
+                                    Engine.CombatMap.Combat.ExecuteCombatAction(Strike);
                                 }
 
                                 Step = TokenStep.End;
-                                _freeStrikeUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.StepBack);
+                                _freeStrikeUnit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.StepBack;
                             }
                         }
                         catch (Exception exception)
@@ -237,7 +230,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                         {
                             if (_freeStrikeUnit.UnitHexSprite.ActionDone)
                             {
-                                if (!Unit.GetEnabled())
+                                if (!Unit.IsEnabled)
                                 {
                                     result = MoveStatus.Done;
                                 }
@@ -250,11 +243,11 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                                     }
                                     else
                                     {
-                                        Unit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Move);
+                                        Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.Move;
                                     }
                                 }
 
-                                _freeStrikeUnit.UnitHexSprite.SetAction(TacticalBattleUnitHexSprite.SpriteAction.Move);
+                                _freeStrikeUnit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.Move;
                                 Step = TokenStep.Start;
                                 _freeStrikeUnit = null;
                                 CheckFreeStrike();
@@ -276,7 +269,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             }
             else
             {
-                if (Unit.GetEnabled())
+                if (Unit.IsEnabled)
                 {
                     if (Unit.UnitHexSprite.Moving())
                     {
@@ -297,7 +290,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     {
                         if (MoveIndex != 0)
                         {
-                            CombatMap combatMap = GetEngine().CombatMap;
+                            CombatMap combatMap = Engine.CombatMap;
                             bool isExplored = !combatMap.ExplorationEnabled;
                             if (!isExplored)
                             {
@@ -386,10 +379,10 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
         {
             RunStep(failureEnd, isDone: ref selectionCleared, body: () =>
             {
-                if (TacticalArithmetic.ReadEnabled(Unit, failureEnd) && Unit.CombatPlayer == GetEngine().CombatMap.CurrentCombatPlayer)
+                if (TacticalArithmetic.ReadEnabled(Unit, failureEnd) && Unit.CombatPlayer == Engine.CombatMap.CurrentCombatPlayer)
                 {
                     int hexX = Unit.UnitHexSprite.HexX;
-                    CombatMap engineCombatMap = GetEngine().CombatMap;
+                    CombatMap engineCombatMap = Engine.CombatMap;
                     engineCombatMap.Players.GetPlayers(engineCombatMap.CurrentCombatPlayer).LastX = hexX;
                     int hexY = Unit.UnitHexSprite.HexY;
                     engineCombatMap.Players.GetPlayers(engineCombatMap.CurrentCombatPlayer).LastY = hexY;
@@ -456,7 +449,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             PathStep path = Path[MoveIndex];
             Unit.MovedTo(oldField, newField, path.MoveCost);
             Rect oldFieldRectangle = new(oldField.HexX, oldField.HexY, oldField.HexX + 1, oldField.HexY + 1);
-            GetEngine().CombatMap.TriggerMapChangedEvent(oldFieldRectangle, mapLevel: 0);
+            Engine.CombatMap.TriggerMapChangedEvent(oldFieldRectangle, mapLevel: 0);
             if (MoveIndex == 0 && newField.FindChild(World.FleeLocation.ClassId) is not null && World.FleeLocation.IsExitOf(Unit))
             {
                 Unit.SetStatus(CombatObjectStatuses.Fled);
@@ -464,11 +457,11 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 int hexX = Unit.UnitHexSprite.HexX;
                 int unitHexY = Unit.UnitHexSprite.HexY;
                 Rect unitRectangle = new(Unit.UnitHexSprite.HexX, unitHexY, hexX + 1, hexY + 1);
-                GetEngine().CombatMap.UnitSelection.RemoveMoveObject(Unit.UnitHexSprite);
+                Engine.CombatMap.UnitSelection.RemoveMoveObject(Unit.UnitHexSprite);
                 try
                 {
                     Unit.UnitHexSpriteOrNull?.Dispose();
-                    GetEngine().CombatMap.TriggerMapChangedEvent(unitRectangle, mapLevel: 0);
+                    Engine.CombatMap.TriggerMapChangedEvent(unitRectangle, mapLevel: 0);
                 }
                 finally
                 {
@@ -479,10 +472,10 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             }
             else
             {
-                CombatMap combatMap = GetEngine().CombatMap;
+                CombatMap combatMap = Engine.CombatMap;
                 if (combatMap.ExplorationEnabled)
                 {
-                    sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
+                    sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
                     int visibilityRange = Unit.GetVisibilityRange();
                     int hexY = Unit.UnitHexSprite.HexY;
                     int hexX = Unit.UnitHexSprite.HexX;
@@ -490,7 +483,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     int unitVisibilityRange = Unit.GetVisibilityRange();
                     int unitHexY = Unit.UnitHexSprite.HexY;
                     int unitHexX = Unit.UnitHexSprite.HexX;
-                    GetEngine().CombatMap.MapChangedRadius(unitHexX, unitHexY, mapLevel: 0, radius: unitVisibilityRange + 1);
+                    Engine.CombatMap.MapChangedRadius(unitHexX, unitHexY, mapLevel: 0, radius: unitVisibilityRange + 1);
                 }
                 else
                 {
@@ -498,11 +491,11 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     int hexX = Unit.UnitHexSprite.HexX;
                     int unitHexY = Unit.UnitHexSprite.HexY;
                     Rect unitRectangle = new(Unit.UnitHexSprite.HexX, unitHexY, hexX + 1, hexY + 1);
-                    GetEngine().CombatMap.TriggerMapChangedEvent(unitRectangle, mapLevel: 0);
+                    Engine.CombatMap.TriggerMapChangedEvent(unitRectangle, mapLevel: 0);
                 }
 
-                sbyte unitPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
-                if (GetEngine().StrategicMap.Players.GetPlayers(unitPlayerNumber).PlayerType != PlayerType.Human || GetEngine().CombatMap.Players.GetPlayers(Unit.CombatPlayer!.Value).Auto)
+                sbyte unitPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
+                if (Engine.StrategicMap.Players.GetPlayers(unitPlayerNumber).PlayerType != PlayerType.Human || Engine.CombatMap.Players.GetPlayers(Unit.CombatPlayer!.Value).Auto)
                 {
                     Unit.MovePoints = 0;
                 }

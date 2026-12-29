@@ -714,7 +714,7 @@ public sealed class OriginalAIBugTests
         // The unit has 10 move points, so there are more failures than the limit.
         for (int movePoints = troop.Moves; movePoints > 0; movePoints--)
         {
-            troop.SetMovePoints(movePoints);
+            troop.MovePoints = movePoints;
             FailMove(groupControl, executor);
             Assert.True(groupControl.IsReady);
             Assert.False(groupControl.Group.Status.Contains(AIGroupStatuses.Done));
@@ -909,7 +909,7 @@ public sealed class OriginalAIBugTests
 
         public override int Moves => MovesValue;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 100;
 

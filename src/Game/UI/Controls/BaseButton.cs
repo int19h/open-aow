@@ -193,28 +193,6 @@ public class BaseButton(Component? owner) : Control(owner)
         }
     }
 
-    // AoWButton.pas:136
-    public virtual void SetImageLibraryButton(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryButton)
-        {
-            _imageLibraryIcon = null;
-            Valid = false;
-            _imageLibraryButton = value;
-        }
-    }
-
-    // AoWButton.pas:146
-    public virtual void SetImageLibraryIcon(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryIcon)
-        {
-            _imageLibraryButton = null;
-            Valid = false;
-            _imageLibraryIcon = value;
-        }
-    }
-
     // AoWButton.pas:156
     public virtual void SetImageLibraryUIndex(int value)
     {
@@ -256,10 +234,34 @@ public class BaseButton(Component? owner) : Control(owner)
     public int BorderHeightSelected { get; set; }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryButton { get => _imageLibraryButton; set => SetImageLibraryButton(value); }
+    public virtual InterfaceImageLibrary? ImageLibraryButton
+    {
+        get => _imageLibraryButton;
+        set
+        {
+            if (value != _imageLibraryButton)
+            {
+                _imageLibraryIcon = null;
+                Valid = false;
+                _imageLibraryButton = value;
+            }
+        }
+    }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryIcon { get => _imageLibraryIcon; set => SetImageLibraryIcon(value); }
+    public virtual InterfaceImageLibrary? ImageLibraryIcon
+    {
+        get => _imageLibraryIcon;
+        set
+        {
+            if (value != _imageLibraryIcon)
+            {
+                _imageLibraryButton = null;
+                Valid = false;
+                _imageLibraryIcon = value;
+            }
+        }
+    }
 
     [Published]
     public int ImageLibraryIndexDown { get => _imageLibraryIndexDown; set => SetILDIndex(value); }

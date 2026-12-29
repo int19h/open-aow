@@ -118,7 +118,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
                 {
                     int sideB = _sideB[i];
                     (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: sideB);
-                    mapField = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, Owner.HexLevel);
+                    mapField = Engine.StrategicMap.MapContainer.GetField(hexX, hexY, Owner.HexLevel);
                     // A far field with no terrain is not a destination. ExecuteExternalMove treats a cost of -1 as the source points.
                     if (mapField.TryGetTerrain() is not null)
                     {
@@ -134,7 +134,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
                     {
                         int sideA = _sideA[i];
                         (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Owner.HexX, Owner.HexY, hexNumber: sideA);
-                        mapField = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, Owner.HexLevel);
+                        mapField = Engine.StrategicMap.MapContainer.GetField(hexX, hexY, Owner.HexLevel);
                         if (mapField.TryGetTerrain() is not null)
                         {
                             ((MoveControl)info.Sender).ExecuteExternalMove(info.MapField, target: mapField, movePoints: ((MoveControl)info.Sender).MovePointTable.CostOf(mapField.TerrainNumber, overlayIndex: mapField.OverlayType.ToOriginal() - MovementTables.FirstOverlay));
@@ -224,7 +224,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
                     }
                     else
                     {
-                        if (GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+                        if (Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
                         {
                             Direction = null;
                         }

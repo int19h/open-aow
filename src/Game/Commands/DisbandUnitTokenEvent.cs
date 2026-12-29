@@ -33,7 +33,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
     // MoveT.PAS:3539
     public override ExecuteResult Execute(TokenExecutor executor)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Troop? troop = strategicMap.UnitControl.FindUnit(UnitId);
         if (troop is not null && troop.Player == Player)
         {
@@ -46,7 +46,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
                 if (!troop.GetAbilityEnabled(AbilityId.Summoned))
                 {
-                    MapCoordinate location = troop.GetLocation();
+                    MapCoordinate location = troop.Location;
                     int x = location.X;
                     int y = location.Y;
                     int mapLevel = location.MapLevel;
@@ -54,7 +54,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
                     ArmyHexSprite? armyHexSprite;
                     if (troop.Owner is not Army || troop.Owner.Count > 1 || (structure is not null && PlayerIdExtensions.ToOriginal(structure.Player) > 0))
                     {
-                        MapCoordinate locationForPlace = troop.GetLocation();
+                        MapCoordinate locationForPlace = troop.Location;
                         x = locationForPlace.X;
                         y = locationForPlace.Y;
                         mapLevel = locationForPlace.MapLevel;
@@ -70,7 +70,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
                     if (armyHexSprite is not null)
                     {
-                        int behaviorRoll = GetEngine().StrategicMap.Random(10);
+                        int behaviorRoll = Engine.StrategicMap.Random(10);
                         GroupBehavior behavior = behaviorRoll == 0 ? GroupBehavior.GuardArea : behaviorRoll < 7 ? GroupBehavior.Scout : GroupBehavior.Raid;
 
                         int groupTroopIndex = armyHexSprite.Army.Units.IndexOfBehavior(behavior);
@@ -102,13 +102,13 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 troop.EndCreationHold();
             }
 
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             if (engineStrategicMap.SeatedPlayer == Player)
             {
                 engineStrategicMap.SelectedArmy.Unselect();
             }
 
-            GetEngine().StrategicMap.Players.GetPlayers(Player).UpdateIncome();
+            Engine.StrategicMap.Players.GetPlayers(Player).UpdateIncome();
         }
 
         return ExecuteResult.Done;

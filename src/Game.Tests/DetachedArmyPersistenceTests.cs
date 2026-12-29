@@ -21,7 +21,7 @@ public sealed class DetachedArmyPersistenceTests
         };
         Assert.Null(army.Owner);
         Assert.Null(army.Holder);
-        Assert.Null(army.GetEngine());
+        Assert.Null(army.Engine);
 
         using MemoryStream memory = new();
         _ = engine.StoreEngineObject(memory, objectValue: army, progress: null);

@@ -43,7 +43,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
     public void DrawUnit(int index, int x, int y, ref LockedSurface lockedSurface)
     {
         UnitShowInfo info;
-        if (index < Event.Units.GetCount())
+        if (index < Event.Units.Count)
         {
             Rect saveRectangle = lockedSurface.ClipRectangle;
             Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);
@@ -168,21 +168,9 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        if (sender.Checked)
-        {
-            if (!Event.IsCanceled)
-            {
-                Event.SetSelection((1 << slot).TruncateToByte());
-            }
-            else
-            {
-                Event.SetSelection((Event.Selection | (1 << slot)).TruncateToByte());
-            }
-        }
-        else
-        {
-            Event.SetSelection(Event.Selection & ~(1 << slot));
-        }
+        Event.Selection = sender.Checked
+            ? !Event.IsCanceled ? (1 << slot).TruncateToByte() : (Event.Selection | (1 << slot)).TruncateToByte()
+            : Event.Selection & ~(1 << slot);
 
         Unit1CheckBox.Checked = (Event.Selection & 1) != 0;
         Unit2CheckBox.Checked = (Event.Selection & 0b0010) != 0;

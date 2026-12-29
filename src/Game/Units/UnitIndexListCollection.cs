@@ -51,7 +51,7 @@ public sealed class UnitIndexListCollection
     }
 
     // Unit.PAS:2446
-    public int GetCount() => (Units.Count + (_collectionSize - 1)) / _collectionSize;
+    public int Count => (Units.Count + (_collectionSize - 1)) / _collectionSize;
 
     // Unit.PAS:2450
     // Every caller reads below GetCollectionCount, inside the stored items.
@@ -93,14 +93,14 @@ public sealed class UnitIndexListCollection
         int index;
         do
         {
-            index = generator.Next(GetCount());
+            index = generator.Next(Count);
             tries -= 1;
         }
         while (!(GetCollectionCount(index) != 0 || tries == 0));
         if (GetCollectionCount(index) == 0)
         {
             index = 0;
-            while (index < GetCount() && GetCollectionCount(index) == 0)
+            while (index < Count && GetCollectionCount(index) == 0)
             {
                 index += 1;
             }

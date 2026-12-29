@@ -164,7 +164,7 @@ public sealed class SessionReview524Tests
                 StrategicMap previous = (StrategicMap)preview;
                 int oldCount = previous.Players.Count;
                 previous.Players.SetNumberOfPlayers((byte)(previous.Players.NumberOfPlayers - 1));
-                previous.SetCurrentPlayer(PlayerId.FromOriginal((sbyte)(oldCount - 1)));
+                previous.CurrentPlayer = PlayerId.FromOriginal((sbyte)(oldCount - 1));
             };
 
             string destination = control.ValidateIncomingGame(incomingPath, destination: "unchanged");

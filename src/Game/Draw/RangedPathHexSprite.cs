@@ -308,13 +308,13 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                     int shiftedX = TacticalArithmetic.Add(pixelX, right: 5, procedure: "TRangedPathHS.Show");
                     int imageX = TacticalArithmetic.Subtract(shiftedX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
                     ImageDraw.Required(_miscellaneousImages, index: 1).Show(imageX, imageY, lockedSurface);
-                    GetEngine().CombatFont.Color = Color.Black;
+                    Engine.CombatFont.Color = Color.Black;
                     RangedObstacle obstacleForText = Selection.Obstacles[i]!;
                     int chanceMapY = TacticalArithmetic.Add(pixelY, right: 12, procedure: "TRangedPathHS.Show");
                     int chanceY = TacticalArithmetic.Subtract(chanceMapY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
                     int chanceMapX = TacticalArithmetic.Add(pixelX, right: 16, procedure: "TRangedPathHS.Show");
                     int chanceX = TacticalArithmetic.Subtract(chanceMapX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
-                    GetEngine().CombatFont.SetTextCentered(chanceX, chanceY, text: obstacleForText.Chance.ToString(CultureInfo.InvariantCulture), lockedSurface);
+                    Engine.CombatFont.SetTextCentered(chanceX, chanceY, text: obstacleForText.Chance.ToString(CultureInfo.InvariantCulture), lockedSurface);
                 }
             }
         }
@@ -324,7 +324,7 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
     public override void Activate()
     {
         base.Activate();
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         _miscellaneousImages = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TCombat\\Misc.ILB");
         _targetImages = engine.GamePack.ImageLibraryManager.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: "TargHex.ILB");
     }

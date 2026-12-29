@@ -86,7 +86,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
 
     public override void ClearTerrain(MapFieldVisit visit)
     {
-        if (GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             base.ClearTerrain(visit);
         }
@@ -132,7 +132,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
         base.Activate();
         if (_direction == 0)
         {
-            _direction = (GetEngine().StrategicMap.Random(6) + 1).TruncateToByte();
+            _direction = (Engine.StrategicMap.Random(6) + 1).TruncateToByte();
         }
     }
 
@@ -180,12 +180,12 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
     // PoisonC.pas:129
     public bool CanDoDamage(UnitUserList units)
         => units.FindLastIndex(static troop =>
-            !troop.GetImmunityTypes().Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
+            !troop.ImmunityTypes.Contains(DamageTypes.Poison) && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
 
     // PoisonC.pas:142
     public void ArmyPlaced(ArmyHexSprite armyHexSprite)
     {
-        if (!GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && !armyHexSprite.Owner.GetMagicShieldActive())
+        if (!Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && !armyHexSprite.Owner.GetMagicShieldActive())
         {
             armyHexSprite.Army.IncomingStorm(StormType.Pestilence, distance: 0, armyHexSprite.Army.Player);
         }
@@ -242,7 +242,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
 
                 while (directions.Count != 0 && !isValid)
                 {
-                    direction = directions[GetEngine().StrategicMap.Random(directions.Count)];
+                    direction = directions[Engine.StrategicMap.Random(directions.Count)];
                     isValid = ValidMoveDirection(direction);
                     if (!isValid)
                     {
@@ -254,7 +254,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
                     int tries = 20;
                     while (!isValid && tries != 0)
                     {
-                        direction = GetEngine().StrategicMap.Random(6) + 1;
+                        direction = Engine.StrategicMap.Random(6) + 1;
                         isValid = ValidMoveDirection(direction);
                         tries -= 1;
                     }
@@ -270,13 +270,13 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
                     (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(HexX, cloudHexY, hexNumber: direction);
                     (hexX, hexY) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: direction);
                     Disconnect();
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
+                    StrategicMap strategicMap = Engine.StrategicMap;
                     UpdateMapFields(strategicMap.MapContainer.GetMapLevel(hexLevel), oldHexX, oldHexY);
                     StoredHexX = hexX.TruncateToSByte();
                     StoredHexY = hexY.TruncateToSByte();
                     Owner = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
                     Connect();
-                    UpdateMapFields(GetEngine().StrategicMap.MapContainer.GetMapLevel(hexLevel), hexX, hexY);
+                    UpdateMapFields(Engine.StrategicMap.MapContainer.GetMapLevel(hexLevel), hexX, hexY);
                 }
             }
 
@@ -298,7 +298,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
         public override int ResourceUserClassId() => PoisonCloud.ClassId;
 
         // PoisonC.pas:289
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_poisonCloudText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_poisonCloudText);
 
         private static readonly string s_poisonCloudText = "Poison Cloud";
 

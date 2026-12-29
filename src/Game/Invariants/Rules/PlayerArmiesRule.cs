@@ -29,7 +29,7 @@ public sealed class PlayerArmiesRule : InvariantRule
                 continue;
             }
 
-            int count = list.GetCount();
+            int count = list.Count;
             for (int i = 0; i < count; i++)
             {
                 EngineObject? child = list.GetChild(i);

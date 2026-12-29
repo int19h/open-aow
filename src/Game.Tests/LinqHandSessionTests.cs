@@ -224,9 +224,9 @@ public sealed class LinqHandSessionTests
         Assert.Equal([AbilityId.Vision], inventory.UsableAbilities.Select(static ability => ability.AbilityId));
 
         HeroItems worn = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(MoveTypes.None, worn.GetMoveTypes());
-        Assert.Equal(DamageTypes.None, worn.GetImmunityTypes());
-        Assert.Equal(DamageTypes.None, worn.GetProtectionTypes());
+        Assert.Equal(MoveTypes.None, worn.MoveTypes);
+        Assert.Equal(DamageTypes.None, worn.ImmunityTypes);
+        Assert.Equal(DamageTypes.None, worn.ProtectionTypes);
         Assert.Empty(worn.Abilities);
         Item helmet = new(worn);
         Item boots = new(worn);

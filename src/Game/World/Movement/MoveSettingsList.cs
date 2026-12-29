@@ -25,12 +25,12 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
     {
         int? result = null;
         int minPriority = 16_777_215;
-        for (int moveIndex = GetCount() - 1; moveIndex >= 0; moveIndex--)
+        for (int moveIndex = Count - 1; moveIndex >= 0; moveIndex--)
         {
             MoveSettings moveSettings = this[moveIndex];
             if (!moveSettings.Valid)
             {
-                int priority = moveSettings.GetMovePrio();
+                int priority = moveSettings.MovePrio;
                 if (priority <= minPriority)
                 {
                     result = moveIndex;
@@ -49,7 +49,7 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
     // Structur.PAS:4075
     public void CalculateMovePositions(Func<MoveSettingsList, int, bool> validate)
     {
-        for (int i = GetCount() - 1; i >= 0; i--)
+        for (int i = Count - 1; i >= 0; i--)
         {
             MoveSettings settings = GetMoveSettings(i);
             settings.MovePosition = settings.Path.MovePointsToPosition(settings.MovePoints);
@@ -61,7 +61,7 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
             if (validate(this, index))
             {
                 GetMoveSettings(index).Valid = true;
-                for (int otherIndex = 0, last = GetCount() - 1; otherIndex <= last; otherIndex++)
+                for (int otherIndex = 0, last = Count - 1; otherIndex <= last; otherIndex++)
                 {
                     if (index != otherIndex)
                     {
@@ -69,7 +69,7 @@ public sealed class MoveSettingsList(CustomNode? owner) : OwningNode(owner), ICh
                         MapCoordinate otherMoveLocation = GetMoveSettings(otherIndex).MoveLocation;
                         if (moveLocation == otherMoveLocation)
                         {
-                            if (GetMoveSettings(index).GetMovePrio() < GetMoveSettings(otherIndex).GetMovePrio())
+                            if (GetMoveSettings(index).MovePrio < GetMoveSettings(otherIndex).MovePrio)
                             {
                                 GetMoveSettings(otherIndex).Valid = false;
                             }

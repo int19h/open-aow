@@ -44,8 +44,8 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
         Verdict verdict = base.Accept();
         if (verdict.IsAllowed)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human && strategicMap.Players.GetPlayers(Player).GetBusy())
+            StrategicMap strategicMap = Engine.StrategicMap;
+            if (strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human && strategicMap.Players.GetPlayers(Player).IsBusy)
             {
                 return verdict;
             }
@@ -54,7 +54,7 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
             tokenEvent.Gold = Gold;
             tokenEvent.Offer = NegotiateTokenEvent.NegotiateOffer.OfferBribe;
             tokenEvent.Result = NegotiateTokenEvent.NegotiateResult.Accept;
-            GetEngine().StrategicMap.TokenManager.TokenControls[Player].AddEvent(tokenEvent);
+            Engine.StrategicMap.TokenManager.TokenControls[Player].AddEvent(tokenEvent);
         }
 
         return verdict;
@@ -69,8 +69,8 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
         Verdict verdict = base.Reject();
         if (verdict.IsAllowed)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human && strategicMap.Players.GetPlayers(Player).GetBusy())
+            StrategicMap strategicMap = Engine.StrategicMap;
+            if (strategicMap.Players.GetPlayers(Player).PlayerType == PlayerType.Human && strategicMap.Players.GetPlayers(Player).IsBusy)
             {
                 return verdict;
             }
@@ -79,7 +79,7 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
             tokenEvent.Gold = 0;
             tokenEvent.Offer = NegotiateTokenEvent.NegotiateOffer.ForceOffer;
             tokenEvent.Result = NegotiateTokenEvent.NegotiateResult.Reject;
-            GetEngine().StrategicMap.TokenManager.TokenControls[Player].AddEvent(tokenEvent);
+            Engine.StrategicMap.TokenManager.TokenControls[Player].AddEvent(tokenEvent);
         }
 
         return verdict;
@@ -98,7 +98,7 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
         ArmyId? id = ArmyId;
         if (id is not null)
         {
-            tokenEvent.ArmyId = id.Copy<ArmyId>(GetEngine());
+            tokenEvent.ArmyId = id.Copy<ArmyId>(Engine);
             tokenEvent.MovePoints = MovePoints;
         }
         else
@@ -109,5 +109,5 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
         return tokenEvent;
     }
 
-    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done) => trigger == 0 && GetEngine().StrategicMap.SeatedPlayer == Player && base.Execute(isImmediate, trigger, done);
+    public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done) => trigger == 0 && Engine.StrategicMap.SeatedPlayer == Player && base.Execute(isImmediate, trigger, done);
 }

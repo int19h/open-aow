@@ -51,7 +51,7 @@ public sealed class EmailGameControl : EngineObject
     public void Load()
     {
         _games.Clear();
-        string fileName = $"{GetEngine().StartupDirectory}EmailIn\\egames.pfs";
+        string fileName = $"{Engine.StartupDirectory}EmailIn\\egames.pfs";
         if (!RtlHost.Files.FileExists(fileName))
         {
             return;
@@ -59,13 +59,13 @@ public sealed class EmailGameControl : EngineObject
 
         try
         {
-            if (GetFileCrc32(fileName) != GetEngine().Registry.GetEmailGamesCrc())
+            if (GetFileCrc32(fileName) != Engine.Registry.GetEmailGamesCrc())
             {
                 HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. The checksum does not match.");
                 return;
             }
 
-            GetEngine().ReadFromFile(fileName, _games, progress: null);
+            Engine.ReadFromFile(fileName, _games, progress: null);
         }
         catch (Exception error) when (error is ConversionException or IOException or UnauthorizedAccessException)
         {
@@ -79,14 +79,14 @@ public sealed class EmailGameControl : EngineObject
     {
         try
         {
-            string fileName = $"{GetEngine().StartupDirectory}EmailIn\\egames.pfs";
-            if (!GetEngine().WriteToFile($"{GetEngine().StartupDirectory}EmailIn\\egames.pfs", _games, progress: null))
+            string fileName = $"{Engine.StartupDirectory}EmailIn\\egames.pfs";
+            if (!Engine.WriteToFile($"{Engine.StartupDirectory}EmailIn\\egames.pfs", _games, progress: null))
             {
                 return;
             }
 
             int fileCrc = GetFileCrc32(fileName);
-            GetEngine().Registry.SetEmailGamesCrc(fileCrc);
+            Engine.Registry.SetEmailGamesCrc(fileCrc);
         }
         catch (Exception error)
         {
@@ -118,7 +118,7 @@ public sealed class EmailGameControl : EngineObject
     }
 
     // Diplomacy.pas:2546
-    public int GenerateSecurityId() => GetEngine().Random.Next(PixelFormats.ElapsedMilliseconds & 0xFF_FF_FF) + 1;
+    public int GenerateSecurityId() => Engine.Random.Next(PixelFormats.ElapsedMilliseconds & 0xFF_FF_FF) + 1;
 
     // Diplomacy.pas:2549
     public bool UpdateGame(EmailGame game)
@@ -146,7 +146,7 @@ public sealed class EmailGameControl : EngineObject
             Holder = CreationHolder(),
             EmailAddress = emailAddress,
             UniqueLocalId = CreateUniqueLocalId(),
-            UniqueId = GetEngine().Random.Next(PixelFormats.ElapsedMilliseconds & 0xFF_FF_FF) + 1,
+            UniqueId = Engine.Random.Next(PixelFormats.ElapsedMilliseconds & 0xFF_FF_FF) + 1,
             SecurityId = GenerateSecurityId(),
             Name = name
         };
@@ -160,11 +160,11 @@ public sealed class EmailGameControl : EngineObject
         => ValidateIncomingGame(fileName, destination: destination, onFailure: null).Destination;
 
     internal IncomingMail ValidateIncomingGame(string fileName, string destination, Action<Exception>? onFailure)
-        => ValidateIncoming(destination, onFailure: onFailure, loadIncoming: () => GetEngine().CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap).Value);
+        => ValidateIncoming(destination, onFailure: onFailure, loadIncoming: () => Engine.CreatePreviewHsm<StrategicMap>(fileName, profile: GameProfile.WorldMap).Value);
 
     // The bytes were already read. The preview does not open fileName.
     internal IncomingMail ValidateIncomingGame(byte[] bytes, string fileName, string destination, Action<Exception>? onFailure)
-        => ValidateIncoming(destination, onFailure: onFailure, loadIncoming: () => GetEngine().CreatePreviewHsm<StrategicMap>(bytes, fileName: fileName, profile: GameProfile.WorldMap).Value);
+        => ValidateIncoming(destination, onFailure: onFailure, loadIncoming: () => Engine.CreatePreviewHsm<StrategicMap>(bytes, fileName: fileName, profile: GameProfile.WorldMap).Value);
 
     private IncomingMail ValidateIncoming(string destination, Action<Exception>? onFailure, Func<StrategicMap?> loadIncoming)
     {
@@ -187,7 +187,7 @@ public sealed class EmailGameControl : EngineObject
             // A valid current player comes from a map that was read.
             if (isCurrentPlayerValid && incomingMap!.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.Status.Contains(PbemPlayerStatuses.NewTurn))
             {
-                if (CompareText(b: GetEngine().Registry.GetLocalEmailAddress(), a: incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.EmailGame.EmailAddress) == 0)
+                if (CompareText(b: Engine.Registry.GetLocalEmailAddress(), a: incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.EmailGame.EmailAddress) == 0)
                 {
                     EmailGame? localGame = FindEmailGame(incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.EmailGame);
                     string name = "";
@@ -197,9 +197,9 @@ public sealed class EmailGameControl : EngineObject
                         if (incomingMap.Day > localGame.LastDay)
                         {
                             name = incomingMap.Players.GetPlayers(incomingMap.CurrentPlayer).PbemSettings.EmailGame.Name;
-                            if (RtlHost.Files.FileExists($"{GetEngine().StartupDirectory}EmailIn\\{name}.asg"))
+                            if (RtlHost.Files.FileExists($"{Engine.StartupDirectory}EmailIn\\{name}.asg"))
                             {
-                                previousMap = GetEngine().CreatePreviewHsm<StrategicMap>($"{GetEngine().StartupDirectory}EmailIn\\{name}.asg", profile: GameProfile.WorldMap).Value;
+                                previousMap = Engine.CreatePreviewHsm<StrategicMap>($"{Engine.StartupDirectory}EmailIn\\{name}.asg", profile: GameProfile.WorldMap).Value;
                                 if (previousMap is not null)
                                 {
                                     // The previous map has its own player count (deviations.md section 100).
@@ -244,11 +244,11 @@ public sealed class EmailGameControl : EngineObject
                     if (!IsEmpty(name))
                     {
                         int fileNumber = 0;
-                        destination = $"{GetEngine().StartupDirectory}EmailIn\\{name}.asg";
+                        destination = $"{Engine.StartupDirectory}EmailIn\\{name}.asg";
                         while (!canOverwrite && RtlHost.Files.FileExists(destination))
                         {
                             fileNumber += 1;
-                            destination = $"{GetEngine().StartupDirectory}EmailIn\\{name}{fileNumber.ToString(CultureInfo.InvariantCulture)}.asg";
+                            destination = $"{Engine.StartupDirectory}EmailIn\\{name}{fileNumber.ToString(CultureInfo.InvariantCulture)}.asg";
                         }
 
                         rejection = IncomingRejection.None;
@@ -292,7 +292,7 @@ public sealed class EmailGameControl : EngineObject
     // another game, or a turn that is not due yet, again when this text changes.
     internal string IncomingDecisionKey()
     {
-        string address = GetEngine().Registry.GetLocalEmailAddress();
+        string address = Engine.Registry.GetLocalEmailAddress();
         List<string> parts =
         [
             Field(address),

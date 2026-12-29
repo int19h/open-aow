@@ -32,7 +32,7 @@ internal static partial class SpellSweep
             return;
         }
 
-        MapCoordinate home = hero.GetLocation();
+        MapCoordinate home = hero.Location;
         Settle(map, player: player);
         CastTerrorSeat(map, player: player, hero: hero, home: home, spell: spell, seat: "player", ai: false);
         CastTerrorSeat(map, player: player, hero: hero, home: home, spell: spell, seat: "ai", ai: true);
@@ -120,7 +120,7 @@ internal static partial class SpellSweep
                 hero.SetPlayer(player);
             }
 
-            int hits = hero.GetHits();
+            int hits = hero.Hits;
             if (hits > 0 && hero.GetHitPoints() < hits)
             {
                 hero.SetHitPoints((sbyte)hits);
@@ -361,7 +361,7 @@ internal static partial class SpellSweep
                 ? "the placed enemy stayed on the caster side"
                 : unit.Side == CombatSideIndex.Neutral
                     ? "the placed enemy is neutral"
-                    : !unit.GetEnabled()
+                    : !unit.IsEnabled
                         ? "the placed enemy is disabled"
                         : unit.UnitHexSprite is null
                             ? "the placed enemy has no sprite"
@@ -371,12 +371,12 @@ internal static partial class SpellSweep
 
     private static string DescribePlaced(TacticalBattleUnit unit)
     {
-        string type = unit.Troop is Troop troop ? troop.GetUnitType().ToString() : "none";
-        int hits = unit.Troop is Troop counted ? counted.GetHits() : 0;
+        string type = unit.Troop is Troop troop ? troop.UnitType.ToString() : "none";
+        int hits = unit.Troop is Troop counted ? counted.Hits : 0;
         string sprite = unit.UnitHexSprite is null ? "no" : "yes";
         string marked = unit.Disabled ? "yes" : "no";
         return "side=" + unit.Side
-            + " enabled=" + (unit.GetEnabled() ? "yes" : "no")
+            + " enabled=" + (unit.IsEnabled ? "yes" : "no")
             + " marked=" + marked
             + " status=" + unit.Status
             + " hp=" + unit.HitPoints.ToString(CultureInfo.InvariantCulture)
@@ -388,20 +388,20 @@ internal static partial class SpellSweep
 
     private static void CollectTerrorEnemies(Battle battle, TacticalBattleUnit caster, List<TacticalBattleUnit> machines, List<TacticalBattleUnit> people)
     {
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is not TacticalBattleUnit unit
                 || ReferenceEquals(unit, caster)
                 || unit.Side == caster.Side
                 || unit.Side == CombatSideIndex.Neutral
-                || !unit.GetEnabled()
+                || !unit.IsEnabled
                 || unit.UnitHexSprite is null
                 || unit.Troop is not Troop troop)
             {
                 continue;
             }
 
-            if (troop.GetUnitType() == UnitType.Machine)
+            if (troop.UnitType == UnitType.Machine)
             {
                 machines.Add(unit);
             }
@@ -507,7 +507,7 @@ internal static partial class SpellSweep
 
     private static TacticalBattleUnit? EnemyAnchor(Battle battle, TacticalBattleUnit caster)
     {
-        for (int i = 0; i < battle.CombatData.GetCount(); i++)
+        for (int i = 0; i < battle.CombatData.Count; i++)
         {
             if (battle.CombatData.GetObjects(i) is TacticalBattleUnit unit
                 && !ReferenceEquals(unit, caster)
@@ -554,7 +554,7 @@ internal static partial class SpellSweep
                 troop: recruit,
                 position: (byte)((party.Position << 4) + slot),
                 combatPlayerIndex: combatPlayerIndex);
-            int hits = recruit.GetHits();
+            int hits = recruit.Hits;
             if (hits is > 0 and <= 127 && recruit.GetHitPoints() < hits)
             {
                 recruit.SetHitPoints((sbyte)hits);
@@ -593,7 +593,7 @@ internal static partial class SpellSweep
 
     private static bool ApplyTerrorRole(TacticalBattleUnit unit, TerrorRole role)
     {
-        if (unit.Troop is not Troop troop || troop.GetUnitType() == UnitType.Machine != (role == TerrorRole.Machine))
+        if (unit.Troop is not Troop troop || troop.UnitType == UnitType.Machine != (role == TerrorRole.Machine))
         {
             return false;
         }
@@ -603,8 +603,8 @@ internal static partial class SpellSweep
         SetTerrorAbility(troop, ability: AbilityId.DeathImmunity, enabled: role == TerrorRole.Death);
         bool panicked = unit.GetAbilityEnabled(AbilityId.Panicked);
         bool fearless = unit.GetAbilityEnabled(AbilityId.Fearless);
-        bool death = unit.GetImmunityTypes().Contains(DamageTypes.Death);
-        bool machine = troop.GetUnitType() == UnitType.Machine;
+        bool death = unit.ImmunityTypes.Contains(DamageTypes.Death);
+        bool machine = troop.UnitType == UnitType.Machine;
         return role switch
         {
             TerrorRole.Eligible => !panicked && !fearless && !death && !machine,

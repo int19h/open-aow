@@ -19,7 +19,7 @@ public class TacticalBattleHighPrayerCombatAction(CustomNode? owner) : Exclusive
             // The action names an object of the battle, which keeps its objects until it ends.
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
             target.SetHitPoints((target.HitPoints + 5).TruncateToByte());
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.HighPrayerBlessing].Expand(target.Troop);
+            _ = Engine.GamePack.AbilityControl[AbilityId.HighPrayerBlessing].Expand(target.Troop);
         }
     }
 }

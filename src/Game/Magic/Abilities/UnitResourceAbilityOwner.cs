@@ -8,5 +8,5 @@ public sealed class UnitResourceAbilityOwner(CustomNode? owner) : AbilityOwner(o
 {
 
     // Army.PAS:6125
-    public override AbilitySelectionTypes GetAbilitySelectionTypes() => AbilitySelectionTypes.Unit;
+    public override AbilitySelectionTypes AbilitySelectionTypes => AbilitySelectionTypes.Unit;
 }

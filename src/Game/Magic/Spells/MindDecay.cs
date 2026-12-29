@@ -17,7 +17,7 @@ public class MindDecay : CombatSpell
     // CombatSpells.pas:1190
     public MindDecay(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.MindDecay)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_mindDecayText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_mindDecayText);
         CombatInfo = CombatInfo with
         {
             Attack = 5,
@@ -35,15 +35,15 @@ public class MindDecay : CombatSpell
         MindDecayCombatAction action = new(null) { Holder = CreationHolder(), SourceId = source.Id, TargetId = target.Id, SpellId = SpellId };
         if (chargeMana)
         {
-            action.ManaCost = GetCastingManaWithOriginalSlip();
+            action.ManaCost = CastingManaWithOriginalSlip;
         }
 
         // A possessed body has no will of its own, so the spell finds nothing to consume (deviations.md section 233).
         bool isPossessed = !GateSwitches.EmulateOriginalBugs && target.GetAbilityEnabled(AbilityId.Possessed);
-        if (!isPossessed && target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() != UnitType.Machine && targetUnit.Troop.GetRace() != 11 && !targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated) && targetUnit.Troop is not Leader)
+        if (!isPossessed && target is CombatUnit targetUnit && targetUnit.Troop.UnitType != UnitType.Machine && targetUnit.Troop.GetRace() != 11 && !targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated) && targetUnit.Troop is not Leader)
         {
             int resistance = target.GetResistance();
-            action.Succeeded = HitChance.HitRole(CombatInfo.Attack - resistance, engine: GetEngine());
+            action.Succeeded = HitChance.HitRole(CombatInfo.Attack - resistance, engine: Engine);
         }
 
         return action;

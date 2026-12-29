@@ -89,11 +89,11 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
                 int damageType = eventValue.DamageTypes.ItemOrDefault(unit, defaultValue: eventValue.DamageTypesDefault);
                 AbilityRules.ShowDamageIcon(UI.Engine, x, y + 8, surface: lockedSurface, damage: damageValue, damageType: (DamageType)damageType);
                 int hitPoints = eventValue.ArmyView.Units.GetUnit(unit).GetHitPoints();
-                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent((hitPoints - damageValue).TruncateToSByte(), hits: eventValue.ArmyView.Units.GetUnit(unit).GetHits()), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
+                HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent((hitPoints - damageValue).TruncateToSByte(), hits: eventValue.ArmyView.Units.GetUnit(unit).Hits), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
             }
             else
             {
-                int hits = eventValue.ArmyView.Units.GetUnit(unit).GetHits();
+                int hits = eventValue.ArmyView.Units.GetUnit(unit).Hits;
                 HitChance.ShowHitPercent(percent: HitChance.HitPointsToHitPercent(eventValue.ArmyView.Units.GetUnit(unit).GetHitPoints(), hits), x: x, y: y, surface: lockedSurface, engine: UI.Engine);
             }
         }

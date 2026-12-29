@@ -28,10 +28,7 @@ public sealed class Point3DList
     // aowFX.pas:128
     public Point3D? GetXYZ(int index) => index >= 0 && index < _list.Count ? _list[index] : null;
 
-    // aowFX.pas:136
-    public int GetCount() => _list.Count;
-
-    public int Count => GetCount();
+    public int Count => _list.Count;
 
     // A reader passes the index of a point in the list. An index outside the list still reads as null,
     // and a reader that asks for one asks GetXYZ.

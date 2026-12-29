@@ -60,7 +60,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         AssertArmies();
         List<string> units = Describe();
         output.WriteLine($"way {moveCost}: {string.Join(", ", values: units)}");
-        Assert.All(Assert.Single(board.ArmiesOn(board.From)).Army.Units, unit => Assert.Equal(unit.Moves - moveCost, unit.GetMovePoints()));
+        Assert.All(Assert.Single(board.ArmiesOn(board.From)).Army.Units, unit => Assert.Equal(unit.Moves - moveCost, unit.MovePoints));
         board.SaveAndLoad();
         output.WriteLine($"loaded: {board.Describe()}");
         AssertArmies();
@@ -76,7 +76,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             Assert.All(taken.Units, static unit => Assert.Equal("Human Swordsman", unit.GetName()));
         }
 
-        List<string> Describe() => [.. new[] { board.From, board.Target }.SelectMany(board.ArmiesOn).SelectMany(static army => army.Army.Units).Select(static unit => $"{unit.UnitId} {unit.GetName()} {unit.GetHitPoints()}/{unit.GetMovePoints()}")];
+        List<string> Describe() => [.. new[] { board.From, board.Target }.SelectMany(board.ArmiesOn).SelectMany(static army => army.Army.Units).Select(static unit => $"{unit.UnitId} {unit.GetName()} {unit.GetHitPoints()}/{unit.MovePoints}")];
     }
 
     [InstalledManifestFact(playedSave: true)]
@@ -203,7 +203,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         board.Prepare([hero, board.NewUnit("Human Swordsman"), board.NewUnit("Human Swordsman")], defenders: [board.NewUnit("Human Archer")]);
         ArmyHexSprite source = Assert.Single(board.ArmiesOn(board.From));
         Assert.Single(board.ArmiesOn(board.Target)).Army.SetPlayer(PlayerId.Player1);
-        TownGate gate = board.Map.GetEngine().GamePack.SpellControl.GetSpell<TownGate>(SpellId.TownGate);
+        TownGate gate = board.Map.Engine.GamePack.SpellControl.GetSpell<TownGate>(SpellId.TownGate);
         Assert.True(gate.ValidTeleportLocation(source, selection, board.Target.X, board.Target.Y, mapLevel: board.Target.MapLevel));
         using TownGateTokenEvent token = gate.CreateTokenEvent();
         token.ArmyId = source.Army.CreateId(selection);
@@ -230,7 +230,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         board.Prepare([board.NewUnit(IsHurt)], defenders: [board.NewUnit(IsHurt), board.NewUnit(IsHurt)]);
         PlayerId ally = PlayerId.Player3;
         Assert.Single(board.ArmiesOn(board.Target)).Army.SetPlayer(ally);
-        UnholyGround ground = board.Map.GetEngine().GamePack.MapObjectResourceList.FindChild<UnholyGround.Resource>(UnholyGround.Resource.ClassId)!.CreateResourceUser<UnholyGround>();
+        UnholyGround ground = board.Map.Engine.GamePack.MapObjectResourceList.FindChild<UnholyGround.Resource>(UnholyGround.Resource.ClassId)!.CreateResourceUser<UnholyGround>();
         // Beside the armies, so that only the calls below hurt them. The spell clears the hex first too.
         Assert.Contains(board.FieldsBeside(board.Target).Where(place => place != board.From), place =>
         {
@@ -244,12 +244,12 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         List<ArmyHexSprite> armies = [.. board.ArmiesOn(board.Target).OrderBy(static army => army.Army.Units.Count)];
         foreach (ArmyHexSprite army in armies)
         {
-            int count = book.GetCount();
-            for (int i = 0; i < 200 && book.GetCount() == count; i++)
+            int count = book.Count;
+            for (int i = 0; i < 200 && book.Count == count; i++)
             {
                 foreach (Troop unit in army.Army.Units)
                 {
-                    unit.SetHitPoints((sbyte)unit.GetHits());
+                    unit.SetHitPoints((sbyte)unit.Hits);
                 }
 
                 // The map has random numbers and takes messages only in such a block.
@@ -266,7 +266,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
                 board.Map.SynchronizeEnd();
             }
 
-            ArmyEventLog log = Assert.IsType<ArmyEventLog>(book[book.GetCount() - 1]);
+            ArmyEventLog log = Assert.IsType<ArmyEventLog>(book[^1]);
             shown.Add((log.Player, log.ArmyView.Units.Count));
             output.WriteLine($"{army.Army.Units.Count} units of player {army.Army.Player} are hurt, the message shows {log.ArmyView.Units.Count} units of player {log.Player}");
         }
@@ -274,7 +274,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         Assert.Equal([(PlayerId.Player1, 1), (ally, 2)], shown);
 
         // Unholy ground hurts good units that walk. One roll takes up to 4 hit points, so the unit lives.
-        static bool IsHurt(Unit unit) => unit.GetHits() > 4 && unit.GetAlignment() != Alignment.Unaligned && AlignmentTables.PureGoodAlignments.Contains(unit.GetAlignment().ToFlag()) && !unit.GetAbilityEnabled(AbilityId.Flying) && !unit.GetTransporter() && !unit.GetImmunityTypes().Contains(DamageTypes.Fire) && !unit.GetImmunityTypes().Contains(DamageTypes.Death) && unit.GetMoveTypes() == MoveTypes.Walking;
+        static bool IsHurt(Unit unit) => unit.Hits > 4 && unit.GetAlignment() != Alignment.Unaligned && AlignmentTables.PureGoodAlignments.Contains(unit.GetAlignment().ToFlag()) && !unit.GetAbilityEnabled(AbilityId.Flying) && !unit.GetTransporter() && !unit.ImmunityTypes.Contains(DamageTypes.Fire) && !unit.ImmunityTypes.Contains(DamageTypes.Death) && unit.MoveTypes == MoveTypes.Walking;
     }
 
     // The test before the join counts places only, so the army on land refuses the ship. The ship leaves the game,
@@ -288,7 +288,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         board.Prepare([board.NewUnit("Human Swordsman")], defenders: [board.NewUnit("Human Archer")]);
         Army army = Assert.Single(board.ArmiesOn(board.From)).Army;
         Unit ship = board.NewUnit(unit => unit.GetTransporter() && !CanStand(board, unit));
-        ArmyHexSprite source = new(null) { Holder = board.Map.GetEngine() };
+        ArmyHexSprite source = new(null) { Holder = board.Map.Engine };
         source.Army.SetPlayer(PlayerId.Player1);
         Assert.True(source.Army.AddUnit(ship));
         string name = ship.GetName();
@@ -313,7 +313,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         Army army = Assert.Single(board.ArmiesOn(board.From)).Army;
         Unit swimmer = board.NewUnit(unit => !unit.GetTransporter() && !CanStand(board, unit));
         Unit ship = board.NewUnit(unit => unit.GetTransporter() && !CanStand(board, unit));
-        ArmyHexSprite source = new(null) { Holder = board.Map.GetEngine() };
+        ArmyHexSprite source = new(null) { Holder = board.Map.Engine };
         source.Army.SetPlayer(PlayerId.Player1);
         Assert.True(source.Army.AddUnit(ship));
         Assert.True(source.Army.AddUnit(swimmer));
@@ -390,12 +390,12 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
 
     internal static Unit NewUnit(StrategicMap map, string name)
     {
-        UnitResourceList resources = map.GetEngine().GamePack.UnitResources;
+        UnitResourceList resources = map.Engine.GamePack.UnitResources;
         for (int i = 0; i < resources.Count; i++)
         {
             if (resources.GetUnitResource(i) is { } resource)
             {
-                Unit unit = new(null) { Holder = map.GetEngine() };
+                Unit unit = new(null) { Holder = map.Engine };
                 unit.SetUnitResource(resource);
                 if (unit.GetName() == name)
                 {
@@ -415,8 +415,8 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         public Board(bool isTactical, TerrainType? ground = null)
         {
             Map = _siege.Map;
-            Map.GetEngine().Hooks.Tactical = isTactical;
-            Map.GetEngine().Hooks.SuppressAI = !isTactical;
+            Map.Engine.Hooks.Tactical = isTactical;
+            Map.Engine.Hooks.SuppressAI = !isTactical;
             (From, Target) = FindOpenPair(Map, ground: ground ?? TerrainType.Grass);
             foreach (PlayerId player in new[] { PlayerId.Player1, PlayerId.Player2 })
             {
@@ -428,7 +428,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             Map.ConnectionType = PlayerConnectionType.Local;
             Map.RequestCombatType = true;
             Map.SeatedPlayer = PlayerId.Player1;
-            Map.GetEngine().Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
+            Map.Engine.Registry.SetCombatResolveMode(GameSettings.CombatResolveMode.AlwaysFastBattle);
         }
 
         public StrategicMap Map { get; private set; }
@@ -557,7 +557,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
 
         public void SaveAndLoad()
         {
-            GameEngine engine = Map.GetEngine();
+            GameEngine engine = Map.Engine;
             string saved = Path.Combine(InstalledSave.Root, "Save", $"hex682{FileBoundary.WriteExtension(DocumentKind.Save)}");
             engine.SaveHsm(saved, progress: null, profile: GameProfile.WorldMap);
             _ = engine.LoadHsm(saved, edit: false, progress: null!, profile: GameProfile.WorldMap);
@@ -568,24 +568,24 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         // A hero of the save that waits for an offer.
         public Hero TakeHero()
         {
-            Hero hero = Enumerable.Range(0, count: Map.HeroControl.GetCount()).Select(index => Map.HeroControl[index]).First(static hero => hero is not Leader && hero.Owner is null && !hero.HeroStatus.Contains(HeroStatuses.Died));
+            Hero hero = Enumerable.Range(0, count: Map.HeroControl.Count).Select(index => Map.HeroControl[index]).First(static hero => hero is not Leader && hero.Owner is null && !hero.HeroStatus.Contains(HeroStatuses.Died));
             hero.UpdateSettings();
-            hero.SetHitPoints((sbyte)hero.GetHits());
+            hero.SetHitPoints((sbyte)hero.Hits);
             return hero;
         }
 
         public Unit NewUnit(string name) => OneArmyPerHex682Tests.NewUnit(Map, name);
 
-        public Unit NewUnit(Func<Unit, bool> isWanted) => _siege.NewUnit(isWanted, preference: static (first, second) => second.GetHits() - first.GetHits());
+        public Unit NewUnit(Func<Unit, bool> isWanted) => _siege.NewUnit(isWanted, preference: static (first, second) => second.Hits - first.Hits);
 
         public ArmyHexSprite Place(PlayerId player, MapCoordinate location, IReadOnlyList<Troop> units)
         {
-            ArmyHexSprite sprite = new(null) { Holder = Map.GetEngine() };
+            ArmyHexSprite sprite = new(null) { Holder = Map.Engine };
             sprite.Army.SetPlayer(player);
             foreach (Troop unit in units)
             {
                 Assert.True(sprite.Army.AddUnit(unit));
-                unit.SetMovePoints(unit.Moves);
+                unit.MovePoints = unit.Moves;
             }
 
             Assert.True(Map.PlaceHex(sprite, location.X, location.Y, mapLevel: location.MapLevel));

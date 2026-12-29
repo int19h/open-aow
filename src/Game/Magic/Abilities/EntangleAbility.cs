@@ -13,7 +13,7 @@ public class EntangleAbility : TouchAbility
     // AoWAb.PAS:2968
     public EntangleAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Entangle)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.EntangleText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: GameText.EntangleText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.UseItem;
     }
 
@@ -43,7 +43,7 @@ public class EntangleAbility : TouchAbility
     // AoWAb.PAS:2999
     public override int GetDamageValue(Troop attacker, Troop defender)
     {
-        if (CanTouchUnit(attacker, target: defender) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (CanTouchUnit(attacker, target: defender) && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             return Round((double)((double)defender.GetHitPoints() * probability) * 100);
@@ -57,7 +57,7 @@ public class EntangleAbility : TouchAbility
     // AoWAb.PAS:3012
     public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
-        if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender) && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             int hitPoints = defender.GetHitPoints();
@@ -91,7 +91,7 @@ public class EntangleAbility : TouchAbility
                 SourceDamage: Round((double)((double)hitPoints * probability) * 100),
                 SourceCost: defender.HitPoints,
                 TargetDamage: Round(strikeDamageValue * ((double)1 - probability)),
-                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), immunityTypes: attacker.GetImmunityTypes(), damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage()),
+                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.ProtectionTypes, immunityTypes: attacker.ImmunityTypes, damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage()),
                 DamageTypes: DamageTypes.None);
         }
         else
@@ -109,7 +109,7 @@ public class EntangleAbility : TouchAbility
     // AoWAb.PAS:2979. Draws the random value the touch event used to draw, then builds the action.
     public override CombatAction CreateTouchMoveCombatAction(CombatUnit source, CombatUnit target)
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         return CreateEntangleCombatAction(source, target: target);
     }
 

@@ -14,7 +14,7 @@ public class Slow : CombatSpell
     // CombatSpells.pas:1284
     public Slow(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Slow)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SlowText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.SlowText);
         CombatInfo = CombatInfo with
         {
             Attack = 9,
@@ -31,13 +31,13 @@ public class Slow : CombatSpell
         SlowCombatAction action = new(null) { Holder = CreationHolder(), SourceId = source.Id, TargetId = target.Id, SpellId = SpellId };
         if (chargeMana)
         {
-            action.ManaCost = GetCastingManaWithOriginalSlip();
+            action.ManaCost = CastingManaWithOriginalSlip;
         }
 
         if (!target.GetAbilityEnabled(AbilityId.Slow))
         {
             int resistance = target.GetResistance();
-            action.Succeeded = HitChance.HitRole(CombatInfo.Attack - resistance, engine: GetEngine());
+            action.Succeeded = HitChance.HitRole(CombatInfo.Attack - resistance, engine: Engine);
         }
 
         return action;

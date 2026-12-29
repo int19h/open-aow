@@ -48,7 +48,7 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
         persister.BitArray("AbilityBits", count: count, bits: bits);
         if (persister.Loading)
         {
-            OwnAbilities = OriginalAbilityBits.Read(bits, count: count, abilities: GetEngine().GamePack.AbilityControl);
+            OwnAbilities = OriginalAbilityBits.Read(bits, count: count, abilities: Engine.GamePack.AbilityControl);
         }
 
         if (persister.Loading)
@@ -155,25 +155,25 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
     public virtual string GetOwnerName() => "";
 
     // Ability.PAS:1927
-    public virtual string GetOwnAbilityName(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetName(this);
+    public virtual string GetOwnAbilityName(AbilityId abilityId) => Engine.GamePack.AbilityControl[abilityId].GetName(this);
 
     // Ability.PAS:1947
-    public virtual MoveTypes GetAbilityMoveTypes(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetMoveTypes(this);
+    public virtual MoveTypes GetAbilityMoveTypes(AbilityId abilityId) => Engine.GamePack.AbilityControl[abilityId].GetMoveTypes(this);
 
     // Ability.PAS:1951
-    public virtual DamageTypes GetAbilityProtectionTypes(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetProtectionTypes(this);
+    public virtual DamageTypes GetAbilityProtectionTypes(AbilityId abilityId) => Engine.GamePack.AbilityControl[abilityId].GetProtectionTypes(this);
 
     // Ability.PAS:1955
-    public virtual DamageTypes GetAbilityImmunityTypes(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetImmunityTypes(this);
+    public virtual DamageTypes GetAbilityImmunityTypes(AbilityId abilityId) => Engine.GamePack.AbilityControl[abilityId].GetImmunityTypes(this);
 
     // Ability.PAS:1959
-    public virtual int GetOwnAbilityLevel(AbilityId abilityId) => GetEngine().GamePack.AbilityControl[abilityId].GetLevel(this);
+    public virtual int GetOwnAbilityLevel(AbilityId abilityId) => Engine.GamePack.AbilityControl[abilityId].GetLevel(this);
 
     // Ability.PAS:1963
     public virtual bool GetOwnAbilityEnabled(AbilityId abilityId) => OwnAbilities.Find(abilityId) is { } ability && ability.GetEnabled(this);
 
     // Ability.PAS:1672
-    public virtual AbilitySelectionTypes GetAbilitySelectionTypes() => AbilitySelectionTypes.None;
+    public virtual AbilitySelectionTypes AbilitySelectionTypes => AbilitySelectionTypes.None;
 
     // Ability.PAS:1837
     public virtual void Changed()
@@ -183,7 +183,7 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
     // Ability.PAS:1840
     public virtual bool ExpandAbility(AbilityId abilityId)
     {
-        bool result = GetEngine().GamePack.AbilityControl[abilityId].Expand(this);
+        bool result = Engine.GamePack.AbilityControl[abilityId].Expand(this);
         if (result)
         {
             Changed();
@@ -195,7 +195,7 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
     // Ability.PAS:1845
     public virtual bool RemoveAbility(AbilityId abilityId)
     {
-        bool result = GetEngine().GamePack.AbilityControl[abilityId].Remove(this);
+        bool result = Engine.GamePack.AbilityControl[abilityId].Remove(this);
         if (result)
         {
             Changed();
@@ -207,7 +207,7 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
     // Ability.PAS:1678
     public void ValidateOwnerTypeAbilities()
     {
-        AbilitySelectionTypes types = GetAbilitySelectionTypes();
+        AbilitySelectionTypes types = AbilitySelectionTypes;
         KeepOwnAbilities(ability => (ability.SelectionTypes & types) != AbilitySelectionTypes.None);
     }
 
@@ -244,7 +244,7 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
         AbilityData? data = source.AbilityData;
         while (data is not null)
         {
-            AddAbilityData(data.Copy<AbilityData>(GetEngine()));
+            AddAbilityData(data.Copy<AbilityData>(Engine));
             data = data.Next;
         }
     }
@@ -321,7 +321,7 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
                 if (data is not null)
                 {
                     RemoveAbilityDataId(ability.AbilityId);
-                    data = data.Copy<AbilityData>(GetEngine());
+                    data = data.Copy<AbilityData>(Engine);
                     AddAbilityData(data);
                 }
 
@@ -361,176 +361,191 @@ public class AbilityOwner(CustomNode? owner) : EngineObject(owner), ITurnCycle
     }
 
     // Ability.PAS:1866
-    public int GetAbilityResistanceAll()
+    public int AbilityResistanceAll
     {
-        int result = 0;
-        foreach (Ability ability in OwnAbilities)
+        get
         {
-            if (ability.GetEnabled(this))
+            int result = 0;
+            foreach (Ability ability in OwnAbilities)
             {
-                result = (result + ability.GetResistance(this)).TruncateToSByte();
+                if (ability.GetEnabled(this))
+                {
+                    result = (result + ability.GetResistance(this)).TruncateToSByte();
+                }
             }
-        }
 
-        return result;
+            return result;
+        }
     }
 
     // Ability.PAS:1874
-    public int GetAbilityDamageAll()
+    public int AbilityDamageAll
     {
-        int result = 0;
-        foreach (Ability ability in OwnAbilities)
+        get
         {
-            if (ability.GetEnabled(this))
+            int result = 0;
+            foreach (Ability ability in OwnAbilities)
             {
-                result = (result + ability.GetDamage(this)).TruncateToSByte();
+                if (ability.GetEnabled(this))
+                {
+                    result = (result + ability.GetDamage(this)).TruncateToSByte();
+                }
             }
-        }
 
-        return result;
+            return result;
+        }
     }
 
     // Ability.PAS:1882
-    public MoveTypes GetAbilityMoveTypesAll()
+    public MoveTypes AbilityMoveTypesAll
     {
-        MoveTypes result = MoveTypes.None;
-        if (GetOwnAbilityEnabled(AbilityId.Walking))
+        get
         {
-            result |= MoveTypes.Walking;
-        }
+            MoveTypes result = MoveTypes.None;
+            if (GetOwnAbilityEnabled(AbilityId.Walking))
+            {
+                result |= MoveTypes.Walking;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.Flying) || GetOwnAbilityEnabled(AbilityId.WindWalking) || GetOwnAbilityEnabled(AbilityId.Floating))
-        {
-            result |= MoveTypes.Flying;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.Flying) || GetOwnAbilityEnabled(AbilityId.WindWalking) || GetOwnAbilityEnabled(AbilityId.Floating))
+            {
+                result |= MoveTypes.Flying;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.Swimming) || GetOwnAbilityEnabled(AbilityId.Sailing) || GetOwnAbilityEnabled(AbilityId.WaterWalking) || GetOwnAbilityEnabled(AbilityId.LiquidForm))
-        {
-            result |= MoveTypes.Swimming;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.Swimming) || GetOwnAbilityEnabled(AbilityId.Sailing) || GetOwnAbilityEnabled(AbilityId.WaterWalking) || GetOwnAbilityEnabled(AbilityId.LiquidForm))
+            {
+                result |= MoveTypes.Swimming;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.Forestry) || GetOwnAbilityEnabled(AbilityId.FreeMovement))
-        {
-            result |= MoveTypes.Forestry;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.Forestry) || GetOwnAbilityEnabled(AbilityId.FreeMovement))
+            {
+                result |= MoveTypes.Forestry;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.CaveCrawling) || GetOwnAbilityEnabled(AbilityId.FreeMovement))
-        {
-            result |= MoveTypes.CaveCrawling;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.CaveCrawling) || GetOwnAbilityEnabled(AbilityId.FreeMovement))
+            {
+                result |= MoveTypes.CaveCrawling;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.Mountaineering) || GetOwnAbilityEnabled(AbilityId.FreeMovement))
-        {
-            result |= MoveTypes.Mountaineering;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.Mountaineering) || GetOwnAbilityEnabled(AbilityId.FreeMovement))
+            {
+                result |= MoveTypes.Mountaineering;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.FireImmunity) || GetOwnAbilityEnabled(AbilityId.FireAura))
-        {
-            // The original set constant is $40.
-            result |= MoveTypes.LavaCrossing;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.FireImmunity) || GetOwnAbilityEnabled(AbilityId.FireAura))
+            {
+                // The original set constant is $40.
+                result |= MoveTypes.LavaCrossing;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.Tunneling))
-        {
-            // The original set constant is $80.
-            result |= MoveTypes.Tunneling;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.Tunneling))
+            {
+                // The original set constant is $80.
+                result |= MoveTypes.Tunneling;
+            }
 
-        return result;
+            return result;
+        }
     }
 
     // Ability.PAS:1903
-    public DamageTypes GetAbilityProtectionTypesAll()
+    public DamageTypes AbilityProtectionTypesAll
     {
-        DamageTypes result = DamageTypes.None;
-        if (GetOwnAbilityEnabled(AbilityId.PhysicalProtection) || GetOwnAbilityEnabled(AbilityId.LiquidForm))
+        get
         {
-            result |= DamageTypes.Physical;
-        }
+            DamageTypes result = DamageTypes.None;
+            if (GetOwnAbilityEnabled(AbilityId.PhysicalProtection) || GetOwnAbilityEnabled(AbilityId.LiquidForm))
+            {
+                result |= DamageTypes.Physical;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.FireProtection) || GetOwnAbilityEnabled(AbilityId.FireProtectionEnchantment))
-        {
-            result |= DamageTypes.Fire;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.FireProtection) || GetOwnAbilityEnabled(AbilityId.FireProtectionEnchantment))
+            {
+                result |= DamageTypes.Fire;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.MagicProtection))
-        {
-            result |= DamageTypes.Magic;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.MagicProtection))
+            {
+                result |= DamageTypes.Magic;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.ColdProtection))
-        {
-            result |= DamageTypes.Cold;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.ColdProtection))
+            {
+                result |= DamageTypes.Cold;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.LightningProtection))
-        {
-            result |= DamageTypes.Lightning;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.LightningProtection))
+            {
+                result |= DamageTypes.Lightning;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.PoisonProtection))
-        {
-            result |= DamageTypes.Poison;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.PoisonProtection))
+            {
+                result |= DamageTypes.Poison;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.DeathProtection) || GetOwnAbilityEnabled(AbilityId.Blessed))
-        {
-            result |= DamageTypes.Death;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.DeathProtection) || GetOwnAbilityEnabled(AbilityId.Blessed))
+            {
+                result |= DamageTypes.Death;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.HolyProtection))
-        {
-            result |= DamageTypes.Holy;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.HolyProtection))
+            {
+                result |= DamageTypes.Holy;
+            }
 
-        return result;
+            return result;
+        }
     }
 
     // Ability.PAS:1915
-    public DamageTypes GetAbilityImmunityTypesAll()
+    public DamageTypes AbilityImmunityTypesAll
     {
-        DamageTypes result = DamageTypes.None;
-        if (GetOwnAbilityEnabled(AbilityId.PhysicalImmunity))
+        get
         {
-            result |= DamageTypes.Physical;
-        }
+            DamageTypes result = DamageTypes.None;
+            if (GetOwnAbilityEnabled(AbilityId.PhysicalImmunity))
+            {
+                result |= DamageTypes.Physical;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.FireImmunity) || GetOwnAbilityEnabled(AbilityId.FireAura))
-        {
-            result |= DamageTypes.Fire;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.FireImmunity) || GetOwnAbilityEnabled(AbilityId.FireAura))
+            {
+                result |= DamageTypes.Fire;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.MagicImmunity))
-        {
-            result |= DamageTypes.Magic;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.MagicImmunity))
+            {
+                result |= DamageTypes.Magic;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.ColdImmunity))
-        {
-            result |= DamageTypes.Cold;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.ColdImmunity))
+            {
+                result |= DamageTypes.Cold;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.LightningImmunity))
-        {
-            result |= DamageTypes.Lightning;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.LightningImmunity))
+            {
+                result |= DamageTypes.Lightning;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.PoisonImmunity))
-        {
-            result |= DamageTypes.Poison;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.PoisonImmunity))
+            {
+                result |= DamageTypes.Poison;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.DeathImmunity))
-        {
-            result |= DamageTypes.Death;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.DeathImmunity))
+            {
+                result |= DamageTypes.Death;
+            }
 
-        if (GetOwnAbilityEnabled(AbilityId.HolyImmunity))
-        {
-            result |= DamageTypes.Holy;
-        }
+            if (GetOwnAbilityEnabled(AbilityId.HolyImmunity))
+            {
+                result |= DamageTypes.Holy;
+            }
 
-        return result;
+            return result;
+        }
     }
 
     // Ability.PAS:1967

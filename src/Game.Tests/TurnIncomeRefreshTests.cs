@@ -165,7 +165,7 @@ public sealed class TurnIncomeRefreshTests
                 Assert.Equal(CityAction.Upgrade, actual: city.ActiveAction);
                 Assert.Equal(stale, actual: city.Income);
                 Assert.Equal(stale, actual: player.Income);
-                Assert.Equal(0, actual: player.GetUpkeep());
+                Assert.Equal(0, actual: player.Upkeep);
 
                 TokenManager tokens = map.TokenManager ?? throw new InvalidOperationException("The token manager is missing.");
                 tokens.Initialize(map.PlayerCommunicator);

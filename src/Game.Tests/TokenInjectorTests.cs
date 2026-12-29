@@ -1503,7 +1503,7 @@ public sealed class TokenInjectorTests
 
         SegmentStateSnapshot snapshot = SegmentStateSnapshot.Capture(map.Map);
         Assert.Equal([1], snapshot.FogNonZeroByLevel);
-        Assert.Equal(independent.MagicControl.PowerSources.GetCount(), snapshot.PowerSourceCountsBySeat[0]);
+        Assert.Equal(independent.MagicControl.PowerSources.Count, snapshot.PowerSourceCountsBySeat[0]);
         Assert.Equal([126], snapshot.HeroesBySeat[0]);
         Assert.Contains(0, collection: snapshot.StructuresBySeat.Keys);
         Assert.Contains(0, collection: snapshot.EnchantmentsBySeat.Keys);

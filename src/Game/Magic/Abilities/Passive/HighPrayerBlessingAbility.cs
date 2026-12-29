@@ -9,7 +9,7 @@ public class HighPrayerBlessingAbility : DurationAbility
     // PassiveAb.pas:1267
     public HighPrayerBlessingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.HighPrayerBlessing)
     {
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_highPrayerBlessingText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_highPrayerBlessingText);
         AbilityType = AbilityType.Enhancement;
         DurationMode = DurationMode.EntireCombat;
         SelectionTypes = AbilitySelectionTypes.None;

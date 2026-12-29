@@ -678,7 +678,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         if (UI.Engine.Debug)
         {
             StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
-            if (strategicMap is not null && (strategicMap.PlayMode != PlayMode.Simultaneous || strategicMap.Players.HumanPlayers.Count == 1) && (byte)key is >= 49 and <= 57 && UI.Engine.CombatMapOrNull is null && strategicMap.Players.GetCount() > key - 48 && UI.Engine.Registry.GetDebugMode())
+            if (strategicMap is not null && (strategicMap.PlayMode != PlayMode.Simultaneous || strategicMap.Players.HumanPlayers.Count == 1) && (byte)key is >= 49 and <= 57 && UI.Engine.CombatMapOrNull is null && strategicMap.Players.Count > key - 48 && UI.Engine.Registry.GetDebugMode())
             {
                 Player? player = strategicMap.Players.GetPlayers(key - 48);
                 player.PlayerType = player.PlayerType == PlayerType.Cpu5 ? PlayerType.Human : (PlayerType)((int)player.PlayerType + 1);
@@ -974,8 +974,8 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         tabs.Sized = false;
         scanner.SetTWidth(0);
         scanner.SetTHeight(0);
-        scanner.SetTLeft(-1);
-        scanner.SetTTop(-1);
+        scanner.TLeft = -1;
+        scanner.TTop = -1;
         scanner.UpdateStep = -1;
         StrategicMap setMapStrategicMap = controller.UI.Engine.StrategicMap;
         scanner.SetMap(setMapStrategicMap);

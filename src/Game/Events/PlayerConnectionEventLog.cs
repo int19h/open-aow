@@ -24,16 +24,16 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
         {
             ShowsDuringBattle = true,
             DefaultName = "",
-            Directory = $"{GetEngine().StartupDirectory}Save\\",
+            Directory = $"{Engine.StartupDirectory}Save\\",
         };
-        GetEngine().StrategicMap.TriggerTypedExecuteEventLog(log, isImmediate: false, done: ExitSaveGameCallback);
+        Engine.StrategicMap.TriggerTypedExecuteEventLog(log, isImmediate: false, done: ExitSaveGameCallback);
         return true;
     }
 
     // PlayerC.PAS:1726
     public override bool No()
     {
-        GetEngine().StrategicMap.ExecuteExitGame();
+        Engine.StrategicMap.ExecuteExitGame();
         return true;
     }
 
@@ -48,36 +48,36 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
         {
             case 3:
                 Buttons = MessageEventLogButtons.YesNo;
-                string outOfSync = AbilityRules.TranslateResourceString(GetEngine(), text: s_outOfSyncText);
+                string outOfSync = AbilityRules.TranslateResourceString(Engine, text: s_outOfSyncText);
                 Message.Text = outOfSync;
-                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_terminateGameSaveText);
+                string translatedText = AbilityRules.TranslateResourceString(Engine, text: s_terminateGameSaveText);
                 _ = Message.Add(translatedText);
                 break;
             case 1:
                 Buttons = MessageEventLogButtons.YesNo;
-                string name = GetEngine().StrategicMap.Players.GetPlayers(_disconnectedPlayer).GetName();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_connectionTimeOutFormat), arguments: [name]);
+                string name = Engine.StrategicMap.Players.GetPlayers(_disconnectedPlayer).GetName();
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_connectionTimeOutFormat), arguments: [name]);
                 Message.Text = format;
                 _ = Message.Add("");
-                string terminateGameSave = AbilityRules.TranslateResourceString(GetEngine(), text: s_terminateGameSaveText);
+                string terminateGameSave = AbilityRules.TranslateResourceString(Engine, text: s_terminateGameSaveText);
                 _ = Message.Add(terminateGameSave);
                 break;
             case 2:
                 Buttons = MessageEventLogButtons.YesNo;
                 if (_disconnectedPlayer is not null)
                 {
-                    string disconnectedPlayerName = GetEngine().StrategicMap.Players.GetPlayers(_disconnectedPlayer).GetName();
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_connectionLostFormat), arguments: [disconnectedPlayerName]);
+                    string disconnectedPlayerName = Engine.StrategicMap.Players.GetPlayers(_disconnectedPlayer).GetName();
+                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_connectionLostFormat), arguments: [disconnectedPlayerName]);
                     Message.Text = formattedText;
                 }
                 else
                 {
-                    string connectionLost = AbilityRules.TranslateResourceString(GetEngine(), text: s_connectionLostText);
+                    string connectionLost = AbilityRules.TranslateResourceString(Engine, text: s_connectionLostText);
                     Message.Text = connectionLost;
                 }
 
                 _ = Message.Add("");
-                string terminateGameSaveText = AbilityRules.TranslateResourceString(GetEngine(), text: s_terminateGameSaveText);
+                string terminateGameSaveText = AbilityRules.TranslateResourceString(Engine, text: s_terminateGameSaveText);
                 _ = Message.Add(terminateGameSaveText);
                 break;
             default:
@@ -92,26 +92,26 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
         {
             try
             {
-                if (GetEngine().Campaign is not null)
+                if (Engine.Campaign is not null)
                 {
-                    GetEngine().SaveCampaign(log.FileName);
+                    Engine.SaveCampaign(log.FileName);
                 }
                 else
                 {
-                    GetEngine().SaveHsm(log.FileName, progress: null, profile: GameProfile.WorldMap);
+                    Engine.SaveHsm(log.FileName, progress: null, profile: GameProfile.WorldMap);
                 }
             }
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
-                GetEngine().StrategicMap.ShowWarning(format);
+                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
+                Engine.StrategicMap.ShowWarning(format);
                 return;
             }
         }
 
         // Cancel reaches this exit once. The original calls it twice (deviations.md section 104).
-        GetEngine().StrategicMap.ExecuteExitGame();
+        Engine.StrategicMap.ExecuteExitGame();
     }
 
     private static readonly string s_connectionLostText = "Connection Lost!";

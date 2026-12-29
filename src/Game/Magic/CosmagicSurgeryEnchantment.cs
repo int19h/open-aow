@@ -26,9 +26,9 @@ public class CosmagicSurgeryEnchantment(CustomNode? owner) : UnitEnchantment(own
     public override string GetName()
     {
         // The original does not test the unit, and TUnitEnchantment.GetName does (deviations.md section 142).
-        Troop? source = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
+        Troop? source = Engine.StrategicMap.UnitControl.FindUnit(UnitId);
         // { Original supplies an argument to the unformatted 'Cosmagic Surgery' text. }
         string name = source?.GetName() ?? "";
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CosmagicSurgeryText), arguments: [name]);
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CosmagicSurgeryText), arguments: [name]);
     }
 }

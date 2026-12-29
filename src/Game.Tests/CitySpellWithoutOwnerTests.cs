@@ -58,9 +58,9 @@ public sealed class CitySpellWithoutOwnerTests
         using CityScene scene = new(SpellId.Anarchy);
         scene.City.SetPlayer(PlayerId.Player2);
         Assert.True(scene.Spell.ValidTargetCity(scene.Caster, targetCity: scene.City));
-        int logCount = scene.Map.Players[PlayerId.Player2].EventLogbook.GetCount();
+        int logCount = scene.Map.Players[PlayerId.Player2].EventLogbook.Count;
         scene.StartCast();
-        Assert.Equal(logCount + 1, scene.Map.Players[PlayerId.Player2].EventLogbook.GetCount());
+        Assert.Equal(logCount + 1, scene.Map.Players[PlayerId.Player2].EventLogbook.Count);
         scene.City.SetPlayer(PlayerId.Independent);
         Assert.False(scene.Spell.ValidTargetCity(scene.Caster, targetCity: scene.City));
     }

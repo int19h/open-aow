@@ -15,11 +15,11 @@ public sealed record Migrate(int Race) : ProductionOrder
     public override CityAction CityAction => CityAction.Migrate;
 
     public override string Name(ProductionControl control) => control.ProductionCity() is not null
-        ? DelphiFormat.Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: MigrateFormat), args: [AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.RaceNamesPluralTexts[Race])])
+        ? DelphiFormat.Format(AbilityRules.TranslateResourceString(control.Engine, text: MigrateFormat), args: [AbilityRules.TranslateResourceString(control.Engine, text: GameTables.RaceNamesPluralTexts[Race])])
         : base.Name(control);
 
     public override string NameProgressive(ProductionControl control) => control.ProductionCity() is not null
-        ? DelphiFormat.Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_migratingFormat), args: [AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.RaceNamesPluralTexts[Race])])
+        ? DelphiFormat.Format(AbilityRules.TranslateResourceString(control.Engine, text: s_migratingFormat), args: [AbilityRules.TranslateResourceString(control.Engine, text: GameTables.RaceNamesPluralTexts[Race])])
         : base.NameProgressive(control);
 
     public override Verdict CanExecute(ProductionControl control)
@@ -65,8 +65,8 @@ public sealed record Migrate(int Race) : ProductionOrder
         }
 
         using HeldLock update = control.BeginUpdate();
-        string raceNamesPlural = AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.RaceNamesPluralTexts[Race]);
-        Log(control, city, text: DelphiFormat.Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: s_cityMigratedToFormat), args: [city.GetName(), raceNamesPlural]));
+        string raceNamesPlural = AbilityRules.TranslateResourceString(control.Engine, text: GameTables.RaceNamesPluralTexts[Race]);
+        Log(control, city, text: DelphiFormat.Format(AbilityRules.TranslateResourceString(control.Engine, text: s_cityMigratedToFormat), args: [city.GetName(), raceNamesPlural]));
         city.SetRace(Race.TruncateToSByte());
         ChangeRelation(control, city, change: 10);
         control.UnitProductions.Clear();

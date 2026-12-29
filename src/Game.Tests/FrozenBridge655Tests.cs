@@ -226,7 +226,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
 
         TacticalBattle battle = Assert.IsType<TacticalBattle>(session.Map.Combat);
         CombatMap combatMap = Assert.IsType<CombatMap>(session.Map.CombatMap);
-        TacticalBattleUnit[] units = [.. Enumerable.Range(0, count: battle.CombatData.GetCount()).Select(battle.CombatData.GetObjects).OfType<TacticalBattleUnit>()];
+        TacticalBattleUnit[] units = [.. Enumerable.Range(0, count: battle.CombatData.Count).Select(battle.CombatData.GetObjects).OfType<TacticalBattleUnit>()];
         Assert.Equal(attackers.Concat(defenders).Cast<Troop>().OrderBy(static unit => unit.UnitId), units.Select(static unit => unit.Troop).OrderBy(static unit => unit.UnitId));
         MapLevel level = combatMap.MapContainer.MapLevels[0];
         foreach (TacticalBattleUnit unit in units)
@@ -310,7 +310,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
         for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
         {
             (int x, int y) = HexGeometry.CenterHexNumberToHex(target.UnitHexSprite.HexX, target.UnitHexSprite.HexY, hexNumber: hexNumber);
-            CombatMoveControlSettings settings = new(null) { Holder = session.Engine, ArmyHexSprite = unit.UnitHexSprite, MoveFlags = CombatMoveModes.Move, Player = unit.GetPlayer(), MovePointsMax = 200 };
+            CombatMoveControlSettings settings = new(null) { Holder = session.Engine, ArmyHexSprite = unit.UnitHexSprite, MoveFlags = CombatMoveModes.Move, Player = unit.Player, MovePointsMax = 200 };
             settings.SetSourcePosition(unit.UnitHexSprite.HexX, unit.UnitHexSprite.HexY, 0);
             settings.SetDestinationPosition(x, y, 0);
             MovePointTable table = unit.Troop.CreateMovePointTable();
@@ -487,7 +487,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
             }
 
             Unit candidate = NewUnit();
-            if (!candidate.GetAbilityEnabled(ability) || (ability == AbilityId.Walking && candidate.GetMoveTypes() != MoveTypes.Walking))
+            if (!candidate.GetAbilityEnabled(ability) || (ability == AbilityId.Walking && candidate.MoveTypes != MoveTypes.Walking))
             {
                 continue;
             }
@@ -498,7 +498,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
             {
                 Unit unit = NewUnit();
                 Assert.True(army.Army.AddUnit(unit));
-                unit.SetMovePoints(unit.Moves);
+                unit.MovePoints = unit.Moves;
             }
 
             Assert.True(session.Map.PlaceHex(army, at.X, at.Y, mapLevel: at.MapLevel));
@@ -538,7 +538,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
         {
             StrategicMap map = session.Map;
             _viewer = new HexSpriteMapViewer(null) { HexSpriteMap = map, SceneWidth = 1_024, SceneHeight = 768 };
-            EngineHooks hooks = map.GetEngine().Hooks;
+            EngineHooks hooks = map.Engine.Hooks;
             hooks.Tactical = isTactical;
             hooks.DriveHumanSeats = true;
             map.CombatMapCreated += (_, _) =>

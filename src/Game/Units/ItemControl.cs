@@ -87,7 +87,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
     public Item this[int index] => _items[index];
 
     // Army.PAS:4712
-    public int GetCount() => _items.Count;
+    public int Count => _items.Count;
 
     // Army.PAS:4717
     public Item? FindItem(int itemId) => _items.FindLast(item => item.ItemId == itemId);
@@ -156,7 +156,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
     public void UpdateLibraryItems()
     {
         using HeldLock update = BeginUpdate();
-        for (int i = GetCount() - 1; i >= 0; i--)
+        for (int i = Count - 1; i >= 0; i--)
         {
             _items[i].UpdateFromLibrary();
         }
@@ -168,7 +168,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
         if (!item.Status.Contains(ItemStatuses.Registered))
         {
             Item? existing = FindItem(item.ItemId);
-            if (existing is not null && existing.Compare(item, engine: GetEngine()) && !existing.IsSpawned)
+            if (existing is not null && existing.Compare(item, engine: Engine) && !existing.IsSpawned)
             {
                 UnregisterItem(existing);
             }
@@ -231,7 +231,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
             }
         }
 
-        Item? result = list.Count != 0 ? list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1, generator: GetEngine().Random)].Item : null;
+        Item? result = list.Count != 0 ? list[list.PickWeightedIndex(weight: offer => offer.Availability, bonus: 1, generator: Engine.Random)].Item : null;
         return result;
     }
 

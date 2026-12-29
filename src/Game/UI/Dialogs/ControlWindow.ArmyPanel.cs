@@ -82,7 +82,7 @@ public sealed partial class ControlWindow
             int selection = (1 << index).TruncateToByte();
             icons[i].CurrentImage = UI.General.MoveTypesToInt32(army.MoveTypes(selection));
             Troop troop = army.Units.GetUnit(index);
-            gauges[i].Max = troop.GetHits();
+            gauges[i].Max = troop.Hits;
             gauges[i].Position = troop.GetHitPoints();
             checks[i].Text = UnitMoveText(army.MovePoints(selection));
             emptyFrames[i].Visible = false;

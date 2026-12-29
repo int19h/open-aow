@@ -112,7 +112,7 @@ public sealed class TokenInjector : IDisposable
     {
         _map = map;
         _executor = (map.TokenManager ?? throw new InvalidOperationException("The map has no token manager.")).TokenExecutor;
-        _engine = map.GetEngine() ?? throw new InvalidOperationException("The map has no engine.");
+        _engine = map.Engine ?? throw new InvalidOperationException("The map has no engine.");
         _runHostAction = runHostAction;
         _customMaterialize = materialize;
         _stallFrames = stallFrames;
@@ -814,13 +814,13 @@ public sealed class TokenInjector : IDisposable
         if (_nextIndex < _steps.Count && _steps[_nextIndex].Input is { Queue: TokenEventQueue.Player, Seat: { } seat })
         {
             Player? player = _map.Players.GetPlayers(seat);
-            if (player is not null && (player.GetBusy() || !_map.TokenManager.PlayerReady(seat)))
+            if (player is not null && (player.IsBusy || !_map.TokenManager.PlayerReady(seat)))
             {
                 return true;
             }
         }
 
-        return _map.Players.GetPlayers(_map.CurrentPlayer) is { } currentPlayer && currentPlayer.GetBusy();
+        return _map.Players.GetPlayers(_map.CurrentPlayer) is { } currentPlayer && currentPlayer.IsBusy;
     }
 
     private bool IsWaitingForAddFrames()

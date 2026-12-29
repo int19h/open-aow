@@ -79,7 +79,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
 
     public virtual void ArmyArrived(ArmyHexSprite sprite, MapFieldVisit visit)
     {
-        if (base.Resource.TerrainList.Terrain[visit.HexNumber].Value is not null && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (base.Resource.TerrainList.Terrain[visit.HexNumber].Value is not null && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             ArmyPlaced(sprite);
         }
@@ -127,12 +127,12 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
     public void TriggerArmyDamage(ArmyHexSprite army)
     {
         int damaged = 0;
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         ArmyEventLog log = new(null, holder: CreationHolder())
         {
-            ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_holyGroundDamageText),
+            ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_holyGroundDamageText),
         };
-        string holyGroundDamage = AbilityRules.TranslateResourceString(GetEngine(), text: s_holyGroundDamageText);
+        string holyGroundDamage = AbilityRules.TranslateResourceString(Engine, text: s_holyGroundDamageText);
         _ = log.ArmyMessages.Add(holyGroundDamage);
         log.ArmyIcon = 2;
         log.Player = army.Army.Player;
@@ -184,7 +184,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
     // HolyG.pas:139
     public void ArmyPlaced(ArmyHexSprite army)
     {
-        if (!GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             TriggerArmyDamage(army);
         }
@@ -199,7 +199,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
         // The original asks "above 0", so the overlay 0, a mountain, does not come back either.
         if (overlay is { } kept and not OverlayType.Mountain)
         {
-            GetEngine().StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TryGetTerrain(), overlayType: kept);
+            Engine.StrategicMap.PlaceTerrain(field.HexX, field.HexY, mapLevel: field.HexLevel, terrainType: field.TryGetTerrain(), overlayType: kept);
         }
     }
 
@@ -225,7 +225,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
     // HolyG.pas:166
     public bool CanDoDamage(UnitCollection units)
         => units.FindLastIndex(static troop =>
-            !troop.GetImmunityTypes().Contains(DamageTypes.Holy)
+            !troop.ImmunityTypes.Contains(DamageTypes.Holy)
             && troop.GetAlignment() != Alignment.Unaligned
             && AlignmentTables.PureEvilAlignments.Contains(troop.GetAlignment().ToFlag())
             && !troop.GetAbilityEnabled(AbilityId.Flying)) >= 0;
@@ -236,9 +236,9 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
         int hexLevel = animation.HexLevel;
         int hexY = animation.HexY;
         int hexX = animation.HexX;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MapField field = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
-        if (this == field.FindOwnedChild(ClassId) && GetEngine().AnimationDetail != 0 && animation.FrameCounter == 0)
+        if (this == field.FindOwnedChild(ClassId) && Engine.AnimationDetail != 0 && animation.FrameCounter == 0)
         {
             bool condition = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) == animation.Tag;
             if (!condition)
@@ -251,7 +251,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
 
             if (condition)
             {
-                _ = GetEngine().GamePack.SpellControl[SpellId.HolyWoods].CastSounds.Play(0);
+                _ = Engine.GamePack.SpellControl[SpellId.HolyWoods].CastSounds.Play(0);
             }
         }
     }
@@ -262,7 +262,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
         int hexLevel = animation.HexLevel;
         int hexY = animation.HexY;
         int hexX = animation.HexX;
-        MapField field = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
+        MapField field = Engine.StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
         if (this == field.FindOwnedChild(ClassId) && frameCounter == 9)
         {
             Mode &= ~HolySummonings.Summoning;
@@ -281,7 +281,7 @@ public class HolyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owner)
         public override int ResourceUserClassId() => HolyGround.ClassId;
 
         // HolyG.pas:273
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_holyGroundText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_holyGroundText);
 
         private static readonly string s_holyGroundText = "Holy Ground";
 

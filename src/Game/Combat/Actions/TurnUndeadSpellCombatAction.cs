@@ -20,7 +20,7 @@ public class TurnUndeadSpellCombatAction(CustomNode? owner) : CombatSpellCombatA
             CombatObject source = combat.CombatData.FindId(SourceId)!;
             if (combat.CombatData.FindId(TargetId) is CombatUnit { Troop.IsRetired: false } target && !target.Status.Contains(CombatObjectStatuses.Destroyed))
             {
-                _ = GetEngine().GamePack.AbilityControl[AbilityId.TurnedUndead].Expand(target.Troop);
+                _ = Engine.GamePack.AbilityControl[AbilityId.TurnedUndead].Expand(target.Troop);
                 UnitEnchantmentAbilityData? data = target.Troop.FindAbilityData<UnitEnchantmentAbilityData>(AbilityId.TurnedUndead);
                 data?.EnchantmentPlayerIndex = source.CombatPlayer;
             }

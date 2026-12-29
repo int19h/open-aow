@@ -14,7 +14,7 @@ public partial class ArmyHexSprite
 {
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         if (Owner.FogCount != 0 || !engine.StrategicMap.FogEnabled)
         {
             if (Direction >= UnitGraphicsResource.Sequences.Count)
@@ -175,7 +175,7 @@ public partial class ArmyHexSprite
 
     public override void ShowShadow(int x, int y, in LockedSurface lockedSurface)
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         if ((Owner.FogCount != 0 || !engine.StrategicMap.FogEnabled) && !Army.Status.Contains(ArmyStatuses.FullyConcealed))
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
@@ -214,7 +214,7 @@ public partial class ArmyHexSprite
 
             if (sequence is not null)
             {
-                GameEngine engine = GetEngine();
+                GameEngine engine = Engine;
                 if (engine.Hooks.MoveSfxOpportunity is { } moveSfxOpportunity)
                 {
                     try

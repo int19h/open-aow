@@ -146,7 +146,7 @@ public sealed class UserLibraryVersionRefusalTests
                 HeroLibraryManager heroManager = new(null) { Holder = EngineFixture.Engine };
                 manager = heroManager;
                 heroManager.ReadUserLibraries();
-                Assert.Equal(1, heroManager.GetCount());
+                Assert.Equal(1, heroManager.Count);
             }
             else
             {

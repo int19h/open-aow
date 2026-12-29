@@ -13,7 +13,7 @@ public sealed class ReferenceChildren(ReferenceNode list) : IChildCollection
 {
     private readonly NodeChildren _placement = new(list);
 
-    public int Count => list.GetCount();
+    public int Count => list.Count;
 
     public IPersistable? Get(int index) => list.GetChild(index);
 

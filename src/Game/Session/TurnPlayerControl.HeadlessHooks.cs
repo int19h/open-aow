@@ -8,7 +8,7 @@ public partial class TurnPlayerControl
 {
     public override void NewDay()
     {
-        StrategicMap map = GetEngine().StrategicMap;
+        StrategicMap map = Engine.StrategicMap;
         int playerNumber = PlayerIdExtensions.ToOriginal(map.SeatedPlayer);
         if (map.RequestCombatType)
         {
@@ -28,7 +28,7 @@ public partial class TurnPlayerControl
             }
         }
 
-        GetEngine().Hooks.AfterNewDay?.Invoke(this);
+        Engine.Hooks.AfterNewDay?.Invoke(this);
     }
 
     private static bool HasPlayingSeat(StrategicMap strategicMap)
@@ -52,7 +52,7 @@ public partial class TurnPlayerControl
     /// </summary>
     public (bool Resumed, string? StallReason) ResumeAfterNewDay(bool isInitialDay, (int X, int Y, int Level)? viewPixel = null)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.TurnOrder.Count == 0)
         {
             string reason = isInitialDay

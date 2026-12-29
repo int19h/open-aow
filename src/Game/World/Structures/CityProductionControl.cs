@@ -61,11 +61,11 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
         if (isPlaced || GateSwitches.EmulateOriginalBugs)
         {
             CityProductionEventLog log = new(null, holder: CreationHolder());
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             log.Player = city.Player;
             string unitName = Settings.Unit!.GetName();
             string cityName = City.GetName();
-            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ProducedFormat), args: [unitName, cityName]);
+            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducedFormat), args: [unitName, cityName]);
             log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
@@ -81,12 +81,12 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
         base.UnitResearched();
         City city = City;
         CityProductionEventLog log = new(null, holder: CreationHolder());
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         log.Player = city.Player;
         UnitProduction? unitProduction = UnitProductions.GetItem(Settings.UnitProductionIndex);
-        string unitName = GetEngine().GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).GetUnitName();
+        string unitName = Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).GetUnitName();
         string cityName = City.GetName();
-        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.InstalledFormat), args: [unitName, cityName]);
+        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.InstalledFormat), args: [unitName, cityName]);
         log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
         EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
@@ -119,7 +119,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
     public override int UnitProductionTime(int index)
     {
         int unitIndex = UnitProductions.GetItem(index).UnitIndex;
-        UnitResource? unitResource = GetEngine().GamePack.UnitResources.GetUnitResource(unitIndex);
+        UnitResource? unitResource = Engine.GamePack.UnitResources.GetUnitResource(unitIndex);
         int citySize = City.Size;
         int result = unitResource.Level - (citySize / 2) + 1;
         return result < 1 ? 1 : result;

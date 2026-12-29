@@ -16,7 +16,7 @@ public class AntiMagicShell : CityEnchantmentSpell
     // CitySpells.pas:727
     public AntiMagicShell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AntiMagicShell)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.AntiMagicShellText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.AntiMagicShellText);
         CityTargetMode = CityTargetModes.Own;
         BaseManaCost = 1;
         SpellLevel = 4;
@@ -32,7 +32,7 @@ public class AntiMagicShell : CityEnchantmentSpell
     public override void PlayDefaultCityEffects(Troop source, City targetCity)
     {
         base.PlayDefaultCityEffects(source, targetCity);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         bool isWatched = source.Player == strategicMap.SeatedPlayer;
         if (!isWatched)
         {
@@ -44,7 +44,7 @@ public class AntiMagicShell : CityEnchantmentSpell
 
         if (isWatched)
         {
-            _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(1, volume: -1, looped: false, delay: 30, panning: SamplePanning.Center, callback: null);
+            _ = Engine.GamePack.SpellControl[SpellId].CastSounds.Play(1, volume: -1, looped: false, delay: 30, panning: SamplePanning.Center, callback: null);
         }
     }
 }

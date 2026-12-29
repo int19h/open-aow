@@ -57,14 +57,14 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
         int hexX = HexX;
         int hexY2 = HexY;
         int hexY3 = HexY;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         engine.GamePack.ImageSequences.ShowLooped(70, x, y, engine.StrategicMap.Frame, offset: hexX + hexY2 + (hexY3 * 2), lockedSurface);
     }
 
     // Structur.PAS:4494
     public void MeltIce()
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         if (Owner.TerrainNumber == TerrainType.Ice.ToOriginal())
         {
             int hexY = HexY;

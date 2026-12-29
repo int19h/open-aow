@@ -437,7 +437,9 @@ public sealed class CombatEstimateCacheTests
         public int ObtainValue { get; init; }
 
         public override int GetHitPoints() => HitPointsValue;
-        public override int GetHits() => HitPointsValue;
+
+        public override int Hits => HitPointsValue;
+
         public override int GetAttack() => 5;
         public override int GetObtainValue() => ObtainValue;
     }
@@ -465,15 +467,16 @@ public sealed class CombatEstimateCacheTests
         public override bool GetAbilityEnabled(AbilityId abilityId) => Abilities.Contains(abilityId);
         public override int GetAttack() => 10;
         public override int GetDamage() => DamageValue;
-        public override DamageTypes GetImmunityTypes() => Immunities;
-        public override DamageTypes GetProtectionTypes() => DamageTypes.None;
+
+        public override DamageTypes ImmunityTypes => Immunities;
+        public override DamageTypes ProtectionTypes => DamageTypes.None;
     }
 
     private sealed class DamageableObject(CustomNode? owner) : CombatObject(owner)
     {
         public int HitPointsValue { get; set; }
 
-        public override int GetHits() => 10;
+        public override int Hits => 10;
 
         public override int HitPoints => HitPointsValue;
 

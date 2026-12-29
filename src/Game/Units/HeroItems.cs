@@ -94,76 +94,85 @@ public sealed partial class HeroItems : ObservableNode, IChildList<Item>, IItemH
     }
 
     // Hero.PAS:410
-    public int GetAttack()
+    public int Attack
     {
-        int result = 0;
-        foreach (Item item in Items)
+        get
         {
-            if (item is not null)
+            int result = 0;
+            foreach (Item item in Items)
             {
-                result = (result + item.Attack).TruncateToSByte();
+                if (item is not null)
+                {
+                    result = (result + item.Attack).TruncateToSByte();
+                }
             }
-        }
 
-        return result;
+            return result;
+        }
     }
 
     // Hero.PAS:421
-    public int GetDefense()
+    public int Defense
     {
-        int result = 0;
-        foreach (Item item in Items)
+        get
         {
-            if (item is not null)
+            int result = 0;
+            foreach (Item item in Items)
             {
-                result = (result + item.Defense).TruncateToSByte();
+                if (item is not null)
+                {
+                    result = (result + item.Defense).TruncateToSByte();
+                }
             }
-        }
 
-        return result;
+            return result;
+        }
     }
 
     // Hero.PAS:432
-    public int GetDamage()
+    public int Damage
     {
-        int result = 0;
-        foreach (Item item in Items)
+        get
         {
-            if (item is not null)
+            int result = 0;
+            foreach (Item item in Items)
             {
-                result = (result + item.Damage).TruncateToSByte();
+                if (item is not null)
+                {
+                    result = (result + item.Damage).TruncateToSByte();
+                }
             }
-        }
 
-        return result;
+            return result;
+        }
     }
 
     // Hero.PAS:443
-    public int GetResistance()
+    public int Resistance
     {
-        int result = 0;
-        foreach (Item item in Items)
+        get
         {
-            if (item is not null)
+            int result = 0;
+            foreach (Item item in Items)
             {
-                result = (result + item.Resistance).TruncateToSByte();
+                if (item is not null)
+                {
+                    result = (result + item.Resistance).TruncateToSByte();
+                }
             }
-        }
 
-        return result;
+            return result;
+        }
     }
 
     // Hero.PAS:454
-    public MoveTypes GetMoveTypes()
-        => Items.Aggregate(MoveTypes.None, func: static (moveTypes, item) => item is not null ? moveTypes | item.GetAbilityMoveTypesAll() : moveTypes);
+    public MoveTypes MoveTypes => Items.Aggregate(MoveTypes.None, func: static (moveTypes, item) => item is not null ? moveTypes | item.AbilityMoveTypesAll : moveTypes);
 
     // Hero.PAS:465
-    public DamageTypes GetImmunityTypes()
-        => Items.Aggregate(DamageTypes.None, func: static (immunityTypes, item) => item is not null ? immunityTypes | item.GetAbilityImmunityTypesAll() : immunityTypes);
+    public DamageTypes ImmunityTypes => Items.Aggregate(DamageTypes.None, func: static (immunityTypes, item) => item is not null ? immunityTypes | item.AbilityImmunityTypesAll : immunityTypes);
 
     // Hero.PAS:476
-    public DamageTypes GetProtectionTypes()
-        => Items.Aggregate(DamageTypes.None, func: static (protectionTypes, item) => item is not null ? protectionTypes | item.GetAbilityProtectionTypesAll() : protectionTypes);
+    public DamageTypes ProtectionTypes => Items.Aggregate(DamageTypes.None, func: static (protectionTypes, item) => item is not null ? protectionTypes | item.AbilityProtectionTypesAll : protectionTypes);
 
     /// <summary>The abilities of all worn items, in the order of the catalog. An item can change hands at any time, so nothing keeps this set.</summary>
     public AbilitySet Abilities

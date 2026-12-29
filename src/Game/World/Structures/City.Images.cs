@@ -12,7 +12,7 @@ public partial class City
         base.Activate();
         UpdateVisibleForSeatedPlayer();
         Production.Activate();
-        StrategicMap? map = GetEngine().StrategicMap;
+        StrategicMap? map = Engine.StrategicMap;
         if (Player is not null)
         {
             _ = map.Players.GetPlayers(Player).ProductionControls.Add(Production);
@@ -38,11 +38,11 @@ public partial class City
         int offset = terrainNumber switch { 3 => 20, 5 or (>= 7 and <= 9) or 12 or 13 => 40, _ => 0 };
         // The image file of a city holds sequences.
         CustomImageLibrary? imageLibrary = Resource.ImageSequenceList!.ImageSequences[0].ImageLibraryOrNull;
-        if (!GetRazed())
+        if (!IsRazed)
         {
             if (Race >= 0)
             {
-                RaceResource? raceResource = GetEngine().GamePack.RaceResources.GetRaceResource(Race);
+                RaceResource? raceResource = Engine.GamePack.RaceResources.GetRaceResource(Race);
                 int citySize = GetResource<Resource>().Size;
                 if (raceResource is not null)
                 {

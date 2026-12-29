@@ -63,7 +63,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     }
 
     // Altar.pas:243
-    public override bool GetRazed() => Mode == AltarMode.Razed;
+    public override bool IsRazed => Mode == AltarMode.Razed;
 
     // Altar.pas:78
     // The game catches a failure of the event and goes on, so the storm ends first (deviations.md section 180).
@@ -95,7 +95,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
             if (executor.ExecuteCount == 0 && CanTarget().IsAllowed)
             {
                 _runningStorm = CreateStorm();
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 Player? player = strategicMap.Players.GetPlayers(Player);
                 int targetMana = TargetMana();
                 strategicMap.Players.GetPlayers(Player).MagicControl.SetMana(player.MagicControl.Mana - targetMana);
@@ -136,23 +136,23 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     public override void NewDay()
     {
         base.NewDay();
-        if (GetRechargeDays() != RechargeDays)
+        if (RechargeDaysMax != RechargeDays)
         {
-            RechargeDays = CountDomain.StepUpToCeiling(RechargeDays, ceiling: GetRechargeDays());
+            RechargeDays = CountDomain.StepUpToCeiling(RechargeDays, ceiling: RechargeDaysMax);
         }
     }
 
     // Altar.pas:70
     public override string GetCurrentActivityText()
     {
-        if (GetRechargeDays() != RechargeDays)
+        if (RechargeDaysMax != RechargeDays)
         {
-            string formatDaysLeftString = DurationText.FormatDaysLeftString(GetEngine(), days: GetRechargeDays() - RechargeDays);
-            return $"{AbilityRules.TranslateResourceString(GetEngine(), text: s_chargingText)} ({formatDaysLeftString})";
+            string formatDaysLeftString = DurationText.FormatDaysLeftString(Engine, days: RechargeDaysMax - RechargeDays);
+            return $"{AbilityRules.TranslateResourceString(Engine, text: s_chargingText)} ({formatDaysLeftString})";
         }
         else
         {
-            return AbilityRules.TranslateResourceString(GetEngine(), text: s_readyText);
+            return AbilityRules.TranslateResourceString(Engine, text: s_readyText);
         }
     }
 
@@ -169,7 +169,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
                 int netDamage = damage.EnemyDamage - damage.FriendlyDamage;
                 if (netDamage > TargetMana() * 0.75)
                 {
-                    StrategicMap requestMap = GetEngine().StrategicMap;
+                    StrategicMap requestMap = Engine.StrategicMap;
                     Player? budgetPlayer = requestMap.Players.GetPlayers(player);
                     int targetMana = TargetMana();
                     if (requestMap.Players.GetPlayers(player).AIBudget.RequestBudgetExpense(0, mana: targetMana, budget: budgetPlayer.AIBudget.DefaultBudget, usePool: true))
@@ -184,12 +184,12 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
                         int hexLevel3 = HexLevel;
                         int hexY3 = HexY;
                         int hexX2 = HexX;
-                        enemy = GetEngine().StrategicMap.RetrieveBattleFieldInfo(hexX2, hexY3, hexLevel3, radius: 8, info: enemy);
+                        enemy = Engine.StrategicMap.RetrieveBattleFieldInfo(hexX2, hexY3, hexLevel3, radius: 8, info: enemy);
                         if (friendly.FriendlyStrength < enemy.Strength || netDamage > 100)
                         {
                             if (StormTargetSelected(target.X, target.Y, mapLevel: target.MapLevel))
                             {
-                                StrategicMap expenseMap = GetEngine().StrategicMap;
+                                StrategicMap expenseMap = Engine.StrategicMap;
                                 Player? expensePlayer = expenseMap.Players.GetPlayers(player);
                                 int targetManaForExpense = TargetMana();
                                 _ = expenseMap.Players.GetPlayers(player).AIBudget.BudgetExpenseMade(0, mana: targetManaForExpense, budget: expensePlayer.AIBudget.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
@@ -211,9 +211,9 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
         if (player != Player)
         {
             base.SetPlayer(player);
-            if (player == Player && this == GetEngine().StrategicMap.TargetSelection.Source)
+            if (player == Player && this == Engine.StrategicMap.TargetSelection.Source)
             {
-                GetEngine().StrategicMap.TargetSelection.Deactivate();
+                Engine.StrategicMap.TargetSelection.Deactivate();
             }
         }
     }
@@ -229,13 +229,13 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     // Altar.pas:110
     public virtual bool StormTargetSelected(int x, int y, int mapLevel)
     {
-        if (CanTarget().IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(Player).GetBusy())
+        if (CanTarget().IsAllowed && !Engine.StrategicMap.Players.GetPlayers(Player).IsBusy)
         {
             StructureTokenEvent tokenEvent = CreateTokenEvent();
             SetupTokenEvent(tokenEvent);
             tokenEvent.Param = x + (y << 8) + (mapLevel << 16);
             tokenEvent.Action = 0;
-            TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(Player);
+            TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(Player);
             eventControl.AddEvent(tokenEvent);
             return true;
         }
@@ -246,20 +246,20 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     }
 
     // Altar.pas:212
-    public virtual int GetRechargeDays() => CountDomain.AltarRechargeMaximum;
+    public virtual int RechargeDaysMax => CountDomain.AltarRechargeMaximum;
 
     // Altar.pas:153
     public virtual Verdict CanTarget()
-        => TargetMana() <= GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.Mana
+        => TargetMana() <= Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.Mana
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughManaText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughManaText));
 
     // Altar.pas:164
     public virtual bool Target()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         TargetSelectionControl selection = strategicMap.TargetSelection;
-        if (!GetRazed() && PlayerIdExtensions.ToOriginal(Player) >= 0 && TargetMana() <= strategicMap.Players.GetPlayers(Player).MagicControl.Mana && CanTarget().IsAllowed && _previewStorm is null && _runningStorm is null)
+        if (!IsRazed && PlayerIdExtensions.ToOriginal(Player) >= 0 && TargetMana() <= strategicMap.Players.GetPlayers(Player).MagicControl.Mana && CanTarget().IsAllowed && _previewStorm is null && _runningStorm is null)
         {
             selection.Initialize(this);
             selection.TargetMode |= TargetSelectionModes.ValidateDistance | TargetSelectionModes.ExternalFloater;
@@ -267,12 +267,12 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
             selection.Range = 12;
             selection.Changed += TargetSelection_Changed;
             _previewStorm = CreateStorm();
-            _previewStorm.UpdateTargetSelection(GetEngine().StrategicMap.TargetSelection);
+            _previewStorm.UpdateTargetSelection(Engine.StrategicMap.TargetSelection);
             string name = _previewStorm.Name();
-            string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SelectTargetLocationForOnMapFormat), args: [name]);
+            string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), args: [name]);
             selection.Text.Text = format;
             selection.Title = EditName();
-            selection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
+            selection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
             selection.SourceImage = GetTopBorderImage();
             selection.ValidTargetImage = GetMiddleBorderImage();
             selection.InvalidTargetImage = GetBottomBorderImage();
@@ -293,7 +293,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     {
         if (Targeting)
         {
-            GetEngine().StrategicMap.TargetSelection.Deactivate();
+            Engine.StrategicMap.TargetSelection.Deactivate();
             return true;
         }
         else
@@ -303,7 +303,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     }
 
     // Altar.pas:215
-    public virtual int TargetMana() => (GetRechargeDays() - RechargeDays) * 50;
+    public virtual int TargetMana() => (RechargeDaysMax - RechargeDays) * 50;
 
     // Altar.pas:128
     public void TargetSelection_Changed(object? sender, TargetSelectionChangedEventArgs e)
@@ -332,7 +332,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     }
 
     // Altar.pas:196
-    public bool Targeting => GetEngine().StrategicMap.TargetSelection.Status.Contains(TargetSelectionStatuses.Activated) && this == GetEngine().StrategicMap.TargetSelection.Source;
+    public bool Targeting => Engine.StrategicMap.TargetSelection.Status.Contains(TargetSelectionStatuses.Activated) && this == Engine.StrategicMap.TargetSelection.Source;
 
     private static readonly string s_chargingText = "Charging";
     private static readonly string s_readyText = "Ready";

@@ -21,29 +21,28 @@ public partial class ExplorationSite : Structure
     public ExplorationSite(CustomNode? owner) : base(owner)
     {
         _defendersMode = ExplorationSiteDefendersMode.Normal;
-        _defenders = new DefendersArmy(null) { Holder = CreationHolder() };
+        Defenders = new DefendersArmy(null) { Holder = CreationHolder() };
     }
 
     // ExploreS.pas:90
     public new const int ClassId = 132_033;
 
     private ExplorationSiteDefendersMode _defendersMode;
-    private readonly DefendersArmy _defenders;
 
-    internal DefendersArmy GetDefenders() => _defenders;
+    internal DefendersArmy Defenders { get; }
 
     // ExploreS.pas:84
     public override void Dispose()
     {
         base.Dispose();
-        _defenders.Dispose();
+        Defenders.Dispose();
     }
 
     // ExploreS.pas:293
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Defenders", objectValue: _defenders);
+        persister.Object("Defenders", objectValue: Defenders);
         _defendersMode = persister.Enum("DefendersMode", value: _defendersMode);
     }
 
@@ -51,27 +50,27 @@ public partial class ExplorationSite : Structure
     protected internal override void ForEachForward(EngineNotice notice, Action<EngineObject> visit, Action runAfterChildren)
     {
         base.ForEachForward(notice, visit: visit, runAfterChildren: runAfterChildren);
-        visit(_defenders);
+        visit(Defenders);
     }
 
     // ExploreS.pas:339
     public override void Activate()
     {
         base.Activate();
-        _defenders.Activate();
+        Defenders.Activate();
     }
 
     // ExploreS.pas:345
     public override void Deactivate()
     {
-        _defenders.Deactivate();
+        Defenders.Deactivate();
         base.Deactivate();
     }
 
     // ExploreS.pas:217
     public override bool CanSelect(int pixelX, int pixelY)
     {
-        if (!GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             (int hexX, int hexY) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
             return Owner.HexX == hexX && Owner.HexY == hexY && base.CanSelect(pixelX, pixelY);
@@ -86,7 +85,7 @@ public partial class ExplorationSite : Structure
     public override int GetTerrainTypeImage(TerrainType? terrainType)
     {
         int terrainNumber = terrainType.ToOriginal();
-        if (terrainType is null || !Explored || GetEngine().StrategicMap.Day == 0)
+        if (terrainType is null || !Explored || Engine.StrategicMap.Day == 0)
         {
             return terrainNumber;
         }
@@ -109,7 +108,7 @@ public partial class ExplorationSite : Structure
     public override void NewDay()
     {
         base.NewDay();
-        if (GetEngine().StrategicMap.Day == 1 && _defendersMode != ExplorationSiteDefendersMode.UserDefined)
+        if (Engine.StrategicMap.Day == 1 && _defendersMode != ExplorationSiteDefendersMode.UserDefined)
         {
             GenerateDefenders();
         }
@@ -135,12 +134,12 @@ public partial class ExplorationSite : Structure
         int hexY2 = HexY;
         int hexLevel2 = HexLevel;
         int armyHexX = armyHexSprite.HexX;
-        _ = combat.Setup(armyHexSprite.Army.Player, attackerRelation: ((sbyte)armyHexSprite.Army.IndependentRelation).TruncateToByte(), armyHexX, hexY, attackerMapLevel: hexLevel, defenderPlayer: _defenders.Player, defenderRelation: _defenders.IndependentRelation.TruncateToByte(), hexX, hexY2, mapLevel: hexLevel2, logActions: true);
+        _ = combat.Setup(armyHexSprite.Army.Player, attackerRelation: ((sbyte)armyHexSprite.Army.IndependentRelation).TruncateToByte(), armyHexX, hexY, attackerMapLevel: hexLevel, defenderPlayer: Defenders.Player, defenderRelation: Defenders.IndependentRelation.TruncateToByte(), hexX, hexY2, mapLevel: hexLevel2, logActions: true);
         int hexY3 = HexY;
         int hexLevel3 = HexLevel;
         int hexX2 = HexX;
         _ = combat.AddArmy(armyHexSprite.Army, side: CombatSideIndex.Attacker, hexX2, hexY3, mapLevel: hexLevel3);
-        _ = combat.AddArmy(_defenders, side: CombatSideIndex.Defender, MapCoordinate.None.X, MapCoordinate.None.Y, mapLevel: MapCoordinate.None.MapLevel, position: 1);
+        _ = combat.AddArmy(Defenders, side: CombatSideIndex.Defender, MapCoordinate.None.X, MapCoordinate.None.Y, mapLevel: MapCoordinate.None.MapLevel, position: 1);
         combat.ExplorationSite = 1;
     }
 
@@ -156,7 +155,7 @@ public partial class ExplorationSite : Structure
         if (armyHexSprite is not null && CanSearch(armyHexSprite.Army.Player))
         {
             sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player);
-            if (_defenders.Units.Count == 0)
+            if (Defenders.Units.Count == 0)
             {
                 ExecuteSearchDone(CombatType.Fast, combatResult: CombatResult.Victory);
             }
@@ -166,7 +165,7 @@ public partial class ExplorationSite : Structure
                 CombatEventLog eventValue;
                 if (combatType == CombatType.Fast)
                 {
-                    StrategicMap combatStartMap = GetEngine().StrategicMap;
+                    StrategicMap combatStartMap = Engine.StrategicMap;
                     using (combatStartMap.LockGameOverEvent())
                     {
                         combat = combatStartMap.CreateCombat(FastBattle.ClassId);
@@ -184,7 +183,7 @@ public partial class ExplorationSite : Structure
                                 string name = GetName();
                                 combat.Logbook.FinalData.Header = $"{name} {combat.Logbook.FinalData.Header}";
                                 eventValue = new CombatEventLog(null, holder: CreationHolder());
-                                StrategicMap eventLogMap = GetEngine().StrategicMap;
+                                StrategicMap eventLogMap = Engine.StrategicMap;
                                 eventValue.SetCombatLogbook(combat.Logbook);
                                 // The log reads the day and player of its creator engine, so it lands on that engine's map too.
                                 EventLogbook eventValueControl = eventLogMap.Players.GetPlayers(player).EventLogbook;
@@ -199,7 +198,7 @@ public partial class ExplorationSite : Structure
                                 combat.ReleaseExecutedLock();
                             }
 
-                            GetEngine().StrategicMap.DestroyCombat();
+                            Engine.StrategicMap.DestroyCombat();
                         }
                         catch
                         {
@@ -211,7 +210,7 @@ public partial class ExplorationSite : Structure
                 }
                 else
                 {
-                    combat = GetEngine().StrategicMap.CreateCombat(TacticalBattle.ClassId);
+                    combat = Engine.StrategicMap.CreateCombat(TacticalBattle.ClassId);
                     try
                     {
                         SetupCombat(combat, armyHexSprite: armyHexSprite);
@@ -224,7 +223,7 @@ public partial class ExplorationSite : Structure
                             string name = GetName();
                             combat.Logbook.FinalData.Header = $"{name} {combat.Logbook.FinalData.Header}";
                             eventValue = new CombatEventLog(null, holder: CreationHolder());
-                            StrategicMap strategicMap = GetEngine().StrategicMap;
+                            StrategicMap strategicMap = Engine.StrategicMap;
                             eventValue.SetCombatLogbook(combat.Logbook);
                             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
                             EventLogbook eventValueControl = strategicMap.Players.GetPlayers(player).EventLogbook;
@@ -234,12 +233,12 @@ public partial class ExplorationSite : Structure
                                 _ = eventValue.Execute(false, trigger: ExecuteTrigger.Event, done: null);
                             }
 
-                            GetEngine().StrategicMap.DestroyCombat();
+                            Engine.StrategicMap.DestroyCombat();
                         }
                     }
                     catch
                     {
-                        GetEngine().StrategicMap.EndFailedCombat();
+                        Engine.StrategicMap.EndFailedCombat();
                         throw;
                     }
                 }
@@ -260,7 +259,7 @@ public partial class ExplorationSite : Structure
         if (armyHexSprite is not null && CanSearch(armyHexSprite.Army.Player))
         {
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             PlayerCollection playerList = strategicMap.Players;
             if (playerList.HumanPlayers.Count == 1 || strategicMap.RequestCombatType)
             {
@@ -275,13 +274,13 @@ public partial class ExplorationSite : Structure
             }
             else
             {
-                if (!playerList.GetPlayers(armyHexSprite.Army.Player).GetBusy())
+                if (!playerList.GetPlayers(armyHexSprite.Army.Player).IsBusy)
                 {
                     StructureTokenEvent tokenEvent = CreateTokenEvent();
                     SetupTokenEvent(tokenEvent);
                     tokenEvent.Action = 0;
                     tokenEvent.Param = 1;
-                    TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(tokenEvent.Player);
+                    TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(tokenEvent.Player);
                     eventControl.AddEvent(tokenEvent);
                     return true;
                 }
@@ -303,10 +302,10 @@ public partial class ExplorationSite : Structure
         CombatData data = combat.CombatData;
         // A defender that fails does not keep the next ones from the site (deviations.md section 260).
         TeardownSequence search = new();
-        for (int i = 0, last = data.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = data.Count - 1; i <= last; i++)
         {
             CombatObject objectValue = data.GetObjects(i);
-            if (objectValue is CombatUnit combatUnit && objectValue.GetPlayer() == PlayerId.Independent)
+            if (objectValue is CombatUnit combatUnit && objectValue.Player == PlayerId.Independent)
             {
                 search.Step("take a defender back", step: () => TakeDefenderBack(combatUnit));
             }
@@ -335,14 +334,14 @@ public partial class ExplorationSite : Structure
 
             // The suspension has ended. A refused defender has no owner and no battle pin, so the
             // retire below ends it.
-            added = _defenders.AddUnit(troop);
+            added = Defenders.AddUnit(troop);
         }
         catch
         {
             TeardownSequence takeBack = new();
-            if (troop.Owner != _defenders)
+            if (troop.Owner != Defenders)
             {
-                takeBack.Step("take a defender back", step: () => _defenders.TakeBack(troop));
+                takeBack.Step("take a defender back", step: () => Defenders.TakeBack(troop));
             }
 
             try
@@ -372,7 +371,7 @@ public partial class ExplorationSite : Structure
             SetupTokenEvent(tokenEvent);
             tokenEvent.Action = 0;
             tokenEvent.Param = (int)log.CombatType;
-            TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(tokenEvent.Player);
+            TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(tokenEvent.Player);
             eventControl.AddEvent(tokenEvent);
         }
     }
@@ -394,15 +393,15 @@ public partial class ExplorationSite : Structure
     // ExploreS.pas:300
     public void GenerateDefenders()
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.DefendersSeed;
+        Engine.Random.Seed = Engine.StrategicMap.DefendersSeed;
         if (_defendersMode == ExplorationSiteDefendersMode.Random)
         {
-            _defendersMode = (ExplorationSiteDefendersMode)(GetEngine().Random.Next(3) + 1);
+            _defendersMode = (ExplorationSiteDefendersMode)(Engine.Random.Next(3) + 1);
         }
 
         // Defender lists live on the exploration resource. Another resource throws, as the old cast did.
         ExplorationSiteResource siteResource = GetResource<ExplorationSiteResource>();
-        if (siteResource.DefenderCollections.GetRandomCollection(GetEngine().Random) is { } collection)
+        if (siteResource.DefenderCollections.GetRandomCollection(Engine.Random) is { } collection)
         {
             UnitIndexList list = new();
             UnitIndexListCollection collections = siteResource.DefenderCollections;
@@ -413,7 +412,7 @@ public partial class ExplorationSite : Structure
 
             try
             {
-                _ = RandomUnits.FillWithRandomUnits(list, _defenders.Units, level: 4, budget: (int)_defendersMode * 50, types: UnitTypes.Humanoid | UnitTypes.Creature | UnitTypes.Machine);
+                _ = RandomUnits.FillWithRandomUnits(list, Defenders.Units, level: 4, budget: (int)_defendersMode * 50, types: UnitTypes.Humanoid | UnitTypes.Creature | UnitTypes.Machine);
             }
             catch (Exception error)
             {

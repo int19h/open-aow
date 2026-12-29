@@ -18,7 +18,7 @@ public class TurnUndeadAbility : TouchAbility
     public TurnUndeadAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.TurnUndead)
     {
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.HeadItem | AbilitySelectionTypes.TorsoItem | AbilitySelectionTypes.DefenseItem | AbilitySelectionTypes.RingItem | AbilitySelectionTypes.UseItem | AbilitySelectionTypes.Editor;
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: GameText.TurnUndeadText);
         AbilityType = AbilityType.Combat;
     }
 
@@ -54,7 +54,7 @@ public class TurnUndeadAbility : TouchAbility
         FastBattleValidateMoveOutsideWall(source, target);
         TurnUndeadCombatAction action = CreateTurnUndeadCombatAction(source, target);
         source.Combat.ExecuteCombatAction(action);
-        if (target.GetEnabled())
+        if (target.IsEnabled)
         {
             StrikeCombatAction? strike = CombatObject.CreateStrikeCombatAction(target, target: source, defensive: true);
             if (strike is not null)
@@ -67,7 +67,7 @@ public class TurnUndeadAbility : TouchAbility
     }
 
     // AoWAb.PAS:3204
-    public override bool CanExpand(AbilityOwner owner) => (owner.GetAbilitySelectionTypes() & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < 4;
+    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < 4;
 
     // AoWAb.PAS:3199
     public override int ExpandCost(AbilityOwner owner)
@@ -136,7 +136,7 @@ public class TurnUndeadAbility : TouchAbility
     // AoWAb.PAS:3293
     public override int GetDamageValue(Troop attacker, Troop defender)
     {
-        if (CanTouchUnit(attacker, target: defender) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (CanTouchUnit(attacker, target: defender) && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             return Round((double)((double)defender.GetHitPoints() * probability) * 100);
@@ -150,7 +150,7 @@ public class TurnUndeadAbility : TouchAbility
     // AoWAb.PAS:3305
     public override AbilityDamageValues GetDamageValues(Troop attacker, Troop defender, WallSituation wallSituation, AbilityDamageValues damageValues)
     {
-        if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender) && !defender.GetImmunityTypes().Contains(DamageTypes.NonSpecific))
+        if (wallSituation == WallSituation.None && CanTouchUnit(attacker, target: defender) && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
             int hitPoints = defender.GetHitPoints();
@@ -159,7 +159,7 @@ public class TurnUndeadAbility : TouchAbility
                 SourceCost: hitPoints,
                 SourceDamage: Round((double)((double)hitPoints * probability) * 100),
                 TargetDamage: Round(unitStrikeDamageValue * ((double)1 - probability)),
-                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), damageTypes: GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(defender), immunityTypes: attacker.GetImmunityTypes(), damage: defender.GetDamage()),
+                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.ProtectionTypes, damageTypes: Engine.GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(defender), immunityTypes: attacker.ImmunityTypes, damage: defender.GetDamage()),
                 DamageTypes: DamageTypes.Holy);
         }
         else
@@ -188,7 +188,7 @@ public class TurnUndeadAbility : TouchAbility
 
     // The prediction does not test the immunity, and the damage is holy (AoWAb.PAS:3331).
     public override bool FastBattleCanDecide(FastBattleCommand command)
-        => command.Target?.GetImmunityTypes().Contains(DamageTypes.Holy) != true;
+        => command.Target?.ImmunityTypes.Contains(DamageTypes.Holy) != true;
 
     // AoWAb.PAS:3331
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
@@ -202,7 +202,7 @@ public class TurnUndeadAbility : TouchAbility
                 SourceCost: hitPoints,
                 SourceDamage: Round((double)((double)hitPoints * probability) * 100),
                 TargetDamage: Round(strikeDamageValue * ((double)1 - probability)),
-                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.GetProtectionTypes(), immunityTypes: attacker.GetImmunityTypes(), damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage()),
+                TargetCost: AbilityRules.StatisticsToMaxDamage(protectionTypes: attacker.ProtectionTypes, immunityTypes: attacker.ImmunityTypes, damageTypes: CombatObject.MeleeDamageTypes(defender), damage: defender.GetDamage()),
                 DamageTypes: DamageTypes.Holy);
         }
         else
@@ -241,7 +241,7 @@ public class TurnUndeadAbility : TouchAbility
     {
         bool result = base.CanTouch(source, target);
         return result
-            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.GetUnitType() is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
+            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
             : result;
     }
 
@@ -251,7 +251,7 @@ public class TurnUndeadAbility : TouchAbility
         bool result = base.CanTouchUnit(source, target);
         if (result)
         {
-            UnitType unitType = target.GetUnitType();
+            UnitType unitType = target.UnitType;
             return unitType is UnitType.Humanoid or UnitType.Creature && (target.GetRace() == 11 || target.GetAbilityEnabled(AbilityId.Animated));
         }
 
@@ -263,11 +263,11 @@ public class TurnUndeadAbility : TouchAbility
     {
         return level switch
         {
-            0 => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText),
-            1 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText)} I",
-            2 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText)} II",
-            3 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText)} III",
-            4 => $"{AbilityRules.TranslateResourceString(GetEngine(), text: GameText.TurnUndeadText)} IV",
+            0 => AbilityRules.TranslateResourceString(Engine, text: GameText.TurnUndeadText),
+            1 => $"{AbilityRules.TranslateResourceString(Engine, text: GameText.TurnUndeadText)} I",
+            2 => $"{AbilityRules.TranslateResourceString(Engine, text: GameText.TurnUndeadText)} II",
+            3 => $"{AbilityRules.TranslateResourceString(Engine, text: GameText.TurnUndeadText)} III",
+            4 => $"{AbilityRules.TranslateResourceString(Engine, text: GameText.TurnUndeadText)} IV",
             _ => "",
         };
     }
@@ -288,7 +288,7 @@ public class TurnUndeadAbility : TouchAbility
     // AoWAb.PAS:3356. Draws the random value the touch event used to draw, then builds the action.
     public override CombatAction CreateTouchMoveCombatAction(CombatUnit source, CombatUnit target)
     {
-        GetEngine().Random.Seed = GetEngine().StrategicMap.Random(16777215);
+        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
         return CreateTurnUndeadCombatAction(source, target: target);
     }
 
@@ -296,7 +296,7 @@ public class TurnUndeadAbility : TouchAbility
     {
         // { These eliminated copies preserve the original saved registers. }
         TurnUndeadCombatAction action = new(null) { Holder = CreationHolder() };
-        if (HitChance.HitRole(source.GetAttack() - target.GetDefense(), engine: GetEngine()))
+        if (HitChance.HitRole(source.GetAttack() - target.GetDefense(), engine: Engine))
         {
             int level = source.GetAbilityLevel(AbilityId);
             action.Generate(damage: GetTurnUndeadDamage(level), source: source, target: target, attack: GetTouchAttack(level), damageTypes: DamageTypes.Holy, damageMode: 1);

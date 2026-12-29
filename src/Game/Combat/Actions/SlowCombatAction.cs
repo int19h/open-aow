@@ -25,7 +25,7 @@ public class SlowCombatAction(CustomNode? owner) : ExclusiveCombatSpellCombatAct
             {
                 UnitEnchantment enchantment = target.Troop.GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.Slow).Enchantment;
                 enchantment.SetUpkeep(0);
-                enchantment.SetSource(source.GetPlayer());
+                enchantment.SetSource(source.Player);
             }
         }
     }

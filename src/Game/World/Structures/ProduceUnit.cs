@@ -22,12 +22,12 @@ public sealed record ProduceUnit(int Index, int GroupId) : ProductionOrder
         UnitProduction production = control.UnitProductions.GetItem(Index);
         if (production is null)
         {
-            return AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.UnknownText);
+            return AbilityRules.TranslateResourceString(control.Engine, text: GameTables.UnknownText);
         }
 
         string format = control.UnitProductionGold(Index) != 0 ? GameText.ProduceFormat : GameText.SummonFormat;
-        string unitName = control.GetEngine().GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: format), arguments: [unitName]);
+        string unitName = control.Engine.GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(control.Engine, text: format), arguments: [unitName]);
     }
 
     public override string NameProgressive(ProductionControl control)
@@ -35,21 +35,21 @@ public sealed record ProduceUnit(int Index, int GroupId) : ProductionOrder
         UnitProduction production = control.UnitProductions.GetItem(Index);
         if (production is null)
         {
-            return AbilityRules.TranslateResourceString(control.GetEngine(), text: GameTables.UnknownText);
+            return AbilityRules.TranslateResourceString(control.Engine, text: GameTables.UnknownText);
         }
 
         string format = control.UnitProductionGold(Index) != 0 ? GameText.ProducingFormat : GameText.SummoningFormat;
-        string unitName = control.GetEngine().GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(control.GetEngine(), text: format), arguments: [unitName]);
+        string unitName = control.Engine.GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(control.Engine, text: format), arguments: [unitName]);
     }
 
     public override Verdict CanExecute(ProductionControl control)
     {
-        Player player = control.GetEngine().StrategicMap.Players.GetPlayers(control.GetPlayer());
+        Player player = control.Engine.StrategicMap.Players.GetPlayers(control.GetPlayer());
         return control.UnitProductionGold(Index) > player.Gems
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.NotEnoughGoldText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(control.Engine, text: GameText.NotEnoughGoldText))
             : control.UnitProductionMana(Index) > player.MagicControl.Mana
-                ? new Verdict.Refused(AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.NotEnoughManaText))
+                ? new Verdict.Refused(AbilityRules.TranslateResourceString(control.Engine, text: GameText.NotEnoughManaText))
                 : AllowWithWaitingNote(control);
     }
 
@@ -79,7 +79,7 @@ public sealed record ProduceUnit(int Index, int GroupId) : ProductionOrder
     {
         if (control.UnitProduced())
         {
-            if (control.GetEngine().StrategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human && control.Settings.GroupId != 0)
+            if (control.Engine.StrategicMap.Players.GetPlayers(player).PlayerType != PlayerType.Human && control.Settings.GroupId != 0)
             {
                 // The order of the settings is a unit, so they have it.
                 control.GroupProductionProduced(control.Settings.Unit!, control.Settings.GroupId);
@@ -99,7 +99,7 @@ public sealed record ProduceUnit(int Index, int GroupId) : ProductionOrder
         // The screens draw the running order, and its index names a production of the control.
         Unit unit = control.CreateUnitProduction(Index)!;
         lines.Clear();
-        _ = lines.Add(AbilityRules.TranslateResourceString(control.GetEngine(), text: GameText.ProducingText));
+        _ = lines.Add(AbilityRules.TranslateResourceString(control.Engine, text: GameText.ProducingText));
         _ = lines.Add(unit.GetName());
         unit.Dispose();
     }

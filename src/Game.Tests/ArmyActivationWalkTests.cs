@@ -102,7 +102,7 @@ public sealed class ArmyActivationWalkTests
 
     private static int[] ControlIds(UnitControl control)
     {
-        int[] ids = new int[control.GetCount()];
+        int[] ids = new int[control.Count];
         for (int index = 0; index < ids.Length; index++)
         {
             ids[index] = control[index].UnitId;

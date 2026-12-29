@@ -19,7 +19,7 @@ public sealed partial class TaskBar
     // The companion routine at 00457584 sizes the tactical indicator and message field.
     public void UpdateCombatPlayerIndicator()
     {
-        int count = UI.Engine.CombatMap.Players.GetCount();
+        int count = UI.Engine.CombatMap.Players.Count;
         CombatPlayerIndicatorFrame.WinWidth = (count * 5) + 4;
         CombatPlayerIndicatorFrame.Aligned = false;
         CombatMessageEdit.Alignment.RightOffset = CombatPlayerIndicatorFrame.WinWidth + 278;

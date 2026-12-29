@@ -61,14 +61,14 @@ public class StructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
         // Validate found the structure in the first run, and a later run of the event still has it.
         return isValid
-            ? GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindOwnedChild<Structure>(_structureClassId)!.ExecuteTokenEvent(this, executor: executor)
+            ? Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindOwnedChild<Structure>(_structureClassId)!.ExecuteTokenEvent(this, executor: executor)
             : ExecuteResult.DoneHalt;
     }
 
     // Structur.PAS:3065
     public override bool Validate()
     {
-        MapField mapField = GetEngine().StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel);
+        MapField mapField = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel);
         Structure? structure = mapField.FindOwnedChild<Structure>(_structureClassId);
         return structure is not null && structure.EngineClass.ClassId == _structureClassId && mapField.GetPlayer() == Player;
     }
@@ -81,13 +81,13 @@ public class StructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
             Location = Location with { Y = (sbyte)y };
         }
         Location = Location with { MapLevel = (sbyte)mapLevel };
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MapField mapField = strategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel);
         // The structure itself starts the event at its own place.
         Structure structure = mapField.FindOwnedChild<Structure>(classId)!;
         Assert(classId == structure.EngineClass.ClassId, message: "Invalid position (StructureTE)", file: "Structur.PAS", line: 3045);
         _structureClassId = classId;
-        _razed = structure.GetRazed();
+        _razed = structure.IsRazed;
         Player = strategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).GetPlayer();
     }
 }

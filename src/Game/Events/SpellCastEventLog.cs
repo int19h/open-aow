@@ -30,22 +30,22 @@ public class SpellCastEventLog(CustomNode? owner, EngineObject holder) : EventLo
     // Spells.PAS:855
     public override string GetText()
     {
-        Spell spell = GetEngine().GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
-        return AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_castingReadyFormat), arguments: [spell.SpellName]);
+        Spell spell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromInt32(SpellIdExtensions.ToOriginal(SpellId))];
+        return AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_castingReadyFormat), arguments: [spell.SpellName]);
     }
 
     // Spells.PAS:818
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         bool show = trigger == ExecuteTrigger.User;
-        show = show || (GetEngine().StrategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.SpellReady));
-        show = show || (GetEngine().StrategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.SpellReady));
+        show = show || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.SpellReady));
+        show = show || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.SpellReady));
         if (show)
         {
-            Hero? hero = GetEngine().StrategicMap.UnitControl.FindUnitInPlay<Hero>(UnitId);
+            Hero? hero = Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(UnitId);
             if (hero is not null && hero.CastingSpellId == SpellId && hero.CastingReady())
             {
-                _ = GetEngine().GamePack.AbilityControl[AbilityId.SpellCasting].Activate(hero).IsAllowed;
+                _ = Engine.GamePack.AbilityControl[AbilityId.SpellCasting].Activate(hero).IsAllowed;
             }
         }
 
@@ -55,10 +55,10 @@ public class SpellCastEventLog(CustomNode? owner, EngineObject holder) : EventLo
     // Spells.PAS:843
     public override void ViewLocation()
     {
-        Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnit(UnitId);
+        Troop? troop = Engine.StrategicMap.UnitControl.FindUnit(UnitId);
         if (troop is not null)
         {
-            MapCoordinate location = troop.GetLocation();
+            MapCoordinate location = troop.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;

@@ -211,7 +211,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
 
     public virtual void AddScannerIcon(ScannerIconQuery query, MapFieldVisit visit)
     {
-        if (Resource.TerrainList.Terrain[visit.HexNumber].Value is not null && visit.HexNumber == 0 && (!GetEngine().StrategicMap.FogEnabled || !Fogged))
+        if (Resource.TerrainList.Terrain[visit.HexNumber].Value is not null && visit.HexNumber == 0 && (!Engine.StrategicMap.FogEnabled || !Fogged))
         {
             query.Value += 3_584;
         }
@@ -280,8 +280,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     public override void Activate()
     {
         base.Activate();
-        GetEngine().StrategicMap.StructureControl.Register(this);
-        if (GetEngine().StrategicMap.ShowUnitShadows && Resource.CastsShadow && !EditMode)
+        Engine.StrategicMap.StructureControl.Register(this);
+        if (Engine.StrategicMap.ShowUnitShadows && Resource.CastsShadow && !EditMode)
         {
             CreateShadow();
         }
@@ -290,7 +290,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1593
     public override void Deactivate()
     {
-        GetEngine().StrategicMap.StructureControl.Unregister(this);
+        Engine.StrategicMap.StructureControl.Unregister(this);
         base.Deactivate();
     }
 
@@ -306,7 +306,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1184
     public override bool CanSelect(int pixelX, int pixelY)
     {
-        if (!GetEngine().StrategicMap.FogEnabled || !Fogged)
+        if (!Engine.StrategicMap.FogEnabled || !Fogged)
         {
             (int x, int y) = HexGeometry.PixelToHex(pixelX, vertical: pixelY);
             int hexNumber = HexGeometry.DeltaHexToHexNumber(Owner.HexX, Owner.HexY, x, y);
@@ -322,7 +322,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     public override void Select()
     {
         base.Select();
-        if (!GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             PlaySelectSample();
         }
@@ -332,7 +332,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     public override bool CanPlace(MapContainer mapContainer, int hexX, int hexY, int hexLevel)
     {
         return Resource.TerrainBound
-            ? GetEngine().GamePack.PadControl.CanPlacePad(hexX, hexY, mapLevel: hexLevel, padSize: Resource.FlagType)
+            ? Engine.GamePack.PadControl.CanPlacePad(hexX, hexY, mapLevel: hexLevel, padSize: Resource.FlagType)
             : base.CanPlace(mapContainer, hexX, hexY, hexLevel);
     }
 
@@ -343,7 +343,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         {
             if (Resource.TerrainBound)
             {
-                ImageLibraryTerrainMapObject? pad = !EditMode ? GetEngine().GamePack.PadControl.PlacePad(hexX, hexY, mapLevel: hexLevel, padSize: Resource.FlagType) : null;
+                ImageLibraryTerrainMapObject? pad = !EditMode ? Engine.GamePack.PadControl.PlacePad(hexX, hexY, mapLevel: hexLevel, padSize: Resource.FlagType) : null;
 
                 if (pad is not null || EditMode)
                 {
@@ -374,13 +374,13 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     public override bool ValidTerrainType(TerrainType? terrainType)
         => (Resource.TerrainBound
             && terrainType is { } enabled
-            && GetEngine().GamePack.PadControl.TerrainTypes.Contains(enabled))
+            && Engine.GamePack.PadControl.TerrainTypes.Contains(enabled))
             || base.ValidTerrainType(terrainType);
 
     // Structur.PAS:1053
     public override int GetTerrainTypeImage(TerrainType? terrainType)
     {
-        return GetRazed()
+        return IsRazed
             ? terrainType is Map.TerrainType.Snow ? 23 : terrainType is Map.TerrainType.Wasteland ? 24 : 22
             : Building ? terrainType is Map.TerrainType.Snow ? 26 : terrainType is Map.TerrainType.Wasteland ? 27 : 25 : base.GetTerrainTypeImage(terrainType);
     }
@@ -427,7 +427,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     }
 
     // Structur.PAS:1341
-    public virtual bool GetRazed() => false;
+    public virtual bool IsRazed => false;
 
     // Structur.PAS:1336
     public virtual bool Razeable => Resource.Razeable;
@@ -435,13 +435,13 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1844
     public virtual bool RazeWithoutConfirmation(PlayerId? player)
     {
-        if (CanRaze(player).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        if (CanRaze(player).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(player).IsBusy)
         {
             StructureTokenEvent tokenEvent = CreateTokenEvent();
             SetupTokenEvent(tokenEvent);
             tokenEvent.Action = StructureTokenEvent.RazeAction;
             tokenEvent.Param = PlayerIdExtensions.ToOriginal(player);
-            TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(player);
+            TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(player);
             eventControl.AddEvent(tokenEvent);
             return true;
         }
@@ -455,7 +455,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     public virtual void SetupRazeDefenderAIGroup(UnitUserList attackers, UnitUserList defenders)
     {
         int unitsToIndependentRelation = UnitList.UnitsToIndependentRelation(defenders, defaultRelation: 5);
-        HuntAIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup<HuntAIGroup>(PlayerId.Independent, relation: unitsToIndependentRelation);
+        HuntAIGroup group = Engine.StrategicMap.AIGroupManager.CreateGroup<HuntAIGroup>(PlayerId.Independent, relation: unitsToIndependentRelation);
         _ = group.AddUnits(defenders.Units);
         group.Targets.AddRange(
             attackers.Reverse().Where(static troop => troop.Player != PlayerId.Independent).Select(static troop => new HuntTarget(troop)));
@@ -479,7 +479,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         {
             if (tokenEvent.Action == StructureTokenEvent.RebuildAction)
             {
-                Troop? troop = GetEngine().StrategicMap.UnitControl.FindUnitInPlay(tokenEvent.Param);
+                Troop? troop = Engine.StrategicMap.UnitControl.FindUnitInPlay(tokenEvent.Param);
                 if (troop is not null && ExecuteRebuild(troop))
                 {
                     troop.Killed();
@@ -547,7 +547,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1200
     public virtual void PlaySelectSample()
     {
-        if (!GetRazed() && !IsEmpty(Resource.SelectSfx))
+        if (!IsRazed && !IsEmpty(Resource.SelectSfx))
         {
             _ = AudioPlayback.PlaySample(Resource.SelectSfx);
         }
@@ -602,15 +602,15 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     public virtual void BuildingDone()
     {
         LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = BuildingPlayer };
-        if (GetRazed())
+        if (IsRazed)
         {
             string editName = EditName();
-            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_structureRebuiltFormat), arguments: [editName]);
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_structureRebuiltFormat), arguments: [editName]);
         }
         else
         {
             string editName = EditName();
-            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_structureBuiltFormat), arguments: [editName]);
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_structureBuiltFormat), arguments: [editName]);
         }
 
         log.SetLocation(level: HexLevel, y: HexY, x: HexX);
@@ -625,8 +625,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         if (CanRebuild(troop).IsAllowed)
         {
-            (int cost, int time) = GetRebuildInfo();
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            (int cost, int time) = RebuildInfo;
+            StrategicMap strategicMap = Engine.StrategicMap;
             Player? player = strategicMap.Players.GetPlayers(troop.Player);
             strategicMap.Players.GetPlayers(troop.Player).SetGems(player.Gems - cost);
             BuildingDays = CountDomain.FitByte(time);
@@ -656,8 +656,8 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         int hexX = HexX;
         int hexY = HexY;
-        GetEngine().Random.Seed = hexX + GetEngine().StrategicMap.InitialRandomSeed + hexY;
-        if (Resource.Defenders.GetRandomCollection(GetEngine().Random) is { } collectionIndex)
+        Engine.Random.Seed = hexX + Engine.StrategicMap.InitialRandomSeed + hexY;
+        if (Resource.Defenders.GetRandomCollection(Engine.Random) is { } collectionIndex)
         {
             UnitIndexList indexes = new();
             UnitIndexListCollection unitIndexListCollection = Resource.Defenders;
@@ -723,7 +723,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             using HeldLock update = BeginUpdate();
             LocationTextEventLog log = new(null, holder: CreationHolder()) { Player = player };
             string editName = EditName();
-            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_structureRazedFormat), arguments: [editName]);
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_structureRazedFormat), arguments: [editName]);
             log.SetLocation(level: HexLevel, y: HexY, x: HexX);
             EventLog.DistributeLocationEventLog(y: HexY, mapLevel: HexLevel, log: log, player: player, x: HexX, execute: false);
             ImageSequenceAnimation animation;
@@ -737,7 +737,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                 int hexLevel3 = HexLevel;
                 int hexY3 = HexY;
                 int hexX = HexX;
-                _ = GetEngine().StrategicMap.PlaceHex(animation, hexX, hexY3, mapLevel: hexLevel3);
+                _ = Engine.StrategicMap.PlaceHex(animation, hexX, hexY3, mapLevel: hexLevel3);
             }
 
             if (Resource.ImageSequenceList.GetImageSequence(21) is not null)
@@ -751,7 +751,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                 int hexLevel3 = HexLevel;
                 int hexY3 = HexY;
                 int hexX = HexX;
-                _ = GetEngine().StrategicMap.PlaceHex(animation, hexX, hexY3, mapLevel: hexLevel3);
+                _ = Engine.StrategicMap.PlaceHex(animation, hexX, hexY3, mapLevel: hexLevel3);
             }
 
             _ = ValidateObservation(player);
@@ -782,7 +782,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             int hexX = HexX;
             int hexY = HexY;
             int hexLevel = HexLevel;
-            _ = messages.Add(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_atLocationFormat), arguments: [editName, "(" + hexX.ToString(CultureInfo.InvariantCulture) + "," + hexY.ToString(CultureInfo.InvariantCulture) + "," + hexLevel.ToString(CultureInfo.InvariantCulture) + ")"]));
+            _ = messages.Add(AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_atLocationFormat), arguments: [editName, "(" + hexX.ToString(CultureInfo.InvariantCulture) + "," + hexY.ToString(CultureInfo.InvariantCulture) + "," + hexLevel.ToString(CultureInfo.InvariantCulture) + ")"]));
             for (int i = 0, last = errors.Count - 1; i <= last; i++)
             {
                 _ = messages.Add($"  {errors[i]}");
@@ -803,7 +803,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         if (UpdateCount == 0)
         {
-            GetEngine().StrategicMap.NotifyStructureChanged(this);
+            Engine.StrategicMap.NotifyStructureChanged(this);
         }
     }
 
@@ -825,7 +825,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                 if (Resource.TerrainList.Used[walk.HexNumber])
                 {
                     int hexLevel = HexLevel;
-                    result = GetEngine().StrategicMap.VisibleForPlayer(walk.X, walk.Y, hexLevel, player);
+                    result = Engine.StrategicMap.VisibleForPlayer(walk.X, walk.Y, hexLevel, player);
                 }
 
                 walk.Advance();
@@ -892,19 +892,19 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     }
 
     // Structur.PAS:1430
-    public virtual (int Cost, int Time) GetRebuildInfo() => (Resource.RebuildGold, Resource.RebuildDays);
+    public virtual (int Cost, int Time) RebuildInfo => (Resource.RebuildGold, Resource.RebuildDays);
 
     // Structur.PAS:1439
     public virtual Verdict CanRebuild(Troop troop)
     {
-        if (GetRazed())
+        if (IsRazed)
         {
             if (!Building)
             {
-                (int cost, _) = GetRebuildInfo();
-                return GetEngine().StrategicMap.Players.GetPlayers(troop.Player).Gems >= cost
+                (int cost, _) = RebuildInfo;
+                return Engine.StrategicMap.Players.GetPlayers(troop.Player).Gems >= cost
                     ? Verdict.Allow
-                    : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.NotEnoughGoldText));
+                    : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText));
             }
             else
             {
@@ -920,13 +920,13 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1458
     public virtual bool Rebuild(Troop troop)
     {
-        if (CanRebuild(troop).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(troop.Player).GetBusy())
+        if (CanRebuild(troop).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(troop.Player).IsBusy)
         {
             StructureTokenEvent tokenEvent = CreateTokenEvent();
             SetupTokenEvent(tokenEvent);
             tokenEvent.Action = StructureTokenEvent.RebuildAction;
             tokenEvent.Param = troop.UnitId;
-            TokenControl eventControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(troop.Player);
+            TokenControl eventControl = Engine.StrategicMap.TokenManager.GetTokenControl(troop.Player);
             eventControl.AddEvent(tokenEvent);
             return true;
         }
@@ -939,19 +939,19 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1862
     public virtual bool Raze(PlayerId? player)
     {
-        if (CanRaze(player).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(player).GetBusy())
+        if (CanRaze(player).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(player).IsBusy)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
+            if (Engine.StrategicMap.Players.GetPlayers(player).PlayerType == PlayerType.Human)
             {
                 RazeStructureEventLog log = new(null, holder: CreationHolder())
                 {
                     Structure = this,
                     Buttons = MessageEventLogButtons.YesNo,
-                    Title = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WarningText),
+                    Title = AbilityRules.TranslateResourceString(Engine, text: GameText.WarningText),
                 };
-                string razeStructureWarning = AbilityRules.TranslateResourceString(GetEngine(), text: s_razeStructureWarningText);
+                string razeStructureWarning = AbilityRules.TranslateResourceString(Engine, text: s_razeStructureWarningText);
                 _ = log.Message.Add(razeStructureWarning);
-                string translatedText = AbilityRules.TranslateResourceString(GetEngine(), text: s_doYouWishToContinueText);
+                string translatedText = AbilityRules.TranslateResourceString(Engine, text: s_doYouWishToContinueText);
                 _ = log.Message.Add(translatedText);
                 _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
                 return true;
@@ -970,7 +970,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1708
     public virtual Verdict CanRaze(PlayerId? player)
     {
-        if (!GetRazed() && Razeable)
+        if (!IsRazed && Razeable)
         {
             CombatPredictor predictor = new(this);
             UnitList defenders = new(null)
@@ -1003,7 +1003,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             defenders.Dispose();
             return isEnough
                 ? Verdict.Allow
-                : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_notEnoughForcesText));
+                : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_notEnoughForcesText));
         }
         else
         {
@@ -1024,7 +1024,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         UpdateCount -= 1;
         if (UpdateCount == 0)
         {
-            GetEngine().StrategicMap.NotifyStructureChanged(this);
+            Engine.StrategicMap.NotifyStructureChanged(this);
         }
     }
 
@@ -1050,7 +1050,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     // Structur.PAS:1217
     public void FogChanged()
     {
-        Fogged = GetEngine().StrategicMap.FogEnabled;
+        Fogged = Engine.StrategicMap.FogEnabled;
         if (Fogged)
         {
             int count = TerrainCount;
@@ -1086,7 +1086,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             if (Resource.TerrainList.Used[walk.HexNumber] && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 int hexLevel = HexLevel;
-                result = GetEngine().StrategicMap.ValidateObservation(player, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), hexLevel, radius: 0);
+                result = Engine.StrategicMap.ValidateObservation(player, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), hexLevel, radius: 0);
             }
 
             walk.Advance();
@@ -1169,7 +1169,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         // The show event passes the animation. The raze handler reads an image sequence, and another kind fails here.
         // ExecuteRaze sets the sequence right after it creates the animation.
-        if (((ImageSequenceAnimation)animation).ImageSequence!.GetUnloopedFrameIndex(animation.FrameCounter) == 0 && GetEngine().AnimationDetail != (byte)DetailLevel.Low)
+        if (((ImageSequenceAnimation)animation).ImageSequence!.GetUnloopedFrameIndex(animation.FrameCounter) == 0 && Engine.AnimationDetail != (byte)DetailLevel.Low)
         {
             // The sample is presentation: it comes from the sound generator (issue 417).
             int random = SoundRandom.Pick(2);

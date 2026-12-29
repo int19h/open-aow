@@ -17,7 +17,7 @@ public class LifeMastery : GlobalEnchantmentSpell
     public LifeMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.LifeMastery)
     {
         SpellType = SpellType.Global;
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.LifeMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.LifeMasteryText);
         BaseManaCost = 1;
         SpellLevel = 4;
         // A default, as in the original. Release/Spells.pfs replaces it with Life when the game pack loads.
@@ -30,16 +30,16 @@ public class LifeMastery : GlobalEnchantmentSpell
     public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
-        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Life, engine: GetEngine());
-        MapCoordinate location = source.GetLocation();
+        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Life, engine: Engine);
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+        _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         TwinkleAnimation twinkle = new(null) { Holder = CreationHolder() };
         // GlobalEnchantmentSpells.pas:1468. AoWEPACK.dpl 0x557F22FC holds 0x08 (Implode).
-        twinkle.Setup(GetEngine().GamePack.SpellControl[SpellId.LifeMastery].CastImages.ImageSequences[0], mode: TwinkleModes.Implode, count: 100, radius: 64, duration: 50, startDelay: 30);
-        _ = GetEngine().StrategicMap.PlaceHex(twinkle, x, y, mapLevel);
+        twinkle.Setup(Engine.GamePack.SpellControl[SpellId.LifeMastery].CastImages.ImageSequences[0], mode: TwinkleModes.Implode, count: 100, radius: 64, duration: 50, startDelay: 30);
+        _ = Engine.StrategicMap.PlaceHex(twinkle, x, y, mapLevel);
         _ = CastSounds.Play(0);
         CastingDone(source, mana: tokenEvent.EventMana);
         return false;

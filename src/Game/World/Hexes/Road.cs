@@ -165,7 +165,7 @@ public class Road(CustomNode? owner) : AbstractRoad(owner)
 
         if (oldTransitions != Transitions)
         {
-            GetEngine().StrategicMap.InvalidateStaticScene(Owner.HexX, Owner.HexY, Owner.HexLevel);
+            Engine.StrategicMap.InvalidateStaticScene(Owner.HexX, Owner.HexY, Owner.HexLevel);
         }
     }
 }

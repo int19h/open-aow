@@ -36,13 +36,13 @@ public class EventLogList(CustomNode? owner) : OwningNode(owner), IChildList<Eve
     // EventLog.pas:471
     public override void Clear()
     {
-        if (GetCount() == 0)
+        if (Count == 0)
         {
             return;
         }
 
         using HeldLock update = BeginUpdate();
-        for (int i = GetCount() - 1; i >= 0; i--)
+        for (int i = Count - 1; i >= 0; i--)
         {
             _ = RemoveChild(this[i]);
         }

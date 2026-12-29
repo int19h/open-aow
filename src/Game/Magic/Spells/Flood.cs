@@ -16,7 +16,7 @@ public class Flood : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:1356
     public Flood(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Flood)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FloodText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.FloodText);
         SpellType = SpellType.Global;
         BaseManaCost = 1;
         SpellLevel = 4;
@@ -27,14 +27,14 @@ public class Flood : GlobalEnchantmentSpell
     public override bool ExecuteTokenEvent(SpellTokenEvent tokenEvent, Troop source, int executeCount)
     {
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount);
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+        _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         TwinkleAnimation twinkle = new(null) { Holder = CreationHolder() };
-        twinkle.Setup(GetEngine().GamePack.SpellControl[SpellId.Flood].CastImages.ImageSequences[0], mode: TwinkleModes.Rotate, count: 50, radius: 64, duration: 50, startDelay: 30);
-        _ = GetEngine().StrategicMap.PlaceHex(twinkle, x, y, mapLevel: mapLevel);
+        twinkle.Setup(Engine.GamePack.SpellControl[SpellId.Flood].CastImages.ImageSequences[0], mode: TwinkleModes.Rotate, count: 50, radius: 64, duration: 50, startDelay: 30);
+        _ = Engine.StrategicMap.PlaceHex(twinkle, x, y, mapLevel: mapLevel);
         _ = CastSounds.Play(0);
         CastingDone(source, mana: tokenEvent.EventMana);
         return false;

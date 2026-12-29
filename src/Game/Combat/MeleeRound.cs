@@ -154,8 +154,8 @@ public sealed class MeleeRound(EngineObject creator)
             DamageTypes damageTypes = !GateSwitches.EmulateOriginalBugs && side == CombatSideIndex.Defender ? _defenderDamageTypes : AttackerDamageTypes;
             int defense = target.GetDefense();
             int resistance = target.GetResistance();
-            DamageTypes immunityTypes = target.GetImmunityTypes();
-            DamageTypes protectionTypes = target.GetProtectionTypes();
+            DamageTypes immunityTypes = target.ImmunityTypes;
+            DamageTypes protectionTypes = target.ProtectionTypes;
             int damage = source.GetDamage();
             int statisticsToDamageValue = StatisticsToDamageValue(source.GetAttack() + strike.AttackBonus, damage: damage + strike.DamageBonus, damageTypes: damageTypes, defense, resistance, immunityTypes, protectionTypes);
             strike.DamageValue = statisticsToDamageValue;
@@ -190,7 +190,7 @@ public sealed class MeleeRound(EngineObject creator)
         Reset();
         _attackerUnit = attacker;
         _defenderUnit = defender;
-        AttackerDamageTypes = Creator.GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(attacker);
+        AttackerDamageTypes = Creator.Engine.GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(attacker);
         _defenderDamageTypes = DamageTypes.None;
         if (AttackerDamageTypes != DamageTypes.None)
         {
@@ -205,7 +205,7 @@ public sealed class MeleeRound(EngineObject creator)
         Reset();
         _attackerUnit = attacker;
         _defenderUnit = defender;
-        GamePack gamePack = Creator.GetEngine().GamePack;
+        GamePack gamePack = Creator.Engine.GamePack;
         AttackerDamageTypes = gamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(attacker);
         if (AttackerDamageTypes != DamageTypes.None)
         {
@@ -303,8 +303,8 @@ public sealed class MeleeRound(EngineObject creator)
             DamageTypes damageTypes = !GateSwitches.EmulateOriginalBugs && side == CombatSideIndex.Defender ? _defenderDamageTypes : AttackerDamageTypes;
             int defense = target.GetDefense();
             int resistance = target.GetResistance();
-            DamageTypes immunityTypes = target.GetImmunityTypes();
-            DamageTypes protectionTypes = target.GetProtectionTypes();
+            DamageTypes immunityTypes = target.ImmunityTypes;
+            DamageTypes protectionTypes = target.ProtectionTypes;
             int damage = source.GetDamage();
             int statisticsToDamageValue = StatisticsToDamageValue(source.GetAttack() + strike.AttackBonus, damage: damage + strike.DamageBonus, damageTypes: damageTypes, defense, resistance, immunityTypes, protectionTypes);
             strike.DamageValue = statisticsToDamageValue;
@@ -420,7 +420,7 @@ public sealed class MeleeRound(EngineObject creator)
         if (source is not null)
         {
             isLifeStealing = source.GetAbilityEnabled(AbilityId.LifeStealing);
-            if (isLifeStealing && _defender is CombatUnit defender && defender.Troop.GetUnitType() == UnitType.Machine)
+            if (isLifeStealing && _defender is CombatUnit defender && defender.Troop.UnitType == UnitType.Machine)
             {
                 isLifeStealing = false;
             }
@@ -429,7 +429,7 @@ public sealed class MeleeRound(EngineObject creator)
         {
             // A round without objects compares two units.
             isLifeStealing = _attackerUnit!.GetAbilityEnabled(AbilityId.LifeStealing);
-            if (isLifeStealing && _defenderUnit!.GetUnitType() == UnitType.Machine)
+            if (isLifeStealing && _defenderUnit!.UnitType == UnitType.Machine)
             {
                 isLifeStealing = false;
             }

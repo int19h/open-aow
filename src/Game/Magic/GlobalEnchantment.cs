@@ -52,7 +52,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
     public virtual string GetName() => Name;
 
     // Spells.PAS:2505
-    public virtual int GetUpkeep() => EnchantmentManaUpkeep;
+    public virtual int Upkeep => EnchantmentManaUpkeep;
 
     // Spells.PAS:2490
     public virtual MapCoordinate GetLocation() => MapCoordinate.None;
@@ -73,13 +73,13 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         }
         else
         {
-            _ = GetEngine().StrategicMap.GlobalMagicControl.Enchantments.RemoveChild(this);
+            _ = Engine.StrategicMap.GlobalMagicControl.Enchantments.RemoveChild(this);
         }
 
-        GetEngine().StrategicMap.GlobalMagicControl.Update();
+        Engine.StrategicMap.GlobalMagicControl.Update();
         if (EnchantmentManaUpkeep != 0)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(PlayerIndex).MagicControl.Update();
+            Engine.StrategicMap.Players.GetPlayers(PlayerIndex).MagicControl.Update();
         }
 
         return true;
@@ -87,8 +87,8 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
 
     // Spells.PAS:2536
     public virtual Verdict CanActivate(PlayerId? player)
-        => EnchantmentType != GlobalEnchantmentType.None && GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(EnchantmentType.ToFlag())
-            ? new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), arguments: [Name]))
+        => EnchantmentType != GlobalEnchantmentType.None && Engine.StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(EnchantmentType.ToFlag())
+            ? new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), arguments: [Name]))
             : Verdict.Allow;
 
     // Spells.PAS:2550
@@ -96,20 +96,20 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
     {
         PlayerIndex = player;
         EnchantmentStatus |= GlobalEnchantmentStatuses.Activated;
-        _ = GetEngine().StrategicMap.GlobalMagicControl.ValidateEnchantmentId(this);
+        _ = Engine.StrategicMap.GlobalMagicControl.ValidateEnchantmentId(this);
         if (EnchantmentMode.Contains(GlobalEnchantmentModes.Owned))
         {
-            Owner = GetEngine().StrategicMap.GlobalMagicControl.Enchantments;
+            Owner = Engine.StrategicMap.GlobalMagicControl.Enchantments;
         }
         else
         {
-            _ = GetEngine().StrategicMap.GlobalMagicControl.Enchantments.AddChild(this);
+            _ = Engine.StrategicMap.GlobalMagicControl.Enchantments.AddChild(this);
         }
 
-        GetEngine().StrategicMap.GlobalMagicControl.Update();
+        Engine.StrategicMap.GlobalMagicControl.Update();
         if (EnchantmentManaUpkeep != 0)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(PlayerIndex).MagicControl.Update();
+            Engine.StrategicMap.Players.GetPlayers(PlayerIndex).MagicControl.Update();
         }
 
         return true;
@@ -131,7 +131,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
                 {
                     EnchantmentPlayer = player,
                     Player = player,
-                    Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), arguments: [Name]),
+                    Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), arguments: [Name]),
                 };
                 EventLog.DistributeEventLog(log, execute: false);
             }
@@ -154,7 +154,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         if (CanDispel(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(player))).IsAllowed)
         {
             MapCoordinate location = GetLocation();
-            for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.GetCount() - 1; playerNumber <= last; playerNumber++)
+            for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
             {
                 if (VisibleForPlayer(PlayerId.FromOriginal((sbyte)playerNumber)))
                 {
@@ -162,11 +162,11 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
                     {
                         Player = PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(player)),
                         EnchantmentPlayer = PlayerIndex,
+                        Location = location
                     };
-                    log.SetLocation(location);
                     string name = GetName();
-                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_dispelledFormat), arguments: [name]);
-                    EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_dispelledFormat), arguments: [name]);
+                    EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
                     logbook.AddEvent(log);
                 }
             }
@@ -197,15 +197,19 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         if (CanRemove(PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(player))).IsAllowed)
         {
             MapCoordinate location = GetLocation();
-            for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.GetCount() - 1; playerNumber <= last; playerNumber++)
+            for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
             {
                 if (VisibleForPlayer(PlayerId.FromOriginal((sbyte)playerNumber)))
                 {
-                    GlobalEnchantmentEventLog log = new(null, holder: CreationHolder()) { Player = PlayerIndex, EnchantmentPlayer = PlayerIndex };
-                    log.SetLocation(location);
+                    GlobalEnchantmentEventLog log = new(null, holder: CreationHolder())
+                    {
+                        Player = PlayerIndex,
+                        EnchantmentPlayer = PlayerIndex,
+                        Location = location
+                    };
                     string name = GetName();
-                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.RemovedFormat), arguments: [name]);
-                    EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                    log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.RemovedFormat), arguments: [name]);
+                    EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
                     logbook.AddEvent(log);
                 }
             }
@@ -231,7 +235,7 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         if (!EnchantmentMode.Contains(GlobalEnchantmentModes.TrueGlobal) && player != PlayerIndex)
         {
             MapCoordinate location = GetLocation();
-            return location.IsPlaced && GetEngine().StrategicMap.VisibleForPlayer(location.X, location.Y, location.MapLevel, player);
+            return location.IsPlaced && Engine.StrategicMap.VisibleForPlayer(location.X, location.Y, location.MapLevel, player);
         }
         else
         {
@@ -245,8 +249,8 @@ public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
         MapCoordinate location = GetLocation();
         if (location.IsPlaced)
         {
-            GetEngine().StrategicMap.CenterViewTo(location.X, location.Y, location.MapLevel);
-            GetEngine().StrategicMap.PlayCenterAnimation(location.X, location.Y, mapLevel: location.MapLevel);
+            Engine.StrategicMap.CenterViewTo(location.X, location.Y, location.MapLevel);
+            Engine.StrategicMap.PlayCenterAnimation(location.X, location.Y, mapLevel: location.MapLevel);
         }
     }
 

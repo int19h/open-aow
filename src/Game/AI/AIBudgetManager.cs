@@ -129,15 +129,15 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
         if (FindEngine()?.Hooks.LoadProbe is { } productionProbe)
         {
             int seat = PlayerIdExtensions.ToOriginal(Player.PlayerIndex);
-            productionProbe($"production-upkeep day={GetEngine().StrategicMap.Day} seat={seat} gold={ProductionGoldUpkeep} controls={string.Join(",", values: productionStates!)}");
+            productionProbe($"production-upkeep day={Engine.StrategicMap.Day} seat={seat} gold={ProductionGoldUpkeep} controls={string.Join(",", values: productionStates!)}");
         }
     }
 
     // AI.pas:1825. GetGroups(i) is the child the list enumerates. GetGoldBudget returns a field.
-    public int GetGroupsGoldBudget() => Player.AIGroups.Sum(static group => group.GetGoldBudget());
+    public int GetGroupsGoldBudget() => Player.AIGroups.Sum(static group => group.AvailableGoldBudget);
 
     // AI.pas:1837
-    public int GetGroupsManaBudget() => Player.AIGroups.Sum(static group => group.GetManaBudget());
+    public int GetGroupsManaBudget() => Player.AIGroups.Sum(static group => group.AvailableManaBudget);
 
     // AI.pas:1849
     public void ReserveForBudgets(int gold, int mana)
@@ -275,7 +275,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
 
         if (gold > 0 || mana > 0)
         {
-            GetEngine().OutputDebugMessage(DebugChannel.Temporary, text: $"RETURNING FROM BUDGETS (GOLD:{gold.ToString(CultureInfo.InvariantCulture)}/MANA:{mana.ToString(CultureInfo.InvariantCulture)})");
+            Engine.OutputDebugMessage(DebugChannel.Temporary, text: $"RETURNING FROM BUDGETS (GOLD:{gold.ToString(CultureInfo.InvariantCulture)}/MANA:{mana.ToString(CultureInfo.InvariantCulture)})");
             ReturnFromBudgets(gold, mana);
         }
     }
@@ -301,7 +301,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
         int reservedBudgetMana = GetReservedBudgetMana();
         int groupsManaBudget = GetGroupsManaBudget();
         int mana = Player.MagicControl.Mana - reservedBudgetMana - groupsManaBudget;
-        int upkeep = Player.GetUpkeep();
+        int upkeep = Player.Upkeep;
         int budgetGoldUpkeep = GetBudgetGoldUpkeep();
         int goldUpkeep = upkeep + ProductionGoldUpkeep + budgetGoldUpkeep;
         int manaUpkeep = Player.MagicControl.GetManaUpkeep();
@@ -311,7 +311,7 @@ public sealed class AIBudgetManager : EngineObject, IEngineAttachment
         if (FindEngine()?.Hooks.LoadProbe is { } budgetProbe)
         {
             int seat = PlayerIdExtensions.ToOriginal(Player.PlayerIndex);
-            budgetProbe($"budget day={GetEngine().StrategicMap.Day} seat={seat} type={Player.PlayerType} income={Player.Income} upkeep={upkeep} production={ProductionGoldUpkeep} budget={budgetGoldUpkeep} goldUpkeep={GoldUpkeep}");
+            budgetProbe($"budget day={Engine.StrategicMap.Day} seat={seat} type={Player.PlayerType} income={Player.Income} upkeep={upkeep} production={ProductionGoldUpkeep} budget={budgetGoldUpkeep} goldUpkeep={GoldUpkeep}");
         }
 
         ManaUpkeep = Round((double)Player.MagicControl.GetManaIncome() * _manaIncomeFactor) - totalManaUpkeep;

@@ -12,17 +12,19 @@ public sealed partial class Image
     private ImageLibrary? _imageLibrary = null;
 
     [Published]
-    public ImageLibrary? ImageLibrary { get => _imageLibrary; set => SetImageLibrary(value); }
-
-    public void SetImageLibrary(ImageLibrary? value)
+    public ImageLibrary? ImageLibrary
     {
-        if (value == _imageLibrary)
+        get => _imageLibrary;
+        set
         {
-            return;
-        }
+            if (value == _imageLibrary)
+            {
+                return;
+            }
 
-        Valid = false;
-        _imageLibrary = value;
+            Valid = false;
+            _imageLibrary = value;
+        }
     }
 
     public override void Validate()

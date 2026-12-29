@@ -102,8 +102,8 @@ public sealed class LinqHandNodeTests
     public void EmptyGroupMinimaStayAtTheSeed()
     {
         AIGroup group = new(null) { Holder = EngineFixture.Engine };
-        Assert.Equal(50, group.GetMovePointsMin());
-        Assert.Equal(50, group.GetMovesMin());
+        Assert.Equal(50, group.MovePointsMin);
+        Assert.Equal(50, group.MovesMin);
     }
 
     [Fact]

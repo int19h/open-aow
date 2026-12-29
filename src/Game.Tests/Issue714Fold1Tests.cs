@@ -271,7 +271,7 @@ public sealed class Issue714Fold1WindowTests
         FieldInfo field = typeof(StrategicMap).GetField(name: "_executeEventLogCallBacks", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("The event queue is missing.");
         ExecuteEventLogCallbackList list = (ExecuteEventLogCallbackList)field.GetValue(map)!;
-        return list.GetCount();
+        return list.Count;
     }
 
     private static void PrepareEmail(MainForm form, string user)

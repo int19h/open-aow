@@ -82,7 +82,7 @@ public class CombatUnit : CombatObject
             Troop troop = Troop;
             combatValue = 0;
             damageValue = 0;
-            AbilityTypeList abilities = GetEngine().GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+            AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
             AbilityDamageValues values = default;
             int abilityValue;
             Ability? ability;
@@ -115,7 +115,7 @@ public class CombatUnit : CombatObject
 
             if (troop.GetAbilityEnabled(AbilityId.SpellCasting))
             {
-                ability = GetEngine().GamePack.AbilityControl[AbilityId.SpellCasting];
+                ability = Engine.GamePack.AbilityControl[AbilityId.SpellCasting];
                 values = ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: values);
                 if (values.SourceDamage > 0)
                 {
@@ -186,7 +186,7 @@ public class CombatUnit : CombatObject
     }
 
     // Combat.pas:1136
-    public override bool GetEnabled() => TroopOrNull is { IsRetired: false } && ((CombatObjectStatuses.Destroyed | CombatObjectStatuses.Fled) & Status) == CombatObjectStatuses.None && !Disabled;
+    public override bool IsEnabled => TroopOrNull is { IsRetired: false } && ((CombatObjectStatuses.Destroyed | CombatObjectStatuses.Fled) & Status) == CombatObjectStatuses.None && !Disabled;
 
     // Narrow gate for a summon retired by DispelMagicCombatAction before its lethal damage runs:
     // checks Troop is non-null and retired while not Destroyed, Fled, or Disabled, leaving GetEnabled false.
@@ -211,13 +211,13 @@ public class CombatUnit : CombatObject
     public override int GetDamage() => Troop.GetDamage();
 
     // Combat.pas:1471
-    public override DamageTypes GetImmunityTypes() => Troop.GetImmunityTypes() | Combat.CombatData.ImmunityTypes;
+    public override DamageTypes ImmunityTypes => Troop.ImmunityTypes | Combat.CombatData.ImmunityTypes;
 
     // Combat.pas:1474
-    public override DamageTypes GetProtectionTypes() => Troop.GetProtectionTypes();
+    public override DamageTypes ProtectionTypes => Troop.ProtectionTypes;
 
     // Combat.pas:1282
-    public override int GetHits() => TroopOrNull is not null ? Troop.GetHits() : 0;// { Direct field test retains the receiver. }// { No cast temporary. }
+    public override int Hits => TroopOrNull is not null ? Troop.Hits : 0;// { Direct field test retains the receiver. }// { No cast temporary. }
 
     // Combat.pas:1289
     public override int HitPoints => TroopOrNull is not null ? Troop.GetHitPoints() : 0;// { Direct field test retains the receiver. }// { No cast temporary. }
@@ -280,7 +280,7 @@ public class CombatUnit : CombatObject
     {
         if (enabled)
         {
-            Troop.AddOwnAbility(GetEngine().GamePack.AbilityControl[abilityId]);
+            Troop.AddOwnAbility(Engine.GamePack.AbilityControl[abilityId]);
         }
         else
         {
@@ -346,15 +346,15 @@ public class CombatUnit : CombatObject
                     party = Combat.CombatData.Parties.GetParty((byte)(Position >>> 4));
                     if (party is not null && party.PlayerIndex == CombatPlayer)
                     {
-                        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
+                        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
                         ArmyHexSprite? placed;
-                        if (GetEngine().StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus == GameOverStatus.Lost)
+                        if (Engine.StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus == GameOverStatus.Lost)
                         {
                             placed = Troop.Place(party.Location.X, party.Location.Y, mapLevel: party.Location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
                         }
                         else
                         {
-                            sbyte placedPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
+                            sbyte placedPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
                             placed = Troop.Place(party.Location.X, party.Location.Y, mapLevel: party.Location.MapLevel, player: PlayerId.FromOriginal(placedPlayerNumber), mode: UnitPlaceModes.NeglectEmptyPlayerLocation);
                         }
 
@@ -371,15 +371,15 @@ public class CombatUnit : CombatObject
 
                 if (party is null || party.Location.IsPlaced)
                 {
-                    sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
+                    sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
                     ArmyHexSprite? placed;
-                    if (GetEngine().StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus == GameOverStatus.Lost)
+                    if (Engine.StrategicMap.Players.GetPlayers(playerNumber).GameOverStatus == GameOverStatus.Lost)
                     {
                         placed = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, mapLevel: Combat.CombatData.Location.MapLevel, player: PlayerId.Independent, mode: UnitPlaceModes.ScanArea);
                     }
                     else
                     {
-                        sbyte placedPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
+                        sbyte placedPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
                         placed = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, mapLevel: Combat.CombatData.Location.MapLevel, player: PlayerId.FromOriginal(placedPlayerNumber), mode: UnitPlaceModes.ScanArea);
                     }
 
@@ -393,7 +393,7 @@ public class CombatUnit : CombatObject
                 {
                     if (party is not null && party.PlayerIndex != CombatPlayer)
                     {
-                        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
+                        sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Player);
                         _ = Troop.Place(Combat.CombatData.Location.X, Combat.CombatData.Location.Y, mapLevel: Combat.CombatData.Location.MapLevel, player: PlayerId.FromOriginal(playerNumber), mode: UnitPlaceModes.ScanArea);
                     }
                 }
@@ -434,22 +434,22 @@ public class CombatUnit : CombatObject
         {
             case 0:
                 int unitGraphicsResourceIndex = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? unitGraphicsResource = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex);
+                UnitGraphicsResource? unitGraphicsResource = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex);
                 _ = unitGraphicsResource.SfxLibraries[2].Play(0);
                 break;
             case 1:
                 int resourceIndex = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? fUnitGraphicsResourcesUnitGraphicsResource = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(resourceIndex);
+                UnitGraphicsResource? fUnitGraphicsResourcesUnitGraphicsResource = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(resourceIndex);
                 _ = fUnitGraphicsResourcesUnitGraphicsResource.SfxLibraries[2].Play(1);
                 break;
             case 2:
                 int unitGraphicsResourceIndex2 = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? unitGraphicsResource2 = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex2);
+                UnitGraphicsResource? unitGraphicsResource2 = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex2);
                 _ = unitGraphicsResource2.SfxLibraries[3].Play(0);
                 break;
             case 3:
                 int unitGraphicsResourceIndex3 = Troop.UnitGraphicsResourceIndex;
-                UnitGraphicsResource? unitGraphicsResource3 = GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex3);
+                UnitGraphicsResource? unitGraphicsResource3 = Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(unitGraphicsResourceIndex3);
                 _ = unitGraphicsResource3.SfxLibraries[4].Play(0);
                 break;
             default:
@@ -503,7 +503,7 @@ public class CombatUnit : CombatObject
             _ = troop.Show(x, y, lockedSurface: surface, info);
             if (Status.Contains(CombatObjectStatuses.Fled))
             {
-                ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 7).Show(x + 18, y + 10, lockedSurface: surface);
+                ImageDraw.Required(Engine.GamePack.CombatImages, index: 7).Show(x + 18, y + 10, lockedSurface: surface);
             }
         }
     }
@@ -579,13 +579,13 @@ public class CombatUnit : CombatObject
         {
             // Only the body dies. The original asks the abilities from the last to the first, and which of them it
             // still asks after the spirit is back depends on their numbers (deviations.md section 233).
-            GetEngine().GamePack.AbilityControl[AbilityId.Possessed].CombatObjectDestroyed(this);
+            Engine.GamePack.AbilityControl[AbilityId.Possessed].CombatObjectDestroyed(this);
         }
         else if (troop is not null)
         {
             // This walk asks the whole catalog, because a callback can change the unit. A possessed unit leaves its
             // Incarnate behind, and from then on the original asks the Incarnate.
-            foreach (CatalogSlot<Ability?> row in CatalogSequence.Reverse(GetEngine().GamePack.AbilityControl.Abilities))
+            foreach (CatalogSlot<Ability?> row in CatalogSequence.Reverse(Engine.GamePack.AbilityControl.Abilities))
             {
                 if (row.Entry is { } ability && Troop.GetAbilityEnabled(ability.AbilityId))
                 {
@@ -724,7 +724,7 @@ public class CombatUnit : CombatObject
                 }
             }
 
-            if (Troop.GetAbilityEnabled(AbilityId.SpellCasting) && GetEngine().GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(Troop))
+            if (Troop.GetAbilityEnabled(AbilityId.SpellCasting) && Engine.GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(Troop))
             {
                 WallCombatFeaturesValue |= Game.Combat.WallCombatFeatures.WallBreaching;
             }
@@ -799,7 +799,7 @@ public class CombatUnit : CombatObject
         {
             if (GetAbilityEnabled(CombatAbilityTables.CommandingPriorityAbilityIds[i]))
             {
-                CommandAbilityData? data = GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(CombatAbilityTables.CommandingPriorityAbilityIds[i]).GetData(Troop);
+                CommandAbilityData? data = Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(CombatAbilityTables.CommandingPriorityAbilityIds[i]).GetData(Troop);
                 if (data is not null)
                 {
                     result += data.CommandingTargetPriority(Combat);
@@ -818,7 +818,7 @@ public class CombatUnit : CombatObject
         {
             if (GetAbilityEnabled(CombatAbilityTables.CommandingStrengthAbilityIds[i]))
             {
-                CommandAbilityData? data = GetEngine().GamePack.AbilityControl.GetAbility<CommandAbility>(CombatAbilityTables.CommandingStrengthAbilityIds[i]).GetData(Troop);
+                CommandAbilityData? data = Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(CombatAbilityTables.CommandingStrengthAbilityIds[i]).GetData(Troop);
                 if (data is not null)
                 {
                     result += data.CommandingTargetStrength(Combat);

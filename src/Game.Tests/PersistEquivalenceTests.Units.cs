@@ -62,12 +62,12 @@ public sealed partial class PersistEquivalenceTests
             using Unit fromOriginal = new(null) { Holder = EngineFixture.Engine };
             TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: fromOriginal, Factory);
             Assert.Equal(resource.Hits, fromOriginal.GetHitPoints());
-            Assert.Equal(resource.Moves, fromOriginal.GetMovePoints());
+            Assert.Equal(resource.Moves, fromOriginal.MovePoints);
 
             using Unit fromDocument = new(null) { Holder = EngineFixture.Engine };
             TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: fromDocument, Factory);
             Assert.Equal(resource.Hits, fromDocument.GetHitPoints());
-            Assert.Equal(resource.Moves, fromDocument.GetMovePoints());
+            Assert.Equal(resource.Moves, fromDocument.MovePoints);
 
             // Rank bonus raises GetHits() above UnitResource.Hits. A normal load clamps to GetHits().
             (JsonObject silverDocument, byte[] silverImage) = UnitImageWithStaleStats(resource, hitPoints: 10, movePoints: 30, experience: 2);
@@ -95,12 +95,12 @@ public sealed partial class PersistEquivalenceTests
             using Unit fromOriginal = new(null) { Holder = EngineFixture.Engine };
             TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: fromOriginal, factory: EmulatingFactory);
             Assert.Equal(10, fromOriginal.GetHitPoints());
-            Assert.Equal(30, fromOriginal.GetMovePoints());
+            Assert.Equal(30, fromOriginal.MovePoints);
 
             using Unit fromDocument = new(null) { Holder = EngineFixture.Engine };
             TreeReader.Read(DocumentBackend.Read(document, classValue, s_schema, engine: "game"), objectValue: fromDocument, factory: EmulatingFactory);
             Assert.Equal(10, fromDocument.GetHitPoints());
-            Assert.Equal(30, fromDocument.GetMovePoints());
+            Assert.Equal(30, fromDocument.MovePoints);
         }));
     }
 
@@ -114,7 +114,7 @@ public sealed partial class PersistEquivalenceTests
         }
 
         source.SetHitPoints(1);
-        source.SetMovePoints(1);
+        source.MovePoints = 1;
         JsonObject document = PilotImage.Decode(Image(source), className: "Unit");
         ReplaceMember(document, name: "HitPoints", value: hitPoints);
         ReplaceMember(document, name: "MovePoints", value: movePoints);
@@ -292,8 +292,14 @@ public sealed partial class PersistEquivalenceTests
         WithDestroyingMap(_ =>
         {
             using Army army = new(null) { Holder = EngineFixture.Engine };
-            Hero hero = new(null) { Holder = EngineFixture.Engine, HeroName = "Archer", LibraryName = "Mine", Player = PlayerId.Player1 };
-            hero.SetNickname("the Swift");
+            Hero hero = new(null)
+            {
+                Holder = EngineFixture.Engine,
+                HeroName = "Archer",
+                LibraryName = "Mine",
+                Player = PlayerId.Player1,
+                Nickname = "the Swift"
+            };
             hero.SetOwner(army);
             Item sword = new(null) { Holder = EngineFixture.Engine, ItemId = 4, OwnerName = "Lair", Name = "Sword", LibraryId = null };
             sword.SetOwner(hero.Inventory);
@@ -333,7 +339,7 @@ public sealed partial class PersistEquivalenceTests
             Assert.Equal(2, lair.Count);
             // Apart from the translated strings the army writes the tree it wrote before.
             hero.HeroName = "Archer";
-            hero.SetNickname("the Swift");
+            hero.Nickname = "the Swift";
             sword.OwnerName = "Lair";
             sword.Name = "Sword";
             Assert.True(before.ValueEquals(TreeWriter.Write(army, Factory)));

@@ -23,7 +23,7 @@ public sealed class FaceResourceList : ResourceCollection, IChildList<FaceResour
     public int PreviousFace(int index)
     {
         int result = index;
-        bool isDeveloper = GetEngine().Registry.Developer;
+        bool isDeveloper = Engine.Registry.Developer;
         // { Original assumes the list contains a selectable face. }
         do
         {
@@ -41,7 +41,7 @@ public sealed class FaceResourceList : ResourceCollection, IChildList<FaceResour
     public int NextFace(int index)
     {
         int result = index;
-        bool isDeveloper = GetEngine().Registry.Developer;
+        bool isDeveloper = Engine.Registry.Developer;
         // { Original assumes the list contains a selectable face. }
         do
         {

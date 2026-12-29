@@ -16,7 +16,7 @@ public class NewDayEventLog(CustomNode? owner, EngineObject holder) : TextEventL
     // EventLog.pas:815
     public override void PlayLoggedSfx(EventLogbook logbook)
     {
-        if (GetEngine().StrategicMap.Day > 1)
+        if (Engine.StrategicMap.Day > 1)
         {
             base.PlayLoggedSfx(logbook);
         }

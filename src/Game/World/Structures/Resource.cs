@@ -51,7 +51,7 @@ public class Resource : PlayerCropStructureResource
         if (city.CityImage is not null)
         {
             // { Original blinks the selected city from frame bits. }
-            if (city.GetSelected() && (GetEngine().StrategicMap.Frame & 0b0110) == 0b0110)
+            if (city.IsSelected && (Engine.StrategicMap.Frame & 0b0110) == 0b0110)
             {
                 city.CityImage.ShowTransparent(imageX, imageY, lockedSurface);
             }
@@ -79,7 +79,7 @@ public class Resource : PlayerCropStructureResource
     }
 
     // City.pas:2633
-    public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_cityText);
+    public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_cityText);
 
     private static readonly string s_cityText = "City";
 

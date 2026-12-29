@@ -106,7 +106,7 @@ public sealed class TokenRecorder : IDisposable
         _executor = (map.TokenManager ?? throw new InvalidOperationException("The map has no token manager.")).TokenExecutor;
         _events = events;
         _trace = trace;
-        GameEngine engine = map.GetEngine() ?? throw new InvalidOperationException("The map has no engine.");
+        GameEngine engine = map.Engine ?? throw new InvalidOperationException("The map has no engine.");
         _hooks = engine.Hooks;
         _capture = capture ?? (tokenEvent =>
         {
@@ -578,7 +578,7 @@ public sealed class TokenRecorder : IDisposable
 
     private void WriteTrace(Execution execution, string result)
     {
-        int randSeed = _map.GetEngine().Random.Seed;
+        int randSeed = _map.Engine.Random.Seed;
         int defendersSeed = _map.DefendersSeed;
         int? hashSample = _sampleHash?.Invoke();
         bool written = Isolated(where: "trace write", work: () =>

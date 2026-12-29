@@ -76,6 +76,6 @@ public partial class TerrainMapObject
     private int TerrainResourcePick(int count)
     {
         StrategicMap? map = Resource.EngineOrNull?.StrategicMapOrNull;
-        return map is null || !map.Synchronized ? Resource.GetEngine().Random.Next(count) : map.PortRandom(count);
+        return map is null || !map.Synchronized ? Resource.Engine.Random.Next(count) : map.PortRandom(count);
     }
 }

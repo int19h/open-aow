@@ -40,7 +40,7 @@ public class InvokeDeathCombatAction(CustomNode? owner) : SingleTargetCombatActi
     {
         if (viewer.Time == 0)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.InvokeDeath].SfxLibrary.Play(0);
+            _ = Engine.GamePack.AbilityControl[AbilityId.InvokeDeath].SfxLibrary.Play(0);
         }
 
         if (viewer.Delay == viewer.Time)
@@ -57,7 +57,7 @@ public class InvokeDeathCombatAction(CustomNode? owner) : SingleTargetCombatActi
         base.ShowObject(viewer, combatObject, frame, direction, x, y, surface);
         if (combatObject.Id == TargetId)
         {
-            _ = GetEngine().GamePack.AbilityControl[AbilityId.InvokeDeath].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
+            _ = Engine.GamePack.AbilityControl[AbilityId.InvokeDeath].ImageSequences.Show(0, x + 32, y + 32, frame: viewer.Time, lockedSurface: surface);
         }
     }
 

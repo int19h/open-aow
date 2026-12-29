@@ -36,7 +36,7 @@ public sealed class FailedBattle624Tests
         Army attacker = world.Field(2, 2).GetArmyHexSprite()!.Army;
         Army defender = world.Field(3, 2).GetArmyHexSprite()!.Army;
         // The armies cannot harm each other, so both are there after each battle.
-        int logCount = map.Players[PlayerId.Player1].EventLogbook.GetCount();
+        int logCount = map.Players[PlayerId.Player1].EventLogbook.Count;
 
         Attack(world);
 
@@ -45,7 +45,7 @@ public sealed class FailedBattle624Tests
 
         Attack(world);
 
-        Assert.Equal(logCount + 1, map.Players[PlayerId.Player1].EventLogbook.GetCount());
+        Assert.Equal(logCount + 1, map.Players[PlayerId.Player1].EventLogbook.Count);
         AssertArmiesStand(world, attacker, defender);
     }
 
@@ -82,7 +82,7 @@ public sealed class FailedBattle624Tests
         Army failing = isAttackerFailing ? attacker : defender;
         FailingUnit unit = new(map, stage) { Holder = EngineFixture.Engine, UnitResource = attackingUnit.UnitResource, Player = failing.Player, UnitId = 9_000, MoraleValue = 50 };
         unit.SetHitPoints(16);
-        unit.SetMovePoints(40);
+        unit.MovePoints = 40;
         world.Join(failing, troop: unit);
         return unit;
     }
@@ -157,7 +157,7 @@ public sealed class FailedBattle624Tests
 
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         public override int GetHitPoints()
         {
@@ -165,12 +165,15 @@ public sealed class FailedBattle624Tests
             return 16;
         }
 
-        public override int GetHits() => 16;
+        public override int Hits => 16;
 
-        public override MoveTypes GetMoveTypes()
+        public override MoveTypes MoveTypes
         {
-            Fail();
-            return MoveTypes.Walking;
+            get
+            {
+                Fail();
+                return MoveTypes.Walking;
+            }
         }
 
         public override int GetAbilityLevel(AbilityId abilityId)

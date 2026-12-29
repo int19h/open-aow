@@ -113,7 +113,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
                             image = ImageLibrary.GetSafe(imageIndex);
                             if (image is not null)
                             {
-                                imageDimensions = image.GetVisualDimensions();
+                                imageDimensions = image.VisualDimensions;
                                 dimensions = dimensions.Union(imageDimensions);
                             }
                         }
@@ -129,7 +129,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
                             image = ImageLibrary.GetSafe(i);
                             if (image is not null)
                             {
-                                imageDimensions = image.GetVisualDimensions();
+                                imageDimensions = image.VisualDimensions;
                                 dimensions = dimensions.Union(imageDimensions);
                             }
                         }
@@ -140,7 +140,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
                     image = ImageLibrary.GetSafe(_imageIndex);
                     if (image is not null)
                     {
-                        dimensions = image.GetVisualDimensions();
+                        dimensions = image.VisualDimensions;
                     }
 
                     break;

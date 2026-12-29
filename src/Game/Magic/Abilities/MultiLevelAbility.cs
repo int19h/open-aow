@@ -35,7 +35,7 @@ public class MultiLevelAbility(CustomNode? owner, EngineObject holder, AbilityId
         return level >= MaxLevel ? 0 : LevelCosts.ItemOrDefault(level + 1, defaultValue: 0);
     }
 
-    public override bool CanExpand(AbilityOwner owner) => (owner.GetAbilitySelectionTypes() & SelectionTypes) != default && GetInherentLevel(owner) < MaxLevel;
+    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != default && GetInherentLevel(owner) < MaxLevel;
 
     public override int GetSkillPoints(AbilityOwner owner)
     {

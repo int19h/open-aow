@@ -115,7 +115,7 @@ public class AIGroupTargetFinder : AIGroupTask
         };
         if (Mode.Contains(AIGroupTargetFinderModes.CalculateMovePathBfs))
         {
-            newTarget.PathStrength = AbilityRules.GetMovePathBattleFieldStrength(_control.Group.Player, _control.Group.IndependentRelation, target.MovePath, _targetRange, Range, _step, engine: GetEngine());
+            newTarget.PathStrength = AbilityRules.GetMovePathBattleFieldStrength(_control.Group.Player, _control.Group.IndependentRelation, target.MovePath, _targetRange, Range, _step, engine: Engine);
         }
 
         _control.TargetFoundEvent(this, target: newTarget);

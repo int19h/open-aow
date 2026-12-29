@@ -180,7 +180,7 @@ public sealed class DialogReviewFold3Tests
             }
 
             Leader leader = new(null) { Holder = game.Engine, Player = player.PlayerIndex };
-            player.SetLeader(leader);
+            player.Leader = leader;
             _ = loaded.HeroControl.RegisterHero(leader);
         }
 

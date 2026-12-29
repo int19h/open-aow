@@ -52,7 +52,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
             => $"{(Owned ? "owned" : "other")}{(Debug ? ",debug" : "")}{(Building ? ",building" : "")}{(Razed ? ",razed" : "")}{(War ? ",war" : "")}";
     }
 
-    private static bool Razeable(Type type) => type.GetMethod(nameof(Structure.GetRazed))!.DeclaringType != typeof(Structure);
+    private static bool Razeable(Type type) => type.GetProperty(nameof(Structure.IsRazed))!.DeclaringType != typeof(Structure);
 
     private static IEnumerable<State> States(Type type)
     {
@@ -93,7 +93,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
             City.Modes war = City.Modes.WarMode;
             city.Mode = state.War ? city.Mode | war : city.Mode & ~war;
         }
-        Assert.Equal(state.Razed, actual: structure.GetRazed());
+        Assert.Equal(state.Razed, actual: structure.IsRazed);
         Assert.Equal(state.Building, actual: structure.Building);
     }
 
@@ -119,14 +119,14 @@ public sealed class StructureViewTests(ITestOutputHelper output)
     {
         return structure.Building
             ? "Building"
-            : structure.GetRazed()
+            : structure.IsRazed
             ? "Razed"
             : structure is PlayerStructure playerStructure
             ? PlayerIdExtensions.ToOriginal(playerStructure.Player) == seated || EngineFixture.Engine.Debug
                 ? structure is City city
                     ? city.Mode.Contains(City.Modes.WarMode) ? "WarCity" : "City"
                     : structure is ProductionPlace productionPlace
-                    ? productionPlace.GetMagicSphere() == MagicSphere.None ? "Production" : "ProductionIncome"
+                    ? productionPlace.MagicSphere == MagicSphere.None ? "Production" : "ProductionIncome"
                     : structure is Mine
                     ? "Mine"
                     : structure is PowerNode

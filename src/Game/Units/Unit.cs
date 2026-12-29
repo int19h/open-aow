@@ -30,16 +30,12 @@ public class Unit(CustomNode? owner) : Troop(owner)
     public UnitResource? UnitResourceOrNull => UnitResource;
     public int AbilityAttack { get; set; }
 
-    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
-    private int _abilityDefense;
-    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
-    private int _abilityResistance;
-    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
-    private int _abilityDamage;
-
-    internal int AbilityDefense => _abilityDefense;
-    internal int AbilityResistance => _abilityResistance;
-    internal int AbilityDamage => _abilityDamage;
+    [field: SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
+    internal int AbilityDefense { get; private set; }
+    [field: SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
+    internal int AbilityResistance { get; private set; }
+    [field: SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Construction snapshots record this field, and an auto property changes the recorded name.")]
+    internal int AbilityDamage { get; private set; }
 
     // Unit.PAS:2132
     // The original ReadWrite stores the resource index as a signed 16-bit value through the unsigned stream
@@ -54,7 +50,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
         if (persister.Loading)
         {
             int resourceIndex = persister.Int16AsUInt16("UnitResourceIndex", value: 0);
-            UnitResource? resource = GetEngine().GamePack.UnitResources.GetUnitResourceOrNull(resourceIndex);
+            UnitResource? resource = Engine.GamePack.UnitResources.GetUnitResourceOrNull(resourceIndex);
             UnitResource = resource;
             if (resource is null)
             {
@@ -66,7 +62,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
                 // Unit.PAS:2139-2140 loads FHitPoints and FMovePoints without clamping. Shipped
                 // maps built before patch 1.36 store stale values above the resource maximums
                 // (deviations.md, issue 404).
-                int hits = GetHits();
+                int hits = Hits;
                 if (_hitPoints > hits)
                 {
                     _hitPoints = hits;
@@ -89,9 +85,9 @@ public class Unit(CustomNode? owner) : Troop(owner)
     {
         base.RefreshStrengthCache();
         AbilityAttack = GetAbilityAttackAll();
-        _abilityDefense = GetAbilityDefenseAll();
-        _abilityResistance = GetAbilityResistanceAll();
-        _abilityDamage = GetAbilityDamageAll();
+        AbilityDefense = GetAbilityDefenseAll();
+        AbilityResistance = AbilityResistanceAll;
+        AbilityDamage = AbilityDamageAll;
     }
 
     // Unit.PAS:2067
@@ -99,9 +95,9 @@ public class Unit(CustomNode? owner) : Troop(owner)
     {
         base.Changed();
         AbilityAttack = GetAbilityAttackAll();
-        _abilityDefense = GetAbilityDefenseAll();
-        _abilityResistance = GetAbilityResistanceAll();
-        _abilityDamage = GetAbilityDamageAll();
+        AbilityDefense = GetAbilityDefenseAll();
+        AbilityResistance = AbilityResistanceAll;
+        AbilityDamage = AbilityDamageAll;
     }
 
     // Unit.PAS:2079
@@ -111,24 +107,33 @@ public class Unit(CustomNode? owner) : Troop(owner)
     public override int? GetRace() => UnitResource.Race;
 
     // Unit.PAS:2025
-    public override int GetInherentAttack()
+    public override int InherentAttack
     {
-        Rank rank = GetRank();
-        return (RankTables.RankAttack[(int)rank] + UnitResource.Attack).TruncateToSByte();
+        get
+        {
+            Rank rank = GetRank();
+            return (RankTables.RankAttack[(int)rank] + UnitResource.Attack).TruncateToSByte();
+        }
     }
 
     // Unit.PAS:2033
-    public override int GetInherentDefense()
+    public override int InherentDefense
     {
-        Rank rank = GetRank();
-        return (RankTables.RankDefense[(int)rank] + UnitResource.Defense).TruncateToSByte();
+        get
+        {
+            Rank rank = GetRank();
+            return (RankTables.RankDefense[(int)rank] + UnitResource.Defense).TruncateToSByte();
+        }
     }
 
     // Unit.PAS:2041
-    public override int GetInherentDamage()
+    public override int InherentDamage
     {
-        Rank rank = GetRank();
-        return (RankTables.RankDamage[(int)rank] + UnitResource.Damage).TruncateToSByte();
+        get
+        {
+            Rank rank = GetRank();
+            return (RankTables.RankDamage[(int)rank] + UnitResource.Damage).TruncateToSByte();
+        }
     }
 
     // Unit.PAS:2049
@@ -151,8 +156,8 @@ public class Unit(CustomNode? owner) : Troop(owner)
     public override int GetDefense()
     {
         Rank rank = GetRank();
-        Morale morale = GetMorale();
-        int result = (RankTables.RankDefense[(int)rank] + (UnitResource.Defense + _abilityDefense) + Hero.MoraleDefense[(int)morale]).TruncateToSByte();
+        Morale morale = CurrentMorale;
+        int result = (RankTables.RankDefense[(int)rank] + (UnitResource.Defense + AbilityDefense) + Hero.MoraleDefense[(int)morale]).TruncateToSByte();
         if (result < 1)
         {
             result = 1;
@@ -165,7 +170,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
     public override int GetDamage()
     {
         Rank rank = GetRank();
-        int result = (RankTables.RankDamage[(int)rank] + (UnitResource.Damage + _abilityDamage)).TruncateToSByte();
+        int result = (RankTables.RankDamage[(int)rank] + (UnitResource.Damage + AbilityDamage)).TruncateToSByte();
         if (result < 1)
         {
             result = 1;
@@ -177,9 +182,9 @@ public class Unit(CustomNode? owner) : Troop(owner)
     // Unit.PAS:2051
     public override int GetResistance()
     {
-        Morale morale = GetMorale();
+        Morale morale = CurrentMorale;
         Rank rank = GetRank();
-        int result = (Hero.MoraleResistance[(int)morale] + (UnitResource.Resistance + _abilityResistance) + RankTables.RankResistance[(int)rank]).TruncateToSByte();
+        int result = (Hero.MoraleResistance[(int)morale] + (UnitResource.Resistance + AbilityResistance) + RankTables.RankResistance[(int)rank]).TruncateToSByte();
         if (result < 1)
         {
             result = 1;
@@ -189,32 +194,37 @@ public class Unit(CustomNode? owner) : Troop(owner)
     }
 
     // Unit.PAS:2075
-    public override int GetHits()
+    public override int Hits
     {
-        Rank rank = GetRank();
-        return (RankTables.RankHits[(int)rank] + UnitResource.Hits).TruncateToSByte();
+        get
+        {
+            Rank rank = GetRank();
+            return (RankTables.RankHits[(int)rank] + UnitResource.Hits).TruncateToSByte();
+        }
     }
 
     // Unit.PAS:2077
     public override int Moves => UnitResource.Moves;
 
     // Unit.PAS:1930
-    public override int GetMovePoints() => _movePoints;
-
-    // Unit.PAS:1937
-    public override void SetMovePoints(int value)
+    public override int MovePoints
     {
-        if (value > Moves)
+        get => _movePoints;
+        // Unit.PAS:1937
+        set
         {
-            value = Moves;
-        }
+            if (value > Moves)
+            {
+                value = Moves;
+            }
 
-        if (value < 0)
-        {
-            value = 0;
-        }
+            if (value < 0)
+            {
+                value = 0;
+            }
 
-        _movePoints = value;
+            _movePoints = value;
+        }
     }
 
     // Unit.PAS:1943
@@ -223,9 +233,9 @@ public class Unit(CustomNode? owner) : Troop(owner)
     // Unit.PAS:1945
     public override void SetHitPoints(sbyte hitPoints)
     {
-        if (hitPoints > GetHits())
+        if (hitPoints > Hits)
         {
-            hitPoints = (sbyte)GetHits();
+            hitPoints = (sbyte)Hits;
         }
 
         if (hitPoints < 0)
@@ -242,11 +252,11 @@ public class Unit(CustomNode? owner) : Troop(owner)
     {
         if (!GetAbilityEnabled(AbilityId.CosmagicSurgery))
         {
-            return GetEngine().GamePack.UnitGraphicsResources.GetUnitGraphicsResource(UnitResource.UnitGraphicsResourceIndex).GetFaceImage();
+            return Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResource(UnitResource.UnitGraphicsResourceIndex).GetFaceImage();
         }
 
         int faceIndex = ((CosmagicSurgeryEnchantment)GetAbilityData<UnitEnchantmentAbilityData>(AbilityId.CosmagicSurgery).Enchantment).FaceIndex;
-        return GetEngine().GamePack.FaceResources.GetFaceResource(faceIndex)?.FaceImage;
+        return Engine.GamePack.FaceResources.GetFaceResource(faceIndex)?.FaceImage;
     }
 
     // Unit.PAS:1917
@@ -262,11 +272,11 @@ public class Unit(CustomNode? owner) : Troop(owner)
     public override int GetTransportCapacity()
     {
         int result = GetAbilityLevel(AbilityId.Transport).TruncateToByte();
-        return result < UnitResource.GetTransportCapacity() ? UnitResource.GetTransportCapacity() : result;
+        return result < UnitResource.TransportCapacity ? UnitResource.TransportCapacity : result;
     }
 
     // Unit.PAS:2088
-    public override bool GetTransporter() => UnitResource.GetTransportCapacity() != 0;
+    public override bool GetTransporter() => UnitResource.TransportCapacity != 0;
 
     // Unit.PAS:1958
     public override UnitGender Gender => UnitResource.Gender;
@@ -275,7 +285,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
     public override BloodType BloodType => UnitResource.BloodType;
 
     // Unit.PAS:1956
-    public override UnitType GetUnitType() => UnitResource.UnitType;
+    public override UnitType UnitType => UnitResource.UnitType;
 
     // Unit.PAS:2108
     public override int UnitGraphicsResourceIndex => UnitResource.UnitGraphicsResourceIndex;
@@ -284,7 +294,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
     public override void NewDay()
     {
         base.NewDay();
-        if (GetEngine().StrategicMap.Day == 1)
+        if (Engine.StrategicMap.Day == 1)
         {
             ClearOwnAbilities();
             for (int rankOrdinal = (int)Rank.None, last = (int)GetRank(); rankOrdinal <= last; rankOrdinal++)
@@ -360,10 +370,10 @@ public class Unit(CustomNode? owner) : Troop(owner)
             switch (GetRank())
             {
                 case Rank.Silver:
-                    ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 5).Show(x + 33, y + 12, lockedSurface);
+                    ImageDraw.Required(Engine.GamePack.CombatImages, index: 5).Show(x + 33, y + 12, lockedSurface);
                     break;
                 case Rank.Gold:
-                    ImageDraw.Required(GetEngine().GamePack.CombatImages, index: 6).Show(x + 33, y + 12, lockedSurface);
+                    ImageDraw.Required(Engine.GamePack.CombatImages, index: 6).Show(x + 33, y + 12, lockedSurface);
                     break;
                 case Rank.None:
                 default:
@@ -442,7 +452,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
                     UpdateDefaultAbilities(UnitResource.Abilities[(int)rank]);
                 }
 
-                _hitPoints = GetHits();
+                _hitPoints = Hits;
                 _movePoints = Moves;
             }
         }

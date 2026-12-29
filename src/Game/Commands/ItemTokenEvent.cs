@@ -34,7 +34,7 @@ public class ItemTokenEvent(CustomNode? owner) : TokenEvent(owner)
     {
         _ = base.Execute(executor);
         bool done = false;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Item? item = strategicMap.ItemControl.FindItem(ItemId);
         if (item is not null)
         {

@@ -151,7 +151,7 @@ public sealed class InvariantFlowTests
         int originalCount = originSprite.Army.Count;
         Troop splitTroop = originSprite.Army.Units[unitIndex];
         int selectionMask = 1 << unitIndex;
-        splitTroop.SetMovePoints(splitTroop.Moves);
+        splitTroop.MovePoints = splitTroop.Moves;
 
         long checksBeforeSplit = session.Engine.Hooks.Invariants.CheckCount;
         Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(originSprite, selection: selectionMask, x: neighbor.X, y: neighbor.Y, mapLevel: neighbor.MapLevel, force: false));
@@ -168,7 +168,7 @@ public sealed class InvariantFlowTests
         Assert.Empty(session.Reported);
         Assert.Empty(InvariantChecks.Check(InvariantWorld.Of(map)));
 
-        splitTroop.SetMovePoints(splitTroop.Moves);
+        splitTroop.MovePoints = splitTroop.Moves;
         long checksBeforeMerge = session.Engine.Hooks.Invariants.CheckCount;
         Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(splitSprite, selection: 0xFF, x: origin.X, y: origin.Y, mapLevel: origin.MapLevel, force: false));
         session.DrainPlayer(playerId);
@@ -328,7 +328,7 @@ public sealed class InvariantFlowTests
 
     private static HeroEmergeEventLog? FindHeroEmergeLog(Player player)
     {
-        for (int i = player.EventLogbook.GetCount() - 1; i >= 0; i--)
+        for (int i = player.EventLogbook.Count - 1; i >= 0; i--)
         {
             if (player.EventLogbook[i] is HeroEmergeEventLog log)
             {
@@ -342,7 +342,7 @@ public sealed class InvariantFlowTests
     private static List<Hero> HeroesOf(Player player)
     {
         List<Hero> result = [];
-        for (int i = 0; i < player.Heroes.GetCount(); i++)
+        for (int i = 0; i < player.Heroes.Count; i++)
         {
             if (player.Heroes.GetChild(i) is Hero hero)
             {
@@ -357,7 +357,7 @@ public sealed class InvariantFlowTests
     {
         List<Army> result = [];
         ArmyList list = player.Armies.Holder;
-        for (int i = 0; i < list.GetCount(); i++)
+        for (int i = 0; i < list.Count; i++)
         {
             if (list.GetChild(i) is Army army)
             {
@@ -409,7 +409,7 @@ public sealed class InvariantFlowTests
         // Split one non-leader unit onto an empty non-structure neighbor so we have a clean 1-unit army.
         (ArmyHexSprite originSprite, int unitIndex, MapCoordinate neighbor) = FindSplittableArmyAndEmptyNeighbor(map, player: player, isNonLeaderRequired: true);
         Troop splitTroop = originSprite.Army.Units[unitIndex];
-        splitTroop.SetMovePoints(splitTroop.Moves);
+        splitTroop.MovePoints = splitTroop.Moves;
         Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(originSprite, selection: 1 << unitIndex, x: neighbor.X, y: neighbor.Y, mapLevel: neighbor.MapLevel, force: false));
         session.DrainPlayer(playerId);
 
@@ -436,14 +436,14 @@ public sealed class InvariantFlowTests
             for (int unitIndex = 0; unitIndex < army.Units.Count; unitIndex++)
             {
                 Troop candidate = army.Units[unitIndex];
-                if (isNonLeaderRequired && (candidate is Leader || candidate.GetAbilityEnabled(AbilityId.Summoned) || candidate.GetUnitType() == UnitType.Machine || candidate.GetRace() < 0))
+                if (isNonLeaderRequired && (candidate is Leader || candidate.GetAbilityEnabled(AbilityId.Summoned) || candidate.UnitType == UnitType.Machine || candidate.GetRace() < 0))
                 {
                     continue;
                 }
 
                 int selection = 1 << unitIndex;
-                int savedMoves = candidate.GetMovePoints();
-                candidate.SetMovePoints(candidate.Moves);
+                int savedMoves = candidate.MovePoints;
+                candidate.MovePoints = candidate.Moves;
                 try
                 {
                     for (int direction = 1; direction <= 6; direction++)
@@ -481,7 +481,7 @@ public sealed class InvariantFlowTests
                 }
                 finally
                 {
-                    candidate.SetMovePoints(savedMoves);
+                    candidate.MovePoints = savedMoves;
                 }
             }
         }

@@ -27,23 +27,23 @@ public class RaiseTerrainTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenE
     {
         _ = base.Process(source, executeCount);
         RaiseTerrain(source);
-        _ = GetEngine().StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1);
-        GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
+        _ = Engine.StrategicMap.ValidateTerrainObservation(source.Player, Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 1);
+        Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }
 
     // Mountain.pas:261
     public void RaiseTerrain(Troop caster)
     {
-        MapObjectResourceList resources = GetEngine().GamePack.MapObjectResourceList;
-        MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[Location.MapLevel];
+        MapObjectResourceList resources = Engine.GamePack.MapObjectResourceList;
+        MapLevel level = Engine.StrategicMap.MapContainer.MapLevels[Location.MapLevel];
         HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         while (walk.Radius <= 1)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
                 MapField field = level.Field[walk.X, walk.Y];
-                if (GetEngine().GamePack.SpellControl.GetSpell<GlobalTargetSpell>(SpellId.RaiseTerrain).ValidTargetMapField(field))
+                if (Engine.GamePack.SpellControl.GetSpell<GlobalTargetSpell>(SpellId.RaiseTerrain).ValidTargetMapField(field))
                 {
                     MapObjectResource? resource = null;
                     foreach (CatalogSlot<MapObjectResource> resourceRow in CatalogSequence.Reverse<MapObjectResource>(resources))
@@ -60,17 +60,17 @@ public class RaiseTerrainTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenE
                     {
                         field.RestoreTerrain();
                         RaisedMountain mountain = resource.CreateResourceUser<RaisedMountain>();
-                        mountain.Duration = CountDomain.FitSignedDuration(((GetEngine().StrategicMap.Random(11) - 5) / 5) + 3);
+                        mountain.Duration = CountDomain.FitSignedDuration(((Engine.StrategicMap.Random(11) - 5) / 5) + 3);
                         mountain.Player = caster.Player;
                         mountain.OriginalOverlay = field.OverlayType;
-                        GetEngine().StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
-                        if (GetEngine().StrategicMap.PlaceHex(mountain, walk.X, walk.Y, mapLevel: Location.MapLevel))
+                        Engine.StrategicMap.ClearTerrain(walk.X, walk.Y, mapLevel: Location.MapLevel, radius: 0, terrainType: null);
+                        if (Engine.StrategicMap.PlaceHex(mountain, walk.X, walk.Y, mapLevel: Location.MapLevel))
                         {
                             mountain.Mode |= RaisedMountainModes.Raising;
                             ImageSequenceAnimation animation = new(null, show: mountain.ShowRaiseTerrainAnimation, newFrame: mountain.NewFrameRaiseTerrainAnimation) { Holder = CreationHolder() };
-                            animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.RaiseTerrain].CastImages.ImageSequences[0]);
-                            animation.FrameCounter = -GetEngine().StrategicMap.Random(15);
-                            _ = GetEngine().StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
+                            animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.RaiseTerrain].CastImages.ImageSequences[0]);
+                            animation.FrameCounter = -Engine.StrategicMap.Random(15);
+                            _ = Engine.StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
                         }
                     }
                 }

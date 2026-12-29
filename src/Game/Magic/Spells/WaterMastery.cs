@@ -15,7 +15,7 @@ public class WaterMastery : GlobalEnchantmentSpell
     // GlobalEnchantmentSpells.pas:806
     public WaterMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.WaterMastery)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WaterMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.WaterMasteryText);
         SpellType = SpellType.Global;
         BaseManaCost = 1;
         SpellLevel = 4;
@@ -29,14 +29,14 @@ public class WaterMastery : GlobalEnchantmentSpell
     {
         // { Original ignores the event step. }
         _ = base.ExecuteTokenEvent(tokenEvent, source, executeCount: 0);
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Water, engine: GetEngine());
-        _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+        SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Water, engine: Engine);
+        _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
         _ = CastSounds.Play(0);
-        _ = GetEngine().StrategicMap.AddEffect(WorldEffectType.WaterMastery);
+        _ = Engine.StrategicMap.AddEffect(WorldEffectType.WaterMastery);
         CastingDone(source, mana: tokenEvent.EventMana);
         return false;
     }

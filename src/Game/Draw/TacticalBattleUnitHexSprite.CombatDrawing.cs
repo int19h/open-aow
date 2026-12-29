@@ -34,10 +34,10 @@ public partial class TacticalBattleUnitHexSprite
             int sum2 = TacticalArithmetic.Add(difference3, right: OffsetY, procedure: "TTacticalCombatUnitHS.Show");
             pixelYSurface = sum2;
             int race;
-            GameEngine engine = GetEngine();
-            if (PlayerIdExtensions.ToOriginal(Unit.GetPlayer()) > 0)
+            GameEngine engine = Engine;
+            if (PlayerIdExtensions.ToOriginal(Unit.Player) > 0)
             {
-                sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(Unit.GetPlayer());
+                sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
                 race = RaceNumber.ToOriginal(engine.StrategicMap.Players.GetPlayers(player).PlayerRace);
             }
             else
@@ -287,7 +287,7 @@ public partial class TacticalBattleUnitHexSprite
                 }
             }
 
-            if (!GetSelected() || (engine.CombatMap.Frame & 0b0110) != 0b0110)
+            if (!IsSelected || (engine.CombatMap.Frame & 0b0110) != 0b0110)
             {
                 if (race == 32)
                 {
@@ -321,7 +321,7 @@ public partial class TacticalBattleUnitHexSprite
                 }
 
                 lockedSurfaceLocal = lockedSurface;
-                hexX = Unit.HitPoints * 10 / Unit.GetHits();
+                hexX = Unit.HitPoints * 10 / Unit.Hits;
                 if (hexX == 0)
                 {
                     hexX = 1;
@@ -387,7 +387,7 @@ public partial class TacticalBattleUnitHexSprite
         }
 
         ImageSequence? sequence = UnitGraphicsResource.Sequences.GetImageSequence(Direction + 23);
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         while (sequence is not null)
         {
             int index = sequence.GetFrameIndex(engine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
@@ -406,7 +406,7 @@ public partial class TacticalBattleUnitHexSprite
     {
         if (ActionDone)
         {
-            SetAction(SpriteAction.Move);
+            Action = SpriteAction.Move;
         }
 
         if (_moveIndicator == 0)
@@ -431,7 +431,7 @@ public partial class TacticalBattleUnitHexSprite
         }
 
         ImageSequence? sequence;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         switch (Action)
         {
             case SpriteAction.StepUp:

@@ -12,10 +12,15 @@ namespace Aow.Game.World.Map;
 // CenterScene, ChangeScene and SetSceneL
 public sealed class HexSpriteMapViewer : Component
 {
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private int _sceneWidth;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private int _sceneHeight;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private int _sceneX;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private int _sceneY;
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private int _sceneL;
 
     [Published]
@@ -53,7 +58,7 @@ public sealed class HexSpriteMapViewer : Component
             // { Install viewer callbacks on the assigned map. }
             _hexSpriteMap.SetCenterViewHandler(CenterScene);
             _hexSpriteMap.SetChangeViewHandler(ChangeScene);
-            _hexSpriteMap.SetViewLevelHandler(SetSceneL);
+            _hexSpriteMap.SetViewLevelHandler(value => SceneL = value);
         }
     }
 
@@ -88,9 +93,9 @@ public sealed class HexSpriteMapViewer : Component
     {
         if (_hexSpriteMap is not null)
         {
-            SetSceneX(pixelX);
-            SetSceneY(pixelY);
-            SetSceneL(mapLevel);
+            SceneX = pixelX;
+            SceneY = pixelY;
+            SceneL = mapLevel;
             if (_hexSpriteMap.SetViewPort(_sceneX, _sceneY, mapLevel: _sceneL, _sceneWidth, _sceneHeight) && SceneChanged is not null)
             {
                 SceneChanged(this, EventArgs.Empty);
@@ -104,82 +109,13 @@ public sealed class HexSpriteMapViewer : Component
         if (_hexSpriteMap is not null)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
-            SetSceneX(pixelX + 16 - (_sceneWidth >>> 1));
-            SetSceneY(pixelY + 16 - (_sceneHeight >>> 1));
-            SetSceneL(hexLevel);
+            SceneX = pixelX + 16 - (_sceneWidth >>> 1);
+            SceneY = pixelY + 16 - (_sceneHeight >>> 1);
+            SceneL = hexLevel;
             if (_hexSpriteMap.SetViewPort(_sceneX, _sceneY, mapLevel: _sceneL, _sceneWidth, _sceneHeight) && SceneChanged is not null)
             {
                 SceneChanged(this, EventArgs.Empty);
             }
-        }
-    }
-
-    // HSEngine.pas:4730
-    public void SetSceneL(int mapLevel)
-    {
-        if (_hexSpriteMap is not null)
-        {
-            if (mapLevel < 0)
-            {
-                mapLevel = 0;
-            }
-
-            if (mapLevel >= _hexSpriteMap.MapContainer.LevelCount)
-            {
-                mapLevel = _hexSpriteMap.MapContainer.LevelCount - 1;
-            }
-
-            _sceneL = mapLevel;
-        }
-    }
-
-    // HSEngine.pas:4742
-    public void SetSceneX(int sceneX)
-    {
-        if (_hexSpriteMap is not null)
-        {
-            if (sceneX < 16)
-            {
-                sceneX = 16;
-            }
-
-            _sceneX = _hexSpriteMap.MaxPixelX < _sceneWidth + sceneX + 16 ? _hexSpriteMap.MaxPixelX - _sceneWidth - 16 : sceneX;
-        }
-    }
-
-    // HSEngine.pas:4756
-    public void SetSceneY(int sceneY)
-    {
-        if (_hexSpriteMap is not null)
-        {
-            if (sceneY < 16)
-            {
-                sceneY = 16;
-            }
-
-            _sceneY = _hexSpriteMap.MaxPixelY - 16 < _sceneHeight + sceneY ? _hexSpriteMap.MaxPixelY - _sceneHeight - 16 : sceneY;
-        }
-    }
-
-    // HSEngine.pas:4770
-    public void SetSceneWidth(int width)
-    {
-        GameMap? map = _hexSpriteMap;
-        if (map is not null && width > 0)
-        {
-            _sceneWidth = width;
-            SetSceneX(_sceneX);
-        }
-    }
-
-    // HSEngine.pas:4782
-    public void SetSceneHeight(int height)
-    {
-        GameMap? map = _hexSpriteMap;
-        if (map is not null && height > 0)
-        {
-            _sceneHeight = height;
-            SetSceneY(_sceneY);
         }
     }
 
@@ -298,32 +234,38 @@ public sealed class HexSpriteMapViewer : Component
 
     // Port extension: the part of the scene that shows the map under the original clamp. On an axis
     // where the scene fits inside the map it spans the scene.
-    public Rect GetMapSceneRectangle()
+    public Rect MapSceneRectangle
     {
-        Rect rectangle = default;
-        if (_hexSpriteMap is not null)
+        get
         {
-            rectangle.Left = Math.Max(16 - _sceneX, 0);
-            rectangle.Top = Math.Max(16 - _sceneY, 0);
-            rectangle.Right = Math.Min(_hexSpriteMap.MaxPixelX - 16 - _sceneX, _sceneWidth);
-            rectangle.Bottom = Math.Min(_hexSpriteMap.MaxPixelY - 16 - _sceneY, _sceneHeight);
-        }
+            Rect rectangle = default;
+            if (_hexSpriteMap is not null)
+            {
+                rectangle.Left = Math.Max(16 - _sceneX, 0);
+                rectangle.Top = Math.Max(16 - _sceneY, 0);
+                rectangle.Right = Math.Min(_hexSpriteMap.MaxPixelX - 16 - _sceneX, _sceneWidth);
+                rectangle.Bottom = Math.Min(_hexSpriteMap.MaxPixelY - 16 - _sceneY, _sceneHeight);
+            }
 
-        return rectangle;
+            return rectangle;
+        }
     }
 
     // Port extension: where ShowScene shows the map, centered in the scene. It equals
     // GetMapSceneRect when the scene fits inside the map.
-    public Rect GetMapDisplayRectangle()
+    public Rect MapDisplayRectangle
     {
-        Rect rectangle = GetMapSceneRectangle();
-        int width = rectangle.Right - rectangle.Left;
-        int height = rectangle.Bottom - rectangle.Top;
-        rectangle.Left = (_sceneWidth - width) >> 1;
-        rectangle.Top = (_sceneHeight - height) >> 1;
-        rectangle.Right = rectangle.Left + width;
-        rectangle.Bottom = rectangle.Top + height;
-        return rectangle;
+        get
+        {
+            Rect rectangle = MapSceneRectangle;
+            int width = rectangle.Right - rectangle.Left;
+            int height = rectangle.Bottom - rectangle.Top;
+            rectangle.Left = (_sceneWidth - width) >> 1;
+            rectangle.Top = (_sceneHeight - height) >> 1;
+            rectangle.Right = rectangle.Left + width;
+            rectangle.Bottom = rectangle.Top + height;
+            return rectangle;
+        }
     }
 
     // Port extension: turns a point of the shown scene into the scene point of the original clamp,
@@ -335,13 +277,13 @@ public sealed class HexSpriteMapViewer : Component
             return new PixelPoint(sceneX, sceneY);
         }
 
-        Rect shown = GetMapDisplayRectangle();
+        Rect shown = MapDisplayRectangle;
         if (sceneX < shown.Left || sceneX >= shown.Right || sceneY < shown.Top || sceneY >= shown.Bottom)
         {
             return null;
         }
 
-        Rect source = GetMapSceneRectangle();
+        Rect source = MapSceneRectangle;
         return new PixelPoint(sceneX + source.Left - shown.Left, sceneY + source.Top - shown.Top);
     }
 
@@ -369,8 +311,8 @@ public sealed class HexSpriteMapViewer : Component
     // FCenteredSurface into the centered rectangle.
     public void ShowCenteredMap(Surface target, int surfaceX, int surfaceY)
     {
-        Rect source = GetMapSceneRectangle();
-        Rect shown = GetMapDisplayRectangle();
+        Rect source = MapSceneRectangle;
+        Rect shown = MapDisplayRectangle;
         if (target.Lock(new Rect(surfaceX, surfaceY, surfaceX + _sceneWidth, surfaceY + _sceneHeight)) is { IsReady: true } ready)
         {
             LockedSurface lockedSurface = ready.Surface;
@@ -394,9 +336,88 @@ public sealed class HexSpriteMapViewer : Component
     public GameMap? HexSpriteMap { get => _hexSpriteMap; set => SetHexSpriteMap(value); }
     public Surface? StaticSurface { get; private set; }
     public bool StaticSurfaceValid { get; private set; }
-    public int SceneX { get => _sceneX; set => SetSceneX(value); }
-    public int SceneY { get => _sceneY; set => SetSceneY(value); }
-    public int SceneL { get => _sceneL; set => SetSceneL(value); }
-    public int SceneWidth { get => _sceneWidth; set => SetSceneWidth(value); }
-    public int SceneHeight { get => _sceneHeight; set => SetSceneHeight(value); }
+
+    public int SceneX
+    {
+        get => _sceneX;
+        set
+        {
+            if (_hexSpriteMap is not null)
+            {
+                if (value < 16)
+                {
+                    value = 16;
+                }
+
+                _sceneX = _hexSpriteMap.MaxPixelX < _sceneWidth + value + 16 ? _hexSpriteMap.MaxPixelX - _sceneWidth - 16 : value;
+            }
+        }
+    }
+
+    public int SceneY
+    {
+        get => _sceneY;
+        set
+        {
+            if (_hexSpriteMap is not null)
+            {
+                if (value < 16)
+                {
+                    value = 16;
+                }
+
+                _sceneY = _hexSpriteMap.MaxPixelY - 16 < _sceneHeight + value ? _hexSpriteMap.MaxPixelY - _sceneHeight - 16 : value;
+            }
+        }
+    }
+
+    public int SceneL
+    {
+        get => _sceneL;
+        set
+        {
+            if (_hexSpriteMap is not null)
+            {
+                if (value < 0)
+                {
+                    value = 0;
+                }
+
+                if (value >= _hexSpriteMap.MapContainer.LevelCount)
+                {
+                    value = _hexSpriteMap.MapContainer.LevelCount - 1;
+                }
+
+                _sceneL = value;
+            }
+        }
+    }
+
+    public int SceneWidth
+    {
+        get => _sceneWidth;
+        set
+        {
+            GameMap? map = _hexSpriteMap;
+            if (map is not null && value > 0)
+            {
+                _sceneWidth = value;
+                SceneX = _sceneX;
+            }
+        }
+    }
+
+    public int SceneHeight
+    {
+        get => _sceneHeight;
+        set
+        {
+            GameMap? map = _hexSpriteMap;
+            if (map is not null && value > 0)
+            {
+                _sceneHeight = value;
+                SceneY = _sceneY;
+            }
+        }
+    }
 }

@@ -88,12 +88,15 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
     }
 
     // ImageLib.pas:4294
-    public override Rect GetVisualDimensions()
+    public override Rect VisualDimensions
     {
-        int left = Xshift + _spriteX;
-        int top = Yshift + _spriteY;
-        Rect dimensions = new() { Left = left, Right = left + _spriteWidth, Top = top, Bottom = top + _spriteHeight };
-        return dimensions;
+        get
+        {
+            int left = Xshift + _spriteX;
+            int top = Yshift + _spriteY;
+            Rect dimensions = new() { Left = left, Right = left + _spriteWidth, Top = top, Bottom = top + _spriteHeight };
+            return dimensions;
+        }
     }
 
     // ImageLib.pas:4315

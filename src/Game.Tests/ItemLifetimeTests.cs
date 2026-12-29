@@ -291,7 +291,7 @@ public sealed class ItemLifetimeTests
         }
 
         Assert.Equal(1, SynchronizeDepth(scope.Map));
-        Assert.Equal(0, scope.Items.GetCount());
+        Assert.Equal(0, scope.Items.Count);
         Assert.Null(level.GetField(0, 0).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId));
         Assert.False(source.IsDisposed);
         Assert.Same(transfer.Items, source.Owner);

@@ -14,7 +14,7 @@ public class StrikeAbility : AdjustableAbility
     {
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.AttackItem;
         AbilityType = AbilityType.Combat;
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_strikeText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_strikeText);
         MeleeRound = new MeleeRound(this);
     }
 
@@ -30,10 +30,10 @@ public class StrikeAbility : AdjustableAbility
     public override void FastBattlePrefetchCombatCommands(FastBattleCommandList commands)
     {
         AbilityDamageValues values = default;
-        for (int i = 0, last = commands.TargetSide.GetCount() - 1; i <= last; i++)
+        for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
         {
             CombatObject target = commands.TargetSide.GetObjects(i);
-            if (target.GetEnabled() && FastBattleValidRoundDistance(commands.Source, target) && CanExecuteMelee(commands.Source, target))
+            if (target.IsEnabled && FastBattleValidRoundDistance(commands.Source, target) && CanExecuteMelee(commands.Source, target))
             {
                 values = FastBattleGetDamageValues(commands.Source, defender: target, wallSituation: WallSituation.None, damageValues: values);
                 if (values.SourceDamage != 0)
@@ -83,10 +83,10 @@ public class StrikeAbility : AdjustableAbility
                 switch (strike.Side)
                 {
                     case CombatSideIndex.Attacker:
-                        isStopped = !target.GetEnabled();
+                        isStopped = !target.IsEnabled;
                         break;
                     case CombatSideIndex.Defender:
-                        isStopped = !source.GetEnabled();
+                        isStopped = !source.IsEnabled;
                         break;
                     case CombatSideIndex.Neutral:
                     default:
@@ -121,7 +121,7 @@ public class StrikeAbility : AdjustableAbility
         if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)))
         {
             MeleeRound.CalculateUnit(attacker, defender);
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
+            DamageTypes immunityTypes = defender.ImmunityTypes;
             return new AbilityDamageValues(
                 SourceDamage: MeleeRound.GetAttackerDamageValue(),
                 SourceCost: 0,
@@ -168,7 +168,7 @@ public class StrikeAbility : AdjustableAbility
         if (wallSituation == WallSituation.None && (!defender.GetAbilityEnabled(AbilityId.Flying) || attacker.GetAbilityEnabled(AbilityId.Flying)))
         {
             MeleeRound.Calculate(attacker, defender);
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
+            DamageTypes immunityTypes = defender.ImmunityTypes;
             return new AbilityDamageValues(
                 SourceDamage: MeleeRound.GetAttackerDamageValue(),
                 SourceCost: 0,

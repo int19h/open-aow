@@ -39,18 +39,21 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     public override string GetText() => Logbook.FinalData.Header;
 
     // Combat2.pas:431
-    public override Color GetTextColor()
+    public override Color TextColor
     {
-        CombatData data = Logbook.FinalData;
-        if (data.Players.GetPlayers(data.AttackerPlayer).Player != PlayerId.Independent)
+        get
         {
-            CombatPlayer attackingCombatPlayer = data.Players.GetPlayers(data.AttackerPlayer);
-            Player? attackingPlayer = GetEngine().StrategicMap.Players.GetPlayers(attackingCombatPlayer.Player);
-            return AbilityRules.RaceColors[attackingPlayer.RequiredRace];
-        }
-        else
-        {
-            return AbilityRules.RaceColors[12];
+            CombatData data = Logbook.FinalData;
+            if (data.Players.GetPlayers(data.AttackerPlayer).Player != PlayerId.Independent)
+            {
+                CombatPlayer attackingCombatPlayer = data.Players.GetPlayers(data.AttackerPlayer);
+                Player? attackingPlayer = Engine.StrategicMap.Players.GetPlayers(attackingCombatPlayer.Player);
+                return AbilityRules.RaceColors[attackingPlayer.RequiredRace];
+            }
+            else
+            {
+                return AbilityRules.RaceColors[12];
+            }
         }
     }
 
@@ -63,7 +66,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
             if (data.Players.GetPlayers(data.AttackerPlayer).Player != PlayerId.Independent)
             {
                 CombatPlayer attackingCombatPlayer = data.Players.GetPlayers(data.AttackerPlayer);
-                return GetEngine().StrategicMap.Players.GetPlayers(attackingCombatPlayer.Player).PlayerRace;
+                return Engine.StrategicMap.Players.GetPlayers(attackingCombatPlayer.Player).PlayerRace;
             }
             else
             {
@@ -84,7 +87,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
             if (data.Players.GetPlayers(data.DefenderPlayer).Player != PlayerId.Independent)
             {
                 CombatPlayer defendingCombatPlayer = data.Players.GetPlayers(data.DefenderPlayer);
-                return GetEngine().StrategicMap.Players.GetPlayers(defendingCombatPlayer.Player).PlayerRace;
+                return Engine.StrategicMap.Players.GetPlayers(defendingCombatPlayer.Player).PlayerRace;
             }
             else
             {
@@ -94,7 +97,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
     }
 
     // Combat2.pas:467
-    public override void PlayLoggedSfx(EventLogbook logbook) => _ = AudioPlayback.PlaySample(Logbook.InitialData.Players.IndexOfPlayer(GetEngine().StrategicMap.SeatedPlayer) is not null ? "SFX\\EVENTS\\ROLL.WAV" : "SFX\\EVENTS\\NEWEVENT.WAV");
+    public override void PlayLoggedSfx(EventLogbook logbook) => _ = AudioPlayback.PlaySample(Logbook.InitialData.Players.IndexOfPlayer(Engine.StrategicMap.SeatedPlayer) is not null ? "SFX\\EVENTS\\ROLL.WAV" : "SFX\\EVENTS\\NEWEVENT.WAV");
 
     // Combat2.pas:474
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
@@ -102,19 +105,19 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
         switch (trigger)
         {
             case ExecuteTrigger.User:
-                GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
+                Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                 return true;
             case ExecuteTrigger.Event:
             case ExecuteTrigger.NewTurn:
                 bool showCombat;
-                if (Logbook.InitialData.Players.IndexOfPlayer(GetEngine().StrategicMap.SeatedPlayer) is not null)
+                if (Logbook.InitialData.Players.IndexOfPlayer(Engine.StrategicMap.SeatedPlayer) is not null)
                 {
                     CombatData data = Logbook.InitialData;
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
+                    StrategicMap strategicMap = Engine.StrategicMap;
                     showCombat = data.Players.GetPlayers(data.AttackerPlayer).Player == strategicMap.SeatedPlayer;
                     showCombat = showCombat || (strategicMap.RequestCombatType && strategicMap.ConnectionType == PlayerConnectionType.Email && Logbook.InitialData.Players.GetPlayers(Logbook.InitialData.DefenderPlayer).Player == strategicMap.SeatedPlayer);
-                    showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Combat));
-                    showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Combat));
+                    showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Combat));
+                    showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Combat));
                     // The original reads a result of the logbook that nothing sets, so it never refuses (deviations.md section 223).
                     showCombat = showCombat && (GateSwitches.EmulateOriginalBugs || Logbook.FinalData.CombatResult != (int)CombatResult.NoDefenders);
                 }
@@ -126,7 +129,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
                 showCombat = showCombat || Logbook.PlayerEliminated;
                 if (showCombat)
                 {
-                    GetEngine().StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
+                    Engine.StrategicMap.TriggerExecuteEventLog(this, isImmediate: false, done);
                     return true;
                 }
                 else

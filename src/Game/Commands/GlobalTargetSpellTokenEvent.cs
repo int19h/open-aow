@@ -15,7 +15,7 @@ public class GlobalTargetSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(ow
     // GlobalTargetSpells.pas:401
     public new const int ClassId = 135_976;
 
-    public MapCoordinate Location { get; private set; }
+    public MapCoordinate Location { get; set; }
 
     // GlobalTargetSpells.pas:406
     // packed coordinates
@@ -26,11 +26,8 @@ public class GlobalTargetSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(ow
         Location = StoredCoordinateImage.FromInt32(location).ReadCheckedLocation("Location", ownDocument: persister.OwnDocument(), refuseOriginal: false);
     }
 
-    // GlobalTargetSpells.pas:412
-    public void SetLocation(MapCoordinate location) => Location = location;
-
     public void SetLocation(int x, int y, int layer)
-        => SetLocation(new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)layer));
+        => Location = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)layer);
 
     // A picture that stays for the whole event goes with the event, also with one that the game drops after a failure
     // (deviations.md section 182).
@@ -44,14 +41,14 @@ public class GlobalTargetSpellTokenEvent(CustomNode? owner) : SpellTokenEvent(ow
     // GlobalTargetSpells.pas:419
     public void PlayDefaultEffects(int x, int y, int mapLevel)
     {
-        GamePack gamePack = GetEngine().GamePack;
+        GamePack gamePack = Engine.GamePack;
         if (gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
         {
             ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
             animation.SetImageSequence(gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);
-            _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
+            _ = Engine.StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
         }
 
-        _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
+        _ = Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
     }
 }

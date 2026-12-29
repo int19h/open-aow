@@ -17,7 +17,7 @@ public class Anarchy : CityTargetSpell
     // CitySpells.pas:849
     public Anarchy(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Anarchy)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_anarchyText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_anarchyText);
         CityTargetMode = CityTargetModes.Enemy;
     }
 
@@ -31,10 +31,10 @@ public class Anarchy : CityTargetSpell
             LocationTextEventLog log = new(null, holder: CreationHolder())
             {
                 Player = source.Player,
-                Text = Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CastFormat), args: [SpellName]),
+                Text = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), args: [SpellName]),
             };
             log.SetLocation(level: targetCity.HexLevel, y: targetCity.HexY, x: targetCity.HexX);
-            EventLogbook logbook = GetEngine().StrategicMap.Players.GetPlayers(targetCity.Player).EventLogbook;
+            EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(targetCity.Player).EventLogbook;
             logbook.AddEvent(log);
             PlayDefaultCityEffects(source, targetCity);
             _ = targetCity.ValidateObservation(source.Player);
@@ -50,7 +50,7 @@ public class Anarchy : CityTargetSpell
                 int targetCityHexLevel = targetCity.HexLevel;
                 int targetCityHexY = targetCity.HexY;
                 int hexX = targetCity.HexX;
-                _ = GetEngine().StrategicMap.PlaceHex(animation, hexX, targetCityHexY, mapLevel: targetCityHexLevel);
+                _ = Engine.StrategicMap.PlaceHex(animation, hexX, targetCityHexY, mapLevel: targetCityHexLevel);
             }
 
             return true;
@@ -85,7 +85,7 @@ public class Anarchy : CityTargetSpell
         // The spell builds an image sequence. Another animation fails. Null stays null.
         ImageSequenceAnimation imageSequenceAnimation = (ImageSequenceAnimation)animation;
         // The spell sets the sequence before it places the animation.
-        if (imageSequenceAnimation.ImageSequence!.GetUnloopedFrameIndex(imageSequenceAnimation.FrameCounter) == 0 && GetEngine().AnimationDetail != 0)
+        if (imageSequenceAnimation.ImageSequence!.GetUnloopedFrameIndex(imageSequenceAnimation.FrameCounter) == 0 && Engine.AnimationDetail != 0)
         {
             // The sample is presentation: it comes from the sound generator (issue 417).
             int random = SoundRandom.Pick(2);

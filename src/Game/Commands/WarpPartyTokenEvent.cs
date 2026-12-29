@@ -40,7 +40,7 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         {
             // Valid says that the army is there.
             (ArmyHexSprite armyHexSprite, _) = ArmyId!.RetrieveArmy()!.Value;
-            return GetEngine().GamePack.SpellControl.GetSpell<WarpParty>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).ValidTarget(armyHexSprite, WarpLocation.X, WarpLocation.Y, mapLevel: WarpLocation.MapLevel);
+            return Engine.GamePack.SpellControl.GetSpell<WarpParty>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).ValidTarget(armyHexSprite, WarpLocation.X, WarpLocation.Y, mapLevel: WarpLocation.MapLevel);
         }
 
         return result;
@@ -50,50 +50,50 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
     public override bool Process(Troop source, int executeCount)
     {
         _ = base.Process(source, executeCount);
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         // Validate found the army by this id in the same run of the event.
         (ArmyHexSprite armyHexSprite, _) = ArmyId!.RetrieveArmy()!.Value;
-        MapField field = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(WarpLocation);
+        MapField field = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(WarpLocation);
         _ = armyHexSprite.MoveTo(field, moveCost: 0);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         bool showSource = strategicMap.SeatedPlayer == source.Player || strategicMap.VisibleForPlayer(x, y, mapLevel, player: strategicMap.SeatedPlayer);
-        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+        StrategicMap engineStrategicMap = Engine.StrategicMap;
         bool showTarget = engineStrategicMap.SeatedPlayer == source.Player || engineStrategicMap.VisibleForPlayer(field.HexX, field.HexY, field.HexLevel, player: engineStrategicMap.SeatedPlayer);
         ImageSequenceAnimation animation;
-        if (showSource && GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
+        if (showSource && Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
         {
             animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
-            animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);
-            _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
+            animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);
+            _ = Engine.StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
         }
 
-        if (showTarget && GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
+        if (showTarget && Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.GetImageSequence(0) is not null)
         {
             animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
-            animation.SetImageSequence(GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);
-            _ = GetEngine().StrategicMap.PlaceHex(animation, field.HexX, field.HexY, mapLevel: field.HexLevel);
+            animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastImages.ImageSequences[0]);
+            _ = Engine.StrategicMap.PlaceHex(animation, field.HexX, field.HexY, mapLevel: field.HexLevel);
         }
 
-        StrategicMap centerViewToStrategicMap = GetEngine().StrategicMap;
+        StrategicMap centerViewToStrategicMap = Engine.StrategicMap;
         if (source.Player == centerViewToStrategicMap.SeatedPlayer)
         {
             centerViewToStrategicMap.CenterViewTo(field.HexX, field.HexY, field.HexLevel);
         }
         else
         {
-            _ = GetEngine().StrategicMap.ValidateObservation(source.Player, field.HexX, field.HexY, field.HexLevel, radius: 0);
+            _ = Engine.StrategicMap.ValidateObservation(source.Player, field.HexX, field.HexY, field.HexLevel, radius: 0);
         }
 
-        StrategicMap watchingStrategicMap = GetEngine().StrategicMap;
+        StrategicMap watchingStrategicMap = Engine.StrategicMap;
         if (source.Player == watchingStrategicMap.SeatedPlayer || watchingStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0) || watchingStrategicMap.Watching(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 0))
         {
-            _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
+            _ = Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
         }
 
-        GamePack gamePack = GetEngine().GamePack;
+        GamePack gamePack = Engine.GamePack;
         gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
         return false;
     }

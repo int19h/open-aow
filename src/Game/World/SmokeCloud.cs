@@ -92,7 +92,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
     // SmokeCloud.pas:300
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        if (_visibleForSeatedPlayer || GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (_visibleForSeatedPlayer || Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             base.Show(pixelXSurface, pixelYSurface, lockedSurface);
         }
@@ -132,7 +132,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
 
     public override void ClearTerrain(MapFieldVisit visit)
     {
-        if (GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             base.ClearTerrain(visit);
         }
@@ -144,7 +144,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
         base.Activate();
         if (_direction == 0)
         {
-            _direction = (GetEngine().StrategicMap.Random(6) + 1).TruncateToByte();
+            _direction = (Engine.StrategicMap.Random(6) + 1).TruncateToByte();
         }
 
         SmokeCloudEnchantment smokeCloudEnchantment = Enchantment;
@@ -195,7 +195,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
     // SmokeCloud.pas:216
     public void UpdateConcealment(int hexX, int hexY, int hexLevel)
     {
-        MapLevel level = GetEngine().StrategicMap.MapContainer.MapLevels[hexLevel];
+        MapLevel level = Engine.StrategicMap.MapContainer.MapLevels[hexLevel];
         HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (base.Resource.TerrainList.Count > walk.HexNumber)
         {
@@ -216,7 +216,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
         int hexLevel = HexLevel;
         int hexY = HexY;
         int hexX = HexX;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         bool isVisible = strategicMap.Visible(hexX, hexY, mapLevel: hexLevel, radius: 3) || Enchantment.PlayerIndex == strategicMap.SeatedPlayer;
         if (_visibleForSeatedPlayer ^ isVisible)
         {
@@ -255,7 +255,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
 
                 while (directions.Count != 0 && !isValid)
                 {
-                    direction = directions[GetEngine().StrategicMap.Random(directions.Count)];
+                    direction = directions[Engine.StrategicMap.Random(directions.Count)];
                     isValid = ValidMoveDirection(direction);
                     if (!isValid)
                     {
@@ -267,7 +267,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
                     int tries = 20;
                     while (!isValid && tries != 0)
                     {
-                        direction = GetEngine().StrategicMap.Random(6) + 1;
+                        direction = Engine.StrategicMap.Random(6) + 1;
                         isValid = ValidMoveDirection(direction);
                         tries -= 1;
                     }
@@ -284,7 +284,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
                     UpdateConcealment(StoredHexX, StoredHexY, hexLevel.TruncateToSByte());
                     StoredHexX = hexX.TruncateToSByte();
                     StoredHexY = hexY.TruncateToSByte();
-                    Owner = GetEngine().StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
+                    Owner = Engine.StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
                     Connect();
                     UpdateConcealment(StoredHexX, StoredHexY, hexLevel.TruncateToSByte());
                 }
@@ -306,7 +306,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
         public override int ResourceUserClassId() => SmokeCloud.ClassId;
 
         // SmokeCloud.pas:388
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SmokeCloudText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: GameText.SmokeCloudText);
 
     }
 }

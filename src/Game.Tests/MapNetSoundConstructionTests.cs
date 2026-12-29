@@ -85,6 +85,7 @@ public sealed class MapNetSoundConstructionTests
 
         engine.RegisterEngineClasses([EngineClass.Of(type)]);
         EngineObject direct = type == typeof(MapLevel) ? new MapLevel(argument)
+            : type == typeof(PlayerCommunicator) ? new PlayerCommunicator(argument, engine: EngineFixture.Engine)
             : (EngineObject)Activator.CreateInstance(type, args: [argument])!;
         EngineObject[] values = [direct, meta.CreateInstance(argument, holder: EngineFixture.Engine), engine.CreateEngineObject(meta.ClassId, owner: argument)];
         try

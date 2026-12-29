@@ -94,12 +94,12 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
         {
             UI.ScannerWindow.Scanner.SetTWidth(UI.MapWindow.MapViewer.SceneWidth / 32);
             UI.ScannerWindow.Scanner.SetTHeight(UI.MapWindow.MapViewer.SceneHeight / 32);
-            UI.ScannerWindow.Scanner.SetTLeft((MapViewer.SceneX / 32) - 6);
-            UI.ScannerWindow.Scanner.SetTTop((MapViewer.SceneY / 32) - 6);
+            UI.ScannerWindow.Scanner.TLeft = (MapViewer.SceneX / 32) - 6;
+            UI.ScannerWindow.Scanner.TTop = (MapViewer.SceneY / 32) - 6;
             UI.CombatScanner.Scanner.SetTWidth(UI.MapWindow.MapViewer.SceneWidth / 32);
             UI.CombatScanner.Scanner.SetTHeight(UI.MapWindow.MapViewer.SceneHeight / 32);
-            UI.CombatScanner.Scanner.SetTLeft((UI.MapWindow.MapViewer.SceneX / 32) - 6);
-            UI.CombatScanner.Scanner.SetTTop((UI.MapWindow.MapViewer.SceneY / 32) - 6);
+            UI.CombatScanner.Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
+            UI.CombatScanner.Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
         }
 
         if (strategicMap.CombatMap is null)

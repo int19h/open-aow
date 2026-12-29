@@ -218,7 +218,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         switch (kind)
         {
             case 1:
-                int count = _spells.GetCount();
+                int count = _spells.Count;
                 NextButton.Visible = count - ((Page + 1) * 8) > 0;
                 PreviousButton.Visible = Page != 0;
                 break;
@@ -273,7 +273,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     break;
             }
 
-            for (int spellIndex = _spells.GetCount() - 1; spellIndex >= 0; spellIndex--)
+            for (int spellIndex = _spells.Count - 1; spellIndex >= 0; spellIndex--)
             {
                 // The list has no empty slot below its count.
                 bool condition = _spells[spellIndex]!.SpellId.Value >= 100;
@@ -313,7 +313,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
 
             if (PageKind == 1)
             {
-                int count = _spells.GetCount();
+                int count = _spells.Count;
                 NextButton.Visible = count - ((Page + 1) * 8) > 0;
                 PreviousButton.Visible = Page != 0;
             }
@@ -396,7 +396,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             Player? player = UI.Engine.StrategicMap.Players.GetPlayers(playerNumber);
             string manaPool = UI.Engine.TranslateResourceString(s_manaPoolText);
             ManaPoolLabel.Text = $"{manaPool}: {player.MagicControl.Mana.ToString(CultureInfo.InvariantCulture)}";
-            int castingPoints = Hero.GetCastingPoints();
+            int castingPoints = Hero.CastingPoints;
             string castingPointsText = UI.Engine.TranslateResourceString(GameText.CastingPointsText);
             int castingPointsMax = Hero.GetCastingPointsMax();
             CastingPointsLabel.Text = $"{castingPointsText}: {castingPoints.ToString(CultureInfo.InvariantCulture)}/{castingPointsMax.ToString(CultureInfo.InvariantCulture)}";
@@ -460,7 +460,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                         ResearchClassLabel.Text = $"{magicSphere}, {level} {spell.SpellLevel.ToString(CultureInfo.InvariantCulture)}";
                         string castingCost = UI.Engine.TranslateResourceString(GameText.CastingCostText);
                         string mana = UI.Engine.TranslateResourceString(GameText.ManaText);
-                        ResearchCostLabel.Text = $"{castingCost}: {spell.GetCastingManaWithOriginalSlip().ToString(CultureInfo.InvariantCulture)} {mana}";
+                        ResearchCostLabel.Text = $"{castingCost}: {spell.CastingManaWithOriginalSlip.ToString(CultureInfo.InvariantCulture)} {mana}";
                         ResearchStatusLabel.Visible = false;
                         string research = UI.Engine.TranslateResourceString(s_researchText);
                         CancelResearchButton.Text = research;
@@ -482,7 +482,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             {
                 if (Mode is 0 or 1)
                 {
-                    int fHeroCastingPoints = Hero.GetCastingPoints();
+                    int fHeroCastingPoints = Hero.CastingPoints;
                     CurrentPointsLabel.Text = fHeroCastingPoints.ToString(CultureInfo.InvariantCulture);
                     int fHeroCastingPointsMax = Hero.GetCastingPointsMax();
                     CastingPointsMaxLabel.Text = fHeroCastingPointsMax.ToString(CultureInfo.InvariantCulture);
@@ -569,7 +569,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             memo.Items = spell.SpellText;
             if (HeroOrNull is null)
             {
-                cost.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_costFormat), arguments: [spell.GetCastingManaWithOriginalSlip()]);
+                cost.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_costFormat), arguments: [spell.CastingManaWithOriginalSlip]);
             }
             else
             {
@@ -579,7 +579,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
 
             // Only the battle book asks, and only for a combat spell while the hero prepares no other cast.
             Verdict? castVerdict = Mode == 1 && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && !Hero.Casting()
-                ? Hero.CanCastSpellInstantly(spell.SpellId, mana: spell.GetCastingManaWithOriginalSlip())
+                ? Hero.CanCastSpellInstantly(spell.SpellId, mana: spell.CastingManaWithOriginalSlip)
                 : null;
             if ((Mode == 0 && (!spell.SpellControlTypes.Contains(SpellControlTypes.Global) || Hero.Casting())) || (Mode == 1 && castVerdict is not { IsAllowed: true }) || (Mode == 2 && UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.StrategicMap.SeatedPlayer).MagicControl.ResearchSpellId is not null))
             {
@@ -676,7 +676,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
 
                     break;
                 case 0:
-                    if (Hero.GetCastingPoints() >= spell!.GetCastingManaWithOriginalSlip() || UI.Engine.StrategicMap.Players.GetPlayers(Hero.Player).MagicControl.GetCheatEnabled())
+                    if (Hero.CastingPoints >= spell!.CastingManaWithOriginalSlip || UI.Engine.StrategicMap.Players.GetPlayers(Hero.Player).MagicControl.CanCheat)
                     {
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(Hero.CastSpell(spell.SpellId)))
                         {
@@ -843,12 +843,12 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 _spells.Clear();
                 StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
                 engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
-                if (_spells.GetCount() == 0 || _spells.GetCount() <= Page * 8)
+                if (_spells.Count == 0 || _spells.Count <= Page * 8)
                 {
                     Page = 0;
                     _spells.Clear();
                     _spellType = (SpellType)3;
-                    while (_spells.GetCount() == 0 && (int)_spellType != 0)
+                    while (_spells.Count == 0 && (int)_spellType != 0)
                     {
                         _spellType = (SpellType)((int)_spellType - 1);
                         engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
@@ -887,7 +887,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             {
                 _spells.Clear();
                 _spellType = (SpellType)3;
-                while (_spells.GetCount() == 0 && (int)_spellType != 0)
+                while (_spells.Count == 0 && (int)_spellType != 0)
                 {
                     _spellType = (SpellType)((int)_spellType - 1);
                     UI.Engine.StrategicMap.Players.GetPlayers(UI.Engine.CombatMap.SeatedPlayer).MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
@@ -954,7 +954,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     public void SpellIconDraw(Image sender, LockedSurface lockedSurface, int slot)
     {
         int index = (Page * 8) + slot;
-        if (index >= 0 && index < _spells.GetCount())
+        if (index >= 0 && index < _spells.Count)
         {
             // The test above keeps the index below the count.
             if (_spells[index]!.CastImages.GetImageSequence(10) is not null)

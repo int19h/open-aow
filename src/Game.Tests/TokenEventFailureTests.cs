@@ -377,7 +377,7 @@ public sealed class TokenEventFailureTests
             DialogRequest shown = Assert.Single(dialogs.Requests);
             Assert.Equal("Error during Token ExeStrike", shown.Text);
             Assert.Contains(errors.Entries, filter: entry => entry.Level == LogLevel.Error && entry.EventId == 35_521 && entry.Error is InvalidOperationException);
-            Assert.True(LogbookHolds(arena.Combat, action: strike), userMessage: $"log {arena.Combat.Logbook.Actions.GetCount()} flag {arena.Combat.LogCombatActions}");
+            Assert.True(LogbookHolds(arena.Combat, action: strike), userMessage: $"log {arena.Combat.Logbook.Actions.Count} flag {arena.Combat.LogCombatActions}");
             Assert.Equal(0, attacker.MovePoints);
         }
         finally
@@ -945,7 +945,7 @@ public sealed class TokenEventFailureTests
     private static bool LogbookHolds(TacticalBattle combat, CombatAction action)
     {
         CombatActionList actions = combat.Logbook.Actions;
-        for (int i = 0; i < actions.GetCount(); i++)
+        for (int i = 0; i < actions.Count; i++)
         {
             if (ReferenceEquals(actions.GetChild(i), action))
             {
@@ -1223,7 +1223,7 @@ public sealed class TokenEventFailureTests
             return 1;
         }
 
-        public override bool GetEnabled() => _applied ? throw new InvalidOperationException("after execute") : base.GetEnabled();
+        public override bool IsEnabled => _applied ? throw new InvalidOperationException("after execute") : base.IsEnabled;
     }
 
     // A constant hit. ExecuteDamage skips the death animation so the logged strike stays held.
@@ -1285,7 +1285,7 @@ public sealed class TokenEventFailureTests
 
     private sealed class SecondEnabledThrows(CustomNode? owner) : TacticalBattleUnit(owner)
     {
-        public override bool GetEnabled() => throw new InvalidOperationException("enabled");
+        public override bool IsEnabled => throw new InvalidOperationException("enabled");
     }
 
     private sealed class CountingSprite(CustomNode? owner) : TacticalBattleUnitHexSprite(owner)
@@ -1314,11 +1314,11 @@ public sealed class TokenEventFailureTests
 
         public override int GetHitPoints() => 10;
 
-        public override int GetHits() => 10;
+        public override int Hits => 10;
 
-        public override DamageTypes GetImmunityTypes() => DamageTypes.None;
+        public override DamageTypes ImmunityTypes => DamageTypes.None;
 
-        public override DamageTypes GetProtectionTypes() => DamageTypes.None;
+        public override DamageTypes ProtectionTypes => DamageTypes.None;
 
         public override bool GetAbilityEnabled(AbilityId abilityId) => abilityId == AbilityId.Strike;
     }

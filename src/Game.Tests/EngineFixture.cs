@@ -141,7 +141,7 @@ public sealed partial class EngineFixture : IDisposable
     {
         // A recording owner stands outside the engine's tree. Its members reach the fixture's
         // engine through it, as the nodes of a real owner reach theirs.
-        internal Owner() : base(null) => Holder = Engine;
+        internal Owner() : base(null) => Holder = EngineFixture.Engine;
 
         internal List<EngineObject> Members { get; } = [];
         internal int Removals { get; private set; }
@@ -150,7 +150,7 @@ public sealed partial class EngineFixture : IDisposable
 
         public override void SetChild(int index, EngineObject? child) => throw AbstractErrorException.Create("Abstract Error");
 
-        public override int GetCount() => throw AbstractErrorException.Create("Abstract Error");
+        public override int Count => throw AbstractErrorException.Create("Abstract Error");
 
         public override int AddChild(EngineObject? child)
         {

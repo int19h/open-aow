@@ -101,22 +101,22 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     // Spells.PAS:224
     public virtual void PlayDefaultCastEffects(PlayerId? player, int x, int y, int mapLevel)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0))
         {
             _ = strategicMap.ValidateObservation(player, x, y, mapLevel, radius: 0);
-            GamePack gamePack = GetEngine().GamePack;
+            GamePack gamePack = Engine.GamePack;
             if (gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
             {
                 ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                 animation.SetImageSequence(gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0));
-                _ = GetEngine().StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
+                _ = Engine.StrategicMap.PlaceHex(animation, x, y, mapLevel: mapLevel);
             }
 
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             if (engineStrategicMap.SeatedPlayer == player || engineStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
             {
-                _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(0);
+                _ = Engine.GamePack.SpellControl[SpellId].CastSounds.Play(0);
             }
         }
     }
@@ -133,21 +133,21 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     public virtual bool AIExecuteCastSpellAction(Troop source) => false;
 
     // Spells.PAS:27
-    public virtual bool Enabled => true;
+    public virtual bool IsEnabled => true;
 
     // Spells.PAS:43
     public virtual Verdict CanActivate(Troop source)
-        => SpellType == SpellType.Global && GetEngine().StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard)
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText))
+        => SpellType == SpellType.Global && Engine.StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard)
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.CannotCastGlobalEnchantmentWhenSpellWardIsActiveText))
             : Verdict.Allow;
 
     // Spells.PAS:54
     public virtual bool Activate(Troop source)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.SeatedPlayer == source.Player)
         {
-            MapCoordinate location = source.GetLocation();
+            MapCoordinate location = source.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
@@ -166,7 +166,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     {
         if (CanActivateCombat(source).IsAllowed)
         {
-            IPlayerInput input = GetEngine().LocalInput;
+            IPlayerInput input = Engine.LocalInput;
             CombatSpellCaster caster = new(null)
             {
                 Holder = CreationHolder(),
@@ -220,12 +220,11 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     // Hero.PAS:2098. The price of a cast now. A Mastery doubles the prices of the opposite sphere for every
     // player, its caster included. Every test of the price, every charge and every display takes it from here
     // (deviations.md section 156).
-    public int GetCastingMana()
-        => GetEngine().StrategicMap.GlobalMagicControl.GetSphereManaDoubled(MagicSphere) ? BaseManaCost * 2 : BaseManaCost;
+    public int CastingMana => Engine.StrategicMap.GlobalMagicControl.GetSphereManaDoubled(MagicSphere) ? BaseManaCost * 2 : BaseManaCost;
 
     // The price for the places where the original reads the base cost and misses the doubling. The original-bug
     // switch gives them the base cost back (deviations.md section 156).
-    public int GetCastingManaWithOriginalSlip() => GateSwitches.EmulateOriginalBugs ? BaseManaCost : GetCastingMana();
+    public int CastingManaWithOriginalSlip => GateSwitches.EmulateOriginalBugs ? BaseManaCost : CastingMana;
 
     // Spells.PAS:193
     public void CastingDone(Troop? source, int mana)
@@ -257,16 +256,16 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     {
         if (upkeep > 0)
         {
-            mana -= GetEngine().StrategicMap.Players.GetPlayers(source.Player).MagicControl.AIRequestOverrideUpkeep(Round(upkeep * 0.8));
+            mana -= Engine.StrategicMap.Players.GetPlayers(source.Player).MagicControl.AIRequestOverrideUpkeep(Round(upkeep * 0.8));
             if (mana < 0)
             {
                 mana = 0;
             }
         }
 
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         AIBudgetManager manager = strategicMap.Players.GetPlayers(source.Player).AIBudget;
-        return strategicMap.Players.GetPlayers(source.Player).MagicControl.GetCheatEnabled() || manager.RequestBudgetExpense(0, mana: budget, goldUpkeep: 0, manaUpkeep: mana, budget: manager.DefaultBudget, usePool: 1 != 0);
+        return strategicMap.Players.GetPlayers(source.Player).MagicControl.CanCheat || manager.RequestBudgetExpense(0, mana: budget, goldUpkeep: 0, manaUpkeep: mana, budget: manager.DefaultBudget, usePool: 1 != 0);
     }
 
     // Spells.PAS:396
@@ -274,9 +273,9 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
     {
         if (AIRequestCastSpellExpense(source, budget, mana, upkeep))
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             AIBudgetManager manager = strategicMap.Players.GetPlayers(source.Player).AIBudget;
-            return strategicMap.Players.GetPlayers(source.Player).MagicControl.GetCheatEnabled() || manager.BudgetExpenseMade(0, mana: budget, goldUpkeep: 0, manaUpkeep: mana, budget: manager.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
+            return strategicMap.Players.GetPlayers(source.Player).MagicControl.CanCheat || manager.BudgetExpenseMade(0, mana: budget, goldUpkeep: 0, manaUpkeep: mana, budget: manager.DefaultBudget, mode: AIBudgetManager.ExpenseMode.PoolThenBudget);
         }
         else
         {
@@ -284,7 +283,7 @@ public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IS
         }
     }
 
-    public virtual Verdict CanActivateCombat(Troop source) => GetEngine().StrategicMap.Combat is not null ? Verdict.Allow : new Verdict.Refused();
+    public virtual Verdict CanActivateCombat(Troop source) => Engine.StrategicMap.Combat is not null ? Verdict.Allow : new Verdict.Refused();
 
     public virtual SpellCombatInfo GetCombatInfo(Troop? source) => new() { RepeatCount = 1 };
 

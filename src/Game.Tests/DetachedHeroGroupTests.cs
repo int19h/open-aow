@@ -58,7 +58,7 @@ public sealed class DetachedHeroGroupTests
             GroupId = groupExists ? savedGroupId : 99,
             HeroResource = resource,
         };
-        player.SetLeader(leader);
+        player.Leader = leader;
 
         leader.Activate();
 

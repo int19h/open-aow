@@ -76,13 +76,13 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         {
             ItemLibrary? ownerLibrary = Owner as ItemLibrary;
             bool systemItem = ownerLibrary is not null
-                ? ReferenceEquals(ownerLibrary, GetEngine().GamePack.ItemLibraries.SystemLibrary)
+                ? ReferenceEquals(ownerLibrary, Engine.GamePack.ItemLibraries.SystemLibrary)
                 : LibraryName is "" or "SystemLibrary";
             string libraryName = ownerLibrary is not null ? ownerLibrary.Name : LibraryName;
             // The item that sits in a library is that library's template. Its stored LibraryName can name another library.
             Item? template = ownerLibrary is not null
                 ? this
-                : GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
+                : Engine.GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
             return CatalogName.ForLibraryEntry(CatalogMaps.Items, libraryId: LibraryId, systemLibrary: systemItem, modId: libraryName,
                 derivedName: CatalogName.ForItem(template ?? this), library: "SystemLibrary");
         }
@@ -126,7 +126,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
 
             if (Status.Contains(ItemStatuses.Registered))
             {
-                GetEngine().StrategicMap.ItemControl.UnregisterItem(this);
+                Engine.StrategicMap.ItemControl.UnregisterItem(this);
             }
 
             base.Dispose();
@@ -234,19 +234,16 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public override string GetOwnerName() => OwnerName;
 
     // Army.PAS:4402
-    public override AbilitySelectionTypes GetAbilitySelectionTypes()
+    public override AbilitySelectionTypes AbilitySelectionTypes => ItemType switch
     {
-        return ItemType switch
-        {
-            ItemType.Head => AbilitySelectionTypes.HeadItem,
-            ItemType.Torso => AbilitySelectionTypes.TorsoItem,
-            ItemType.Attack => AbilitySelectionTypes.AttackItem,
-            ItemType.Defense => AbilitySelectionTypes.DefenseItem,
-            ItemType.Ring => AbilitySelectionTypes.RingItem,
-            ItemType.Use => AbilitySelectionTypes.UseItem,
-            ItemType.Scroll or _ => AbilitySelectionTypes.None,
-        };
-    }
+        ItemType.Head => AbilitySelectionTypes.HeadItem,
+        ItemType.Torso => AbilitySelectionTypes.TorsoItem,
+        ItemType.Attack => AbilitySelectionTypes.AttackItem,
+        ItemType.Defense => AbilitySelectionTypes.DefenseItem,
+        ItemType.Ring => AbilitySelectionTypes.RingItem,
+        ItemType.Use => AbilitySelectionTypes.UseItem,
+        ItemType.Scroll or _ => AbilitySelectionTypes.None,
+    };
 
     // Army.PAS:4345
     public override void Changed()
@@ -254,7 +251,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         ThrowIfDisposed();
         if (Status.Contains(ItemStatuses.Registered))
         {
-            GetEngine().StrategicMap.ItemControl.NotifyItemChanged(this);
+            Engine.StrategicMap.ItemControl.NotifyItemChanged(this);
         }
     }
 
@@ -264,19 +261,19 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         ThrowIfDisposed();
         if (ItemType == ItemType.Scroll && _spellId is { } spellId)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(hero.Player).MagicControl.Spells.IndexOf(spellId) == -1)
+            if (Engine.StrategicMap.Players.GetPlayers(hero.Player).MagicControl.Spells.IndexOf(spellId) == -1)
             {
                 return Verdict.Allow;
             }
             else
             {
-                Spell spell = GetEngine().GamePack.SpellControl[spellId];
-                return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: s_itemSpellAlreadyResearchedFormat), arguments: [spell.SpellName]));
+                Spell spell = Engine.GamePack.SpellControl[spellId];
+                return new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_itemSpellAlreadyResearchedFormat), arguments: [spell.SpellName]));
             }
         }
         else
         {
-            return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_itemNotUsableText));
+            return new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_itemNotUsableText));
         }
     }
 
@@ -284,7 +281,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public bool Use(Hero hero)
     {
         ThrowIfDisposed();
-        if (CanUse(hero).IsAllowed && !GetEngine().StrategicMap.Players.GetPlayers(hero.Player).GetBusy())
+        if (CanUse(hero).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(hero.Player).IsBusy)
         {
             ItemTokenEvent tokenEvent = new(null)
             {
@@ -292,7 +289,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
                 ItemId = ItemId,
                 HeroId = hero.UnitId,
             };
-            TokenControl tokenControl = GetEngine().StrategicMap.TokenManager.GetTokenControl(hero.Player);
+            TokenControl tokenControl = Engine.StrategicMap.TokenManager.GetTokenControl(hero.Player);
             tokenControl.AddEvent(tokenEvent);
             return true;
         }
@@ -312,13 +309,13 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
             switch (ItemType)
             {
                 case ItemType.Scroll:
-                    _ = GetEngine().StrategicMap.Players.GetPlayers(hero.Player).MagicControl.ExecuteSpellResearched(SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId)));
-                    if (GetEngine().StrategicMap.SeatedPlayer == hero.Player)
+                    _ = Engine.StrategicMap.Players.GetPlayers(hero.Player).MagicControl.ExecuteSpellResearched(SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId)));
+                    if (Engine.StrategicMap.SeatedPlayer == hero.Player)
                     {
                         _ = AudioPlayback.PlaySample("SFX\\ATTACK\\MAGICB01.WAV");
-                        Spell spell = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId))];
-                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ResearchedFormat), arguments: [spell.SpellName]);
-                        GetEngine().StrategicMap.ShowMessage(format);
+                        Spell spell = Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(_spellId))];
+                        string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ResearchedFormat), arguments: [spell.SpellName]);
+                        Engine.StrategicMap.ShowMessage(format);
                     }
 
                     Dispose();
@@ -347,7 +344,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         ThrowIfDisposed();
         if (!Status.Contains(ItemStatuses.Activated))
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) || strategicMap.Day == 0)
             {
                 UpdateFromLibrary();
@@ -372,7 +369,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     }
 
     // Army.PAS:4320
-    public MapCoordinate GetLocation() => Owner is IItemHolder holder ? holder.GetLocation() : MapCoordinate.None;
+    public MapCoordinate Location => Owner is IItemHolder holder ? holder.Location : MapCoordinate.None;
 
     // Army.PAS:4353
     public int CampaignTransferPoints => ObtainValue;
@@ -381,7 +378,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
     public LibraryImage? GetImage()
     {
         ThrowIfDisposed();
-        return GetEngine().GamePack.ItemGraphicsResources.GetItemGraphics(_itemGraphicsIndex)?.ItemImage;
+        return Engine.GamePack.ItemGraphicsResources.GetItemGraphics(_itemGraphicsIndex)?.ItemImage;
     }
 
     // Army.PAS:4369
@@ -396,7 +393,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
             result = LibraryName;
             if (IsEmpty(result))
             {
-                return AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SystemText);
+                return AbilityRules.TranslateResourceString(Engine, text: GameText.SystemText);
             }
         }
 
@@ -409,11 +406,11 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         ThrowIfDisposed();
         if (LibraryId is not null)
         {
-            Item? item = GetEngine().GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
+            Item? item = Engine.GamePack.ItemLibraries.FindItem(LibraryName, libraryId: LibraryId);
             if (item is not null)
             {
                 int id = ItemId;
-                Assign(item, engine: GetEngine());
+                Assign(item, engine: Engine);
                 ItemId = id;
                 Changed();
             }
@@ -448,7 +445,7 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         Damage = 0;
         ItemType itemType = value;
         ItemType = itemType;
-        _itemGraphicsIndex = GetEngine().GamePack.ItemGraphicsResources.FindItemTypeGraphics(itemType);
+        _itemGraphicsIndex = Engine.GamePack.ItemGraphicsResources.FindItemTypeGraphics(itemType);
         Clear();
     }
 

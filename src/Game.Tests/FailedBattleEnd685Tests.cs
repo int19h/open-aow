@@ -143,8 +143,8 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         using OneArmyPerHex682Tests.Board board = new(isTactical);
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         Leader leader = (Leader)BattleWindowCopies685Tests.NewVictim(board.Map, casualty: BattleWindowCopies685Tests.Casualty.Leader, player: PlayerId.Player2);
-        leader.SetHitPoints((sbyte)leader.GetHits());
-        _ = board.Map.GetEngine().GamePack.AbilityControl[AbilityId.Decay].Expand(leader);
+        leader.SetHitPoints((sbyte)leader.Hits);
+        _ = board.Map.Engine.GamePack.AbilityControl[AbilityId.Decay].Expand(leader);
         board.Prepare([board.NewUnit("Human Swordsman")], defenders: [leader, .. Enumerable.Range(0, count: 5).Select(_ => board.NewUnit("Red Dragon"))]);
         output.WriteLine(board.Attack(seed: 1));
         Assert.True(leader.HeroStatus.Contains(HeroStatuses.Died));
@@ -167,7 +167,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         Army failing = isAttackerFailing ? attacker : defender;
         FailingUnit unit = new(map, plan) { Holder = EngineFixture.Engine, UnitResource = attackingUnit.UnitResource, Player = failing.Player, UnitId = 9_000, MoraleValue = 50 };
         unit.SetHitPoints(16);
-        unit.SetMovePoints(40);
+        unit.MovePoints = 40;
         world.Join(failing, troop: unit);
         Unit enemy = isAttackerFailing ? defendingUnit : attackingUnit;
         Unit friend = isAttackerFailing ? attackingUnit : defendingUnit;
@@ -225,7 +225,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         (_, Unit defendingUnit) = world.PlaceArmy(x: 3, y: 2, player: PlayerId.Player2);
         FailingUnit unit = new(world.Map, plan) { Holder = EngineFixture.Engine, UnitResource = attackingUnit.UnitResource, Player = PlayerId.Player1, UnitId = 9_000, MoraleValue = 50 };
         unit.SetHitPoints(16);
-        unit.SetMovePoints(40);
+        unit.MovePoints = 40;
         world.Join(attacker, troop: unit);
         plan.Fight = _ => unit.OnlyAbility = hasDecay ? AbilityId.Decay : AbilityId.CombatResurrected;
         MapCheck check = new(world.Map, violations: []);
@@ -245,11 +245,11 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         leader.SetHeroResourceIndex(world.HeroResourceIndex);
         leader.SetLevel(1);
         leader.SetHitPoints(10);
-        leader.SetMovePoints(40);
+        leader.MovePoints = 40;
         world.Join(attacker, troop: leader);
         _ = world.Map.HeroControl.RegisterHero(leader);
         _ = world.Map.Players[PlayerId.Player1].Heroes.AddChild(leader);
-        world.Map.Players[PlayerId.Player1].SetLeader(leader);
+        world.Map.Players[PlayerId.Player1].Leader = leader;
         Item item = new(null) { Holder = EngineFixture.Engine, ItemId = FirstItemId, Name = "Item of the leader" };
         item.SetArrayOwner(leader.Inventory, index: 0);
         // A game ends for a player only on a map that is active.
@@ -380,7 +380,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
     private static List<string> RunMapBattle(OneArmyPerHex682Tests.Board board, FailurePlan plan)
     {
         StrategicMap map = board.Map;
-        FailingUnit unit = new(map, plan) { Holder = map.GetEngine(), IsRealUnit = true };
+        FailingUnit unit = new(map, plan) { Holder = map.Engine, IsRealUnit = true };
         unit.SetUnitResource(board.NewUnit("Red Dragon").UnitResource);
         Hero living = NewHero(board);
         Hero dying = NewHero(board);
@@ -435,11 +435,11 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
     // The heroes of the save are few, and each battle takes two.
     private static Hero NewHero(OneArmyPerHex682Tests.Board board)
     {
-        Hero hero = new(null) { Holder = board.Map.GetEngine(), HeroName = "Hero 685" };
+        Hero hero = new(null) { Holder = board.Map.Engine, HeroName = "Hero 685" };
         hero.SetHeroResourceIndex(0);
         hero.SetLevel(5);
         hero.UpdateSettings();
-        hero.SetHitPoints((sbyte)hero.GetHits());
+        hero.SetHitPoints((sbyte)hero.Hits);
         // A hero is active before it has a player. That also puts it on the hero list of the map.
         hero.Activate();
         return hero;
@@ -448,14 +448,14 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
     // One item in the hand and one in the pack.
     private static Item[] GiveItems(OneArmyPerHex682Tests.Board board, Hero hero, int firstItemId)
     {
-        Item[] items = [.. Enumerable.Range(0, count: 2).Select(index => new Item(null) { Holder = board.Map.GetEngine(), ItemId = firstItemId + index, Name = $"Carried {firstItemId + index}" })];
+        Item[] items = [.. Enumerable.Range(0, count: 2).Select(index => new Item(null) { Holder = board.Map.Engine, ItemId = firstItemId + index, Name = $"Carried {firstItemId + index}" })];
         Assert.True(hero.AutoPlaceItem(items[0]));
         items[1].SetArrayOwner(hero.Inventory, index: 0);
         return items;
     }
 
     private static CombatUnit FindUnit(Battle battle, Troop troop)
-        => Enumerable.Range(0, count: battle.CombatData.GetCount()).Select(battle.CombatData.GetObjects).OfType<CombatUnit>().Single(unit => unit.TroopOrNull == troop);
+        => Enumerable.Range(0, count: battle.CombatData.Count).Select(battle.CombatData.GetObjects).OfType<CombatUnit>().Single(unit => unit.TroopOrNull == troop);
 
     public enum FailureMode
     {
@@ -616,7 +616,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
             }
 
             bool isFighting = battle.Status.Contains(CombatStatuses.Activated);
-            if (!IsOnBattlefield && !HasFought && isFighting && Enumerable.Range(0, count: battle.CombatData.GetCount()).All(index => battle.CombatData.GetObjects(index).Status.Contains(CombatObjectStatuses.Activated)))
+            if (!IsOnBattlefield && !HasFought && isFighting && Enumerable.Range(0, count: battle.CombatData.Count).All(index => battle.CombatData.GetObjects(index).Status.Contains(CombatObjectStatuses.Activated)))
             {
                 RunFight(battle);
             }
@@ -652,7 +652,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         // The question compares the leader with the one of its player by its class, and the engine has no class for this one.
         public override bool CanActivate() => true;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int GetHitPoints()
         {
@@ -682,7 +682,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
 
         public override int Moves => IsRealUnit ? base.Moves : 40;
 
-        public override int GetMovePoints() => IsRealUnit ? base.GetMovePoints() : 40;
+        public override int MovePoints => IsRealUnit ? base.MovePoints : 40;
 
         public override int GetHitPoints()
         {
@@ -690,12 +690,15 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
             return IsRealUnit ? base.GetHitPoints() : 16;
         }
 
-        public override int GetHits() => IsRealUnit ? base.GetHits() : 16;
+        public override int Hits => IsRealUnit ? base.Hits : 16;
 
-        public override MoveTypes GetMoveTypes()
+        public override MoveTypes MoveTypes
         {
-            plan.Ask(map, question: nameof(GetMoveTypes));
-            return IsRealUnit ? base.GetMoveTypes() : MoveTypes.Walking;
+            get
+            {
+                plan.Ask(map, question: nameof(MoveTypes));
+                return IsRealUnit ? base.MoveTypes : MoveTypes.Walking;
+            }
         }
 
         public override int GetAbilityLevel(AbilityId abilityId)

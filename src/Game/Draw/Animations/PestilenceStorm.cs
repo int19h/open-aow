@@ -44,13 +44,13 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
 
     // Storms.pas:725
     public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel)
-        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Pestilence, x, y, mapLevel, innerRadius: 0, outerRadius: 2, engine: GetEngine());
+        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Pestilence, x, y, mapLevel, innerRadius: 0, outerRadius: 2, engine: Engine);
 
     // Storms.pas:716
     public override void UpdateTargetSelection(TargetSelectionControl selection)
     {
         base.UpdateTargetSelection(selection);
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         // { Original adds to the map selection without clearing its existing hexes. }
         for (int i = 0, last = HexGeometry.RadiusToHexNumber(3) - 1; i <= last; i++)
         {
@@ -62,7 +62,7 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
     public override void InitializeStorm(PlayerId? player, int x, int y, int mapLevel)
     {
         Rect dimensions = default;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         // The game set has the resource of the poison cloud.
         _cloudResource = engine.GamePack.MapObjectResourceList.FindChild<PoisonCloud.Resource>(PoisonCloud.Resource.ClassId)!;
         base.InitializeStorm(player, x, y, mapLevel);
@@ -70,7 +70,7 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
         dimensions.Right = 96;
         dimensions.Top = -80;
         dimensions.Bottom = 96;
-        SetDimensions(dimensions);
+        Dimensions = dimensions;
         StrategicMap strategicMap = engine.StrategicMap;
         _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 2);
         StrategicMap engineStrategicMap = engine.StrategicMap;
@@ -98,7 +98,7 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
         {
             PoisonCloud cloud = _cloudResource.CreateResourceUser<PoisonCloud>();
             cloud.TurnsRemaining = 3;
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             cloud.Player = strategicMap.CurrentPlayer;
             int hexLevel = HexLevel;
             int hexY = HexY;
@@ -121,5 +121,5 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
     }
 
     // Storms.pas:639
-    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.PestilenceStormText);
+    public override string Name() => AbilityRules.TranslateResourceString(Engine, text: GameTables.PestilenceStormText);
 }

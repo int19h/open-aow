@@ -68,8 +68,8 @@ public partial class AIMoveExecutorControl : EngineObject
         {
             settings.MovePointsMax = army.MovePoints(255);
             settings.SetupArmy(armyHexSprite!, selection: armySelection);
-            GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
-            MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
+            Engine.StrategicMap.MoveControl.ProcessMove(settings);
+            MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
             List<SurroundCandidate> candidates = [];
             HexNumberWalkData walk = new(x, y, radius: 1);
             while (walk.Radius <= 1)
@@ -77,7 +77,7 @@ public partial class AIMoveExecutorControl : EngineObject
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
                     points = settings.GetMovePoints(walk.X, walk.Y, mapLevel);
-                    MapField mapField = GetEngine().StrategicMap.MapContainer.GetField(walk.X, walk.Y, mapLevel);
+                    MapField mapField = Engine.StrategicMap.MapContainer.GetField(walk.X, walk.Y, mapLevel);
                     if (points != 16777215 && (mapField.GetPlayer() is null || mapField.GetPlayer() == army.Player))
                     {
                         if (CanMoveTo(army, selection, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel) == selection)
@@ -97,7 +97,7 @@ public partial class AIMoveExecutorControl : EngineObject
                 x = location.X;
                 y = location.Y;
                 mapLevel = location.MapLevel;
-                GetEngine().StrategicMap.MoveControl.CalculatePath(settings, settings.Path, x, y, mapLevel: mapLevel);
+                Engine.StrategicMap.MoveControl.CalculatePath(settings, settings.Path, x, y, mapLevel: mapLevel);
             }
         }
         else
@@ -105,7 +105,7 @@ public partial class AIMoveExecutorControl : EngineObject
             settings.MovePointsMax = Executor.MovePointsMax;
             settings.SetupArmy(armyHexSprite!, selection: armySelection);
             settings.SetDestinationPosition(x, y, mapLevel);
-            GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+            Engine.StrategicMap.MoveControl.ProcessMove(settings);
         }
         if (settings.Path.Count != 0)
         {
@@ -190,7 +190,7 @@ public partial class AIMoveExecutorControl : EngineObject
         int transporterCount = 0;
         int capacity = 8;
         bool isAllowed = true;
-        MapField mapField = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
+        MapField mapField = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         ArmyHexSprite? armyHexSprite = mapField.GetArmyHexSprite();
         int result = 0;
         int position;
@@ -328,7 +328,7 @@ public partial class AIMoveExecutorControl : EngineObject
         while (MoveControl.Status != AIMoveControlStatus.Processing && timeLeft > 0 && Executor.Status == AIMoveExecutorStatus.Busy && Executor.IsRunningControls && !IsDone)
         {
             CalculateMoves();
-            timeLeft = GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft;
+            timeLeft = Engine.StrategicMap.AIExecutor.ProcessTimeLeft;
         }
 
         return !IsDone;

@@ -30,13 +30,13 @@ public class GlobalTargetSpell : Spell
         Verdict verdict = base.CanActivate(source);
         if (verdict.IsAllowed && AboveGroundOnly)
         {
-            MapCoordinate location = source.GetLocation();
+            MapCoordinate location = source.Location;
             _ = location.X;
             _ = location.Y;
             int mapLevel = location.MapLevel;
             if (mapLevel != 0)
             {
-                return new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CannotCastSpellInUndergroundText));
+                return new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.CannotCastSpellInUndergroundText));
             }
         }
 
@@ -51,8 +51,8 @@ public class GlobalTargetSpell : Spell
         {
             _caster = source;
             _casterPlayer = source.Player;
-            SetupTargetSelection(source, GetEngine().StrategicMap.TargetSelection);
-            GetEngine().StrategicMap.TargetSelection.Activate();
+            SetupTargetSelection(source, Engine.StrategicMap.TargetSelection);
+            Engine.StrategicMap.TargetSelection.Activate();
             return true;
         }
         else
@@ -64,7 +64,7 @@ public class GlobalTargetSpell : Spell
     // GlobalTargetSpells.pas:445
     public virtual void ShowTargetSelection(TargetSelectionControl target, int hexNumber, int surfaceX, int surfaceY, in LockedSurface lockedSurface)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MapLevel level = strategicMap.MapContainer.MapLevels[target.Target.MapLevel];
         (int x, int y) = HexGeometry.CenterHexNumberToHex(target.Target.X, target.Target.Y, hexNumber);
         // Issue 518 (docs/specs/deviations.md section 25): Width and Height are off the level. The
@@ -90,7 +90,7 @@ public class GlobalTargetSpell : Spell
     {
         targetSelection.Initialize(source);
         targetSelection.TargetMode |= TargetSelectionModes.OwnerDraw | TargetSelectionModes.ValidateDistance | TargetSelectionModes.ExternalFloater;
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int unitX = location.X;
         int unitY = location.Y;
         int unitLayer = location.MapLevel;
@@ -98,11 +98,11 @@ public class GlobalTargetSpell : Spell
         targetSelection.Range = 12;
         targetSelection.Changed += TargetSelection_Changed;
         targetSelection.SetShowHandler(ShowTargetSelection);
-        string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.SelectTargetLocationForOnMapFormat), args: [SpellName]);
+        string format = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), args: [SpellName]);
         targetSelection.Text.Text = format;
         targetSelection.Title = SpellName;
-        targetSelection.CancelText = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CancelText);
-        GamePack gamePack = GetEngine().GamePack;
+        targetSelection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
+        GamePack gamePack = Engine.GamePack;
         targetSelection.SourceImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[20].GetPreviewImage();
         targetSelection.ValidTargetImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[21].GetPreviewImage();
         targetSelection.InvalidTargetImage = gamePack.SpellControl[SpellId].CastImages.ImageSequences[22].GetPreviewImage();
@@ -117,7 +117,7 @@ public class GlobalTargetSpell : Spell
     // GlobalTargetSpells.pas:475
     public virtual bool ValidTargetSelectionMapField(MapField field)
     {
-        if (GetEngine().StrategicMap.ExplorationEnabled && !field.GetExplored(_casterPlayer))
+        if (Engine.StrategicMap.ExplorationEnabled && !field.GetExplored(_casterPlayer))
         {
             // Preserve the result for callers.
             return false;

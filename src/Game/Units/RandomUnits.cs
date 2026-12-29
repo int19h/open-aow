@@ -19,7 +19,7 @@ internal static class RandomUnits
             bool isUsable = unit.UnitResourceOrNull is not null;
             if (isUsable)
             {
-                isUsable = types.Contains(unit.GetUnitType().ToFlag());
+                isUsable = types.Contains(unit.UnitType.ToFlag());
             }
 
             return isUsable && unit.UnitLevel <= level && units.CanAddUnit(unit);
@@ -29,11 +29,11 @@ internal static class RandomUnits
         {
             Holder = units.Holder
         };
-        GamePack gamePack = units.Holder.GetEngine().GamePack;
+        GamePack gamePack = units.Holder.Engine.GamePack;
         int result = 0;
         using (units.Holder.BeginUpdate())
         {
-            DelphiRandomGenerator generator = units.Holder.GetEngine().Random;
+            DelphiRandomGenerator generator = units.Holder.Engine.Random;
             int tries = 50;
             while (result < budget && tries != 0)
             {

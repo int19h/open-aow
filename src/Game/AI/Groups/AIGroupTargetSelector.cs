@@ -172,7 +172,7 @@ public class AIGroupTargetSelector : AIGroupTask
                 bool hasEnoughGold = target.TargetGold <= 0;
                 if (!hasEnoughGold)
                 {
-                    Player? player = GetEngine().StrategicMap.Players.GetPlayers(GroupControl.Group.Player);
+                    Player? player = Engine.StrategicMap.Players.GetPlayers(GroupControl.Group.Player);
                     int targetGold = target.TargetGold;
                     hasEnoughGold = player.Gems >= targetGold;
                 }
@@ -187,7 +187,7 @@ public class AIGroupTargetSelector : AIGroupTask
                 bool hasEnoughMana = target.TargetMana <= 0;
                 if (!hasEnoughMana)
                 {
-                    Player? player = GetEngine().StrategicMap.Players.GetPlayers(GroupControl.Group.Player);
+                    Player? player = Engine.StrategicMap.Players.GetPlayers(GroupControl.Group.Player);
                     int targetMana = target.TargetMana;
                     hasEnoughMana = player.MagicControl.Mana >= targetMana;
                 }
@@ -249,7 +249,7 @@ public class AIGroupTargetSelector : AIGroupTask
                         _priority = _target.DataA;
                         int strength = GetRequiredStrength(_target);
                         int superiority = GetRequiredCombatPredictorSuperiority(_target);
-                        GetEngine().StrategicMap.AIExecutor.UseProcessTime(100);
+                        Engine.StrategicMap.AIExecutor.UseProcessTime(100);
                         busy = GroupControl.StrengthMax < strength;
                         if (!busy)
                         {
@@ -300,7 +300,7 @@ public class AIGroupTargetSelector : AIGroupTask
                         else
                         {
                             _target.Status |= AIGroupTargetFlags.Valid;
-                            int movePointsMin = GroupControl.Group.GetMovePointsMin();
+                            int movePointsMin = GroupControl.Group.MovePointsMin;
                             if (_target.MovePoints < movePointsMin)
                             {
                                 AddPriority(Priorities.ImmediateBonus);
@@ -324,7 +324,7 @@ public class AIGroupTargetSelector : AIGroupTask
                         bool isImmediate = _cooperation.GetCooperateMoveDays() == 0;
                         if (isImmediate)
                         {
-                            int movePointsMin = GroupControl.Group.GetMovePointsMin();
+                            int movePointsMin = GroupControl.Group.MovePointsMin;
                             isImmediate = _target!.MovePoints < movePointsMin;
                         }
 
@@ -660,7 +660,7 @@ public class AIGroupTargetSelector : AIGroupTask
                         {
                             AIGroup group = GroupControl.Group;
                             GroupBehavior behavior = group.GroupClass.Behavior;
-                            AIGroup aiGroup = GetEngine().StrategicMap.AIGroupManager.CreateGroup(group.Player, relation: group.IndependentRelation, behavior);
+                            AIGroup aiGroup = Engine.StrategicMap.AIGroupManager.CreateGroup(group.Player, relation: group.IndependentRelation, behavior);
                             _ = aiGroup.AddUnits(required.Units);
                             _ = aiGroup.SetupTarget(_nextTarget, targetType: AIGroupTargetStatus.Execute, mode: 0);
                             _spareUnits.Clear();
@@ -712,7 +712,7 @@ public class AIGroupTargetSelector : AIGroupTask
     // AIGroup.pas:3067
     public bool TargetOverlapFound(AIGroupControlTarget target, AIGroup? ignoreGroup)
     {
-        Player? player = GetEngine().StrategicMap.Players.GetPlayers(GroupControl.Group.Player);
+        Player? player = Engine.StrategicMap.Players.GetPlayers(GroupControl.Group.Player);
         // GetGroups(i) is the enumerated group. The fields and the radius are reads.
         // FindLastIndex keeps the backward walk. The sought pair is state, so the predicate allocates nothing.
         OverlapSought sought = new(Target: target, IgnoreGroup: ignoreGroup);
@@ -726,7 +726,7 @@ public class AIGroupTargetSelector : AIGroupTask
     // AIGroup.pas:3088
     public bool ValidateTargetOverlap(AIGroup group, AIGroupControlTarget target)
     {
-        Player? player = GetEngine().StrategicMap.Players.GetPlayers(GroupControl.Group.Player);
+        Player? player = Engine.StrategicMap.Players.GetPlayers(GroupControl.Group.Player);
         int index = player.AIGroups.Count;
         bool result = true;
         while (index != 0 && result)
@@ -736,17 +736,17 @@ public class AIGroupTargetSelector : AIGroupTask
             MapCoordinate aimed = otherGroup.TargetLocation ?? MapCoordinate.None;
             if (otherGroup != group && otherGroup.TargetType == AIGroupTargetStatus.Execute && aimed.MapLevel == target.Location.MapLevel && HexGeometry.DeltaHexToRadius(aimed.X, aimed.Y, target.Location.X, target.Location.Y) <= 1)
             {
-                int moves = otherGroup.GetMovesMin();
+                int moves = otherGroup.MovesMin;
                 int points = otherGroup.TargetMovePoints;
                 if (!otherGroup.Status.Contains(AIGroupStatuses.Done))
                 {
-                    points -= otherGroup.GetMovePointsMin();
+                    points -= otherGroup.MovePointsMin;
                 }
 
                 int otherDays = GetMoveDays(points, moves: moves);
 
-                moves = group.GetMovesMin();
-                int movePointsMin = group.GetMovePointsMin();
+                moves = group.MovesMin;
+                int movePointsMin = group.MovePointsMin;
                 points = target.MovePoints - movePointsMin;
                 int days = points > 0 ? GetMoveDays(points, moves: moves) : 0;
 
@@ -825,7 +825,7 @@ public class AIGroupTargetSelector : AIGroupTask
     public int GetTargetSetupPriority(AIGroupControlTarget target)
     {
         int priority = Round((double)target.Data.Priority * Priorities.TargetFactor);
-        int movesMin = GroupControl.Group.GetMovesMin();
+        int movesMin = GroupControl.Group.MovesMin;
         int days = movesMin == 0 ? GetMoveDays(target.MovePoints, moves: movesMin) : (target.MovePoints - 1) / movesMin;
         if (days == int.MaxValue)
         {
@@ -877,7 +877,7 @@ public class AIGroupTargetSelector : AIGroupTask
     public bool Setup(AIGroupControl control)
     {
         Reset();
-        _validTargetLimit = (int)GetEngine().StrategicMap.Players.GetPlayers(control.Group.Player).PlayerType switch
+        _validTargetLimit = (int)Engine.StrategicMap.Players.GetPlayers(control.Group.Player).PlayerType switch
         {
             (int)PlayerType.Cpu1 => 5,
             (int)PlayerType.Cpu2 => 7,
@@ -903,13 +903,13 @@ public class AIGroupTargetSelector : AIGroupTask
         if (target.Data.TargetType != AITargetType.Negotiate)
         {
             AIGroup group = GroupControl.Group;
-            result = (group.TargetLocation == target.Location && group.TargetType == AIGroupTargetStatus.Execute) || group.GetMovesMin() >= target.MovePoints
+            result = (group.TargetLocation == target.Location && group.TargetType == AIGroupTargetStatus.Execute) || group.MovesMin >= target.MovePoints
                 ? NearSuperiority
                 : Superiority;
 
-            if (GroupControl.Group.GetMovesMin() > 0)
+            if (GroupControl.Group.MovesMin > 0)
             {
-                int movesMin = GroupControl.Group.GetMovesMin();
+                int movesMin = GroupControl.Group.MovesMin;
                 int days = (target.MovePoints - 1) / movesMin;
                 return (float)((double)result + Round((double)days * MoveDayFactor));
             }
@@ -933,9 +933,9 @@ public class AIGroupTargetSelector : AIGroupTask
         {
             BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(GroupControl.Group.Player, relation: GroupControl.Group.IndependentRelation, requests: BattleFieldInfoRequests.None, _damageTypes);
             info.FriendlyRelations = DiplomaticRelations.None;
-            info = GetEngine().StrategicMap.RetrieveBattleFieldInfo(target.Location.X, target.Location.Y, target.Location.MapLevel, radius: 1, info);
+            info = Engine.StrategicMap.RetrieveBattleFieldInfo(target.Location.X, target.Location.Y, target.Location.MapLevel, radius: 1, info);
             result = Round((double)GetRequiredSuperiority(target) * info.Strength);
-            DefenseRequirements strengths = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location).GetDefenseRequirements(GroupControl.Group.Player);
+            DefenseRequirements strengths = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location).GetDefenseRequirements(GroupControl.Group.Player);
             Array10<int> damageStrengths = strengths.DamageStrengths;
             result += StrengthInfoMax(damageStrengths) / 2;
         }
@@ -965,7 +965,7 @@ public class AIGroupTargetSelector : AIGroupTask
             BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(GroupControl.Group.Player, relation: GroupControl.Group.IndependentRelation, requests: BattleFieldInfoRequests.None, _damageTypes);
             info.Units = GroupControl.Group.Units;
             info.Requests |= BattleFieldInfoRequests.IgnorePassiveIndependents;
-            info = GetEngine().StrategicMap.RetrieveBattleFieldInfo(target.Location.X, target.Location.Y, target.Location.MapLevel, radius: _battleFieldRadius, info);
+            info = Engine.StrategicMap.RetrieveBattleFieldInfo(target.Location.X, target.Location.Y, target.Location.MapLevel, radius: _battleFieldRadius, info);
             result = Round((double)GetRequiredBattleFieldSuperiority(target) * (info.Strength - info.FriendlyStrength));
         }
         else
@@ -991,7 +991,7 @@ public class AIGroupTargetSelector : AIGroupTask
             result = battleFieldStrength;
         }
 
-        GetEngine().StrategicMap.AIExecutor.UseProcessTime(250);
+        Engine.StrategicMap.AIExecutor.UseProcessTime(250);
         return result;
     }
 
@@ -1005,7 +1005,7 @@ public class AIGroupTargetSelector : AIGroupTask
         };
         UnitUserList optionalUnits = new(null) { Holder = CreationHolder() };
         predictor.AddUnits(units);
-        if (GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location).GetMoveAction(GroupControl.Group.Player) != MoveAction.Negotiate)
+        if (Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(target.Location).GetMoveAction(GroupControl.Group.Player) != MoveAction.Negotiate)
         {
             predictor.InitializeAdjacentOpponents((byte)PlayerIdExtensions.ToOriginal(GroupControl.Group.Player), relation: GroupControl.Group.IndependentRelation.TruncateToByte(), target.Location.X, target.Location.Y, mapLevel: target.Location.MapLevel);
         }
@@ -1112,7 +1112,7 @@ public class AIGroupTargetSelector : AIGroupTask
             bool isFarEnough = target.Data.TargetType != AITargetType.Negotiate;
             if (!isFarEnough)
             {
-                int movePointsMin = GroupControl.Group.GetMovePointsMin();
+                int movePointsMin = GroupControl.Group.MovePointsMin;
                 isFarEnough = target.MovePoints >= movePointsMin;
             }
 

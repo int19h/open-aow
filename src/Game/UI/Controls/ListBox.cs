@@ -496,16 +496,6 @@ public partial class ListBox : Control
         return key;
     }
 
-    // AoWListBox.pas:275
-    public virtual void SetImageLibraryFrame(InterfaceImageLibrary? value)
-    {
-        if (value != _imageLibraryFrame)
-        {
-            Valid = false;
-            _imageLibraryFrame = value;
-        }
-    }
-
     // AoWListBox.pas:284
     public virtual void SetImageLibraryTileNorm(InterfaceImageLibrary? value)
     {
@@ -622,7 +612,18 @@ public partial class ListBox : Control
     public int Selected { get => _selected; set => SetIndex(value); }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryFrame { get => _imageLibraryFrame; set => SetImageLibraryFrame(value); }
+    public virtual InterfaceImageLibrary? ImageLibraryFrame
+    {
+        get => _imageLibraryFrame;
+        set
+        {
+            if (value != _imageLibraryFrame)
+            {
+                Valid = false;
+                _imageLibraryFrame = value;
+            }
+        }
+    }
 
     [Published]
     public InterfaceImageLibrary? ImageLibraryTextureNormal { get => _imageLibraryTextureNormal; set => SetImageLibraryTileNorm(value); }

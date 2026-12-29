@@ -23,7 +23,7 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
         (int x, int y) = HexGeometry.HexToPixel(HexX, hexY);
         x = x - pixelXSurface + 8;
         y -= pixelYSurface;
-        ImageSequence? sequence = GetEngine().GamePack.ImageSequences.GetImageSequence(0);
+        ImageSequence? sequence = Engine.GamePack.ImageSequences.GetImageSequence(0);
         while (sequence is not null)
         {
             int frame = sequence.GetUnloopedFrameIndex(FrameCounter);
@@ -38,13 +38,13 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
 
     // Storms.pas:603
     public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel)
-        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Fire, x, y, mapLevel, innerRadius: 0, outerRadius: 2, engine: GetEngine());
+        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Fire, x, y, mapLevel, innerRadius: 0, outerRadius: 2, engine: Engine);
 
     // Storms.pas:594
     public override void UpdateTargetSelection(TargetSelectionControl selection)
     {
         base.UpdateTargetSelection(selection);
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         // { Original adds to the map selection, without clearing its existing hexes. }
         for (int i = 0, last = HexGeometry.RadiusToHexNumber(3) - 1; i <= last; i++)
         {
@@ -61,8 +61,8 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
         dimensions.Right = 96;
         dimensions.Top = -80;
         dimensions.Bottom = 96;
-        SetDimensions(dimensions);
-        GameEngine engine = GetEngine();
+        Dimensions = dimensions;
+        GameEngine engine = Engine;
         StrategicMap strategicMap = engine.StrategicMap;
         _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 2);
         _ = PlaceHex(engine.StrategicMap.MapContainer, x, y, mapLevel);
@@ -71,7 +71,7 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
     // Storms.pas:569
     public override bool UpdateStorm()
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         NewFrame();
         if (FrameCounter == 20)
         {
@@ -118,5 +118,5 @@ public class FireStorm(CustomNode? owner) : Storm(owner)
         => terrainType == TerrainType.Ice ? TerrainType.Water : terrainType;
 
     // Storms.pas:522
-    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.FireStormText);
+    public override string Name() => AbilityRules.TranslateResourceString(Engine, text: GameTables.FireStormText);
 }

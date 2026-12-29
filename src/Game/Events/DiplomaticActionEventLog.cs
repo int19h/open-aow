@@ -44,65 +44,68 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
     public override string GetText() => Action.Proposal.LogText(Action);
 
     // Diplomacy.pas:1228
-    public override Color GetTextColor()
+    public override Color TextColor
     {
-        int raceIndex;
-        if (Action.Proposal.SignedAsOtherPlayer)
+        get
         {
-            bool isPlayerValid = PlayerIdExtensions.ToOriginal(Action.OtherPlayer) > 0;
-            if (isPlayerValid)
+            int raceIndex;
+            if (Action.Proposal.SignedAsOtherPlayer)
             {
-                int count = GetEngine().StrategicMap.Players.Count;
-                isPlayerValid = PlayerIdExtensions.ToOriginal(Action.OtherPlayer) < count;
-            }
-
-            raceIndex = isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Action.OtherPlayer).RequiredRace : 12;
-
-            return RaceColors[raceIndex];
-        }
-        else
-        {
-            if (Action.Reaction == DiplomaticActionReaction.Accept)
-            {
-                bool isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) > 0;
+                bool isPlayerValid = PlayerIdExtensions.ToOriginal(Action.OtherPlayer) > 0;
                 if (isPlayerValid)
                 {
-                    int count = GetEngine().StrategicMap.Players.Count;
-                    isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) < count;
+                    int count = Engine.StrategicMap.Players.Count;
+                    isPlayerValid = PlayerIdExtensions.ToOriginal(Action.OtherPlayer) < count;
                 }
 
-                raceIndex = isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(Action.Target).RequiredRace : 12;
+                raceIndex = isPlayerValid ? Engine.StrategicMap.Players.GetPlayers(Action.OtherPlayer).RequiredRace : 12;
 
                 return RaceColors[raceIndex];
             }
             else
             {
-                StrategicMap strategicMap = GetEngine().StrategicMap;
-                if (strategicMap.SeatedPlayer != Action.Source)
+                if (Action.Reaction == DiplomaticActionReaction.Accept)
                 {
-                    bool isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Source) > 0;
+                    bool isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) > 0;
                     if (isPlayerValid)
                     {
-                        int count = strategicMap.Players.Count;
-                        isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Source) < count;
+                        int count = Engine.StrategicMap.Players.Count;
+                        isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) < count;
                     }
 
-                    raceIndex = isPlayerValid ? strategicMap.Players.GetPlayers(Action.Source).RequiredRace : 12;
+                    raceIndex = isPlayerValid ? Engine.StrategicMap.Players.GetPlayers(Action.Target).RequiredRace : 12;
 
                     return RaceColors[raceIndex];
                 }
                 else
                 {
-                    bool isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) > 0;
-                    if (isPlayerValid)
+                    StrategicMap strategicMap = Engine.StrategicMap;
+                    if (strategicMap.SeatedPlayer != Action.Source)
                     {
-                        int count = strategicMap.Players.Count;
-                        isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) < count;
+                        bool isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Source) > 0;
+                        if (isPlayerValid)
+                        {
+                            int count = strategicMap.Players.Count;
+                            isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Source) < count;
+                        }
+
+                        raceIndex = isPlayerValid ? strategicMap.Players.GetPlayers(Action.Source).RequiredRace : 12;
+
+                        return RaceColors[raceIndex];
                     }
+                    else
+                    {
+                        bool isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) > 0;
+                        if (isPlayerValid)
+                        {
+                            int count = strategicMap.Players.Count;
+                            isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) < count;
+                        }
 
-                    raceIndex = isPlayerValid ? strategicMap.Players.GetPlayers(Action.Target).RequiredRace : 12;
+                        raceIndex = isPlayerValid ? strategicMap.Players.GetPlayers(Action.Target).RequiredRace : 12;
 
-                    return RaceColors[raceIndex];
+                        return RaceColors[raceIndex];
+                    }
                 }
             }
         }
@@ -119,22 +122,22 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                 bool isPlayerValid = PlayerIdExtensions.ToOriginal(action.Source) > 0;
                 if (isPlayerValid)
                 {
-                    int count = GetEngine().StrategicMap.Players.Count;
+                    int count = Engine.StrategicMap.Players.Count;
                     isPlayerValid = PlayerIdExtensions.ToOriginal(action.Source) < count;
                 }
 
-                return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(action.Source).PlayerRace : null;
+                return isPlayerValid ? Engine.StrategicMap.Players.GetPlayers(action.Source).PlayerRace : null;
             }
             else
             {
                 bool isPlayerValid = PlayerIdExtensions.ToOriginal(action.OtherPlayer) > 0;
                 if (isPlayerValid)
                 {
-                    int count = GetEngine().StrategicMap.Players.Count;
+                    int count = Engine.StrategicMap.Players.Count;
                     isPlayerValid = PlayerIdExtensions.ToOriginal(action.OtherPlayer) < count;
                 }
 
-                return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(action.OtherPlayer).PlayerRace : null;
+                return isPlayerValid ? Engine.StrategicMap.Players.GetPlayers(action.OtherPlayer).PlayerRace : null;
             }
         }
     }
@@ -148,11 +151,11 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
             bool isPlayerValid = PlayerIdExtensions.ToOriginal(action.Target) > 0;
             if (isPlayerValid)
             {
-                int count = GetEngine().StrategicMap.Players.Count;
+                int count = Engine.StrategicMap.Players.Count;
                 isPlayerValid = PlayerIdExtensions.ToOriginal(action.Target) < count;
             }
 
-            return isPlayerValid ? GetEngine().StrategicMap.Players.GetPlayers(action.Target).PlayerRace : null;
+            return isPlayerValid ? Engine.StrategicMap.Players.GetPlayers(action.Target).PlayerRace : null;
         }
     }
 
@@ -174,11 +177,11 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         bool show = trigger == ExecuteTrigger.User;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.SeatedPlayer == Action.Target || strategicMap.SeatedPlayer == Action.Source)
         {
-            show = show || (strategicMap.PlayMode == PlayMode.Turn && GetEngine().Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Diplomacy) && trigger == ExecuteTrigger.NewTurn);
-            show = show || (strategicMap.PlayMode == PlayMode.Simultaneous && GetEngine().Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Diplomacy));
+            show = show || (strategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Diplomacy) && trigger == ExecuteTrigger.NewTurn);
+            show = show || (strategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Diplomacy));
         }
 
         show = show && (trigger == ExecuteTrigger.User || Action.Reaction != DiplomaticActionReaction.Ignore);
@@ -197,7 +200,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
     public override bool IsDueAfterBattle(PlayerId? seat, bool hasFallen)
         => base.IsDueAfterBattle(seat, hasFallen) && Action.Reaction != DiplomaticActionReaction.Ignore
             && (Action.Reaction != DiplomaticActionReaction.None || Action.Proposal.View != ProposalView.Offer
-                || GetEngine().StrategicMap.Players.GetPlayers(Action.Source).Status == PlayerStatus.Playing);
+                || Engine.StrategicMap.Players.GetPlayers(Action.Source).Status == PlayerStatus.Playing);
 
     // Diplomacy.pas:1188
     public void SetDiplomaticAction(DiplomaticAction? action)
@@ -205,7 +208,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
         DiplomaticAction? previousAction = ActionOrNull;
         if (previousAction != action)
         {
-            Action = action?.Copy<DiplomaticAction>(GetEngine());
+            Action = action?.Copy<DiplomaticAction>(Engine);
         }
     }
 

@@ -87,7 +87,7 @@ public sealed class EngineLeafConstructionTests
         switch (value)
         {
             case PluginControl plugin:
-                Assert.Null(plugin.Engine);
+                Assert.Null(plugin.EngineOrNull);
                 DelphiStringList strings = Assert.IsType<DelphiStringList>(plugin.UsedPlugins);
                 Assert.Equal(0, strings.Count); Assert.True(strings.Sorted);
                 Assert.Equal(plugin, strings.OnChange!.Target);
@@ -104,7 +104,7 @@ public sealed class EngineLeafConstructionTests
 
         public override void SetOwner(CustomNode? owner) => base.SetOwner(owner);
 
-        public override int GetCount() => 0;
+        public override int Count => 0;
 
         public override EngineObject GetChild(int index) => throw AbstractErrorException.Create("Abstract Error");
 

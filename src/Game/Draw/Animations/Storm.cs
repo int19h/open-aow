@@ -32,7 +32,7 @@ public class Storm(CustomNode? owner) : Animation(owner)
     {
         Player = player;
         AnimationLevel = 28;
-        StrategicMap map = GetEngine().StrategicMap;
+        StrategicMap map = Engine.StrategicMap;
         map.LockExecuteEventLog();
         _lockedMap = map;
         map.MapDestroying += EndWithMap;
@@ -80,7 +80,7 @@ public class Storm(CustomNode? owner) : Animation(owner)
     public void ShowTargetSelection(TargetSelectionControl selection, int hexNumber, int x, int y, in LockedSurface lockedSurface)
     {
         hexNumber = HexGeometry.HexNumberToRadius(hexNumber);
-        int intensity = (Math.Abs(((GetEngine().StrategicMap.Frame + hexNumber) % 9) - 4) * 20) + 20;
+        int intensity = (Math.Abs(((Engine.StrategicMap.Frame + hexNumber) % 9) - 4) * 20) + 20;
         BlendTable lookupTable = GraphicsState.IntensityBlendTable.GetLookupTables(intensity);
         ImageDraw.Required(selection.ImageLibrary, index: 0).ShowBlended(x - 8, y, lockedSurface, table: lookupTable);
     }
@@ -89,7 +89,7 @@ public class Storm(CustomNode? owner) : Animation(owner)
     // The army that the storm hurts most, and null for a range without a target.
     public (MapCoordinate Target, StormDamageInfo Info)? GetBestTarget(PlayerId? player, int x, int y, int mapLevel, int range)
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         MapLevel level = engine.StrategicMap.MapContainer.MapLevels[mapLevel];
         MapCoordinate? target = null;
         StormDamageInfo info = default;

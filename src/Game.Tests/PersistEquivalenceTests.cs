@@ -255,11 +255,11 @@ public sealed partial class PersistEquivalenceTests
             // 15 fields report one tenth each, after the report at 0.
             Assert.Equal(16, streamMap.Reports.Count);
             Assert.Equal((MapProgressType.Loading, 150), streamMap.Reports[^1]);
-            Assert.Equal(15, fromImage.GetCount());
-            Assert.Equal(3, fromImage.GetField(3, 0).GetCount());
+            Assert.Equal(15, fromImage.Count);
+            Assert.Equal(3, fromImage.GetField(3, 0).Count);
             Assert.Same(fromImage.GetField(3, 0), fromImage.GetField(3, 0).GetChild(0)!.Owner);
             Assert.Same(fromImage, fromImage.GetField(1, 0).Owner);
-            Assert.Same(EngineFixture.Engine, fromImage.GetEngine());
+            Assert.Same(EngineFixture.Engine, fromImage.Engine);
             int streamSaved = streamMap.Reports.Count;
             byte[] rewritten = Image(viaReadWrite);
             EqualBytes(rewritten, Image(fromImage), label: $"{className} original read");
@@ -295,8 +295,8 @@ public sealed partial class PersistEquivalenceTests
             Load(viaReadWrite, image);
             TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: fromImage, Factory);
             Assert.Equal(streamMap.Reports, imageMap.Reports);
-            Assert.Equal(2, fromImage.GetCount());
-            Assert.Equal(0, fromImage.GetField(1, 0).GetCount());
+            Assert.Equal(2, fromImage.Count);
+            Assert.Equal(0, fromImage.GetField(1, 0).Count);
             EqualBytes(Image(viaReadWrite), Image(fromImage), label: "absent grid");
         }
         finally
@@ -322,8 +322,8 @@ public sealed partial class PersistEquivalenceTests
             {
                 Load(continued, image);
                 TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: continuedTree, Factory);
-                Assert.Equal(0, continued.GetField(1, 0).GetCount());
-                Assert.Equal(0, continuedTree.GetField(1, 0).GetCount());
+                Assert.Equal(0, continued.GetField(1, 0).Count);
+                Assert.Equal(0, continuedTree.GetField(1, 0).Count);
                 EqualBytes(Image(continued), Image(continuedTree), label: "dropped sprites");
             }
             finally
@@ -1315,8 +1315,8 @@ public sealed partial class PersistEquivalenceTests
             {
                 Load(continued, image);
                 TreeReader.Read(OriginalBackend.Read(image, classValue, s_schema, engine: "game"), objectValue: continuedTree, Factory);
-                Assert.Equal(0, continued.Enchantments.GetCount());
-                Assert.Equal(0, continuedTree.Enchantments.GetCount());
+                Assert.Equal(0, continued.Enchantments.Count);
+                Assert.Equal(0, continuedTree.Enchantments.Count);
                 EqualBytes(Image(continued), Image(continuedTree), label: "dropped child");
             }
             finally
@@ -1715,7 +1715,7 @@ public sealed partial class PersistEquivalenceTests
         Assert.Null(TreeWriter.Write(control, Factory, preview: true).Find("Items"));
         using ItemControl loaded = (ItemControl)Blank("ItemControl");
         TreeReader.Read(tree, objectValue: loaded, Factory, preview: true);
-        Assert.Equal(0, loaded.GetCount());
+        Assert.Equal(0, loaded.Count);
     }
 
     private static void RefusesOriginal(string className, EngineObject objectValue)

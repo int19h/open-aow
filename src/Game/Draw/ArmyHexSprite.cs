@@ -83,7 +83,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     public virtual void PlayersChangedAfterChildren() => UpdateFlagId();
 
     // Army.PAS:2740
-    public override bool GetSelected() => Army.Status.Contains(ArmyStatuses.Selected);
+    public override bool IsSelected => Army.Status.Contains(ArmyStatuses.Selected);
 
     // Army.PAS:3060. The water test reads the stored number, as Army.PAS:3063 does, so a field with no
     // terrain (-1) fails it and ValidTerrain decides.
@@ -140,7 +140,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
 
     public virtual void AddScannerIcon(ScannerIconQuery query, MapFieldVisit visit)
     {
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         if (visit.HexNumber == 0 && !Army.Status.Contains(ArmyStatuses.FullyConcealed) && (!engine.StrategicMap.FogEnabled || Owner.FogCount != 0))
         {
             if (Army.Player != PlayerId.Independent)
@@ -163,7 +163,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         if (visit.HexNumber == 0)
         {
             PlayerId? targetPlayer = player.NormalizeOptional();
-            if (PlayerIdExtensions.ToOriginal(Army.Player) == PlayerIdExtensions.ToOriginal(targetPlayer) || GetEngine().StrategicMap.Players.GetPlayers(Army.Player).DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
+            if (PlayerIdExtensions.ToOriginal(Army.Player) == PlayerIdExtensions.ToOriginal(targetPlayer) || Engine.StrategicMap.Players.GetPlayers(Army.Player).DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
             {
                 int visibilityRange = Army.VisibilityRange();
                 if (radius <= visibilityRange)
@@ -181,7 +181,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         if (visit.HexNumber == 0)
         {
             PlayerId? targetPlayer = player.NormalizeOptional();
-            if (PlayerIdExtensions.ToOriginal(Army.Player) == PlayerIdExtensions.ToOriginal(targetPlayer) || GetEngine().StrategicMap.Players.GetPlayers(Army.Player).DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
+            if (PlayerIdExtensions.ToOriginal(Army.Player) == PlayerIdExtensions.ToOriginal(targetPlayer) || Engine.StrategicMap.Players.GetPlayers(Army.Player).DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
             {
                 int trueVisionRange = Army.TrueVisionRange();
                 if (radius <= trueVisionRange)
@@ -213,7 +213,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             if (canSee)
             {
                 int trueVisionRange = Army.TrueVisionRange();
-                GetEngine().StrategicMap.UpdatePlayerSeen(Army.Player, visit.Field.HexX, visit.Field.HexY, mapLevel: visit.Field.HexLevel, sightRadius: radius, radius: trueVisionRange);
+                Engine.StrategicMap.UpdatePlayerSeen(Army.Player, visit.Field.HexX, visit.Field.HexY, mapLevel: visit.Field.HexLevel, sightRadius: radius, radius: trueVisionRange);
             }
         }
     }
@@ -328,7 +328,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                             : 2
             : 2
             : 0
-            : GetEngine().StrategicMap.Players.GetDiplomaticRelation(((MoveControl)info.Sender).Player, otherPlayer: Army.Player) == DiplomaticRelation.Alliance
+            : Engine.StrategicMap.Players.GetDiplomaticRelation(((MoveControl)info.Sender).Player, otherPlayer: Army.Player) == DiplomaticRelation.Alliance
                     ? info.MapField.OverlayType != OverlayType.Structure || info.MapField.FindNoneTransparentHexSprite(typeof(PlayerStructure)) is null ? 2 : 0
                     : 0
             : 1;
@@ -353,7 +353,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     private void ShowActivatedArmy()
     {
         Army.SetUpdateHandler(ArmyUpdated);
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         if (this == Owner.GetArmyHexSprite())
         {
             if (Army.Units.Count != 0)
@@ -398,13 +398,13 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     }
 
     // Army.PAS:2734
-    public override bool CanSelect(int pixelX, int pixelY) => !FogEnabled && GetEngine().StrategicMap.SeatedPlayer is not null && !Army.Status.Contains(ArmyStatuses.FullyConcealed) && base.CanSelect(pixelX, pixelY);
+    public override bool CanSelect(int pixelX, int pixelY) => !FogEnabled && Engine.StrategicMap.SeatedPlayer is not null && !Army.Status.Contains(ArmyStatuses.FullyConcealed) && base.CanSelect(pixelX, pixelY);
 
     // Army.PAS:2721
     public override void Select()
     {
         Army.Select();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (this != strategicMap.SelectedArmy.ArmyHexSprite)
         {
             strategicMap.SelectedArmy.SetArmyHexSprite(this);
@@ -416,7 +416,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     {
         base.Unselect();
         Army.Unselect();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (this == strategicMap.SelectedArmy.ArmyHexSprite)
         {
             strategicMap.SelectedArmy.SetArmyHexSprite(null);
@@ -424,7 +424,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     }
 
     // Army.PAS:2679
-    public override string EditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_armyText);
+    public override string EditName() => AbilityRules.TranslateResourceString(Engine, text: s_armyText);
 
     // Army.PAS:3140
     public override bool MoveTo(MapField field, int moveCost)
@@ -435,7 +435,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             oldField?.Visit<IArmyPresenceObserver>((observer, visit) => observer.ArmyMoving(this, destination: field, visit: visit));
 
             _ = base.MoveTo(field, moveCost);
-            GameEngine engine = GetEngine();
+            GameEngine engine = Engine;
             if (oldField is not null && (field.HexLevel != oldField.HexLevel || !ConnectingHex(oldField.HexX, oldField.HexY, field.HexX, field.HexY)))
             {
                 engine.StrategicMap.NotifyPlayerChanged(oldField.HexX, oldField.HexY, mapLevel: oldField.HexLevel);
@@ -480,7 +480,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     {
         if (PlayerIdExtensions.ToOriginal(Army.Player) > 0)
         {
-            FlagId = (byte)RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(Army.Player).PlayerRace);
+            FlagId = (byte)RaceNumber.ToOriginal(Engine.StrategicMap.Players.GetPlayers(Army.Player).PlayerRace);
             return;
         }
 
@@ -493,7 +493,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         sbyte[] resultCell = new sbyte[1];
         ref sbyte result = ref resultCell[0];
         result = (sbyte)base.MoveFirst(direction, instant);
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         switch (engine.Registry.GetMovementSpeed())
         {
             case GameSettings.MovementSpeed.Normal:
@@ -566,10 +566,10 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     public override int GetMoveSteps() => Moving() ? MoveSteps : base.GetMoveSteps();
 
     // Army.PAS:2667
-    public bool FogEnabled => GetEngine().StrategicMap.FogEnabled && Owner.FogCount == 0;
+    public bool FogEnabled => Engine.StrategicMap.FogEnabled && Owner.FogCount == 0;
 
     // Army.PAS:2673
-    public bool VisibleForSeatedPlayer() => (!GetEngine().StrategicMap.FogEnabled || Owner.FogCount != 0) && !Army.FullyConcealed;
+    public bool VisibleForSeatedPlayer() => (!Engine.StrategicMap.FogEnabled || Owner.FogCount != 0) && !Army.FullyConcealed;
 
     // Army.PAS:2745
     public void ArmyUpdated(object sender)
@@ -578,7 +578,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         {
             Owner.Visit<IArmyPresenceObserver>((observer, visit) => observer.ArmyChanged(this, visit: visit));
             UpdateUnitGraphicsResource();
-            FlagId = Army.Player != PlayerId.Independent ? (byte)RaceNumber.ToOriginal(GetEngine().StrategicMap.Players.GetPlayers(Army.Player).PlayerRace) : (byte)32;
+            FlagId = Army.Player != PlayerId.Independent ? (byte)RaceNumber.ToOriginal(Engine.StrategicMap.Players.GetPlayers(Army.Player).PlayerRace) : (byte)32;
         }
         else
         {
@@ -613,7 +613,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
 
         _unitIndex = (byte)unitIndex;
         SetUnitGraphicsResourceIndex(Army.Units.GetUnit(unitIndex).UnitGraphicsResourceIndex);
-        _unitYOffset = Army.Units.GetUnit(unitIndex).GetMoveTypes().Contains(MoveTypes.Flying) ? -8 : 0;
+        _unitYOffset = Army.Units.GetUnit(unitIndex).MoveTypes.Contains(MoveTypes.Flying) ? -8 : 0;
 
         Assert(UnitGraphicsResourceOrNull is not null, message: "", file: "Army.PAS", line: 3027);
     }
@@ -693,7 +693,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         {
             info.Overlays = UnitOverlayModes.None;
             info.Animation = UnitAnimation.None;
-            info.Frame = GetEngine().StrategicMap.Frame + ((x + y + y) >>> 4);
+            info.Frame = Engine.StrategicMap.Frame + ((x + y + y) >>> 4);
             info.Looped = true;
             _ = Army.Units.GetUnit(_unitIndex).Show(x - 16, y - 20, lockedSurface, info);
         }
@@ -706,7 +706,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     public bool Place(int x, int y, int mapLevel, ArmyPlaceModes mode)
     {
         bool result = false;
-        MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (!result && (walk.Radius == 0 || mode.Contains(ArmyPlaceModes.ScanArea)) && walk.Radius < 30)
         {
@@ -784,7 +784,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
     internal static bool MoveArmy(ArmyHexSprite armySprite, int selection, MovePath path, ArmyMoveModes mode, bool force)
     {
         bool moved = false;
-        if (force || !armySprite.GetEngine().StrategicMap.Players.GetPlayers(armySprite.Army.Player).GetBusy())
+        if (force || !armySprite.Engine.StrategicMap.Players.GetPlayers(armySprite.Army.Player).IsBusy)
         {
             if (path.Count > 1)
             {
@@ -795,7 +795,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                     PathStep stepForLevel = path[position];
                     PathStep stepForY = path[position];
                     PathStep stepForX = path[position];
-                    action = armySprite.GetEngine().StrategicMap.MapContainer.GetField(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel).GetMoveAction(armySprite.Army.Player);
+                    action = armySprite.Engine.StrategicMap.MapContainer.GetField(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel).GetMoveAction(armySprite.Army.Player);
                 }
                 else
                 {
@@ -804,13 +804,13 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
 
                 // A human attack into fog becomes a plain move. A CPU attack stays an attack. A driven
                 // human keeps the attack, the same action a CPU seat issues.
-                bool isHiddenAttack = action == MoveAction.Attack && !armySprite.GetEngine().Hooks.HandSeatToAI(armySprite.GetEngine().StrategicMap.Players.GetPlayers(armySprite.Army.Player).PlayerType);
+                bool isHiddenAttack = action == MoveAction.Attack && !armySprite.Engine.Hooks.HandSeatToAI(armySprite.Engine.StrategicMap.Players.GetPlayers(armySprite.Army.Player).PlayerType);
                 if (isHiddenAttack)
                 {
                     PathStep stepForLevel = path[0];
                     PathStep stepForY = path[0];
                     PathStep stepForX = path[0];
-                    isHiddenAttack = !armySprite.GetEngine().StrategicMap.VisibleForPlayer(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel, armySprite.Army.Player);
+                    isHiddenAttack = !armySprite.Engine.StrategicMap.VisibleForPlayer(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel, armySprite.Army.Player);
                 }
 
                 if (isHiddenAttack)
@@ -821,7 +821,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                 MoveArmyTokenEvent? move = CreateArmyMoveTokenEvent(armySprite, selection, path, action, mode);
                 if (move is not null)
                 {
-                    armySprite.GetEngine().StrategicMap.TokenManager.GetTokenControl(armySprite.Army.Player).AddEvent(move);
+                    armySprite.Engine.StrategicMap.TokenManager.GetTokenControl(armySprite.Army.Player).AddEvent(move);
                     moved = true;
                 }
             }
@@ -845,7 +845,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         _ = settings.MovePointTable;
         MovePointTable movePointTable = armySprite.Army.CreateMovePointTable(selection);
         settings.MovePointTable = movePointTable;
-        settings.GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+        settings.Engine.StrategicMap.MoveControl.ProcessMove(settings);
         return settings.Path.Count != 0 && MoveArmy(armySprite, selection, settings.Path, mode: ArmyMoveModes.None, force);
     }
 }

@@ -30,9 +30,9 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
         {
             while (true)
             {
-                StrategicMap strategicMap = GetEngine().StrategicMap;
+                StrategicMap strategicMap = Engine.StrategicMap;
                 int count = strategicMap.Players.Count;
-                if (!(PlayerIdExtensions.ToOriginal(_nextPlayer) < count && !Control.Player.GetBusy()))
+                if (!(PlayerIdExtensions.ToOriginal(_nextPlayer) < count && !Control.Player.IsBusy))
                 {
                     break;
                 }
@@ -56,7 +56,7 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                 }
             }
 
-            int playerCountAfterDiplomacy = GetEngine().StrategicMap.Players.Count;
+            int playerCountAfterDiplomacy = Engine.StrategicMap.Players.Count;
             return PlayerIdExtensions.ToOriginal(_nextPlayer) < playerCountAfterDiplomacy;
         }
         else
@@ -69,9 +69,9 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
     public DiplomaticAction? CreateDA(DiplomaticProposal action, PlayerId? target, int other, int minDays)
     {
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Control.Player.PlayerIndex);
-        DiplomaticAction? lastAction = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).DiplomaticActions.FindLastAction(action.ToFields().Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(playerNumber), target, otherPlayerNumber: other);
-        return lastAction is null || GetEngine().StrategicMap.Day - lastAction.Day >= minDays
-            ? GetEngine().StrategicMap.Players.GetPlayers(playerNumber).CreateDiplomaticAction(action, target, other: PlayerId.FromOriginal(other))
+        DiplomaticAction? lastAction = Engine.StrategicMap.Players.GetPlayers(playerNumber).DiplomaticActions.FindLastAction(action.ToFields().Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(playerNumber), target, otherPlayerNumber: other);
+        return lastAction is null || Engine.StrategicMap.Day - lastAction.Day >= minDays
+            ? Engine.StrategicMap.Players.GetPlayers(playerNumber).CreateDiplomaticAction(action, target, other: PlayerId.FromOriginal(other))
             : null;
     }
 
@@ -91,7 +91,7 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
         // No list holds the none value.
         PlayerId otherId = player ?? PlayerId.FromInt32(PlayerId.NoneValue);
         int index;
-        switch (GetEngine().StrategicMap.Players.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)(byte)source), otherPlayer: player))
+        switch (Engine.StrategicMap.Players.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)(byte)source), otherPlayer: player))
         {
             case DiplomaticRelation.Unknown:
                 if (idealPeace.IndexOf(otherId) != -1)
@@ -112,9 +112,9 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
             case DiplomaticRelation.Peace:
                 if (!Control.CanOfferPeace(player) && idealWar.IndexOf(otherId) != -1)
                 {
-                    StrategicMap strategicMap = GetEngine().StrategicMap;
-                    GetEngine().Random.Seed = strategicMap.InitialRandomSeed + strategicMap.Day + source;
-                    index = GetEngine().Random.Next(idealWar.Count);
+                    StrategicMap strategicMap = Engine.StrategicMap;
+                    Engine.Random.Seed = strategicMap.InitialRandomSeed + strategicMap.Day + source;
+                    index = Engine.Random.Next(idealWar.Count);
                     if (idealWar[index] == otherId)
                     {
                         action = CreateDA(new DeclareWar(), target: player, other: -1, minDays: -1);
@@ -124,9 +124,9 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                 {
                     if (Control.CanProposeAlliance(player))
                     {
-                        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
-                        GetEngine().Random.Seed = (engineStrategicMap.InitialRandomSeed + engineStrategicMap.Day + source) >>> 2;
-                        if (GetEngine().Random.Next(100) < 30)
+                        StrategicMap engineStrategicMap = Engine.StrategicMap;
+                        Engine.Random.Seed = (engineStrategicMap.InitialRandomSeed + engineStrategicMap.Day + source) >>> 2;
+                        if (Engine.Random.Next(100) < 30)
                         {
                             action = CreateDA(new ProposeAlliance(), target: player, other: -1, minDays: 10);
                         }
@@ -137,9 +137,9 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
             case DiplomaticRelation.Alliance:
                 if (!Control.CanOfferPeace(player) && idealWar.IndexOf(otherId) != -1)
                 {
-                    StrategicMap initialRandomSeedStrategicMap = GetEngine().StrategicMap;
-                    GetEngine().Random.Seed = initialRandomSeedStrategicMap.InitialRandomSeed + initialRandomSeedStrategicMap.Day + source + 1;
-                    index = GetEngine().Random.Next(idealWar.Count);
+                    StrategicMap initialRandomSeedStrategicMap = Engine.StrategicMap;
+                    Engine.Random.Seed = initialRandomSeedStrategicMap.InitialRandomSeed + initialRandomSeedStrategicMap.Day + source + 1;
+                    index = Engine.Random.Next(idealWar.Count);
                     if (idealWar[index] == otherId)
                     {
                         action = CreateDA(new BreakAlliance(), target: player, other: -1, minDays: -1);
@@ -158,11 +158,11 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                         candidate = idealPeace[i];
                         if (war.IndexOf(candidate) != -1 && Control.CanOfferPeace(candidate))
                         {
-                            action = GetEngine().StrategicMap.Players.GetPlayers(source).DiplomaticActions.FindLastAction(OfferPeace.Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(source), target: candidate, otherPlayerNumber: -1);
-                            if (action is null || GetEngine().StrategicMap.Day - action.Day > 12)
+                            action = Engine.StrategicMap.Players.GetPlayers(source).DiplomaticActions.FindLastAction(OfferPeace.Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(source), target: candidate, otherPlayerNumber: -1);
+                            if (action is null || Engine.StrategicMap.Day - action.Day > 12)
                             {
                                 score = -i;
-                                StrategicMap getDiplomaticRelationCountStrategicMap = GetEngine().StrategicMap;
+                                StrategicMap getDiplomaticRelationCountStrategicMap = Engine.StrategicMap;
                                 score -= getDiplomaticRelationCountStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Peace) * 5;
                                 score -= getDiplomaticRelationCountStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Alliance) * 10;
                                 candidates.Add(new PeaceCandidate(candidate, Score: score));
@@ -179,11 +179,11 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                             candidate = idealWar[j];
                             if (war.IndexOf(candidate) != -1)
                             {
-                                action = GetEngine().StrategicMap.Players.GetPlayers(source).DiplomaticActions.FindLastAction(OfferPeace.Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(source), target: candidate, otherPlayerNumber: -1);
-                                if (action is null || GetEngine().StrategicMap.Day - action.Day > 12)
+                                action = Engine.StrategicMap.Players.GetPlayers(source).DiplomaticActions.FindLastAction(OfferPeace.Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(source), target: candidate, otherPlayerNumber: -1);
+                                if (action is null || Engine.StrategicMap.Day - action.Day > 12)
                                 {
                                     score = j;
-                                    StrategicMap playersStrategicMap = GetEngine().StrategicMap;
+                                    StrategicMap playersStrategicMap = Engine.StrategicMap;
                                     score -= playersStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Peace) * 5;
                                     score -= playersStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Alliance) * 10;
                                     candidates.Add(new PeaceCandidate(candidate, Score: score));

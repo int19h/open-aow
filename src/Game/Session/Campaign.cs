@@ -145,7 +145,7 @@ public class Campaign : EngineObject
 
     // Diplomacy.pas:2413
     // The name takes the extension the host writes for a campaign save (own-formats.md 4.2).
-    public virtual string GetAutoSaveFileName(CampaignAutoSaveType auto) => GetEngine().StrategicMap.MapName + FileBoundary.WriteExtension(DocumentKind.CampaignSave);
+    public virtual string GetAutoSaveFileName(CampaignAutoSaveType auto) => Engine.StrategicMap.MapName + FileBoundary.WriteExtension(DocumentKind.CampaignSave);
 
     // Diplomacy.pas:2330
     public virtual void SelectNextScenario(int id) => NextScenarioId = id;
@@ -164,7 +164,7 @@ public class Campaign : EngineObject
     // Diplomacy.pas:2343
     public virtual void SetupScenario()
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         sbyte humanPlayerNumber = (sbyte)(strategicMap.Players.Count - 1);
         while (humanPlayerNumber > 1 && strategicMap.Players.GetPlayers(humanPlayerNumber).PlayerType != PlayerType.Human)
         {
@@ -172,34 +172,34 @@ public class Campaign : EngineObject
         }
 
         int level = 1 + (CompletedScenarios.Count / 4);
-        for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+        for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             if (playerNumber != humanPlayerNumber)
             {
-                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(GetEngine().GamePack.SpellControl.RegisteredSpells))
+                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(Engine.GamePack.SpellControl.RegisteredSpells))
                 {
                     SpellId spellId = SpellId.FromInt32(spellRow.Slot);
-                    Spell? spell = GetEngine().GamePack.SpellControl[spellId];
+                    Spell? spell = Engine.GamePack.SpellControl[spellId];
                     bool isLearnable = spell is not null && spell.SpellLevel <= level;
                     if (isLearnable)
                     {
                         // The test above found the spell. ValidateLeader gave the player a leader when the map started.
-                        int spherePicks = GetEngine().StrategicMap.Players.GetPlayers(playerNumber).Leader!.GetSpherePicks(spell!.MagicSphere);
+                        int spherePicks = Engine.StrategicMap.Players.GetPlayers(playerNumber).Leader!.GetSpherePicks(spell!.MagicSphere);
                         isLearnable = spell.SpellLevel <= spherePicks;
                     }
 
                     if (isLearnable)
                     {
-                        if (GetEngine().StrategicMap.Players.GetPlayers(playerNumber).MagicControl.Spells.IndexOf(spellId) == -1)
+                        if (Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl.Spells.IndexOf(spellId) == -1)
                         {
-                            GetEngine().StrategicMap.Players.GetPlayers(playerNumber).MagicControl.Spells.Add(spellId);
+                            Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl.Spells.Add(spellId);
                         }
                     }
                 }
             }
         }
 
-        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+        StrategicMap engineStrategicMap = Engine.StrategicMap;
         for (int playerNumber = 1, last = engineStrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             if (engineStrategicMap.Players.GetPlayers(playerNumber).PlayerType != PlayerType.Human && engineStrategicMap.Players.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)playerNumber), otherPlayer: PlayerId.FromOriginal(humanPlayerNumber)) != DiplomaticRelation.Alliance)
@@ -257,9 +257,9 @@ public class Campaign : EngineObject
         }
 
         engineStrategicMap.SetupPlayerControl(PlayMode, connection: PlayerConnectionType.Local);
-        for (int raceIndex = 0, last = GetEngine().StrategicMap.Races.Count - 1; raceIndex <= last; raceIndex++)
+        for (int raceIndex = 0, last = Engine.StrategicMap.Races.Count - 1; raceIndex <= last; raceIndex++)
         {
-            StrategicMap getRaceStrategicMap = GetEngine().StrategicMap;
+            StrategicMap getRaceStrategicMap = Engine.StrategicMap;
             if (getRaceStrategicMap.Races.FindRace(raceIndex) is not null)
             {
                 Race? race = getRaceStrategicMap.Races.FindRace(raceIndex);
@@ -267,7 +267,7 @@ public class Campaign : EngineObject
                 {
                     for (int otherRaceIndex = 0; otherRaceIndex <= 11; otherRaceIndex++)
                     {
-                        if (((RaceHistory.IndexOf((byte)otherRaceIndex) != -1 || otherRaceIndex == GetEngine().StrategicMap.Players.GetPlayers(humanPlayerNumber).PlayerRace) && GetEngine().StrategicMap.Players.GetPlayers(humanPlayerNumber).PlayerRace == raceIndex) || ((RaceHistory.IndexOf((byte)raceIndex) != -1 || GetEngine().StrategicMap.Players.GetPlayers(humanPlayerNumber).PlayerRace == raceIndex) && otherRaceIndex == GetEngine().StrategicMap.Players.GetPlayers(humanPlayerNumber).PlayerRace))
+                        if (((RaceHistory.IndexOf((byte)otherRaceIndex) != -1 || otherRaceIndex == Engine.StrategicMap.Players.GetPlayers(humanPlayerNumber).PlayerRace) && Engine.StrategicMap.Players.GetPlayers(humanPlayerNumber).PlayerRace == raceIndex) || ((RaceHistory.IndexOf((byte)raceIndex) != -1 || Engine.StrategicMap.Players.GetPlayers(humanPlayerNumber).PlayerRace == raceIndex) && otherRaceIndex == Engine.StrategicMap.Players.GetPlayers(humanPlayerNumber).PlayerRace))
                         {
                             // A race with no relation row (race index outside 0 to 11) reads the stored default, as TByteList.Get does.
                             int relation = race.DefaultRelations.ItemOrDefault(otherRaceIndex, defaultValue: race.DefaultRelationsDefault);
@@ -297,7 +297,7 @@ public class Campaign : EngineObject
             }
         }
 
-        StrategicMap alliedVictoryStrategicMap = GetEngine().StrategicMap;
+        StrategicMap alliedVictoryStrategicMap = Engine.StrategicMap;
         alliedVictoryStrategicMap.AlliedVictory = alliedVictoryStrategicMap.CampaignSettings.AlliedVictory;
         TransferSettings.ExecuteSelection();
         ScenarioStarted = true;
@@ -310,7 +310,7 @@ public class Campaign : EngineObject
         CompletedScenarios.Add(CurrentScenarioId ?? StoredNoScenario);
         TransferSettings.Retrieve();
         Map = null;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         sbyte humanPlayerNumber = (sbyte)(strategicMap.Players.Count - 1);
         while (humanPlayerNumber > 1 && strategicMap.Players.GetPlayers(humanPlayerNumber).PlayerType != PlayerType.Human)
         {
@@ -320,7 +320,7 @@ public class Campaign : EngineObject
         Player? humanPlayer = strategicMap.Players.GetPlayers(humanPlayerNumber);
         if (RaceHistory.IndexOf((byte)RaceNumber.ToOriginal(humanPlayer.PlayerRace)) == -1)
         {
-            Player? humanPlayerForHistory = GetEngine().StrategicMap.Players.GetPlayers(humanPlayerNumber);
+            Player? humanPlayerForHistory = Engine.StrategicMap.Players.GetPlayers(humanPlayerNumber);
             RaceHistory.Add(RaceNumber.ToOriginal(humanPlayerForHistory.PlayerRace).TruncateToByte());
         }
 
@@ -329,13 +329,13 @@ public class Campaign : EngineObject
         string fileName = GetAutoSaveFileName(CampaignAutoSaveType.ScenarioFinished);
         try
         {
-            GetEngine().SaveCampaign($"{GetEngine().StartupDirectory}Save\\{fileName}");
+            Engine.SaveCampaign($"{Engine.StartupDirectory}Save\\{fileName}");
         }
         catch (Exception error)
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.CouldNotSaveFormat), arguments: [fileName]);
-            GetEngine().StrategicMap.ShowWarning(format);
+            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [fileName]);
+            Engine.StrategicMap.ShowWarning(format);
         }
     }
 

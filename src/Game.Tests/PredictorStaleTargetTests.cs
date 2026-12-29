@@ -140,7 +140,7 @@ public sealed class PredictorStaleTargetTests
 
         public override int GetHitPoints() => HitPointsValue;
 
-        public override int GetHits() => HitPointsValue;
+        public override int Hits => HitPointsValue;
 
         public override int GetAttack() => 5;
 

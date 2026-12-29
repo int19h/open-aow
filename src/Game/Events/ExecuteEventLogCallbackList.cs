@@ -22,7 +22,7 @@ public sealed class ExecuteEventLogCallbackList
     }
 
     // EventLog.pas:295
-    public int GetCount() => _list.Count;
+    public int Count => _list.Count;
 
     // EventLog.pas:300
     public ref ExecuteEventLogInfo GetItem(int index) => ref CollectionsMarshal.AsSpan(_list)[index];

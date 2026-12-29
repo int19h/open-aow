@@ -433,12 +433,12 @@ public sealed class MapSlotTeardownTests : IDisposable
         using Cleanup unregister = new(() => Engine.UnregisterEngineClasses(tactical));
         OpenSite site = board.PlaceSite(x: 0, y: 0);
         EventLogbook logbook = board.Map.Players.GetPlayers(PlayerId.Player1).EventLogbook;
-        int loggedCount = logbook.GetCount();
+        int loggedCount = logbook.Count;
 
         Assert.True(site.ExecuteSearch(CombatType.Tactical));
 
         Assert.Null(board.Map.Combat);
-        Assert.Equal(loggedCount + 1, logbook.GetCount());
+        Assert.Equal(loggedCount + 1, logbook.Count);
         CombatEventLog log = Assert.IsType<CombatEventLog>(logbook[loggedCount]);
         Assert.StartsWith("site ", log.Logbook.FinalData.Header, comparisonType: StringComparison.Ordinal);
     }
@@ -457,7 +457,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         site.IsFailing = true;
         Assert.Equal("setup failed", Assert.Throws<InvalidOperationException>(() => site.ExecuteSearch(combatType)).Message);
         Assert.Null(board.Map.Combat);
-        _ = Assert.Single(site.GetDefenders().Units);
+        _ = Assert.Single(site.Defenders.Units);
 
         site.IsFailing = false;
         Assert.True(site.ExecuteSearch(combatType));
@@ -757,17 +757,17 @@ public sealed class MapSlotTeardownTests : IDisposable
     {
         public override int Moves => 40;
 
-        public override int GetMovePoints() => 40;
+        public override int MovePoints => 40;
 
         public override int GetHitPoints() => 16;
 
-        public override int GetHits() => 16;
+        public override int Hits => 16;
 
         public override int GetAttack() => 5;
 
         public override int GetDamage() => 5;
 
-        public override MoveTypes GetMoveTypes() => MoveTypes.Walking;
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
@@ -859,7 +859,7 @@ public sealed class MapSlotTeardownTests : IDisposable
             site.SetResource(resource);
             site.SetOwnerWithoutNotify(field);
             _ = field.AddHexSprite(site, hexNumber: 0);
-            DefendersArmy defenders = site.GetDefenders();
+            DefendersArmy defenders = site.Defenders;
             defenders.SetPlayer(PlayerId.Player2);
             Assert.True(defenders.AddUnit(new FixedTroop(owner: null) { Holder = Engine }));
             return site;
@@ -886,7 +886,7 @@ public sealed class MapSlotTeardownTests : IDisposable
             Assert.Equal(PlayerStatus.Terminated, loser.Status);
             EventLogbook book = loser.EventLogbook;
             bool recorded = false;
-            for (int i = 0; i < book.GetCount(); i++)
+            for (int i = 0; i < book.Count; i++)
             {
                 if (book[i] is GameOverEventLog)
                 {

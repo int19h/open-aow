@@ -13,7 +13,7 @@ public class FlamingArrow : CombatSpell
     // CombatSpells.pas:1603
     public FlamingArrow(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FlamingArrow)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_flamingArrowText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_flamingArrowText);
         CombatInfo = CombatInfo with
         {
             Attack = 8,

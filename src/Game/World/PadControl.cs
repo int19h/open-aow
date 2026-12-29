@@ -18,7 +18,7 @@ public sealed class PadControl : ControlStyleObject
     {
         TerrainTypes = [];
         PadResources = [];
-        SetControlStyle(ControlStyles.FixedChild);
+        ControlStyle = ControlStyles.FixedChild;
     }
 
     // MoveT.PAS:3629
@@ -61,7 +61,7 @@ public sealed class PadControl : ControlStyleObject
         if (resource is not null)
         {
             ImageLibraryTerrainMapObject pad = resource.CreateResourceUser<ImageLibraryTerrainMapObject>();
-            result = pad.CanPlace(GetEngine().StrategicMap.MapContainer, x, y, mapLevel);
+            result = pad.CanPlace(Engine.StrategicMap.MapContainer, x, y, mapLevel);
             pad.Dispose();
         }
         else
@@ -76,6 +76,6 @@ public sealed class PadControl : ControlStyleObject
     public ImageLibraryTerrainMapObject? PlacePad(int x, int y, int mapLevel, int padSize)
     {
         MapObjectResource? resource = GetPadResource(padSize);
-        return resource?.PlaceResourceUser<ImageLibraryTerrainMapObject>(GetEngine().StrategicMap, x, y, mapLevel);
+        return resource?.PlaceResourceUser<ImageLibraryTerrainMapObject>(Engine.StrategicMap, x, y, mapLevel);
     }
 }

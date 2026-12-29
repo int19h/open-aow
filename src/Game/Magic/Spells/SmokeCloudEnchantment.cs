@@ -24,7 +24,7 @@ public class SmokeCloudEnchantment : GlobalEnchantment
     }
 
     // SmokeCloud.pas:102
-    public override string GetName() => GetEngine().GamePack.SpellControl[SpellId.SmokeCloud].SpellName;
+    public override string GetName() => Engine.GamePack.SpellControl[SpellId.SmokeCloud].SpellName;
 
     // SmokeCloud.pas:156
     public override bool VisibleForPlayer(PlayerId? player)
@@ -35,7 +35,7 @@ public class SmokeCloudEnchantment : GlobalEnchantment
         HexNumberWalkData walk = new(hexX, hexY, radius: 0);
         while (!result && walk.Radius <= 3)
         {
-            result = GetEngine().StrategicMap.VisibleForPlayer(walk.X, walk.Y, Cloud.HexLevel, player);
+            result = Engine.StrategicMap.VisibleForPlayer(walk.X, walk.Y, Cloud.HexLevel, player);
             walk.Advance();
         }
 

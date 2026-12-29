@@ -54,7 +54,7 @@ public class UnitSpellTokenEvent : SpellTokenEvent
     public override bool Validate(Hero source)
     {
         bool result = base.Validate(source);
-        MapCoordinate sourceLocation = source.GetLocation();
+        MapCoordinate sourceLocation = source.Location;
         int x = sourceLocation.X;
         int y = sourceLocation.Y;
         _ = sourceLocation.MapLevel;
@@ -63,17 +63,17 @@ public class UnitSpellTokenEvent : SpellTokenEvent
         {
             index -= 1;
             int unitId = TargetUnitIds[index];
-            Troop? target = GetEngine().StrategicMap.UnitControl.FindUnit(unitId);
+            Troop? target = Engine.StrategicMap.UnitControl.FindUnit(unitId);
             if (target is not null)
             {
-                MapCoordinate targetLocation = target.GetLocation();
+                MapCoordinate targetLocation = target.Location;
                 int targetX = targetLocation.X;
                 int targetY = targetLocation.Y;
                 _ = targetLocation.MapLevel;
                 result = target.GetHitPoints() != 0 && (byte)PlayerIdExtensions.ToOriginal(target.Player) == (byte)PlayerIdExtensions.ToOriginal(TargetPlayer);
                 if (result)
                 {
-                    GamePack gamePack = GetEngine().GamePack;
+                    GamePack gamePack = Engine.GamePack;
                     if (gamePack.SpellControl.GetSpell<UnitSpell>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).TargetRange != -1)
                     {
                         result = HexGeometry.DeltaHexToRadius(x, y, targetX, targetY) <= gamePack.SpellControl.GetSpell<UnitSpell>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).TargetRange;
@@ -95,20 +95,20 @@ public class UnitSpellTokenEvent : SpellTokenEvent
     public override bool Process(Troop source, int executeCount)
     {
         _ = base.Process(source, executeCount);
-        if (_targetUnits.GetCount() != 0)
+        if (_targetUnits.Count != 0)
         {
-            MapCoordinate location = _targetUnits.GetUnit(0).GetLocation();
+            MapCoordinate location = _targetUnits.GetUnit(0).Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
-            GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].PlayDefaultCastEffects(source.Player, x, y, mapLevel: mapLevel.TruncateToSByte());
-            for (int i = 0, last = _targetUnits.GetCount() - 1; i <= last; i++)
+            Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].PlayDefaultCastEffects(source.Player, x, y, mapLevel: mapLevel.TruncateToSByte());
+            for (int i = 0, last = _targetUnits.Count - 1; i <= last; i++)
             {
                 Troop? target = _targetUnits.GetUnit(i);
                 using Troop.OperationPin pin = target.PinOperation();
-                if (GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).ExecuteSpell(source, target, mana: EventMana, data: SpellData))
+                if (Engine.GamePack.SpellControl.GetSpell<UnitSpell>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).ExecuteSpell(source, target, mana: EventMana, data: SpellData))
                 {
-                    GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
+                    Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
                     target.Changed();
                 }
             }
@@ -124,7 +124,7 @@ public class UnitSpellTokenEvent : SpellTokenEvent
         EventPlayerIndex = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player));
         EventSourceId = source.UnitId;
         EventMana = mana;
-        if (targets is not null && targets.GetCount() != 0)
+        if (targets is not null && targets.Count != 0)
         {
             TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(targets.GetUnit(0).Player));
             TargetUnitIds.AddRange(targets.Select(static troop => troop.UnitId));

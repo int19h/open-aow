@@ -12,7 +12,7 @@ public class Disjunction : Spell
     // GlobalSpells.pas:931
     public Disjunction(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Disjunction)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_disjunctionText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_disjunctionText);
         SpellType = SpellType.Global;
         BaseManaCost = 0;
         SpellLevel = 2;
@@ -23,17 +23,17 @@ public class Disjunction : Spell
     public override Verdict CanActivate(Troop source)
     {
         int count = 0;
-        for (int i = 0, last = GetEngine().StrategicMap.GlobalMagicControl.Enchantments.Count - 1; i <= last; i++)
+        for (int i = 0, last = Engine.StrategicMap.GlobalMagicControl.Enchantments.Count - 1; i <= last; i++)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
-            if (strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).PlayerIndex != source.Player && strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).VisibleForPlayer(source.Player) && GetEngine().StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).CanDispel(source.Player).IsAllowed)
+            StrategicMap strategicMap = Engine.StrategicMap;
+            if (strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).PlayerIndex != source.Player && strategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).VisibleForPlayer(source.Player) && Engine.StrategicMap.GlobalMagicControl.Enchantments.GetEnchantments(i).CanDispel(source.Player).IsAllowed)
             {
                 count += 1;
             }
         }
 
         return count == 0
-            ? new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_noGlobalOpponentEnchantmentsActiveText))
+            ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_noGlobalOpponentEnchantmentsActiveText))
             : Verdict.Allow;
     }
 
@@ -48,7 +48,7 @@ public class Disjunction : Spell
                 CasterSpellId = SpellId,
                 CasterUnit = source,
             };
-            GetEngine().LocalInput.ChooseSpellTargets(caster);
+            Engine.LocalInput.ChooseSpellTargets(caster);
             return true;
         }
         else

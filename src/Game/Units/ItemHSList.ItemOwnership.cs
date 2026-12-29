@@ -14,9 +14,9 @@ public sealed partial class ItemHSList
 
     private ItemHexSprite? SpriteOrNull => Sprite;
 
-    public override GameEngine GetEngine() => SpriteOrNull is not null ? Sprite.GetEngine() : base.GetEngine();
+    public override GameEngine Engine => SpriteOrNull is not null ? Sprite.Engine : base.Engine;
 
-    public override MapCoordinate GetLocation() => new(
+    public override MapCoordinate Location => new(
         Sprite.HexX,
         Sprite.HexY,
         Sprite.HexLevel);

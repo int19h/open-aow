@@ -21,14 +21,14 @@ public class CosmagicSurgerySpellCaster(CustomNode? owner) : SpellCaster(owner)
     // UnitSpells.pas:875
     public override bool Cast()
     {
-        GetEngine().GamePack.SpellControl.GetSpell<UnitSpell>(SpellId.CosmagicSurgery).ResetTargetSelection();
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        Engine.GamePack.SpellControl.GetSpell<UnitSpell>(SpellId.CosmagicSurgery).ResetTargetSelection();
+        StrategicMap strategicMap = Engine.StrategicMap;
         // CanCast refuses a caster and a target that left the game.
-        if (Source is { } source && Target is { } target && CanCast().IsAllowed && !strategicMap.Players.GetPlayers(source.Player).GetBusy())
+        if (Source is { } source && Target is { } target && CanCast().IsAllowed && !strategicMap.Players.GetPlayers(source.Player).IsBusy)
         {
             UnitSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            Spell? spell = GetEngine().GamePack.SpellControl[SpellId.CosmagicSurgery];
-            tokenEvent.Initialize(CasterSpellId, source, targets: null, mana: spell.GetCastingManaWithOriginalSlip());
+            Spell? spell = Engine.GamePack.SpellControl[SpellId.CosmagicSurgery];
+            tokenEvent.Initialize(CasterSpellId, source, targets: null, mana: spell.CastingManaWithOriginalSlip);
             tokenEvent.TargetUnitIds.Add(target.UnitId);
             tokenEvent.SpellData[0] = FaceIndex;
             tokenEvent.TargetPlayer = PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(target.Player));

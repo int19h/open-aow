@@ -21,7 +21,7 @@ public class TownGate : CityTargetSpell
     // CitySpells.pas:421
     public TownGate(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.TownGate)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_townGateText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_townGateText);
         CityTargetMode = CityTargetModes.Own | CityTargetModes.SkipSource;
         BaseManaCost = 5;
         SpellLevel = 3;
@@ -33,13 +33,13 @@ public class TownGate : CityTargetSpell
     {
         // TownGate.CreateTokenEvent constructs TownGateTokenEvent.
         TownGateTokenEvent townGateEvent = (TownGateTokenEvent)tokenEvent;
-        MapCoordinate location = source.GetLocation();
+        MapCoordinate location = source.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         // The validation of the event found the army by this id.
         (ArmyHexSprite armyHexSprite, int selection) = townGateEvent.ArmyId!.RetrieveArmy()!.Value;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         MapField field = strategicMap.MapContainer.GetFieldMapCoordinate(townGateEvent.TeleportLocation);
         armyHexSprite.Army.ResetDestinationPosition();
         if (strategicMap.SelectedArmy.ArmyHexSprite == armyHexSprite)
@@ -57,7 +57,7 @@ public class TownGate : CityTargetSpell
             {
                 newArmyHexSprite.Army.SetPlayer(armyHexSprite.Army.Player);
                 _ = newArmyHexSprite.Army.AddUnitSelection(armyHexSprite.Army.Units, selection);
-                _ = GetEngine().StrategicMap.PlaceHex(newArmyHexSprite, townGateEvent.TeleportLocation.X, townGateEvent.TeleportLocation.Y, mapLevel: townGateEvent.TeleportLocation.MapLevel);
+                _ = Engine.StrategicMap.PlaceHex(newArmyHexSprite, townGateEvent.TeleportLocation.X, townGateEvent.TeleportLocation.Y, mapLevel: townGateEvent.TeleportLocation.MapLevel);
             }
             catch
             {
@@ -78,13 +78,13 @@ public class TownGate : CityTargetSpell
             }
         }
 
-        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+        StrategicMap engineStrategicMap = Engine.StrategicMap;
         bool showSource = engineStrategicMap.SeatedPlayer == source.Player || engineStrategicMap.Visible(x, y, mapLevel: mapLevel, radius: 0);
         bool showTarget = engineStrategicMap.SeatedPlayer == source.Player || engineStrategicMap.Visible(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 0);
         ImageSequenceAnimation animation;
         if (showSource)
         {
-            GamePack gamePack = GetEngine().GamePack;
+            GamePack gamePack = Engine.GamePack;
             if (gamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
             {
                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
@@ -95,32 +95,32 @@ public class TownGate : CityTargetSpell
 
         if (showTarget)
         {
-            GamePack engineGamePack = GetEngine().GamePack;
+            GamePack engineGamePack = Engine.GamePack;
             if (engineGamePack.SpellControl[SpellId].CastImages.GetImageSequence(0) is not null)
             {
                 animation = new ImageSequenceAnimation(null) { Holder = CreationHolder() };
                 animation.SetImageSequence(engineGamePack.SpellControl[SpellId].CastImages.ImageSequences[0]);
-                _ = GetEngine().StrategicMap.PlaceHex(animation, field.HexX, field.HexY, mapLevel: field.HexLevel);
+                _ = Engine.StrategicMap.PlaceHex(animation, field.HexX, field.HexY, mapLevel: field.HexLevel);
             }
         }
 
-        StrategicMap centerViewToStrategicMap = GetEngine().StrategicMap;
+        StrategicMap centerViewToStrategicMap = Engine.StrategicMap;
         if (centerViewToStrategicMap.SeatedPlayer == source.Player)
         {
             centerViewToStrategicMap.CenterViewTo(field.HexX, field.HexY, field.HexLevel);
         }
         else
         {
-            if (!GetEngine().StrategicMap.ValidateObservation(source.Player, field.HexX, field.HexY, field.HexLevel, radius: 0))
+            if (!Engine.StrategicMap.ValidateObservation(source.Player, field.HexX, field.HexY, field.HexLevel, radius: 0))
             {
-                _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+                _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
             }
         }
 
-        StrategicMap watchingStrategicMap = GetEngine().StrategicMap;
+        StrategicMap watchingStrategicMap = Engine.StrategicMap;
         if (watchingStrategicMap.SeatedPlayer == source.Player || watchingStrategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0) || watchingStrategicMap.Watching(field.HexX, field.HexY, mapLevel: field.HexLevel, radius: 0))
         {
-            _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(0);
+            _ = Engine.GamePack.SpellControl[SpellId].CastSounds.Play(0);
         }
 
         CastingDone(source, mana: tokenEvent.EventMana);
@@ -152,7 +152,7 @@ public class TownGate : CityTargetSpell
 
             // The army of a unit that casts on the map has its sprite there.
             ArmyHexSprite armyHexSprite = armyOwner.GetArmyHexSprite()!;
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             int selection = armyHexSprite.Army.Player == strategicMap.SeatedPlayer && strategicMap.SelectedArmy.ArmyHexSprite == armyHexSprite
                 ? strategicMap.SelectedArmy.Selection
                 : 255;
@@ -195,7 +195,7 @@ public class TownGate : CityTargetSpell
     // CitySpells.pas:432
     public bool ValidTeleportLocation(ArmyHexSprite armyHexSprite, int selection, int x, int y, int mapLevel)
     {
-        MapField field = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel);
+        MapField field = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         bool result = field.GetPlayer() is null || field.GetPlayer() == armyHexSprite.Army.Player;
 
         if (result)

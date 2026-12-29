@@ -20,7 +20,7 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     public WaterMasteryEnchantment(CustomNode? owner, EngineObject holder) : base(owner)
     {
         Holder = holder;
-        Name = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.WaterMasteryText);
+        Name = AbilityRules.TranslateResourceString(Engine, text: GameText.WaterMasteryText);
         EnchantmentType = GlobalEnchantmentType.None;
         DispelMana = 175;
     }
@@ -32,12 +32,12 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     public override bool Deactivate(PlayerId? player)
     {
         _ = base.Deactivate(player);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
         strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments & ~PlayerEnchantmentTypes.WaterMastery);
         strategicMap.UpdateVisibility();
         // { Original uses Fire for Water Mastery. }
-        GetEngine().StrategicMap.GlobalMagicControl.DecrementDoubleSphereManaCount(MagicSphere.Fire);
+        Engine.StrategicMap.GlobalMagicControl.DecrementDoubleSphereManaCount(MagicSphere.Fire);
         return true;
     }
 
@@ -45,8 +45,8 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     public override Verdict CanActivate(PlayerId? player)
     {
         Verdict verdict = base.CanActivate(player);
-        return verdict.IsAllowed && GetEngine().StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
+        return verdict.IsAllowed && Engine.StrategicMap.Players.GetPlayers(player).MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.WaterMastery)
+            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [GetName()]))
             : verdict;
     }
 
@@ -54,12 +54,12 @@ public class WaterMasteryEnchantment : GlobalEnchantment
     public override bool Activate(PlayerId? player)
     {
         _ = base.Activate(player);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         Player playerLocal = strategicMap.Players.GetPlayers(PlayerIndex);
         strategicMap.Players.GetPlayers(PlayerIndex).MagicControl.SetActiveEnchantments(playerLocal.MagicControl.ActiveEnchantments | PlayerEnchantmentTypes.WaterMastery);
         strategicMap.UpdateVisibility();
         // { Original uses Fire for Water Mastery. }
-        GetEngine().StrategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(MagicSphere.Fire);
+        Engine.StrategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(MagicSphere.Fire);
         return true;
     }
 }

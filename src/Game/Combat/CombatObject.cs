@@ -153,7 +153,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     }
 
     // Combat.pas:5633
-    public virtual bool GetEnabled() => ((CombatObjectStatuses.Destroyed | CombatObjectStatuses.Fled) & Status) == CombatObjectStatuses.None;
+    public virtual bool IsEnabled => ((CombatObjectStatuses.Destroyed | CombatObjectStatuses.Fled) & Status) == CombatObjectStatuses.None;
 
     // Combat.pas:5706
     public virtual bool GetLocked() => false;
@@ -201,13 +201,13 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     public virtual int GetDamage() => 0;
 
     // Combat.pas:5749
-    public virtual DamageTypes GetImmunityTypes() => DamageTypes.None;
+    public virtual DamageTypes ImmunityTypes => DamageTypes.None;
 
     // Combat.pas:5752
-    public virtual DamageTypes GetProtectionTypes() => DamageTypes.None;
+    public virtual DamageTypes ProtectionTypes => DamageTypes.None;
 
     // Combat.pas:5758
-    public virtual int GetHits() => 0;
+    public virtual int Hits => 0;
 
     // Combat.pas:5764
     public virtual int HitPoints => 0;
@@ -372,7 +372,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     private int DoDamageCore(CombatObject? target, int damage, bool allowRetiredTarget)
     {
         int result;
-        bool canDamage = target is not null && (target.GetEnabled()
+        bool canDamage = target is not null && (target.IsEnabled
             || (allowRetiredTarget && target is CombatUnit targetUnit && targetUnit.IsDamageableDispelledSummon()));
         if (damage != 0 && canDamage)
         {
@@ -399,10 +399,10 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     public virtual DamageType GetOptimalDamageType(DamageTypes types)
     {
         DamageType result = DamageType.NonSpecific;
-        DamageTypes available = types & ~GetImmunityTypes();
+        DamageTypes available = types & ~ImmunityTypes;
         if (available != DamageTypes.None)
         {
-            DamageTypes protection = GetProtectionTypes();
+            DamageTypes protection = ProtectionTypes;
             if (protection == DamageTypes.None || (available & ~protection) == DamageTypes.None)
             {
                 while (!available.Contains(result.ToFlag()))
@@ -426,12 +426,12 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     public virtual int ExecuteDamageRole(int attack, int damage, DamageTypes damageTypes)
     {
         int result = 0;
-        DamageTypes types = damageTypes & ~GetImmunityTypes();
+        DamageTypes types = damageTypes & ~ImmunityTypes;
         if (types != DamageTypes.None)
         {
             int netAttack = attack - GetDefense();
-            result = AbilityRules.ExecuteDamageRole(damage, attackDefense: netAttack, engine: GetEngine());
-            if ((types & ~GetProtectionTypes()) == DamageTypes.None)
+            result = AbilityRules.ExecuteDamageRole(damage, attackDefense: netAttack, engine: Engine);
+            if ((types & ~ProtectionTypes) == DamageTypes.None)
             {
                 return (result + 1) / 2;
             }
@@ -444,13 +444,13 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     public virtual int ExecuteDamageRole(int attack, int damage, DamageTypes damageTypes, int damageMode)
     {
         int result = 0;
-        DamageTypes types = damageTypes & ~GetImmunityTypes();
+        DamageTypes types = damageTypes & ~ImmunityTypes;
         if (types != DamageTypes.None)
         {
             int netAttack = damageMode == 1 ? attack - GetResistance() : attack - GetDefense();
 
-            result = AbilityRules.ExecuteDamageRole(damage, attackDefense: netAttack, engine: GetEngine());
-            if ((types & ~GetProtectionTypes()) == DamageTypes.None)
+            result = AbilityRules.ExecuteDamageRole(damage, attackDefense: netAttack, engine: Engine);
+            if ((types & ~ProtectionTypes) == DamageTypes.None)
             {
                 return (result + 1) / 2;
             }
@@ -628,7 +628,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     public CombatSideIndex OpponentSide => CombatPlayer is { } id ? (CombatSideIndex)(Combat.CombatData.Players.GetPlayers(id).SideIndex ^ 1) : CombatSideIndex.Neutral;
 
     // Combat.pas:5797
-    public PlayerId? GetPlayer() => CombatPlayer is { } id ? Combat.CombatData.Players.GetPlayers(id).Player : null;
+    public PlayerId? Player => CombatPlayer is { } id ? Combat.CombatData.Players.GetPlayers(id).Player : null;
 
     // Combat.pas:5805
     public sbyte PlayerIndependentRelation => CombatPlayer is { } id ? (sbyte)Combat.CombatData.Players.GetPlayers(id).IndependentRelation : (sbyte)-1;
@@ -636,7 +636,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
     internal static DamageTypes MeleeDamageTypes(CombatObject source)
     {
         return source is CombatUnit sourceUnit
-            ? source.GetEngine().GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(sourceUnit.Troop)
+            ? source.Engine.GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(sourceUnit.Troop)
             : DamageTypes.None;
     }
 
@@ -679,7 +679,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
                 damage = (damage + 3).TruncateToSByte();
             }
 
-            return AbilityRules.StatisticsToLimitedDamageValue(attack, damage, damageTypes: types, maximum: target.HitPoints, defense: target.GetDefense(), resistance: target.GetResistance(), immunityTypes: target.GetImmunityTypes(), protectionTypes: target.GetProtectionTypes());
+            return AbilityRules.StatisticsToLimitedDamageValue(attack, damage, damageTypes: types, maximum: target.HitPoints, defense: target.GetDefense(), resistance: target.GetResistance(), immunityTypes: target.ImmunityTypes, protectionTypes: target.ProtectionTypes);
         }
         else
         {

@@ -44,19 +44,19 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
         if (message.HexNumber == 0 && message.TryGetTerrain() is { } terrain && GetTerrain(0).Value != terrain)
         {
             int classId = base.Resource.EngineClass.ClassId;
-            MapObjectResource? replacement = GetEngine().GamePack.HexControl.GetRandomResource(terrainType: message.TryGetTerrain(), classId);
+            MapObjectResource? replacement = Engine.GamePack.HexControl.GetRandomResource(terrainType: message.TryGetTerrain(), classId);
             if (replacement is not null)
             {
                 SetResource(replacement);
                 UpdateTransitions();
-                GetEngine().StrategicMap.InvalidateStaticScene(Owner.HexX, Owner.HexY, Owner.HexLevel);
+                Engine.StrategicMap.InvalidateStaticScene(Owner.HexX, Owner.HexY, Owner.HexLevel);
             }
             else
             {
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
+                _ = base.Resource.Engine.GamePack.HexControl.Place(Engine.StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
             }
         }
     }
@@ -71,14 +71,14 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
+                _ = base.Resource.Engine.GamePack.HexControl.Place(Engine.StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: message.TryGetTerrain());
             }
             else
             {
                 int hexLevel = HexLevel;
                 int hexY = HexY;
                 int hexX = HexX;
-                _ = base.Resource.Engine.GamePack.HexControl.Place(GetEngine().StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: TerrainType.Water);
+                _ = base.Resource.Engine.GamePack.HexControl.Place(Engine.StrategicMap.MapContainer, hexX, hexY, mapLevel: hexLevel, terrainType: TerrainType.Water);
             }
         }
     }

@@ -256,7 +256,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // after them.
     public virtual NodeWalk AttachToEngineBeforeChildren(GameEngine engine)
     {
-        Engine = engine;
+        EngineOrNull = engine;
         return NodeWalk.Continue;
     }
 
@@ -403,10 +403,13 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public virtual void ChangeViewTo(int pixelX, int pixelY, int mapLevel) => _changeView?.Invoke(pixelX, pixelY, mapLevel);
 
     // HSMAP.PAS:579
-    public virtual MapCoordinate GetViewCenter()
+    public virtual MapCoordinate ViewCenter
     {
-        (int hexX, int hexY) = HexGeometry.PixelToHex(ViewPixelX + (ViewWidth >>> 1), vertical: ViewPixelY + (ViewHeight >>> 1));
-        return new MapCoordinate(hexX, hexY, ViewMapLevel);
+        get
+        {
+            (int hexX, int hexY) = HexGeometry.PixelToHex(ViewPixelX + (ViewWidth >>> 1), vertical: ViewPixelY + (ViewHeight >>> 1));
+            return new MapCoordinate(hexX, hexY, ViewMapLevel);
+        }
     }
 
     // HSMAP.PAS:134
@@ -427,9 +430,9 @@ public partial class GameMap : OwningNode, IEngineAttachment
             SetHssFileName(settings.HssFileName);
             // The engine activates a map before anything creates its levels.
             // A new map has no dialog. A drop stays in the log.
-            _ = Engine!.InitializeHexSpriteSet(settings.HssFileName, progress: null);
-            MapContainer = Engine.CreateEngineObject<MapContainer>(settings.MapContainerClassId, owner: this);
-            Engine.ActivateEngineObject(MapContainer);
+            _ = EngineOrNull!.InitializeHexSpriteSet(settings.HssFileName, progress: null);
+            MapContainer = EngineOrNull.CreateEngineObject<MapContainer>(settings.MapContainerClassId, owner: this);
+            EngineOrNull.ActivateEngineObject(MapContainer);
             MapContainer.New(settings);
             InitializeNewMap();
             Activate();
@@ -906,7 +909,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         string expandFileName = ExpandFileName(fileName);
         // The engine activates a map before anything names its set.
-        HssFileName = RtlHost.Files.ExtractRelativePath(Engine!.StartupDirectory, destination: expandFileName);
+        HssFileName = RtlHost.Files.ExtractRelativePath(EngineOrNull!.StartupDirectory, destination: expandFileName);
     }
 
     // HSMAP.PAS:459. Without a terrain the fields keep the one they have.
@@ -1075,7 +1078,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     [AllowNull]
     public MapContainer MapContainer { get; internal set; }
     public MapContainer? MapContainerOrNull => MapContainer;
-    public GameEngine? Engine { get; private set; }
+    public GameEngine? EngineOrNull { get; private set; }
     public HexSpriteSelection Selection { get; }
     public VisibilityList StaticVisibleHexSprite { get; }
     public VisibilityList DynamicVisibleHexSprite { get; }
@@ -1098,7 +1101,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public int ViewWidthHex { get; private set; }
     public int ViewHeightHex { get; private set; }
 
-    public PlayerId? CurrentPlayer { get; set; } = PlayerId.Independent;
+    public virtual PlayerId? CurrentPlayer { get; set; } = PlayerId.Independent;
 
     public PlayerId? SeatedPlayer { get; set; } = PlayerId.Independent;
 
@@ -1128,24 +1131,24 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:759
     public virtual void ShowBackHexSelector(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        if (_selector is (int selectorX, int selectorY) && GetEngine().StrategicMap.Mouse.Capture == GetEngine().StrategicMap.SelectedArmy)
+        if (_selector is (int selectorX, int selectorY) && Engine.StrategicMap.Mouse.Capture == Engine.StrategicMap.SelectedArmy)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(selectorX, selectorY);
             pixelX = pixelX - pixelXSurface - 8;
             pixelY = pixelY - pixelYSurface - 32 + 2;
-            ImageDraw.Required(GetEngine().GamePack.GeneralImages, index: 7).Show(pixelX, pixelY, lockedSurface);
+            ImageDraw.Required(Engine.GamePack.GeneralImages, index: 7).Show(pixelX, pixelY, lockedSurface);
         }
     }
 
     // AoWHSMap.PAS:772
     public virtual void ShowFrontHexSelector(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        if (_selector is (int selectorX, int selectorY) && GetEngine().StrategicMap.Mouse.Capture == GetEngine().StrategicMap.SelectedArmy)
+        if (_selector is (int selectorX, int selectorY) && Engine.StrategicMap.Mouse.Capture == Engine.StrategicMap.SelectedArmy)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(selectorX, selectorY);
             pixelX = pixelX - pixelXSurface - 8;
             pixelY = pixelY - pixelYSurface - 32 + 2;
-            ImageDraw.Required(GetEngine().GamePack.GeneralImages, index: 6).Show(pixelX, pixelY, lockedSurface);
+            ImageDraw.Required(Engine.GamePack.GeneralImages, index: 6).Show(pixelX, pixelY, lockedSurface);
         }
     }
 
@@ -1188,9 +1191,6 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:590
     public virtual void SetSeatedPlayer(PlayerId? player) => SeatedPlayer = player;
 
-    // AoWHSMap.PAS:594
-    public virtual void SetCurrentPlayer(PlayerId? player) => CurrentPlayer = player;
-
     // AoWHSMap.PAS:401
     public virtual void SetFogEnabled(bool value)
     {
@@ -1215,7 +1215,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:871
     public virtual void DropHeroItem(Hero hero, Item item)
     {
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
@@ -1225,13 +1225,13 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:878
     public virtual ItemList? GetHeroItemsOnGround(Hero hero)
     {
-        MapCoordinate location = hero.GetLocation();
+        MapCoordinate location = hero.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
         if (location.IsPlaced)
         {
-            ItemHexSprite? items = GetEngine().StrategicMap.MapContainer.GetField(x, y, mapLevel).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
+            ItemHexSprite? items = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId);
             if (items is not null)
             {
                 return items.Items;
@@ -1245,7 +1245,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public virtual void ShowMessage(string text)
     {
         ShowMessageInfo info = default;
-        if (!GetEngine().Registry.GetDebugMode() && !IsEmpty(text))
+        if (!Engine.Registry.GetDebugMode() && !IsEmpty(text))
         {
             _ = AudioPlayback.PlaySample("SFX\\EVENTS\\INFO1.WAV");
         }
@@ -1263,7 +1263,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public virtual void ShowWarning(string text)
     {
         ShowMessageInfo info = default;
-        if (!GetEngine().Registry.GetDebugMode() && !IsEmpty(text))
+        if (!Engine.Registry.GetDebugMode() && !IsEmpty(text))
         {
             _ = AudioPlayback.PlaySample("SFX\\EVENTS\\INFO2.WAV");
         }
@@ -1295,7 +1295,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     public void PlayCenterAnimation(int x, int y, int mapLevel)
     {
         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
-        animation.SetImageSequence(GetEngine().GamePack.ImageSequences.GetImageSequence(11));
+        animation.SetImageSequence(Engine.GamePack.ImageSequences.GetImageSequence(11));
         _ = PlaceHex(animation, x, y, mapLevel);
         _ = AudioPlayback.PlaySample("SFX\\INT\\CENTER.WAV");
     }
@@ -1566,7 +1566,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:666 advances a pointer one row. GetField retains that row order.
     public void DrawFog(in LockedSurface surface)
     {
-        bool exploration = ExplorationEnabled || GetEngine().StrategicMap.SeatedPlayer is null;
+        bool exploration = ExplorationEnabled || Engine.StrategicMap.SeatedPlayer is null;
         if (!FogEnabled && !exploration)
         {
             return;
@@ -1584,11 +1584,11 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 bool unexplored = exploration && (SeatedPlayer is null || !field.GetExplored(SeatedPlayer));
                 if (unexplored)
                 {
-                    ImageDraw.Required(GetEngine().GamePack.GeneralImages, index: 3).Show(pixelX, pixelY, lockedSurface: surface);
+                    ImageDraw.Required(Engine.GamePack.GeneralImages, index: 3).Show(pixelX, pixelY, lockedSurface: surface);
                 }
                 else if (FogEnabled && field.FogCount == 0)
                 {
-                    ImageDraw.Required(GetEngine().GamePack.GeneralImages, index: 1).Show(pixelX, pixelY, lockedSurface: surface);
+                    ImageDraw.Required(Engine.GamePack.GeneralImages, index: 1).Show(pixelX, pixelY, lockedSurface: surface);
                 }
             }
         }
@@ -1608,7 +1608,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 // AoWHSMap.PAS:659. The border test reads the stored terrain number, and -1 is not the border.
                 if (level.GetField(x, y).TerrainNumber != TerrainType.Border.ToOriginal())
                 {
-                    ImageDraw.Required(GetEngine().GamePack.FlagControl.Flags, index: 7).Show(pixelX, pixelY, lockedSurface: surface);
+                    ImageDraw.Required(Engine.GamePack.FlagControl.Flags, index: 7).Show(pixelX, pixelY, lockedSurface: surface);
                 }
             }
         }

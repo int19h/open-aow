@@ -42,7 +42,7 @@ public class PlayerCropStructure : PlayerStructure
     // Crops.pas:528
     public override void NeighbourTerrainChanged(int hexNumber, in HexSpriteTerrainInfo info)
     {
-        if (((HexSpriteMapStatuses.Editting | HexSpriteMapStatuses.Activated) & ~GetEngine().StrategicMap.Status) == HexSpriteMapStatuses.None && !_changingCrops)
+        if (((HexSpriteMapStatuses.Editting | HexSpriteMapStatuses.Activated) & ~Engine.StrategicMap.Status) == HexSpriteMapStatuses.None && !_changingCrops)
         {
             UpdateCrops();
         }
@@ -65,7 +65,7 @@ public class PlayerCropStructure : PlayerStructure
         base.Activate();
         if (Player is { } player)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(player).RegisterIncomeSource(_incomeSource);
+            Engine.StrategicMap.Players.GetPlayers(player).RegisterIncomeSource(_incomeSource);
         }
 
         if (!EditMode)
@@ -80,7 +80,7 @@ public class PlayerCropStructure : PlayerStructure
     {
         if (Player is { } player)
         {
-            GetEngine().StrategicMap.Players.GetPlayers(player).UnregisterIncomeSource(_incomeSource);
+            Engine.StrategicMap.Players.GetPlayers(player).UnregisterIncomeSource(_incomeSource);
         }
 
         base.Deactivate();
@@ -152,14 +152,14 @@ public class PlayerCropStructure : PlayerStructure
         {
             if (Player is not null)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(Player).UnregisterIncomeSource(_incomeSource);
+                Engine.StrategicMap.Players.GetPlayers(Player).UnregisterIncomeSource(_incomeSource);
             }
 
             base.SetPlayer(player);
             UpdateCrops();
             if (Player is not null)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(Player).RegisterIncomeSource(_incomeSource);
+                Engine.StrategicMap.Players.GetPlayers(Player).RegisterIncomeSource(_incomeSource);
             }
         }
     }
@@ -168,10 +168,10 @@ public class PlayerCropStructure : PlayerStructure
     public virtual bool CanPlaceCrop(MapField field)
     {
         bool result;
-        if (!GetRazed())
+        if (!IsRazed)
         {
             ArmyHexSprite? armyHexSprite = field.GetArmyHexSprite();
-            result = armyHexSprite is null || GetEngine().StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: Player) != DiplomaticRelation.War;
+            result = armyHexSprite is null || Engine.StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: Player) != DiplomaticRelation.War;
             if (result)
             {
                 HexSprite? hexSprite = field.GetMaxLevelNoneTransparentHexSprite();
@@ -194,7 +194,7 @@ public class PlayerCropStructure : PlayerStructure
     }
 
     // Crops.pas:320
-    public virtual bool CropsEnabled() => !GetRazed() && !Building;
+    public virtual bool CropsEnabled() => !IsRazed && !Building;
 
     // Crops.pas:314
     public virtual void RegrowCrops()
@@ -208,7 +208,7 @@ public class PlayerCropStructure : PlayerStructure
     // Crops.pas:326
     public virtual void UpdateIncome()
     {
-        if (!GetRazed() && !Building)
+        if (!IsRazed && !Building)
         {
             SetIncome(CountDomain.FitByte(checked(GetCropCount() * 2)));
         }
@@ -223,7 +223,7 @@ public class PlayerCropStructure : PlayerStructure
     {
         if (!EditMode && Status.Contains(MapObjectStatuses.Activated))
         {
-            if (GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+            if (Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
             {
                 if (CropsEnabled())
                 {
@@ -237,7 +237,7 @@ public class PlayerCropStructure : PlayerStructure
     }
 
     // Crops.pas:413
-    public virtual int? GetRace() => PlayerIdExtensions.ToOriginal(Player) > 0 ? GetEngine().StrategicMap.Players.GetPlayers(Player).PlayerRace : null;
+    public virtual int? GetRace() => PlayerIdExtensions.ToOriginal(Player) > 0 ? Engine.StrategicMap.Players.GetPlayers(Player).PlayerRace : null;
 
     // Crops.pas:339
     public virtual void CropsChanged() => UpdateIncome();
@@ -247,7 +247,7 @@ public class PlayerCropStructure : PlayerStructure
     {
         if (player != Player && PlayerIdExtensions.ToOriginal(Player) > 0 && PlayerIdExtensions.ToOriginal(player) > 0)
         {
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            StrategicMap strategicMap = Engine.StrategicMap;
             int? raceIndex = strategicMap.Players.GetPlayers(Player).PlayerRace;
             int playerRelationValue = strategicMap.Races.GetRace(raceIndex).GetPlayerRelationValue(player);
             strategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(player, relationValue: playerRelationValue - -5);
@@ -262,7 +262,7 @@ public class PlayerCropStructure : PlayerStructure
             Income = income;
             if (Player is { } player)
             {
-                GetEngine().StrategicMap.Players.GetPlayers(player).UpdateIncome();
+                Engine.StrategicMap.Players.GetPlayers(player).UpdateIncome();
             }
         }
     }
@@ -362,7 +362,7 @@ public class PlayerCropStructure : PlayerStructure
                 {
                     while (crops.Count != cropCount && locations.Count != 0)
                     {
-                        i = GetEngine().StrategicMap.Random(locations.Count);
+                        i = Engine.StrategicMap.Random(locations.Count);
                         (x, y) = HexGeometry.CenterHexNumberToHex(StoredHexX, StoredHexY, hexNumber: locations[i]);
                         crop = resource.PlaceCrop(x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: mapLevel.HexLevel.TruncateToSByte(), cropOwner: this);
                         if (crop is not null)
@@ -381,7 +381,7 @@ public class PlayerCropStructure : PlayerStructure
                 {
                     while (crops.Count != cropCount && crops.Count != 0)
                     {
-                        i = GetEngine().StrategicMap.Random(crops.Count);
+                        i = Engine.StrategicMap.Random(crops.Count);
                         (crops[i] ?? throw new NullReferenceException()).Dispose();
                         crops.Delete(i);
                     }

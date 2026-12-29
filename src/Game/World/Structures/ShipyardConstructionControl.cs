@@ -15,8 +15,8 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
     // Shipyard.pas:93
     public override (string Text, int Gold, int Days) GetInfo(Troop troop)
     {
-        string shipyard = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.ShipyardText);
-        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(GetEngine(), text: GameText.BuildFormat), args: [shipyard]);
+        string shipyard = AbilityRules.TranslateResourceString(Engine, text: GameText.ShipyardText);
+        string text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.BuildFormat), args: [shipyard]);
         return (text, Gold: 50, Days: 2);
     }
 
@@ -30,11 +30,11 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
         }
 
         bool isNextToWater = false;
-        MapCoordinate location = troop.GetLocation();
+        MapCoordinate location = troop.Location;
         int x = location.X;
         int y = location.Y;
         int mapLevel = location.MapLevel;
-        MapLevel level = GetEngine().StrategicMap.MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
         HexNumberWalkData walk = new(x, y, radius: 0);
         while (walk.HexNumber < 7 && !isNextToWater)
         {
@@ -49,19 +49,19 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
 
         return isNextToWater
             ? verdict
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(GetEngine(), text: s_canOnlyBuildNextToWaterText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_canOnlyBuildNextToWaterText));
     }
 
     // Shipyard.pas:81
     public override StructureResource? StructureResource(Troop troop)
     {
-        MapCoordinate location = troop.GetLocation();
+        MapCoordinate location = troop.Location;
         _ = location.X;
         _ = location.Y;
         int mapLevel = location.MapLevel;
         return mapLevel == 0
-            ? GetEngine().GamePack.MapObjectResourceList.FindResource<StructureResource>(60)
-            : GetEngine().GamePack.MapObjectResourceList.FindResource<StructureResource>(107);
+            ? Engine.GamePack.MapObjectResourceList.FindResource<StructureResource>(60)
+            : Engine.GamePack.MapObjectResourceList.FindResource<StructureResource>(107);
     }
 
     // Shipyard.pas:78

@@ -33,7 +33,7 @@ public sealed class FailedMoveTests
         PlayerId playerId = PlayerId.Player1;
         (ArmyHexSprite sprite, int unitIndex, MapCoordinate target) = InvariantFlowTests.FindSplittableArmyAndEmptyNeighbor(map, player: map.Players[playerId]);
         Troop troop = sprite.Army.Units[unitIndex];
-        troop.SetMovePoints(troop.Moves);
+        troop.MovePoints = troop.Moves;
         AIGroup group = map.AIGroupManager.CreateGroup(playerId, relation: -1, behavior: GroupBehavior.Aggressive);
         Assert.True(group.AddUnit(troop));
         using PlanningGroupControl groupControl = new(null) { Holder = session.Engine, Group = group };
@@ -58,7 +58,7 @@ public sealed class FailedMoveTests
         }
 
         Assert.False(executor.HasFailed);
-        Assert.Equal(target, actual: troop.GetLocation());
+        Assert.Equal(target, actual: troop.Location);
         Assert.Empty(session.Reported);
     }
 

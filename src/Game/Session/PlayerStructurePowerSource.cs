@@ -19,13 +19,13 @@ public class PlayerStructurePowerSource(CustomNode? owner) : PowerSource(owner)
     public override int Power() => _structure.GetPower();
 
     // Structur.PAS:2519
-    public override MapCoordinate GetLocation() => new(
+    public override MapCoordinate Location => new(
         _structure.HexX,
         _structure.HexY,
         _structure.HexLevel);
 
     // Structur.PAS:2526
-    public override void Select() => GetEngine().StrategicMap.Select(_structure, center: true);
+    public override void Select() => Engine.StrategicMap.Select(_structure, center: true);
 
     // Structur.PAS:2504
     // (Structure)

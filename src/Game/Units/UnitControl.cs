@@ -71,7 +71,7 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
     }
 
     // Unit.PAS:20
-    public int GetCount() => Units.Count;
+    public int Count => Units.Count;
 
     // Unit.PAS:24
     public void TriggerUnitsChanged()
@@ -171,7 +171,7 @@ public sealed class UnitControl(CustomNode? owner) : EngineObject(owner)
                     }
                     else
                     {
-                        if (GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
+                        if (Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
                         {
                             troop.UnitId = GetFreeId();
                             HashTables.Add(UnitTable, key: troop.UnitId, value: troop);

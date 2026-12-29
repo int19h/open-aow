@@ -58,7 +58,7 @@ public sealed class UnitHolderRule : InvariantRule
     {
         foreach (Player player in world.Players)
         {
-            int count = player.Heroes.GetCount();
+            int count = player.Heroes.Count;
             for (int i = 0; i < count; i++)
             {
                 if (ReferenceEquals(player.Heroes.GetChild(i), hero))

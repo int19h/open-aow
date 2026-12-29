@@ -13,7 +13,7 @@ public partial class WallCrushingAbility : TouchAbility
     public WallCrushingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.WallCrushing)
     {
         AbilityType = AbilityType.Combat;
-        AbilityName = AbilityRules.TranslateResourceString(GetEngine(), text: s_wallCrushingText);
+        AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_wallCrushingText);
         SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.AttackItem | AbilitySelectionTypes.UseItem;
     }
 
@@ -23,8 +23,8 @@ public partial class WallCrushingAbility : TouchAbility
         int hitPoints = defender.GetHitPoints();
         int defense = defender.GetDefense();
         int resistance = defender.GetResistance();
-        DamageTypes immunityTypes = defender.GetImmunityTypes();
-        DamageTypes protectionTypes = defender.GetProtectionTypes();
+        DamageTypes immunityTypes = defender.ImmunityTypes;
+        DamageTypes protectionTypes = defender.ProtectionTypes;
         // AoWAb.PAS:2002. AoWEPACK.dpl 0x55768614 holds 0x0101 (Fire | Wall).
         return AbilityRules.StatisticsToLimitedDamageValue(6, damage: 6, damageTypes: DamageTypes.Fire | DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes);
     }
@@ -38,12 +38,12 @@ public partial class WallCrushingAbility : TouchAbility
             int hitPoints = defender.GetHitPoints();
             int defense = defender.GetDefense();
             int resistance = defender.GetResistance();
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
-            DamageTypes protectionTypes = defender.GetProtectionTypes();
+            DamageTypes immunityTypes = defender.ImmunityTypes;
+            DamageTypes protectionTypes = defender.ProtectionTypes;
             return damageValues with
             {
                 SourceDamage = AbilityRules.StatisticsToLimitedDamageValue(6, damage: 6, damageTypes: DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes),
-                SourceCost = AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.GetProtectionTypes(), immunityTypes: defender.GetImmunityTypes(), damage: 6, damageTypes: DamageTypes.Wall),
+                SourceCost = AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.ProtectionTypes, immunityTypes: defender.ImmunityTypes, damage: 6, damageTypes: DamageTypes.Wall),
                 TargetDamage = 0,
                 TargetCost = 0
             };
@@ -66,12 +66,12 @@ public partial class WallCrushingAbility : TouchAbility
             int hitPoints = defender.HitPoints;
             int defense = defender.GetDefense();
             int resistance = defender.GetResistance();
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
-            DamageTypes protectionTypes = defender.GetProtectionTypes();
+            DamageTypes immunityTypes = defender.ImmunityTypes;
+            DamageTypes protectionTypes = defender.ProtectionTypes;
             return damageValues with
             {
                 SourceDamage = AbilityRules.StatisticsToLimitedDamageValue(6, damage: 6, damageTypes: DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes),
-                SourceCost = AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.GetProtectionTypes(), immunityTypes: defender.GetImmunityTypes(), damage: 6, damageTypes: DamageTypes.Wall),
+                SourceCost = AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.ProtectionTypes, immunityTypes: defender.ImmunityTypes, damage: 6, damageTypes: DamageTypes.Wall),
                 TargetDamage = 0,
                 TargetCost = 0
             };
@@ -90,12 +90,12 @@ public partial class WallCrushingAbility : TouchAbility
             int hitPoints = defender.HitPoints;
             int defense = defender.GetDefense();
             int resistance = defender.GetResistance();
-            DamageTypes immunityTypes = defender.GetImmunityTypes();
-            DamageTypes protectionTypes = defender.GetProtectionTypes();
+            DamageTypes immunityTypes = defender.ImmunityTypes;
+            DamageTypes protectionTypes = defender.ProtectionTypes;
             return damageValues with
             {
                 SourceDamage = AbilityRules.StatisticsToLimitedDamageValue(6, damage: 6, damageTypes: DamageTypes.Wall, maximum: hitPoints, defense, resistance, immunityTypes, protectionTypes),
-                SourceCost = AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.GetProtectionTypes(), immunityTypes: defender.GetImmunityTypes(), damage: 6, damageTypes: DamageTypes.Wall),
+                SourceCost = AbilityRules.StatisticsToMaxDamage(protectionTypes: defender.ProtectionTypes, immunityTypes: defender.ImmunityTypes, damage: 6, damageTypes: DamageTypes.Wall),
                 TargetDamage = 0,
                 TargetCost = 0
             };

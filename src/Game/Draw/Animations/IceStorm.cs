@@ -35,7 +35,7 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
                     FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
                     if (ice is not null)
                     {
-                        ice.DaysRemaining = CountDomain.FitSignedDuration(3 + ((GetEngine().StrategicMap.Random(11) - 5) / 5));
+                        ice.DaysRemaining = CountDomain.FitSignedDuration(3 + ((Engine.StrategicMap.Random(11) - 5) / 5));
                         ice.CasterPlayer = Player;
                     }
                 }
@@ -51,7 +51,7 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
         if (mapField.TryGetTerrain() is TerrainType.Ice or TerrainType.UndergroundIce && originalTerrainType is not (TerrainType.Ice or TerrainType.UndergroundIce))
         {
             FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
-            GameEngine engine = GetEngine();
+            GameEngine engine = Engine;
             if (ice is null)
             {
                 ice = new FrozenWaterHexSprite(null) { Holder = CreationHolder() };
@@ -70,6 +70,6 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
     public override StormType StormType() => Magic.Spells.StormType.Ice;
 
     // Storms.pas:368
-    public override string Name() => AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.IceStormText);
+    public override string Name() => AbilityRules.TranslateResourceString(Engine, text: GameTables.IceStormText);
 
 }

@@ -12,7 +12,7 @@ public class FireStormSpell : StormSpell
     // Storms.pas:939
     public FireStormSpell(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FireStorm)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameTables.FireStormText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameTables.FireStormText);
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Fire;

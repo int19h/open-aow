@@ -301,7 +301,7 @@ public sealed class ProductionOrderTests
                 foreach (ProductionControl control in controls)
                 {
                     bool inCity = control is CityProductionControl;
-                    MagicSphere sphere = control is ProductionPlaceControl place ? place.ProductionPlace.GetMagicSphere() : MagicSphere.None;
+                    MagicSphere sphere = control is ProductionPlaceControl place ? place.ProductionPlace.MagicSphere : MagicSphere.None;
                     string where = $"{order} in {control.GetType().Name}";
                     Assert.True(OldLoopable(id, city: inCity) == order.Loopable(control), userMessage: where);
                     Assert.True(OldLocksQueue(id, city: inCity) == order.LocksQueue(control), userMessage: where);

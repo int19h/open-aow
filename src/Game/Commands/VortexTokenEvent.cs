@@ -56,19 +56,19 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
         if (executeCount == 0)
         {
             _angle = 0;
-            GamePack gamePack = GetEngine().GamePack;
+            GamePack gamePack = Engine.GamePack;
             gamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);
-            _ = GetEngine().StrategicMap.ValidateObservation(source.Player, Location.X, Location.Y, Location.MapLevel, radius: 2);
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            _ = Engine.StrategicMap.ValidateObservation(source.Player, Location.X, Location.Y, Location.MapLevel, radius: 2);
+            StrategicMap strategicMap = Engine.StrategicMap;
             if (source.Player == strategicMap.SeatedPlayer || strategicMap.Watching(Location.X, Location.Y, mapLevel: Location.MapLevel, radius: 2))
             {
-                _ = GetEngine().GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
+                _ = Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastSounds.Play(0);
             }
 
             Animation animation = new(null, show: ShowAnimation) { Holder = CreationHolder() };
             _animation = animation;
             animation.AnimationLevel = 27;
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             animation.AnimationMap = engineStrategicMap;
             animation.Tag = (engineStrategicMap.ViewWidth & 0xFFFF) | (engineStrategicMap.ViewHeight << 16);
             animation.Activate();
@@ -79,10 +79,10 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
             {
                 ArmyEventLog log = new(null, holder: CreationHolder())
                 {
-                    ArmyText = AbilityRules.TranslateResourceString(GetEngine(), text: s_vortexDamageText),
+                    ArmyText = AbilityRules.TranslateResourceString(Engine, text: s_vortexDamageText),
                     Player = source.Player,
                 };
-                string vortex = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.VortexText);
+                string vortex = AbilityRules.TranslateResourceString(Engine, text: GameText.VortexText);
                 _ = log.ArmyMessages.Add(vortex);
                 log.ArmyIcon = 2;
                 log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
@@ -93,7 +93,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
                     {
                         Troop? troopObject = armyHexSprite.Army.Units.GetUnit(i);
                         int damage;
-                        if (!troopObject.GetMoveTypes().Contains(MoveTypes.Flying))
+                        if (!troopObject.MoveTypes.Contains(MoveTypes.Flying))
                         {
                             damage = troopObject.GetAbilityEnabled(AbilityId.Swimming) ? 7 : troopObject.GetAbilityEnabled(AbilityId.Sailing) ? 10 : 0;
 
@@ -141,7 +141,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
     // GlobalTargetSpells.pas:1945
     public void ShowAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.ViewMapLevel == Location.MapLevel)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Location.X, Location.Y);
@@ -161,15 +161,15 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
                     int xShift = 16;
                     double pi = Math.PI;
                     float angle = (float)((double)(-(direction + _angle) * pi) / 180);
-                    int count = GetEngine().AnimationDetail == 0
+                    int count = Engine.AnimationDetail == 0
                         ? 1
-                        : GetEngine().AnimationDetail == 1 ? (200 - particleIndex) >>> 5 : (200 - particleIndex) >>> 4;
+                        : Engine.AnimationDetail == 1 ? (200 - particleIndex) >>> 5 : (200 - particleIndex) >>> 4;
 
                     for (int j = count; j >= 0; j--)
                     {
                         int x = Round((double)Math.Cos(angle) * radius) + xShift;
                         int y = Round((double)((double)Math.Sin(angle) * radius) / 1.75) + height;
-                        _ = GetEngine().GamePack.SpellControl[SpellId.Vortex].CastImages.Show(0, pixelX + x, pixelY - y, frame: 0, lockedSurface);
+                        _ = Engine.GamePack.SpellControl[SpellId.Vortex].CastImages.Show(0, pixelX + x, pixelY - y, frame: 0, lockedSurface);
                         angle = (float)((double)0.035 + angle);
                     }
                 }

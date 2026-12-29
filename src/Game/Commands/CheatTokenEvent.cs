@@ -35,9 +35,9 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
         {
             case 0:
                 {
-                    for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+                    for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                     {
-                        StrategicMap strategicMap = GetEngine().StrategicMap;
+                        StrategicMap strategicMap = Engine.StrategicMap;
                         Player player = strategicMap.Players.GetPlayers(playerNumber);
                         strategicMap.Players.GetPlayers(playerNumber).SetGems(player.Gems + 1_000);
                     }
@@ -46,9 +46,9 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 break;
             case 1:
                 {
-                    for (int playerNumber = 1, last = GetEngine().StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
+                    for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                     {
-                        StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+                        StrategicMap engineStrategicMap = Engine.StrategicMap;
                         Player player = engineStrategicMap.Players.GetPlayers(playerNumber);
                         engineStrategicMap.Players.GetPlayers(playerNumber).MagicControl.SetMana(player.MagicControl.Mana + 1_000);
                     }
@@ -56,79 +56,79 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
                 break;
             case 2:
-                GetEngine().StrategicMap.SetExplorationEnabled(!GetEngine().StrategicMap.ExplorationEnabled);
-                if (GetEngine().StrategicMap.ExplorationEnabled)
+                Engine.StrategicMap.SetExplorationEnabled(!Engine.StrategicMap.ExplorationEnabled);
+                if (Engine.StrategicMap.ExplorationEnabled)
                 {
-                    string explorationEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_explorationEnabledText);
-                    GetEngine().StrategicMap.ShowMessage(explorationEnabled);
+                    string explorationEnabled = AbilityRules.TranslateResourceString(Engine, text: s_explorationEnabledText);
+                    Engine.StrategicMap.ShowMessage(explorationEnabled);
                 }
                 else
                 {
-                    string explorationDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_explorationDisabledText);
-                    GetEngine().StrategicMap.ShowMessage(explorationDisabled);
+                    string explorationDisabled = AbilityRules.TranslateResourceString(Engine, text: s_explorationDisabledText);
+                    Engine.StrategicMap.ShowMessage(explorationDisabled);
                 }
 
                 break;
             case 3:
-                GetEngine().StrategicMap.SetFogEnabled(!GetEngine().StrategicMap.FogEnabled);
-                if (GetEngine().StrategicMap.FogEnabled)
+                Engine.StrategicMap.SetFogEnabled(!Engine.StrategicMap.FogEnabled);
+                if (Engine.StrategicMap.FogEnabled)
                 {
-                    string fogEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_fogEnabledText);
-                    GetEngine().StrategicMap.ShowMessage(fogEnabled);
+                    string fogEnabled = AbilityRules.TranslateResourceString(Engine, text: s_fogEnabledText);
+                    Engine.StrategicMap.ShowMessage(fogEnabled);
                 }
                 else
                 {
-                    string fogDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_fogDisabledText);
-                    GetEngine().StrategicMap.ShowMessage(fogDisabled);
+                    string fogDisabled = AbilityRules.TranslateResourceString(Engine, text: s_fogDisabledText);
+                    Engine.StrategicMap.ShowMessage(fogDisabled);
                 }
 
                 break;
             case 4:
-                bool wasCheatEnabled = GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled();
-                GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.CheatEnabled = !wasCheatEnabled;
-                if (GetEngine().StrategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled())
+                bool wasCheatEnabled = Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.CanCheat;
+                Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.CheatEnabled = !wasCheatEnabled;
+                if (Engine.StrategicMap.Players.GetPlayers(Player).MagicControl.CanCheat)
                 {
-                    string spellCheatEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCheatEnabledText);
-                    GetEngine().StrategicMap.ShowMessage(spellCheatEnabled);
+                    string spellCheatEnabled = AbilityRules.TranslateResourceString(Engine, text: s_spellCheatEnabledText);
+                    Engine.StrategicMap.ShowMessage(spellCheatEnabled);
                 }
                 else
                 {
-                    string spellCheatDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_spellCheatDisabledText);
-                    GetEngine().StrategicMap.ShowMessage(spellCheatDisabled);
+                    string spellCheatDisabled = AbilityRules.TranslateResourceString(Engine, text: s_spellCheatDisabledText);
+                    Engine.StrategicMap.ShowMessage(spellCheatDisabled);
                 }
 
                 {
-                    StrategicMap skipStrategicMap = GetEngine().StrategicMap;
+                    StrategicMap skipStrategicMap = Engine.StrategicMap;
                     foreach (Player? player in skipStrategicMap.Players.Skip(1))
                     {
-                        bool isCheatEnabled = skipStrategicMap.Players.GetPlayers(Player).MagicControl.GetCheatEnabled();
+                        bool isCheatEnabled = skipStrategicMap.Players.GetPlayers(Player).MagicControl.CanCheat;
                         player.MagicControl.CheatEnabled = isCheatEnabled;
                     }
                 }
 
                 break;
             case 5:
-                GetEngine().StrategicMap.PlayerControl.GameOver(Player, status: GameOverStatus.Won);
+                Engine.StrategicMap.PlayerControl.GameOver(Player, status: GameOverStatus.Won);
                 break;
             case 6:
-                GetEngine().StrategicMap.UnlimitedMoves = !GetEngine().StrategicMap.UnlimitedMoves;
-                if (GetEngine().StrategicMap.UnlimitedMoves)
+                Engine.StrategicMap.UnlimitedMoves = !Engine.StrategicMap.UnlimitedMoves;
+                if (Engine.StrategicMap.UnlimitedMoves)
                 {
-                    string freeMovementEnabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_freeMovementEnabledText);
-                    GetEngine().StrategicMap.ShowMessage(freeMovementEnabled);
+                    string freeMovementEnabled = AbilityRules.TranslateResourceString(Engine, text: s_freeMovementEnabledText);
+                    Engine.StrategicMap.ShowMessage(freeMovementEnabled);
                 }
                 else
                 {
-                    string freeMovementDisabled = AbilityRules.TranslateResourceString(GetEngine(), text: s_freeMovementDisabledText);
-                    GetEngine().StrategicMap.ShowMessage(freeMovementDisabled);
+                    string freeMovementDisabled = AbilityRules.TranslateResourceString(Engine, text: s_freeMovementDisabledText);
+                    Engine.StrategicMap.ShowMessage(freeMovementDisabled);
                 }
 
                 break;
             case 7:
                 {
-                    for (int i = GetEngine().StrategicMap.Players.GetPlayers(0).Structures.Count - 1; i >= 0; i--)
+                    for (int i = Engine.StrategicMap.Players.GetPlayers(0).Structures.Count - 1; i >= 0; i--)
                     {
-                        StrategicMap getStructureStrategicMap = GetEngine().StrategicMap;
+                        StrategicMap getStructureStrategicMap = Engine.StrategicMap;
                         if (getStructureStrategicMap.Players.GetPlayers(0).Structures.GetStructure(i).EngineClass.ClassId == World.Structures.City.ClassId)
                         {
                             getStructureStrategicMap.Players.GetPlayers(0).Structures.GetStructure(i).SetPlayer(Player);
@@ -138,14 +138,14 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
 
                 break;
             case 8:
-                GetEngine().StrategicMap.PlayerControl.GameOver(Player, status: GameOverStatus.Lost);
+                Engine.StrategicMap.PlayerControl.GameOver(Player, status: GameOverStatus.Lost);
                 break;
             case 9:
                 {
-                    foreach (Player? player in GetEngine().StrategicMap.Players.Skip(1))
+                    foreach (Player? player in Engine.StrategicMap.Players.Skip(1))
                     {
                         player.MagicControl.Spells.Clear();
-                        GamePack gamePack = GetEngine().GamePack;
+                        GamePack gamePack = Engine.GamePack;
                         foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Forward(gamePack.SpellControl.RegisteredSpells))
                         {
                             SpellId spellId = SpellId.FromInt32(spellRow.Slot);

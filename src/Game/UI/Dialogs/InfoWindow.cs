@@ -412,12 +412,12 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         }
 
         dialog.MainButton.Visible = true;
-        int rechargeDays = structure.GetRechargeDays();
+        int rechargeDays = structure.RechargeDaysMax;
         dialog.AltarChargeBar.Max = rechargeDays;
         dialog.AltarChargeBar.Position = structure.RechargeDays;
-        int structureRechargeDays = structure.GetRechargeDays();
+        int structureRechargeDays = structure.RechargeDaysMax;
         dialog.ChargePercentLabel.Text = $"{Round((double)(structure.RechargeDays * 100) / structureRechargeDays).ToString(CultureInfo.InvariantCulture)}%";
-        int rechargeDays2 = structure.GetRechargeDays();
+        int rechargeDays2 = structure.RechargeDaysMax;
         dialog.DayLabel.Text = (rechargeDays2 - structure.RechargeDays).ToString(CultureInfo.InvariantCulture);
         int targetMana = structure.TargetMana();
         dialog.GemLabel.Text = targetMana.ToString(CultureInfo.InvariantCulture);
@@ -461,7 +461,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         string civilStatusText = dialog.UI.Engine.TranslateResourceString(CityScreen.CivilStatusTexts[(int)civilStatus]);
         string formattedText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.StatusFormat), arguments: [civilStatusText]);
         dialog.CivilStatusLabel.Text = formattedText;
-        if (structure.Production.Queue.GetCount() != 0)
+        if (structure.Production.Queue.Count != 0)
         {
             structure.Production.Queue.GetItem(0).Order.ActivityLines(structure.Production, lines: dialog.ActiveCityActionMemo.Items);
 
@@ -516,7 +516,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.IncomeLabel.Visible = true;
         dialog.IncomeTypeIcon.Visible = true;
         dialog.IncomeValueLabel.Visible = true;
-        if (structure.GetMagicSphere() != MagicSphere.None)
+        if (structure.MagicSphere != MagicSphere.None)
         {
             dialog.IncomeTypeIcon.CurrentImage = 33;
             int power = structure.GetPower();
@@ -541,7 +541,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.ProductionPlacePanel.Visible = true;
         string name = structure.GetName();
         dialog.StructureNameLabel.Text = name;
-        if (structure.ProductionControl.Queue.GetCount() != 0)
+        if (structure.ProductionControl.Queue.Count != 0)
         {
             structure.ProductionControl.Queue.GetItem(0).Order.ActivityLines(structure.ProductionControl, lines: dialog.ActiveActionMemo.Items);
 
@@ -571,7 +571,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         }
         else
         {
-            if (structure.GetMagicSphere() == MagicSphere.None)
+            if (structure.MagicSphere == MagicSphere.None)
             {
                 _ = dialog.ActiveActionMemo.Items.Add("");
                 if (structure.BaseIncome != 0)

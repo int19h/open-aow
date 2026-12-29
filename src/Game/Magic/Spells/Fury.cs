@@ -15,7 +15,7 @@ public class Fury : UnitSpell
     // UnitSpells.pas:336
     public Fury(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Fury)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FuryText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.FuryText);
         AIValue = 175;
         BaseManaCost = 5;
         SpellLevel = 1;
@@ -29,10 +29,10 @@ public class Fury : UnitSpell
     public override void PlayDefaultCastEffects(PlayerId? player, int x, int y, int mapLevel)
     {
         base.PlayDefaultCastEffects(player, x, y, mapLevel);
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (player == strategicMap.SeatedPlayer || strategicMap.Watching(x, y, mapLevel: mapLevel, radius: 0))
         {
-            _ = GetEngine().GamePack.SpellControl[SpellId].CastSounds.Play(1);
+            _ = Engine.GamePack.SpellControl[SpellId].CastSounds.Play(1);
         }
     }
 
@@ -43,7 +43,7 @@ public class Fury : UnitSpell
         result = result && !target.GetAbilityEnabled(AbilityId.Fury);
         if (result)
         {
-            if (GetEngine().StrategicMap.Players.GetPlayers(target.Player).PlayerType != PlayerType.Human && target is Leader)
+            if (Engine.StrategicMap.Players.GetPlayers(target.Player).PlayerType != PlayerType.Human && target is Leader)
             {
                 return false;
             }

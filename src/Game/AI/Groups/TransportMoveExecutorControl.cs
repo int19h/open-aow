@@ -44,7 +44,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                         _ = MoveControl.CanMove(settings);
                         if (MoveControl.Status != AIMoveControlStatus.Processing)
                         {
-                            timeLeft = GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft;
+                            timeLeft = Engine.StrategicMap.AIExecutor.ProcessTimeLeft;
                         }
                     }
 
@@ -230,7 +230,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                                 army.SetStatus(255, status: AIMoveExecutorUnitStatus.Done);
                             }
 
-                            timeLeft = GetEngine().StrategicMap.AIExecutor.ProcessTimeLeft;
+                            timeLeft = Engine.StrategicMap.AIExecutor.ProcessTimeLeft;
                         }
                     }
 
@@ -353,12 +353,12 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
         }
 
         AIMoveExecutorUnit transporter = Executor.Transporter!;
-        ArmyHexSprite? armyHexSprite = GetEngine().StrategicMap.MapContainer.GetField(transporter.Location.X, transporter.Location.Y, transporter.Location.MapLevel).GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(transporter.Location.X, transporter.Location.Y, transporter.Location.MapLevel).GetArmyHexSprite();
 
         using MoveControlSettings settings = new(null) { Holder = CreationHolder() };
         settings.SetupArmy(armyHexSprite!, selection: 255);
         settings.SetDestinationPosition(x, y, mapLevel);
-        GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+        Engine.StrategicMap.MoveControl.ProcessMove(settings);
         if (settings.Path.Count != 0)
         {
             int movePoints = armyHexSprite!.Army.MovePoints(255);
@@ -444,7 +444,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
             settings.SetupArmy(armyHexSprite!, selection);
             settings.MovePointsMax = armyHexSprite!.Army.Moves(selection);
             settings.Mode |= MoveModes.LogProcessedMapFields;
-            GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+            Engine.StrategicMap.MoveControl.ProcessMove(settings);
             DelphiList<MapField> fields = settings.ProcessedMapFields;
             found = false;
             index = 0;
@@ -492,7 +492,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
             settings.SetupArmy(armyHexSprite!, selection);
             settings.MovePointsMax = armyHexSprite!.Army.Moves(selection);
             settings.Mode |= MoveModes.LogProcessedMapFields;
-            GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+            Engine.StrategicMap.MoveControl.ProcessMove(settings);
             field = null;
             DelphiList<MapField> otherFields = settings.ProcessedMapFields;
             found = false;
@@ -577,7 +577,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                 settings.SetupArmy(armyHexSprite!, selection);
                 settings.SetSourcePosition(_meetingPoint.Location);
                 settings.SetDestinationPosition(Executor.Destination);
-                GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+                Engine.StrategicMap.MoveControl.ProcessMove(settings);
                 if (settings.Path.Count > 4)
                 {
                     _meetingPoint = settings.Path[^2];

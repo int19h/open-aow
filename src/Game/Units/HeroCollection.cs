@@ -25,7 +25,7 @@ public readonly struct HeroCollection : IReadOnlyList<Hero>
     /// <summary>The list or library that holds the heroes.</summary>
     public ReferenceNode Holder { get; }
 
-    public int Count => Holder.GetCount();
+    public int Count => Holder.Count;
 
     // The hero in slot index, read as the original reads the list, without a range check. The
     // holder admits only heroes. Another class throws, as the cast did. Null stays null.

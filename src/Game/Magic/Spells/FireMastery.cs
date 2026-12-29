@@ -18,7 +18,7 @@ public class FireMastery : GlobalEnchantmentSpell
     public FireMastery(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FireMastery)
     {
         SpellType = SpellType.Global;
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: GameText.FireMasteryText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: GameText.FireMasteryText);
         BaseManaCost = 1;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Fire;
@@ -31,13 +31,13 @@ public class FireMastery : GlobalEnchantmentSpell
     {
         if (executeCount == 0)
         {
-            MapCoordinate location = source.GetLocation();
+            MapCoordinate location = source.Location;
             int x = location.X;
             int y = location.Y;
             int mapLevel = location.MapLevel;
-            SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Fire, engine: GetEngine());
-            _ = GetEngine().StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
-            StrategicMap strategicMap = GetEngine().StrategicMap;
+            SpellTargets.NotifySpellSphere(source.Player, sphere: MagicSphere.Fire, engine: Engine);
+            _ = Engine.StrategicMap.ValidateObservation(source.Player, x, y, mapLevel, radius: 0);
+            StrategicMap strategicMap = Engine.StrategicMap;
             Animation animation = new(null, show: ShowAnimation)
             {
                 Holder = CreationHolder(),
@@ -67,8 +67,8 @@ public class FireMastery : GlobalEnchantmentSpell
 
     public void ShowAnimation(Animation animation, int pixelXSurface, int pixelYSurface, in LockedSurface surface)
     {
-        int chance = GetEngine().AnimationDetail switch { 0 => 2, 2 => 5, _ => 3 };
-        StrategicMap? map = GetEngine().StrategicMap;
+        int chance = Engine.AnimationDetail switch { 0 => 2, 2 => 5, _ => 3 };
+        StrategicMap? map = Engine.StrategicMap;
         MapLevel level = map.MapContainer.GetMapLevel(map.ViewMapLevel);
         int maxX = map.ViewHexX + map.ViewWidthHex - 1, maxY = map.ViewHexY + map.ViewHeightHex - 1;
         for (int x = map.ViewHexX; x <= maxX; x++)
@@ -92,7 +92,7 @@ public class FireMastery : GlobalEnchantmentSpell
 
                 int delay = PresentationRandom.Draw(40);
                 _ = CastImages.Show(0, pixelX, pixelY, frame: animation.FrameCounter - delay, lockedSurface: surface);
-                if (animation.FrameCounter == delay && GetEngine().AnimationDetail != 0)
+                if (animation.FrameCounter == delay && Engine.AnimationDetail != 0)
                 {
                     _ = AudioPlayback.PlaySample(AbilityRules.ExplosionSfx[x % 2]);
                 }

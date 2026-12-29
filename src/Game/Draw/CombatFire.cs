@@ -23,7 +23,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
     // CombatFire.pas:119
     public void StartCombatTurnAfterChildren()
     {
-        if (!GetEngine().CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
+        if (!Engine.CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             NewTurn();
         }
@@ -62,7 +62,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
         base.Activate();
         _xShift = PresentationRandom.Draw(10) + 11;
         _yShift = PresentationRandom.Draw(10) + 11;
-        _player = GetEngine().CombatMap.CurrentCombatPlayer;
+        _player = Engine.CombatMap.CurrentCombatPlayer;
         _firstTurn = true;
     }
 
@@ -75,7 +75,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
         }
         else
         {
-            GameEngine engine = GetEngine();
+            GameEngine engine = Engine;
             CombatMap combatMap = engine.CombatMap;
             if (combatMap.CurrentCombatPlayer == _player)
             {
@@ -105,7 +105,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
         pixelXSurface = surfaceX;
         int surfaceY = TacticalArithmetic.Subtract(pixelY, right: pixelYSurface, procedure: "TCombatFire.Show");
         pixelYSurface = surfaceY;
-        GameEngine engine = GetEngine();
+        GameEngine engine = Engine;
         ImageSequence? sequence = engine.GamePack.ImageSequences.GetImageSequence(60);
         if (sequence is not null)
         {

@@ -46,9 +46,6 @@ public sealed class TokenEventList : EngineObject
     // NetworkE.pas:1036
     public TokenEvent GetEvent(int index) => List.Events[index];
 
-    // NetworkE.pas:1041
-    public int GetCount() => List.Events.Count;
-
     // NetworkE.pas:1056
     public void SortOnTokenCounter() => List.SortChildren<TokenEvent>(CompareTokenCounter);
 
@@ -75,7 +72,7 @@ public sealed class TokenEventList : EngineObject
     // NetworkE.pas:1080
     public void Insert(int index, TokenEvent tokenEvent) => List.InsertChild(index, child: tokenEvent);
 
-    public int Count => GetCount();
+    public int Count => List.Events.Count;
 
     public TokenEvent this[int index] => GetEvent(index);
 

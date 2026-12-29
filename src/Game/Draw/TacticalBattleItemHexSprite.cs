@@ -30,7 +30,7 @@ public sealed class TacticalBattleItemHexSprite(CustomNode? owner) : ItemHexSpri
         {
             // The items return to the list that the site gave to its combat. Null stays null.
             ItemList? items = combat.Items;
-            for (int i = Items.GetCount() - 1; i >= 0; i--)
+            for (int i = Items.Count - 1; i >= 0; i--)
             {
                 // The list has an item at every index below its count.
                 Items.GetItem(i)!.SetOwner(items);
@@ -46,7 +46,7 @@ public sealed class TacticalBattleItemHexSprite(CustomNode? owner) : ItemHexSpri
                 _ = engine.StrategicMap.PlaceHex(itemHexSprite, location.X, location.Y, mapLevel: location.MapLevel);
             }
 
-            for (int i = Items.GetCount() - 1; i >= 0; i--)
+            for (int i = Items.Count - 1; i >= 0; i--)
             {
                 // The list has an item at every index below its count.
                 Items.GetItem(i)!.SetOwner(itemHexSprite.Items);

@@ -51,7 +51,7 @@ public sealed class ItemLibraryManager : EngineObject
             return;
         }
 
-        string directory = ExtractFilePath(GetEngine().HssFileName);
+        string directory = ExtractFilePath(Engine.HssFileName);
         if (persister.Loading)
         {
             ReadUserLibraries();
@@ -61,12 +61,12 @@ public sealed class ItemLibraryManager : EngineObject
             }
             else
             {
-                GetEngine().ReadFromFile($"{directory}ITEMS.PFS", SystemLibrary, progress: null);
+                Engine.ReadFromFile($"{directory}ITEMS.PFS", SystemLibrary, progress: null);
             }
         }
         else
         {
-            if (!GetEngine().WriteToFile($"{directory}ITEMS.PFS", SystemLibrary, progress: null))
+            if (!Engine.WriteToFile($"{directory}ITEMS.PFS", SystemLibrary, progress: null))
             {
                 persister.Object("SystemLibrary", objectValue: SystemLibrary);
             }
@@ -79,7 +79,7 @@ public sealed class ItemLibraryManager : EngineObject
     public ItemLibrary this[int index] => Libraries.GetChildInRange<ItemLibrary>(index);
 
     // Army.PAS:5007
-    public int GetCount() => Libraries.Count;
+    public int Count => Libraries.Count;
 
     // Army.PAS:5012
     public void ReadUserLibraries()
@@ -89,10 +89,10 @@ public sealed class ItemLibraryManager : EngineObject
         _ = Libraries.AddChild(SystemLibrary);
         // Both extensions list, and a list present in both forms loads its own document once
         // (own-formats.md 4.2).
-        foreach (string listed in FileBoundary.FindDocuments($"{GetEngine().StartupDirectory}User\\", kind: DocumentKind.ItemList))
+        foreach (string listed in FileBoundary.FindDocuments($"{Engine.StartupDirectory}User\\", kind: DocumentKind.ItemList))
         {
             ItemLibrary itemLibrary = new(null) { Holder = CreationHolder() };
-            string fileName = $"{GetEngine().StartupDirectory}User\\{listed}";
+            string fileName = $"{Engine.StartupDirectory}User\\{listed}";
             try
             {
                 List<DroppedObject> dropped = [];
@@ -100,7 +100,7 @@ public sealed class ItemLibraryManager : EngineObject
                 if (dropped.Count != 0)
                 {
                     _writeRefusals.Add(itemLibrary);
-                    GetEngine().DeferUserMessage($"The item list {listed} loaded without {dropped.Count} objects. Its file will not be written again.");
+                    Engine.DeferUserMessage($"The item list {listed} loaded without {dropped.Count} objects. Its file will not be written again.");
                 }
 
                 itemLibrary.SetOwner(Libraries);
@@ -109,7 +109,7 @@ public sealed class ItemLibraryManager : EngineObject
             {
                 HostLog.Error(RtlHost.Logger, text: error.Record.ToString());
                 string sentence = error.Record.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : "The list was not read.";
-                GetEngine().DeferUserMessage($"The item list {listed} was not loaded: {sentence}");
+                Engine.DeferUserMessage($"The item list {listed} was not loaded: {sentence}");
                 itemLibrary.Dispose();
             }
             catch
@@ -137,7 +137,7 @@ public sealed class ItemLibraryManager : EngineObject
                 continue;
             }
 
-            itemLibrary.SaveToFile($"{GetEngine().StartupDirectory}User\\{fileName}");
+            itemLibrary.SaveToFile($"{Engine.StartupDirectory}User\\{fileName}");
         }
     }
 
@@ -204,7 +204,7 @@ public sealed class ItemLibraryManager : EngineObject
                 Name = libraryName
             };
             // The shipped game creates and deletes a library in Release. This method creates in Release. DeleteLibrary still deletes under User. Nothing calls it, and the port does not delete a file of the installed game.
-            result.SaveToFile($"{GetEngine().StartupDirectory}Release\\{libraryName}{FileBoundary.WriteExtension(DocumentKind.ItemList)}");
+            result.SaveToFile($"{Engine.StartupDirectory}Release\\{libraryName}{FileBoundary.WriteExtension(DocumentKind.ItemList)}");
         }
         else
         {
@@ -221,8 +221,8 @@ public sealed class ItemLibraryManager : EngineObject
         {
             string name = this[index].GetName();
             // The list goes in both forms, so an original of the same name does not return.
-            _ = RtlHost.Files.DeleteFile($"{GetEngine().StartupDirectory}User\\{name}{DocumentKind.ItemList.OriginalExtension}");
-            _ = RtlHost.Files.DeleteFile($"{GetEngine().StartupDirectory}User\\{name}{DocumentKind.ItemList.OwnExtension}");
+            _ = RtlHost.Files.DeleteFile($"{Engine.StartupDirectory}User\\{name}{DocumentKind.ItemList.OriginalExtension}");
+            _ = RtlHost.Files.DeleteFile($"{Engine.StartupDirectory}User\\{name}{DocumentKind.ItemList.OwnExtension}");
             this[index].Dispose();
         }
     }

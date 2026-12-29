@@ -69,7 +69,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
     // Crops.pas:189
     public override void Deactivate()
     {
-        if (CropOwner is not null && !GetEngine().StrategicMap.Status.Contains(HexSpriteMapStatuses.Destroying))
+        if (CropOwner is not null && !Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Destroying))
         {
             PlayerCropStructure playerCropStructure = CropOwner;
             CropOwner = null;
@@ -134,7 +134,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
         sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(player);
         if (armyHexSprite is not null && PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player) == playerNumber && PlayerIdExtensions.ToOriginal(CropOwner.Player) > 0 && playerNumber != PlayerIdExtensions.ToOriginal(CropOwner.Player))
         {
-            if (GetEngine().StrategicMap.Players.GetDiplomaticRelation(CropOwner.Player, otherPlayer: PlayerId.FromOriginal(playerNumber)) == DiplomaticRelation.War)
+            if (Engine.StrategicMap.Players.GetDiplomaticRelation(CropOwner.Player, otherPlayer: PlayerId.FromOriginal(playerNumber)) == DiplomaticRelation.War)
             {
                 CropOwner.CropTrampled(PlayerId.FromOriginal(playerNumber));
                 Dispose();
@@ -180,7 +180,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
             result.SetResource(this);
             result.ResourceLinked = true;
             result.CropOwner = cropOwner;
-            if (!GetEngine().StrategicMap.PlaceHex(result, x, y, mapLevel))
+            if (!Engine.StrategicMap.PlaceHex(result, x, y, mapLevel))
             {
                 result.Dispose();
                 return null;
@@ -190,7 +190,7 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
         }
 
         // Crops.pas:254
-        public override string ResourceEditName() => AbilityRules.TranslateResourceString(GetEngine(), text: s_cropText);
+        public override string ResourceEditName() => AbilityRules.TranslateResourceString(Engine, text: s_cropText);
 
         private static readonly string s_cropText = "Crops";
 

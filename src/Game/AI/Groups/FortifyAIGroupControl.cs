@@ -125,7 +125,7 @@ public class FortifyAIGroupControl : AIGroupControl
                         if (Targets.GetTargets(targetIndex).Location != Location)
                         {
                             AIGroupControlTarget targetLocation = Targets.GetTargets(targetIndex);
-                            ArmyHexSprite? army = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(targetLocation.Location).GetArmyHexSprite();
+                            ArmyHexSprite? army = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(targetLocation.Location).GetArmyHexSprite();
                             if (army is not null)
                             {
                                 int count = army.Army.Units.Count;
@@ -277,7 +277,7 @@ public class FortifyAIGroupControl : AIGroupControl
 
                 break;
             case Step.AskDefenseDuringMigration:
-                city = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(Location).FindNoneTransparentHexSprite<City>();
+                city = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(Location).FindNoneTransparentHexSprite<City>();
                 if (city is not null && city.ActiveAction == CityAction.Migrate)
                 {
                     StartPlugin(new AIGroupDefenseControl(null)
@@ -343,7 +343,7 @@ public class FortifyAIGroupControl : AIGroupControl
             case Step.DefendIfStrong:
                 if (StrengthMax >= _enemyStrength)
                 {
-                    city = GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(Location).FindNoneTransparentHexSprite<City>();
+                    city = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(Location).FindNoneTransparentHexSprite<City>();
                     if (city is not null && city.ActiveAction == CityAction.Migrate)
                     {
                         StartPlugin(new AIGroupDefenseControl(null)
@@ -392,23 +392,23 @@ public class FortifyAIGroupControl : AIGroupControl
                 {
                     if (city.WallType == 0)
                     {
-                        if (city.FortifyCost() is { } fortifyCost && GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
+                        if (city.FortifyCost() is { } fortifyCost && Engine.StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
                         {
                             if (city.Fortify(false) && city.FortifyCost() is { } paidCost)
                             {
-                                _ = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(paidCost, mana: 0);
+                                _ = Engine.StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(paidCost, mana: 0);
                             }
                         }
                     }
                     else
                     {
-                        if (city.WallType == 1 && GetEngine().StrategicMap.Day > 29)
+                        if (city.WallType == 1 && Engine.StrategicMap.Day > 29)
                         {
-                            if (city.FortifyCost() is { } fortifyCost && GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
+                            if (city.FortifyCost() is { } fortifyCost && Engine.StrategicMap.Players.GetPlayers(Group.Player).AIBudget.RequestExpense(fortifyCost, mana: 0))
                             {
                                 if (city.Fortify(false) && city.FortifyCost() is { } paidCost)
                                 {
-                                    _ = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(paidCost, mana: 0);
+                                    _ = Engine.StrategicMap.Players.GetPlayers(Group.Player).AIBudget.ExpenseMade(paidCost, mana: 0);
                                 }
                             }
                         }
@@ -478,7 +478,7 @@ public class FortifyAIGroupControl : AIGroupControl
     public City? FortifyCity()
     {
         return _fortifyLocation != MapCoordinate.None
-            ? GetEngine().StrategicMap.MapContainer.GetFieldMapCoordinate(_fortifyLocation).FindNoneTransparentHexSprite<City>()
+            ? Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(_fortifyLocation).FindNoneTransparentHexSprite<City>()
             : null;
     }
 
@@ -493,7 +493,7 @@ public class FortifyAIGroupControl : AIGroupControl
         settings.Selection = 0;
         int moveTypesIndex = (byte)MoveTypes.Flying;
         settings.MovePointTable = MovementTables.MovePointTables[moveTypesIndex];
-        GetEngine().StrategicMap.MoveControl.ProcessMove(settings);
+        Engine.StrategicMap.MoveControl.ProcessMove(settings);
         BattleFieldInfo info = BattleFieldInfo.SetupBattleFieldInfo(Group.Player, relation: Group.IndependentRelation, requests: BattleFieldInfoRequests.IgnorePassiveIndependents, damageTypes: AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
         info.FriendlyRelations = DiplomaticRelations.None;
         BattleFieldStrength totalStrength = default;
@@ -514,7 +514,7 @@ public class FortifyAIGroupControl : AIGroupControl
     {
         _requiredStrength = _enemyStrength;
         int strength;
-        StrategicMap strategicMap = GetEngine().StrategicMap;
+        StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Day > 5)
         {
             strength = strategicMap.Day / 5 * 5_000;
@@ -534,7 +534,7 @@ public class FortifyAIGroupControl : AIGroupControl
             _requiredStrength = Round(_requiredStrength * strategicMap.Day * 0.1);
         }
 
-        PlayerStatistics statistics = GetEngine().StrategicMap.Players.GetPlayers(Group.Player).Statistics;
+        PlayerStatistics statistics = Engine.StrategicMap.Players.GetPlayers(Group.Player).Statistics;
         if (statistics.TurnInfo.Count > 0)
         {
             int count = statistics.TurnInfo.Count;
@@ -551,7 +551,7 @@ public class FortifyAIGroupControl : AIGroupControl
                 strength = 50_000;
             }
 
-            StrategicMap engineStrategicMap = GetEngine().StrategicMap;
+            StrategicMap engineStrategicMap = Engine.StrategicMap;
             if (engineStrategicMap.Day < 10)
             {
                 strength = Round(strength * engineStrategicMap.Day * 0.1);
@@ -594,7 +594,7 @@ public class FortifyAIGroupControl : AIGroupControl
 
             if (passive.Count != 0)
             {
-                AIGroup group = GetEngine().StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior: GroupBehavior.Passive);
+                AIGroup group = Engine.StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior: GroupBehavior.Passive);
                 _ = group.AddUnits(passive.Units);
             }
 
@@ -612,7 +612,7 @@ public class FortifyAIGroupControl : AIGroupControl
         {
             index -= 1;
             Troop? troop = Group.Units.GetUnit(index);
-            result = troop.GetAbilityEnabled(AbilityId.SpellCasting) && GetEngine().GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(troop);
+            result = troop.GetAbilityEnabled(AbilityId.SpellCasting) && Engine.GamePack.AbilityControl.GetAbility<SpellCastingAbility>(AbilityId.SpellCasting).CanCastBreachWallSpell(troop);
         }
 
         return result;

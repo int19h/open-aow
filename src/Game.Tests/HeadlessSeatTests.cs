@@ -573,7 +573,7 @@ public sealed class HeadlessSeatTests
     {
         TokenControl control = seats.Tokens().GetTokenControl(player) ?? throw new InvalidOperationException("The token control is missing.");
         TokenEventList events = control.Events;
-        return events.GetEvent(events.GetCount() - 1);
+        return events.GetEvent(events.Count - 1);
     }
 
     private static MoveControl InstallMoveControl(StrategicMap map, MoveControl replacement)

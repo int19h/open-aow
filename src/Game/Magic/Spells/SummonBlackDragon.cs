@@ -10,7 +10,7 @@ public class SummonBlackDragon : SummonSpell
     // SummonSpells.pas:431
     public SummonBlackDragon(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SummonBlackDragon)
     {
-        SpellName = AbilityRules.TranslateResourceString(GetEngine(), text: s_summonBlackDragonText);
+        SpellName = AbilityRules.TranslateResourceString(Engine, text: s_summonBlackDragonText);
         BaseManaCost = 5;
         SpellLevel = 4;
         MagicSphere = MagicSphere.Death;
