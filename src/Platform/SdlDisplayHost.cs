@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Aow.Game.Draw;
 using Aow.Game.Host;
@@ -63,6 +64,16 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     /// <summary>True when <see cref="Reveal"/> shows the window. The constructor shows immediately when it is not created hidden.</summary>
     internal bool CanRevealWhenAsked { get; init; }
 
+    /// <summary>
+    /// Runs when the system puts the application into the background or ends it. The system can stop
+    /// the process as soon as this returns, so it saves what is lost otherwise. It runs on the
+    /// window thread, inside a call into SDL. An exception from it goes to the log.
+    /// </summary>
+    internal Action? Suspending { get; set; }
+
+    // The event watch reaches this host through it. It is allocated while the watch is registered.
+    private GCHandle _watchHandle;
+
     public bool IsClosed { get; private set; }
 
     public bool IsDisposed { get; private set; }
@@ -104,6 +115,8 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             }
 
             Check(SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO));
+            _watchHandle = GCHandle.Alloc(this);
+            Check(SDL_AddEventWatch(&WatchEvent, userdata: GCHandle.ToIntPtr(_watchHandle)));
             if (IsMobile)
             {
                 // The iPad asks once, when its pointer enters the view, so this comes before the first movement.
@@ -1052,6 +1065,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_QUIT:
                     break;
                 case SDL_EVENT_TERMINATING:
+                    // SDL gives this event and the background events to WatchEvent and does not queue them.
                     break;
                 case SDL_EVENT_LOW_MEMORY:
                     break;
@@ -1320,20 +1334,50 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
     }
 
+    // A phone stops the process in the background, often before the next pump. SDL therefore calls the
+    // watches in place of the queue for these events. SDL sends them from the thread that pumps, so the
+    // game is inside a call into SDL here and never in the middle of a write to the settings. An event
+    // from another thread has no such promise, and nothing runs for it.
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static SDLBool WatchEvent(nint user, SDL_Event* sdlEvent)
+    {
+        if ((SDL_EventType)sdlEvent->type is SDL_EVENT_DID_ENTER_BACKGROUND or SDL_EVENT_TERMINATING
+            && GCHandle.FromIntPtr(user).Target is SdlDisplayHost host
+            && host._thread == Environment.CurrentManagedThreadId)
+        {
+            try
+            {
+                host.Suspending?.Invoke();
+            }
+            catch (Exception error)
+            {
+                // No message box: the player is not looking, and an exception cannot cross SDL.
+                LogOnly(error, location: "SdlDisplayHost.Suspending");
+            }
+        }
+
+        // SDL ignores the answer of a watch.
+        return true;
+    }
+
+    private static void LogOnly(Exception error, string location)
+    {
+        try
+        {
+            HostLog.HostError(RtlHost.Logger, error: error, location: location);
+        }
+        catch (Exception logError)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: logError);
+        }
+    }
+
     // One pump drain writes one postmortem and shows one message. A later throw in that drain keeps the mark and logs.
     private void NoteReported(Exception error)
     {
         if (_reportedInputThisDrain)
         {
-            try
-            {
-                HostLog.HostError(RtlHost.Logger, error: error, location: "SdlDisplayHost.Input");
-            }
-            catch (Exception logError)
-            {
-                HostLog.FallbackAtCallSite(RtlHost.Logger, error: logError);
-            }
-
+            LogOnly(error, location: "SdlDisplayHost.Input");
             return;
         }
 
@@ -1351,6 +1395,12 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         if (_thread != Environment.CurrentManagedThreadId)
         {
             throw new InvalidOperationException("Dispose belongs to the window thread.");
+        }
+
+        if (_watchHandle.IsAllocated)
+        {
+            SDL_RemoveEventWatch(&WatchEvent, userdata: GCHandle.ToIntPtr(_watchHandle));
+            _watchHandle.Free();
         }
 
         if (_texture is not null)

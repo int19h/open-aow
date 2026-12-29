@@ -21,6 +21,9 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
 {
     private int _chatHeight;
 
+    /// <summary>During a battle, the height of the chat window before it. A battle without sounds stretches the window.</summary>
+    internal int ChatHeightBeforeBattle => _chatHeight > 0 ? _chatHeight : UI.ChatWindow.MainWindow.WinHeight;
+
     // aowTCMapEvents.pas:105
     public void CombatMapDeactivateMap()
     {
