@@ -4,7 +4,6 @@ using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Platform;
-using Aow.Rtl;
 
 namespace Aow.Game.Tests;
 
