@@ -26,6 +26,18 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     public AlignHeight WorldAlignHeight { get; set; }
     public AlignHeight MapAlignHeight { get; set; }
 
+    /// <summary>A battle moves the window to its battle place when the window starts to show the map of the battle.</summary>
+    internal bool IsAtBattlePlace => UI.Engine.StrategicMapOrNull?.CombatMap is { } combatMap && MapViewer.HexSpriteMap == combatMap;
+
+    /// <summary>Where the window stands over the world map. During a battle this is the place it returns to.</summary>
+    internal (AlignWidth AlignWidth, Rect Rectangle) WorldPlace => IsAtBattlePlace ? (WorldAlignWidth, WorldRectangle) : PresentPlace;
+
+    /// <summary>Where the window stands in a battle. Outside a battle this is the place of the last one.</summary>
+    internal (AlignWidth AlignWidth, Rect Rectangle) BattlePlace => IsAtBattlePlace ? PresentPlace : (MapAlignWidth, MapRectangle);
+
+    private (AlignWidth AlignWidth, Rect Rectangle) PresentPlace
+        => (MainWindow.Alignment.AlignWidth, new Rect(MainWindow.Alignment.LeftOffset, MainWindow.Alignment.TopOffset, MainWindow.WinWidth, MainWindow.WinHeight));
+
     // AOWMWindow.pas:61
     public bool InsideMap(int x, int y) => x > MainWindow.WinLeft + 12 && x < MainWindow.WinLeft + MainWindow.WinWidth - 12 && y > MainWindow.WinTop + 12 && y < MainWindow.WinTop + MainWindow.WinHeight - 12;
 

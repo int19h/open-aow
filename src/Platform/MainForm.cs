@@ -102,6 +102,12 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         Display.SecondaryDisplayController = WinDisplayController;
         FormCreate();
         _created = true;
+        if (_host is SdlDisplayHost window)
+        {
+            // A phone ends the game in the background without Dispose.
+            window.Suspending = SaveSettings;
+        }
+
         _ = Display.ActivateDisplayController(WinDisplayController);
         // The game reads its command line as a path on its own drive, so a host path becomes the file system's public path.
         FormShow(ExpandCommandLine(argument));
@@ -730,35 +736,46 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
 
         IsDisposed = true;
+        if (_host is SdlDisplayHost window)
+        {
+            window.Suspending = null;
+        }
+
         Display.Dispose();
         WinDisplayController.Dispose();
         AudioPlayback.ReleaseSoundSystem();
         if (_created)
         {
-            UI.General.SaveLayout();
-            GameSettings registry = UI.Engine.Registry;
-            registry.WriteMainWindowState(_windowState);
-            registry.WriteString(0, value: UI.MultiWindow.TcpNameEdit.Text);
-            registry.WriteString(1, value: UI.MultiWindow.IPAddressEdit.Text);
-            // A mode from --fullscreen or --windowed applies to this run. The exit write keeps the
-            // saved mode and size unless the player chose a mode.
-            bool forcedAndUntouched = _host is SdlDisplayHost display && display.DisplayModeForced && !display.DisplayModeChosenByPlayer;
-            if (!forcedAndUntouched)
-            {
-                registry.WriteDisplayWidth(UI.VideoDialog.DisplayWidth);
-                registry.WriteDisplayHeight(UI.VideoDialog.DisplayHeight);
-                registry.WriteDisplayMode(_host.Fullscreen ? 1 : 0);
-            }
-            registry.WriteUseDirectSound(UI.SoundDialog.Settings.UseDirectSound);
-            registry.WriteSfxEnabled(UI.SoundDialog.Settings.SfxEnabled);
-            registry.WriteMusicEnabled(UI.SoundDialog.Settings.MusicEnabled);
-            registry.WriteSoundQuality(UI.SoundDialog.SoundQuality);
-            registry.WriteSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
-            registry.WriteMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);
+            SaveSettings();
         }
         if (GameHost.MainForm == this)
         {
             GameHost.MainForm = null;
         }
+    }
+
+    // The settings that no dialog writes when it closes. The exit and the way to the background both save them here.
+    private void SaveSettings()
+    {
+        UI.General.SaveLayout();
+        GameSettings registry = UI.Engine.Registry;
+        registry.WriteMainWindowState(_windowState);
+        registry.WriteString(0, value: UI.MultiWindow.TcpNameEdit.Text);
+        registry.WriteString(1, value: UI.MultiWindow.IPAddressEdit.Text);
+        // A mode from --fullscreen or --windowed applies to this run. The write keeps the saved mode
+        // and size unless the player chose a mode.
+        bool forcedAndUntouched = _host is SdlDisplayHost display && display.DisplayModeForced && !display.DisplayModeChosenByPlayer;
+        if (!forcedAndUntouched)
+        {
+            registry.WriteDisplayWidth(UI.VideoDialog.DisplayWidth);
+            registry.WriteDisplayHeight(UI.VideoDialog.DisplayHeight);
+            registry.WriteDisplayMode(_host.Fullscreen ? 1 : 0);
+        }
+        registry.WriteUseDirectSound(UI.SoundDialog.Settings.UseDirectSound);
+        registry.WriteSfxEnabled(UI.SoundDialog.Settings.SfxEnabled);
+        registry.WriteMusicEnabled(UI.SoundDialog.Settings.MusicEnabled);
+        registry.WriteSoundQuality(UI.SoundDialog.SoundQuality);
+        registry.WriteSfxVolume(UI.SoundDialog.EffectsVolumeSlider.Position);
+        registry.WriteMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);
     }
 }
