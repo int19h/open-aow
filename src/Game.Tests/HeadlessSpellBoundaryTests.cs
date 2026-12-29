@@ -28,7 +28,7 @@ public sealed class HeadlessSpellBoundaryTests
         using IDisposable mapScope = EngineFixture.UseMap(map);
         try
         {
-            Player player = map.Players.GetPlayers(1) ?? throw new InvalidOperationException("player 1 is missing");
+            Player player = map.Players.FindPlayer(1) ?? throw new InvalidOperationException("player 1 is missing");
             DirectedInputs inputs = new(map, items: false, spell: request.GlobalSpell, dispel: request.Dispel, endEnchantment: null, leaderAttack: null, captureLocations: 0);
 
             InvalidOperationException initialError = Assert.Throws<InvalidOperationException>(inputs.Initial);

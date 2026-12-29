@@ -110,7 +110,7 @@ internal sealed class SegmentStateSnapshot
 
         for (int playerIndex = 0; playerIndex < map.Players.Count; playerIndex++)
         {
-            Player? player = map.Players.GetPlayers(playerIndex);
+            Player? player = map.Players[playerIndex];
             if (player is null)
             {
                 continue;
@@ -150,7 +150,7 @@ internal sealed class SegmentStateSnapshot
                     control.Location.MapLevel,
                     (int)control.Status,
                     control.Queue.Count,
-                    control.Queue.Count > 0 && control.Queue.GetItem(0)?.Order is ProduceUnit ? 1 : 0,
+                    control.Queue.Count > 0 && control.Queue.GetItemOrNull(0)?.Order is ProduceUnit ? 1 : 0,
                     control.Settings.Unit?.UnitId ?? 0,
                     control.Settings.GoldUpkeep,
                 ]);
@@ -170,7 +170,7 @@ internal sealed class SegmentStateSnapshot
             List<int[]> structures = [];
             for (int structureIndex = 0; structureIndex < player.Structures.Count; structureIndex++)
             {
-                PlayerStructure structure = player.Structures.GetStructure(structureIndex);
+                PlayerStructure structure = player.Structures[structureIndex];
                 structures.Add([structure.HexX, structure.HexY, structure.HexLevel, structure.EngineClass.ClassId]);
             }
 
@@ -301,7 +301,7 @@ internal sealed class SegmentStateSnapshot
         int[] counts = new int[container.LevelCount];
         for (int levelIndex = 0; levelIndex < counts.Length; levelIndex++)
         {
-            MapLevel level = container.GetMapLevel(levelIndex);
+            MapLevel level = container[levelIndex];
             int nonZero = 0;
             ReadOnlySpan<MapField> fields = level.Fields;
             foreach (MapField mapField in fields)

@@ -18,7 +18,7 @@ public partial class Troop
         if (info.Animation != UnitAnimation.None)
         {
             GamePack gamePack = Engine.GamePack;
-            ImageSequence? sequence = gamePack.UnitGraphicsResources.GetUnitGraphicsResource(resourceIndex).Sequences.List[((int)info.Animation * 6) + info.Direction - 1];
+            ImageSequence? sequence = gamePack.UnitGraphicsResources[resourceIndex].Sequences.List[((int)info.Animation * 6) + info.Direction - 1];
             if (sequence is not null)
             {
                 int frame;
@@ -32,7 +32,7 @@ public partial class Troop
                     }
                     else
                     {
-                        gamePack.UnitGraphicsResources.GetUnitGraphicsResource(resourceIndex).Show(info.Direction, x + sequence.OffsetX + 16, y + sequence.OffsetY + 20, lockedSurface);
+                        gamePack.UnitGraphicsResources[resourceIndex].Show(info.Direction, x + sequence.OffsetX + 16, y + sequence.OffsetY + 20, lockedSurface);
                     }
 
                     if (totalFrames - info.Frame > result)

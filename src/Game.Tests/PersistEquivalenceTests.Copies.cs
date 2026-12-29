@@ -185,24 +185,24 @@ public sealed partial class PersistEquivalenceTests
         {
             PlayerCollection source = new(null) { Holder = EngineFixture.Engine };
             source.SetNumberOfPlayers(2);
-            source.GetPlayers(1).Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Chosen", Player = PlayerId.Player1 };
-            source.GetPlayers(2).Day = 120;
-            source.GetPlayers(2).Name = "Second";
+            source[1].Leader = new Leader(null) { Holder = EngineFixture.Engine, HeroName = "Chosen", Player = PlayerId.Player1 };
+            source[2].Day = 120;
+            source[2].Name = "Second";
             PlayerCollection viaTree = new(null) { Holder = EngineFixture.Engine };
             PlayerCollection viaStream = new(null) { Holder = EngineFixture.Engine };
             viaTree.Assign(source, engine: EngineFixture.Engine);
             viaStream.SetNumberOfPlayers(source.NumberOfPlayers);
             for (int index = 0; index < viaStream.Count; index++)
             {
-                StreamAssign(viaStream.GetPlayers(index), source: source.GetPlayers(index));
+                StreamAssign(viaStream[index], source: source[index]);
             }
 
             for (int index = 0; index < viaStream.Count; index++)
             {
-                EqualBytes(Image(viaStream.GetPlayers(index)), actual: Image(viaTree.GetPlayers(index)), label: $"Player {index}");
+                EqualBytes(Image(viaStream[index]), actual: Image(viaTree[index]), label: $"Player {index}");
             }
 
-            SameCopies(source.GetPlayers(1), other: source.GetPlayers(2));
+            SameCopies(source[1], other: source[2]);
             Discard(viaStream);
             Discard(viaTree);
             Discard(source);

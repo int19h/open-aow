@@ -38,8 +38,8 @@ public class SpellCastEventLog(CustomNode? owner, EngineObject holder) : EventLo
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         bool show = trigger == ExecuteTrigger.User;
-        show = show || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.SpellReady));
-        show = show || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.SpellReady));
+        show = show || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.ReadClassicWindowPopupEvents().Contains(WindowPopupEvents.SpellReady));
+        show = show || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.ReadSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.SpellReady));
         if (show)
         {
             Hero? hero = Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(UnitId);

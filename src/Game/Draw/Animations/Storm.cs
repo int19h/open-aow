@@ -98,7 +98,7 @@ public class Storm(CustomNode? owner) : Animation(owner)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
-                ArmyHexSprite? armyHexSprite = level.Field[walk.X, walk.Y].GetArmyHexSprite();
+                ArmyHexSprite? armyHexSprite = level.Field[walk.X, walk.Y].FindArmyHexSprite();
                 if (armyHexSprite is not null && armyHexSprite.Army.Player != PlayerId.Independent && AbilityRules.ValidAttackRelation(player, independentRelation: 0, targetPlayer: armyHexSprite.Army.Player, targetIndependentRelation: 0, engine: engine))
                 {
                     StormDamageInfo candidate = GetTargetDamageInfo(player, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: mapLevel.TruncateToSByte());

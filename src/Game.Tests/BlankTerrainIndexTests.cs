@@ -527,7 +527,7 @@ public sealed class BlankTerrainIndexTests
     private static MapField RingField(LevelMap map, ArmyHexSprite army, int skip)
     {
         HexNumberWalkData walk = new(army.HexX, army.HexY, radius: 10);
-        MapLevel level = map.Container.GetMapLevel(army.HexLevel);
+        MapLevel level = map.Container[army.HexLevel];
         int seen = 0;
         while (walk.Radius < 15)
         {
@@ -649,7 +649,7 @@ public sealed class BlankTerrainIndexTests
                 Startup.InitializeAll();
                 Engine = Startup.CreateEngine(PlayerInput.Unattended);
                 CombatClasses.Register(Engine);
-                Engine.Registry.SetAutoSave(false);
+                Engine.Registry.WriteAutoSave(false);
                 Map = new StrategicMap(null, holder: Engine);
                 Engine.StrategicMap = Map;
                 MapContainer container = new(null) { Holder = Engine, Map = Map };
@@ -730,7 +730,7 @@ public sealed class BlankTerrainIndexTests
         public override int GetUnitMoraleValue(PlayerId? player, int independentRelation) => 0;
     }
 
-    // GetRazed stays true, so ExecuteRebuild reaches the image line. RebuildGold on a plain resource is 0.
+    // IsRazed stays true, so ExecuteRebuild reaches the image line. RebuildGold on a plain resource is 0.
     private sealed class RazedStructure(CustomNode? owner) : Structure(owner)
     {
         public override bool IsRazed => true;

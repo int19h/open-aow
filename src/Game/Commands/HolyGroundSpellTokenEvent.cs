@@ -32,7 +32,7 @@ public class HolyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTok
     // HolyG.pas:285
     public void CreateHolyGround(Troop caster)
     {
-        MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(Location.MapLevel);
+        MapLevel level = Engine.StrategicMap.MapContainer[Location.MapLevel];
         HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
         // The pack of the game holds this resource.
         HolyGround.Resource resource = Engine.GamePack.MapObjectResourceList.FindChild<HolyGround.Resource>(HolyGround.Resource.ClassId)!;
@@ -43,7 +43,7 @@ public class HolyGroundSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTok
                 MapField field = level.Field[walk.X, walk.Y];
                 if (Engine.GamePack.SpellControl.GetSpell<GlobalTargetSpell>(SpellId.HolyWoods).ValidTargetMapField(field))
                 {
-                    if (field.GetArmyHexSprite() is null)
+                    if (field.FindArmyHexSprite() is null)
                     {
                         field.RestoreTerrain();
                         HolyGround ground = resource.CreateResourceUser<HolyGround>();

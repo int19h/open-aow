@@ -545,10 +545,10 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                             for (; i <= last; i += 1)
                                                             {
                                                                 CombatMap engineCombatMap = Engine.CombatMap;
-                                                                if (engineCombatMap.Combat.CombatData.GetObjects(i) is not null && engineCombatMap.Combat.CombatData.GetObjects(i) is CombatUnit && engineCombatMap.Combat.CombatData.GetObjects(i).Side != _unit!.Side && engineCombatMap.Combat.CombatData.GetObjects(i).IsEnabled && engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSpriteOrNull is not null)
+                                                                if (engineCombatMap.Combat.CombatData[i] is not null && engineCombatMap.Combat.CombatData[i] is CombatUnit && engineCombatMap.Combat.CombatData[i].Side != _unit!.Side && engineCombatMap.Combat.CombatData[i].IsEnabled && engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSpriteOrNull is not null)
                                                                 {
                                                                     Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
-                                                                    CombatObject combatObject = Engine.CombatMap.Combat.CombatData.GetObjects(i);
+                                                                    CombatObject? combatObject = Engine.CombatMap.Combat.CombatData[i];
                                                                     // Terror builds TacticalBattleTerrorCombatAction. CombatTE.pas casts that object to the exclusive class and reads the success flag. The flag is on this action.
                                                                     CombatAction? action = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromRawOrNull(SpellId)].CreateCombatAction(_unit!, target: combatObject, chargeMana: false);
                                                                     if (action is not null)
@@ -601,7 +601,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                                                 int last = getCountCombatMap.Combat.CombatData.Count - 1;
                                                                                 for (; i <= last; i += 1)
                                                                                 {
-                                                                                    if (getCountCombatMap.Combat.CombatData.GetObjects(i) is CombatUnit && getCountCombatMap.Combat.CombatData.GetObjects(i).IsEnabled)
+                                                                                    if (getCountCombatMap.Combat.CombatData[i] is CombatUnit && getCountCombatMap.Combat.CombatData[i].IsEnabled)
                                                                                     {
                                                                                         hexSprite = getCountCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i).UnitHexSpriteOrNull;
                                                                                         if (hexSprite is not null)
@@ -1029,12 +1029,12 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             CombatMap combatMap = Engine.CombatMap;
             for (int objectIndex = 0, last = combatMap.Combat.CombatData.Count - 1; objectIndex <= last; objectIndex++)
             {
-                if (combatMap.Combat.CombatData.GetObjects(objectIndex) is CombatUnit && combatMap.Combat.CombatData.GetObjects(objectIndex).IsEnabled && combatMap.Combat.CombatData.GetObjects(objectIndex).Side != _unit!.Side)
+                if (combatMap.Combat.CombatData[objectIndex] is CombatUnit && combatMap.Combat.CombatData[objectIndex].IsEnabled && combatMap.Combat.CombatData[objectIndex].Side != _unit!.Side)
                 {
                     bool isAvailable = true;
                     foreach (TacticalBattleUnit? unit in usedTargets)
                     {
-                        if (combatMap.Combat.CombatData.GetObjects(objectIndex) == unit)
+                        if (combatMap.Combat.CombatData[objectIndex] == unit)
                         {
                             isAvailable = false;
                         }
@@ -1067,7 +1067,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             int last = engineCombatMap.Combat.CombatData.Count - 1;
             for (; i2 <= last; i2 += 1)
             {
-                if (engineCombatMap.Combat.CombatData.GetObjects(i2) is CombatUnit && engineCombatMap.Combat.CombatData.GetObjects(i2).IsEnabled && engineCombatMap.Combat.CombatData.GetObjects(i2) != target)
+                if (engineCombatMap.Combat.CombatData[i2] is CombatUnit && engineCombatMap.Combat.CombatData[i2].IsEnabled && engineCombatMap.Combat.CombatData[i2] != target)
                 {
                     int hexY = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2).UnitHexSprite.HexY;
                     int hexX = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2).UnitHexSprite.HexX;

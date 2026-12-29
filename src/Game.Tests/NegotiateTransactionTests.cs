@@ -35,7 +35,7 @@ public sealed class NegotiateTransactionTests
 
         public override MoveTypes MoveTypes => MoveTypes.Walking;
 
-        public override bool GetTransporter() => false;
+        public override bool IsTransporter() => false;
 
         public override int GetAbilityLevel(AbilityId abilityId) => 0;
 
@@ -105,7 +105,7 @@ public sealed class NegotiateTransactionTests
 
             PlayerCommunicationControl communicationControl = new(Map);
             _ = communicationControl.Setup(2);
-            communicationControl.GetPlayers(1)!.ConnectionMode = ConnectionMode.Local;
+            communicationControl[1]!.ConnectionMode = ConnectionMode.Local;
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communicationControl);
             Map.TokenManager!.Initialize(Map.PlayerCommunicator);
             (BuyerArmy, _) = CreateArmy(level.GetField(1, 1), player: PlayerId.Player1);
@@ -159,7 +159,7 @@ public sealed class NegotiateTransactionTests
                 int count = 0;
                 for (int index = 0; index < Map.Players.Count; index++)
                 {
-                    count += Map.Players.GetPlayers(index).EventLogbook.Count;
+                    count += Map.Players[index].EventLogbook.Count;
                 }
 
                 return count;

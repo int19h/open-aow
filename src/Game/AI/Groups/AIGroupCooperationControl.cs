@@ -74,9 +74,9 @@ public class AIGroupCooperationControl : AIGroupTask
                 int index = 0;
                 while (!Complete && index != _control.RecruitmentGroups.Count)
                 {
-                    if (ValidCooperationGroup(_control.RecruitmentGroups.GetRecruitmentGroups(index)))
+                    if (ValidCooperationGroup(_control.RecruitmentGroups[index]))
                     {
-                        AddCooperationGroup(_control.RecruitmentGroups.GetRecruitmentGroups(index));
+                        AddCooperationGroup(_control.RecruitmentGroups[index]);
                     }
 
                     index += 1;
@@ -178,7 +178,7 @@ public class AIGroupCooperationControl : AIGroupTask
         _ = Groups.AddChild(group);
         for (int i = group.Group.Units.Count - 1; i >= 0; i--)
         {
-            Troop? troop = group.Group.Units.GetUnit(i);
+            Troop? troop = group.Group.Units[i];
             int strengthMax = troop.GetStrengthMax(_damageTypes);
             _remainingStrength -= strengthMax;
             for (int damageTypeOrdinal = (int)DamageType.Fire; damageTypeOrdinal <= (int)DamageType.NonSpecific; damageTypeOrdinal++)
@@ -256,7 +256,7 @@ public class AIGroupCooperationControl : AIGroupTask
         for (int i = Groups.Count - 1; i >= 0; i--)
         {
             // Setup gave the control its target.
-            AIGroup group = Groups.GetRecruitmentGroups(i).Group;
+            AIGroup group = Groups[i].Group;
             Troop? leader = group.TargetType == AIGroupTargetStatus.Setup && _target!.MovePoints > group.TargetMovePoints
                 ? group.Leader
                 : _control.Group.Leader;

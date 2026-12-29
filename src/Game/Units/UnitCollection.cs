@@ -1,10 +1,8 @@
 using System.Collections;
-
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.AI.Groups;
 using Aow.Game.Combat;
-
 using Aow.Game.Magic.Abilities;
 using Aow.Rtl;
 
@@ -124,21 +122,14 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
     // Unit.PAS:2265
     public Troop? FindId(int id) => this.FindLast(troop => troop.UnitId == id);
 
-    // Unit.PAS:2277
-    // A caller passes a slot of the list. A slot past the end still reads as null, and a reader that
-    // asks for one asks GetUnitOrNull.
-    public Troop GetUnit(int index)
-        // { Original accepts negative indexes and reads the backing array directly. }
-        => (index < Count ? this[index] : null)!;
-
     /// <summary>The troop in the slot, or null when the slot is past the end of the list.</summary>
-    public Troop? GetUnitOrNull(int index) => GetUnit(index);
+    public Troop? GetUnitOrNull(int index) => this.ItemOrNull(index);
 
     private static int CompareUnits(Troop leftTroop, Troop rightTroop)
     {
         Troop troop = leftTroop;
         int leftRank = troop.UnitLevel;
-        if (troop.GetTransporter())
+        if (troop.IsTransporter())
         {
             leftRank += 500;
         }
@@ -154,7 +145,7 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
 
         Troop rightTroopForRank = rightTroop;
         int rightRank = rightTroopForRank.UnitLevel;
-        if (rightTroopForRank.GetTransporter())
+        if (rightTroopForRank.IsTransporter())
         {
             rightRank += 500;
         }

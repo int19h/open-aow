@@ -369,8 +369,8 @@ public sealed class OriginalAIBugTests
         _ = selector.Activate(groupControl);
 
         Assert.Equal(int.MinValue, actual: unreachableTarget.DataA);
-        Assert.Same(reachableTarget, groupControl.Targets.GetTargets(0));
-        Assert.Same(unreachableTarget, groupControl.Targets.GetTargets(1));
+        Assert.Same(reachableTarget, groupControl.Targets[0]);
+        Assert.Same(unreachableTarget, groupControl.Targets[1]);
     }
 
     [Theory]
@@ -709,7 +709,7 @@ public sealed class OriginalAIBugTests
         using PlanningGroupControl groupControl = CreateGroupControl();
         using AIMoveExecutor executor = new(null) { Holder = EngineFixture.Engine };
         SetField(groupControl, name: "MoveExecutor", value: executor);
-        Troop troop = groupControl.Group.Units.GetUnit(0);
+        Troop troop = groupControl.Group.Units[0];
 
         // The unit has 10 move points, so there are more failures than the limit.
         for (int movePoints = troop.Moves; movePoints > 0; movePoints--)

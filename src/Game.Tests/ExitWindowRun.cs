@@ -34,7 +34,7 @@ internal sealed class ExitWindowRun : IDisposable
     {
         _sound = AudioHost.SoundSystem;
         _suppressAi = EngineFixture.Engine.Hooks.SuppressAI;
-        _debug = EngineFixture.Engine.Registry.GetDebugMode();
+        _debug = EngineFixture.Engine.Registry.ReadDebugMode();
         _previousCampaign = EngineFixture.Engine.Campaign;
         _owner = new Component();
         _ui = new UIContext(EngineFixture.Engine);
@@ -43,7 +43,7 @@ internal sealed class ExitWindowRun : IDisposable
         _ = Directory.CreateDirectory(SaveDirectory);
         AudioHost.SoundSystem = new MuteSound();
         EngineFixture.Engine.Hooks.SuppressAI = true;
-        EngineFixture.Engine.Registry.SetDebugMode(true);
+        EngineFixture.Engine.Registry.WriteDebugMode(true);
         _onEvent = (_, args) => Show(args);
         _onWarning = (_, args) => Warnings.Add(args.Info.Text);
     }
@@ -146,7 +146,7 @@ internal sealed class ExitWindowRun : IDisposable
         Map?.Dispose();
         AudioHost.SoundSystem = _sound;
         EngineFixture.Engine.Hooks.SuppressAI = _suppressAi;
-        EngineFixture.Engine.Registry.SetDebugMode(_debug);
+        EngineFixture.Engine.Registry.WriteDebugMode(_debug);
     }
 
     private static ExitWindowRun Start(bool playable)

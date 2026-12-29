@@ -48,7 +48,7 @@ public sealed class BattleWindowCopies685Tests(ITestOutputHelper output)
             board.SaveAndLoad();
         }
 
-        EventLogbook book = board.Map.Players.GetPlayers(PlayerId.Player1).EventLogbook;
+        EventLogbook book = board.Map.Players[PlayerId.Player1].EventLogbook;
         CombatLogbook logbook = Enumerable.Range(0, count: book.Count).Select(index => book[index]).OfType<CombatEventLog>().Last().Logbook;
         Assert.InRange(logbook.Actions.Count, low: 3, high: 1_000);
         string before = DescribeMap(board.Map);

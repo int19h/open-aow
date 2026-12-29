@@ -66,7 +66,7 @@ public class ConcealArea : Spell
                                 };
                                 string concealArea = AbilityRules.TranslateResourceString(Engine, text: s_concealAreaText);
                                 log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), args: [concealArea]);
-                                EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                                EventLogbook logbook = Engine.StrategicMap.Players[playerNumber].EventLogbook;
                                 logbook.AddEvent(log);
                             }
                         }
@@ -86,7 +86,7 @@ public class ConcealArea : Spell
                     };
                     string concealArea = AbilityRules.TranslateResourceString(Engine, text: s_concealAreaText);
                     log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CastFormat), args: [concealArea]);
-                    EventLogbook logbook = Engine.StrategicMap.Players.GetPlayers(playerNumber).EventLogbook;
+                    EventLogbook logbook = Engine.StrategicMap.Players[playerNumber].EventLogbook;
                     logbook.AddEvent(log);
                 }
             }
@@ -108,7 +108,7 @@ public class ConcealArea : Spell
             StrategicMap strategicMap = Engine.StrategicMap;
             for (int playerNumber = 1, last = strategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
             {
-                isAtWar = isAtWar || strategicMap.Players.GetPlayers(source.Player).DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.War;
+                isAtWar = isAtWar || strategicMap.Players[source.Player].DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)playerNumber)) == DiplomaticRelation.War;
             }
 
             if (!isAtWar)
@@ -125,7 +125,7 @@ public class ConcealArea : Spell
     public override bool Activate(Troop source)
     {
         _ = base.Activate(source);
-        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players[source.Player].IsBusy)
         {
             SpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);

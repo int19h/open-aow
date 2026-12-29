@@ -73,7 +73,7 @@ public class AbstractRoad(CustomNode? owner) : MapObject(owner)
         }
         if (isMatchingTerrain)
         {
-            HexSprite? hexSprite = mapContainer.GetField(hexX, hexY, hexLevel).GetMaxLevelNoneTransparentHexSprite();
+            HexSprite? hexSprite = mapContainer.GetField(hexX, hexY, hexLevel).FindMaxLevelNoneTransparentHexSprite();
             return hexSprite is null || hexSprite.Level < 10 || hexSprite is AbstractRoad;
         }
         else

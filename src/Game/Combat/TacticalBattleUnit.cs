@@ -1,19 +1,16 @@
 // Translated from AoWTC.pas.
 using System.Diagnostics.CodeAnalysis;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
 using Aow.Game.Units;
-
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-
 using Aow.Rtl;
 
 namespace Aow.Game.Combat;
@@ -150,7 +147,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                             UnitGraphics = UnitHexSprite.UnitGraphicsResource
                         };
                         // The initializer above sets the graphics.
-                        ImageSequence? sequence = corpse.UnitGraphics.Sequences.GetImageSequence(30);
+                        ImageSequence? sequence = corpse.UnitGraphics.Sequences.ItemOrNull(30);
                         if (sequence is not null)
                         {
                             corpse.Frame = PresentationRandom.Draw(sequence.TotalSequenceFrames);

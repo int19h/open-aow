@@ -33,12 +33,12 @@ public class Tornado : GlobalTargetSpell
     public override bool TargetSelected(Troop source, int x, int y, int mapLevel)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (!strategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (!strategicMap.Players[source.Player].IsBusy)
         {
             TornadoTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             tokenEvent.SetLocation(x.TruncateToSByte(), y.TruncateToSByte(), layer: mapLevel.TruncateToSByte());
-            ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).FindArmyHexSprite();
             if (armyHexSprite is not null)
             {
                 tokenEvent.ArmyId = armyHexSprite.Army.CreateId(255);
@@ -59,7 +59,7 @@ public class Tornado : GlobalTargetSpell
     public bool ValidWarpLocation(ArmyHexSprite armyHexSprite, int x, int y, int mapLevel)
     {
         MapField mapField = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
-        bool result = mapField.GetArmyHexSprite() is null && mapField.GetPlayer() is null;
+        bool result = mapField.FindArmyHexSprite() is null && mapField.GetPlayer() is null;
         return result
             ? mapField.Ask<IFieldHazard, bool>((hazard, visit) => hazard.Endangers(armyHexSprite, visit: visit)) is null
                 && armyHexSprite.Army.CanPlace(x, y, mapLevel: mapLevel)

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -140,10 +141,10 @@ public sealed partial class UnitWindow
                 {
                     UI.UnitWindow.SpherePanel.Visible = true;
                     // Every player above the independents has a leader, and a leader that fell stays with his player.
-                    if (UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.SphereCount > 0)
+                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 0)
                     {
                         UI.UnitWindow.Sphere1Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.GetSpheres(0);
+                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(0);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere1Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -152,10 +153,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere1Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.SphereCount > 1)
+                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 1)
                     {
                         UI.UnitWindow.Sphere2Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.GetSpheres(1);
+                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(1);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere2Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -164,10 +165,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere2Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.SphereCount > 2)
+                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 2)
                     {
                         UI.UnitWindow.Sphere3Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.GetSpheres(2);
+                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(2);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere3Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -176,10 +177,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere3Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.SphereCount > 3)
+                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 3)
                     {
                         UI.UnitWindow.Sphere4Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.GetSpheres(3);
+                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(3);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere4Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -188,10 +189,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere4Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.SphereCount > 4)
+                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 4)
                     {
                         UI.UnitWindow.Sphere5Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.GetSpheres(4);
+                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(4);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere5Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -200,10 +201,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere5Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.SphereCount > 5)
+                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 5)
                     {
                         UI.UnitWindow.Sphere6Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.GetSpheres(5);
+                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(5);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere6Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -212,10 +213,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere6Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.SphereCount > 6)
+                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 6)
                     {
                         UI.UnitWindow.Sphere7Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players.GetPlayers(selectedHero.Player).Leader!.GetSpheres(6);
+                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(6);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere7Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -269,9 +270,9 @@ public sealed partial class UnitWindow
             if (selectedHero is not null && ((UI.Engine.StrategicMap.Combat is null && selectedHero.Player == UI.Engine.StrategicMap.SeatedPlayer) || (UI.Engine.StrategicMap.Combat is not null && UI.Engine.StrategicMap.Combat.CombatData.Players.GetPlayers(UI.Engine.StrategicMap.Combat.CombatData.CurrentPlayer).Player == selectedHero.Player)))
             {
                 // Each slot is read again after its test.
-                if (selectedHero.Inventory.Items.GetItem(0) is not null)
+                if (selectedHero.Inventory.Items.ItemOrNull(0) is not null)
                 {
-                    Item inventory = selectedHero.Inventory.Items.GetItem(0)!;
+                    Item inventory = selectedHero.Inventory.Items.ItemOrNull(0)!;
                     UI.UnitWindow.Backpack1CheckBox.Tag = inventory.ItemId;
                 }
                 else
@@ -279,9 +280,9 @@ public sealed partial class UnitWindow
                     UI.UnitWindow.Backpack1CheckBox.Tag = -1;
                 }
 
-                if (selectedHero.Inventory.Items.GetItem(1) is not null)
+                if (selectedHero.Inventory.Items.ItemOrNull(1) is not null)
                 {
-                    Item inventory = selectedHero.Inventory.Items.GetItem(1)!;
+                    Item inventory = selectedHero.Inventory.Items.ItemOrNull(1)!;
                     UI.UnitWindow.Backpack2CheckBox.Tag = inventory.ItemId;
                 }
                 else
@@ -289,9 +290,9 @@ public sealed partial class UnitWindow
                     UI.UnitWindow.Backpack2CheckBox.Tag = -1;
                 }
 
-                if (selectedHero.Inventory.Items.GetItem(2) is not null)
+                if (selectedHero.Inventory.Items.ItemOrNull(2) is not null)
                 {
-                    Item inventory = selectedHero.Inventory.Items.GetItem(2)!;
+                    Item inventory = selectedHero.Inventory.Items.ItemOrNull(2)!;
                     UI.UnitWindow.Backpack3CheckBox.Tag = inventory.ItemId;
                 }
                 else
@@ -299,9 +300,9 @@ public sealed partial class UnitWindow
                     UI.UnitWindow.Backpack3CheckBox.Tag = -1;
                 }
 
-                if (selectedHero.Inventory.Items.GetItem(3) is not null)
+                if (selectedHero.Inventory.Items.ItemOrNull(3) is not null)
                 {
-                    Item inventory = selectedHero.Inventory.Items.GetItem(3)!;
+                    Item inventory = selectedHero.Inventory.Items.ItemOrNull(3)!;
                     UI.UnitWindow.Backpack4CheckBox.Tag = inventory.ItemId;
                 }
                 else
@@ -309,9 +310,9 @@ public sealed partial class UnitWindow
                     UI.UnitWindow.Backpack4CheckBox.Tag = -1;
                 }
 
-                if (selectedHero.Inventory.Items.GetItem(4) is not null)
+                if (selectedHero.Inventory.Items.ItemOrNull(4) is not null)
                 {
-                    Item inventory = selectedHero.Inventory.Items.GetItem(4)!;
+                    Item inventory = selectedHero.Inventory.Items.ItemOrNull(4)!;
                     UI.UnitWindow.Backpack5CheckBox.Tag = inventory.ItemId;
                 }
                 else
@@ -319,9 +320,9 @@ public sealed partial class UnitWindow
                     UI.UnitWindow.Backpack5CheckBox.Tag = -1;
                 }
 
-                if (selectedHero.Inventory.Items.GetItem(5) is not null)
+                if (selectedHero.Inventory.Items.ItemOrNull(5) is not null)
                 {
-                    Item inventory = selectedHero.Inventory.Items.GetItem(5)!;
+                    Item inventory = selectedHero.Inventory.Items.ItemOrNull(5)!;
                     UI.UnitWindow.Backpack6CheckBox.Tag = inventory.ItemId;
                 }
                 else
@@ -329,9 +330,9 @@ public sealed partial class UnitWindow
                     UI.UnitWindow.Backpack6CheckBox.Tag = -1;
                 }
 
-                if (selectedHero.Inventory.Items.GetItem(6) is not null)
+                if (selectedHero.Inventory.Items.ItemOrNull(6) is not null)
                 {
-                    Item inventory = selectedHero.Inventory.Items.GetItem(6)!;
+                    Item inventory = selectedHero.Inventory.Items.ItemOrNull(6)!;
                     UI.UnitWindow.Backpack7CheckBox.Tag = inventory.ItemId;
                 }
                 else
@@ -339,9 +340,9 @@ public sealed partial class UnitWindow
                     UI.UnitWindow.Backpack7CheckBox.Tag = -1;
                 }
 
-                if (selectedHero.Inventory.Items.GetItem(7) is not null)
+                if (selectedHero.Inventory.Items.ItemOrNull(7) is not null)
                 {
-                    Item inventory = selectedHero.Inventory.Items.GetItem(7)!;
+                    Item inventory = selectedHero.Inventory.Items.ItemOrNull(7)!;
                     UI.UnitWindow.Backpack8CheckBox.Tag = inventory.ItemId;
                 }
                 else

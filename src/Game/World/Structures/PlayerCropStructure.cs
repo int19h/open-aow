@@ -65,7 +65,7 @@ public class PlayerCropStructure : PlayerStructure
         base.Activate();
         if (Player is { } player)
         {
-            Engine.StrategicMap.Players.GetPlayers(player).RegisterIncomeSource(_incomeSource);
+            Engine.StrategicMap.Players[player].RegisterIncomeSource(_incomeSource);
         }
 
         if (!EditMode)
@@ -80,7 +80,7 @@ public class PlayerCropStructure : PlayerStructure
     {
         if (Player is { } player)
         {
-            Engine.StrategicMap.Players.GetPlayers(player).UnregisterIncomeSource(_incomeSource);
+            Engine.StrategicMap.Players[player].UnregisterIncomeSource(_incomeSource);
         }
 
         base.Deactivate();
@@ -92,7 +92,7 @@ public class PlayerCropStructure : PlayerStructure
         bool result = base.CanPlace(mapContainer, hexX, hexY, hexLevel);
         if (result && !EditMode)
         {
-            MapLevel mapLevel = mapContainer.GetMapLevel(hexLevel);
+            MapLevel mapLevel = mapContainer[hexLevel];
             int cropIndex = Resource.CropLocations.Count;
             while (result && cropIndex != 0)
             {
@@ -152,14 +152,14 @@ public class PlayerCropStructure : PlayerStructure
         {
             if (Player is not null)
             {
-                Engine.StrategicMap.Players.GetPlayers(Player).UnregisterIncomeSource(_incomeSource);
+                Engine.StrategicMap.Players[Player].UnregisterIncomeSource(_incomeSource);
             }
 
             base.SetPlayer(player);
             UpdateCrops();
             if (Player is not null)
             {
-                Engine.StrategicMap.Players.GetPlayers(Player).RegisterIncomeSource(_incomeSource);
+                Engine.StrategicMap.Players[Player].RegisterIncomeSource(_incomeSource);
             }
         }
     }
@@ -170,11 +170,11 @@ public class PlayerCropStructure : PlayerStructure
         bool result;
         if (!IsRazed)
         {
-            ArmyHexSprite? armyHexSprite = field.GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = field.FindArmyHexSprite();
             result = armyHexSprite is null || Engine.StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: Player) != DiplomaticRelation.War;
             if (result)
             {
-                HexSprite? hexSprite = field.GetMaxLevelNoneTransparentHexSprite();
+                HexSprite? hexSprite = field.FindMaxLevelNoneTransparentHexSprite();
                 result = hexSprite is null || hexSprite.Level < 26;
             }
 
@@ -237,7 +237,7 @@ public class PlayerCropStructure : PlayerStructure
     }
 
     // Crops.pas:413
-    public virtual int? GetRace() => PlayerIdExtensions.ToOriginal(Player) > 0 ? Engine.StrategicMap.Players.GetPlayers(Player).PlayerRace : null;
+    public virtual int? GetRace() => PlayerIdExtensions.ToOriginal(Player) > 0 ? Engine.StrategicMap.Players[Player].PlayerRace : null;
 
     // Crops.pas:339
     public virtual void CropsChanged() => UpdateIncome();
@@ -248,7 +248,7 @@ public class PlayerCropStructure : PlayerStructure
         if (player != Player && PlayerIdExtensions.ToOriginal(Player) > 0 && PlayerIdExtensions.ToOriginal(player) > 0)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            int? raceIndex = strategicMap.Players.GetPlayers(Player).PlayerRace;
+            int? raceIndex = strategicMap.Players[Player].PlayerRace;
             int playerRelationValue = strategicMap.Races.GetRace(raceIndex).GetPlayerRelationValue(player);
             strategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(player, relationValue: playerRelationValue - -5);
         }
@@ -262,7 +262,7 @@ public class PlayerCropStructure : PlayerStructure
             Income = income;
             if (Player is { } player)
             {
-                Engine.StrategicMap.Players.GetPlayers(player).UpdateIncome();
+                Engine.StrategicMap.Players[player].UpdateIncome();
             }
         }
     }

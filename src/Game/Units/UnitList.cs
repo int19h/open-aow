@@ -123,9 +123,6 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
     // Unit.PAS:2265
     public Troop? FindId(int id) => Units.FindId(id);
 
-    // Unit.PAS:2277
-    public Troop GetUnit(int index) => Units.GetUnit(index);
-
     internal static int UnitsToIndependentRelation(UnitUserList units, int defaultRelation)
     {
         int relation = RelationCode.None;

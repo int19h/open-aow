@@ -1,9 +1,9 @@
 // Translated from ItemExpS.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
-
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Units;
@@ -82,7 +82,7 @@ public class ItemExplorationSite : ExplorationSite
         if (combatResult is CombatResult.Victory or CombatResult.NoDefenders)
         {
             // The army that searched the site stands on it.
-            ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
+            ArmyHexSprite armyHexSprite = Owner.FindArmyHexSprite()!;
             ItemExplorationSiteEventLog log = new(null, holder: CreationHolder())
             {
                 Player = armyHexSprite.Army.Player,
@@ -92,7 +92,7 @@ public class ItemExplorationSite : ExplorationSite
             for (int i = _items!.Count - 1; i >= 0; i--)
             {
                 // The index counts the filled list.
-                Item item = _items!.GetItem(i)!;
+                Item item = _items!.ItemOrNull(i)!;
                 log.ItemIds.Add(item.ItemId);
                 _ = item.PlaceOnMap(level: HexLevel, y: HexY, x: HexX, map: Engine.StrategicMap);
             }

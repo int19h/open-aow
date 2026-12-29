@@ -910,7 +910,7 @@ internal static class Program
                         structureActionThisFrame = false;
                         if (frames <= 3 || frames % 1000000 == 0)
                         {
-                            Player player = map.Players.GetPlayers(map.CurrentPlayer);
+                            Player player = map.Players[map.CurrentPlayer];
                             HostLog.Information(logger, text: $"frame {frames}, map {(ulong)map.Status:X}, player {PlayerIdExtensions.ToOriginal(map.CurrentPlayer)}, busy {player.IsBusy}, ready {map.TokenManager.PlayerReady(map.CurrentPlayer)}, AI locks {map.AILockCount}/{map.AIExecutor.LockCount}, AI {(ulong)map.AIExecutor.Status:X}, phase {player.AIControl.Phase}, actions {player.AIControl.Actions.Count}");
                         }
                         if (randomTrace is not null && frames % 100000 == 0 && map.CombatMap is CombatMap tacticalMap)

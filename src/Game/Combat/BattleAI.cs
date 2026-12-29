@@ -156,7 +156,7 @@ public sealed class BattleAI(EngineObject creator)
         CombatData data = Creator.Engine.CombatMap.Combat.CombatData;
         for (int i = 0; i < data.Count; i++)
         {
-            if (data.GetObjects(i) is CombatUnit unit && IsSiegeDefender(unit))
+            if (data[i] is CombatUnit unit && IsSiegeDefender(unit))
             {
                 _siegeDefenders.Add(new SiegeDefender(unit, HitPoints: unit.HitPoints));
             }
@@ -176,7 +176,7 @@ public sealed class BattleAI(EngineObject creator)
             bool isPresent = false;
             for (int i = 0; i < data.Count && !isPresent; i++)
             {
-                isPresent = ReferenceEquals(data.GetObjects(i), unit);
+                isPresent = ReferenceEquals(data[i], unit);
             }
 
             if (!isPresent || !IsSiegeDefender(unit) || unit.HitPoints < hitPoints)
@@ -387,7 +387,7 @@ public sealed class BattleAI(EngineObject creator)
                         {
                             (int x, int y) = HexGeometry.CenterHexNumberToHex(path.List[i].Location.X, path.List[i].Location.Y, hexNumber: j);
                             hexSprite = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
-                            if (hexSprite is not null && hexSprite.Unit != ignore && hexSprite.Unit.Side != unit.Side && CombatObject.MeleeDamageTypes(hexSprite.Unit) != DamageTypes.None && !hexSprite.Unit.GetLocked() && hexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) == unit.GetAbilityEnabled(AbilityId.Flying))
+                            if (hexSprite is not null && hexSprite.Unit != ignore && hexSprite.Unit.Side != unit.Side && CombatObject.MeleeDamageTypes(hexSprite.Unit) != DamageTypes.None && !hexSprite.Unit.IsLocked() && hexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) == unit.GetAbilityEnabled(AbilityId.Flying))
                             {
                                 int evaluation = TacticalBattleDamageValueToDamageEvaluation(CombatObject.StrikeDamageValue(hexSprite.Unit, target: unit), targetDamageValue: 0, source: hexSprite.Unit, target: unit);
                                 int scaledEvaluation = evaluation * 10;
@@ -2116,7 +2116,7 @@ public sealed class BattleAI(EngineObject creator)
                         int limit = tacticalBattle.CombatData.Count - 1;
                         for (; i <= limit; i += 1)
                         {
-                            if (tacticalBattle.CombatData.GetObjects(i) is not null && tacticalBattle.CombatData.GetObjects(i) is CombatUnit && tacticalBattle.CombatData.GetObjects(i).IsEnabled)
+                            if (tacticalBattle.CombatData[i] is not null && tacticalBattle.CombatData[i] is CombatUnit && tacticalBattle.CombatData[i].IsEnabled)
                             {
                                 bool isVisible = false;
                                 int hexNumber = 0;
@@ -2136,11 +2136,11 @@ public sealed class BattleAI(EngineObject creator)
 
                                 if (isVisible)
                                 {
-                                    if (tacticalBattle.CombatData.GetObjects(i).Side == _side)
+                                    if (tacticalBattle.CombatData[i].Side == _side)
                                     {
-                                        if (tacticalBattle.CombatData.GetObjects(i).CombatPlayer == tacticalBattle.CombatData.CurrentPlayer)
+                                        if (tacticalBattle.CombatData[i].CombatPlayer == tacticalBattle.CombatData.CurrentPlayer)
                                         {
-                                            if (!tacticalBattle.CombatData.GetObjects(i).GetLocked())
+                                            if (!tacticalBattle.CombatData[i].IsLocked())
                                             {
                                                 if (tacticalBattle.CombatData.GetObjects<CombatUnit>(i).Troop is Hero)
                                                 {
@@ -2211,7 +2211,7 @@ public sealed class BattleAI(EngineObject creator)
                                                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
                                                 {
                                                     int spellSlot = spellRow.Slot;
-                                                    bool canCast = PlayerIdExtensions.ToOriginal(target.Troop.Player) > 0 && TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.Engine.StrategicMap.Players.GetPlayers(target.Troop.Player).MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
+                                                    bool canCast = PlayerIdExtensions.ToOriginal(target.Troop.Player) > 0 && TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.Engine.StrategicMap.Players[target.Troop.Player].MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.Engine.GamePack.SpellControl[SpellId.FromInt32(spellSlot)];
@@ -2310,7 +2310,7 @@ public sealed class BattleAI(EngineObject creator)
                         while (_unitIndex < _units.Count && _unitLimit < 1)
                         {
                             unit = _units[_unitIndex];
-                            if (!unit.GetLocked())
+                            if (!unit.IsLocked())
                             {
                                 abilities = [];
                                 try
@@ -2338,7 +2338,7 @@ public sealed class BattleAI(EngineObject creator)
                                                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
                                                 {
                                                     int spellSlot = spellRow.Slot;
-                                                    bool canCast = PlayerIdExtensions.ToOriginal(unit.Troop.Player) > 0 && TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.Engine.StrategicMap.Players.GetPlayers(unit.Troop.Player).MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
+                                                    bool canCast = PlayerIdExtensions.ToOriginal(unit.Troop.Player) > 0 && TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.Engine.StrategicMap.Players[unit.Troop.Player].MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.Engine.GamePack.SpellControl[SpellId.FromInt32(spellSlot)];
@@ -2422,7 +2422,7 @@ public sealed class BattleAI(EngineObject creator)
                                                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
                                                 {
                                                     int spellSlot = spellRow.Slot;
-                                                    bool canCast = TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.Engine.StrategicMap.Players.GetPlayers(unit.Troop.Player).MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
+                                                    bool canCast = TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.Engine.StrategicMap.Players[unit.Troop.Player].MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.Engine.GamePack.SpellControl[SpellId.FromInt32(spellSlot)];
@@ -2559,7 +2559,7 @@ public sealed class BattleAI(EngineObject creator)
                         while (_unitIndex < _units.Count && _unitLimit < 1)
                         {
                             unit = _units[_unitIndex];
-                            if (!unit.GetLocked())
+                            if (!unit.IsLocked())
                             {
                                 abilities = [];
                                 // Issue 409 (docs/specs/deviations.md section 8): the ability list below leaves out every
@@ -2587,7 +2587,7 @@ public sealed class BattleAI(EngineObject creator)
                                                 foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
                                                 {
                                                     int spellSlot = spellRow.Slot;
-                                                    bool canCast = TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.Engine.StrategicMap.Players.GetPlayers(unit.Troop.Player).MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
+                                                    bool canCast = TacticalTables.SpellTypes[spellSlot] != BattleEffectType.None && Creator.Engine.StrategicMap.Players[unit.Troop.Player].MagicControl.Spells.IndexOf(SpellId.FromInt32(spellSlot)) != -1;
                                                     if (canCast)
                                                     {
                                                         Spell? spell = Creator.Engine.GamePack.SpellControl[SpellId.FromInt32(spellSlot)];
@@ -2849,7 +2849,7 @@ public sealed class BattleAI(EngineObject creator)
                             {
                                 unit = _units[i];
                                 // AoWTC.pas:1997 gives the move for FFlee or FCanFlee. A siege shooter keeps out of the side-wide flag (issue 415).
-                                if ((unit.Troop is not Hero || _heroMoves == 0 || (unit.Troop is Hero && _units.Count == 1)) && unit.IsEnabled && !unit.GetLocked() && unit.MovePoints > 0 && ((_flee && !IsSiegeShooter(unit)) || unit.CanFlee))
+                                if ((unit.Troop is not Hero || _heroMoves == 0 || (unit.Troop is Hero && _units.Count == 1)) && unit.IsEnabled && !unit.IsLocked() && unit.MovePoints > 0 && ((_flee && !IsSiegeShooter(unit)) || unit.CanFlee))
                                 {
                                     foreach (World.FleeLocation location in Creator.Engine.CombatMap.FleeLocations)
                                     {

@@ -33,8 +33,8 @@ public sealed class FailedBattle624Tests
         using NetworkWorld world = new(PlayMode.Turn, seatedPlayer: PlayerId.Player1, currentPlayer: PlayerId.Player1);
         StrategicMap map = world.Map;
         FailingUnit unit = SetupArmies(world, stage: stage, isAttackerFailing: isAttackerFailing);
-        Army attacker = world.Field(2, 2).GetArmyHexSprite()!.Army;
-        Army defender = world.Field(3, 2).GetArmyHexSprite()!.Army;
+        Army attacker = world.Field(2, 2).FindArmyHexSprite()!.Army;
+        Army defender = world.Field(3, 2).FindArmyHexSprite()!.Army;
         // The armies cannot harm each other, so both are there after each battle.
         int logCount = map.Players[PlayerId.Player1].EventLogbook.Count;
 
@@ -90,10 +90,10 @@ public sealed class FailedBattle624Tests
     private static void AssertArmiesStand(NetworkWorld world, Army attacker, Army defender)
     {
         Assert.Null(world.Map.Combat);
-        Assert.Same(attacker, world.Field(2, 2).GetArmyHexSprite()?.Army);
-        Assert.Same(defender, world.Field(3, 2).GetArmyHexSprite()?.Army);
+        Assert.Same(attacker, world.Field(2, 2).FindArmyHexSprite()?.Army);
+        Assert.Same(defender, world.Field(3, 2).FindArmyHexSprite()?.Army);
         Assert.False(attacker.Mode.Contains(ArmyModes.Moving));
-        Assert.Null(world.Field(2, 2).GetArmyHexSprite()!.GetMoveStatus());
+        Assert.Null(world.Field(2, 2).FindArmyHexSprite()!.GetMoveStatus());
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
@@ -104,7 +104,7 @@ public sealed class FailedBattle624Tests
         MovePath path = [];
         _ = path.AddMapCoordinate(3, 2, mapLevel: 0);
         _ = path.AddMapCoordinate(2, 2, mapLevel: 0);
-        Assert.True(move.Setup(world.Field(2, 2).GetArmyHexSprite()!, selection: 0xFF, path: path, mode: ArmyMoveModes.None));
+        Assert.True(move.Setup(world.Field(2, 2).FindArmyHexSprite()!, selection: 0xFF, path: path, mode: ArmyMoveModes.None));
         MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(move, value: CombatType.Fast);
         ExecuteResult result = ExecuteResult.Retry;
         for (int step = 0; step < 200 && result == ExecuteResult.Retry; step++)

@@ -5,7 +5,7 @@ namespace Aow.Game.UI.Dialogs;
 // fill, so the open and save dialogs keep the player's order between uses and between sessions.
 public sealed partial class FileDialogWindow
 {
-    private void RememberSortByDate(bool byDate) => UI.Engine.Registry.SetFileDialogSortByDate(byDate);
+    private void RememberSortByDate(bool byDate) => UI.Engine.Registry.WriteFileDialogSortByDate(byDate);
 
     // The sort buttons sit on the open and save pages. Mode 2 is the map picker, which has no
     // sort buttons. Restoring date order there rewrites the map name the dialog already filled in.
@@ -16,7 +16,7 @@ public sealed partial class FileDialogWindow
             return;
         }
 
-        if (UI.Engine.Registry.GetFileDialogSortByDate())
+        if (UI.Engine.Registry.ReadFileDialogSortByDate())
         {
             SortByDate();
         }

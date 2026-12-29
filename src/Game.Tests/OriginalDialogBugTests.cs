@@ -53,7 +53,7 @@ public sealed class OriginalDialogBugTests
                     HeroResource = new HeroResource(null) { Holder = EngineFixture.Engine },
                 };
                 Assert.True(army.AddUnit(hero));
-                _ = scope.Map.Players.GetPlayers(PlayerId.Player1).Armies.AddChild(army);
+                _ = scope.Map.Players[PlayerId.Player1].Armies.AddChild(army);
             }
 
             dialog.UpdateHeroes();
@@ -133,7 +133,7 @@ public sealed class OriginalDialogBugTests
         InterfaceImageLibrary endScene = new(owner);
         endScene.SetImageReference(13, reference: -1);
         SetProperty(graphics, nameof(UIGraphics.EndScene), endScene);
-        Player player = scope.Map.Players.GetPlayers(PlayerId.Player1);
+        Player player = scope.Map.Players[PlayerId.Player1];
         player.PlayerRace = 0;
         SetProperty(dialog, nameof(ResultsWindow.Players), new List<PlayerId> { PlayerId.Player1 });
         dialog.StrengthCheckBox.Checked = true;

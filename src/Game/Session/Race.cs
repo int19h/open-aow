@@ -124,7 +124,7 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
             {
                 for (int i = 0, last = _playerRelations.Count - 1; i <= last; i++)
                 {
-                    Player player = strategicMap.Players.GetPlayers(i + 1);
+                    Player player = strategicMap.Players[i + 1];
                     // A player race outside the relation row (no race, or no row) reads the stored default, as TByteList.Get does.
                     int defaultRelationValue = StatusToStatusValue((Status)DefaultRelations.ItemOrDefault(RaceNumber.ToOriginal(player.PlayerRace), defaultValue: DefaultRelationsDefault));
                     if (_playerRelations[i] > defaultRelationValue)
@@ -178,7 +178,7 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
         StrategicMap strategicMap = Engine.StrategicMap;
         for (int i = 1, last = strategicMap.Players.Count - 1; i <= last; i++)
         {
-            Player player = strategicMap.Players.GetPlayers(i);
+            Player player = strategicMap.Players[i];
             // A player race outside the relation row (no race, or no row) reads the stored default, as TByteList.Get does.
             int relationValue = StatusToStatusValue((Status)DefaultRelations.ItemOrDefault(RaceNumber.ToOriginal(player.PlayerRace), defaultValue: DefaultRelationsDefault));
             _playerRelations.Add(relationValue);

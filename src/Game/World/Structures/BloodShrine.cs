@@ -39,7 +39,7 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
     {
         for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
         {
-            Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
+            Troop? troop = armyHexSprite.Army.Units[i];
             _ = Engine.GamePack.AbilityControl[AbilityId.Bloodlust].Expand(troop);
         }
 

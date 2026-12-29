@@ -104,7 +104,7 @@ public sealed class EmptyLocalHumanTests
 
         public PlayerControl Control { get; }
 
-        public Player Player(int index) => Map.Players.GetPlayers(index) ?? throw new InvalidOperationException("The player is missing.");
+        public Player Player(int index) => Map.Players.FindPlayer(index) ?? throw new InvalidOperationException("The player is missing.");
 
         public void MakeEveryPlayerCpu()
         {

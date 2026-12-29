@@ -8,18 +8,15 @@ public sealed class PlayerCommunicationSettingsList(CustomNode? owner) : OwningN
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a PlayerCommunicationSettings, so the read never fails.
-    public PlayerCommunicationSettings this[int index] => GetChild<PlayerCommunicationSettings>(index);
+    public new PlayerCommunicationSettings this[int index] => GetChild<PlayerCommunicationSettings>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is PlayerCommunicationSettings;
 
     int IChildSink<PlayerCommunicationSettings>.AddChild(PlayerCommunicationSettings child) => AddChild(child);
 
-    // NetworkE.pas:461
-    public PlayerCommunicationSettings GetPlayers(int index) => this[index];
-
     public sealed class PlayersAccessor(PlayerCommunicationSettingsList target)
     {
-        public PlayerCommunicationSettings this[int index] => target.GetPlayers(index);
+        public PlayerCommunicationSettings this[int index] => target[index];
     }
 
     public PlayersAccessor Players => new(this);

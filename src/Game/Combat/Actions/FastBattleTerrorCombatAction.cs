@@ -35,7 +35,7 @@ public class FastBattleTerrorCombatAction(CustomNode? owner) : MultiTargetCombat
 
         for (int i = side.Count - 1; i >= 0; i--)
         {
-            CombatObject target = side.GetObjects(i);
+            CombatObject target = side[i];
             if (!target.Status.Contains(CombatObjectStatuses.Destroyed) && !target.GetAbilityEnabled(AbilityId.Panicked) && !target.GetAbilityEnabled(AbilityId.Fearless) && target is CombatUnit { Troop.IsRetired: false } targetUnit && !target.ImmunityTypes.Contains(DamageTypes.Death) && targetUnit.Troop.UnitType != UnitType.Machine && HitChance.HitRole(6 - target.GetResistance(), engine: Engine))
             {
                 TargetIds.Add(target.Id);

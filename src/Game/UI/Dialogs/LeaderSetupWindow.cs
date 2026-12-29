@@ -1,6 +1,7 @@
 // Translated from AoWLeaderSetup.pas.
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Draw;
 using Aow.Game.Magic;
@@ -658,7 +659,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         if (setup.OriginalLeader.GetFace() is not null)
         {
             // The index is a face of the list.
-            FaceResource face = UI.Engine.GamePack.FaceResources.GetFaceResource(index)!;
+            FaceResource face = UI.Engine.GamePack.FaceResources.ItemOrNull<FaceResource>(index)!;
             face.FaceImage?.ShowStretched(faceRectangle, lockedSurface);
         }
     }

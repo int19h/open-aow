@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Game.AI;
@@ -299,7 +300,7 @@ public sealed class PresentationRandomTests
             MapContainer container = session.Map.MapContainer ?? throw new InvalidOperationException("The save loaded no map.");
             for (int levelIndex = 0; levelIndex < container.LevelCount; levelIndex++)
             {
-                foreach (MapField field in container.GetMapLevel(levelIndex).Fields)
+                foreach (MapField field in container[levelIndex].Fields)
                 {
                     for (int spriteIndex = 0; spriteIndex < field.Count; spriteIndex++)
                     {
@@ -678,7 +679,7 @@ public sealed class PresentationRandomTests
         const int rand = 12_345;
         scope.Map.DefendersSeed = defenders;
         EngineFixture.Engine.Random.Seed = rand;
-        _ = player.AIControl.GetRandomGroupBehavior();
+        _ = player.AIControl.RollGroupBehavior();
         AssertSeedMoved(emulate, defendersSeed: scope.Map.DefendersSeed, defenders: defenders, rand: rand);
     }
 
@@ -712,7 +713,7 @@ public sealed class PresentationRandomTests
                         int direction = HexGeometry.DeltaHexToHexNumber(city.HexX, city.HexY, army.HexX, army.HexY);
                         for (int unitIndex = 0; unitIndex < army.Army.Units.Count; unitIndex++)
                         {
-                            placedUnitCount += CombatMap.PlaceOverviewUnit(unit: army.Army.Units.GetUnit(unitIndex), map: preview, position: direction, index: unitIndex) ? 1 : 0;
+                            placedUnitCount += CombatMap.PlaceOverviewUnit(unit: army.Army.Units[unitIndex], map: preview, position: direction, index: unitIndex) ? 1 : 0;
                         }
                     }
 
@@ -721,12 +722,12 @@ public sealed class PresentationRandomTests
 
             case ProductionPlace place:
                 {
-                    ArmyHexSprite? army = place.Owner.GetArmyHexSprite();
+                    ArmyHexSprite? army = place.Owner.FindArmyHexSprite();
                     if (army is not null)
                     {
                         for (int unitIndex = 0; unitIndex < army.Army.Units.Count; unitIndex++)
                         {
-                            placedUnitCount += CombatMap.PlaceOverviewUnit(unit: army.Army.Units.GetUnit(unitIndex), map: preview, position: 0, index: unitIndex) ? 1 : 0;
+                            placedUnitCount += CombatMap.PlaceOverviewUnit(unit: army.Army.Units[unitIndex], map: preview, position: 0, index: unitIndex) ? 1 : 0;
                         }
                     }
 
@@ -868,7 +869,7 @@ public sealed class PresentationRandomTests
 
         List<RandomTraceEvent> events = [];
         EngineFixture.Engine.Random.Trace = events.Add;
-        _ = player.AIControl.GetRandomGroupBehavior();
+        _ = player.AIControl.RollGroupBehavior();
         EngineFixture.Engine.Random.Trace = null;
         return Assert.Single(events, candidate => candidate.Kind == "random");
     }
@@ -918,7 +919,7 @@ public sealed class PresentationRandomTests
         MapContainer container = map.MapContainer ?? throw new InvalidOperationException("The save loaded no map.");
         for (int levelIndex = 0; levelIndex < container.LevelCount; levelIndex++)
         {
-            foreach (MapField field in container.GetMapLevel(levelIndex).Fields)
+            foreach (MapField field in container[levelIndex].Fields)
             {
                 for (int spriteIndex = 0; spriteIndex < field.Count; spriteIndex++)
                 {
@@ -967,7 +968,7 @@ public sealed class PresentationRandomTests
 
         for (int i = 0; i < sequences.Count; i++)
         {
-            for (ImageSequence? sequence = sequences.GetImageSequence(i); sequence is not null; sequence = sequence.Next)
+            for (ImageSequence? sequence = sequences.ItemOrNull(i); sequence is not null; sequence = sequence.Next)
             {
                 if (sequence.SequenceMode is SequenceMode.FrameTable or SequenceMode.RandomFrameTable)
                 {
@@ -1136,7 +1137,7 @@ public sealed class PresentationRandomTests
                 Startup.InitializeAll();
                 _engine = Startup.CreateEngine(PlayerInput.Unattended);
                 CombatClasses.Register(Engine);
-                Engine.Registry.SetAutoSave(false);
+                Engine.Registry.WriteAutoSave(false);
                 Map = ReadSave();
             }
             catch

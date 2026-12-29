@@ -99,9 +99,9 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 {
                     Targets.SortOnPriority();
                     SetupME();
-                    AIGroupControlTarget targetForLevel = Targets.GetTargets(0);
-                    AIGroupControlTarget targetForY = Targets.GetTargets(0);
-                    ExecuteME(Targets.GetTargets(0).Location.X, targetForY.Location.Y, mapLevel: targetForLevel.Location.MapLevel);
+                    AIGroupControlTarget targetForLevel = Targets[0];
+                    AIGroupControlTarget targetForY = Targets[0];
+                    ExecuteME(Targets[0].Location.X, targetForY.Location.Y, mapLevel: targetForLevel.Location.MapLevel);
                     Targets.Delete(0);
                 }
                 else

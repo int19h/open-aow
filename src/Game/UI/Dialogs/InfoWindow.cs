@@ -174,7 +174,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         {
             if (ItemBag is not null)
             {
-                ArmyHexSprite? army = ItemBag.Owner.GetArmyHexSprite();
+                ArmyHexSprite? army = ItemBag.Owner.FindArmyHexSprite();
                 if (army is not null && army.Army.Player == UI.Engine.StrategicMap.SeatedPlayer)
                 {
                     if (army.Army.Hero(255, types: RosterTables.AllHeroTypes) is not null)
@@ -196,9 +196,9 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         {
             // { Original uses the scroll offset for every row. }
             // A bag on the map has its item list, and the offset is in that list.
-            if (ItemBag.Items!.Count > ItemBagList.ListOffset)
+            if (ItemBag.Items.Count > ItemBagList.ListOffset)
             {
-                ItemBag.Items.GetItem(ItemBagList.ListOffset)!.Show(drawRectangle.Left + 10, drawRectangle.Top + 10, surface);
+                ItemBag.Items[ItemBagList.ListOffset].Show(drawRectangle.Left + 10, drawRectangle.Top + 10, surface);
             }
         }
     }
@@ -463,7 +463,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.CivilStatusLabel.Text = formattedText;
         if (structure.Production.Queue.Count != 0)
         {
-            structure.Production.Queue.GetItem(0).Order.ActivityLines(structure.Production, lines: dialog.ActiveCityActionMemo.Items);
+            structure.Production.Queue[0].Order.ActivityLines(structure.Production, lines: dialog.ActiveCityActionMemo.Items);
 
             if (structure.Production.Status == ProductionControlStatus.Producing)
             {
@@ -482,7 +482,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
             {
                 if (structure.Production.Status == ProductionControlStatus.Waiting)
                 {
-                    ProductionItem? queue = structure.Production.Queue.GetItem(0);
+                    ProductionItem? queue = structure.Production.Queue[0];
                     dialog.ProductionWarningLabel.Text = structure.Production.CanExecuteProduction(queue).Text ?? "";
                     dialog.ProductionWarningLabel.Visible = true;
                 }
@@ -543,7 +543,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.StructureNameLabel.Text = name;
         if (structure.ProductionControl.Queue.Count != 0)
         {
-            structure.ProductionControl.Queue.GetItem(0).Order.ActivityLines(structure.ProductionControl, lines: dialog.ActiveActionMemo.Items);
+            structure.ProductionControl.Queue[0].Order.ActivityLines(structure.ProductionControl, lines: dialog.ActiveActionMemo.Items);
 
             if (structure.ProductionControl.Status == ProductionControlStatus.Producing)
             {
@@ -563,7 +563,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
             {
                 if (structure.ProductionControl.Status == ProductionControlStatus.Waiting)
                 {
-                    ProductionItem? queue = structure.ProductionControl.Queue.GetItem(0);
+                    ProductionItem? queue = structure.ProductionControl.Queue[0];
                     dialog.CurrentActivityWarningLabel.Text = structure.ProductionControl.CanExecuteProduction(queue).Text ?? "";
                     dialog.CurrentActivityWarningLabel.Visible = true;
                 }
@@ -649,7 +649,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
 
         if (structure.Player is not null)
         {
-            int raceIndex = dialog.UI.Engine.StrategicMap.Players.GetPlayers(structure.Player).PlayerRace ?? RaceNumber.Independents;
+            int raceIndex = dialog.UI.Engine.StrategicMap.Players[structure.Player].PlayerRace ?? RaceNumber.Independents;
 
             string raceNamesPlural = dialog.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[raceIndex]);
             dialog.OwnerRaceLabel.Text = raceNamesPlural;

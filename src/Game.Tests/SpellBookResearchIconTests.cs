@@ -71,7 +71,7 @@ public sealed class SpellBookResearchIconTests
             researchedSequence.LinkToImageLibrary();
             pack.SpellControl.RegisterSpell(researchedSpell);
 
-            Player? human = map.Players.GetPlayers(PlayerId.Player1);
+            Player? human = map.Players.FindPlayer(PlayerId.Player1);
             Assert.NotNull(human);
             human.PlayerType = PlayerType.Human;
 
@@ -177,7 +177,7 @@ public sealed class SpellBookResearchIconTests
         CombatUnit? sourceUnit = null;
         try
         {
-            Player? casterPlayer = map.Players.GetPlayers(PlayerId.Player1);
+            Player? casterPlayer = map.Players.FindPlayer(PlayerId.Player1);
             Assert.NotNull(casterPlayer);
             casterPlayer.PlayerType = PlayerType.Human;
             casterPlayer.MagicControl.SetMana(200);

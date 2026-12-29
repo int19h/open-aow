@@ -126,7 +126,7 @@ public sealed class Issue714Fold1Tests
             map.FileName = "Valley.hsm";
             map.ConnectionType = PlayerConnectionType.Email;
             map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Email);
-            Player player = map.Players.GetPlayers(PlayerId.Player1);
+            Player player = map.Players[PlayerId.Player1];
             player.Status = PlayerStatus.Playing;
             player.PlayerType = PlayerType.Human;
             player.PbemSettings.Status = PbemPlayerStatuses.Playing;
@@ -285,7 +285,7 @@ public sealed class Issue714Fold1WindowTests
         map.ConnectionType = PlayerConnectionType.Email;
         map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Email);
         PlayerId current = map.SeatedPlayer ?? PlayerId.Player1;
-        Player player = map.Players.GetPlayers(current);
+        Player player = map.Players[current];
         player.Status = PlayerStatus.Playing;
         player.PlayerType = PlayerType.Human;
         player.PbemSettings.Status = PbemPlayerStatuses.Playing;

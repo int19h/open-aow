@@ -18,7 +18,7 @@ public class ArmyCombineMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent(o
     {
         if (MoveIndex == 1 && Path[0].Location.X == Target.X && Path[0].Location.Y == Target.Y && Path[0].Location.MapLevel == Target.MapLevel && ArmyHexSprite.Army.Player == Engine.StrategicMap.SeatedPlayer)
         {
-            ArmyHexSprite? armyHexSprite = GetMapField(Path[0].Location).GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = GetMapField(Path[0].Location).FindArmyHexSprite();
             if (armyHexSprite is not null && armyHexSprite.Army.Player == ArmyHexSprite.Army.Player)
             {
                 Army sourceArmy = ArmyHexSprite.Army;

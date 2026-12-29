@@ -65,7 +65,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
         {
             for (int i = Heroes.Count - 1; i >= 0; i--)
             {
-                Heroes.GetHero(i).Registered = true;
+                Heroes[i].Registered = true;
             }
         }
 

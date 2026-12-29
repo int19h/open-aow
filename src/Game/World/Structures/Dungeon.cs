@@ -131,7 +131,7 @@ public partial class Dungeon : ExplorationSite
         {
             PlaceItemsOnMap();
             // The army that searched the site stands on it.
-            ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
+            ArmyHexSprite armyHexSprite = Owner.FindArmyHexSprite()!;
             PrisonersJoinEventLog log = new(null, holder: CreationHolder())
             {
                 Location = new MapCoordinate(HexX, HexY, HexLevel),
@@ -139,7 +139,7 @@ public partial class Dungeon : ExplorationSite
                 Selection = 255,
                 Gold = 0,
                 JoinMode = JoinMode.Default,
-                FirstUnitId = Prisoners.Units.GetUnit(0).UnitId,
+                FirstUnitId = Prisoners.Units[0].UnitId,
             };
             log.UnitIds.AddRange(Prisoners.Units.Select(static troop => troop.UnitId));
 
@@ -206,7 +206,7 @@ public partial class Dungeon : ExplorationSite
             if (Prisoners.Units.Count == 1)
             {
                 armyLog.Text = AbilityRules.TranslateResourceString(Engine, text: s_onePrisonerLiberatedText);
-                string playerName = Engine.StrategicMap.Players.GetPlayers(player).GetName();
+                string playerName = Engine.StrategicMap.Players[player].GetName();
                 string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationOneUnitJoinedForcesFormat), args: [playerName]);
                 armyLog.Messages.Text = format;
             }
@@ -215,7 +215,7 @@ public partial class Dungeon : ExplorationSite
                 int count = Prisoners.Units.Count;
                 armyLog.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_prisonersLiberatedFormat), args: [count.ToString(CultureInfo.InvariantCulture)]);
                 int prisonerCount = Prisoners.Units.Count;
-                string playerName = Engine.StrategicMap.Players.GetPlayers(player).GetName();
+                string playerName = Engine.StrategicMap.Players[player].GetName();
                 string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationUnitsJoinedForcesFormat), args: [prisonerCount, playerName]);
                 armyLog.Messages.Text = format;
             }
@@ -223,7 +223,7 @@ public partial class Dungeon : ExplorationSite
         else
         {
             armyLog.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_liberatedFormat), args: [hero.HeroName]);
-            string playerName = Engine.StrategicMap.Players.GetPlayers(player).GetName();
+            string playerName = Engine.StrategicMap.Players[player].GetName();
             string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_afterLiberationJoinedForcesFormat), args: [hero.HeroName, playerName]);
             armyLog.Messages.Text = format;
         }

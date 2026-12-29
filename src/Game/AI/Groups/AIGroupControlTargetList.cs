@@ -10,7 +10,7 @@ public class AIGroupControlTargetList(CustomNode? owner) : OwningNode(owner), IC
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIGroupControlTarget, so the cast never fails.
-    public AIGroupControlTarget this[int index] => Targets[index];
+    public new AIGroupControlTarget this[int index] => Targets[index];
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIGroupControlTarget;
 
@@ -22,9 +22,6 @@ public class AIGroupControlTargetList(CustomNode? owner) : OwningNode(owner), IC
     /// <summary>The targets of this list, in their stored order.</summary>
     public AIGroupControlTargetCollection Targets => new(this);
 
-    // AIGroup.pas:684
-    public AIGroupControlTarget GetTargets(int index) => Targets.GetTargets(index);
-
     // AIGroup.pas:696
     public void SortOnPriority() => Targets.SortOnPriority();
 
@@ -35,7 +32,7 @@ public class AIGroupControlTargetList(CustomNode? owner) : OwningNode(owner), IC
     public void Add(AIGroupControlTarget target) => AddChild(target);
 
     // AIGroup.pas:716
-    public void Delete(int index) => RemoveChild(GetTargets(index));
+    public void Delete(int index) => RemoveChild(this[index]);
 
     // AIGroup.pas:721
     public bool Validate()

@@ -37,12 +37,12 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
     private ItemExplorationSiteEventLog? EventOrNull => Event;
 
     // AoWItemsFoundDlg.pas:80
-    public Hero? GetHero()
+    public Hero? FindHero()
     {
         if (EventOrNull is not null)
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            ArmyHexSprite? army = strategicMap.MapContainer.GetFieldMapCoordinate(Event.Location).GetArmyHexSprite();
+            ArmyHexSprite? army = strategicMap.MapContainer.GetFieldMapCoordinate(Event.Location).FindArmyHexSprite();
             if (army is not null && army.Army.Player == strategicMap.SeatedPlayer)
             {
                 return army.Army.Hero(255, types: RosterTables.AllHeroTypes);
@@ -96,7 +96,7 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
     // AoWItemsFoundDlg.pas:110
     public void PickupBtnClick()
     {
-        Hero? hero = GetHero();
+        Hero? hero = FindHero();
         if (hero is not null)
         {
             UI.General.SelectedUnit = hero;
@@ -182,7 +182,7 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
         dialog.MessageMemo.Items.Text = text;
         dialog.LeftButton.Visible = log.ItemIds.Count > 5;
         dialog.RightButton.Visible = log.ItemIds.Count > 5;
-        if (dialog.GetHero() is null)
+        if (dialog.FindHero() is null)
         {
             dialog.OKPanel.Visible = true;
         }

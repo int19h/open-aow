@@ -45,7 +45,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
         base.Activate();
         if (Player is not null)
         {
-            _ = Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.AddChild(this);
+            _ = Engine.StrategicMap.Players[Player].KnownStructures.AddChild(this);
         }
     }
 
@@ -56,7 +56,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
         DeactivatePoolCentering();
         if (Player is not null)
         {
-            _ = Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.RemoveChild(this);
+            _ = Engine.StrategicMap.Players[Player].KnownStructures.RemoveChild(this);
         }
     }
 
@@ -67,17 +67,17 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
         {
             if (Player is not null)
             {
-                _ = Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.RemoveChild(this);
+                _ = Engine.StrategicMap.Players[Player].KnownStructures.RemoveChild(this);
             }
 
             base.SetPlayer(player);
             if (Player is not null)
             {
-                _ = Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.AddChild(this);
+                _ = Engine.StrategicMap.Players[Player].KnownStructures.AddChild(this);
             }
 
             UpdateReflectingPoolsExploration();
-            if (Player is not null && Player == Engine.StrategicMap.SeatedPlayer && Engine.StrategicMap.Players.GetPlayers(Player).KnownStructures.Count == 1)
+            if (Player is not null && Player == Engine.StrategicMap.SeatedPlayer && Engine.StrategicMap.Players[Player].KnownStructures.Count == 1)
             {
                 ActivatePoolCentering();
             }
@@ -162,9 +162,9 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     {
         for (int playerNumber = Engine.StrategicMap.Players.Count - 1; playerNumber >= 0; playerNumber--)
         {
-            for (int i = Engine.StrategicMap.Players.GetPlayers(playerNumber).KnownStructures.Count - 1; i >= 0; i--)
+            for (int i = Engine.StrategicMap.Players[playerNumber].KnownStructures.Count - 1; i >= 0; i--)
             {
-                PlayerStructure structure = Engine.StrategicMap.Players.GetPlayers(playerNumber).KnownStructures.GetStructure(i);
+                PlayerStructure? structure = Engine.StrategicMap.Players[playerNumber].KnownStructures[i];
                 _ = list.AddChild(structure);
             }
         }
@@ -189,7 +189,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                 int count = list.Count;
                 if (centerFrame / 8 < count)
                 {
-                    PlayerStructure pool = list.GetStructure(centerFrame / 8);
+                    PlayerStructure pool = list[centerFrame / 8];
                     int hexLevel = pool.HexLevel;
                     int hexY = pool.HexY;
                     int hexX = pool.HexX;
@@ -236,11 +236,11 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     {
         for (int playerNumber = Engine.StrategicMap.Players.Count - 1; playerNumber >= 0; playerNumber--)
         {
-            Player? player = Engine.StrategicMap.Players.GetPlayers(playerNumber);
+            Player? player = Engine.StrategicMap.Players[playerNumber];
             for (int i = player.KnownStructures.Count - 1; i >= 0; i--)
             {
-                player.KnownStructures.GetStructure(i).UpdateExploration();
-                player.KnownStructures.GetStructure(i).UpdateUnfog();
+                player.KnownStructures[i].UpdateExploration();
+                player.KnownStructures[i].UpdateUnfog();
             }
         }
     }
@@ -249,12 +249,12 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     public bool PoolVisionPlayer(PlayerId? player)
     {
         StrategicMap strategicMap = Engine.StrategicMap;
-        bool result = strategicMap.Players.GetPlayers(player).KnownStructures.Count != 0;
+        bool result = strategicMap.Players[player].KnownStructures.Count != 0;
         // The scan starts at the last player and stops before slot 0.
         int otherPlayers = strategicMap.Players.Count - 1;
         return result || (otherPlayers >= 1 && Enumerable.Range(1, count: otherPlayers).Reverse().Any(index =>
-            strategicMap.Players.GetPlayers(index).KnownStructures.Count != 0
-            && strategicMap.Players.GetPlayers(index).DiplomaticRelations.GetDiplomaticRelation(player) == DiplomaticRelation.Alliance));
+            strategicMap.Players[index].KnownStructures.Count != 0
+            && strategicMap.Players[index].DiplomaticRelations.GetDiplomaticRelation(player) == DiplomaticRelation.Alliance));
     }
 
     // ReflectingPool.pas:233

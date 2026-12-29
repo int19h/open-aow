@@ -148,7 +148,7 @@ public sealed class EmptyAIGroupLoadTests
 
     private static bool Listed(StrategicMap map, AIGroup group)
     {
-        Player player = map.Players.GetPlayers(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
+        Player player = map.Players.FindPlayer(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
         return player.AIGroups.FindChildIndex(group) != -1;
     }
 

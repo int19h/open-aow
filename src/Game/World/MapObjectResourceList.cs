@@ -16,9 +16,6 @@ public sealed class MapObjectResourceList(CustomNode? owner) : ResourceCollectio
 
     int IChildSink<MapObjectResource>.AddChild(MapObjectResource child) => AddChild(child);
 
-    // MAPOBJ.PAS:641
-    public MapObjectResource GetMapObjectResource(int index) => this[index];
-
     public CatalogKey KeyOf(MapObjectResource resource)
     {
         int slot = FindChildIndex(resource);
@@ -54,7 +51,7 @@ public sealed class MapObjectResourceList(CustomNode? owner) : ResourceCollectio
 
     public sealed class ResourcesAccessor(MapObjectResourceList target)
     {
-        public MapObjectResource this[int index] => target.GetMapObjectResource(index);
+        public MapObjectResource this[int index] => target[index];
     }
 
     public ResourcesAccessor Resources => new(this);

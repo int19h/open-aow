@@ -75,8 +75,8 @@ public sealed class SessionEngineReadTests
     {
         using MapScope scope = new();
         StrategicMap map = scope.Map;
-        Player source = map.Players.GetPlayers(PlayerId.Player1);
-        Player target = map.Players.GetPlayers(PlayerId.Player2);
+        Player source = map.Players[PlayerId.Player1];
+        Player target = map.Players[PlayerId.Player2];
         target.PlayerRace = source.PlayerRace;
         map.Players[1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.Alliance);
         map.Players[2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.Alliance);

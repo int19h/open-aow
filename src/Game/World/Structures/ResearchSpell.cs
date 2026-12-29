@@ -1,7 +1,6 @@
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
-
 using Aow.Rtl;
 
 namespace Aow.Game.World.Structures;
@@ -19,31 +18,31 @@ public sealed record ResearchSpell(int Index) : ProductionOrder
 
     public override string Name(ProductionControl control)
     {
-        UnitProduction production = control.UnitProductions.GetItem(Index);
+        UnitProduction? production = control.UnitProductions.GetItemOrNull(Index);
         if (production is null)
         {
             return AbilityRules.TranslateResourceString(control.Engine, text: GameTables.UnknownText);
         }
 
-        string unitName = control.Engine.GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
+        string unitName = control.Engine.GamePack.UnitResources[production.UnitIndex].GetUnitName();
         return AbilityRules.Format(AbilityRules.TranslateResourceString(control.Engine, text: GameText.InstallFormat), arguments: [unitName]);
     }
 
     public override string NameProgressive(ProductionControl control)
     {
-        UnitProduction production = control.UnitProductions.GetItem(Index);
+        UnitProduction? production = control.UnitProductions.GetItemOrNull(Index);
         if (production is null)
         {
             return AbilityRules.TranslateResourceString(control.Engine, text: GameTables.UnknownText);
         }
 
-        string unitName = control.Engine.GamePack.UnitResources.GetUnitResource(production.UnitIndex).GetUnitName();
+        string unitName = control.Engine.GamePack.UnitResources[production.UnitIndex].GetUnitName();
         return AbilityRules.Format(AbilityRules.TranslateResourceString(control.Engine, text: s_installingFormat), arguments: [unitName]);
     }
 
     public override Verdict CanExecute(ProductionControl control)
     {
-        Player player = control.Engine.StrategicMap.Players.GetPlayers(control.GetPlayer());
+        Player player = control.Engine.StrategicMap.Players[control.GetPlayer()];
         return control.UnitResearchGold(Index) <= player.Gems
             ? AllowWithWaitingNote(control)
             : new Verdict.Refused(AbilityRules.TranslateResourceString(control.Engine, text: GameText.NotEnoughGoldText));

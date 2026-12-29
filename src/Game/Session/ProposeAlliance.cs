@@ -43,7 +43,7 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
 
     public override void AnswerAI(DiplomaticAction action, PlayerId? player, DiplomaticRelation relation, List<PlayerId> idealPeace, List<PlayerId> idealWar)
     {
-        if (action.Engine.StrategicMap.Players.GetPlayers(action.Target).AIControl.CanProposeAlliance(action.Source))
+        if (action.Engine.StrategicMap.Players[action.Target].AIControl.CanProposeAlliance(action.Source))
         {
             StrategicMap strategicMap = action.Engine.StrategicMap;
             action.Engine.Random.Seed = (strategicMap.InitialRandomSeed + strategicMap.Day + PlayerIdExtensions.ToOriginal(action.Source) + PlayerIdExtensions.ToOriginal(action.Target)) >>> 2;

@@ -432,7 +432,7 @@ public sealed class MapSlotTeardownTests : IDisposable
         Engine.RegisterEngineClasses(tactical);
         using Cleanup unregister = new(() => Engine.UnregisterEngineClasses(tactical));
         OpenSite site = board.PlaceSite(x: 0, y: 0);
-        EventLogbook logbook = board.Map.Players.GetPlayers(PlayerId.Player1).EventLogbook;
+        EventLogbook logbook = board.Map.Players[PlayerId.Player1].EventLogbook;
         int loggedCount = logbook.Count;
 
         Assert.True(site.ExecuteSearch(CombatType.Tactical));
@@ -798,8 +798,8 @@ public sealed class MapSlotTeardownTests : IDisposable
                 Map.Status |= HexSpriteMapStatuses.Activated;
                 Map.Day = 1;
                 Map.SetupPlayerControl(PlayMode.Turn, connection: PlayerConnectionType.Local);
-                Player first = Map.Players.GetPlayers(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
-                Player second = Map.Players.GetPlayers(PlayerId.Player2) ?? throw new InvalidOperationException("Player 2 is missing.");
+                Player first = Map.Players.FindPlayer(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
+                Player second = Map.Players.FindPlayer(PlayerId.Player2) ?? throw new InvalidOperationException("Player 2 is missing.");
                 first.Status = PlayerStatus.Playing;
                 second.Status = PlayerStatus.Playing;
                 first.PlayerType = PlayerType.Human;
@@ -877,7 +877,7 @@ public sealed class MapSlotTeardownTests : IDisposable
             city.SetOwnerWithoutNotify(field);
             _ = field.AddHexSprite(city, hexNumber: 0);
             city.SetPlayer(player);
-            Player loser = Map.Players.GetPlayers(player) ?? throw new InvalidOperationException("The losing player is missing.");
+            Player loser = Map.Players.FindPlayer(player) ?? throw new InvalidOperationException("The losing player is missing.");
             Assert.Equal(1, loser.Structures.Count);
             city.SetPlayer(PlayerId.Player2);
             Assert.Equal(0, loser.Structures.Count);

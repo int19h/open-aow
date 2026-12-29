@@ -51,11 +51,11 @@ public sealed class QueryFold2Tests
     [Fact]
     public void IncomingDecisionKeyListsTheAddressAndThenEachGame()
     {
-        string previous = EngineFixture.Engine.Registry.GetLocalEmailAddress();
+        string previous = EngineFixture.Engine.Registry.ReadLocalEmailAddress();
         EmailGameControl control = new(null) { Holder = EngineFixture.Engine };
         try
         {
-            EngineFixture.Engine.Registry.SetLocalEmailAddress("ada@example.test");
+            EngineFixture.Engine.Registry.WriteLocalEmailAddress("ada@example.test");
             Assert.Equal("16:ada@example.test", control.IncomingDecisionKey());
 
             EmailGame kept = control.CreateEmailGame(name: "kept", emailAddress: "kept@example.test");
@@ -71,7 +71,7 @@ public sealed class QueryFold2Tests
         }
         finally
         {
-            EngineFixture.Engine.Registry.SetLocalEmailAddress(previous);
+            EngineFixture.Engine.Registry.WriteLocalEmailAddress(previous);
             control.Dispose();
         }
     }

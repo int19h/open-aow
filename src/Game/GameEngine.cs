@@ -38,7 +38,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
 
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only the kinds of GameEngineChild, so the read never fails. The list has no empty slots.
-    public GameEngineChild this[int index] => GameEngineChild.Of(GetChild(index)!);
+    public new GameEngineChild this[int index] => GameEngineChild.Of(GetChild(index)!);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is ControlStyleNode or World.Map.GamePack or GameMap;
 
@@ -116,13 +116,13 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         SetVersion(1, minor: 36, build: 53);
         Registry = new GameSettings();
         User = EngineUsers.Programmer | EngineUsers.Designer | EngineUsers.User;
-        Debug = Registry.GetDebugMode();
-        AnimationDetail = (byte)Registry.GetDetailLevel();
+        Debug = Registry.ReadDebugMode();
+        AnimationDetail = (byte)Registry.ReadDetailLevel();
         EmailGames = new EmailGameControl(null) { Holder = this };
         Dictionary = new IvBinaryDictionary();
         Dictionary.SetDictionaryName("ResourceStringDictionary");
         // { Original selects English for every explicit language here. }
-        switch (Registry.GetLanguage())
+        switch (Registry.ReadLanguage())
         {
             case GameSettings.Language.Auto:
                 Dictionary.SetLanguage(-1);
@@ -147,7 +147,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         }
 
         Demo = false;
-        Language = (byte)Registry.GetLanguage();
+        Language = (byte)Registry.ReadLanguage();
     }
 
     // Army.PAS:5748. A bare engine has no dictionary, so it returns the text unchanged.
@@ -210,7 +210,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
             {
                 dictionary.FileName = fileName;
                 dictionary.Open();
-                dictionary.SetLanguage(LocalizationLanguage.Column((int)Registry.GetLanguage()));
+                dictionary.SetLanguage(LocalizationLanguage.Column((int)Registry.ReadLanguage()));
 
                 TranslateEngineObject(engineObject, dictionary);
                 dictionary.Close();

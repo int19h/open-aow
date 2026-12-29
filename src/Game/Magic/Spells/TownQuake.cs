@@ -102,7 +102,7 @@ public class TownQuake : CityTargetSpell
             bool isDamaged = false;
             for (int i = 0, last = armyHexSprite.Army.Units.Count - 1; i <= last; i++)
             {
-                Troop? troop = armyHexSprite.Army.Units.GetUnit(i);
+                Troop? troop = armyHexSprite.Army.Units[i];
                 int damage = troop.ExecuteDamageRole(7, damage: 5, damageTypes: DamageTypes.Physical);
                 if (damage > troop.GetHitPoints())
                 {

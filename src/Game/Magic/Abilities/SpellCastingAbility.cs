@@ -37,14 +37,14 @@ public class SpellCastingAbility : MultiLevelAbility
         if (source is CombatUnit sourceUnit)
         {
             CombatPlayer combatPlayer = combat.CombatData.Players.GetPlayers(source.CombatPlayer!.Value);
-            if (Engine.StrategicMap.Players.GetPlayers(combatPlayer.Player).PlayerType != PlayerType.Human || sourceUnit.Troop.CastingSpellId is null)
+            if (Engine.StrategicMap.Players[combatPlayer.Player].PlayerType != PlayerType.Human || sourceUnit.Troop.CastingSpellId is null)
             {
                 CombatSideIndex side = source.Side;
                 CombatSideIndex opponentSide = source.OpponentSide;
                 if (combat.Sides[(int)side].Strength < combat.Sides[(int)opponentSide].Strength * 2 || source.HitPoints < 10 || (combat.CombatData.WallType != 0 && !combat.CombatData.WallBreached && CanCastBreachWallSpell(sourceUnit.Troop)))
                 {
                     sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(commands.Source.Player);
-                    PlayerMagicControl magic = Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
+                    PlayerMagicControl magic = Engine.StrategicMap.Players[playerNumber].MagicControl;
                     Spell? spell;
                     if (!magic.CanCheat)
                     {
@@ -97,7 +97,7 @@ public class SpellCastingAbility : MultiLevelAbility
         {
             if (owner is Troop troop && FindEngine()?.StrategicMapOrNull is not null)
             {
-                Engine.StrategicMap.Players.GetPlayers(troop.Player).MagicControl.Update();
+                Engine.StrategicMap.Players[troop.Player].MagicControl.Update();
             }
         }
 
@@ -113,7 +113,7 @@ public class SpellCastingAbility : MultiLevelAbility
             // The removal runs for the owner's engine, and a guard on the global map tests that engine's map.
             if (owner is Troop troop && troop.FindEngine()?.StrategicMapOrNull is { } strategicMap)
             {
-                strategicMap.Players.GetPlayers(troop.Player).MagicControl.Update();
+                strategicMap.Players[troop.Player].MagicControl.Update();
             }
         }
 
@@ -127,7 +127,7 @@ public class SpellCastingAbility : MultiLevelAbility
         if (attacker is CombatUnit attackerUnit)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(attacker.Player);
-            PlayerMagicControl magic = Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
+            PlayerMagicControl magic = Engine.StrategicMap.Players[playerNumber].MagicControl;
             Troop source = attackerUnit.Troop;
             AbilityDamageValues spellDamageValues = default;
             for (int i = magic.Spells.Count - 1; i >= 0; i--)
@@ -154,7 +154,7 @@ public class SpellCastingAbility : MultiLevelAbility
         if (attacker is CombatUnit attackerUnit)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(attacker.Player);
-            PlayerMagicControl magic = Engine.StrategicMap.Players.GetPlayers(playerNumber).MagicControl;
+            PlayerMagicControl magic = Engine.StrategicMap.Players[playerNumber].MagicControl;
             Troop source = attackerUnit.Troop;
             AbilityDamageValues spellDamageValues = default;
             for (int i = magic.Spells.Count - 1; i >= 0; i--)
@@ -195,7 +195,7 @@ public class SpellCastingAbility : MultiLevelAbility
         bool result;
         if (troop is Hero hero)
         {
-            PlayerMagicControl magic = Engine.StrategicMap.Players.GetPlayers(troop.Player).MagicControl;
+            PlayerMagicControl magic = Engine.StrategicMap.Players[troop.Player].MagicControl;
             result = magic.CanCheat;
             int spellIndex = magic.Spells.Count;
             while (!result && spellIndex != 0)

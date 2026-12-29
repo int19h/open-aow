@@ -46,21 +46,21 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
     {
         int sourcePlayerNumber = PlayerIdExtensions.ToOriginal(action.Source);
         int targetPlayerNumber = PlayerIdExtensions.ToOriginal(action.Target);
-        DiplomaticAction? lastAction = action.Engine.StrategicMap.Players.GetPlayers(targetPlayerNumber).DiplomaticActions.FindLastAction(Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(targetPlayerNumber), target: PlayerId.FromOriginal(sourcePlayerNumber), otherPlayerNumber: -1);
+        DiplomaticAction? lastAction = action.Engine.StrategicMap.Players[targetPlayerNumber].DiplomaticActions.FindLastAction(Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(targetPlayerNumber), target: PlayerId.FromOriginal(sourcePlayerNumber), otherPlayerNumber: -1);
         if ((action.Source is { } source && idealPeace.Contains(source)) || (lastAction is not null && action.Engine.StrategicMap.Day - lastAction.Day <= 1))
         {
-            _ = action.Engine.StrategicMap.Players.GetPlayers(targetPlayerNumber).AIControl.CanOfferPeace(PlayerId.FromOriginal((byte)sourcePlayerNumber))
+            _ = action.Engine.StrategicMap.Players[targetPlayerNumber].AIControl.CanOfferPeace(PlayerId.FromOriginal((byte)sourcePlayerNumber))
                 ? action.Accept()
                 : action.Reject();
         }
         else
         {
-            if (action.Engine.StrategicMap.Players.GetPlayers(targetPlayerNumber).AIControl.CanOfferPeace(PlayerId.FromOriginal((byte)sourcePlayerNumber)))
+            if (action.Engine.StrategicMap.Players[targetPlayerNumber].AIControl.CanOfferPeace(PlayerId.FromOriginal((byte)sourcePlayerNumber)))
             {
                 StrategicMap strategicMap = action.Engine.StrategicMap;
                 if (strategicMap.Players.GetDiplomaticRelationCount(PlayerId.FromOriginal((sbyte)(byte)sourcePlayerNumber), relations: DiplomaticRelations.Peace | DiplomaticRelations.Alliance) + 1 < strategicMap.Players.GetDiplomaticRelationCount(PlayerId.FromOriginal((sbyte)(byte)sourcePlayerNumber), relations: DiplomaticRelations.War))
                 {
-                    lastAction = strategicMap.Players.GetPlayers(targetPlayerNumber).DiplomaticActions.FindLastAction(Kind, reaction: DiplomaticActionReaction.Reject, source: PlayerId.FromOriginal(sourcePlayerNumber), target: PlayerId.FromOriginal(targetPlayerNumber), otherPlayerNumber: -1);
+                    lastAction = strategicMap.Players[targetPlayerNumber].DiplomaticActions.FindLastAction(Kind, reaction: DiplomaticActionReaction.Reject, source: PlayerId.FromOriginal(sourcePlayerNumber), target: PlayerId.FromOriginal(targetPlayerNumber), otherPlayerNumber: -1);
                     if (lastAction is null || action.Engine.StrategicMap.Day - lastAction.Day > 8)
                     {
                         // Port mode counts gold and mana. The original counts gold twice
@@ -91,7 +91,7 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
         DiplomaticRelation diplomaticRelation = Relation(action.Source, second: action.Target, engine: action.Engine);
         if (diplomaticRelation is not (DiplomaticRelation.Peace or DiplomaticRelation.War))
         {
-            DiplomaticAction? warDeclaration = action.Engine.StrategicMap.Players.GetPlayers(action.Source).CreateDiplomaticAction(new DeclareWar(), action.Target, other: null);
+            DiplomaticAction? warDeclaration = action.Engine.StrategicMap.Players[action.Source].CreateDiplomaticAction(new DeclareWar(), action.Target, other: null);
             if (warDeclaration is not null)
             {
                 _ = warDeclaration.Send();

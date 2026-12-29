@@ -61,7 +61,7 @@ public sealed class BuildRoadTests
 
         public override int UnitGraphicsResourceIndex => 0;
 
-        public override bool GetTransporter() => false;
+        public override bool IsTransporter() => false;
 
         public override int GetTransportCapacity() => 0;
 
@@ -213,7 +213,7 @@ public sealed class BuildRoadTests
         claimField.FieldFlags |= MapField.OwnerFlag;
 
         ArmyHexSprite sprite = CreateArmy(level.GetField(forward[0].X, forward[0].Y));
-        Player builder = map.Players.GetPlayers(PlayerId.Player1)!;
+        Player builder = map.Players.FindPlayer(PlayerId.Player1)!;
         builder.SetGems(StartGold);
 
         MovePath path = [];
@@ -307,7 +307,7 @@ public sealed class BuildRoadTests
         PlaceHexagon(pack, map: map, coordinate: forward[0], terrain: TerrainType.Grass, overlay: null, resourceId: 70);
         PlaceHexagon(pack, map: map, coordinate: forward[1], terrain: TerrainType.Grass, overlay: null, resourceId: 71);
         ArmyHexSprite sprite = CreateArmy(level.GetField(forward[0].X, forward[0].Y));
-        map.Players.GetPlayers(PlayerId.Player1).SetGems(StartGold);
+        map.Players[PlayerId.Player1].SetGems(StartGold);
         MovePath path = [];
         _ = path.Add(new PathStep(Location: forward[1], MoveCost: 1));
         _ = path.Add(new PathStep(Location: forward[0], MoveCost: 1));
@@ -332,7 +332,7 @@ public sealed class BuildRoadTests
         PlaceHexagon(pack, map: map, coordinate: forward[0], terrain: TerrainType.Grass, overlay: null, resourceId: 80);
         PlaceHexagon(pack, map: map, coordinate: forward[1], terrain: TerrainType.Grass, overlay: null, resourceId: 81);
         ArmyHexSprite sprite = CreateArmy(level.GetField(forward[0].X, forward[0].Y));
-        Player builder = map.Players.GetPlayers(PlayerId.Player1);
+        Player builder = map.Players[PlayerId.Player1];
         MovePath path = [];
         _ = path.Add(new PathStep(Location: forward[1], MoveCost: 1));
         _ = path.Add(new PathStep(Location: forward[0], MoveCost: 1));

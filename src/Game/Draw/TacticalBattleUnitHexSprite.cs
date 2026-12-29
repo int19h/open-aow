@@ -162,7 +162,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
             if (Unit.Player != PlayerId.Independent)
             {
                 sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(Unit.Player);
-                Player? unitPlayer = engine.StrategicMap.Players.GetPlayers(playerNumber);
+                Player? unitPlayer = engine.StrategicMap.Players[playerNumber];
                 query.Value |= RaceNumber.ToOriginal(unitPlayer.PlayerRace) + 1;
             }
             else
@@ -285,7 +285,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
                 return moveResult;
             }
 
-            if (Unit.GetLocked())
+            if (Unit.IsLocked())
             {
                 return moveResult;
             }
@@ -394,7 +394,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // AoWTC.pas:3357
     public override int GetMoveSteps()
     {
-        switch (Engine.Registry.GetMovementSpeed())
+        switch (Engine.Registry.ReadMovementSpeed())
         {
             case GameSettings.MovementSpeed.Fast:
                 int result = base.GetMoveSteps();
@@ -451,7 +451,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
                 }
             }
 
-            if (!Unit.GetLocked() && Unit.MovePoints > 0 && Unit.CombatPlayer == combatMap.CurrentCombatPlayer && index < CombatAbilityCount && index > -1)
+            if (!Unit.IsLocked() && Unit.MovePoints > 0 && Unit.CombatPlayer == combatMap.CurrentCombatPlayer && index < CombatAbilityCount && index > -1)
             {
                 if (abilityId == 52)
                 {
@@ -496,7 +496,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         CombatMap getCountCombatMap = engine.CombatMap;
         for (int i = 0, last = getCountCombatMap.UnitSelection.MoveSettingsList.Count - 1; i <= last; i++)
         {
-            MoveSettings moveSettings = getCountCombatMap.UnitSelection.MoveSettingsList.GetMoveSettings(i);
+            MoveSettings moveSettings = getCountCombatMap.UnitSelection.MoveSettingsList[i];
             moveSettings.Path.Clear();
         }
 
@@ -525,7 +525,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         int result = spellId.Value;
         for (int i = 0, last = combatMap.UnitSelection.MoveSettingsList.Count - 1; i <= last; i++)
         {
-            MoveSettings moveSettings = combatMap.UnitSelection.MoveSettingsList.GetMoveSettings(i);
+            MoveSettings moveSettings = combatMap.UnitSelection.MoveSettingsList[i];
             moveSettings.Path.Clear();
         }
 

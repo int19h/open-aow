@@ -42,7 +42,7 @@ public partial class UnitSpellCaster : SpellCaster
             return new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NoUnitSelectedText));
         }
 
-        if (strategicMap.Players.GetPlayers(hero.Player).MagicControl.CanCheat)
+        if (strategicMap.Players[hero.Player].MagicControl.CanCheat)
         {
             return Verdict.Allow;
         }
@@ -58,7 +58,7 @@ public partial class UnitSpellCaster : SpellCaster
 
         return mana > hero.CastingPoints
             ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughChannelingPointsText))
-            : mana <= strategicMap.Players.GetPlayers(hero.Player).MagicControl.Mana
+            : mana <= strategicMap.Players[hero.Player].MagicControl.Mana
                 ? Verdict.Allow
                 : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughManaText));
     }
@@ -79,7 +79,7 @@ public partial class UnitSpellCaster : SpellCaster
                 {
                     if (((1 << i) & SelectionMask) != 0)
                     {
-                        _ = targets.AddUnit(TargetUnits.GetUnit(i));
+                        _ = targets.AddUnit(TargetUnits[i]);
                     }
                 }
 

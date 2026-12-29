@@ -167,7 +167,7 @@ public sealed class CombatViewer : IDisposable
                     Position += 1;
                     if (position != Position)
                     {
-                        Logbook.Actions.GetCombatActions(Position - 1).Execute(Combat);
+                        Logbook.Actions[Position - 1].Execute(Combat);
                     }
                 }
             }
@@ -238,7 +238,7 @@ public sealed class CombatViewer : IDisposable
                 }
 
                 Time += 1;
-                playing = Logbook.Actions.GetCombatActions(Position - 1).Play(this);
+                playing = Logbook.Actions[Position - 1].Play(this);
                 if (!playing)
                 {
                     Position += 1;
@@ -262,7 +262,7 @@ public sealed class CombatViewer : IDisposable
     {
         if (Logbook.Actions.Count >= Position)
         {
-            Logbook.Actions.GetCombatActions(Position - 1).ShowObject(this, combatObject, frame, direction, x, y, surface);
+            Logbook.Actions[Position - 1].ShowObject(this, combatObject, frame, direction, x, y, surface);
         }
         else
         {
@@ -285,7 +285,7 @@ public sealed class CombatViewer : IDisposable
 
         if (isInRange)
         {
-            Logbook.Actions.GetCombatActions(Position - 1).ShowFieldObject(this, combatObject, frame, direction, x, y, surface);
+            Logbook.Actions[Position - 1].ShowFieldObject(this, combatObject, frame, direction, x, y, surface);
         }
         else
         {
@@ -308,7 +308,7 @@ public sealed class CombatViewer : IDisposable
 
         if (isInRange)
         {
-            Logbook.Actions.GetCombatActions(Position - 1).ShowFightingObjects(this, frame, x, y, surface);
+            Logbook.Actions[Position - 1].ShowFightingObjects(this, frame, x, y, surface);
         }
     }
 

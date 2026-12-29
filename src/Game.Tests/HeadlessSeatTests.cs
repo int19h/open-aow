@@ -116,7 +116,7 @@ public sealed class HeadlessSeatTests
         seats.Player(2).PlayerType = PlayerType.Cpu1;
         for (int i = 3; i < seats.Map.Players.Count; i++)
         {
-            if (seats.Map.Players.GetPlayers(i) is { } other)
+            if (seats.Map.Players[i] is { } other)
             {
                 other.PlayerType = PlayerType.Cpu1;
             }
@@ -157,7 +157,7 @@ public sealed class HeadlessSeatTests
         seats.PlayingHumans();
         for (int i = 1; i < seats.Map.Players.Count; i++)
         {
-            if (seats.Map.Players.GetPlayers(i) is { } player)
+            if (seats.Map.Players[i] is { } player)
             {
                 player.PlayerType = PlayerType.Cpu2;
             }
@@ -573,7 +573,7 @@ public sealed class HeadlessSeatTests
     {
         TokenControl control = seats.Tokens().GetTokenControl(player) ?? throw new InvalidOperationException("The token control is missing.");
         TokenEventList events = control.Events;
-        return events.GetEvent(events.Count - 1);
+        return events[^1];
     }
 
     private static MoveControl InstallMoveControl(StrategicMap map, MoveControl replacement)
@@ -633,7 +633,7 @@ public sealed class HeadlessSeatTests
             communication.Setup(Map.Players.Count);
             for (int i = 0; i < Map.Players.Count; i++)
             {
-                Player? seated = Map.Players.GetPlayers(i);
+                Player? seated = Map.Players[i];
                 communication.SetConnectionMode(
                     mode: seated?.PlayerType == PlayerType.Human ? ConnectionMode.Local : ConnectionMode.Global,
                     index: PlayerId.FromInt32(i));
@@ -642,7 +642,7 @@ public sealed class HeadlessSeatTests
             _ = Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
         }
 
-        internal Player Player(int index) => Map.Players.GetPlayers(index) ?? throw new InvalidOperationException("The seat is missing.");
+        internal Player Player(int index) => Map.Players.FindPlayer(index) ?? throw new InvalidOperationException("The seat is missing.");
 
         internal void PlayingHumans()
         {
@@ -691,14 +691,14 @@ public sealed class HeadlessSeatTests
 
         public QuietTurn()
         {
-            _previousAutoSave = EngineFixture.Engine.Registry.GetAutoSave();
+            _previousAutoSave = EngineFixture.Engine.Registry.ReadAutoSave();
             _previousSound = AudioHost.SoundSystem;
             try
             {
                 AudioHost.SoundSystem = null;
                 _undo.Keep(() => AudioHost.SoundSystem = _previousSound);
-                EngineFixture.Engine.Registry.SetAutoSave(false);
-                _undo.Keep(() => EngineFixture.Engine.Registry.SetAutoSave(_previousAutoSave));
+                EngineFixture.Engine.Registry.WriteAutoSave(false);
+                _undo.Keep(() => EngineFixture.Engine.Registry.WriteAutoSave(_previousAutoSave));
             }
             catch
             {

@@ -97,7 +97,7 @@ public sealed class StructureViewTests(ITestOutputHelper output)
         Assert.Equal(state.Building, actual: structure.Building);
     }
 
-    // Each GetRazed override reads a field of its own.
+    // Each IsRazed override reads a field of its own.
     private static void Raze(Structure structure)
     {
         switch (structure)

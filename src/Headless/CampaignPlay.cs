@@ -77,7 +77,7 @@ internal static class CampaignPlay
     public static int CampaignSeat(StrategicMap map)
     {
         int seat = map.Players.Count - 1;
-        while (seat > 1 && map.Players.GetPlayers(seat)?.PlayerType != PlayerType.Human)
+        while (seat > 1 && map.Players.FindPlayer(seat)?.PlayerType != PlayerType.Human)
         {
             seat--;
         }
@@ -99,7 +99,7 @@ internal static class CampaignPlay
         }
 
         int seat = CampaignSeat(map);
-        Player player = map.Players.GetPlayers(seat) ?? throw new InvalidDataException("The scenario has no campaign seat.");
+        Player player = map.Players.FindPlayer(seat) ?? throw new InvalidDataException("The scenario has no campaign seat.");
         if (player.PlayerType != PlayerType.Human)
         {
             throw new InvalidDataException($"Player {seat} is {player.PlayerType}, not the human campaign seat.");

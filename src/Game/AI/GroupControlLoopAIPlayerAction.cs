@@ -28,8 +28,8 @@ public class GroupControlLoopAIPlayerAction(CustomNode? owner) : AIPlayerAction(
         Player player = Control.Player;
         for (int i = player.AIGroups.Count - 1; i >= 0; i--)
         {
-            AIGroup group = player.AIGroups.GetGroups(i);
-            player.AIGroups.GetGroups(i).Status = group.Status & ~AIGroupStatuses.Done;
+            AIGroup group = player.AIGroups[i];
+            player.AIGroups[i].Status = group.Status & ~AIGroupStatuses.Done;
         }
 
         return result;
@@ -52,7 +52,7 @@ public class GroupControlLoopAIPlayerAction(CustomNode? owner) : AIPlayerAction(
                     int index = Control.Player.AIGroups.FindIndex(static group => !group.Status.Contains(AIGroupStatuses.Done));
                     if (index >= 0)
                     {
-                        ActivateGroupControl(Control.Player.AIGroups.GetGroups(index));
+                        ActivateGroupControl(Control.Player.AIGroups[index]);
                     }
                     else
                     {

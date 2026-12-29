@@ -183,7 +183,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
         GlobalEnchantment? enchantment = null;
         for (int i = 0; i < globals.Enchantments.Count; i++)
         {
-            GlobalEnchantment candidate = globals.Enchantments.GetEnchantments(i);
+            GlobalEnchantment candidate = globals.Enchantments[i];
             if (candidate.PlayerIndex != source.Player && candidate.VisibleForPlayer(source.Player) && candidate.CanDispel(source.Player).IsAllowed)
             {
                 enchantment = candidate;
@@ -208,7 +208,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
     {
         for (int i = 0; i < battle.CombatData.Count; i++)
         {
-            if (battle.CombatData.GetObjects(i) is CombatUnit unit && ReferenceEquals(unit.Troop, troop))
+            if (battle.CombatData[i] is CombatUnit unit && ReferenceEquals(unit.Troop, troop))
             {
                 return unit;
             }
@@ -235,7 +235,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
             return null;
         }
 
-        MapLevel level = container.GetMapLevel(0);
+        MapLevel level = container[0];
         for (int y = 0; y < level.Height; y++)
         {
             for (int x = 0; x < level.Width; x++)
@@ -259,7 +259,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
             return null;
         }
 
-        MapLevel level = container.GetMapLevel(0);
+        MapLevel level = container[0];
         HexPosition? fallback = null;
         HexNumberWalkData walk = new(originX, originY, radius: 0);
         while (walk.Radius <= 3)
@@ -319,7 +319,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
         CombatObject? fallback = null;
         for (int i = 0; i < battle.CombatData.Count; i++)
         {
-            CombatObject candidate = battle.CombatData.GetObjects(i);
+            CombatObject candidate = battle.CombatData[i];
             if (!AcceptsTarget(candidate, source: source, spell: spell, battle: battle, info: info, wantsCorpse: wantsCorpse))
             {
                 continue;

@@ -69,7 +69,7 @@ public partial class AIMoveExecutorControl : EngineObject
             settings.MovePointsMax = army.MovePoints(255);
             settings.SetupArmy(armyHexSprite!, selection: armySelection);
             Engine.StrategicMap.MoveControl.ProcessMove(settings);
-            MapLevel level = Engine.StrategicMap.MapContainer.GetMapLevel(mapLevel);
+            MapLevel level = Engine.StrategicMap.MapContainer[mapLevel];
             List<SurroundCandidate> candidates = [];
             HexNumberWalkData walk = new(x, y, radius: 1);
             while (walk.Radius <= 1)
@@ -191,7 +191,7 @@ public partial class AIMoveExecutorControl : EngineObject
         int capacity = 8;
         bool isAllowed = true;
         MapField mapField = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
-        ArmyHexSprite? armyHexSprite = mapField.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = mapField.FindArmyHexSprite();
         int result = 0;
         int position;
         if (armyHexSprite is not null && armyHexSprite.Army.Player == army.Player)
@@ -201,12 +201,12 @@ public partial class AIMoveExecutorControl : EngineObject
             int last = existingArmy.Units.Count - 1;
             for (; position <= last; position += 1)
             {
-                Troop? troop = armyHexSprite.Army.Units.GetUnit(position);
+                Troop? troop = armyHexSprite.Army.Units[position];
                 int index = Executor.Units.IndexOfUnit(troop);
-                if (index == -1 || Executor.Units.GetUnits(index).Status != AIMoveExecutorUnitStatus.Queued)
+                if (index == -1 || Executor.Units[index].Status != AIMoveExecutorUnitStatus.Queued)
                 {
                     unitCount += 1;
-                    if (troop.GetTransporter())
+                    if (troop.IsTransporter())
                     {
                         transporterCount += 1;
                         if (troop.GetTransportCapacity() + 1 < capacity)
@@ -232,7 +232,7 @@ public partial class AIMoveExecutorControl : EngineObject
             AIMoveExecutorUnit? transporter;
             for (; position <= last; position += 1)
             {
-                AIMoveExecutorMove move = Executor.Moves.GetMoves(position);
+                AIMoveExecutorMove move = Executor.Moves[position];
                 if (move.Path[0].Location.X == x && move.Path[0].Location.Y == y && move.Path[0].Location.MapLevel == mapLevel)
                 {
                     unitCount += move.Count;

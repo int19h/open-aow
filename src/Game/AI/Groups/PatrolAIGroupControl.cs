@@ -133,9 +133,9 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 if (Targets.Count != 0)
                 {
                     SetupME();
-                    AIGroupControlTarget targetLocation = Targets.GetTargets(0);
-                    AIGroupControlTarget target = Targets.GetTargets(0);
-                    ExecuteME(Targets.GetTargets(0).Location.X, target.Location.Y, mapLevel: targetLocation.Location.MapLevel);
+                    AIGroupControlTarget targetLocation = Targets[0];
+                    AIGroupControlTarget target = Targets[0];
+                    ExecuteME(Targets[0].Location.X, target.Location.Y, mapLevel: targetLocation.Location.MapLevel);
                     Targets.Delete(0);
                 }
                 else

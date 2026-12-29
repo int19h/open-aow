@@ -1,4 +1,5 @@
 // Port addition (issue 685, docs/specs/deviations.md section 260).
+using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -27,7 +28,7 @@ public partial class Battle
         TeardownSequence deaths = new();
         for (int i = CombatData.Count - 1; i >= 0; i--)
         {
-            if (CombatData.GetObjects(i) is CombatUnit { CombatOrNull: not null, TroopOrNull: { IsRetired: false, IsDisposed: false } troop } unit)
+            if (CombatData[i] is CombatUnit { CombatOrNull: not null, TroopOrNull: { IsRetired: false, IsDisposed: false } troop } unit)
             {
                 deaths.Step("finish a death", step: () => FinishDeath(unit, troop: troop));
             }
@@ -102,7 +103,7 @@ public partial class Battle
         {
             for (int i = collection.Count - 1; i >= 0; i--)
             {
-                if (collection.GetItem(i) is { } item)
+                if (collection.ItemOrNull(i) is { } item)
                 {
                     items.Add(item);
                 }
@@ -127,7 +128,7 @@ public partial class Battle
     private bool IsOnMap(Troop troop)
         => troop is { IsDisposed: false, IsRetired: false, Owner: Army { IsDisposed: false } army }
             && army.FindChildIndex(troop) != -1
-            && FindField(army.Location)?.GetArmyHexSprite()?.ArmyOrNull == army;
+            && FindField(army.Location)?.FindArmyHexSprite()?.ArmyOrNull == army;
 
     private MapField? FindField(MapCoordinate location)
     {
@@ -143,7 +144,7 @@ public partial class Battle
         TeardownSequence returning = new();
         for (int i = CombatData.Count - 1; i >= 0; i--)
         {
-            if (CombatData.GetObjects(i) is CombatUnit { CombatOrNull: not null, TroopOrNull: { IsRetired: false, IsDisposed: false } troop } unit
+            if (CombatData[i] is CombatUnit { CombatOrNull: not null, TroopOrNull: { IsRetired: false, IsDisposed: false } troop } unit
                 && !unit.Status.Contains(CombatObjectStatuses.Destroyed)
                 && !IsOnMap(troop)
                 && !WaitsForSite(unit)
@@ -171,7 +172,7 @@ public partial class Battle
         }
     }
 
-    private CombatParty? FindParty(CombatUnit unit) => (unit.Position & 0xF) <= 7 ? CombatData.Parties.GetParty((byte)(unit.Position >>> 4)) : null;
+    private CombatParty? FindParty(CombatUnit unit) => (unit.Position & 0xF) <= 7 ? CombatData.Parties.ItemOrNull((byte)(unit.Position >>> 4)) : null;
 
     // The defenders of an exploration site have no hex. The site takes them back when the battle is over.
     private bool WaitsForSite(CombatUnit unit) => FindParty(unit) is { Location.X: -1 } party && party.PlayerIndex == unit.CombatPlayer;
@@ -179,7 +180,7 @@ public partial class Battle
     private void ReturnUnit(CombatUnit unit, Troop troop)
     {
         PlayerId? player = unit.Player;
-        if (player is not null && Engine.StrategicMap.Players.GetPlayers(player).GameOverStatus == GameOverStatus.Lost)
+        if (player is not null && Engine.StrategicMap.Players[player].GameOverStatus == GameOverStatus.Lost)
         {
             player = PlayerId.Independent;
         }
@@ -189,7 +190,7 @@ public partial class Battle
         TeardownSequence returning = new();
         MapField field = FindPlace(isAtHome ? party!.Location : CombatData.Location, player: player, troop: troop, isAtHome: isAtHome)
             ?? throw new InvalidOperationException($"No hex near the battle takes {troop}.");
-        if (field.GetArmyHexSprite() is { } standing)
+        if (field.FindArmyHexSprite() is { } standing)
         {
             returning.Step("take the unit back", step: () => standing.Army.TakeBack(troop));
         }
@@ -220,7 +221,7 @@ public partial class Battle
         {
             if (FindField(new MapCoordinate(walk.X, walk.Y, location.MapLevel)) is { } field)
             {
-                if (field.GetArmyHexSprite() is { } armyHexSprite)
+                if (field.FindArmyHexSprite() is { } armyHexSprite)
                 {
                     if (armyHexSprite.Army.Player == player && armyHexSprite.Army.Units.Count < 8)
                     {

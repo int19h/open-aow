@@ -347,7 +347,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                             bool test = index != -1 && Campaign.RaceHistory.Count > 0;
                             if (test)
                             {
-                                Player? player = preview.Players.GetPlayers(index);
+                                Player? player = preview.Players[index];
                                 test = Campaign.RaceHistory.IndexOf((byte)RaceNumber.ToOriginal(player.PlayerRace)) == -1;
                             }
 

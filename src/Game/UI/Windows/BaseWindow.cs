@@ -347,7 +347,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                                         }
                                         else
                                         {
-                                            int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface!.GetPixelFormatId(), color: MaskColor, palette: null);
+                                            int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface!.ReadPixelFormatId(), color: MaskColor, palette: null);
                                             _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: blitSource, entry.Rectangle.Left + oldLeft, entry.Rectangle.Top + oldTop, colorKey: color2PixelInfo);
                                         }
 

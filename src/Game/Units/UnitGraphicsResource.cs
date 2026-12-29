@@ -1,14 +1,11 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-
 using Aow.Game.Audio;
-
 using Aow.Game.Draw;
-
 using Aow.Game.Draw.Images;
-
 using Aow.Rtl;
 
 namespace Aow.Game.Units;
@@ -82,7 +79,7 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     public void AttachToEngineAfterChildren(GameEngine engine) => _sequences.ImageLibraryManager = engine.GamePack.ImageLibraryManager;
 
     // UnitHS.PAS:88
-    public LibraryImage? GetCellImage() => Sequences.GetImageSequence(2)?.GetPreviewImage() ?? Sequences.GetPreviewImage();
+    public LibraryImage? GetCellImage() => Sequences.ItemOrNull(2)?.GetPreviewImage() ?? Sequences.GetPreviewImage();
 
     // UnitHS.PAS:80
     public LibraryImage? GetFaceImage() => _faceImageLibrary.Open(this)?.GetSafe(_faceIndex);

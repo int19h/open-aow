@@ -26,7 +26,7 @@ public sealed class TokenPackageDistributor(TokenManager? manager)
     {
         if (TokenManager is not null)
         {
-            if (Pc.PlayerCommunicationControl.LocalSystemId != Pc.PlayerCommunicationControl.GetPlayers(package.Sender).SystemId)
+            if (Pc.PlayerCommunicationControl.LocalSystemId != Pc.PlayerCommunicationControl[package.Sender].SystemId)
             {
                 for (int i = 0, last = package.TokenEvents.Count - 1; i <= last; i++)
                 {

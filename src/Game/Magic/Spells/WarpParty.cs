@@ -29,7 +29,7 @@ public class WarpParty : Spell
     public override bool Activate(Troop source)
     {
         _ = base.Activate(source);
-        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players[source.Player].IsBusy)
         {
             // Without an army the source has no party to move.
             if (source.ArmyOwner is not Army armyOwner)
@@ -41,7 +41,7 @@ public class WarpParty : Spell
             tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
             tokenEvent.ArmyId = armyOwner.CreateId(255);
             // The army of a unit that casts on the map has its sprite there.
-            MapCoordinate warpLocation = CalculateWarpLocation(armyOwner.GetArmyHexSprite()!);
+            MapCoordinate warpLocation = CalculateWarpLocation(armyOwner.FindArmyHexSprite()!);
             tokenEvent.WarpLocation = warpLocation;
             Engine.StrategicMap.SelectedArmy.Unselect();
             if (tokenEvent.WarpLocation != MapCoordinate.None)
@@ -58,7 +58,7 @@ public class WarpParty : Spell
     public bool ValidTarget(ArmyHexSprite armyHexSprite, int x, int y, int mapLevel)
     {
         MapField field = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
-        bool result = field.GetArmyHexSprite() is null && field.GetPlayer() is null;
+        bool result = field.FindArmyHexSprite() is null && field.GetPlayer() is null;
         return result
             ? field.Ask<IFieldHazard, bool>((hazard, visit) => hazard.Endangers(armyHexSprite, visit: visit)) is null
                 && armyHexSprite.Army.CanPlace(x, y, mapLevel: mapLevel)
@@ -121,7 +121,7 @@ public class WarpParty : Spell
             int candidateIndex = Engine.Random.Next(candidates.Count);
             // The index is below the count, and the list holds no empty slot.
             field = candidates[candidateIndex]!;
-            if (field.GetArmyHexSprite() is null && field.GetPlayer() is null)
+            if (field.FindArmyHexSprite() is null && field.GetPlayer() is null)
             {
                 found = field.Ask<IFieldHazard, bool>((hazard, visit) => hazard.Endangers(armyHexSprite, visit: visit)) is null && armyHexSprite.Army.CanPlace(field.HexX, field.HexY, mapLevel: field.HexLevel);
             }

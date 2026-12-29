@@ -10,7 +10,7 @@ public class EventLogList(CustomNode? owner) : OwningNode(owner), IChildList<Eve
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an EventLog, so the cast never fails.
-    public EventLog this[int index] => Logs[index];
+    public new EventLog this[int index] => Logs[index];
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is EventLog;
 
@@ -99,9 +99,6 @@ public class EventLogList(CustomNode? owner) : OwningNode(owner), IChildList<Eve
             OnChanged();
         }
     }
-
-    // EventLog.pas:505
-    public EventLog GetEvents(int index) => Logs.GetEvents(index);
 
     // EventLog.pas:508
     public void AddEvent(EventLog log) => AddChild(log);

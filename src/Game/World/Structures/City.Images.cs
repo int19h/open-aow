@@ -15,7 +15,7 @@ public partial class City
         StrategicMap? map = Engine.StrategicMap;
         if (Player is not null)
         {
-            _ = map.Players.GetPlayers(Player).ProductionControls.Add(Production);
+            _ = map.Players[Player].ProductionControls.Add(Production);
             if (FindEngine()?.Hooks.LoadProbe is { } activateProbe)
             {
                 activateProbe($"city-activate day={map.Day} city={HexX},{HexY},{HexLevel} player={PlayerIdExtensions.ToOriginal(Player)}");

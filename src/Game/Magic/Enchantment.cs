@@ -49,7 +49,7 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
             Upkeep = value;
             if (Source > NoSource)
             {
-                Engine.StrategicMap.Players.GetPlayers(Source).MagicControl.Update();
+                Engine.StrategicMap.Players[Source].MagicControl.Update();
             }
         }
     }
@@ -66,13 +66,13 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
         {
             if (Source > NoSource)
             {
-                _ = Engine.StrategicMap.Players.GetPlayers(Source).MagicControl.UnregisterEnchantment(this);
+                _ = Engine.StrategicMap.Players[Source].MagicControl.UnregisterEnchantment(this);
             }
 
             Source = source;
             if (Source > NoSource)
             {
-                _ = Engine.StrategicMap.Players.GetPlayers(Source).MagicControl.RegisterEnchantment(this);
+                _ = Engine.StrategicMap.Players[Source].MagicControl.RegisterEnchantment(this);
             }
         }
     }

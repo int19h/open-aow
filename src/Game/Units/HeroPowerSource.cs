@@ -36,7 +36,7 @@ public class HeroPowerSource(CustomNode? owner) : PowerSource(owner)
         if (location.IsPlaced)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).GetArmyHexSprite();
+            ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).FindArmyHexSprite();
             if (armyHexSprite is not null)
             {
                 strategicMap.Select(armyHexSprite, center: true);

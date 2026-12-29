@@ -1,8 +1,7 @@
 // Translated from MagicSanctuary.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.Draw.Images;
-
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 
@@ -27,7 +26,7 @@ public sealed class MagicSanctuaryOverlayHexSprite(CustomNode? owner) : SingleHe
         pixelXSurface = pixelX - pixelXSurface;
         pixelYSurface = pixelY - pixelYSurface;
         // The resource of every structure has its images.
-        ImageSequence? sequence = ((World.MapObject)Structure).Resource.ImageSequenceList!.GetImageSequence(19);
+        ImageSequence? sequence = ((World.MapObject)Structure).Resource.ImageSequenceList!.ItemOrNull(19);
         if (sequence is not null)
         {
             int blend = 50;

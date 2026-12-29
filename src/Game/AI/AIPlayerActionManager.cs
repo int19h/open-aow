@@ -15,7 +15,7 @@ public sealed class AIPlayerActionManager(CustomNode? owner) : EngineObject(owne
 
     // AI.pas:53
     // Only classes are registered, so every slot below the count holds one.
-    public AIPlayerActionClass GetRegisteredClasses(int index) => _registeredClasses.List[index]!;
+    public AIPlayerActionClass this[int index] => _registeredClasses.List[index]!;
 
     // AI.pas:63
     public void RegisterClasses(ReadOnlySpan<AIPlayerActionClass> classes)

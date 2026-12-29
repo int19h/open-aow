@@ -1,4 +1,5 @@
 // Translated from Storms.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
@@ -27,7 +28,7 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
         x = x - pixelXSurface + 8;
         y -= pixelYSurface;
         // The resource of a cloud has its images.
-        ImageSequence? sequence = _cloudResource.ImageSequenceList!.GetImageSequence(0);
+        ImageSequence? sequence = _cloudResource.ImageSequenceList!.ItemOrNull(0);
         while (sequence is not null)
         {
             int frame = sequence.GetUnloopedFrameIndex(FrameCounter);
@@ -87,7 +88,7 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
     {
         NewFrame();
         // The resource of a cloud has its images.
-        ImageSequence? sequence = _cloudResource.ImageSequenceList!.GetImageSequence(0);
+        ImageSequence? sequence = _cloudResource.ImageSequenceList!.ItemOrNull(0);
         int frame = -1;
         while (sequence is not null && frame == -1)
         {

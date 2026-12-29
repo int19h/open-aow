@@ -231,7 +231,7 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
 
         public override bool CanJoin(PlayerId? player) => _joins;
         public override bool OfferToJoin(PlayerId? player) => _joins;
-        public override bool GetTransporter() => false;
+        public override bool IsTransporter() => false;
     }
 
     // Records the player each AI answer comes for.

@@ -48,7 +48,7 @@ public sealed class OriginalRules638Tests
         using InvariantFlowTests.InstalledSession session = new();
         StrategicMap map = session.Map;
         map.SynchronizeBegin();
-        Player player = map.Players.GetPlayers(PlayerId.Player1);
+        Player player = map.Players[PlayerId.Player1];
         PlayerMagicControl magic = player.MagicControl;
         magic.ResearchPercentage = 0;
         magic.SetMana(1_000);
@@ -73,16 +73,16 @@ public sealed class OriginalRules638Tests
         using InvariantFlowTests.InstalledSession session = new();
         StrategicMap map = session.Map;
         map.SynchronizeBegin();
-        Player winner = map.Players.GetPlayers(PlayerId.Player1);
-        Player loser = map.Players.GetPlayers(PlayerId.Player2);
-        Player ally = map.Players.GetPlayers(PlayerId.Player3);
+        Player winner = map.Players[PlayerId.Player1];
+        Player loser = map.Players[PlayerId.Player2];
+        Player ally = map.Players[PlayerId.Player3];
         map.Players.SetDiplomaticRelation(PlayerId.Player1, otherPlayer: PlayerId.Player2, relation: DiplomaticRelation.War);
         map.Players.SetDiplomaticRelation(PlayerId.Player1, otherPlayer: PlayerId.Player3, relation: DiplomaticRelation.Alliance);
         map.AlliedVictory = true;
         HatredEnchantment enchantment = new(null, holder: session.Engine);
         Assert.True(enchantment.Activate(PlayerId.Player2));
-        Army[] loserArmies = [.. Enumerable.Range(0, count: loser.Armies.GetCount()).Select(loser.Armies.GetArmy)];
-        PlayerStructure[] loserStructures = [.. Enumerable.Range(0, count: loser.Structures.Count).Select(loser.Structures.GetStructure)];
+        Army[] loserArmies = [.. Enumerable.Range(0, count: loser.Armies.GetCount()).Select(index => loser.Armies[index])];
+        PlayerStructure[] loserStructures = [.. Enumerable.Range(0, count: loser.Structures.Count).Select(index => loser.Structures[index])];
         Assert.NotEmpty(loserArmies);
         Assert.Contains(loserStructures, static structure => structure is City);
         winner.MagicControl.ResearchPercentage = 0;
@@ -90,7 +90,7 @@ public sealed class OriginalRules638Tests
         int income = winner.MagicControl.GetManaIncome() - winner.MagicControl.GetManaUpkeep() + winner.MagicControl.GetNetPowerToResearch();
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.VictoryCondition))!.SetValue(map, value: StrategicMapVictoryCondition.AccumulateMana);
         typeof(StrategicMap).GetProperty(nameof(StrategicMap.VictoryMana))!.SetValue(map, value: 1_000 + income);
-        Troop[] winnerTroops = [.. Enumerable.Range(0, count: winner.Armies.GetCount()).SelectMany(index => winner.Armies.GetArmy(index).Units)];
+        Troop[] winnerTroops = [.. Enumerable.Range(0, count: winner.Armies.GetCount()).SelectMany(index => winner.Armies[index].Units)];
         foreach (Troop troop in winnerTroops)
         {
             troop.MovePoints = 0;

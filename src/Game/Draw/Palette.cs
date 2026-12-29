@@ -48,11 +48,6 @@ public sealed partial class Palette
         stream.Write(image);
     }
 
-    // GFXE.pas:11068
-    // The original returns a pointer to the entry, the entry's value here. Writes go through the
-    // indexer.
-    public Entry GetEntry(int index) => this[index];
-
     // GFXE.pas:11073
     public GraphicsResult Remap(PixelFormat newPixelFormatId)
     {

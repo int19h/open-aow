@@ -184,7 +184,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
 
         void RequireArmy()
         {
-            Assert.Same(army, FieldAt(session, location: s_secondBridge).GetArmyHexSprite());
+            Assert.Same(army, FieldAt(session, location: s_secondBridge).FindArmyHexSprite());
             Assert.Same(unit, Assert.Single(army.Army.Units));
             Assert.Equal(s_secondBridge, army.Army.Location);
         }
@@ -226,7 +226,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
 
         TacticalBattle battle = Assert.IsType<TacticalBattle>(session.Map.Combat);
         CombatMap combatMap = Assert.IsType<CombatMap>(session.Map.CombatMap);
-        TacticalBattleUnit[] units = [.. Enumerable.Range(0, count: battle.CombatData.Count).Select(battle.CombatData.GetObjects).OfType<TacticalBattleUnit>()];
+        TacticalBattleUnit[] units = [.. Enumerable.Range(0, count: battle.CombatData.Count).Select(index => battle.CombatData[index]).OfType<TacticalBattleUnit>()];
         Assert.Equal(attackers.Concat(defenders).Cast<Troop>().OrderBy(static unit => unit.UnitId), units.Select(static unit => unit.Troop).OrderBy(static unit => unit.UnitId));
         MapLevel level = combatMap.MapContainer.MapLevels[0];
         foreach (TacticalBattleUnit unit in units)
@@ -281,8 +281,8 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
             _ => s_thirdBridge,
         };
         Assert.Equal(direction, BridgeAt(session, location: location).Direction);
-        map.Players.GetPlayers(PlayerId.Player1)!.Status = PlayerStatus.Playing;
-        map.Players.GetPlayers(PlayerId.Player2)!.Status = PlayerStatus.Playing;
+        map.Players[PlayerId.Player1]!.Status = PlayerStatus.Playing;
+        map.Players[PlayerId.Player2]!.Status = PlayerStatus.Playing;
         map.Players.SetDiplomaticRelation(PlayerId.Player1, otherPlayer: PlayerId.Player2, relation: DiplomaticRelation.War);
         ArmyHexSprite defending = PlaceArmy(session, ability: AbilityId.Walking, at: location, player: PlayerId.Player2, count: 2);
         Freeze(session, frost: Frost.PathOfFrost, location: location);
@@ -384,7 +384,7 @@ public sealed class FrozenBridge655Tests : IClassFixture<PublishedMapInstallGuar
                 MapField field = container.GetField(x, y, level: level);
                 if (field.Terrain == terrain
                     && field.FindOwnedHexSprite(typeof(HexBridge)) is not null
-                    && field.GetArmyHexSprite() is null
+                    && field.FindArmyHexSprite() is null
                     && locations.TrueForAll(other => Math.Abs(other.X - x) > 4 || Math.Abs(other.Y - y) > 4))
                 {
                     locations.Add(field.Location);

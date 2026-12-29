@@ -9,7 +9,7 @@ public partial class GameMap
     {
         bool result = true;
         (TerrainType? Terrain, OverlayType? Overlay)[] saved = new (TerrainType?, OverlayType?)[terrainList.Count];
-        MapLevel level = MapContainer.GetMapLevel(mapLevel);
+        MapLevel level = MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
         bool InRange() => terrainList.GetUsed(walk.HexNumber) && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height;
         while (walk.HexNumber < terrainList.Count)

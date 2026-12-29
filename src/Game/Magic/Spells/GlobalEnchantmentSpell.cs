@@ -107,7 +107,7 @@ public class GlobalEnchantmentSpell(CustomNode? owner, EngineObject holder, Spel
     // GlobalEnchantmentSpells.pas:458
     public override bool Activate(Troop source)
     {
-        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players[source.Player].IsBusy)
         {
             GlobalEnchantmentSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);

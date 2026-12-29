@@ -46,11 +46,11 @@ M:Aow.Game.Draw.SdlDisplayController.BlitSurface(System.Int32)~Aow.Game.Draw.Dis
 M:Aow.Game.Draw.WatcherHexSprite.Activate
 M:Aow.Game.Draw.WatcherHexSprite.Deactivate
 M:Aow.Game.Events.ExecuteTriggerConversions.<G>$7DB0887D61D42D863838C453917BB262.ToFlag~Aow.Game.Events.ExecuteTriggers
-M:Aow.Game.GameSettings.GetClassicWindowPopupEvents~Aow.Game.WindowPopupEvents
-M:Aow.Game.GameSettings.GetDetailLevel~Aow.Game.DetailLevel
-M:Aow.Game.GameSettings.GetLanguage~Aow.Game.GameSettings.Language
-M:Aow.Game.GameSettings.GetMainWindowState~Aow.Rtl.WindowState
-M:Aow.Game.GameSettings.GetSimultaneousWindowPopupEvents~Aow.Game.WindowPopupEvents
+M:Aow.Game.GameSettings.ReadClassicWindowPopupEvents~Aow.Game.WindowPopupEvents
+M:Aow.Game.GameSettings.ReadDetailLevel~Aow.Game.DetailLevel
+M:Aow.Game.GameSettings.ReadLanguage~Aow.Game.GameSettings.Language
+M:Aow.Game.GameSettings.ReadMainWindowState~Aow.Rtl.WindowState
+M:Aow.Game.GameSettings.ReadSimultaneousWindowPopupEvents~Aow.Game.WindowPopupEvents
 M:Aow.Game.Magic.Abilities.Ability.FastBattleGetDamageValue(Aow.Game.Combat.CombatObject,Aow.Game.Combat.CombatObject,System.Boolean)~System.Int32
 M:Aow.Game.Magic.Abilities.Ability.ListInfo(Aow.Rtl.DelphiStringCollection,Aow.Game.Magic.Abilities.AbilityInfoModes)
 M:Aow.Game.Magic.Abilities.AbilityControl.#ctor(Aow.Engine.Nodes.CustomNode)

@@ -111,7 +111,7 @@ public sealed class AIGroupHoldTests
         cooperating.Add(entry);
         Assert.True(group.DeleteUnit(unit));
 
-        _ = found.RemoveChild(found.GetRecruitmentGroups(0));
+        _ = found.RemoveChild(found[0]);
 
         Assert.True(scope.IsInPlay(group));
         cooperating.Dispose();
@@ -239,7 +239,7 @@ public sealed class AIGroupHoldTests
 
         public bool IsInPlay(AIGroup group)
         {
-            Player player = Map.Players.GetPlayers(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
+            Player player = Map.Players.FindPlayer(PlayerId.Player1) ?? throw new InvalidOperationException("Player 1 is missing.");
             bool isListed = player.AIGroups.FindChildIndex(group) != -1;
             Assert.Equal(isListed, actual: Map.AIGroupManager.FindChildIndex(group) != -1);
             return isListed;

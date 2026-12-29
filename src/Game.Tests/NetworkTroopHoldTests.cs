@@ -123,7 +123,7 @@ public sealed class NetworkTroopHoldTests
         Player leavingPlayer = world.Map.Players[leaving];
         Assert.Equal(PlayerType.Cpu3, leavingPlayer.PlayerType);
         Assert.Equal(PlayerStatus.Playing, leavingPlayer.Status);
-        PlayerCommunicationSettings slot = world.Remote.GetPlayers(PlayerIdExtensions.ToOriginal(leaving));
+        PlayerCommunicationSettings slot = world.Remote[PlayerIdExtensions.ToOriginal(leaving)];
         Assert.Equal(ConnectionMode.Global, slot.ConnectionMode);
         Assert.Equal(0, slot.SystemId);
         Assert.Equal(-1, world.Map.Players.HumanPlayers.IndexOf(leaving));
@@ -160,9 +160,9 @@ public sealed class NetworkTroopHoldTests
         Assert.Equal(leaving, mineArmy.Player);
         Assert.Equal(leaving, city.Player);
         Assert.Equal(leaving, mine.Player);
-        Assert.Same(mapArmy, world.Field(1, 1).GetArmyHexSprite()?.Army);
-        Assert.Same(cityArmy, world.Field(2, 1).GetArmyHexSprite()?.Army);
-        Assert.Same(mineArmy, world.Field(3, 1).GetArmyHexSprite()?.Army);
+        Assert.Same(mapArmy, world.Field(1, 1).FindArmyHexSprite()?.Army);
+        Assert.Same(cityArmy, world.Field(2, 1).FindArmyHexSprite()?.Army);
+        Assert.Same(mineArmy, world.Field(3, 1).FindArmyHexSprite()?.Army);
         Assert.Equal(3, leavingPlayer.Armies.GetCount());
         Assert.NotEqual(-1, leavingPlayer.Armies.Holder.FindChildIndex(mapArmy));
         Assert.NotEqual(-1, leavingPlayer.Armies.Holder.FindChildIndex(cityArmy));
@@ -355,7 +355,7 @@ public sealed class NetworkTroopHoldTests
         EngineFixture.Engine.Hooks.Invariants.Violated += RecordViolation;
         try
         {
-            ArmyHexSprite attackerSprite = world.Field(2, 2).GetArmyHexSprite()!;
+            ArmyHexSprite attackerSprite = world.Field(2, 2).FindArmyHexSprite()!;
             MovePath path = [];
             _ = path.AddMapCoordinate(3, 2, mapLevel: 0);
             _ = path.AddMapCoordinate(2, 2, mapLevel: 0);
@@ -391,11 +391,11 @@ public sealed class NetworkTroopHoldTests
         _ = Assert.IsType<CombatFlowControlTokenEvent>(defenderControl[0]);
         ArmyCombatMoveTokenEvent recreated = Assert.IsType<ArmyCombatMoveTokenEvent>(defenderControl[1]);
         Assert.Equal(expectedCombatType, (CombatType)MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.GetValue(recreated)!);
-        Assert.Same(world.Field(2, 2).GetArmyHexSprite(), recreated.ArmyHexSprite);
+        Assert.Same(world.Field(2, 2).FindArmyHexSprite(), recreated.ArmyHexSprite);
 
         Assert.False(attackerArmy.IsDisposed);
         Assert.False(defenderArmy.IsDisposed);
-        Assert.Same(attackerArmy, world.Field(2, 2).GetArmyHexSprite()?.Army);
+        Assert.Same(attackerArmy, world.Field(2, 2).FindArmyHexSprite()?.Army);
         AssertTroopsIntact(world.Map, snapshots: before);
         Assert.Empty(violations);
         Assert.Empty(InvariantChecks.Check(world.Invariants));
@@ -451,7 +451,7 @@ public sealed class NetworkTroopHoldTests
         EngineFixture.Engine.Hooks.Invariants.Violated += RecordViolation;
         try
         {
-            ArmyHexSprite attackerSprite = world.Field(2, 2).GetArmyHexSprite()!;
+            ArmyHexSprite attackerSprite = world.Field(2, 2).FindArmyHexSprite()!;
             MovePath path = [];
             _ = path.AddMapCoordinate(3, 2, mapLevel: 0);
             _ = path.AddMapCoordinate(2, 2, mapLevel: 0);
@@ -490,12 +490,12 @@ public sealed class NetworkTroopHoldTests
         _ = Assert.IsType<CombatFlowControlTokenEvent>(control[0]);
         ArmyCombatMoveTokenEvent recreated = Assert.IsType<ArmyCombatMoveTokenEvent>(control[1]);
         Assert.Equal(expectedCombatType, (CombatType)MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.GetValue(recreated)!);
-        Assert.Same(world.Field(2, 2).GetArmyHexSprite(), recreated.ArmyHexSprite);
+        Assert.Same(world.Field(2, 2).FindArmyHexSprite(), recreated.ArmyHexSprite);
 
         // Both split and full selections leave every troop on its live army with the holds it had.
         Assert.False(attackerArmy.IsDisposed);
         Assert.False(defenderArmy.IsDisposed);
-        Assert.Same(attackerArmy, world.Field(2, 2).GetArmyHexSprite()?.Army);
+        Assert.Same(attackerArmy, world.Field(2, 2).FindArmyHexSprite()?.Army);
         AssertTroopsIntact(world.Map, snapshots: before);
         Assert.True(EngineFixture.Engine.Hooks.Invariants.CheckCount > checksBefore);
         Assert.Empty(violations);
@@ -526,7 +526,7 @@ public sealed class NetworkTroopHoldTests
         EngineFixture.Engine.Hooks.Invariants.Violated += RecordViolation;
         try
         {
-            ArmyHexSprite attackerSprite = world.Field(2, 2).GetArmyHexSprite()!;
+            ArmyHexSprite attackerSprite = world.Field(2, 2).FindArmyHexSprite()!;
             MovePath path = [];
             _ = path.AddMapCoordinate(3, 2, mapLevel: 0);
             _ = path.AddMapCoordinate(2, 2, mapLevel: 0);
@@ -549,7 +549,7 @@ public sealed class NetworkTroopHoldTests
         Assert.Equal(0, world.Map.TokenManager.GetTokenControl(PlayerId.Player2).Count);
         Assert.False(attackerArmy.IsDisposed);
         Assert.False(defenderArmy.IsDisposed);
-        Assert.Same(attackerArmy, world.Field(2, 2).GetArmyHexSprite()?.Army);
+        Assert.Same(attackerArmy, world.Field(2, 2).FindArmyHexSprite()?.Army);
         AssertTroopsIntact(world.Map, snapshots: before);
         Assert.True(EngineFixture.Engine.Hooks.Invariants.CheckCount > checksBefore);
         Assert.Empty(violations);
@@ -625,7 +625,7 @@ public sealed class NetworkTroopHoldTests
         Player leavingPlayer = world.Map.Players[PlayerId.Player2];
         Assert.Equal(PlayerType.Cpu3, leavingPlayer.PlayerType);
         Assert.Equal(PlayerStatus.Playing, leavingPlayer.Status);
-        PlayerCommunicationSettings slot = world.Remote.GetPlayers(PlayerIdExtensions.ToOriginal(PlayerId.Player2));
+        PlayerCommunicationSettings slot = world.Remote[PlayerIdExtensions.ToOriginal(PlayerId.Player2)];
         Assert.Equal(ConnectionMode.Global, slot.ConnectionMode);
         Assert.Equal(0, slot.SystemId);
         Assert.NotEqual(-1, leavingPlayer.Armies.Holder.FindChildIndex(secondArmy));
@@ -764,7 +764,7 @@ public sealed class NetworkTroopHoldTests
 
             host.DataReceived(bytes, byteCount: bytes.Length, senderId: 20);
 
-            Assert.Equal("NetLeader", host.Settings.GetSettings(0).Leader.HeroName);
+            Assert.Equal("NetLeader", host.Settings[0].Leader.HeroName);
             Assert.Equal(registeredHeroesBefore, world.Map.HeroControl.Count);
             Assert.Equal(registeredUnitsBefore, world.Map.UnitControl.Units.Count);
             AssertTroopsIntact(world.Map, snapshots: before);
@@ -906,7 +906,7 @@ public sealed class NetworkTroopHoldTests
     }
 
     // The token control of the sending player is remote, so TokenControl.AddEvent throws before it
-    // stores the event. The map's own communicator keeps the sender local, so GetBusy lets Send
+    // stores the event. The map's own communicator keeps the sender local, so IsBusy lets Send
     // build the event, and only the token distributor's communicator names the sender remote.
     [Fact]
     public void ADiplomaticSendToARemoteControlStoresNoEvent()
@@ -1116,7 +1116,7 @@ public sealed class NetworkTroopHoldTests
                 AudioHost.SoundSystem = null;
                 RtlHost.Settings = new MemorySettingsStore();
                 EngineFixture.Engine.Registry = new GameSettings();
-                EngineFixture.Engine.Registry.SetAutoSave(false);
+                EngineFixture.Engine.Registry.WriteAutoSave(false);
                 _unitGraphicsResources = new UnitGFXResourceList(null) { Holder = EngineFixture.Engine };
                 UnitGraphicsResource unitGraphics = new(null) { Holder = EngineFixture.Engine, Name = "TestUnit" };
                 _ = _unitGraphicsResources.AddChild(unitGraphics);
@@ -1234,7 +1234,7 @@ public sealed class NetworkTroopHoldTests
             }
         }
 
-        internal void SetCombatResolveMode(GameSettings.CombatResolveMode mode) => EngineFixture.Engine.Registry.SetCombatResolveMode(mode);
+        internal void SetCombatResolveMode(GameSettings.CombatResolveMode mode) => EngineFixture.Engine.Registry.WriteCombatResolveMode(mode);
 
         internal MapField Field(int x, int y) => Map.MapContainer.GetField(x, y, level: 0);
 

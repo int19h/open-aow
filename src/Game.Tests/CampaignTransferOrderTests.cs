@@ -1,4 +1,5 @@
 using System.Reflection;
+using Aow.Engine.Collections;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.UI.Dialogs;
@@ -61,7 +62,7 @@ public sealed class CampaignTransferOrderTests
             _ = Assert.IsType<CampaignTransferCandidate.UnitChoice>(candidates[5]);
             Assert.Equal(0, firstItem.Index);
             Assert.Equal(1, secondItem.Index);
-            Assert.Same(settings.Items.GetItem(1), secondItem.Item);
+            Assert.Same(settings.Items.ItemOrNull(1), secondItem.Item);
             Assert.All(candidates, action: candidate => Assert.Equal(20, candidate.Price));
             Assert.All(candidates, action: candidate => Assert.Equal(CampaignTransferState.Available, candidate.State));
 
@@ -230,7 +231,7 @@ public sealed class CampaignTransferOrderTests
         int[] markers = new int[settings.Units.Count];
         for (int i = 0; i < markers.Length; i++)
         {
-            markers[i] = ((MarkedUnit)settings.Units.GetUnit(i)).Marker;
+            markers[i] = ((MarkedUnit)settings.Units[i]).Marker;
         }
 
         return markers;

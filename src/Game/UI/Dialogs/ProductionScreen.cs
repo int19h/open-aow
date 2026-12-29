@@ -18,6 +18,7 @@ using Aow.Graphics;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiTextCompare;
 using static Aow.Rtl.IntegerObjects;
+
 namespace Aow.Game.UI.Dialogs;
 
 // view, place, production, queue, mode, preview, images
@@ -293,12 +294,12 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                     UnitLevelLabel.Text = $"{formattedText} / {format2}";
                     UnitAbilitiesList.Items.Clear();
                     u.ListAbilities(UnitAbilitiesList.Items);
-                    if (Place.ProductionControl.UnitProductions.GetItem(_productionIndex).Researched)
+                    if (Place.ProductionControl.UnitProductions[_productionIndex].Researched)
                     {
                         MainButton1.Visible = true;
                         string produce = UI.Engine.TranslateResourceString(GameText.ProduceText);
                         MainButton1.Text = produce;
-                        bool queueLocked = Place.ProductionControl.GetQueueLocked();
+                        bool queueLocked = Place.ProductionControl.IsQueueLocked();
                         MainButton2.Visible = !queueLocked;
                         string queue = UI.Engine.TranslateResourceString(GameText.QueueText);
                         MainButton2.Text = queue;
@@ -315,7 +316,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                         MainButton1.Visible = true;
                         string install = UI.Engine.TranslateResourceString(GameText.InstallText);
                         MainButton1.Text = install;
-                        bool queueLocked = Place.ProductionControl.GetQueueLocked();
+                        bool queueLocked = Place.ProductionControl.IsQueueLocked();
                         MainButton2.Visible = !queueLocked;
                         string queue = UI.Engine.TranslateResourceString(GameText.QueueText);
                         MainButton2.Text = queue;
@@ -342,7 +343,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 MainButton1.Visible = true;
                 string productionName = new Trade(0).Name(Place.ProductionControl);
                 MainButton1.Text = productionName;
-                bool fProductionControlQueueLocked = Place.ProductionControl.GetQueueLocked();
+                bool fProductionControlQueueLocked = Place.ProductionControl.IsQueueLocked();
                 MainButton2.Visible = !fProductionControlQueueLocked;
                 string queueText = UI.Engine.TranslateResourceString(GameText.QueueText);
                 MainButton2.Text = queueText;
@@ -439,7 +440,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         QueueList.Items.Clear();
         for (int i = 0, last = Place.ProductionControl.Queue.Count - 1; i <= last; i++)
         {
-            string name2 = Place.ProductionControl.Queue.GetItem(i).GetName();
+            string name2 = Place.ProductionControl.Queue[i].GetName();
             _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {name2}");
         }
 
@@ -460,7 +461,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         LoopQueueCheckBox.Checked = Place.ProductionControl.LoopQueue;
         if (Place.ProductionControl.Status == ProductionControlStatus.Producing)
         {
-            string nameProgressive = Place.ProductionControl.Queue.GetItem(0).GetNameProgressive();
+            string nameProgressive = Place.ProductionControl.Queue[0].GetNameProgressive();
             ActiveActionLabel.Text = nameProgressive;
             if (Place.ProductionControl.Settings.TurnsLeft != -1)
             {
@@ -480,7 +481,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 ActiveActionTurnsBar.Visible = false;
             }
 
-            int activityImage = Place.ProductionControl.Queue.GetItem(0).Order.ActivityImage(Place);
+            int activityImage = Place.ProductionControl.Queue[0].Order.ActivityImage(Place);
             CurrentActionImage.CurrentImage = activityImage;
         }
         else
@@ -510,14 +511,14 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             {
                 if (Place.ProductionControl.Status == ProductionControlStatus.Waiting)
                 {
-                    string nameProgressive = Place.ProductionControl.Queue.GetItem(0).GetNameProgressive();
+                    string nameProgressive = Place.ProductionControl.Queue[0].GetNameProgressive();
                     ActiveActionLabel.Text = nameProgressive;
-                    ProductionItem? queue = Place.ProductionControl.Queue.GetItem(0);
+                    ProductionItem? queue = Place.ProductionControl.Queue[0];
                     ActiveActionTurnsLabel.Text = Place.ProductionControl.CanExecuteProduction(queue).Text ?? "";
                     ActiveActionTurnsLabel.TextColor = Color.Red;
                     ActiveActionTurnsLabel.Visible = true;
                     ActiveActionTurnsBar.Visible = false;
-                    int activityImage = Place.ProductionControl.Queue.GetItem(0).Order.ActivityImage(Place);
+                    int activityImage = Place.ProductionControl.Queue[0].Order.ActivityImage(Place);
                     CurrentActionImage.CurrentImage = activityImage;
                 }
             }
@@ -560,12 +561,12 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         _preview = generator.BuildGuardedPreview(hexX, hexY, hexLevel);
         if (_preview is not null)
         {
-            ArmyHexSprite? army = Place.Owner.GetArmyHexSprite();
+            ArmyHexSprite? army = Place.Owner.FindArmyHexSprite();
             if (army is not null)
             {
                 for (int i = 0, last = army.Army.Units.Count - 1; i <= last; i++)
                 {
-                    _ = CombatMap.PlaceOverviewUnit(unit: army.Army.Units.GetUnit(i), map: _preview, position: 0, index: i);
+                    _ = CombatMap.PlaceOverviewUnit(unit: army.Army.Units.GetUnitOrNull(i), map: _preview, position: 0, index: i);
                 }
             }
         }
@@ -627,7 +628,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                     info.Animation = 0;
                     info.Frame = 0;
                     info.Looped = false;
-                    if (!Place.ProductionControl.UnitProductions.GetItem(slot).Researched)
+                    if (!Place.ProductionControl.UnitProductions[slot].Researched)
                     {
                         ImageDraw.Required(UI.Graphics.CityWindow, index: 5).Show(r.Left + 2, r.Top + 2, lockedSurface);
                         info.Direction = 5;
@@ -683,7 +684,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 switch (_productionIndex)
                 {
                     case >= 0 and <= 3:
-                        if (Place.ProductionControl.UnitProductions.GetItem(_productionIndex).Researched)
+                        if (Place.ProductionControl.UnitProductions[_productionIndex].Researched)
                         {
                             if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, isQueued: false)))
                             {
@@ -743,7 +744,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 switch (_productionIndex)
                 {
                     case >= 0 and <= 3:
-                        if (Place.ProductionControl.UnitProductions.GetItem(_productionIndex).Researched)
+                        if (Place.ProductionControl.UnitProductions[_productionIndex].Researched)
                         {
                             if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, isQueued: true)))
                             {
@@ -821,7 +822,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             if (QueueList.Selected != -1)
             {
                 _queueIndex = QueueList.Selected;
-                if (Place.ProductionControl.Queue.GetItem(_queueIndex).Order is ProduceUnit produce)
+                if (Place.ProductionControl.Queue[_queueIndex].Order is ProduceUnit produce)
                 {
                     SelectProduction(produce.Index);
                 }
@@ -866,7 +867,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     {
         if (slot <= 3)
         {
-            UnitProduction? unitProduction = Place.ProductionControl.UnitProductions.GetItem(slot);
+            UnitProduction? unitProduction = Place.ProductionControl.UnitProductions.GetItemOrNull(slot);
             sender.CaptureInput = unitProduction is not null;
         }
     }
@@ -880,7 +881,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         UnitShowInfo info = default;
         if (Place.ProductionControl.Queue.Count != 0)
         {
-            if (Place.ProductionControl.Queue.GetItem(0).Order.UnitProductionIndex is not null)
+            if (Place.ProductionControl.Queue[0].Order.UnitProductionIndex is not null)
             {
                 Rect r = new(ActiveActionPanel.AbsoluteLeft + sender.WinLeft, ActiveActionPanel.AbsoluteTop + sender.WinTop, ActiveActionPanel.AbsoluteLeft + sender.WinLeft + sender.WinWidth, ActiveActionPanel.AbsoluteTop + sender.WinTop + sender.WinHeight);
                 ProductionPlaceControl productionPlaceControl = Place.ProductionControl;
@@ -1012,7 +1013,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         }
 
         StrategicMap map = UI.Engine.StrategicMap;
-        Player owner = map.Players.GetPlayers(map.SeatedPlayer);
+        Player owner = map.Players[map.SeatedPlayer];
         int start = owner.Structures.FindChildIndex(PlaceOrNull);
         if (start < 0 || owner.Structures.Count == 0)
         {
@@ -1032,19 +1033,19 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         }
 
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        int start = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Structures.FindChildIndex(PlaceOrNull);
+        int start = strategicMap.Players[strategicMap.SeatedPlayer].Structures.FindChildIndex(PlaceOrNull);
         int index = start;
         index -= 1;
         if (index < 0)
         {
             StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-            index = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.Count - 1;
+            index = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].Structures.Count - 1;
         }
 
         while (index != start)
         {
             StrategicMap getStructureStrategicMap = UI.Engine.StrategicMap;
-            PlayerStructure s = getStructureStrategicMap.Players.GetPlayers(getStructureStrategicMap.SeatedPlayer).Structures.GetStructure(index);
+            PlayerStructure? s = getStructureStrategicMap.Players[getStructureStrategicMap.SeatedPlayer].Structures[index];
             if (s is ProductionPlace place && place.MagicSphere == MagicSphere.None)
             {
                 index = start + 1;
@@ -1055,7 +1056,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             if (index < 0)
             {
                 StrategicMap getCountStrategicMap = UI.Engine.StrategicMap;
-                index = getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.Count - 1;
+                index = getCountStrategicMap.Players[getCountStrategicMap.SeatedPlayer].Structures.Count - 1;
             }
         }
     }
@@ -1069,10 +1070,10 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         }
 
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        int start = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Structures.FindChildIndex(PlaceOrNull);
+        int start = strategicMap.Players[strategicMap.SeatedPlayer].Structures.FindChildIndex(PlaceOrNull);
         int index = start + 1;
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        if (index >= engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).Structures.Count)
+        if (index >= engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].Structures.Count)
         {
             index = 0;
         }
@@ -1080,7 +1081,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         while (index != start)
         {
             StrategicMap getStructureStrategicMap = UI.Engine.StrategicMap;
-            PlayerStructure s = getStructureStrategicMap.Players.GetPlayers(getStructureStrategicMap.SeatedPlayer).Structures.GetStructure(index);
+            PlayerStructure? s = getStructureStrategicMap.Players[getStructureStrategicMap.SeatedPlayer].Structures[index];
             if (s is ProductionPlace place && place.MagicSphere == MagicSphere.None)
             {
                 index = start - 1;
@@ -1089,7 +1090,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
 
             index += 1;
             StrategicMap getCountStrategicMap = UI.Engine.StrategicMap;
-            if (index >= getCountStrategicMap.Players.GetPlayers(getCountStrategicMap.SeatedPlayer).Structures.Count)
+            if (index >= getCountStrategicMap.Players[getCountStrategicMap.SeatedPlayer].Structures.Count)
             {
                 index = 0;
             }

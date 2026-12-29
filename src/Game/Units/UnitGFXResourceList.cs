@@ -1,8 +1,7 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Rtl;
-
 using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.Units;
@@ -20,13 +19,8 @@ public sealed class UnitGFXResourceList : ResourceCollection, IChildList<UnitGra
     // UnitHS.PAS:133
     public UnitGFXResourceList(CustomNode? owner) : base(owner) => SetControlStyle(ControlStyles.SaveLoad | ControlStyles.FixedChild | EngineServices.KeepIndex);
 
-    // UnitHS.PAS:138
-    // A caller passes the index of a resource that the game set holds. Another index still reads as
-    // null, and a reader that asks for one asks GetUnitGraphicsResourceOrNull.
-    public UnitGraphicsResource GetUnitGraphicsResource(int index) => (index >= 0 && index < Count ? this[index] : null)!;
-
     /// <summary>The resource under the index, or null when the game set has none.</summary>
-    public UnitGraphicsResource? GetUnitGraphicsResourceOrNull(int index) => GetUnitGraphicsResource(index);
+    public UnitGraphicsResource? GetUnitGraphicsResourceOrNull(int index) => this.ItemOrNull<UnitGraphicsResource>(index);
 
     // UnitHS.PAS:144
     public void CreateUnitGraphicsSelectionList(DelphiStringCollection list)

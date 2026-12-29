@@ -57,7 +57,7 @@ public sealed partial class ControlWindow
         {
             PartyMovesPanel.Visible = false;
             PartyInfoPanel.Visible = true;
-            PartyInfoLabel.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_partyOwnerFormat), arguments: [UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[UI.Engine.StrategicMap.Players.GetPlayers(army.Player).RequiredRace])]);
+            PartyInfoLabel.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_partyOwnerFormat), arguments: [UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[UI.Engine.StrategicMap.Players[army.Player].RequiredRace])]);
             PartyControlPanel.Visible = false;
         }
         else
@@ -81,7 +81,7 @@ public sealed partial class ControlWindow
 
             int selection = (1 << index).TruncateToByte();
             icons[i].CurrentImage = UI.General.MoveTypesToInt32(army.MoveTypes(selection));
-            Troop troop = army.Units.GetUnit(index);
+            Troop troop = army.Units[index];
             gauges[i].Max = troop.Hits;
             gauges[i].Position = troop.GetHitPoints();
             checks[i].Text = UnitMoveText(army.MovePoints(selection));

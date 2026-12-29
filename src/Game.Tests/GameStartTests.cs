@@ -108,7 +108,7 @@ public sealed class GameStartTests
     private static void SeatPlayingPlayer(StrategicMap map, int race)
     {
         map.Players.SetNumberOfPlayers(2);
-        Player player = map.Players.GetPlayers(PlayerId.Player1)
+        Player player = map.Players.FindPlayer(PlayerId.Player1)
             ?? throw new InvalidOperationException("Player 1 is missing.");
         player.PlayerType = PlayerType.Human;
         player.PlayerRace = race;

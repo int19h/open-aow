@@ -1,5 +1,6 @@
 // Translated from AoWDeformFaceDlg.pas.
 using System.Diagnostics.CodeAnalysis;
+using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Spells;
 using Aow.Game.UI.Controls;
@@ -91,7 +92,7 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
         if (face != -1)
         {
             // The index is a face of the list.
-            FaceResource resource = UI.Engine.GamePack.FaceResources.GetFaceResource(face)!;
+            FaceResource resource = UI.Engine.GamePack.FaceResources.ItemOrNull<FaceResource>(face)!;
             resource.FaceImage?.ShowStretched(faceRectangle, lockedSurface);
         }
     }

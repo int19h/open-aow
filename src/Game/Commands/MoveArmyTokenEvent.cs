@@ -93,7 +93,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
         }
         else
         {
-            ArmyHexSprite = GetMapField(Path[index].Location).GetArmyHexSprite();
+            ArmyHexSprite = GetMapField(Path[index].Location).FindArmyHexSprite();
             if (ArmyHexSpriteOrNull is null)
             {
                 result = false;
@@ -122,7 +122,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                 // A human move is checked on explored terrain only. A CPU move is not. A driven
                 // human is checked the way a CPU seat is.
                 StrategicMap strategicMap = Engine.StrategicMap;
-                if (!Engine.Hooks.HandSeatToAI(strategicMap.Players.GetPlayers(ArmyHexSprite.Army.Player).PlayerType) && strategicMap.ExplorationEnabled)
+                if (!Engine.Hooks.HandSeatToAI(strategicMap.Players[ArmyHexSprite.Army.Player].PlayerType) && strategicMap.ExplorationEnabled)
                 {
                     settings.Mode |= MoveModes.ExploredTerrainOnly;
                 }
@@ -137,7 +137,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
                     if (isAffordable)
                     {
                         int movePoints = ArmyHexSprite.Army.MovePoints(Selection);
-                        isAffordable = AbilityRules.RoadConstructionCost(_player, Path, movePoints, engine: Engine) <= Engine.StrategicMap.Players.GetPlayers(_player).Gems;
+                        isAffordable = AbilityRules.RoadConstructionCost(_player, Path, movePoints, engine: Engine) <= Engine.StrategicMap.Players[_player].Gems;
                     }
 
                     result = isAffordable;
@@ -148,9 +148,9 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
         // A rejected CPU move invalidates the executor so the group picks another. A driven human
         // does the same. A human who plays the turn leaves the executor alone.
         // The player creates the executor with its AI control.
-        if (!result && Engine.Hooks.HandSeatToAI(Engine.StrategicMap.Players.GetPlayers(_player).PlayerType) && Engine.StrategicMap.Players.GetPlayers(_player).AIControl.MoveExecutor.Status == AIMoveExecutorStatus.Busy)
+        if (!result && Engine.Hooks.HandSeatToAI(Engine.StrategicMap.Players[_player].PlayerType) && Engine.StrategicMap.Players[_player].AIControl.MoveExecutor.Status == AIMoveExecutorStatus.Busy)
         {
-            Engine.StrategicMap.Players.GetPlayers(_player).AIControl.MoveExecutor.InvalidateMove(ArmyHexSpriteOrNull, Selection);
+            Engine.StrategicMap.Players[_player].AIControl.MoveExecutor.InvalidateMove(ArmyHexSpriteOrNull, Selection);
         }
 
         return result;
@@ -506,7 +506,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
     public bool ObserveMove(int index)
     {
         bool isVisible = MoveVisible(index);
-        bool result = isVisible && Engine.StrategicMap.ShowIndependentMoves && (Engine.StrategicMap.SeatedPlayer != ArmyHexSprite.Army.Player || Engine.StrategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer)).PlayerType != PlayerType.Human);
+        bool result = isVisible && Engine.StrategicMap.ShowIndependentMoves && (Engine.StrategicMap.SeatedPlayer != ArmyHexSprite.Army.Player || Engine.StrategicMap.Players[(sbyte)(byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer)].PlayerType != PlayerType.Human);
         if (result && Engine.StrategicMap.TokenManager.TokenExecutor.ExecutingTokenEvent is MultiMoveTokenEvent multiMove && multiMove.Simultaneous)
         {
             isVisible = this == multiMove.Events[0];
@@ -574,7 +574,7 @@ public class MoveArmyTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             throw new InvalidOperationException("Build Road Failure");
         }
 
-        Player owner = map.Players.GetPlayers(player);
+        Player owner = map.Players[player];
         owner.SetGems(owner.Gems - 10);
         return true;
     }

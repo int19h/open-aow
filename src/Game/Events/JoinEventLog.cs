@@ -112,7 +112,7 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
 
     // Diplomacy.pas:93
     public virtual Verdict Accept()
-        => Engine.StrategicMap.Players.GetPlayers(Player).Gems >= Gold
+        => Engine.StrategicMap.Players[Player].Gems >= Gold
             ? Verdict.Allow
             : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText));
 
@@ -135,12 +135,12 @@ public class JoinEventLog(CustomNode? owner, EngineObject holder) : EventLog(own
         {
             if (FirstUnitId == 0 && ((1 << index) & Selection) != 0)
             {
-                FirstUnitId = army.Units.GetUnit(index).UnitId;
+                FirstUnitId = army.Units[index].UnitId;
                 int selectionCount = army.SelectionCount(Selection);
-                army.Units.GetUnit(index).GetJoinMessage(player, count: selectionCount - 1, amount: Gold, mode: joinMode, messages: JoinMessage);
+                army.Units[index].GetJoinMessage(player, count: selectionCount - 1, amount: Gold, mode: joinMode, messages: JoinMessage);
             }
 
-            Troop troop = army.Units.GetUnit(index);
+            Troop troop = army.Units[index];
             UnitIds.Add(troop.UnitId);
         }
 

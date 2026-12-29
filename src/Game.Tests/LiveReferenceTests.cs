@@ -313,7 +313,7 @@ public sealed class LiveReferenceTests
 
     private sealed class Ship() : Unit(null)
     {
-        public override bool GetTransporter() => true;
+        public override bool IsTransporter() => true;
     }
 
     private sealed class HexSpell(EngineObject holder) : UnitSpell(null, holder: holder, spellId: SpellId.Haste);

@@ -28,7 +28,7 @@ public sealed record DeclareWar : DiplomaticProposal
     {
         action.ApplyRelationModifiers();
         StrategicMap strategicMap = action.Engine.StrategicMap;
-        strategicMap.Players.GetPlayers(action.Target).PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Source)));
+        strategicMap.Players[action.Target].PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Source)));
         strategicMap.Players.SetDiplomaticRelation(action.Source, otherPlayer: action.Target, relation: DiplomaticRelation.War);
         if (action.Source == action.Engine.StrategicMap.SeatedPlayer)
         {
@@ -48,7 +48,7 @@ public sealed record DeclareWar : DiplomaticProposal
 ? RaceModifier(modifier: Relation(action.Source, second: action.Target, engine: action.Engine) == DiplomaticRelation.Alliance
                 ? -60
                 : -20, other: action.Target, raceIndex: raceIndex, engine: action.Engine)
-            : player == action.Target && Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.War && action.Engine.StrategicMap.Players.GetPlayers(action.Source).PlayerRace == raceIndex
+            : player == action.Target && Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.War && action.Engine.StrategicMap.Players[action.Source].PlayerRace == raceIndex
             ? -20
             : 0;
     }

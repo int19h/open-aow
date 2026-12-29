@@ -37,8 +37,8 @@ public partial class CityRebellionEventLog(CustomNode? owner, EngineObject holde
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)
     {
         bool showEvent = trigger == ExecuteTrigger.User;
-        showEvent = showEvent || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
-        showEvent = showEvent || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
+        showEvent = showEvent || (Engine.StrategicMap.PlayMode == PlayMode.Turn && Engine.Registry.ReadClassicWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
+        showEvent = showEvent || (Engine.StrategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.ReadSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Rebellion));
         return showEvent && base.Execute(isImmediate, trigger, done);
     }
 

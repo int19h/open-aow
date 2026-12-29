@@ -101,7 +101,7 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
             bool isRazed = false;
             GameEngine engine = Engine;
             MapCoordinate battleLocation = engine.BattleLocation;
-            PlayerStructure? structure = engine.StrategicMap.MapContainer.GetMapLevel(battleLocation.MapLevel).GetField(battleLocation.X, battleLocation.Y).FindNoneTransparentHexSprite<PlayerStructure>();
+            PlayerStructure? structure = engine.StrategicMap.MapContainer[battleLocation.MapLevel].GetField(battleLocation.X, battleLocation.Y).FindNoneTransparentHexSprite<PlayerStructure>();
             if (structure is not null)
             {
                 isRazed = structure.IsRazed;

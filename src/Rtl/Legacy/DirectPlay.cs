@@ -28,7 +28,7 @@ public class GDPlay(Component? owner = null) : Component(owner)
     public void CheckMessages() { }
 
     // The original's EnumConnections callback adds the name and the item of each provider.
-    public int GetConnections()
+    public int RefreshConnections()
     {
         Connections.Clear();
         ConnectionItems.Clear();

@@ -11,7 +11,7 @@ public partial class MapContainer(CustomNode? owner) : OwningNode(owner), IChild
 {
     // The level in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a level, so the cast never fails.
-    public MapLevel this[int index] => GetChild<MapLevel>(index);
+    public new MapLevel this[int index] => GetChild<MapLevel>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is MapLevel;
 
@@ -161,9 +161,6 @@ public partial class MapContainer(CustomNode? owner) : OwningNode(owner), IChild
         }
     }
 
-    // HSEngine.pas:3224
-    public MapLevel GetMapLevel(int index) => this[index];
-
     // HSEngine.pas:3331
     public void Loaded()
     {
@@ -190,7 +187,7 @@ public partial class MapContainer(CustomNode? owner) : OwningNode(owner), IChild
 
     public sealed class MapLevelsAccessor(MapContainer target)
     {
-        public MapLevel this[int index] => target.GetMapLevel(index);
+        public MapLevel this[int index] => target[index];
     }
 
     public MapLevelsAccessor MapLevels => new(this);

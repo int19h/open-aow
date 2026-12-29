@@ -36,9 +36,9 @@ public class Leader(CustomNode? owner) : Hero(owner)
         // The original tested the global map. This tests the map of the engine the leader reaches, and a
         // leader that reaches no engine takes the original's branch for no map.
         StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
-        if (strategicMap is not null && strategicMap.Players.FindPlayer(Player) is not null && this == strategicMap.Players.GetPlayers(Player).Leader)
+        if (strategicMap is not null && strategicMap.Players.FindPlayer(Player) is not null && this == strategicMap.Players[Player].Leader)
         {
-            strategicMap.Players.GetPlayers(Player).Leader = null;
+            strategicMap.Players[Player].Leader = null;
         }
 
         base.Dispose();
@@ -68,9 +68,9 @@ public class Leader(CustomNode? owner) : Hero(owner)
         if (strategicMap.Players.Count > PlayerIdExtensions.ToOriginal(Player))
         {
             // { reload FPlayer }
-            if (strategicMap.Players.GetPlayers((sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)).PlayerRace != Race)
+            if (strategicMap.Players[(sbyte)(byte)PlayerIdExtensions.ToOriginal(Player)].PlayerRace != Race)
             {
-                Player player = strategicMap.Players.GetPlayers(Player);
+                Player player = strategicMap.Players[Player];
                 SetHeroResourceIndex(Engine.GamePack.HeroResources.Find(player.PlayerRace, heroType: HeroType.HeroLeader));
                 Changed();
             }
@@ -136,7 +136,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
         bool result = base.CanActivate();
         if (result)
         {
-            Leader? leader = Engine.StrategicMap.Players.GetPlayers(Player).Leader;
+            Leader? leader = Engine.StrategicMap.Players[Player].Leader;
             if (leader is not null && !CompatibleHero(leader))
             {
                 return false;
@@ -161,7 +161,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
         StrategicMap strategicMap = Engine.StrategicMap;
         if (strategicMap.Players.FindPlayer(Player) is not null)
         {
-            Leader? leader = strategicMap.Players.GetPlayers(Player).Leader;
+            Leader? leader = strategicMap.Players[Player].Leader;
             if (leader != this)
             {
                 if (leader is not null && leader.Owner is not null)
@@ -177,7 +177,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
                 }
 
                 // { Original silently swallows this duplicate-leader exception. }
-                Engine.StrategicMap.Players.GetPlayers(Player).Leader = this;
+                Engine.StrategicMap.Players[Player].Leader = this;
                 Changed();
             }
             else

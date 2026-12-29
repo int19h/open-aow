@@ -155,14 +155,14 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
 
                             break;
                         case 83:
-                            if (!shift.Contains(ShiftStates.Control) && Engine.Registry.GetDebugMode())
+                            if (!shift.Contains(ShiftStates.Control) && Engine.Registry.ReadDebugMode())
                             {
                                 RunDefaultTest();
                             }
 
                             break;
                         case 65:
-                            if (Engine.Registry.Developer && Engine.StrategicMap.Players.GetPlayers(Engine.StrategicMap.SeatedPlayer).PlayerType != PlayerType.Human)
+                            if (Engine.Registry.Developer && Engine.StrategicMap.Players[Engine.StrategicMap.SeatedPlayer].PlayerType != PlayerType.Human)
                             {
                                 StrategicMap strategicMap = Engine.StrategicMap;
                                 _ = strategicMap.AIExecutor.ActivatePlayer(strategicMap.SeatedPlayer);
@@ -199,7 +199,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                     isComplete = CompareText(_cheatText, s_cheatNames[cheatIndex]) == 0;
                 }
 
-                if (isComplete && Engine.StrategicMap.SeatedPlayer is not null && !Engine.StrategicMap.Players.GetPlayers(Engine.StrategicMap.SeatedPlayer).IsBusy)
+                if (isComplete && Engine.StrategicMap.SeatedPlayer is not null && !Engine.StrategicMap.Players[Engine.StrategicMap.SeatedPlayer].IsBusy)
                 {
                     StrategicMap strategicMap = Engine.StrategicMap;
                     CheatTokenEvent cheat = new(null)

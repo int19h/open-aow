@@ -157,8 +157,8 @@ public sealed class InvariantFlowTests
         Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(originSprite, selection: selectionMask, x: neighbor.X, y: neighbor.Y, mapLevel: neighbor.MapLevel, force: false));
         session.DrainPlayer(playerId);
 
-        ArmyHexSprite? remainingSprite = map.MapContainer.GetField(origin.X, origin.Y, origin.MapLevel).GetArmyHexSprite();
-        ArmyHexSprite? splitSprite = map.MapContainer.GetField(neighbor.X, neighbor.Y, neighbor.MapLevel).GetArmyHexSprite();
+        ArmyHexSprite? remainingSprite = map.MapContainer.GetField(origin.X, origin.Y, origin.MapLevel).FindArmyHexSprite();
+        ArmyHexSprite? splitSprite = map.MapContainer.GetField(neighbor.X, neighbor.Y, neighbor.MapLevel).FindArmyHexSprite();
         Assert.NotNull(remainingSprite?.Army);
         Assert.NotNull(splitSprite?.Army);
         Assert.Equal(originalCount - 1, remainingSprite.Army.Count);
@@ -173,8 +173,8 @@ public sealed class InvariantFlowTests
         Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(splitSprite, selection: 0xFF, x: origin.X, y: origin.Y, mapLevel: origin.MapLevel, force: false));
         session.DrainPlayer(playerId);
 
-        Assert.Null(map.MapContainer.GetField(neighbor.X, neighbor.Y, neighbor.MapLevel).GetArmyHexSprite());
-        ArmyHexSprite? mergedSprite = map.MapContainer.GetField(origin.X, origin.Y, origin.MapLevel).GetArmyHexSprite();
+        Assert.Null(map.MapContainer.GetField(neighbor.X, neighbor.Y, neighbor.MapLevel).FindArmyHexSprite());
+        ArmyHexSprite? mergedSprite = map.MapContainer.GetField(origin.X, origin.Y, origin.MapLevel).FindArmyHexSprite();
         Assert.NotNull(mergedSprite?.Army);
         Assert.Equal(originalCount, mergedSprite.Army.Count);
         Assert.True(session.Engine.Hooks.Invariants.CheckCount > checksBeforeMerge);
@@ -413,7 +413,7 @@ public sealed class InvariantFlowTests
         Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(originSprite, selection: 1 << unitIndex, x: neighbor.X, y: neighbor.Y, mapLevel: neighbor.MapLevel, force: false));
         session.DrainPlayer(playerId);
 
-        ArmyHexSprite? singleSprite = map.MapContainer.GetField(neighbor.X, neighbor.Y, neighbor.MapLevel).GetArmyHexSprite();
+        ArmyHexSprite? singleSprite = map.MapContainer.GetField(neighbor.X, neighbor.Y, neighbor.MapLevel).FindArmyHexSprite();
         Assert.NotNull(singleSprite?.Army);
         return (singleSprite.Army, singleSprite.Army.Units[0]);
     }
@@ -427,7 +427,7 @@ public sealed class InvariantFlowTests
                 continue;
             }
 
-            ArmyHexSprite? sprite = army.GetArmyHexSprite();
+            ArmyHexSprite? sprite = army.FindArmyHexSprite();
             if (sprite is null)
             {
                 continue;
@@ -455,7 +455,7 @@ public sealed class InvariantFlowTests
                         }
 
                         MapField field = map.MapContainer.GetField(neighborX, neighborY, army.Location.MapLevel);
-                        if (field.GetArmyHexSprite() is not null)
+                        if (field.FindArmyHexSprite() is not null)
                         {
                             continue;
                         }
@@ -528,7 +528,7 @@ public sealed class InvariantFlowTests
                 Startup.InitializeAll();
                 Engine = Startup.CreateEngine(PlayerInput.Unattended);
                 CombatClasses.Register(Engine);
-                Engine.Registry.SetAutoSave(false);
+                Engine.Registry.WriteAutoSave(false);
                 _ = Engine.LoadHsm(InstalledSave.Stage(_userDirectory.FullName), edit: false, progress: null!, profile: GameProfile.WorldMap);
                 Map = (StrategicMap)Engine.HexSpriteMap!;
                 Viewer = new HexSpriteMapViewer(null) { HexSpriteMap = Map, SceneWidth = 1024, SceneHeight = 768 };

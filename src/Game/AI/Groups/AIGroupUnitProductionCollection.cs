@@ -30,9 +30,6 @@ public readonly struct AIGroupUnitProductionCollection : IReadOnlyList<AIGroupUn
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // AIGroup.pas:2435. The original reads through the range-checked child.
-    public AIGroupUnitProduction GetUnitProductions(int index) => Holder.GetChildInRange<AIGroupUnitProduction>(index);
-
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
     public override bool Equals(object? obj)
         => throw new NotSupportedException("AIGroupUnitProductionCollection does not support value equality or identity hashing (issue 417).");

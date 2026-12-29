@@ -79,7 +79,7 @@ public partial class MoveControl
         Selection = Settings.Selection;
         TransporterArmy = Settings.TransporterArmy;
         _processedMapFields = Settings.ProcessedMapFields;
-        SetMapL(Map.MapContainer.GetMapLevel(Source.MapLevel));
+        SetMapL(Map.MapContainer[Source.MapLevel]);
         if (Mode.Contains(MoveModes.ExploredTerrainOnly) && Player is not null)
         {
             _movePoint = ExploredOnlyMoveOnMovePointProc;

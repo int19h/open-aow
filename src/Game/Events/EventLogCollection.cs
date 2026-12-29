@@ -32,9 +32,6 @@ public readonly struct EventLogCollection : IReadOnlyList<EventLog>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // EventLog.pas:505
-    public EventLog GetEvents(int index) => this[index];
-
     // EventLog.pas:514
     public EventLog? FindId(int id) => this.FindLast(log => log.Id == id);
 

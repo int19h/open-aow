@@ -24,7 +24,7 @@ public class CosmagicSurgerySpellCaster(CustomNode? owner) : SpellCaster(owner)
         Engine.GamePack.SpellControl.GetSpell<UnitSpell>(SpellId.CosmagicSurgery).ResetTargetSelection();
         StrategicMap strategicMap = Engine.StrategicMap;
         // CanCast refuses a caster and a target that left the game.
-        if (Source is { } source && Target is { } target && CanCast().IsAllowed && !strategicMap.Players.GetPlayers(source.Player).IsBusy)
+        if (Source is { } source && Target is { } target && CanCast().IsAllowed && !strategicMap.Players[source.Player].IsBusy)
         {
             UnitSpellTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
             Spell? spell = Engine.GamePack.SpellControl[SpellId.CosmagicSurgery];

@@ -100,7 +100,7 @@ public class UnitEnchantment : Enchantment
             StrategicMap strategicMap = Engine.StrategicMap;
             if (strategicMap.Visible(hexX, hexY, mapLevel: hexLevel, radius: 0))
             {
-                ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel).GetArmyHexSprite();
+                ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(hexX, hexY, hexLevel).FindArmyHexSprite();
                 if (armyHexSprite is not null)
                 {
                     strategicMap.Select(armyHexSprite, center: true);

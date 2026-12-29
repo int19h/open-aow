@@ -17,7 +17,7 @@ public sealed record ImpersonatedMessage : DiplomaticProposal
 
     public override string Name(DiplomaticAction action)
     {
-        string name = action.Engine.StrategicMap.Players.GetPlayers(action.OtherPlayer).GetName();
+        string name = action.Engine.StrategicMap.Players[action.OtherPlayer].GetName();
         return AbilityRules.Format(AbilityRules.TranslateResourceString(action.Engine, text: s_sendMessageFormat), arguments: [name]);
     }
 

@@ -32,12 +32,12 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) > -1)
         {
-            string name = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetName();
+            string name = strategicMap.Players[strategicMap.SeatedPlayer].GetName();
             UI.PlayerInfoWindow.PlayerLabel.Text = name;
             StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
             if (engineStrategicMap.SeatedPlayer != PlayerId.Independent)
             {
-                Player? player = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer);
+                Player? player = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer];
                 string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[player.RequiredRace]);
                 UI.PlayerInfoWindow.RaceLabel.Text = raceNamesPlural;
             }
@@ -45,7 +45,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
             string day = UI.Engine.TranslateResourceString(GameText.DayText);
             StrategicMap toStringStrategicMap = UI.Engine.StrategicMap;
             UI.PlayerInfoWindow.TurnLabel.Text = $"{day} {toStringStrategicMap.Day.ToString(CultureInfo.InvariantCulture)}";
-            int raceIndex = toStringStrategicMap.Players.GetPlayers(toStringStrategicMap.SeatedPlayer).PlayerRace ?? RaceNumber.Independents;
+            int raceIndex = toStringStrategicMap.Players[toStringStrategicMap.SeatedPlayer].PlayerRace ?? RaceNumber.Independents;
 
             UI.PlayerInfoWindow.RaceShield.CurrentImage = raceIndex + 13;
             UI.PlayerInfoWindow.MainWindow.Visible = true;
@@ -59,7 +59,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) > -1)
         {
-            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook.ListEvents(EventList.Items);
+            strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook.ListEvents(EventList.Items);
         }
 
         int count = EventList.Items.Count;
@@ -78,7 +78,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     {
         object? objectValue = EventList.Items.Objects[EventList.Selected];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        _ = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].Execute(true, trigger: ExecuteTrigger.User, done: null);
+        _ = strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].Execute(true, trigger: ExecuteTrigger.User, done: null);
     }
 
     // AoWPInfoWin.pas:78
@@ -88,7 +88,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         {
             object? objectValue = EventList.Items.Objects[drawItem];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            Color textColor = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].TextColor;
+            Color textColor = strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].TextColor;
             EventList.TextColor = textColor;
         }
     }
@@ -98,11 +98,11 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     {
         object? objectValue = EventList.Items.Objects[drawItem];
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        int? leftIcon = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].LeftIcon;
+        int? leftIcon = strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].LeftIcon;
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-        int? middleIcon = engineStrategicMap.Players.GetPlayers(engineStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].MiddleIcon;
+        int? middleIcon = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].MiddleIcon;
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
-        int? rightIcon = getPlayersStrategicMap.Players.GetPlayers(getPlayersStrategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].RightIcon;
+        int? rightIcon = getPlayersStrategicMap.Players[getPlayersStrategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].RightIcon;
         if (leftIcon is >= 0 and int left)
         {
             if (middleIcon is null)
@@ -141,7 +141,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         {
             object? objectValue = EventList.Items.Objects[EventList.Selected];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
-            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).EventLogbook[ObjectToInt(objectValue)].ViewLocation();
+            strategicMap.Players[strategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].ViewLocation();
         }
     }
 
@@ -150,9 +150,9 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(0);
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader is not null)
+        if (strategicMap.Players[strategicMap.SeatedPlayer].Leader is not null)
         {
-            (int x, int y, int mapLevel) = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).LeaderLocation;
+            (int x, int y, int mapLevel) = strategicMap.Players[strategicMap.SeatedPlayer].LeaderLocation;
             if (x > -1)
             {
                 strategicMap.CenterViewTo(x, y, mapLevel);
@@ -168,7 +168,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         if (PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) > -1)
         {
             Rect faceRectangle = new(FaceFrame.AbsoluteLeft + 3, FaceFrame.AbsoluteTop + 3, FaceFrame.AbsoluteLeft + FaceFrame.WinWidth - 3, FaceFrame.AbsoluteTop + FaceFrame.WinHeight - 3);
-            strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).GetFace()?.ShowStretched(faceRectangle, lockedSurface);
+            strategicMap.Players[strategicMap.SeatedPlayer].GetFace()?.ShowStretched(faceRectangle, lockedSurface);
         }
     }
 
@@ -176,11 +176,11 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     public void FaceFrMouseDown(MouseButton button, ShiftStates shift, int mouseX, int mouseY)
     {
         StrategicMap strategicMap = UI.Engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).Leader is not null)
+        if (strategicMap.Players[strategicMap.SeatedPlayer].Leader is not null)
         {
-            if (strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer).LeaderLocation.X >= 0)
+            if (strategicMap.Players[strategicMap.SeatedPlayer].LeaderLocation.X >= 0)
             {
-                Player? player = strategicMap.Players.GetPlayers(strategicMap.SeatedPlayer);
+                Player? player = strategicMap.Players[strategicMap.SeatedPlayer];
                 UI.General.SelectedUnit = player.Leader;
                 switch (button)
                 {

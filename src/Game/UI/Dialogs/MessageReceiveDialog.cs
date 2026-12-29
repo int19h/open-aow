@@ -49,7 +49,7 @@ public sealed partial class MessageReceiveDialog(UIContext ui) : UIModule(ui)
         dialog.HeaderMemo.Items.Text = text;
         string fMessageText = eventValue.Message.Text;
         dialog.MessageMemo.Items.Text = fMessageText;
-        Player? player = dialog.UI.Engine.StrategicMap.Players.GetPlayers(eventValue.Player);
+        Player? player = dialog.UI.Engine.StrategicMap.Players[eventValue.Player];
         dialog.LeftShield.CurrentImage = RaceNumber.ToOriginal(player.PlayerRace) + 13;
         dialog.RightShield.CurrentImage = dialog.LeftShield.CurrentImage;
         dialog.Window.Visible = true;

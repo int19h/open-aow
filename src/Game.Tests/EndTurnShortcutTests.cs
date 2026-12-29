@@ -176,7 +176,7 @@ public sealed class EndTurnShortcutTests
             playerCommunicationControl.Setup(Map.Players.Count);
             for (int i = 0; i < Map.Players.Count; i++)
             {
-                playerCommunicationControl.SetConnectionMode(mode: Map.Players.GetPlayers(i).PlayerType == PlayerType.Human
+                playerCommunicationControl.SetConnectionMode(mode: Map.Players[i].PlayerType == PlayerType.Human
                     ? ConnectionMode.Local
                     : ConnectionMode.Global, index: PlayerId.FromInt32(i));
             }
@@ -216,7 +216,7 @@ public sealed class EndTurnShortcutTests
         {
             TokenEventList events = Control().Events;
             Assert.Equal(1, events.Count);
-            return Assert.IsType<EndTurnTokenEvent>(events.GetEvent(0)).Mode;
+            return Assert.IsType<EndTurnTokenEvent>(events[0]).Mode;
         }
 
         public void ClearQueue()
@@ -231,7 +231,7 @@ public sealed class EndTurnShortcutTests
         public void LeaveTurnWaiting()
         {
             ClearQueue();
-            Map.Players.GetPlayers(Map.SeatedPlayer).SetEndTurn(true);
+            Map.Players[Map.SeatedPlayer].SetEndTurn(true);
             Button.Checked = true;
         }
 

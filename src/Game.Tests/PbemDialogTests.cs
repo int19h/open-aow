@@ -28,7 +28,7 @@ public sealed class PbemDialogTests : IDisposable
 
     private readonly DirectoryInfo _outside = Directory.CreateTempSubdirectory("openaow-pbem-outside-");
 
-    private readonly string _attachmentDirectory = EngineFixture.Engine.Registry.GetAttachmentDirectory();
+    private readonly string _attachmentDirectory = EngineFixture.Engine.Registry.ReadAttachmentDirectory();
 
     private readonly List<string> _messages = [];
 
@@ -46,7 +46,7 @@ public sealed class PbemDialogTests : IDisposable
 
     public void Dispose()
     {
-        EngineFixture.Engine.Registry.SetAttachmentDirectory(_attachmentDirectory);
+        EngineFixture.Engine.Registry.WriteAttachmentDirectory(_attachmentDirectory);
         bool linksGone = true;
         foreach (string link in _links.AsEnumerable().Reverse())
         {
@@ -81,7 +81,7 @@ public sealed class PbemDialogTests : IDisposable
             _ = Directory.CreateDirectory(UserPath("Attachments"));
         }
 
-        EngineFixture.Engine.Registry.SetAttachmentDirectory(form == "relative" ? "Attachments" : UserPath("Attachments"));
+        EngineFixture.Engine.Registry.WriteAttachmentDirectory(form == "relative" ? "Attachments" : UserPath("Attachments"));
         using Component owner = new(null);
         Pop3Dialog dialog = Pop3(owner);
         dialog.ShowDialog();
@@ -117,7 +117,7 @@ public sealed class PbemDialogTests : IDisposable
             "refused" => "Mail:Box",
             _ => throw new ArgumentOutOfRangeException(nameof(setting)),
         };
-        EngineFixture.Engine.Registry.SetAttachmentDirectory(value);
+        EngineFixture.Engine.Registry.WriteAttachmentDirectory(value);
         using Component owner = new(null);
         Pop3Dialog dialog = Pop3(owner);
 
@@ -155,7 +155,7 @@ public sealed class PbemDialogTests : IDisposable
         }
 
         Skip.If(!created, reason: DirectoryLinks.SkipReason);
-        EngineFixture.Engine.Registry.SetAttachmentDirectory(form == "relative" ? "Attachments" : link);
+        EngineFixture.Engine.Registry.WriteAttachmentDirectory(form == "relative" ? "Attachments" : link);
         using Component owner = new(null);
         Pop3Dialog dialog = Pop3(owner);
 
@@ -177,7 +177,7 @@ public sealed class PbemDialogTests : IDisposable
         _ = Directory.CreateDirectory(UserPath("Attachments", "folder.asg"));
         string stranger = UserPath("Attachments", "stranger.asg");
         File.WriteAllText(stranger, contents: "not a turn file");
-        EngineFixture.Engine.Registry.SetAttachmentDirectory("Attachments");
+        EngineFixture.Engine.Registry.WriteAttachmentDirectory("Attachments");
         RecordingFiles files = new(RtlHost.Files);
         RtlHost.Files = files;
         using Component owner = new(null);

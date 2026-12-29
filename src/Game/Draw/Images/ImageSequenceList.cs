@@ -1,5 +1,6 @@
 // Translated from ImageLib.pas.
 using System.Diagnostics.CodeAnalysis;
+using Aow.Engine.Collections;
 using Aow.Formats.Tree;
 using Aow.Rtl;
 
@@ -82,9 +83,6 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
             LinkToImageLibrary();
         }
     }
-
-    // ImageLib.pas:9044
-    public ImageSequence? GetImageSequence(int index) => index >= 0 && index < Count ? List[index] : null;
 
     // ImageLib.pas:9052
     public void SetImageSequence(int index, ImageSequence? sequence)
@@ -349,9 +347,9 @@ public sealed class ImageSequenceList(ImageLibraryManager? imageLibraryManager, 
     public sealed class ImageSequencesAccessor(ImageSequenceList target)
     {
         // The image files of the game fill the slots the rules name, so the readers read on. An empty
-        // slot still answers null. A reader that tests the slot asks GetImageSequence.
+        // slot still answers null. A reader that tests the slot asks ItemOrNull.
         [AllowNull]
-        public ImageSequence this[int index] { get => target.GetImageSequence(index)!; set => target.SetImageSequence(index, sequence: value); }
+        public ImageSequence this[int index] { get => target.ItemOrNull(index)!; set => target.SetImageSequence(index, sequence: value); }
     }
 
     public ImageSequencesAccessor ImageSequences => new(this);

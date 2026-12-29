@@ -224,7 +224,7 @@ public partial class MapField
         return null;
     }
 
-    public HexSprite? GetMaxLevelNoneTransparentHexSprite() => FindTop((sprite, hexNumber) => sprite.GetTerrain(hexNumber).Value is not null || sprite.GetOverlay(hexNumber).Value is not null);
+    public HexSprite? FindMaxLevelNoneTransparentHexSprite() => FindTop((sprite, hexNumber) => sprite.GetTerrain(hexNumber).Value is not null || sprite.GetOverlay(hexNumber).Value is not null);
 
     // The terrain and the overlay of the topmost sprites that give one. A sprite that answers outside or
     // keep leaves the search going.

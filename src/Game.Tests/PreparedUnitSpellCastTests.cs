@@ -329,7 +329,7 @@ public sealed class PreparedUnitSpellCastTests
             Pack.AbilityControl.RegisterAbility(new VisionAbility(owner: null, holder: EngineFixture.Engine));
             Pack.AbilityControl.RegisterAbility(new LeadershipAbility(owner: null, holder: EngineFixture.Engine));
 
-            Player? human = Map.Players.GetPlayers(PlayerId.Player1);
+            Player? human = Map.Players.FindPlayer(PlayerId.Player1);
             Human = human ?? throw new InvalidOperationException("Player 1 is missing.");
             Human.PlayerType = PlayerType.Human;
             Human.MagicControl.SetMana(500);
@@ -350,7 +350,7 @@ public sealed class PreparedUnitSpellCastTests
             communication.Setup(Map.Players.Count);
             for (int i = 0; i < Map.Players.Count; i++)
             {
-                Player? seated = Map.Players.GetPlayers(i) ?? throw new InvalidOperationException("A player slot is missing.");
+                Player? seated = Map.Players[i] ?? throw new InvalidOperationException("A player slot is missing.");
                 communication.SetConnectionMode(
                     mode: seated.PlayerType == PlayerType.Human ? ConnectionMode.Local : ConnectionMode.Global,
                     index: PlayerId.FromInt32(i));

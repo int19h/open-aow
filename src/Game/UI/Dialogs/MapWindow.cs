@@ -104,11 +104,11 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
 
         if (strategicMap.CombatMap is null)
         {
-            if (strategicMap.MapContainer.GetMapLevel(MapViewer.SceneL) != UI.ScannerWindow.Scanner.Level)
+            if (strategicMap.MapContainer[MapViewer.SceneL] != UI.ScannerWindow.Scanner.Level)
             {
                 Scanner scanner = UI.ScannerWindow.Scanner;
                 scanner.UpdateStep = -1;
-                scanner.SetLevel(strategicMap.MapContainer.GetMapLevel(MapViewer.SceneL));
+                scanner.SetLevel(strategicMap.MapContainer[MapViewer.SceneL]);
 
                 UI.ScannerWindow.ScannerTabs.SetIndex(MapViewer.SceneL);
             }

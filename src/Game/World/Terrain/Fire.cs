@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
@@ -101,7 +102,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
         {
             int frame = Engine.StrategicMap.Frame - _explosionFrame;
             // SetupExplosion found the sequence before it set the frame.
-            if (frame >= 0 && frame < base.Resource.ImageSequenceList!.GetImageSequence(20)!.TotalSequenceFrames)
+            if (frame >= 0 && frame < base.Resource.ImageSequenceList![20]!.TotalSequenceFrames)
             {
                 (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
                 _ = base.Resource.ImageSequenceList.Show(20, x - pixelXSurface, y - pixelYSurface, frame, lockedSurface);
@@ -264,7 +265,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
     public void CalculateShowPriority(MapField mapField)
     {
         (int x, int y) = HexGeometry.HexToPixel(mapField.HexX, mapField.HexY);
-        HexSprite? hexSprite = mapField.GetMaxLevelNoneTransparentHexSprite();
+        HexSprite? hexSprite = mapField.FindMaxLevelNoneTransparentHexSprite();
         _showPriority = 1_744_830_464 + ((y + 36) << 13) + x + 16;
         if (hexSprite != this && hexSprite is not null)
         {
@@ -279,7 +280,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
     public void SetupExplosion(int delay)
     {
         // The fire resources of the game set all have image sequences.
-        if (base.Resource.ImageSequenceList!.GetImageSequence(20) is not null)
+        if (base.Resource.ImageSequenceList!.ItemOrNull(20) is not null)
         {
             _explosionFrame = delay + Engine.StrategicMap.Frame;
         }

@@ -108,7 +108,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         while (index != 0)
         {
             index -= 1;
-            CombatObject combatObject = CombatData.GetObjects(index);
+            CombatObject combatObject = CombatData[index];
             if (combatObject.IsEnabled)
             {
                 if (result < combatObject.FastBattleRoundDistance())
@@ -170,7 +170,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         foreach (CombatObject source in Sides[(int)CombatSideIndex.Attacker])
         {
             // A locked unit takes no command in the round (ExecuteCombatRound).
-            if (source is not CombatUnit sourceUnit || !source.IsEnabled || source.GetLocked())
+            if (source is not CombatUnit sourceUnit || !source.IsEnabled || source.IsLocked())
             {
                 continue;
             }
@@ -185,7 +185,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 WallSituation situation = GetWallSituation(source, target);
                 for (int i = abilities.Count - 1; i >= 0; i--)
                 {
-                    Ability ability = abilities.GetAbility(i);
+                    Ability ability = abilities[i]!;
                     if (source.GetAbilityEnabled(ability.AbilityId))
                     {
                         AbilityDamageValues values = ability.FastBattleGetDamageValues(source, defender: target, wallSituation: situation, damageValues: default);
@@ -218,12 +218,12 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
     {
         Troop troop = source.Troop;
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(troop.Player).PlayerType == PlayerType.Human && troop.CastingSpellId is not null)
+        if (strategicMap.Players[troop.Player].PlayerType == PlayerType.Human && troop.CastingSpellId is not null)
         {
             return false;
         }
 
-        PlayerMagicControl magic = strategicMap.Players.GetPlayers(troop.Player).MagicControl;
+        PlayerMagicControl magic = strategicMap.Players[troop.Player].MagicControl;
         SpellControl spells = Engine.GamePack.SpellControl;
         if (magic.CanCheat)
         {
@@ -274,7 +274,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         int hitPoints = 0;
         for (int i = data.Count - 1; i >= 0; i--)
         {
-            CombatObject combatObject = data.GetObjects(i);
+            CombatObject combatObject = data[i];
             if (combatObject.IsEnabled)
             {
                 hitPoints += combatObject.HitPoints;
@@ -357,8 +357,8 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
             int index = CombatData.Count - 1;
             for (; index >= 0; index -= 1)
             {
-                CombatObject combatObject = CombatData.GetObjects(index);
-                if (combatObject.CombatPlayer == CombatData.CurrentPlayer && combatObject.IsEnabled && !combatObject.GetLocked() && !combatObject.Status.Contains(CombatObjectStatuses.TurnDone))
+                CombatObject combatObject = CombatData[index];
+                if (combatObject.CombatPlayer == CombatData.CurrentPlayer && combatObject.IsEnabled && !combatObject.IsLocked() && !combatObject.Status.Contains(CombatObjectStatuses.TurnDone))
                 {
                     _ = objects.Add(combatObject);
                 }
@@ -371,9 +371,9 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 while (index != 0)
                 {
                     index -= 1;
-                    if (objects.GetObject(index).IsEnabled)
+                    if (objects[index]!.IsEnabled)
                     {
-                        if (objects.GetObject(index).FastBattleExecute(moveCost))
+                        if (objects[index]!.FastBattleExecute(moveCost))
                         {
                             idle = false;
                             objects.Delete(index);

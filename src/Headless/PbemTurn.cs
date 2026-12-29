@@ -212,7 +212,7 @@ internal sealed class PbemTurn(StrategicMap map, PbemOrder? order, TokenRecorder
             return new { unit = given.UnitId, target_unit = given.TargetUnitId, found = false, moved = false };
         }
 
-        ArmyHexSprite? sprite = army.GetArmyHexSprite();
+        ArmyHexSprite? sprite = army.FindArmyHexSprite();
         MapCoordinate here = army.Location;
         MapCoordinate there = targetArmy.Location;
         int count = army.Units.Count;
@@ -237,14 +237,14 @@ internal sealed class PbemTurn(StrategicMap map, PbemOrder? order, TokenRecorder
     // The army in the owner's army list whose units hold the unit, as the native driver finds it.
     private Army? ArmyOf(Troop troop)
     {
-        if (map.Players.GetPlayers(troop.Player)?.Armies is not ArmyCollection armies)
+        if (map.Players.FindPlayer(troop.Player)?.Armies is not ArmyCollection armies)
         {
             return null;
         }
 
         for (int i = 0; i < armies.Count; i++)
         {
-            Army army = armies.GetArmy(i);
+            Army army = armies[i];
             if (army.Units.IndexOf(troop) >= 0)
             {
                 return army;

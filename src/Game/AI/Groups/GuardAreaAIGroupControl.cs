@@ -116,7 +116,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                         Engine.StrategicMap.MoveControl.ProcessMove(settings);
                         for (int i = Targets.Count - 1; i >= 0; i--)
                         {
-                            if (settings.GetMovePointsMapCoordinate(Targets.GetTargets(i).Location) == 16777215)
+                            if (settings.GetMovePointsMapCoordinate(Targets[i].Location) == 16777215)
                             {
                                 Targets.Delete(i);
                             }
@@ -127,9 +127,9 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     {
                         Targets.SortOnPriority();
                         SetupME();
-                        AIGroupControlTarget targetLocation = Targets.GetTargets(0);
-                        AIGroupControlTarget target = Targets.GetTargets(0);
-                        ExecuteME(Targets.GetTargets(0).Location.X, target.Location.Y, mapLevel: targetLocation.Location.MapLevel);
+                        AIGroupControlTarget targetLocation = Targets[0];
+                        AIGroupControlTarget target = Targets[0];
+                        ExecuteME(Targets[0].Location.X, target.Location.Y, mapLevel: targetLocation.Location.MapLevel);
                         Targets.Delete(0);
                     }
                     else

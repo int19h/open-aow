@@ -642,7 +642,7 @@ public partial class CustomImageLibrary : Component
     }
 
     // ImageLib.pas:10218
-    public LibraryImage? GetImage(int index)
+    public LibraryImage? TakeImage(int index)
     {
         LibraryImage? result = Images[index].Image;
         if (result is not null)
@@ -747,7 +747,7 @@ public partial class CustomImageLibrary : Component
                 node.Delete(subIndex);
                 if (node.Count == 1)
                 {
-                    LibraryImage image = node.GetImage(0);
+                    LibraryImage? image = node[0];
                     Images[index].Image = image;
                     node.Delete(0);
                 }

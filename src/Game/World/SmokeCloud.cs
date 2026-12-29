@@ -202,7 +202,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
             if (base.Resource.TerrainList.Terrain[walk.HexNumber].IsCovered && walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && level.Height > walk.Y)
             {
                 MapField mapField = level.GetField(walk.X, walk.Y);
-                ArmyHexSprite? armyHexSprite = mapField.GetArmyHexSprite();
+                ArmyHexSprite? armyHexSprite = mapField.FindArmyHexSprite();
                 armyHexSprite?.Army.Update();
             }
 

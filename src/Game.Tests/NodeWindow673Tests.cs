@@ -41,7 +41,7 @@ public sealed class NodeWindow673Tests
     }
 
     private static int Picks(InvariantFlowTests.InstalledSession session, ProductionPlace node)
-        => session.Map.Players.GetPlayers(node.Player)!.Leader!.GetSpherePicks(node.MagicSphere);
+        => session.Map.Players[node.Player]!.Leader!.GetSpherePicks(node.MagicSphere);
 
     // Every node of the save, owned in turn by each player who has a leader. One owner has picks in its sphere.
     private static IEnumerable<ProductionPlace> Nodes(InvariantFlowTests.InstalledSession session)
@@ -60,7 +60,7 @@ public sealed class NodeWindow673Tests
 
             for (int playerIndex = 1; playerIndex < session.Map.Players.Count; playerIndex++)
             {
-                if (session.Map.Players.GetPlayers(playerIndex)?.Leader is null)
+                if (session.Map.Players[playerIndex]?.Leader is null)
                 {
                     continue;
                 }

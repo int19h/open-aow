@@ -181,7 +181,7 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
                 eventValue.Select(CombatType.Fast);
             }
 
-            if (dialog.UI.Engine.StrategicMap.Players.GetPlayers(dialog.Request.AttackerPlayer).PlayerType == PlayerType.Human)
+            if (dialog.UI.Engine.StrategicMap.Players[dialog.Request.AttackerPlayer].PlayerType == PlayerType.Human)
             {
                 dialog.CancelButton.Visible = true;
                 dialog.FightButton.Alignment.AlignWidth = AlignWidth.Left;

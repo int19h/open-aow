@@ -132,9 +132,9 @@ public abstract record DiplomaticProposal
     protected static int RaceModifier(PlayerId? other, int raceIndex, int modifier, GameEngine engine)
     {
         StrategicMap strategicMap = engine.StrategicMap;
-        if (strategicMap.Players.GetPlayers(other).PlayerRace != raceIndex)
+        if (strategicMap.Players[other].PlayerRace != raceIndex)
         {
-            Player? otherPlayer = strategicMap.Players.GetPlayers(other);
+            Player? otherPlayer = strategicMap.Players[other];
             return Round((strategicMap.Races.GetRace(raceIndex).GetRelationValue(otherPlayer.PlayerRace) - 50) * modifier * 0.01);
         }
 
@@ -166,7 +166,7 @@ public abstract record DiplomaticProposal
     protected static void Deliver(DiplomaticAction action)
     {
         StrategicMap strategicMap = action.Engine.StrategicMap;
-        strategicMap.Players.GetPlayers(action.Target).PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Source)));
+        strategicMap.Players[action.Target].PlayerSeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(action.Source)));
         if (action.Source == strategicMap.SeatedPlayer)
         {
             string messageSent = AbilityRules.TranslateResourceString(action.Engine, text: s_messageSentText);
@@ -174,7 +174,7 @@ public abstract record DiplomaticProposal
         }
 
         DiplomaticActionEventLog log = action.CreateEventLog();
-        action.Engine.StrategicMap.Players.GetPlayers(action.Target).EventLogbook.AddEvent(log);
+        action.Engine.StrategicMap.Players[action.Target].EventLogbook.AddEvent(log);
         ShowTo(log, player: action.Target);
         action.Engine.StrategicMap.OnDiplomaticRelationsChanged(action);
     }
@@ -182,7 +182,7 @@ public abstract record DiplomaticProposal
     // Drops the target's logbook entry of the answered proposal.
     protected static void RemoveTargetLog(DiplomaticAction action)
     {
-        DiplomaticActionEventLog? log = action.Engine.StrategicMap.Players.GetPlayers(action.Target).EventLogbook.FindId<DiplomaticActionEventLog>(action.EventLogId);
+        DiplomaticActionEventLog? log = action.Engine.StrategicMap.Players[action.Target].EventLogbook.FindId<DiplomaticActionEventLog>(action.EventLogId);
         log?.SetOwner(null);
     }
 
@@ -190,9 +190,9 @@ public abstract record DiplomaticProposal
     protected static void ReturnToSource(DiplomaticAction action)
     {
         // As in the original the log is read without a test. The target answers from the log that holds the proposal.
-        DiplomaticActionEventLog log = action.Engine.StrategicMap.Players.GetPlayers(action.Target).EventLogbook.FindId<DiplomaticActionEventLog>(action.EventLogId)!;
+        DiplomaticActionEventLog log = action.Engine.StrategicMap.Players[action.Target].EventLogbook.FindId<DiplomaticActionEventLog>(action.EventLogId)!;
         log.SetDiplomaticAction(action);
-        action.Engine.StrategicMap.Players.GetPlayers(action.Source).EventLogbook.AddEvent(log);
+        action.Engine.StrategicMap.Players[action.Source].EventLogbook.AddEvent(log);
         ShowTo(log, player: action.Source);
     }
 
@@ -221,8 +221,8 @@ public abstract record DiplomaticProposal
         for (int lastPlayerNumber = log.Engine.StrategicMap.Players.Count - 1; playerNumber <= lastPlayerNumber; playerNumber++)
         {
             StrategicMap strategicMap = log.Engine.StrategicMap;
-            Player? player = strategicMap.Players.GetPlayers(playerNumber);
-            if (player.Status == PlayerStatus.Playing && playerNumber != excludedPlayer?.Value && (playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Source) || playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Target) || (strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Source))) is not null && strategicMap.Players.GetPlayers(playerNumber).GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Target))) is not null)))
+            Player? player = strategicMap.Players[playerNumber];
+            if (player.Status == PlayerStatus.Playing && playerNumber != excludedPlayer?.Value && (playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Source) || playerNumber == PlayerIdExtensions.ToOriginal(log.Action.Target) || (strategicMap.Players[playerNumber].GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Source))) is not null && strategicMap.Players[playerNumber].GetFirstDaySeen(PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(log.Action.Target))) is not null)))
             {
                 EventLog eventLog = log.Copy<EventLog>(log.Engine);
                 player.EventLogbook.AddEvent(eventLog);

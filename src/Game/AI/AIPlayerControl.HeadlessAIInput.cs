@@ -1,4 +1,5 @@
 
+using Aow.Engine.Collections;
 using Aow.Game.AI.Groups;
 using Aow.Game.Host;
 using Aow.Game.Session;
@@ -133,7 +134,7 @@ public sealed partial class AIPlayerControl
             return ActivateAction(index);
         }
 
-        int actionKind = ActionKindOf(Actions.GetActions(index));
+        int actionKind = ActionKindOf(Actions[index]);
         EngineHooks hooks = Engine.Hooks;
         hooks.ActiveAIActionKind = actionKind;
         hooks.ActiveAIActionSeedBefore = strategicMap.DefendersSeed;
@@ -192,12 +193,12 @@ public sealed partial class AIPlayerControl
                     {
                         while (_action is null && Actions.Count != 0)
                         {
-                            AIPlayerAction firstAction = Actions.GetActions(0);
+                            AIPlayerAction? firstAction = Actions[0];
                             (bool activated, bool activateThrew) = ActivateActionInCycle(0, strategicMap: strategicMap, trackActions: trackActions);
                             if (!activated)
                             {
                                 // A false return drops the action now at index 0, as AI.pas does. A throw drops the throwing action.
-                                AIPlayerAction? droppedAction = activateThrew ? firstAction : Actions.GetActions(0);
+                                AIPlayerAction? droppedAction = activateThrew ? firstAction : Actions.ItemOrNull(0);
                                 bool disposeThrew = droppedAction is not null && DisposeActionInCycle(droppedAction);
                                 needsEndTurnFallback |= (activateThrew || disposeThrew) && NeedsEndTurnFallback(droppedAction);
                             }
@@ -315,7 +316,7 @@ public sealed partial class AIPlayerControl
     // no action code here.
     private (bool, bool Threw) ActivateActionInCycle(int index, StrategicMap strategicMap, bool trackActions)
         => CallAction(
-            Actions.GetActions(index),
+            Actions[index],
             member: nameof(AIPlayerAction.Activate),
             call: _ => ActivateTrackedAction(index, strategicMap: strategicMap, trackActions: trackActions));
 

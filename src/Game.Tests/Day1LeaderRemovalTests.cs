@@ -81,7 +81,7 @@ public sealed class Day1LeaderRemovalTests
         Player player = scope.Map.Players[PlayerId.Player1];
         for (int index = 1; index < scope.Map.Players.Count; index++)
         {
-            Player current = scope.Map.Players.GetPlayers(index)!;
+            Player current = scope.Map.Players[index]!;
             _ = AddLeader(current);
             current.StartDayAfterChildren();
         }

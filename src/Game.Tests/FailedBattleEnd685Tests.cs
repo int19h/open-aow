@@ -148,7 +148,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         board.Prepare([board.NewUnit("Human Swordsman")], defenders: [leader, .. Enumerable.Range(0, count: 5).Select(_ => board.NewUnit("Red Dragon"))]);
         output.WriteLine(board.Attack(seed: 1));
         Assert.True(leader.HeroStatus.Contains(HeroStatuses.Died));
-        Assert.Equal(emulatesOriginalBugs ? GameOverStatus.None : GameOverStatus.Lost, board.Map.Players.GetPlayers(PlayerId.Player2).GameOverStatus);
+        Assert.Equal(emulatesOriginalBugs ? GameOverStatus.None : GameOverStatus.Lost, board.Map.Players[PlayerId.Player2].GameOverStatus);
     }
 
     // The message of the assertion cuts the texts.
@@ -209,7 +209,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
                 problems.Add($"battle 2 logs {entry.Message} {entry.Error!.Message}");
             }
 
-            if (isEnemyDead || world.Field(2, 2).GetArmyHexSprite() is null || world.Field(3, 2).GetArmyHexSprite() is null)
+            if (isEnemyDead || world.Field(2, 2).FindArmyHexSprite() is null || world.Field(3, 2).FindArmyHexSprite() is null)
             {
                 break;
             }
@@ -359,7 +359,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
         _ = path.AddMapCoordinate(3, 2, mapLevel: 0);
         _ = path.AddMapCoordinate(2, 2, mapLevel: 0);
         ArmyCombatMoveTokenEvent move = new(null) { Holder = EngineFixture.Engine };
-        Assert.True(move.Setup(world.Field(2, 2).GetArmyHexSprite()!, selection: 0xFF, path: path, mode: ArmyMoveModes.None));
+        Assert.True(move.Setup(world.Field(2, 2).FindArmyHexSprite()!, selection: 0xFF, path: path, mode: ArmyMoveModes.None));
         MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(move, value: CombatType.Fast);
         try
         {
@@ -455,7 +455,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
     }
 
     private static CombatUnit FindUnit(Battle battle, Troop troop)
-        => Enumerable.Range(0, count: battle.CombatData.Count).Select(battle.CombatData.GetObjects).OfType<CombatUnit>().Single(unit => unit.TroopOrNull == troop);
+        => Enumerable.Range(0, count: battle.CombatData.Count).Select(index => battle.CombatData[index]).OfType<CombatUnit>().Single(unit => unit.TroopOrNull == troop);
 
     public enum FailureMode
     {
@@ -616,7 +616,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
             }
 
             bool isFighting = battle.Status.Contains(CombatStatuses.Activated);
-            if (!IsOnBattlefield && !HasFought && isFighting && Enumerable.Range(0, count: battle.CombatData.Count).All(index => battle.CombatData.GetObjects(index).Status.Contains(CombatObjectStatuses.Activated)))
+            if (!IsOnBattlefield && !HasFought && isFighting && Enumerable.Range(0, count: battle.CombatData.Count).All(index => battle.CombatData[index].Status.Contains(CombatObjectStatuses.Activated)))
             {
                 RunFight(battle);
             }

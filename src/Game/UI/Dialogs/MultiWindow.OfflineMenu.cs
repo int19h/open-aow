@@ -30,7 +30,7 @@ public sealed partial class MultiWindow
         // A provider button shows only when DirectPlay lists that provider. The offline component
         // lists the TCP/IP provider alone, as DirectPlay does on any current Windows, so TCP
         // shows and IPX stays hidden.
-        if (directPlay.GetConnections() == 0)
+        if (directPlay.RefreshConnections() == 0)
         {
             for (int i = 0; i < directPlay.ConnectionItems.Count; i++)
             {

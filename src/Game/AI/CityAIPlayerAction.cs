@@ -176,17 +176,17 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
         City city;
         for (int i = player.Structures.Count - 1; i >= 0; i--)
         {
-            PlayerStructure structure = player.Structures.GetStructure(i);
+            PlayerStructure? structure = player.Structures[i];
             if (structure is City found && ValidResearchCity(found))
             {
                 city = found;
                 bool isValid = false;
                 for (int j = city.Production.UnitProductions.Count - 1; j >= 0; j--)
                 {
-                    int unitIndex = city.Production.UnitProductions.GetItem(j).UnitIndex;
+                    int unitIndex = city.Production.UnitProductions[j].UnitIndex;
                     if (unitIndex != -1)
                     {
-                        isValid = isValid || (Engine.GamePack.UnitResources.GetUnitResource(unitIndex).Level == city.UpgradeLevel && !city.Production.UnitProductions.GetItem(j).Researched && city.ResearchCost(j) <= researchBudget.Gold + upgradeBudget.Gold);
+                        isValid = isValid || (Engine.GamePack.UnitResources[unitIndex].Level == city.UpgradeLevel && !city.Production.UnitProductions[j].Researched && city.ResearchCost(j) <= researchBudget.Gold + upgradeBudget.Gold);
                     }
                 }
 
@@ -286,7 +286,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
         for (int i = player.Structures.Count - 1; i >= 0; i--)
         {
             // { Preserve the original runtime class check. }
-            PlayerStructure structure = player.Structures.GetStructure(i);
+            PlayerStructure? structure = player.Structures[i];
             if (structure is City found && ValidUpgradeCity(found))
             {
                 city = found;
@@ -384,7 +384,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
         for (int i = player.Structures.Count - 1; i >= 0; i--)
         {
             // { Preserve the original runtime class check. }
-            PlayerStructure structure = player.Structures.GetStructure(i);
+            PlayerStructure? structure = player.Structures[i];
             if (structure is City found && ValidFortifyCity(found))
             {
                 city = found;

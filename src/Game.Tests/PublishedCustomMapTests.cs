@@ -289,7 +289,7 @@ internal sealed class PublishedMapSession : IDisposable
         Engine = Startup.CreateEngine(PlayerInput.Unattended);
         NullSoundSystem.Install();
         CombatClasses.Register(Engine);
-        Engine.Registry.SetAutoSave(false);
+        Engine.Registry.WriteAutoSave(false);
         _ = Engine.InitializeHexSpriteSet($"{Engine.StartupDirectory}RELEASE\\RELEASE.HSS", progress: null);
         string staged = Stage(mapName);
         List<DroppedObject> dropped = [];
@@ -340,7 +340,7 @@ internal sealed class PublishedMapSession : IDisposable
         MapValidationReport edges = new(new DelphiStringList());
         for (int level = 0; level < map.MapContainer.LevelCount; level++)
         {
-            _ = map.MapContainer.GetMapLevel(level).ValidateMapBeforeChildren(edges);
+            _ = map.MapContainer[level].ValidateMapBeforeChildren(edges);
         }
 
         if (edges.HasFailed)

@@ -1,5 +1,6 @@
 using System.Reflection;
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
@@ -228,7 +229,7 @@ public sealed class ItemLifetimeTests
 
         Assert.True(scroll.ExecuteUse(hero));
 
-        Assert.Null(hero.Inventory.Items.GetItem(0));
+        Assert.Null(hero.Inventory.Items.ItemOrNull(0));
         AssertEnded(scroll);
     }
 
@@ -257,7 +258,7 @@ public sealed class ItemLifetimeTests
         leader.SetOwner(army);
         army.Location = new MapCoordinate(0, 0, 0);
         army.Status = ArmyStatuses.Activated;
-        Player player = scope.Map.Players.GetPlayers(2) ?? throw new InvalidOperationException("The map has no player 2.");
+        Player player = scope.Map.Players.FindPlayer(2) ?? throw new InvalidOperationException("The map has no player 2.");
         player.Leader = leader;
         scope.Items.Activate();
         Assert.Equal(0, scope.Map.Day);
@@ -316,7 +317,7 @@ public sealed class ItemLifetimeTests
         AssertEnded(loose);
         AssertEnded(held);
         Assert.Equal(1, destination.Count);
-        Item loaded = destination.GetItem(0)!;
+        Item loaded = destination.ItemOrNull(0)!;
         Assert.False(loaded.IsDisposed);
         Assert.Same(destination, loaded.Owner);
         Assert.Equal("Kept", loaded.Name);

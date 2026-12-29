@@ -53,7 +53,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
             log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducedFormat), args: [unitName, placeName]);
             log.SetLocation(y: productionPlace.HexY, x: productionPlace.HexX, level: productionPlace.HexLevel);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-            EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
+            EventLogbook logbook = strategicMap.Players[log.Player].EventLogbook;
             logbook.AddEvent(log);
         }
 
@@ -68,13 +68,13 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
         ProductionPlaceEventLog log = new(null, holder: CreationHolder());
         StrategicMap strategicMap = Engine.StrategicMap;
         log.Player = productionPlace.Player;
-        UnitProduction? unitProduction = UnitProductions.GetItem(Settings.UnitProductionIndex);
-        string unitName = Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).GetUnitName();
+        UnitProduction? unitProduction = UnitProductions[Settings.UnitProductionIndex];
+        string unitName = Engine.GamePack.UnitResources[unitProduction.UnitIndex].GetUnitName();
         string placeName = ProductionPlace.GetName();
         log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.InstalledFormat), args: [unitName, placeName]);
         log.SetLocation(y: productionPlace.HexY, x: productionPlace.HexX, level: productionPlace.HexLevel);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
-        EventLogbook logbook = strategicMap.Players.GetPlayers(log.Player).EventLogbook;
+        EventLogbook logbook = strategicMap.Players[log.Player].EventLogbook;
         logbook.AddEvent(log);
     }
 
@@ -102,8 +102,8 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
     {
         if (ProductionPlace.MagicSphere != Magic.MagicSphere.None)
         {
-            UnitProduction? unitProduction = UnitProductions.GetItem(index);
-            return Engine.GamePack.UnitResources.GetUnitResource(unitProduction.UnitIndex).Level * 5;
+            UnitProduction? unitProduction = UnitProductions[index];
+            return Engine.GamePack.UnitResources[unitProduction.UnitIndex].Level * 5;
         }
         else
         {
@@ -114,8 +114,8 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
     // PrdPlace.pas:121
     public override int UnitProductionTime(int index)
     {
-        index = UnitProductions.GetItem(index).UnitIndex;
-        int result = Engine.GamePack.UnitResources.GetUnitResource(index).Level * 2;
+        index = UnitProductions[index].UnitIndex;
+        int result = Engine.GamePack.UnitResources[index].Level * 2;
         if (ProductionPlace.MagicSphere != Magic.MagicSphere.None)
         {
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(ProductionPlace.Player);
@@ -124,7 +124,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
             {
                 MagicSphere magicSphere = ProductionPlace.MagicSphere;
                 // Every player above the independents has a leader.
-                picks = Engine.StrategicMap.Players.GetPlayers(playerNumber).Leader!.GetSpherePicks(magicSphere);
+                picks = Engine.StrategicMap.Players[playerNumber].Leader!.GetSpherePicks(magicSphere);
             }
             else
             {

@@ -65,7 +65,7 @@ public sealed class MeleeRound(EngineObject creator)
     }
 
     // AoWAb.PAS:1513
-    public Strike GetMeleeStrike(int index) => _strikes[index];
+    public Strike this[int index] => _strikes[index];
 
     // AoWAb.PAS:1518
     public void Reset()
@@ -340,7 +340,7 @@ public sealed class MeleeRound(EngineObject creator)
         _attacker = attacker;
         _defender = defender;
         AttackerDamageTypes = CombatObject.MeleeDamageTypes(attacker);
-        if (AttackerDamageTypes != DamageTypes.None && !attacker.GetLocked())
+        if (AttackerDamageTypes != DamageTypes.None && !attacker.IsLocked())
         {
             _attackerStrikes = 2;
             if (_attacker.GetAbilityEnabled(AbilityId.ExtraStrike))
@@ -354,7 +354,7 @@ public sealed class MeleeRound(EngineObject creator)
         }
 
         _defenderDamageTypes = CombatObject.MeleeDamageTypes(defender);
-        _defenderStrikes = _defenderDamageTypes != DamageTypes.None && !defender.GetLocked() ? 2 : 0;
+        _defenderStrikes = _defenderDamageTypes != DamageTypes.None && !defender.IsLocked() ? 2 : 0;
 
         CombatSideIndex side = defender.GetAbilityEnabled(AbilityId.FirstStrike) && !attacker.GetAbilityEnabled(AbilityId.FirstStrike) && _defenderStrikes != 0
             ? CombatSideIndex.Defender
@@ -374,7 +374,7 @@ public sealed class MeleeRound(EngineObject creator)
             {
                 case CombatSideIndex.Attacker:
                     // The round has strikes, so its calculation set both objects.
-                    if (!_attacker!.GetLocked())
+                    if (!_attacker!.IsLocked())
                     {
                         result = new StrikeCombatAction(null) { Holder = Creator.CreationHolder() };
                         int damage = _attacker.GetDamage();
@@ -389,7 +389,7 @@ public sealed class MeleeRound(EngineObject creator)
                     break;
                 case CombatSideIndex.Defender:
                     // The round has strikes, so its calculation set both objects.
-                    if (!_defender!.GetLocked())
+                    if (!_defender!.IsLocked())
                     {
                         result = new StrikeCombatAction(null) { Holder = Creator.CreationHolder() };
                         result.SetDefensive(true);

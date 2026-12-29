@@ -1,6 +1,7 @@
 // Translated from AoWCastUnitSpellDlg.pas.
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Spells;
@@ -61,7 +62,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
                 return;
             }
 
-            Units.Alignment alignment = Caster.TargetUnits.GetUnit(index).GetAlignment();
+            Units.Alignment alignment = Caster.TargetUnits[index].GetAlignment();
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
@@ -71,7 +72,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
             info = default;
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = Caster.TargetUnits.GetUnit(index).Show(x - 8, y - 4, lockedSurface: surface, info);
+            _ = Caster.TargetUnits[index].Show(x - 8, y - 4, lockedSurface: surface, info);
             if (((Caster.ValidSelection >>> index) & 1) == 0)
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
@@ -148,7 +149,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
                 spellRectangle.Top = SpellFrame.WinTop + TopPanel.AbsoluteTop;
                 spellRectangle.Bottom = spellRectangle.Top + SpellFrame.WinHeight;
 
-                if (spell.CastImages.GetImageSequence(10) is not null)
+                if (spell.CastImages.ItemOrNull(10) is not null)
                 {
                     _ = spell.CastImages.Show(10, spellRectangle.Left + 5, spellRectangle.Top + 15, frame: 0, lockedSurface: surface);
                 }

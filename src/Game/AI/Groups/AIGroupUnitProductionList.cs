@@ -12,7 +12,7 @@ public class AIGroupUnitProductionList(CustomNode? owner) : OwningNode(owner), I
 
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIGroupUnitProduction, so the cast never fails.
-    public AIGroupUnitProduction this[int index] => Productions[index];
+    public new AIGroupUnitProduction this[int index] => Productions[index];
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIGroupUnitProduction;
 
@@ -32,7 +32,4 @@ public class AIGroupUnitProductionList(CustomNode? owner) : OwningNode(owner), I
 
     /// <summary>The productions of this list, in their stored order.</summary>
     public AIGroupUnitProductionCollection Productions => new(this);
-
-    // AIGroup.pas:2435
-    public AIGroupUnitProduction GetUnitProductions(int index) => Productions.GetUnitProductions(index);
 }

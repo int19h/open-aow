@@ -240,7 +240,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
         }
         else
         {
-            int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface!.GetPixelFormatId(), color: MaskColor, palette: null);
+            int color2PixelInfo = PixelFormats.Color2PixelInfo(pixelFormatId: BackSurface!.ReadPixelFormatId(), color: MaskColor, palette: null);
             _ = BackSurface.BlitAreaColorKeyClipped(surface!, area: windowRectangle, WinLeft, WinTop, colorKey: color2PixelInfo);
         }
 
@@ -277,7 +277,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
             if (BackSurface is not null)
             {
                 // The caller passes the surface that it draws on.
-                if (BackSurface.GetPixelFormatId() != surface!.GetPixelFormatId())
+                if (BackSurface.ReadPixelFormatId() != surface!.ReadPixelFormatId())
                 {
                     BackSurface = null;
                 }
@@ -285,7 +285,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
 
             if (BackSurface is null)
             {
-                PixelFormat pixelFormatId = surface!.GetPixelFormatId();
+                PixelFormat pixelFormatId = surface!.ReadPixelFormatId();
                 BackSurface = new DataSurface(WinWidth, WinHeight, pixelFormatId, palette: null);
                 if (Masked)
                 {

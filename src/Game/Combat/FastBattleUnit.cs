@@ -45,10 +45,9 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
             AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
             AbilityDamageValues values = default;
             int abilityValue;
-            Ability? ability;
             for (int i = abilities.Count - 1; i >= 0; i--)
             {
-                ability = abilities.GetAbility(i);
+                Ability ability = abilities[i]!;
                 if (troop.GetAbilityEnabled(ability.AbilityId))
                 {
                     values = ability.FastBattleGetDamageValues(this, defender: target, wallSituation: WallSituation.None, damageValues: values);
@@ -75,7 +74,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
 
             if (troop.GetAbilityEnabled(AbilityId.SpellCasting))
             {
-                ability = Engine.GamePack.AbilityControl[AbilityId.SpellCasting];
+                Ability ability = Engine.GamePack.AbilityControl[AbilityId.SpellCasting];
                 values = ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: values);
                 if (values.SourceDamage > 0)
                 {
@@ -122,7 +121,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
-            Ability? ability = abilities.GetAbility(i);
+            Ability ability = abilities[i]!;
             if (troop.GetAbilityEnabled(ability.AbilityId))
             {
                 values = ability.FastBattleGetDamageValues(this, defender: target, wallSituation: wall, damageValues: values);
@@ -344,7 +343,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         {
             if (moveCost == 2)
             {
-                if (CombatValue == 0 && IncomingCombatValue != 0 && Side == CombatSideIndex.Attacker && !GetLocked())
+                if (CombatValue == 0 && IncomingCombatValue != 0 && Side == CombatSideIndex.Attacker && !IsLocked())
                 {
                     FleeCombatAction action = new(null) { Holder = CreationHolder(), ObjectId = Id };
                     Combat.ExecuteCombatAction(action);
@@ -371,7 +370,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         {
             byte position = Position;
             // The position names the party of the unit. A party behind a wall has the wall in the battle.
-            return (position & 0xF) <= 7 && position >>> 4 <= 7 && Combat.CombatData.Parties.GetParty((byte)(position >>> 4))!.Wall != 0 && !Combat.CombatData.Wall!.Status.Contains(CombatObjectStatuses.Destroyed);
+            return (position & 0xF) <= 7 && position >>> 4 <= 7 && Combat.CombatData.Parties[(byte)(position >>> 4)]!.Wall != 0 && !Combat.CombatData.Wall!.Status.Contains(CombatObjectStatuses.Destroyed);
         }
 
         return false;

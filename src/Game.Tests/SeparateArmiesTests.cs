@@ -38,7 +38,7 @@ public sealed class SeparateArmiesTests
             MapField field = map.MapContainer.GetField(1, 1, level: 0);
             ArmyHexSprite first = Place(field);
             ArmyHexSprite second = Place(field);
-            ArmyHexSprite shown = field.GetArmyHexSprite() ?? throw new InvalidOperationException("The hex has no army.");
+            ArmyHexSprite shown = field.FindArmyHexSprite() ?? throw new InvalidOperationException("The hex has no army.");
             ArmyHexSprite resting = ReferenceEquals(shown, first) ? second : first;
             RememberStoredMove(shown.Army);
 

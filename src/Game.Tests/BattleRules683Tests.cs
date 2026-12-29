@@ -740,7 +740,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         return path;
     }
 
-    private static List<TacticalBattleUnit> Units(CombatMap map) => [.. Enumerable.Range(0, count: map.Combat.CombatData.Count).Select(map.Combat.CombatData.GetObjects).OfType<TacticalBattleUnit>().Where(static unit => unit.UnitHexSpriteOrNull is not null)];
+    private static List<TacticalBattleUnit> Units(CombatMap map) => [.. Enumerable.Range(0, count: map.Combat.CombatData.Count).Select(index => map.Combat.CombatData[index]).OfType<TacticalBattleUnit>().Where(static unit => unit.UnitHexSpriteOrNull is not null)];
 
     private static TacticalBattleUnit Find(CombatMap map, string name) => Units(map).Single(unit => unit.IsEnabled && unit.Troop.GetName() == name);
 
@@ -805,7 +805,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         {
             EndTurn(map);
             EndTurnUntil(map, player: unit.CombatPlayer);
-            if (count == TurnLimit || !unit.GetLocked())
+            if (count == TurnLimit || !unit.IsLocked())
             {
                 return count;
             }
@@ -831,7 +831,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             Execute(map, action: entangle);
         }
 
-        Assert.True(target.GetLocked());
+        Assert.True(target.IsLocked());
     }
 
     private static void Command(CombatMap map, AbilityId ability, TacticalBattleUnit source, TacticalBattleUnit target)
@@ -910,14 +910,14 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
     private static void PlaceAlly(StrategicMap map, Unit troop)
     {
         PlayerId third = PlayerId.Player3;
-        map.Players.GetPlayers(third).Status = PlayerStatus.Playing;
+        map.Players[third].Status = PlayerStatus.Playing;
         map.Players.SetDiplomaticRelation(third, otherPlayer: PlayerId.Player2, relation: DiplomaticRelation.Alliance);
         map.Players.SetDiplomaticRelation(third, otherPlayer: PlayerId.Player1, relation: DiplomaticRelation.War);
         ArmyHexSprite sprite = new(null) { Holder = map.Engine };
         sprite.Army.SetPlayer(third);
         Assert.True(sprite.Army.AddUnit(troop));
         troop.MovePoints = troop.Moves;
-        foreach (City city in map.Players.GetPlayers(PlayerId.Player2).Structures.OfType<City>().Where(static city => city.Owner?.GetArmyHexSprite() is { } army && army.Army.Units.Count == 1 && city.WallType == (int)WallType.Wood))
+        foreach (City city in map.Players[PlayerId.Player2].Structures.OfType<City>().Where(static city => city.Owner?.FindArmyHexSprite() is { } army && army.Army.Units.Count == 1 && city.WallType == (int)WallType.Wood))
         {
             List<MapField> neighbours = [];
             for (int direction = 1; direction <= 6; direction++)
@@ -926,7 +926,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 neighbours.Add(map.MapContainer.GetField(x, y, city.MapCoordinate.MapLevel));
             }
 
-            if (neighbours.Exists(static field => field.GetArmyHexSprite()?.Army.Player == PlayerId.Player1) && neighbours.Exists(field => map.PlaceHex(sprite, field.HexX, field.HexY, mapLevel: city.MapCoordinate.MapLevel)))
+            if (neighbours.Exists(static field => field.FindArmyHexSprite()?.Army.Player == PlayerId.Player1) && neighbours.Exists(field => map.PlaceHex(sprite, field.HexX, field.HexY, mapLevel: city.MapCoordinate.MapLevel)))
             {
                 return;
             }

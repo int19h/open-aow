@@ -42,7 +42,7 @@ public sealed class SeatedFogLoadTests
         EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded.Map, progress: null, classTable: "game");
         loaded.Map.ExplorationEnabled = false;
         Assert.Equal(PlayerId.Player1, loaded.Map.SeatedPlayer);
-        ArmyHexSprite loadedSprite = loaded.Field(8, 8).GetArmyHexSprite()
+        ArmyHexSprite loadedSprite = loaded.Field(8, 8).FindArmyHexSprite()
             ?? throw new InvalidOperationException("The loaded field has no army.");
         Army loadedArmy = loadedSprite.Army ?? throw new InvalidOperationException("The loaded sprite has no army.");
         Assert.Equal(PlayerId.Player2, loadedArmy.Player);
@@ -79,7 +79,7 @@ public sealed class SeatedFogLoadTests
         using FogMap loaded = new();
         EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded.Map, progress: null, classTable: "game");
         loaded.Map.ExplorationEnabled = false;
-        Army loadedArmy = (loaded.Field(8, 8).GetArmyHexSprite()
+        Army loadedArmy = (loaded.Field(8, 8).FindArmyHexSprite()
             ?? throw new InvalidOperationException("The loaded field has no army.")).Army
             ?? throw new InvalidOperationException("The loaded sprite has no army.");
         // The image does not carry the activated bit. Activation sets it while the seat is still Player1.
@@ -110,7 +110,7 @@ public sealed class SeatedFogLoadTests
         using FogMap loaded = new();
         EngineFixture.Engine.ReadObjectImage(image, objectValue: loaded.Map, progress: null, classTable: "game");
         loaded.Map.ExplorationEnabled = false;
-        Army loadedArmy = (loaded.Field(8, 8).GetArmyHexSprite()
+        Army loadedArmy = (loaded.Field(8, 8).FindArmyHexSprite()
             ?? throw new InvalidOperationException("The loaded field has no army.")).Army
             ?? throw new InvalidOperationException("The loaded sprite has no army.");
         loadedArmy.Status |= ArmyStatuses.Activated;
@@ -238,8 +238,8 @@ public sealed class SeatedFogLoadTests
             container.LevelCount = 1;
             Map.MapContainer = container;
             IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
-            Player first = Map.Players.GetPlayers(1) ?? throw new InvalidOperationException("Player 1 is missing.");
-            Player second = Map.Players.GetPlayers(2) ?? throw new InvalidOperationException("Player 2 is missing.");
+            Player first = Map.Players.FindPlayer(1) ?? throw new InvalidOperationException("Player 1 is missing.");
+            Player second = Map.Players.FindPlayer(2) ?? throw new InvalidOperationException("Player 2 is missing.");
             first.PlayerType = PlayerType.Cpu1;
             first.Status = PlayerStatus.Playing;
             second.PlayerType = PlayerType.Human;
@@ -248,7 +248,7 @@ public sealed class SeatedFogLoadTests
             communication.Setup(Map.Players.Count);
             for (int i = 0; i < Map.Players.Count; i++)
             {
-                Player? seated = Map.Players.GetPlayers(i);
+                Player? seated = Map.Players[i];
                 communication.SetConnectionMode(
                     mode: seated?.PlayerType == PlayerType.Human ? ConnectionMode.Local : ConnectionMode.Global,
                     index: PlayerId.FromInt32(i));

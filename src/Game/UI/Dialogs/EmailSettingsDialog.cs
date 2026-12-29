@@ -16,9 +16,9 @@ public sealed partial class EmailSettingsDialog(UIContext ui) : UIModule(ui)
     // AoWEmailSettingsDlg.pas:49
     public void OKBtnClick()
     {
-        UI.Engine.Registry.SetLocalEmailAddress(LocalEmailAddressEdit.Text);
-        UI.Engine.Registry.SetSmtpServer(SmtpServerEdit.Text);
-        UI.Engine.Registry.SetAttachmentDirectory(AttachmentDirectoryEdit.Text);
+        UI.Engine.Registry.WriteLocalEmailAddress(LocalEmailAddressEdit.Text);
+        UI.Engine.Registry.WriteSmtpServer(SmtpServerEdit.Text);
+        UI.Engine.Registry.WriteAttachmentDirectory(AttachmentDirectoryEdit.Text);
         Window.Visible = false;
     }
 
@@ -36,11 +36,11 @@ public sealed partial class EmailSettingsDialog(UIContext ui) : UIModule(ui)
 
     internal static void ShowEmailSettings(EmailSettingsDialog dialog)
     {
-        string localEmailAddress = dialog.UI.Engine.Registry.GetLocalEmailAddress();
+        string localEmailAddress = dialog.UI.Engine.Registry.ReadLocalEmailAddress();
         dialog.LocalEmailAddressEdit.Text = localEmailAddress;
-        string smtpServer = dialog.UI.Engine.Registry.GetSmtpServer();
+        string smtpServer = dialog.UI.Engine.Registry.ReadSmtpServer();
         dialog.SmtpServerEdit.Text = smtpServer;
-        string attachmentDirectory = dialog.UI.Engine.Registry.GetAttachmentDirectory();
+        string attachmentDirectory = dialog.UI.Engine.Registry.ReadAttachmentDirectory();
         dialog.AttachmentDirectoryEdit.Text = attachmentDirectory;
         dialog.Window.Visible = true;
     }

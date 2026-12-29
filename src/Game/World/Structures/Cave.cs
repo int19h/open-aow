@@ -1,18 +1,16 @@
 // Translated from Cave.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
-
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-
 using Aow.Rtl;
 using Aow.Rtl.Host;
 
@@ -108,7 +106,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             CaveEntrance.Down => HexLevel + 1,
             CaveEntrance.Idle or _ => null,
         };
-        return level is { } index && index >= 0 && index < container.LevelCount ? container.GetMapLevel(index) : null;
+        return level is { } index && index >= 0 && index < container.LevelCount ? container[index] : null;
     }
 
     // Cave.pas:279
@@ -210,7 +208,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     public override LibraryImage? GetTopBorderImage()
     {
         return Entrance == CaveEntrance.Up
-            ? base.Resource.ImageSequenceList is not null && base.Resource.ImageSequenceList.GetImageSequence(33) is not null
+            ? base.Resource.ImageSequenceList is not null && base.Resource.ImageSequenceList.ItemOrNull(33) is not null
                 ? base.Resource.ImageSequenceList.ImageSequences[33].GetPreviewImage()
                 : null
             : base.GetTopBorderImage();
@@ -220,7 +218,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     public override LibraryImage? GetMiddleBorderImage()
     {
         return Entrance == CaveEntrance.Up
-            ? base.Resource.ImageSequenceList is not null && base.Resource.ImageSequenceList.GetImageSequence(34) is not null
+            ? base.Resource.ImageSequenceList is not null && base.Resource.ImageSequenceList.ItemOrNull(34) is not null
                 ? base.Resource.ImageSequenceList.ImageSequences[34].GetPreviewImage()
                 : null
             : base.GetMiddleBorderImage();
@@ -230,7 +228,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     public override LibraryImage? GetBottomBorderImage()
     {
         return Entrance == CaveEntrance.Up
-            ? base.Resource.ImageSequenceList is not null && base.Resource.ImageSequenceList.GetImageSequence(35) is not null
+            ? base.Resource.ImageSequenceList is not null && base.Resource.ImageSequenceList.ItemOrNull(35) is not null
                 ? base.Resource.ImageSequenceList.ImageSequences[35].GetPreviewImage()
                 : null
             : base.GetBottomBorderImage();
@@ -273,7 +271,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         int result = 0;
         for (int unitIndex = 0, last = units.Count - 1; unitIndex <= last; unitIndex++)
         {
-            Troop? troop = units.GetUnit(unitIndex);
+            Troop? troop = units[unitIndex];
             if (troop.MovePointCost(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()) <= troop.MovePoints)
             {
                 result = (result + (1 << unitIndex)).TruncateToByte();
@@ -286,14 +284,14 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     // Cave.pas:317
     public bool CanEnter(PlayerId? player)
     {
-        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
         return armyHexSprite is not null && player == armyHexSprite.Army.Player && CanEnterSelection(armyHexSprite.Army.Units) != 0;
     }
 
     // Cave.pas:325
     public bool Enter()
     {
-        ArmyHexSprite? armyHexSprite = Owner.GetArmyHexSprite();
+        ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
         bool result;
         if (armyHexSprite is not null && CanEnter(armyHexSprite.Army.Player))
         {
@@ -331,7 +329,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             {
                 if (PlayerIdExtensions.ToOriginal(field.GetPlayer()) > -1 && field.GetPlayer() != armyHexSprite.Army.Player)
                 {
-                    if (!Engine.StrategicMap.Players.GetPlayers(armyHexSprite.Army.Player).IsBusy)
+                    if (!Engine.StrategicMap.Players[armyHexSprite.Army.Player].IsBusy)
                     {
                         // { Original passes action before mode. }
                         TokenEvent? eventValue = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, selection, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
@@ -367,7 +365,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
                 if (armyHexSprite.Army.Player == Engine.StrategicMap.SeatedPlayer)
                 {
                     sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
-                    Player? playerPlayerRace = Engine.StrategicMap.Players.GetPlayers(player);
+                    Player? playerPlayerRace = Engine.StrategicMap.Players[player];
                     string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[playerPlayerRace.RequiredRace]);
                     string messageText = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.NoWarDeclaredFormat), args: [raceNamesPlural]);
                     Engine.StrategicMap.ShowMessage(messageText);
@@ -390,7 +388,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         if (CanEnter(player))
         {
             // CanEnter has found the army.
-            ArmyHexSprite armyHexSprite = Owner.GetArmyHexSprite()!;
+            ArmyHexSprite armyHexSprite = Owner.FindArmyHexSprite()!;
             if (CanEnterSelection(armyHexSprite.Army.Units) != armyHexSprite.Army.ValidateSelection(255))
             {
                 EnterCaveEventLog log = new(null, holder: CreationHolder()) { Cave = this };

@@ -11,14 +11,11 @@ public class AIMoveExecutorUnitList(CustomNode? owner) : OwningNode(owner), IChi
 {
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIMoveExecutorUnit.
-    public AIMoveExecutorUnit this[int index] => GetChild<AIMoveExecutorUnit>(index);
+    public new AIMoveExecutorUnit this[int index] => GetChild<AIMoveExecutorUnit>(index);
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIMoveExecutorUnit;
 
     int IChildSink<AIMoveExecutorUnit>.AddChild(AIMoveExecutorUnit child) => AddChild(child);
-
-    // AIGroup.pas:4328
-    public AIMoveExecutorUnit GetUnits(int index) => this[index];
 
     // AIGroup.pas:4344
     public int IndexOfUnit(Troop? troop) => this.FindLastIndex(unit => unit.Troop == troop);
@@ -60,7 +57,7 @@ public class AIMoveExecutorUnitList(CustomNode? owner) : OwningNode(owner), IChi
         {
             if ((selection & 1) != 0)
             {
-                if (this[i].Troop.GetTransporter())
+                if (this[i].Troop.IsTransporter())
                 {
                     return this[i];
                 }

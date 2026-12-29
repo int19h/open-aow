@@ -66,7 +66,7 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
 
             int x = (unitRectangle.Right + unitRectangle.Left) / 2;
             int y = (unitRectangle.Top + unitRectangle.Bottom) / 2;
-            Units.Alignment alignment = ArmyInfo.ArmyView.Units.GetUnit(index).GetAlignment();
+            Units.Alignment alignment = ArmyInfo.ArmyView.Units[index].GetAlignment();
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
@@ -76,7 +76,7 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
             info = default;
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = ArmyInfo.ArmyView.Units.GetUnit(index).Show(x - 33, y - 35, lockedSurface: surface, info);
+            _ = ArmyInfo.ArmyView.Units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
             if (((ArmyInfo.Selection >>> index) & 1) == 0)
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
@@ -134,7 +134,7 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
         int count = ArmyInfo.ArmyView.Units.Count;
         if (slot < count)
         {
-            Troop? troop = ArmyInfo.ArmyView.Units.GetUnit(slot);
+            Troop? troop = ArmyInfo.ArmyView.Units.GetUnitOrNull(slot);
             UI.General.SelectedUnit = troop;
             if (button == MouseButton.Left)
             {

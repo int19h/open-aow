@@ -34,7 +34,7 @@ public sealed partial class DataSurface : Surface
     public DataSurface(Surface surface, Rect? rectangle) => CaptureSurface(surface, rectangle);
 
     // GFXE.pas:12410
-    public override PixelFormat GetPixelFormatId() => _pixelFormatId;
+    public override PixelFormat ReadPixelFormatId() => _pixelFormatId;
 
     // GFXE.pas:12415
     public override int Width => _width;

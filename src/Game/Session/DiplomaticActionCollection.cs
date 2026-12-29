@@ -31,9 +31,6 @@ public readonly struct DiplomaticActionCollection : IReadOnlyList<DiplomaticActi
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // Diplomacy.pas:1097
-    public DiplomaticAction GetDiplomaticActions(int index) => this[index];
-
     // Diplomacy.pas:1100
     public DiplomaticAction? FindLastAction(int kind, DiplomaticActionReaction reaction, int sourcePlayerNumber, int targetPlayerNumber, PlayerId? other) => this.FindLast(action => action.Proposal.ToFields().Kind == kind && action.Reaction == reaction && (sourcePlayerNumber == PlayerIdExtensions.ToOriginal(action.Source) || sourcePlayerNumber == -1) && (PlayerIdExtensions.ToOriginal(action.Target) == targetPlayerNumber || targetPlayerNumber == -1) && (action.OtherPlayer == other || other is null));
 

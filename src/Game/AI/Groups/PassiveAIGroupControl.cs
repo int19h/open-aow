@@ -22,11 +22,11 @@ public class PassiveAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                 _ = selector.Execute(Group, location.X, location.Y, mapLevel: location.MapLevel, units: null);
                 if (selector.Defenders.Count != Group.Units.Count && Group.Player != PlayerId.Independent)
                 {
-                    GroupBehavior randomGroupBehavior = Engine.StrategicMap.Players.GetPlayers(Group.Player).AIControl.GetRandomGroupBehavior();
+                    GroupBehavior randomGroupBehavior = Engine.StrategicMap.Players[Group.Player].AIControl.RollGroupBehavior();
                     AIGroup group = Engine.StrategicMap.AIGroupManager.CreateGroup(Group.Player, relation: Group.IndependentRelation, behavior: randomGroupBehavior);
                     for (int i = Group.Units.Count - 1; i >= 0; i--)
                     {
-                        Troop? troop = Group.Units.GetUnit(i);
+                        Troop? troop = Group.Units[i];
                         if (selector.Defenders.IndexOf(troop) == -1)
                         {
                             _ = group.AddUnit(troop);
@@ -58,11 +58,11 @@ public class PassiveAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     // MainAG.pas:176
     public void CombinePassiveGroups()
     {
-        Player? player = Engine.StrategicMap.Players.GetPlayers(Group.Player);
+        Player? player = Engine.StrategicMap.Players[Group.Player];
         MapCoordinate location = Group.GetLocation();
         for (int i = player.AIGroups.Count - 1; i >= 0; i--)
         {
-            AIGroup group = player.AIGroups.GetGroups(i);
+            AIGroup group = player.AIGroups[i];
             if (Group.GroupId != group.GroupId && group.EngineClass.ClassId == PassiveAIGroup.ClassId && Group.IndependentRelation == group.IndependentRelation)
             {
                 MapCoordinate otherLocation = group.GetLocation();

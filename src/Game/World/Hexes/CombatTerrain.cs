@@ -1,12 +1,11 @@
 // Translated from CombatTerrain.pas.
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
-
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
-
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
@@ -184,7 +183,7 @@ public class CombatTerrain(CustomNode? owner) : TerrainMapObject(owner), ICombat
     public void CreateShadow()
     {
         // The combat terrain resources of the game set all have image sequences.
-        if (base.Resource.ImageSequenceList!.GetImageSequence(40) is not null)
+        if (base.Resource.ImageSequenceList!.ItemOrNull(40) is not null)
         {
             if (_shadow is not null)
             {

@@ -141,7 +141,7 @@ public sealed class OwnershipUnionTests
             Assert.Same(map, container.Map);
             Assert.Same(container, level.Owner);
             Assert.Same(level, container[0]);
-            Assert.Same(level, container.GetMapLevel(0));
+            Assert.Same(level, container[0]);
             Assert.Same(map, map.Selection.Owner);
             Assert.Same(map, map.DynamicFixedVisibleHexSprite.Owner);
             IOwned<MapContainer> owned = level;

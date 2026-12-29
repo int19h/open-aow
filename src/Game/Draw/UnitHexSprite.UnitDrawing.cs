@@ -1,9 +1,7 @@
+using Aow.Engine.Collections;
 using Aow.Game.Draw.Images;
-
 using Aow.Game.Host;
-
 using Aow.Game.World.Map;
-
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.DelphiRounding;
 
@@ -84,8 +82,8 @@ public partial class UnitHexSprite
         }
 
         ImageSequence? sequence = Direction == 0
-            ? UnitGraphicsResource.Sequences.GetImageSequence(27)
-            : UnitGraphicsResource.Sequences.GetImageSequence(Direction + 23);
+            ? UnitGraphicsResource.Sequences.ItemOrNull(27)
+            : UnitGraphicsResource.Sequences.ItemOrNull(Direction + 23);
 
         GameEngine engine = Engine;
         while (sequence is not null)

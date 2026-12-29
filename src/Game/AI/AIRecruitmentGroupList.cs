@@ -13,7 +13,7 @@ public class AIRecruitmentGroupList(CustomNode? owner) : OwningNode(owner), IChi
 
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only an AIRecruitmentGroup, so the cast never fails.
-    public AIRecruitmentGroup this[int index] => Groups[index];
+    public new AIRecruitmentGroup this[int index] => Groups[index];
 
     protected sealed override bool AcceptsChild(EngineObject child) => child is AIRecruitmentGroup;
 
@@ -42,9 +42,6 @@ public class AIRecruitmentGroupList(CustomNode? owner) : OwningNode(owner), IChi
 
     /// <summary>The recruitment groups of this list, in their stored order.</summary>
     public AIRecruitmentGroupCollection Groups => new(this);
-
-    // AIGroup.pas:800
-    public AIRecruitmentGroup GetRecruitmentGroups(int index) => Groups.GetRecruitmentGroups(index);
 
     // AIGroup.pas:834
     public void Add(AIRecruitmentGroup group) => AddChild(group);

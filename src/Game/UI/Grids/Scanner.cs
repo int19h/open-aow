@@ -473,7 +473,7 @@ public sealed class Scanner(Component owner) : Control(owner)
         _map = value;
         if (_map is not null)
         {
-            Level = _map.MapContainer.GetMapLevel(0);
+            Level = _map.MapContainer[0];
             _engine = _map.Engine;
             if (_engine.StrategicMap.CombatMap is not null)
             {

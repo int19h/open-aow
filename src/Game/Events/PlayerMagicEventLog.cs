@@ -66,8 +66,8 @@ public partial class PlayerMagicEventLog(CustomNode? owner, EngineObject holder)
         {
             EventMode.OutOfMana => trigger == ExecuteTrigger.User,
             EventMode.SpellResearched => trigger == ExecuteTrigger.User || (Engine.StrategicMap.PlayMode == PlayMode.Turn
-                                    ? Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.SpellResearched)
-                                    : Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.SpellResearched)),
+                                    ? Engine.Registry.ReadClassicWindowPopupEvents().Contains(WindowPopupEvents.SpellResearched)
+                                    : Engine.Registry.ReadSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.SpellResearched)),
             EventMode.StartResearch => true,
             _ => false,
         };

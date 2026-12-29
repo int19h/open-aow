@@ -52,7 +52,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
                 return;
             }
 
-            Units.Alignment alignment = Event.Units.GetUnit(index).GetAlignment();
+            Units.Alignment alignment = Event.Units[index].GetAlignment();
             LibraryImage? image;
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
@@ -64,7 +64,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             info = default;
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = Event.Units.GetUnit(index).Show(x - 8, y - 5, lockedSurface, info);
+            _ = Event.Units[index].Show(x - 8, y - 5, lockedSurface, info);
             if (((Event.Selectable >>> index) & 1) == 0)
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);

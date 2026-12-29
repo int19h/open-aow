@@ -47,7 +47,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
             if (data.Players.GetPlayers(data.AttackerPlayer).Player != PlayerId.Independent)
             {
                 CombatPlayer attackingCombatPlayer = data.Players.GetPlayers(data.AttackerPlayer);
-                Player? attackingPlayer = Engine.StrategicMap.Players.GetPlayers(attackingCombatPlayer.Player);
+                Player? attackingPlayer = Engine.StrategicMap.Players[attackingCombatPlayer.Player];
                 return AbilityRules.RaceColors[attackingPlayer.RequiredRace];
             }
             else
@@ -66,7 +66,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
             if (data.Players.GetPlayers(data.AttackerPlayer).Player != PlayerId.Independent)
             {
                 CombatPlayer attackingCombatPlayer = data.Players.GetPlayers(data.AttackerPlayer);
-                return Engine.StrategicMap.Players.GetPlayers(attackingCombatPlayer.Player).PlayerRace;
+                return Engine.StrategicMap.Players[attackingCombatPlayer.Player].PlayerRace;
             }
             else
             {
@@ -87,7 +87,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
             if (data.Players.GetPlayers(data.DefenderPlayer).Player != PlayerId.Independent)
             {
                 CombatPlayer defendingCombatPlayer = data.Players.GetPlayers(data.DefenderPlayer);
-                return Engine.StrategicMap.Players.GetPlayers(defendingCombatPlayer.Player).PlayerRace;
+                return Engine.StrategicMap.Players[defendingCombatPlayer.Player].PlayerRace;
             }
             else
             {
@@ -116,8 +116,8 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
                     StrategicMap strategicMap = Engine.StrategicMap;
                     showCombat = data.Players.GetPlayers(data.AttackerPlayer).Player == strategicMap.SeatedPlayer;
                     showCombat = showCombat || (strategicMap.RequestCombatType && strategicMap.ConnectionType == PlayerConnectionType.Email && Logbook.InitialData.Players.GetPlayers(Logbook.InitialData.DefenderPlayer).Player == strategicMap.SeatedPlayer);
-                    showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Turn && Engine.Registry.GetClassicWindowPopupEvents().Contains(WindowPopupEvents.Combat));
-                    showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.GetSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Combat));
+                    showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Turn && Engine.Registry.ReadClassicWindowPopupEvents().Contains(WindowPopupEvents.Combat));
+                    showCombat = showCombat || (trigger == ExecuteTrigger.Event && strategicMap.PlayMode == PlayMode.Simultaneous && Engine.Registry.ReadSimultaneousWindowPopupEvents().Contains(WindowPopupEvents.Combat));
                     // The original reads a result of the logbook that nothing sets, so it never refuses (deviations.md section 223).
                     showCombat = showCombat && (GateSwitches.EmulateOriginalBugs || Logbook.FinalData.CombatResult != (int)CombatResult.NoDefenders);
                 }

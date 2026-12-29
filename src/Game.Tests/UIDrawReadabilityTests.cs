@@ -87,18 +87,18 @@ public sealed class UIDrawReadabilityTests
     public void FastMovementKeepsTheReducedStepCount()
     {
         GameEngine engine = EngineFixture.Engine;
-        GameSettings.MovementSpeed previous = engine.Registry.GetMovementSpeed();
+        GameSettings.MovementSpeed previous = engine.Registry.ReadMovementSpeed();
         try
         {
             using UnitGraphicsResource graphics = new(null) { Holder = engine, MoveAnimationSpeed = 0 };
             TacticalBattleUnitHexSprite sprite = new(null) { Holder = engine, UnitGraphicsResource = graphics };
             try
             {
-                engine.Registry.SetMovementSpeed(GameSettings.MovementSpeed.Fast);
+                engine.Registry.WriteMovementSpeed(GameSettings.MovementSpeed.Fast);
                 Assert.Equal(8, sprite.GetMoveSteps());
-                engine.Registry.SetMovementSpeed(GameSettings.MovementSpeed.Turbo);
+                engine.Registry.WriteMovementSpeed(GameSettings.MovementSpeed.Turbo);
                 Assert.Equal(2, sprite.GetMoveSteps());
-                engine.Registry.SetMovementSpeed(GameSettings.MovementSpeed.Normal);
+                engine.Registry.WriteMovementSpeed(GameSettings.MovementSpeed.Normal);
                 Assert.Equal(12, sprite.GetMoveSteps());
             }
             finally
@@ -111,7 +111,7 @@ public sealed class UIDrawReadabilityTests
         }
         finally
         {
-            engine.Registry.SetMovementSpeed(previous);
+            engine.Registry.WriteMovementSpeed(previous);
         }
     }
 

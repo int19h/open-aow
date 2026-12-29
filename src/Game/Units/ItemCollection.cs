@@ -42,9 +42,6 @@ public readonly struct ItemCollection : IReadOnlyList<Item>
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    // Army.PAS:4587
-    public Item? GetItem(int index) => index >= 0 && index < Count ? this[index] : null;
-
     // Army.PAS:4570
     public Item? FindItem(int itemId) => this.FirstOrDefault(item => item is not null && itemId == item.ItemId);
 
