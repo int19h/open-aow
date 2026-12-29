@@ -416,27 +416,32 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
     // FindLastIndex keeps the backward walk. A static predicate allocates nothing.
     public bool TransportDone() => Executor.Units.FindLastIndex(static unit => unit.TransportStatus is not (>= AIMoveExecutorTransportStatus.Arriving and <= AIMoveExecutorTransportStatus.Done)) < 0;
 
-    // AIGroup.pas:5553
-    public void DumpTransportUnits(AIMoveExecutorArmy army)
+    /// <summary>The transporting units and the others among the first eight entries.</summary>
+    internal static (TroopSelection Transporting, TroopSelection Others) SplitTransportingUnits(AIMoveExecutorArmy army)
     {
         List<Troop> transporting = [];
         List<Troop> others = [];
-        int index = 0;
-        int last = army.Count - 1;
-        for (; index <= last; index += 1)
+        for (int i = 0; i < army.Count; i++)
         {
-            if (army[index].Troop.IsTransporting())
+            if (army[i].Troop.IsTransporting())
             {
-                transporting.Add(army[index].Troop);
+                transporting.Add(army[i].Troop);
             }
             else
             {
-                others.Add(army[index].Troop);
+                others.Add(army[i].Troop);
             }
         }
 
-        TroopSelection transportingSelection = TroopSelection.Of(army.Select(unit => unit.Troop).ToArray(), selected: transporting);
-        TroopSelection othersSelection = TroopSelection.Of(army.Select(unit => unit.Troop).ToArray(), selected: others);
+        TroopSelection allUnits = army.AllUnits();
+        return (TroopSelection.Of(allUnits, selected: transporting), TroopSelection.Of(allUnits, selected: others));
+    }
+
+    // AIGroup.pas:5553
+    public void DumpTransportUnits(AIMoveExecutorArmy army)
+    {
+        (TroopSelection transportingSelection, TroopSelection othersSelection) = SplitTransportingUnits(army);
+        int index;
         TroopSelection selection;
         ArmyHexSprite? armyHexSprite;
         MapField? field;

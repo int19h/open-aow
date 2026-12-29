@@ -58,6 +58,30 @@ public sealed class UnitSelectionPersistenceTests
     }
 
     [Fact]
+    public void AGoneSelectedUnitKeepsItsIdInTheNextSaveAndExport()
+    {
+        using UnitMapScope scope = new();
+        Unit first = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 21, Player = PlayerId.Independent });
+        Unit gone = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 22, Player = PlayerId.Independent });
+        Unit third = scope.Register(new Unit(null) { Holder = EngineFixture.Engine, UnitId = 23, Player = PlayerId.Independent });
+        using HeroJoinEventLog log = new(null, holder: EngineFixture.Engine);
+        log.UnitIds.AddRange([21, 22, 23]);
+        log.SelectUnits([22, 23]);
+        gone.UnitStatus |= UnitStatuses.Killed;
+
+        using HeroJoinEventLog loaded = new(null, holder: EngineFixture.Engine);
+        _ = Load(loaded, image: Image(log));
+        Assert.Equal([22, 23], loaded.SelectedUnits);
+        Assert.Equal(["Unit[22]", "Unit[23]"], Names(Document(loaded)));
+        Assert.Equal(Image(log), ExportedImage(loaded));
+
+        using UnitUserList listed = new(null) { Holder = EngineFixture.Engine };
+        TroopSelection selected = loaded.SelectJoinUnits(listed);
+        Assert.Equal([first, third], [.. listed.Units], comparer: ReferenceEqualityComparer.Instance);
+        Assert.Equal([third], selected.ToArray());
+    }
+
+    [Fact]
     public void ArmyInfoAllIsTheDefaultAndAFullSnapshotKeepsItsBits()
     {
         using UnitMapScope scope = new();
