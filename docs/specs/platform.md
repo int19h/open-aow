@@ -57,7 +57,7 @@ the same way and pass it on. The engine objects reach it through their owners or
 | `DisplayMouseDown`, `DisplayMouseMove`, `DisplayMouseUp`, `DisplayDblClick`, `DisplayKeyDown`, `DisplayKeyPress` | forward to `General.Manager` (`CheckMouseDown` and the others) with modal checks | called by the event pump (section 3) |
 | `DisplayResizeBackSurface`, `DisplaySurfaceDataLost`, `DisplayActivateDC`, `DisplaySwapDC` | manager size and layout reset, video mode bookkeeping | transcribed against `SdlDisplayController` |
 | `FormCloseQuery` | asks the map to exit (`ExitGame(egmTerminate)`), refuses while in combat with a confirm dialog | the window close event asks the same question |
-| `FormDestroy` | releases sound, saves the layout and every setting | the same on exit, except a run forced by `--fullscreen` or `--windowed` writes neither the mode nor the size unless the player chose a mode (section 8) |
+| `FormDestroy` | releases sound, saves the layout and every setting | the same on exit, except a run forced by `--fullscreen` or `--windowed` writes neither the mode nor the size unless the player chose a mode (section 8). The way to the background writes the same settings (section 8) |
 
 Both game hosts create their `ILoggerFactory` immediately after the process safety setup, before the
 culture check and every game startup step. `GlobalExceptionHandlers` then logs
@@ -162,6 +162,7 @@ The headless host (section 10) has no renderer and is unaffected.
 | key down | `DisplayKeyDown(Sender, Key, Shift)` with a Windows virtual key code. The game tests `VK_ESCAPE` (23 sites), the arrows, `VK_SPACE`, `VK_RETURN`, `VK_DELETE`, `VK_PRIOR`, `VK_NEXT` and `VK_F1`, `F3` to `F8`, `F11`, `F12`, and compares letter keys against `Ord('A')` style constants, so the mapping covers the full virtual key set: letters and digits from the SDL keycode (upper-cased ASCII), the rest from a table of SDL scancodes to `VK_*` values. Key repeat is delivered as the original received `WM_KEYDOWN` repeats |
 | text input | `DisplayKeyPress(Sender, Key)` with the character converted from UTF-8 to code page 1252; a character outside the code page is dropped. The control characters the VCL delivered through `WM_CHAR` are synthesized from key down: `#13` for Return, `#8` for Backspace, `#27` for Escape, `#9` for Tab |
 | window resize, focus gained or lost, close requested | `CustomDisplay.Resize` (Delphi `TCustomDisplay`), `Application.Active`, `FormCloseQuery` |
+| the application is in the background, the system ends the application | `SdlDisplayHost.Suspending`, which writes the settings (section 8). SDL does not queue these events. It calls an event watch while the system waits, and a phone can stop the process before the next pump |
 
 `ScrollMap` scrolls when the pointer is at the window edge and `Application.Active`; the host's
 focus flag is that value. Text input is enabled while the window has focus.
@@ -457,7 +458,12 @@ the original's default, which the transpiled getters supply. `AssociateMapFiles`
 by `--fullscreen` or `--windowed` applies to that run. A forced run that the player does not touch
 writes neither the mode nor the size at exit. Alt+Enter and Apply in the video options are the player
 choosing a mode, the mode already on screen included, and that run writes the mode and the size.
-A run with neither flag writes the mode and the size at exit. `Video/VSync`
+A run with neither flag writes the mode and the size at exit. The dialogs write their
+values when the player confirms them. The volumes, the sound quality, the sound switches, the window
+layout, the main window state, the multiplayer name and address, and the mode and size of the display
+wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, and so does the way to
+the background, because a phone ends an application there without an exit (`deviations.md`
+section 324). `Video/VSync`
 is the port's own setting, absent from the original: missing or nonzero means vsync on (section 3).
 
 ## 9. Message boxes, plug-ins, networking, e-mail
