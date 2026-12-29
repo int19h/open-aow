@@ -1337,22 +1337,28 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     // A phone stops the process in the background, often before the next pump. SDL therefore calls the
     // watches in place of the queue for these events. SDL sends them from the thread that pumps, so the
     // game is inside a call into SDL here and never in the middle of a write to the settings. An event
-    // from another thread has no such promise, and nothing runs for it.
+    // from another thread has no such promise, so nothing is saved for it and the log says so.
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static SDLBool WatchEvent(nint user, SDL_Event* sdlEvent)
     {
         if ((SDL_EventType)sdlEvent->type is SDL_EVENT_DID_ENTER_BACKGROUND or SDL_EVENT_TERMINATING
-            && GCHandle.FromIntPtr(user).Target is SdlDisplayHost host
-            && host._thread == Environment.CurrentManagedThreadId)
+            && GCHandle.FromIntPtr(user).Target is SdlDisplayHost host)
         {
-            try
+            if (host._thread == Environment.CurrentManagedThreadId)
             {
-                host.Suspending?.Invoke();
+                try
+                {
+                    host.Suspending?.Invoke();
+                }
+                catch (Exception error)
+                {
+                    // No message box: the player is not looking, and an exception cannot cross SDL.
+                    LogOnly(error, location: "SdlDisplayHost.Suspending");
+                }
             }
-            catch (Exception error)
+            else
             {
-                // No message box: the player is not looking, and an exception cannot cross SDL.
-                LogOnly(error, location: "SdlDisplayHost.Suspending");
+                HostLog.Warning(RtlHost.Logger, text: $"SDL: the settings were not saved, because {(SDL_EventType)sdlEvent->type} came from a thread other than the window thread.");
             }
         }
 

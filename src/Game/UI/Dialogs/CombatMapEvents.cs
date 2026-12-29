@@ -39,6 +39,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
         if (_chatHeight > 0)
         {
             UI.ChatWindow.MainWindow.WinHeight = _chatHeight;
+            _chatHeight = 0;
         }
 
         ChatWindow chatWindow = UI.ChatWindow;

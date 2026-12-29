@@ -46,6 +46,8 @@ public sealed class SuspendSettingsTests(ITestOutputHelper output)
             return;
         }
 
+        RememberingLogger logger = new();
+        using IDisposable logs = RtlHost.IsolateLoggerFactory(new RememberingFactory(logger));
         int saves = 0;
         using (SdlDisplayHost host = new("OpenAoW test", hidden: true) { Suspending = () => saves++ })
         {
@@ -57,11 +59,14 @@ public sealed class SuspendSettingsTests(ITestOutputHelper output)
             Assert.Equal(1, saves);
             Send(SDL_EventType.SDL_EVENT_TERMINATING);
             Assert.Equal(2, saves);
+            Assert.DoesNotContain(logger.Warnings, text => text.Contains("settings", comparisonType: StringComparison.Ordinal));
 
             Thread other = new(() => Send(SDL_EventType.SDL_EVENT_DID_ENTER_BACKGROUND));
             other.Start();
             other.Join();
             Assert.Equal(2, saves);
+            string warning = Assert.Single(logger.Warnings, text => text.Contains("settings", comparisonType: StringComparison.Ordinal));
+            Assert.Equal("SDL: the settings were not saved, because SDL_EVENT_DID_ENTER_BACKGROUND came from a thread other than the window thread.", warning);
         }
 
         // The host has left SDL, and a second host gets the events of its own.
@@ -170,6 +175,7 @@ public sealed class SuspendSettingsTests(ITestOutputHelper output)
     private sealed class RememberingLogger : ILogger
     {
         public List<Exception> Errors { get; } = [];
+        public List<string> Warnings { get; } = [];
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
@@ -180,6 +186,10 @@ public sealed class SuspendSettingsTests(ITestOutputHelper output)
             if (logLevel == LogLevel.Error && exception is not null)
             {
                 Errors.Add(exception);
+            }
+            else if (logLevel == LogLevel.Warning)
+            {
+                Warnings.Add(formatter(state, exception));
             }
         }
     }
