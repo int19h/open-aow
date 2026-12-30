@@ -10,6 +10,12 @@ namespace Aow.Game.Magic.Spells;
 // inherited spell ID, combat statistics, damage mode
 public class Shockwave : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.ShockWave;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.ShockWave;
+    public override RangedEventKind RangedEventKind => RangedEventKind.ShockWave;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.Clear;
+
     // CombatSpells.pas:1919
     public Shockwave(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ShockWave)
     {

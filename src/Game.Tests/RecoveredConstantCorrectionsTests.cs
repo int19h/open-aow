@@ -893,9 +893,10 @@ public sealed class RecoveredConstantCorrectionsTests
     [Fact]
     public void RangedPathShowMatchesBinarySpellTargetRadiusTable()
     {
-        using CombatUnitSelectionControl selection = new(EngineFixture.Engine);
-        PlacedUnitHexSprite unitSprite = new(null, hexX: 5, hexY: 5) { Holder = EngineFixture.Engine, SelectedAbility = AbilityId.SpellCasting.OriginalValue };
-        _ = selection.MoveSettingsList.AddChild(new MoveSettings(null) { Holder = EngineFixture.Engine, MoveObject = unitSprite });
+        using GameEngine engine = Startup.CreateEngine(EngineFixture.PlayerInput);
+        using CombatUnitSelectionControl selection = new(engine);
+        PlacedUnitHexSprite unitSprite = new(null, hexX: 5, hexY: 5) { Holder = engine, SelectedAbility = AbilityId.SpellCasting.OriginalValue };
+        _ = selection.MoveSettingsList.AddChild(new MoveSettings(null) { Holder = engine, MoveObject = unitSprite });
         MemberNames.Field(typeof(MoveSelector), name: nameof(MoveSelector.CurrentMove))!.SetValue(selection, value: 0);
 
         (int targetX, int targetY) = HexGeometry.HexToPixel(5, 5);
@@ -915,17 +916,17 @@ public sealed class RecoveredConstantCorrectionsTests
 
         RangedPathHexSprite rangedPath = new(null)
         {
-            Holder = EngineFixture.Engine,
+            Holder = engine,
             Selection = selection,
             Range = 100,
         };
         rangedPath.SetImages(targetImages, miscellaneousImages: miscellaneousImages);
 
         LockedSurface surface = default;
-        foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(EngineFixture.Engine.GamePack.SpellControl.RegisteredSpells, first: 103, last: 130))
+        foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(engine.GamePack.SpellControl.RegisteredSpells, first: 103, last: 130))
         {
             int spell = spellRow.Slot;
-            if (TacticalTables.SpellTypes[spell] == BattleEffectType.Breath)
+            if (CombatKind.Resolve(AbilityId.SpellCasting, spell: SpellId.FromInt32(spell), engine: engine).BattleEffect == BattleEffectType.Breath)
             {
                 continue;
             }

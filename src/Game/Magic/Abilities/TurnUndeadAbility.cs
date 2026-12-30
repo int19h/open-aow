@@ -14,6 +14,8 @@ namespace Aow.Game.Magic.Abilities;
 
 public class TurnUndeadAbility : TouchAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+
     // AoWAb.PAS:3121
     public TurnUndeadAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.TurnUndead)
     {

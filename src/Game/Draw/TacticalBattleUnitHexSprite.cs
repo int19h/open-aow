@@ -530,7 +530,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         }
 
         combatMap.UnitSelection.RangedPath.Clear();
-        switch (TacticalTables.SpellTypes[spellId.Value])
+        switch (engine.GamePack.SpellControl[spellId].BattleEffect)
         {
             case BattleEffectType.ScreenNESW:
             case BattleEffectType.SacredWrath:

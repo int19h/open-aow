@@ -10,6 +10,10 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class SacredWrath : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.SacredWrath;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.AllSides;
+    public override RangedEventKind RangedEventKind => RangedEventKind.SacredWrath;
+
     // CombatSpells.pas:1649
     public SacredWrath(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SacredWrath)
     {

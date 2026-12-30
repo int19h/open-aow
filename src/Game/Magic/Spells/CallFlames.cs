@@ -10,6 +10,11 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class CallFlames : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override RangedImpactKind RangedImpactKind => RangedImpactKind.CallFlames;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.Clear;
+
     // CombatSpells.pas:1421
     public CallFlames(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.CallFlames)
     {

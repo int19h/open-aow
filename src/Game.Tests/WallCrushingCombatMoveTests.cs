@@ -4,6 +4,8 @@ using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Abilities.Passive;
+using Aow.Game.Magic.Spells;
+using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.World;
 using Aow.Game.World.Map;
@@ -56,6 +58,25 @@ public sealed class WallCrushingCombatMoveTests
         pack.AbilityControl.RegisterAbility(new MovementAbility(null, holder: EngineFixture.Engine, abilityId: AbilityId.Walking) { AbilityName = "Walking", MoveTypes = MoveTypes.Walking });
         pack.AbilityControl.RegisterAbility(new SelfDestructAbility(null, holder: EngineFixture.Engine));
         pack.AbilityControl.RegisterAbility(new WallCrushingAbility(null, holder: EngineFixture.Engine));
+        pack.AbilityControl.RegisterAbility(new SpellCastingAbility(null, holder: EngineFixture.Engine));
+        pack.AbilityControl.RegisterAbility(new RangedAttackAbility(null, holder: EngineFixture.Engine, abilityId: AbilityId.HurlBoulder)
+        {
+            RangeRangedAttack = RangedAttackAbility.CombatRange.Long,
+            AttackRangedAttack = 3,
+            DamageRangedAttack = 7,
+            AttackRepeatRangedAttack = 1,
+            DamageTypesRangedAttack = DamageTypes.Physical | DamageTypes.Wall,
+            BattleView = new()
+            {
+                BattleEffect = BattleEffectType.Rock,
+                RangedPathKind = RangedPathKind.Arc100,
+                ShotHitsWalls = true,
+                CombatTargetEvaluation = CombatTargetEvaluation.WallPath,
+                RangedImpactKind = RangedImpactKind.HurlBoulder,
+                StrikeReach = StrikeTargets.AllWalls | StrikeTargets.Structures | StrikeTargets.Terrain,
+            },
+        });
+        pack.SpellControl.RegisterSpell(new FireBall(null, holder: EngineFixture.Engine));
         return pack;
     }
 
@@ -141,6 +162,88 @@ public sealed class WallCrushingCombatMoveTests
             previousCombatScope.Dispose();
         }
     }
+
+    private static void RangedKindKeepsUnitTarget(AbilityId ability, SpellId? spell)
+    {
+        using MapScope scope = new();
+        using IDisposable packScope = EngineFixture.UsePack(CreateCombatPack());
+        IDisposable previousCombatScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
+        CombatMap map = new(null, holder: EngineFixture.Engine);
+        try
+        {
+            MapContainer container = new(null) { Holder = EngineFixture.Engine };
+            MapLevel level = new(container);
+            level.CreateMapFieldList(5, 5);
+            container.Map = map;
+            map.MapContainer = container;
+            container.Width = 5;
+            container.Height = 5;
+            container.LevelCount = 1;
+            for (int x = 0; x < 5; x++)
+            {
+                for (int y = 0; y < 5; y++)
+                {
+                    MapField field = container.MapLevels[0].Field[x, y];
+                    bool border = x == 0 || y == 0 || x == 4 || y == 4;
+                    field.SetTerrain(TerrainType.FromOriginal((sbyte)(border ? TerrainType.Border : TerrainType.Grass)));
+                    field.OverlayType = null;
+                }
+            }
+
+            Troop targetTroop = new(null) { Holder = EngineFixture.Engine };
+            TacticalBattleUnit targetUnit = new(null) { Holder = EngineFixture.Engine };
+            targetUnit.SetUnit(targetTroop);
+            TacticalBattleUnitHexSprite targetSprite = new(null) { Holder = EngineFixture.Engine };
+            targetSprite.Initialize(targetUnit);
+            MapField targetField = container.MapLevels[0].Field[2, 1];
+            targetSprite.SetOwnerWithoutNotify(targetField);
+            _ = targetField.AddHexSprite(targetSprite, hexNumber: 0);
+
+            Troop troop = new(null) { Holder = EngineFixture.Engine };
+            EngineFixture.GiveAbility(troop, abilityId: AbilityId.Walking);
+            EngineFixture.GiveAbility(troop, abilityId: ability);
+            TacticalBattle combat = new(null) { Holder = EngineFixture.Engine };
+            TacticalBattlePlayer combatPlayer = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
+            combatPlayer.SetOwner(combat.CombatData.Players);
+            TacticalBattleUnit unit = new(null) { Holder = EngineFixture.Engine, MovePoints = 40, Combat = combat };
+            unit.SetUnit(troop);
+            unit.SetCombatPlayer(combatPlayerIndex: new CombatPlayerId(0));
+            PlacedUnitHexSprite sprite = new(null) { Holder = EngineFixture.Engine };
+            sprite.Initialize(unit);
+            sprite.SelectedAbility = ability.Value;
+            sprite.SelectedSpell = SpellIdExtensions.ToOriginal(spell);
+
+            CombatUnitSelectionControl control = map.UnitSelection;
+            control.Clear();
+            _ = control.AddUnit(sprite);
+            control.SetCurrentMove(0);
+            control.CalculateMovePath(0, x: 2, y: 1, mapLevel: 0);
+            MoveSettings settings = control.MoveSettingsList[0];
+            int pathCount = settings.Path.Count;
+            Assert.True(pathCount > 0);
+
+            LocalPlayerCommunicationControl communication = new(EngineFixture.Engine);
+            communication.Setup(2);
+            _ = scope.Map.PlayerCommunicator.ActivatePlayerCommunicationControl(communication);
+            scope.Map.TokenManager.Initialize(scope.Map.PlayerCommunicator);
+            scope.Map.TokenManager.CreatePlayer(PlayerId.Player1);
+            control.MoveSelectedRoute();
+
+            Assert.Equal(pathCount, control.MoveSettingsList[0].Path.Count);
+        }
+        finally
+        {
+            map.SetOwner(null);
+            map.Dispose();
+            previousCombatScope.Dispose();
+        }
+    }
+
+    [Fact]
+    public void FireballRouteKeepsTheUnitTarget() => RangedKindKeepsUnitTarget(AbilityId.SpellCasting, spell: SpellId.Fireball);
+
+    [Fact]
+    public void HurlBoulderRouteKeepsTheUnitTarget() => RangedKindKeepsUnitTarget(AbilityId.HurlBoulder, spell: null);
 
     [Fact]
     public void WallCrushing117ReachesTheCityWall() => CrushWallThroughSelectionControl(new CityWall(null) { Holder = EngineFixture.Engine }, ability: AbilityId.WallCrushing);

@@ -14,6 +14,15 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class MindDecay : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.MindDecay;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override bool ScaleCombatDamage => false;
+    public override bool ScaleCombatHexDamage => false;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.BestEnemyArea;
+    public override RangedTargetMarker RangedTargetMarker => RangedTargetMarker.Ring7;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.Caster;
+    public override BattleParticleStyle BattleParticleStyle => BattleParticleStyle.Decay;
+
     // CombatSpells.pas:1190
     public MindDecay(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.MindDecay)
     {

@@ -10,6 +10,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class EntangleAbility : TouchAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+    public override bool ScaleCombatDamage => false;
+
     // AoWAb.PAS:2968
     public EntangleAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Entangle)
     {

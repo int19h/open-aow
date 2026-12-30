@@ -12,6 +12,9 @@ namespace Aow.Game.Magic.Spells;
 
 public class Rejuvenate : GlobalTargetSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+
     // GlobalTargetSpells.pas:1074
     public Rejuvenate(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Rejuvenate)
     {

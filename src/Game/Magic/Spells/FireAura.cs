@@ -1,5 +1,6 @@
 // Translated from UnitSpells.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.Combat;
 
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -11,6 +12,10 @@ namespace Aow.Game.Magic.Spells;
 
 public class FireAura : UnitSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override bool ScaleCombatDamage => false;
+
     // UnitSpells.pas:616
     public FireAura(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FireAura)
     {

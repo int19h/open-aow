@@ -1,5 +1,6 @@
 // Translated from UnitSpells.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Units;
 using Aow.Rtl;
@@ -8,6 +9,10 @@ namespace Aow.Game.Magic.Spells;
 
 public class WaterWalking : UnitSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override bool ScaleCombatDamage => false;
+
     // UnitSpells.pas:662
     public WaterWalking(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.WaterWalking)
     {

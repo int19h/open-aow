@@ -10,6 +10,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class Vaporize : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+
     // CombatSpells.pas:1570
     public Vaporize(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Vaporize)
     {

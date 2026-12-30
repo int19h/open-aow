@@ -71,10 +71,6 @@ internal static class TacticalTables
 
     internal static ReadOnlySpan<int> RangedAttackDirection => [0, 0, 0, 1, 0, 2, 3, 4, 5, 6, 0, 0, 0, 0, 0, 0, 0, 0];
 
-    internal static ReadOnlySpan<BattleEffectType> AbilityTypes => [BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Arrow, BattleEffectType.None, BattleEffectType.Rock, BattleEffectType.Rock, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.Touch, BattleEffectType.Touch, BattleEffectType.Breath, BattleEffectType.Effect, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Rock, BattleEffectType.Rock, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Ray, BattleEffectType.None, BattleEffectType.Arrow, BattleEffectType.Arrow, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.Arrow, BattleEffectType.Comet, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Breath, BattleEffectType.Breath, BattleEffectType.Breath, BattleEffectType.Breath, BattleEffectType.Breath, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.Touch, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Comet, BattleEffectType.Comet, BattleEffectType.Comet, BattleEffectType.Comet, BattleEffectType.Comet, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Touch, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None];
-
-    internal static ReadOnlySpan<BattleEffectType> SpellTypes => [BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Effect, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.None, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.None, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Effect, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.Effect, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.None, BattleEffectType.CometBall, BattleEffectType.Effect, BattleEffectType.HighPrayer, BattleEffectType.Ray, BattleEffectType.Cloud, BattleEffectType.ScreenNESW, BattleEffectType.MindDecay, BattleEffectType.Chain, BattleEffectType.Breath, BattleEffectType.None, BattleEffectType.Effect, BattleEffectType.Effect, BattleEffectType.Tremors, BattleEffectType.Effect, BattleEffectType.Breath, BattleEffectType.ScreenSwarm, BattleEffectType.ScreenNS, BattleEffectType.Rock, BattleEffectType.Geyser, BattleEffectType.AltArrow, BattleEffectType.FrostBeam, BattleEffectType.Effect, BattleEffectType.Rock, BattleEffectType.CometBall, BattleEffectType.ScreenNS, BattleEffectType.SacredWrath, BattleEffectType.Winds, BattleEffectType.ShockWave, BattleEffectType.SacFlame, BattleEffectType.Resurrect, BattleEffectType.Resurrect];
-
     internal static ReadOnlySpan<int> BreathHexNumber => [1, 18, 7, 8, 36, 19, 20, 59, 60, 37, 38, 39, 2, 8, 9, 10, 21, 22, 23, 39, 40, 41, 42, 43, 3, 10, 11, 12, 24, 25, 26, 43, 44, 45, 46, 47, 4, 12, 13, 14, 27, 28, 29, 47, 48, 49, 50, 51, 5, 14, 15, 16, 30, 31, 32, 51, 52, 53, 54, 55, 6, 16, 17, 18, 33, 34, 35, 55, 56, 57, 58, 59];
 
     internal static ReadOnlySpan<int> BreathDirection => [1, 2, 3, 4, 5, 6, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 1];
@@ -92,121 +88,33 @@ internal static class TacticalTables
 
     internal static void MakeAbilityPath(CombatSideIndex side, AbilityId? ability, SpellId? spell, int sourceX, int sourceY, int targetX, int targetY, Point3DList path, List<RangedObstacle> obstacles, GameEngine engine)
     {
-        int x;
-        int y;
-        switch (AbilityIdExtensions.ToOriginal(ability))
+        RangedPathKind pathKind = CombatKind.Resolve(ability, spell: spell, engine: engine).RangedPathKind;
+        switch (pathKind)
         {
-            case AbilityId.Values.DoomGaze:
+            case RangedPathKind.Straight25:
                 MakeRangedPath(side, speed: 25, arc: 0, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
                 break;
-            case AbilityId.Values.Archery:
-            case AbilityId.Values.HurlBoulder:
-            case AbilityId.Values.HurlStones:
+            case RangedPathKind.Arc100:
                 MakeRangedPath(side, speed: 50, arc: 100, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
                 break;
-            case AbilityId.Values.FireCannon:
-            case AbilityId.Values.FireMusket:
-            case AbilityId.Values.ShootJavelin:
-            case AbilityId.Values.ShootBlackJavelin:
-            case AbilityId.Values.LightningBolts:
+            case RangedPathKind.Arc20:
                 MakeRangedPath(side, speed: 50, arc: 20, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
                 break;
-            case AbilityId.Values.FlameThrowing:
-            case AbilityId.Values.CallFlames:
-            case >= AbilityId.Values.FireBreath and <= AbilityId.Values.GasBreath:
+            case RangedPathKind.Arc35:
+                MakeRangedPath(side, speed: 50, arc: 35, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
+                break;
+            case RangedPathKind.TargetOnly:
                 path.Add(new Point3D());
-                (x, y) = HexGeometry.HexToPixel(targetX, targetY);
+                (int x, int y) = HexGeometry.HexToPixel(targetX, targetY);
                 path[0].X = x + 12;
                 path[0].Y = y + 12;
                 obstacles.Clear();
                 break;
-            case AbilityId.Values.SpellCasting:
-                switch (SpellIdExtensions.ToOriginal(spell))
-                {
-                    case SpellId.Values.DeathRay:
-                        MakeRangedPath(side, speed: 25, arc: 0, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
-                        break;
-                    case SpellId.Values.ChainLightning:
-                        MakeRangedPath(side, speed: 25, arc: 0, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
-                        obstacles.Clear();
-                        break;
-                    case SpellId.Values.Fireball:
-                        MakeRangedPath(side, speed: 50, arc: 50, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
-                        break;
-                    case SpellId.Values.SolarFlare:
-                        MakeRangedPath(side, speed: 50, arc: 35, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
-                        break;
-                    case SpellId.Values.IceShards:
-                        MakeRangedPath(side, speed: 50, arc: 20, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
-                        break;
-                    default:
-                        switch (SpellTypes[SpellIdExtensions.ToOriginal(spell)])
-                        {
-                            case BattleEffectType.Breath:
-                            case BattleEffectType.Effect:
-                            case BattleEffectType.ScreenNS:
-                            case BattleEffectType.ScreenSwarm:
-                            case BattleEffectType.Geyser:
-                            case BattleEffectType.Tremors:
-                            case BattleEffectType.Cloud:
-                            case BattleEffectType.Resurrect:
-                            case BattleEffectType.FrostBeam:
-                            case BattleEffectType.MindDecay:
-                            case BattleEffectType.ShockWave:
-                            case BattleEffectType.SacFlame:
-                            case BattleEffectType.Winds:
-                                path.Add(new Point3D());
-                                (x, y) = HexGeometry.HexToPixel(targetX, targetY);
-                                path[0].X = x + 12;
-                                path[0].Y = y + 12;
-                                obstacles.Clear();
-                                break;
-                            case BattleEffectType.None:
-                            case BattleEffectType.Arrow:
-                            case BattleEffectType.Rock:
-                            case BattleEffectType.Comet:
-                            case BattleEffectType.Touch:
-                            case BattleEffectType.CometBall:
-                            case BattleEffectType.FBExplosion:
-                            case BattleEffectType.ScreenNESW:
-                            case BattleEffectType.Ray:
-                            case BattleEffectType.Chain:
-                            case BattleEffectType.Swarm:
-                            case BattleEffectType.SFOverlay:
-                            case BattleEffectType.DamLightning:
-                            case BattleEffectType.DamFire:
-                            case BattleEffectType.DamPoison:
-                            case BattleEffectType.DamMagic:
-                            case BattleEffectType.DamHoly:
-                            case BattleEffectType.DamDeath:
-                            case BattleEffectType.DamCold:
-                            case BattleEffectType.SacredWrath:
-                            case BattleEffectType.SWComet:
-                            case BattleEffectType.Dispel:
-                            case BattleEffectType.WallSmoke:
-                            case BattleEffectType.Blood:
-                            case BattleEffectType.AltArrow:
-                            case BattleEffectType.GeyserWater:
-                            case BattleEffectType.HailImpact:
-                            case BattleEffectType.CloudPuff:
-                            case BattleEffectType.HitGround:
-                            case BattleEffectType.HitWater:
-                            case BattleEffectType.HighPrayer:
-                            case BattleEffectType.PrayerGlow:
-                            case BattleEffectType.Frost:
-                            case BattleEffectType.DecayLeg:
-                            case BattleEffectType.DecayComet:
-                            case BattleEffectType.SacFire:
-                            case BattleEffectType.BreathDam:
-                            default:
-                                MakeRangedPath(side, speed: 50, arc: 50, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
-                                break;
-                        }
-
-                        break;
-                }
-
+            case RangedPathKind.Straight25ClearObstacles:
+                MakeRangedPath(side, speed: 25, arc: 0, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
+                obstacles.Clear();
                 break;
+            case RangedPathKind.Arc50:
             default:
                 MakeRangedPath(side, speed: 50, arc: 50, unusedHeight: 50, sourceX, sourceY, targetX, targetY, 0, 0, includeUnits: true, path, obstacles, engine: engine);
                 break;

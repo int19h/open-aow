@@ -10,6 +10,10 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class DeathRay : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Ray;
+    public override RangedPathKind RangedPathKind => RangedPathKind.Straight25;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.DirectPath;
+
     // CombatSpells.pas:1130
     public DeathRay(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DeathRay)
     {

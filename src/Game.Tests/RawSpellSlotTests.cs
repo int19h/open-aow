@@ -138,6 +138,7 @@ public sealed class RawSpellSlotTests
     [Fact]
     public void MakeAbilityPathWithSpellCastingDifferentiatesSentinelsAndRealSpells()
     {
+        using GameEngine engine = Startup.CreateEngine(EngineFixture.PlayerInput);
         Point3DList humanPath = new();
         List<RangedObstacle> humanObstacles = [];
         TacticalTables.MakeAbilityPath(
@@ -150,7 +151,7 @@ public sealed class RawSpellSlotTests
             10,
             path: humanPath,
             obstacles: humanObstacles,
-            engine: EngineFixture.Engine);
+            engine: engine);
 
         Point3DList aiPath = new();
         List<RangedObstacle> aiObstacles = [];
@@ -164,7 +165,7 @@ public sealed class RawSpellSlotTests
             10,
             path: aiPath,
             obstacles: aiObstacles,
-            engine: EngineFixture.Engine);
+            engine: engine);
 
         Assert.Equal(3, humanPath.Count);
         Assert.Equal(humanPath.Count, aiPath.Count);
@@ -187,7 +188,7 @@ public sealed class RawSpellSlotTests
             10,
             path: tremorsPath,
             obstacles: tremorsObstacles,
-            engine: EngineFixture.Engine);
+            engine: engine);
 
         (int expectedX, int expectedY) = HexGeometry.HexToPixel(11, 10);
         Assert.Equal(1, tremorsPath.Count);
@@ -206,7 +207,7 @@ public sealed class RawSpellSlotTests
             10,
             path: deathRayPath,
             obstacles: deathRayObstacles,
-            engine: EngineFixture.Engine);
+            engine: engine);
 
         Assert.Equal(5, deathRayPath.Count);
         for (int i = 0; i < deathRayPath.Count; i++)

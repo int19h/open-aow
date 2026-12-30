@@ -217,7 +217,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                                         }
                                         else
                                         {
-                                            if (TacticalBattleUnitHexSprite.SelectedAbility == 52)
+                                            if (TacticalBattleUnitHexSprite.SelectedAbility == AbilityId.SpellCasting.Value)
                                             {
                                                 TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = TacticalBattleUnitHexSprite;
                                                 TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite2 = TacticalBattleUnitHexSprite;
@@ -334,7 +334,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         TacticalBattleUnitHexSprite unitHexSprite = (TacticalBattleUnitHexSprite)moveSettings.MoveObject!;
         // AoWTC.pas after 6dfdc3e ORs mmWallCrushing, the byte 01 at 0x41dc3c, for abilities 117 and 65.
         // CityWall.CanMoveOn then accepts the clicked wall hex.
-        _combatMoveSettings.MoveFlags = TacticalBattleUnitHexSprite is not null && (TacticalBattleUnitHexSprite.SelectedAbility == 117 || TacticalBattleUnitHexSprite.SelectedAbility == 65)
+        _combatMoveSettings.MoveFlags = TacticalBattleUnitHexSprite is not null && CombatKind.Resolve(AbilityId.FromInt32(TacticalBattleUnitHexSprite.SelectedAbility), spell: null, engine: Creator.Engine).TouchMoveKind is TouchMoveKind.WallCrushing or TouchMoveKind.SelfDestruct
             ? (CombatMoveModes)(byte)_pathInvalid | CombatMoveModes.WallCrushing
             : (CombatMoveModes)(byte)_pathInvalid;
 
@@ -442,7 +442,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 TacticalArithmetic.AddUInt16(heldImage, amount: 1, procedure: "TCombatUnitSelectionControl.UpdateMoveCursor");
             }
 
-            if (unitHexSprite.SelectedAbility == 52)
+            if (unitHexSprite.SelectedAbility == AbilityId.SpellCasting.Value)
             {
                 SpellCombatInfo spellInfo = Creator.Engine.GamePack.SpellControl[SpellId.FromRawOrNull(unitHexSprite.SelectedSpell)].GetCombatInfo(unitHexSprite.Unit.Troop);
                 targets = spellInfo.TargetTypes;
@@ -732,7 +732,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         if (Creator.Engine.CombatMap.MapContainer.MapLevels[0].Field[x, y].TerrainNumber != TerrainType.Border.ToOriginal())
         {
             int range;
-            if (unitHexSprite.SelectedAbility == 52)
+            if (unitHexSprite.SelectedAbility == AbilityId.SpellCasting.Value)
             {
                 SpellCombatInfo info = Creator.Engine.GamePack.SpellControl[SpellId.FromRawOrNull(unitHexSprite.SelectedSpell)].GetCombatInfo(unitHexSprite.Unit.Troop);
                 range = info.Range > 0 ? info.Range.TruncateToUInt16() : 100;
@@ -773,27 +773,11 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 int hexX = x;
                 int hexY = y;
                 // The test at the start of the method found the current unit, and it stays the current one.
-                switch (TacticalBattleUnitHexSprite!.SelectedAbility)
+                BattleEffectType selectedEffect = CombatKind.Resolve(AbilityId.FromInt32(TacticalBattleUnitHexSprite!.SelectedAbility), spell: SpellId.FromRawOrNull(unitHexSprite.SelectedSpell), engine: Creator.Engine).BattleEffect;
+                if (selectedEffect == BattleEffectType.Breath && TacticalTables.BreathAim(direction) is int aim)
                 {
-                    case 30:
-                    case >= 86 and <= 90:
-                        int unitHexSpriteHexY = unitHexSprite.HexY;
-                        if (TacticalTables.BreathAim(direction) is int aim)
-                        {
-                            (hexX, hexY) = HexGeometry.CenterHexNumberToHex(unitHexSprite.HexX, unitHexSpriteHexY, hexNumber: TacticalTables.BreathHexNumber[(aim * 12) - 12]);
-                        }
-
-                        break;
-                    case 52:
-                        if (TacticalTables.SpellTypes[unitHexSprite.SelectedSpell] == BattleEffectType.Breath && TacticalTables.BreathAim(direction) is int spellAim)
-                        {
-                            int hexY2 = unitHexSprite.HexY;
-                            (hexX, hexY) = HexGeometry.CenterHexNumberToHex(unitHexSprite.HexX, hexY2, hexNumber: TacticalTables.BreathHexNumber[(spellAim * 12) - 12]);
-                        }
-
-                        break;
-                    default:
-                        break;
+                    int unitHexSpriteHexY = unitHexSprite.HexY;
+                    (hexX, hexY) = HexGeometry.CenterHexNumberToHex(unitHexSprite.HexX, unitHexSpriteHexY, hexNumber: TacticalTables.BreathHexNumber[(aim * 12) - 12]);
                 }
 
                 int sourceHexX = TacticalBattleUnitHexSprite.HexX;
@@ -823,8 +807,9 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 {
                     MoveSettings moveSettings = MoveSettingsList[0];
                     TacticalBattleUnitHexSprite unitHexSprite = TacticalBattleUnitHexSprite;
+                    CombatKind combatKind = CombatKind.Resolve(AbilityId.FromInt32(unitHexSprite.SelectedAbility), spell: SpellId.FromRawOrNull(unitHexSprite.SelectedSpell), engine: Creator.Engine);
                     EngineObject? target;
-                    if (unitHexSprite.SelectedAbility != 117)
+                    if (combatKind.TouchMoveKind != TouchMoveKind.WallCrushing)
                     {
                         PathStep stepForY = moveSettings.Path[0];
                         PathStep stepForX = moveSettings.Path[0];
@@ -844,7 +829,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                         }
                     }
 
-                    if (MoveSettingsList[0].Path.MovePointsToPosition(unitHexSprite.Unit.MovePoints) == 0 && (target is not null || unitHexSprite.SelectedAbility is 65 or 114))
+                    if (MoveSettingsList[0].Path.MovePointsToPosition(unitHexSprite.Unit.MovePoints) == 0 && (target is not null || combatKind.AllowsEmptyTouchTarget))
                     {
                         int movePoints = TacticalBattleUnitHexSprite.Unit.MovePoints;
                         if (movePoints > 0)
@@ -1144,9 +1129,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                             }
                             else
                             {
-                                BattleEffectType effectType = unitHexSprite.SelectedAbility == 52
-                                    ? TacticalTables.SpellTypes[unitHexSprite.SelectedSpell]
-                                    : TacticalTables.AbilityTypes[unitHexSprite.SelectedAbility];
+                                BattleEffectType effectType = CombatKind.Resolve(AbilityId.FromInt32(unitHexSprite.SelectedAbility), spell: SpellId.FromRawOrNull(unitHexSprite.SelectedSpell), engine: Creator.Engine).BattleEffect;
 
                                 switch (effectType)
                                 {

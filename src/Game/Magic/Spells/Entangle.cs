@@ -12,6 +12,10 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class Entangle : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override bool ScaleCombatDamage => false;
+
     // CombatSpells.pas:1352
     public Entangle(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Entangle)
     {

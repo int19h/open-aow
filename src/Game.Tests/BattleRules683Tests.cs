@@ -76,20 +76,20 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             PlaceAt(Find(map, name: "Elephant"), field: Neighbour(map, field: targetField, direction: 2));
             PlaceAt(striker, field: Neighbour(map, field: targetField, direction: 6));
             List<(string Name, AbilityId Ability, int Spell)> attacks = [];
-            for (int i = 0; i < TacticalTables.AbilityTypes.Length; i++)
+            for (int i = 0; i <= AbilityId.DarkGift.Value; i++)
             {
-                if (TacticalTables.AbilityTypes[i] is not BattleEffectType.None and not BattleEffectType.Touch && pack.AbilityControl.FindAbility(AbilityId.FromInt32(i)) is RangedAttackAbility ability)
+                if (pack.AbilityControl.FindAbility(AbilityId.FromInt32(i)) is RangedAttackAbility ability && ability.BattleEffect is not BattleEffectType.None and not BattleEffectType.Touch)
                 {
-                    attacks.Add(($"ability {i} {ability.AbilityName} ({TacticalTables.AbilityTypes[i]})", AbilityId.FromInt32(i), 0));
+                    attacks.Add(($"ability {i} {ability.AbilityName} ({ability.BattleEffect})", AbilityId.FromInt32(i), 0));
                 }
             }
 
-            for (int i = 0; i < TacticalTables.SpellTypes.Length; i++)
+            for (int i = 0; i <= SpellId.AnimateDead.Value; i++)
             {
                 // The picture of Sacred Wrath never ends, and the game takes the spell out of its lists.
-                if (TacticalTables.SpellTypes[i] is not BattleEffectType.None and not BattleEffectType.SacredWrath && SpellId.FromRawOrNull(i) is { } spell)
+                if (pack.SpellControl.FindSpell(SpellId.FromRawOrNull(i)) is { } combatSpell && combatSpell.BattleEffect is not BattleEffectType.None and not BattleEffectType.SacredWrath)
                 {
-                    attacks.Add(($"spell {i} {pack.SpellControl[spell].SpellName} ({TacticalTables.SpellTypes[i]})", AbilityId.SpellCasting, i));
+                    attacks.Add(($"spell {i} {combatSpell.SpellName} ({combatSpell.BattleEffect})", AbilityId.SpellCasting, i));
                 }
             }
 

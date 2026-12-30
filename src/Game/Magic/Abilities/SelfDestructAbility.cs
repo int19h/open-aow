@@ -8,6 +8,13 @@ namespace Aow.Game.Magic.Abilities;
 
 public class SelfDestructAbility : TouchAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+    public override bool IgnoreOwnDamage => true;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.SelfDestructArea;
+    public override bool PlayEffectStartSound => true;
+    public override TouchMoveKind TouchMoveKind => TouchMoveKind.SelfDestruct;
+    public override bool AllowsEmptyTouchTarget => true;
+
     // AoWAb.PAS:2136
     public SelfDestructAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.SelfDestruct)
     {

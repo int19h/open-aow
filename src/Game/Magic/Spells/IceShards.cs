@@ -10,6 +10,11 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class IceShards : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.AltArrow;
+    public override RangedPathKind RangedPathKind => RangedPathKind.Arc20;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.DirectPath;
+    public override bool PlayActionCastSound => false;
+
     // CombatSpells.pas:1537
     public IceShards(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.IceShards)
     {

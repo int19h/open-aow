@@ -10,6 +10,11 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class Stoning : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Rock;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.DirectPath;
+    public override bool PlayEffectStartSound => true;
+    public override bool PlayActionCastSound => false;
+
     // CombatSpells.pas:1587
     public Stoning(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Stoning)
     {
