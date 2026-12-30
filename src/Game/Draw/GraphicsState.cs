@@ -19,9 +19,11 @@ public static class GraphicsState
         for (int i = 0, last = classes.Length - 1; i <= last; i++)
         {
             string extension = classes[i].Extension;
-            _ = ImageFileClassList.FindClass(extension) is null
-                ? ImageFileClassList.Add(classes[i])
-                : throw new InvalidOperationException($"ImageFile class with {classes[i].Extension} extension is already registered");
+            if (ImageFileClassList.FindClass(extension) is not null)
+            {
+                throw new InvalidOperationException($"ImageFile class with {classes[i].Extension} extension is already registered");
+            }
+            ImageFileClassList.Add(classes[i]);
         }
     }
 
@@ -47,7 +49,7 @@ public static class GraphicsState
         LinearAlphaBlendTable = new LookupBlendTableCollection100();
         InitializeBlendTables(5, count: 31);
         ForcedPixelFormatId = PixelFormat.None;
-        ImageFileClassList = [];
+        ImageFileClassList = new();
         RegisterImageFileClasses([ImageFileClass.Of<BmpImageFile>()]);
     }
 }

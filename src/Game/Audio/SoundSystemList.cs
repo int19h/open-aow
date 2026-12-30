@@ -1,14 +1,25 @@
 // Translated from Sound.pas.
-using Aow.Rtl;
+using System.Collections;
 using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.Audio;
 
-// the registered sound system classes
-public sealed class SoundSystemList : DelphiList<SoundSystemClass>
+public sealed class SoundSystemList : IEnumerable<SoundSystemClass>
 {
-    // Sound.pas:1293
-    // Only classes are registered, so every slot below the count holds one.
+    private readonly List<SoundSystemClass> _items = [];
+
+    public int Count => _items.Count;
+
+    public SoundSystemClass this[int index] => _items[index];
+
+    public void Add(SoundSystemClass soundSystem) => _items.Add(soundSystem);
+
+    public void Clear() => _items.Clear();
+
+    public IEnumerator<SoundSystemClass> GetEnumerator() => _items.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
     public SoundSystemClass? Find(string name)
-        => this.FirstOrDefault(soundSystem => CompareText(name, b: soundSystem!.Name) == 0);
+        => _items.FirstOrDefault(soundSystem => CompareText(name, b: soundSystem.Name) == 0);
 }

@@ -1,4 +1,5 @@
 // Translated from Engine.pas.
+using Aow.Engine.Collections;
 using Aow.Rtl;
 
 namespace Aow.Engine.Nodes;
@@ -16,7 +17,7 @@ public class OwningNode : CustomNode
 
     // The child slots. Every write of a child goes through AddChild, SetChild, InsertChild or the
     // members below, so the child check in CheckChild sees each child that enters.
-    private readonly EngineObjectList _children;
+    private readonly List<EngineObject?> _children;
 
     // Engine.pas:2833
     public override void Clear()
@@ -25,7 +26,7 @@ public class OwningNode : CustomNode
         EngineObject? child;
         for (; index >= 0; index -= 1)
         {
-            child = _children.List[index];
+            child = _children.ItemOrNull(index);
             if (child is not null && child.Owner == this)
             {
                 if (!child.GetControlStyle().Contains(EngineServices.Shared))
@@ -44,7 +45,7 @@ public class OwningNode : CustomNode
             index = Count - 1;
             for (; index >= 0; index -= 1)
             {
-                child = _children.List[index];
+                child = _children.ItemOrNull(index);
                 if (child is not null)
                 {
                     if (!(child.Owner == this && child.GetControlStyle().Contains(EngineServices.Shared)))
@@ -55,9 +56,9 @@ public class OwningNode : CustomNode
             }
 
             index = _children.Count - 1;
-            while (index >= 0 && _children.List[index] is null)
+            while (index >= 0 && _children.ItemOrNull(index) is null)
             {
-                _children.Delete(index);
+                _children.RemoveAt(index);
                 index -= 1;
             }
         }
@@ -66,18 +67,14 @@ public class OwningNode : CustomNode
     }
 
     // Engine.pas:2866
-    public override EngineObject? GetChild(int index) => _children.List[index];
+    public override EngineObject? GetChild(int index) => _children[index];
 
     // Engine.pas:2871
     public override void SetChild(int index, EngineObject? child)
     {
         CheckChild(child);
-        while (index >= Count)
-        {
-            _ = _children.Add(null);
-        }
-
-        if (_children.List[index] is { } previous && previous.Owner == this)
+        FillThrough(index);
+        if (_children[index] is { } previous && previous.Owner == this)
         {
             // The slot takes the new child even when the disposal of the old one throws (deviations.md section 274).
             try
@@ -86,15 +83,24 @@ public class OwningNode : CustomNode
             }
             finally
             {
-                _children.List[index] = child;
+                FillThrough(index);
+                _children[index] = child;
             }
         }
         else
         {
-            _children.List[index] = child;
+            _children[index] = child;
         }
 
         ChildrenChanged();
+
+        void FillThrough(int slot)
+        {
+            while (slot >= _children.Count)
+            {
+                _children.Add(null);
+            }
+        }
     }
 
     // Engine.pas:2879. The base constructor and the disposal of a half-built node ask for the count before the list exists.
@@ -108,7 +114,7 @@ public class OwningNode : CustomNode
         {
             for (int i = _children.Count - 1; i >= 0; i--)
             {
-                EngineObject? child = _children.List[i];
+                EngineObject? child = _children[i];
                 if (child is not null && child.Owner == this)
                 {
                     child.Dispose();
@@ -119,19 +125,19 @@ public class OwningNode : CustomNode
         ChildrenChanged();
     }
 
-    // Engine.pas:2884. Reads _children.List[i] (non-owned) and _children[i] (owned), skipping null
+    // Engine.pas:2884. Reads _children[i] (non-owned) and _children[i] (owned), skipping null
     // slots only under KeepIndex and throwing NullReferenceException otherwise. A visit can take more than
     // one child out of the list, and the walk then goes on at the last child that is left.
     protected internal override void ForEachBelow(EngineNotice notice, Action<EngineObject> visit)
     {
-        EngineObjectList children = _children;
+        List<EngineObject?> children = _children;
         if (GetControlStyle().Contains(EngineServices.KeepIndex))
         {
             if (!notice.OwnedOnly)
             {
                 for (int i = children.Count - 1; i >= 0; i = Math.Min(i, children.Count) - 1)
                 {
-                    if (children.List[i] is { } node)
+                    if (children[i] is { } node)
                     {
                         visit(node);
                     }
@@ -141,7 +147,7 @@ public class OwningNode : CustomNode
             {
                 for (int i = children.Count - 1; i >= 0; i = Math.Min(i, children.Count) - 1)
                 {
-                    if (children.List[i] is not null)
+                    if (children[i] is not null)
                     {
                         EngineObject node = children[i]!;
                         if (node.Owner == this)
@@ -158,7 +164,7 @@ public class OwningNode : CustomNode
             {
                 for (int i = children.Count - 1; i >= 0; i = Math.Min(i, children.Count) - 1)
                 {
-                    EngineObject node = children.List[i] ?? throw new NullReferenceException();
+                    EngineObject node = children[i] ?? throw new NullReferenceException();
                     visit(node);
                 }
             }
@@ -185,12 +191,16 @@ public class OwningNode : CustomNode
             result = _children.IndexOf(child);
             if (result != -1)
             {
-                _children.List[result] = null;
+                _children[result] = null;
             }
         }
         else
         {
-            result = _children.Remove(child);
+            result = _children.IndexOf(child);
+            if (result >= 0)
+            {
+                _children.RemoveAt(result);
+            }
             ChildrenChanged();
             return result;
         }
@@ -203,7 +213,7 @@ public class OwningNode : CustomNode
     public override int AddChild(EngineObject? child)
     {
         CheckChild(child);
-        _ = _children.Add(child);
+        _children.Add(child);
         ChildrenChanged();
         return _children.Count - 1;
     }
@@ -234,10 +244,6 @@ public class OwningNode : CustomNode
     // The child in slot index, with the range check of TList.Get. GetChild reads the slot without it.
     public EngineObject? this[int index] => _children[index];
 
-    // The index selects the child. A child of another class throws, the same way the call site did.
-    // The slot is a filled one. A reader of a list with empty slots reads the untyped form and tests it.
-    public T GetChildInRange<T>(int index) where T : EngineObject => (T)this[index]!;
-
     // The first slot that holds the child, or -1. FindChildIndex searches from the last slot.
     public int IndexOfChild(EngineObject? child) => _children.IndexOf(child);
 
@@ -248,7 +254,8 @@ public class OwningNode : CustomNode
     public void SortChildren<T>(Comparison<T> compare)
         where T : EngineObject
     {
-        _children.Sort(compare!);
+        DelphiListOperations.TraceSort?.Invoke(_children, compare);
+        _children.SortDelphi((left, right) => compare((T)left!, (T)right!));
         ChildrenChanged();
     }
 
@@ -256,7 +263,8 @@ public class OwningNode : CustomNode
     public void SortChildrenStable<T>(Comparison<T> compare)
         where T : EngineObject
     {
-        _children.SortStable(compare!);
+        DelphiListOperations.TraceSort?.Invoke(_children, compare);
+        _children.SortStable((left, right) => compare((T)left!, (T)right!));
         ChildrenChanged();
     }
 
@@ -275,14 +283,18 @@ public class OwningNode : CustomNode
     // Removes the first slot that holds the child and returns its index, or -1.
     public int DropChild(EngineObject? child)
     {
-        int result = _children.Remove(child);
+        int result = _children.IndexOf(child);
+        if (result >= 0)
+        {
+            _children.RemoveAt(result);
+        }
         ChildrenChanged();
         return result;
     }
 
     protected void DeleteChildAt(int index)
     {
-        _children.Delete(index);
+        _children.RemoveAt(index);
         ChildrenChanged();
     }
 
@@ -298,9 +310,9 @@ public class OwningNode : CustomNode
     protected int AppendChild(EngineObject? child)
     {
         CheckChild(child);
-        int result = _children.Add(child);
+        _children.Add(child);
         ChildrenChanged();
-        return result;
+        return _children.Count - 1;
     }
 
     protected virtual void ChildrenChanged()

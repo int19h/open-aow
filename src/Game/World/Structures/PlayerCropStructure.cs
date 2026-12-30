@@ -319,7 +319,7 @@ public class PlayerCropStructure : PlayerStructure
             _changingCrops = true;
             using HeldLock changingCrops = new("crop change", release: () => _changingCrops = false);
             MapLevel mapLevel = Owner.Owner;
-            DelphiList<Crop> crops = [];
+            List<Crop> crops = [];
             List<ushort> locations = [];
             // A structure removed after its resource died has no crop locations
             // left to release. The resource clears the list in its disposal.
@@ -343,7 +343,7 @@ public class PlayerCropStructure : PlayerStructure
                     {
                         if (crop is not null && crop.CropOwner == this)
                         {
-                            _ = crops.Add(crop);
+                            crops.Add(crop);
                         }
 
                         locations.RemoveAt(i);
@@ -367,7 +367,7 @@ public class PlayerCropStructure : PlayerStructure
                         crop = resource.PlaceCrop(x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: mapLevel.HexLevel.TruncateToSByte(), cropOwner: this);
                         if (crop is not null)
                         {
-                            _ = crops.Add(crop);
+                            crops.Add(crop);
                             crop.SetCropOwner(this);
                         }
 
@@ -383,7 +383,7 @@ public class PlayerCropStructure : PlayerStructure
                     {
                         i = Engine.StrategicMap.Random(crops.Count);
                         (crops[i] ?? throw new NullReferenceException()).Dispose();
-                        crops.Delete(i);
+                        crops.RemoveAt(i);
                     }
                 }
             }

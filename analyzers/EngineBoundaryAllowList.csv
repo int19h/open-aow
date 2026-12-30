@@ -17,7 +17,7 @@ M:Aow.Engine.Nodes.EngineObject.FindEngine~Aow.Game.GameEngine,T:Aow.Game.GameEn
 P:Aow.Engine.Nodes.EngineObject.Engine,T:Aow.Game.GameEngine
 M:Aow.Engine.Nodes.EngineObject.WalkEngine~Aow.Game.GameEngine,T:Aow.Game.GameEngine
 "M:Aow.Engine.Nodes.EngineObjectEditor.Edit(Aow.Engine.Nodes.EngineObject,Aow.Game.GameEngine,System.Action{Aow.Engine.Nodes.EditResult,Aow.Engine.Nodes.EngineObject})",T:Aow.Game.GameEngine
-"M:Aow.Engine.Nodes.EngineObjectEditor.UpdateMultiPopupMenu(Aow.Engine.Nodes.EngineObject,Aow.Game.GameEngine,Aow.Engine.Nodes.EngineObjectEditor.EditModes@,Aow.Rtl.PopupMenu,Aow.Engine.Nodes.EngineObjectList)",T:Aow.Game.GameEngine
+"M:Aow.Engine.Nodes.EngineObjectEditor.UpdateMultiPopupMenu(Aow.Engine.Nodes.EngineObject,Aow.Game.GameEngine,Aow.Engine.Nodes.EngineObjectEditor.EditModes@,Aow.Rtl.PopupMenu,System.Collections.Generic.List{Aow.Engine.Nodes.EngineObject})",T:Aow.Game.GameEngine
 "M:Aow.Engine.Nodes.EngineObjectEditor.UpdatePopupMenu(Aow.Engine.Nodes.EngineObject,Aow.Game.GameEngine,Aow.Engine.Nodes.EngineObjectEditor.EditModes@,Aow.Rtl.PopupMenu)",T:Aow.Game.GameEngine
 M:Aow.Engine.Nodes.EngineResource.CreateResourceUser~Aow.Engine.Nodes.EngineObject,"M:Aow.Game.GameEngine.CreateEngineObject(System.Int32,Aow.Engine.Nodes.CustomNode)~Aow.Engine.Nodes.EngineObject"
 M:Aow.Engine.Nodes.IEngineAttachment.AttachToEngineAfterChildren(Aow.Game.GameEngine),T:Aow.Game.GameEngine

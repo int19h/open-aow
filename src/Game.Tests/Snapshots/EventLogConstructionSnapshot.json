@@ -139,11 +139,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyEventLog.DamageTypes": [],
           "ArmyEventLog.DamageTypesDefault": 0,
@@ -313,11 +309,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyEventLog.DamageTypes": [],
           "ArmyEventLog.DamageTypesDefault": 0,
@@ -517,11 +509,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyEventLog.DamageTypes": [],
           "ArmyEventLog.DamageTypesDefault": 0,
@@ -691,11 +679,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyEventLog.DamageTypes": [],
           "ArmyEventLog.DamageTypesDefault": 0,
@@ -883,11 +867,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyInfoEventLog.Description": "",
           "ArmyInfoEventLog.Messages": {
@@ -1060,11 +1040,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyInfoEventLog.Description": "",
           "ArmyInfoEventLog.Messages": {
@@ -1270,11 +1246,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyInfoEventLog.Description": "",
           "ArmyInfoEventLog.Messages": {
@@ -1447,11 +1419,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyInfoEventLog.Description": "",
           "ArmyInfoEventLog.Messages": {

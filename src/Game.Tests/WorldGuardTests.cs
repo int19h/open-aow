@@ -62,7 +62,7 @@ public sealed class WorldGuardTests
             ImageSequenceList = new ImageSequenceList(null, imageLibrary: null)
         };
         structureResource.TerrainList.SetTerrain(index: 0, terrain: TerrainType.Water);
-        _ = structureResource.ImageSequenceList.Add(new ImageSequence(null));
+        structureResource.ImageSequenceList.Add(new ImageSequence(null));
         Structure structure = new(null);
         structure.SetResourceWithoutOverrides(structureResource);
         HexSpriteTerrainInfo terrainInfo = new() { MapField = field, HexNumber = 0, TerrainType = TerrainType.Water };

@@ -510,12 +510,12 @@ public partial class Menu : GenericWindow
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                if (!Handled && child!.CaptureInput)
+                if (!Handled && child.CaptureInput)
                 {
                     child.CheckMouseDown(button, shift, X, Y);
                 }
 
-                if (child!.Handled)
+                if (child.Handled)
                 {
                     Handled = true;
                 }
@@ -606,7 +606,7 @@ public partial class Menu : GenericWindow
             for (int i = Children.Count - 1; i >= 0; i--)
             {
                 // No slot of the child list is empty.
-                UIComponent child = Children[i]!;
+                UIComponent child = Children[i];
                 if ((!Handled || child.Redraw) && child.CaptureInput)
                 {
                     child.CheckMouseUp(button, shift, x, y);
@@ -642,7 +642,7 @@ public partial class Menu : GenericWindow
             for (int childIndex = Children.Count - 1; childIndex >= 0; childIndex -= 1)
             {
                 // No slot of the child list is empty.
-                UIComponent c = Children[childIndex]!;
+                UIComponent c = Children[childIndex];
                 if ((!Handled || c.Redraw || c.ToolTipCount > 0) && c.CaptureInput)
                 {
                     c.CheckMouseMove(shift, x, y);
@@ -722,7 +722,7 @@ public partial class Menu : GenericWindow
         {
             UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            key = child!.CheckKeyPress(key);
+            key = child.CheckKeyPress(key);
             if (child.Handled)
             {
                 Handled = true;
@@ -740,7 +740,7 @@ public partial class Menu : GenericWindow
         {
             UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            key = child!.CheckKeyDown(key, shift);
+            key = child.CheckKeyDown(key, shift);
             if (child.Handled)
             {
                 Handled = true;

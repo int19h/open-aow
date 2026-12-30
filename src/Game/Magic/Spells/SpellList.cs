@@ -1,4 +1,5 @@
 // Translated from AoWE.pas.
+using Aow.Engine.Collections;
 using Aow.Rtl;
 
 namespace Aow.Game.Magic.Spells;
@@ -9,7 +10,7 @@ public sealed class SpellList
     // Spells.PAS:695
     public SpellList() => _spells = [];
 
-    private readonly DelphiList<Spell> _spells;
+    private readonly List<Spell> _spells;
 
     // Spells.PAS:705
     public Spell? this[int index] => index >= 0 && index < Count ? _spells[index] : null;
@@ -21,13 +22,13 @@ public sealed class SpellList
     public void Add(Spell spell) => _spells.Add(spell);
 
     // Spells.PAS:720
-    public void Delete(int index) => _spells.Delete(index);
+    public void Delete(int index) => _spells.RemoveAt(index);
 
     // Spells.PAS:724
     public void Clear() => _spells.Clear();
 
     // Spells.PAS:744
-    public void SortOnLevel() => _spells.Sort(CompareSpellLevels);
+    public void SortOnLevel() => _spells.SortDelphi(CompareSpellLevels);
 
     public static int CompareSpellNames(Spell? leftSpell, Spell? rightSpell)
     {

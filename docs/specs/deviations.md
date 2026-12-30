@@ -1494,11 +1494,11 @@ Three more counts of the original are gone:
 
 **Original.** `ComparePools` returns `Integer(Item1) - Integer(Item2)` (`ReflectingPool.pas` 97), so `TReflectingPool.NewFrame` cycles the camera across reflecting pools in heap-address order (`ReflectingPool.pas` 110).
 
-**Port.** `ReflectingPool.ComparePools` returns 0, and `ReflectingPool.NewFrame` calls `SortStable`, so pools keep their deterministic insertion order from `ListReflectingPools`. Camera centering is presentation only and changes no saved state.
+**Port.** `ReflectingPool.NewFrame` does no sort, so pools keep their deterministic insertion order from `ListReflectingPools`. Camera centering is presentation only and changes no saved state.
 
 | layer | handling |
 |---|---|
-| product tests | `StableOrderTests.ReflectingPoolsKeepInsertionOrder` pins that `ComparePools` returns 0 and `SortStable` keeps insertion order |
+| product tests | `StableOrderTests.ReflectingPoolsKeepInsertionOrderWithoutASort` pins the insertion order |
 | oracle, scenarios, frames | unaffected. Camera centering changes no save, and no compared frame fixture captures a reflecting pool camera cycle |
 | persistence | unaffected. The change adds no stored state |
 

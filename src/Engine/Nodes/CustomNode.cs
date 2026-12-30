@@ -39,7 +39,7 @@ public abstract class CustomNode : EngineObject, IOwner
             EngineObject? child;
             for (int i = Count - 1; i >= 0; i--)
             {
-                child = Children[i];
+                child = GetChildOrNull(i);
                 if (child is not null && child.Owner == this)
                 {
                     if (!child.GetControlStyle().Contains(EngineServices.Shared))
@@ -55,7 +55,7 @@ public abstract class CustomNode : EngineObject, IOwner
 
             for (int i = Count - 1; i >= 0; i--)
             {
-                child = Children[i];
+                child = GetChildOrNull(i);
                 if (child is not null)
                 {
                     if (!(child.Owner == this && child.GetControlStyle().Contains(EngineServices.Shared)))
@@ -89,7 +89,7 @@ public abstract class CustomNode : EngineObject, IOwner
         EngineObject? child;
         for (int i = Count - 1; i >= 0; i--)
         {
-            child = Children[i];
+            child = GetChildOrNull(i);
             if (child is not null && child.Owner == this)
             {
                 child.Dispose();
@@ -100,7 +100,7 @@ public abstract class CustomNode : EngineObject, IOwner
         {
             for (int i = Count - 1; i >= 0; i--)
             {
-                child = Children[i];
+                child = GetChildOrNull(i);
                 if (child is not null)
                 {
                     _ = RemoveChild(child);
@@ -114,7 +114,7 @@ public abstract class CustomNode : EngineObject, IOwner
     {
         for (int i = Count - 1; i >= 0; i--)
         {
-            _ = RemoveChild(Children[i]);
+            _ = RemoveChild(GetChildOrNull(i));
         }
     }
 
@@ -124,7 +124,7 @@ public abstract class CustomNode : EngineObject, IOwner
     {
         for (int i = Count - 1; i >= 0; i--)
         {
-            EngineObject? child = GetChild(i);
+            EngineObject? child = GetChildOrNull(i);
             if (child is not null && (!notice.OwnedOnly || child.Owner == this))
             {
                 visit(child);
@@ -144,7 +144,7 @@ public abstract class CustomNode : EngineObject, IOwner
         int destroyedCount = 0;
         for (int i = Count - 1; i >= 0; i--)
         {
-            EngineObject? child = Children[i];
+            EngineObject? child = GetChildOrNull(i);
             if (child is not null && child.EngineClass.ClassId == classId)
             {
                 child.Dispose();
@@ -191,6 +191,8 @@ public abstract class CustomNode : EngineObject, IOwner
     // The index selects the child. A child of another class throws, the same way the call site did.
     // The slot is a filled one. A reader of a list with empty slots reads GetChild and tests it.
     public T GetChild<T>(int index) where T : EngineObject => (T)GetChild(index)!;
+
+    public EngineObject? GetChildOrNull(int index) => index >= 0 && index < Count ? GetChild(index) : null;
 
     // Engine.pas:2762
     public virtual int FindChildIndex(EngineObject? child)

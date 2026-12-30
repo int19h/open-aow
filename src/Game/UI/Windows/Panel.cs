@@ -183,7 +183,7 @@ public sealed partial class Panel : BaseWindow
                 for (int i = 0, last = Children.Count - 1; i <= last; i++)
                 {
                     // No slot of the child list is empty.
-                    Children[i]!.Setup();
+                    Children[i].Setup();
                 }
 
                 BlitCount = 0;
@@ -261,7 +261,7 @@ public sealed partial class Panel : BaseWindow
         {
             UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            if (child!.Visible)
+            if (child.Visible)
             {
                 if (((absoluteLeft + child.WinLeft >= rectangle.Left && absoluteLeft + child.WinLeft <= rectangle.Right) || (absoluteLeft + child.WinLeft <= rectangle.Left && rectangle.Left <= absoluteLeft + child.WinLeft + child.WinWidth)) && ((absoluteTop + child.WinTop >= rectangle.Top && absoluteTop + child.WinTop <= rectangle.Bottom) || (absoluteTop + child.WinTop <= rectangle.Top && rectangle.Top <= absoluteTop + child.WinTop + child.WinHeight)) && child != sender)
                 {
@@ -473,7 +473,7 @@ public sealed partial class Panel : BaseWindow
                 {
                     UIComponent? child = Children[childIndex];
                     // No slot of the child list is empty.
-                    if (child!.Valid && child.Visible && (!IsDrawn || !child.IsDrawn))
+                    if (child.Valid && child.Visible && (!IsDrawn || !child.IsDrawn))
                     {
                         child.IsDrawn = false;
                         if (!IsDrawn && child is BaseWindow)
@@ -539,7 +539,7 @@ public sealed partial class Panel : BaseWindow
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                child!.Handled = false;
+                child.Handled = false;
                 if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
                 {
                     child.CheckMouseDown(button, shift, X, Y);
@@ -581,7 +581,7 @@ public sealed partial class Panel : BaseWindow
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                child!.Handled = false;
+                child.Handled = false;
                 if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
                 {
                     child.CheckMouseUp(button, shift, x, y);
@@ -617,7 +617,7 @@ public sealed partial class Panel : BaseWindow
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                child!.Handled = false;
+                child.Handled = false;
                 if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput)
                 {
                     child.CheckMouseMove(shift, x, y);

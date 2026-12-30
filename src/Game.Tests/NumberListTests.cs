@@ -133,15 +133,15 @@ public sealed class NumberListTests
     }
 
     [Fact]
-    public void ChildListAndDelphiListBoundsFollowTheirStorage()
+    public void ChildListAndListBoundsFollowTheirStorage()
     {
         PlayerCollection players = new(null);
         try
         {
             Assert.Same(players[0], players[0]);
-            _ = Assert.Throws<IndexOutOfRangeException>(() => players[-1]);
-            Assert.Null(players[players.Count]);
-            _ = Assert.Throws<IndexOutOfRangeException>(() => players[int.MaxValue]);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => players[-1]);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => players[players.Count]);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => players[int.MaxValue]);
             Assert.Null(players.ItemOrNull(-1));
             Assert.Null(players.ItemOrNull(players.Count));
             Assert.Null(players.ItemOrNull(int.MaxValue));
@@ -153,7 +153,7 @@ public sealed class NumberListTests
 
         ImageSequenceList sequences = new(null, imageLibrary: null);
         ImageSequence sequence = new(sequences);
-        _ = sequences.Add(sequence);
+        sequences.Add(sequence);
         Assert.Same(sequence, sequences[0]);
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => sequences[-1]);
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => sequences[sequences.Count]);
@@ -161,7 +161,7 @@ public sealed class NumberListTests
         Assert.Null(sequences.ItemOrNull(-1));
         Assert.Null(sequences.ItemOrNull(sequences.Count));
         Assert.Null(sequences.ItemOrNull(int.MaxValue));
-        sequences.Delete(0);
-        Assert.Null(sequences.List[0]);
+        sequences.RemoveAt(0);
+        Assert.Null(sequences.ItemOrNull(0));
     }
 }

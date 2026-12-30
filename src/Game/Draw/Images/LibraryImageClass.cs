@@ -40,7 +40,7 @@ public sealed class LibraryImageClass
 
         Progress(10, message: "Analyzing Image..");
         LibraryImageClass? imageClass = LibraryCatalog.FindLibraryImageClass(ClassId);
-        RectangleList? rectangles;
+        List<Rectangle>? rectangles;
         if (grabInfo.FindRectangles)
         {
             rectangles = GetSurfaceRectangles(lockedSurface, grabInfo.TransparentColor, onProgress: null);
@@ -48,7 +48,7 @@ public sealed class LibraryImageClass
         else
         {
             rectangles = [];
-            _ = rectangles.Add(new Rectangle(0, 0, lockedSurface.Width, lockedSurface.Height));
+            rectangles.Add(new Rectangle(0, 0, lockedSurface.Width, lockedSurface.Height));
         }
 
         GraphicsResult result;
@@ -68,7 +68,7 @@ public sealed class LibraryImageClass
                 LibraryImage image = imageClass.CreateInstance(null);
                 grabInfo.FileIndex = rectangleIndex;
                 // The list of the found rectangles has no empty slot.
-                Rectangle rectangle = rectangles.Rectangles[rectangleIndex]!;
+                Rectangle rectangle = rectangles[rectangleIndex];
                 if (image.GrabImage(lockedSurface, rectangle: rectangle.Bounds, grabInfo))
                 {
                     imageLibrary.Add(image);
@@ -84,9 +84,9 @@ public sealed class LibraryImageClass
         return result;
     }
 
-    internal static RectangleList? GetSurfaceRectangles(LockedSurface lockedSurface, int transparentColor, Action<object?, int, int>? onProgress)
+    internal static List<Rectangle>? GetSurfaceRectangles(LockedSurface lockedSurface, int transparentColor, Action<object?, int, int>? onProgress)
     {
-        RectangleList rectangleList = [];
+        List<Rectangle> rectangleList = [];
         int row = 0;
         for (int lastRow = lockedSurface.Height - 1; row <= lastRow; row++)
         {
@@ -100,7 +100,7 @@ public sealed class LibraryImageClass
                     Rectangle? rectangle = FindRectangle(x, y);
                     if (rectangle is not null)
                     {
-                        _ = rectangleList.Add(rectangle);
+                        rectangleList.Add(rectangle);
                     }
                 }
             }

@@ -15,6 +15,8 @@ public sealed class EngineStartupTests
     private static readonly HashSet<string> ConvertedListFields =
     [
         with(StringComparer.Ordinal),
+        "Aow.Engine.Nodes.ObservableNode._children",
+        "Aow.Engine.Nodes.OwningNode._children",
         "Aow.Game.AI.Groups.AIGroupManager.RegisteredClasses",
         "Aow.Game.Combat.CombatMap.Effects",
         "Aow.Game.Combat.CombatMap.FleeLocations",
@@ -24,9 +26,14 @@ public sealed class EngineStartupTests
         "Aow.Game.Combat.BattleAI._moves",
         "Aow.Game.Combat.BattleAI._units",
         "Aow.Game.Combat.BattleAI._walls",
+        "Aow.Game.Combat.CombatPredictorUnitList._items",
         "Aow.Game.Commands.CombatMoveTokenEvent._objects",
+        "Aow.Game.Audio.SampleList._items",
+        "Aow.Game.Audio.SoundSystemList._items",
         "Aow.Game.Draw.BlendTableList._list",
         "Aow.Game.Draw.DisplayModeList._list",
+        "Aow.Game.Draw.ImageFileClassList._items",
+        "Aow.Game.Draw.Images.ImageSequenceList._items",
         "Aow.Game.Draw.Images.PaletteManager._palettes",
         "Aow.Game.Draw.TacticalBattleUnitHexSprite.Abilities",
         "Aow.Game.Draw.Point3DList._list",
@@ -219,17 +226,7 @@ public sealed class EngineStartupTests
             }
 
             result[path] = new JsonObject { ["Type"] = value.GetType().FullName };
-            if (DelphiItems(value) is { } list)
-            {
-                for (int index = 0; index < list.Length; index++)
-                {
-                    if (list[index] is object element && LegacyRoots.Contains(element.GetType()))
-                    {
-                        Visit(element, path: $"{path}[{index}]");
-                    }
-                }
-            }
-            else if (IsGenericList(value) && value is System.Collections.IList items)
+            if (IsGenericList(value) && value is System.Collections.IList items)
             {
                 for (int index = 0; index < items.Count; index++)
                 {
@@ -259,22 +256,6 @@ public sealed class EngineStartupTests
         }
         Visit(root, path: "Engine");
         return result;
-    }
-
-    // The live slots of a DelphiList of any element type, or null for another value.
-    private static object?[]? DelphiItems(object value)
-    {
-        for (Type? type = value.GetType(); type is not null; type = type.BaseType)
-        {
-            if (!type.IsGenericType || type.GetGenericTypeDefinition() != typeof(DelphiList<>))
-            {
-                continue;
-            }
-
-            Array items = (Array)type.GetProperty("List")!.GetValue(value)!;
-            return [.. items.Cast<object?>().Take((int)type.GetProperty("Count")!.GetValue(value)!)];
-        }
-        return null;
     }
 
     private static JsonObject Snapshot(GameEngine engine, EngineFixture.RecordingHost fixture) => new()

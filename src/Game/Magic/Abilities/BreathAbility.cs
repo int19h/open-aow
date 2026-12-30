@@ -4,8 +4,6 @@ using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
 
-using Aow.Rtl;
-
 using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.Magic.Abilities;
@@ -32,7 +30,7 @@ public class BreathAbility : RangedAttackAbility
         if (result)
         {
             Battle combat = source.Combat;
-            DelphiList<CombatObject> targets = [];
+            List<CombatObject> targets = [];
             // The prefetch that made the command set its target.
             CombatObject target = command.Target!;
             CombatObject? other;
@@ -49,7 +47,7 @@ public class BreathAbility : RangedAttackAbility
 
                 if (isAffected)
                 {
-                    _ = targets.Add(other);
+                    targets.Add(other);
                 }
             }
 

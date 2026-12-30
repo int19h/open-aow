@@ -1633,8 +1633,8 @@ public sealed class InvariantRuleTests
             field = current.GetField("_children", bindingAttr: BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
         }
 
-        EngineObjectList list = (EngineObjectList)field!.GetValue(node)!;
-        _ = list.Add(child);
+        List<EngineObject?> list = (List<EngineObject?>)field!.GetValue(node)!;
+        list.Add(child);
     }
 
     private static IDisposable WithRecordingListener(List<string> failures) => TraceListenerRestore.Install(failures.Add);

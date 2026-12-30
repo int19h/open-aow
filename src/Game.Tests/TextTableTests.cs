@@ -101,7 +101,6 @@ public sealed partial class TextTableTests
         Add(shapes, reason: descriptor, type: "Aow.Game.Audio.NullSoundSystem", "Descriptor", "Samples");
         Add(shapes, reason: descriptor, type: "Aow.Game.Audio.Sample", "Descriptor");
         Add(shapes, reason: descriptor, type: "Aow.Game.Audio.SampleData", "Descriptor");
-        Add(shapes, reason: "The image file classes GFXE registers at startup. Each entry is a class descriptor, not game text.", type: "Aow.Game.Draw.GraphicsState", "ImageFileClassList");
         Add(shapes, reason: catalog, type: "Aow.Game.Draw.ImageFileClass", "s_catalog");
         Add(shapes, reason: descriptor, type: "Aow.Game.Draw.Images.BitMask+GrabInfo", "Descriptor");
         Add(shapes, reason: descriptor, type: "Aow.Game.Draw.Images.GrabInfo", "Descriptor");

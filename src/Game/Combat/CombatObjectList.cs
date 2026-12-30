@@ -1,9 +1,0 @@
-// Translated from AoWE.pas.
-using Aow.Rtl;
-
-namespace Aow.Game.Combat;
-
-// inherited list, count
-public sealed class CombatObjectList : DelphiList<CombatObject>
-{
-}

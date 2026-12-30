@@ -8,8 +8,8 @@ public struct SortStringsContext
     public DelphiStringCollection Strings { get; set; }
     public Func<string, string, object?, object?, int> Compare { get; set; }
     // The lists that move with the sorted one, and the step that moves them. Null when the sort has none.
-    public Action<DelphiList<DelphiStringCollection>, int, int>? ExchangeProc { get; set; }
-    public DelphiList<DelphiStringCollection>? ExchangeData { get; set; }
+    public Action<List<DelphiStringCollection>, int, int>? ExchangeProc { get; set; }
+    public List<DelphiStringCollection>? ExchangeData { get; set; }
 
     internal static void QuickSortStrings(ref SortStringsContext context, int first, int last)
     {

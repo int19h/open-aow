@@ -299,9 +299,9 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                 for (int i = 0, last = lastObstacleIndex; i <= last; i++)
                 {
                     // The list holds one entry for each obstacle on the path.
-                    RangedObstacle obstacleForY = Selection.Obstacles[i]!;
+                    RangedObstacle obstacleForY = Selection.Obstacles[i];
                     Point3D? pointForY = Selection.RangedPath[obstacleForY.PathIndex];
-                    RangedObstacle obstacleForX = Selection.Obstacles[i]!;
+                    RangedObstacle obstacleForX = Selection.Obstacles[i];
                     (int hexX, int hexY) = HexGeometry.PixelToHex(Selection.RangedPath[obstacleForX.PathIndex].X, vertical: pointForY.Y);
                     (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
                     int loweredY = TacticalArithmetic.Add(pixelY, right: 5, procedure: "TRangedPathHS.Show");
@@ -310,7 +310,7 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                     int imageX = TacticalArithmetic.Subtract(shiftedX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
                     ImageDraw.Required(_miscellaneousImages, index: 1).Show(imageX, imageY, lockedSurface);
                     Engine.CombatFont.Color = Color.Black;
-                    RangedObstacle obstacleForText = Selection.Obstacles[i]!;
+                    RangedObstacle obstacleForText = Selection.Obstacles[i];
                     int chanceMapY = TacticalArithmetic.Add(pixelY, right: 12, procedure: "TRangedPathHS.Show");
                     int chanceY = TacticalArithmetic.Subtract(chanceMapY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
                     int chanceMapX = TacticalArithmetic.Add(pixelX, right: 16, procedure: "TRangedPathHS.Show");

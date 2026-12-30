@@ -1,3 +1,4 @@
+using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 
@@ -18,7 +19,7 @@ public partial class Troop
         if (info.Animation != UnitAnimation.None)
         {
             GamePack gamePack = Engine.GamePack;
-            ImageSequence? sequence = gamePack.UnitGraphicsResources[resourceIndex].Sequences.List[((int)info.Animation * 6) + info.Direction - 1];
+            ImageSequence? sequence = gamePack.UnitGraphicsResources[resourceIndex].Sequences.ItemOrNull(((int)info.Animation * 6) + info.Direction - 1);
             if (sequence is not null)
             {
                 int frame;

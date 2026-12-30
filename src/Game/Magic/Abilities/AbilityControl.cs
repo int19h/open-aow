@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using System.Globalization;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 
@@ -23,14 +24,14 @@ public sealed class AbilityControl : EngineObject
         for (int kindOrdinal = (int)AbilityType.Enhancement; kindOrdinal <= (int)AbilityType.Enchantment; kindOrdinal++)
         {
             AbilityType kind = (AbilityType)kindOrdinal;
-            AbilityTypeList abilityTypeList = [];
+            List<Ability> abilityTypeList = [];
             AbilitiesByType[(int)kind] = abilityTypeList;
         }
     }
 
     public List<Ability?> Abilities { get; }
 
-    public AbilityTypeList[] AbilitiesByType { get; } = new AbilityTypeList[5];
+    public List<Ability>[] AbilitiesByType { get; } = new List<Ability>[5];
 
     // Ability.PAS:2044
     public override void Dispose()
@@ -77,7 +78,7 @@ public sealed class AbilityControl : EngineObject
 
             Abilities[id] = ability;
             AbilityType abilityType = ability.GetAbilityType();
-            _ = AbilitiesByType[(int)abilityType].Add(ability);
+            AbilitiesByType[(int)abilityType].Add(ability);
             ability.ImageSequences.LinkToImageLibrary();
         }
         else
@@ -101,7 +102,7 @@ public sealed class AbilityControl : EngineObject
             if (Abilities[id] is not null)
             {
                 AbilityType abilityType = ability.GetAbilityType();
-                _ = AbilitiesByType[(int)abilityType].Remove(ability);
+                _ = AbilitiesByType[(int)abilityType].RemoveReference(ability);
                 (Abilities[id] as IDisposable)?.Dispose();
                 Abilities[id] = null;
             }
@@ -143,25 +144,25 @@ public sealed class AbilityControl : EngineObject
     // Ability.PAS:2148
     public void ListAbilityInfo(DelphiStringCollection text, bool sortByName, AbilityInfoModes mode)
     {
-        DelphiList<Ability> list = [];
+        List<Ability> list = [];
         foreach (CatalogSlot<Ability?> row in CatalogSequence.Forward(Abilities))
         {
             if (row.Entry is not null)
             {
-                _ = list.Add(row.Entry);
+                list.Add(row.Entry);
             }
         }
 
         if (sortByName)
         {
-            list.Sort(CompareAbilityNames);
+            list.SortDelphi(CompareAbilityNames);
         }
 
         // The loop above adds registered abilities only, so no entry is empty.
         // { Original frees the temporary list only after all ability callbacks succeed. }
         for (int i = 0, last = list.Count - 1; i <= last; i++)
         {
-            list[i]!.ListInfo(text, mode);
+            list[i].ListInfo(text, mode);
             _ = text.Add("-------------------------------------------------");
             _ = text.Add("");
         }

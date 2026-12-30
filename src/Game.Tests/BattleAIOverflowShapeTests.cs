@@ -189,7 +189,7 @@ public sealed class BattleAIOverflowShapeTests
         List<LoggedLine> warnings = [];
         using ILoggerFactory factory = LoggerFactory.Create(builder => builder.AddProvider(new WarningList(warnings)));
         using IDisposable loggerScope = RtlHost.IsolateLoggerFactory(factory);
-        DelphiList<CombatAbilityRef> abilities = [];
+        List<CombatAbilityRef> abilities = [];
 
         arena.BattleAI.CheckUnit(destinationX, targetY: destinationY, hits: 10, hitPoints: 10, settings: settings, unit: unit, target: enemy, abilities: abilities, wall: null);
 

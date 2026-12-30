@@ -51,14 +51,14 @@ public class RaceList : ControlStyleNode, IChildList<Race>, IChildSlotLimit
     // Null when no race of the map takes part.
     public int? GetRandomRace()
     {
-        DelphiList<Race> races = [.. this.Where(static race => race is not null && race.Enabled)];
+        List<Race> races = [.. this.Where(static race => race is not null && race.Enabled)];
 
         int? result;
         if (races.Count != 0)
         {
             int random = Engine.Random.Next(races.Count);
             // The index is below the count.
-            result = races.List[random]!.RaceIndex;
+            result = races[random].RaceIndex;
         }
         else
         {

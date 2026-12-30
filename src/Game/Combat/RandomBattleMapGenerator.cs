@@ -762,7 +762,7 @@ public sealed class RandomBattleMapGenerator
         Span<bool> used = stackalloc bool[8];
         int direction = 32;
         _homePosition = -1;
-        DelphiList<TacticalBattleUnit> units = [];
+        List<TacticalBattleUnit> units = [];
         int position = 0;
         int i;
         int j;
@@ -782,9 +782,9 @@ public sealed class RandomBattleMapGenerator
                     {
                         if (combatMap.Combat.CombatData[i].Position >>> 4 == position)
                         {
-                            _ = units.Add(combatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i));
+                            units.Add(combatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i));
                             // The line above added the unit.
-                            unit = units[^1]!;
+                            unit = units[^1];
                             unit.PositionIndex = (byte)(unit.Position & 0xF);
                             unit.PositionGroup = (byte)(unit.Position >>> 4);
                             if (unit.PositionGroup == 7)
@@ -824,12 +824,12 @@ public sealed class RandomBattleMapGenerator
             for (; i <= limit; i += 1)
             {
                 // The loop above filled the list with units of the battle.
-                unit = units[i]!;
+                unit = units[i];
                 j = i + 1;
                 int lastUnitIndex = units.Count - 1;
                 for (; j <= lastUnitIndex; j += 1)
                 {
-                    TacticalBattleUnit otherUnit = units[j]!;
+                    TacticalBattleUnit otherUnit = units[j];
                     if (unit.GetPositionValue() < otherUnit.GetPositionValue())
                     {
                         temporary = unit.PositionIndex;
@@ -943,7 +943,7 @@ public sealed class RandomBattleMapGenerator
                 if (isPlaced)
                 {
                     // The items that a site hands to the battle have no empty slot.
-                    Items[position]!.SetOwner(itemHexSprite.Items);
+                    Items[position].SetOwner(itemHexSprite.Items);
                 }
                 else
                 {

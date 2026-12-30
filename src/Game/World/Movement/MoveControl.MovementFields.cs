@@ -110,7 +110,7 @@ public partial class MoveControl
 
             if (Mode.Contains(MoveModes.LogProcessedMapFields) && oldPoints == MovePoints.Unreached)
             {
-                _ = _processedMapFields.Add(currentField);
+                _processedMapFields.Add(currentField);
             }
 
             if (currentField.HexX == Destination.X && currentField.HexY == Destination.Y && currentField.HexLevel == Destination.MapLevel)

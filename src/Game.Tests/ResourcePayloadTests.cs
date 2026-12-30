@@ -188,12 +188,12 @@ public sealed class ResourcePayloadTests
         {
             if (reader.ReadBoolean())
             {
-                _ = list.Add(null);
+                list.Add(null);
                 continue;
             }
             ImageSequence sequence = new(list);
             sequence.LoadFromStream(stream);
-            _ = list.Add(sequence);
+            list.Add(sequence);
         }
     }
 

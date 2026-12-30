@@ -37,7 +37,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
         // No slot of the connection list is empty.
         int found = UI.SetupEvents.DirectPlay.ConnectionItems.FindIndex(
             kind,
-            match: static (sought, connection) => connection!.FType == sought);
+            match: static (sought, connection) => connection.FType == sought);
         int connectStatus = 0;
 
         if (found > -1)

@@ -41,11 +41,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyHexSprite.MoveSteps": 0,
           "ArmyHexSprite._unitIndex": 0,
@@ -117,11 +113,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "ArmyHexSprite.MoveSteps": 0,
           "ArmyHexSprite._unitIndex": 0,

@@ -137,10 +137,10 @@ public sealed class OriginalBugs521Tests
     // A piece is valid on a terrain that its resource has an image for.
     private static ImageSequenceList AnImageForEveryTerrain()
     {
-        ImageSequenceList sequences = new(null, imageLibrary: null) { Count = 60 };
-        for (int index = 0; index < sequences.Count; index++)
+        ImageSequenceList sequences = new(null, imageLibrary: null);
+        for (int index = 0; index < 60; index++)
         {
-            sequences[index] = new ImageSequence(sequences);
+            sequences.Add(new ImageSequence(sequences));
         }
 
         return sequences;

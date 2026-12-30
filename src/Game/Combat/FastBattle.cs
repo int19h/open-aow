@@ -166,7 +166,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
     // in StrikeAbility.FastBattleGetDamageValues, and TouchAbility.CanTouch).
     private bool AttackerReachesBehindWall()
     {
-        AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+        List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         foreach (CombatObject source in Sides[(int)CombatSideIndex.Attacker])
         {
             // A locked unit takes no command in the round (ExecuteCombatRound).
@@ -185,7 +185,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 WallSituation situation = GetWallSituation(source, target);
                 for (int i = abilities.Count - 1; i >= 0; i--)
                 {
-                    Ability ability = abilities[i]!;
+                    Ability ability = abilities[i];
                     if (source.GetAbilityEnabled(ability.AbilityId))
                     {
                         AbilityDamageValues values = ability.FastBattleGetDamageValues(source, defender: target, wallSituation: situation, damageValues: default);
@@ -347,7 +347,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
         _hasDecidingCommand = false;
         NewRound();
         bool idle = true;
-        CombatObjectList objects = [];
+        List<CombatObject> objects = [];
         int round = Round;
         SetLogbookHeader(FormatRound(round.ToString(CultureInfo.InvariantCulture)));
         for (int playerIndex = 0, last = CombatData.TurnOrder.Count - 1; playerIndex <= last; playerIndex++)
@@ -360,7 +360,7 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 CombatObject combatObject = CombatData[index];
                 if (combatObject.CombatPlayer == CombatData.CurrentPlayer && combatObject.IsEnabled && !combatObject.IsLocked() && !combatObject.Status.Contains(CombatObjectStatuses.TurnDone))
                 {
-                    _ = objects.Add(combatObject);
+                    objects.Add(combatObject);
                 }
             }
 
@@ -371,12 +371,12 @@ public sealed class FastBattle(CustomNode? owner) : Battle(owner)
                 while (index != 0)
                 {
                     index -= 1;
-                    if (objects[index]!.IsEnabled)
+                    if (objects[index].IsEnabled)
                     {
-                        if (objects[index]!.FastBattleExecute(moveCost))
+                        if (objects[index].FastBattleExecute(moveCost))
                         {
                             idle = false;
-                            objects.Delete(index);
+                            objects.RemoveAt(index);
                         }
                     }
                 }

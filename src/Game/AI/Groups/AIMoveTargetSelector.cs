@@ -285,7 +285,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                 {
                     fieldIndex -= 1;
                     // The index is below the count, and the move control lists only fields.
-                    field = settings.ProcessedMapFields.List[fieldIndex]!;
+                    field = settings.ProcessedMapFields[fieldIndex];
                     if (field.HasAITarget)
                     {
                         MapCoordinate mapCoordinate = field.MapCoordinate;
@@ -315,7 +315,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                         }
                     }
 
-                    settings.ProcessedMapFields.Delete(fieldIndex);
+                    settings.ProcessedMapFields.RemoveAt(fieldIndex);
                 }
 
                 if (_settings.ProcessedMapFields.Count == 0)
@@ -409,7 +409,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                 {
                     fieldIndex -= 1;
                     // The index is below the count, and the move control lists only fields.
-                    field = settings.ProcessedMapFields.List[fieldIndex]!;
+                    field = settings.ProcessedMapFields[fieldIndex];
                     if (field.HasAITarget)
                     {
                         MapCoordinate mapCoordinate = field.MapCoordinate;
@@ -430,7 +430,7 @@ public sealed class AIMoveTargetSelector : EngineObject
                         }
                     }
 
-                    settings.ProcessedMapFields.Delete(fieldIndex);
+                    settings.ProcessedMapFields.RemoveAt(fieldIndex);
                 }
 
                 if (_settings.ProcessedMapFields.Count == 0)

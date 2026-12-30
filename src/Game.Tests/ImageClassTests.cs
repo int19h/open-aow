@@ -125,8 +125,8 @@ public sealed class ImageClassTests
         Assert.Equal("BMP", descriptor.Extension);
         Assert.Equal("Bitmap files (*.bmp)", descriptor.Description);
         _ = Assert.Throws<AbstractErrorException>(() => descriptor.Name);
-        ImageFileClassList classes = [];
-        _ = classes.Add(descriptor);
+        ImageFileClassList classes = new();
+        classes.Add(descriptor);
         Assert.Same(descriptor, classes.FindClass(".bmp"));
         Assert.Null(classes.FindClass("png"));
     }

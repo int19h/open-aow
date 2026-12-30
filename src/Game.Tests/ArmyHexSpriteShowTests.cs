@@ -82,7 +82,10 @@ public sealed class ArmyHexSpriteShowTests
         try
         {
             sprite.UnitGraphicsResource = new UnitGraphicsResource(null) { Holder = engine };
-            sprite.UnitGraphicsResource.Sequences.Count = 4;
+            for (int index = 0; index < 4; index++)
+            {
+                sprite.UnitGraphicsResource.Sequences.Add(null);
+            }
             sprite.Direction = 4;
             field.SetFogCount(1);
             using IDisposable scope = EngineFixture.UseMap(map);

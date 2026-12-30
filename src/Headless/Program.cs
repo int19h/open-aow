@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using Aow.Engine.Nodes;
+using Aow.Engine.Collections;
 using Aow.Formats;
 using Aow.Formats.Tree;
 using Aow.Game;
@@ -195,7 +195,7 @@ internal static class Program
             {
                 randomTrace = new(randomTracePath, () => frames);
                 DelphiRounding.TraceRound = randomTrace.Rounding;
-                DelphiList<EngineObject>.TraceSort = randomTrace.Sort;
+                DelphiListOperations.TraceSort = randomTrace.Sort;
             }
             Startup.InitializeAll();
             GameEngine engine = Startup.CreateEngine(request.SpellSweep || request.TerrorCheck ? new SpellSweepPlayerInput() : new HeadlessPlayerInput());
@@ -1143,7 +1143,7 @@ internal static class Program
             generator?.Trace = null;
             generator?.SeedAssigned = null;
             DelphiRounding.TraceRound = null;
-            DelphiList<EngineObject>.TraceSort = null;
+            DelphiListOperations.TraceSort = null;
             randomTrace?.Dispose();
         }
         return RunOutcome.Succeeds(complete, failed: error is not null || invariantViolations.Count != 0 || debugFailures.Count != 0, droppedChildren: dropped.Count != 0) ? 0 : 1;

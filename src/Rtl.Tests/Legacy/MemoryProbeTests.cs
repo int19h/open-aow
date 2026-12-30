@@ -19,15 +19,9 @@ public sealed class MemoryProbeTests
     public void IntegerListSlots()
     {
         ProbeLines probe = new("integer-list-slots");
-        DelphiList<object> list = [];
+        List<object?> list = [null, null, null];
         // A Delphi object reads as its address. The port's stand-in is the IAddressed address (issue 417).
         StoredObject stored = new();
-        list.Count = 3;
-        for (int i = 0; i < 3; i++)
-        {
-            list[i] = null;
-        }
-
         probe.Fact("nil", value: ObjectToInt(list[0]));
         list[0] = IntToObject(17);
         list[1] = IntToObject(-9);
@@ -42,7 +36,7 @@ public sealed class MemoryProbeTests
         probe.Fact("same_box", value: ReferenceEquals(list[0], list[2]) ? 1 : 0);
         probe.Fact("find_box", value: list.IndexOf(IntToObject(17)));
         list.Insert(1, item: IntToObject(int.MinValue));
-        _ = list.Add(IntToObject(int.MaxValue));
+        list.Add(IntToObject(int.MaxValue));
         probe.Fact("minimum", value: ObjectToInt(list[1]));
         probe.Fact("maximum", value: ObjectToInt(list[4]));
         if (ObjectToInt(list[0]) < 30)

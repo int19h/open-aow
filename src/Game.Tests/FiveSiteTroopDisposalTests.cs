@@ -3897,7 +3897,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(pins.AddUnit(friendlySummoned));
         Assert.True(pins.AddUnit(enemySummoned));
 
-        NormalAIGroup group = new(null!)
+        NormalAIGroup group = new(null)
         {
             Holder = EngineFixture.Engine,
             Player = PlayerId.Player1,
@@ -3905,7 +3905,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(group.AddUnit(friendlySummoned));
         Assert.True(group.AddUnit(friendlyKeeper));
 
-        using (AIGroupControl control = new(null!) { Holder = EngineFixture.Engine, Group = group })
+        using (AIGroupControl control = new(null) { Holder = EngineFixture.Engine, Group = group })
         {
             control.CombatPredictor.AddUnit(friendlySummoned);
             control.CombatPredictor.AddUnit(friendlyKeeper);
@@ -3941,8 +3941,8 @@ public sealed class FiveSiteTroopDisposalTests
             }
 
             Assert.Empty(assertFailures);
-            Assert.Same(friendlyKeeper, Assert.Single(control.CombatPredictor.Sides[0])!.Troop);
-            Assert.Same(enemyKeeper, Assert.Single(control.CombatPredictor.Sides[1])!.Troop);
+            Assert.Same(friendlyKeeper, Assert.Single(control.CombatPredictor.Sides[0]).Troop);
+            Assert.Same(enemyKeeper, Assert.Single(control.CombatPredictor.Sides[1]).Troop);
             Assert.False(friendlySummoned.IsDisposed);
             Assert.False(enemySummoned.IsDisposed);
         }
@@ -3967,7 +3967,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(friendlySummoned.ExpandAbility(AbilityId.Summoned));
         Assert.True(enemySummoned.ExpandAbility(AbilityId.Summoned));
 
-        NormalAIGroup group = new(null!)
+        NormalAIGroup group = new(null)
         {
             Holder = EngineFixture.Engine,
             Player = PlayerId.Player1,
@@ -3975,7 +3975,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(group.AddUnit(friendlySummoned));
         Assert.True(group.AddUnit(friendlyKeeper));
 
-        using (AIGroupControl control = new(null!) { Holder = EngineFixture.Engine, Group = group })
+        using (AIGroupControl control = new(null) { Holder = EngineFixture.Engine, Group = group })
         {
             control.CombatPredictor.AddUnit(friendlySummoned);
             control.CombatPredictor.AddUnit(friendlyKeeper);
@@ -4001,8 +4001,8 @@ public sealed class FiveSiteTroopDisposalTests
             }
 
             Assert.Empty(assertFailures);
-            Assert.Same(friendlyKeeper, Assert.Single(control.CombatPredictor.Sides[0])!.Troop);
-            Assert.Same(enemyKeeper, Assert.Single(control.CombatPredictor.Sides[1])!.Troop);
+            Assert.Same(friendlyKeeper, Assert.Single(control.CombatPredictor.Sides[0]).Troop);
+            Assert.Same(enemyKeeper, Assert.Single(control.CombatPredictor.Sides[1]).Troop);
         }
 
         group.Clear();

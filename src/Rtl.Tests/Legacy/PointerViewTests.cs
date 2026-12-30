@@ -50,10 +50,11 @@ public sealed class PointerViewTests
         Assert.Equal(records.Reinterpret<int>(4), words + 1);
         Ptr<int>.Copy(words, destination: words + 1, count: 2);
         Assert.Equal((int[])[17, 17, 23, 0], words.AsSpan(4).ToArray());
-        DelphiList<PtrBox<int>> list = [];
-        _ = list.Add(new PtrBox<int>(words + 1));
-        Assert.Equal(0, list.IndexOf(new PtrBox<int>(records.Reinterpret<int>(4))));
-        Assert.Equal(-1, list.IndexOf(new PtrBox<int>(words)));
+        PtrBox<int> alias = new(words + 1);
+        PtrBox<int> sameAlias = new(records.Reinterpret<int>(4));
+        Assert.Equal(alias.StorageIdentity, sameAlias.StorageIdentity);
+        Assert.Equal(alias.ByteIndex, sameAlias.ByteIndex);
+        Assert.NotEqual(alias.ByteIndex, new PtrBox<int>(words).ByteIndex);
         _ = Assert.Throws<InvalidCastException>(() => Ptr<byte>.Unbox(new PtrBox<int>(words)));
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => words.AsSpan(5));
         _ = Assert.Throws<IndexOutOfRangeException>(() => words[4]);

@@ -22,10 +22,10 @@ public sealed partial class WindowManager
     /// <summary>The topmost visible window at the point, or null where there is none or a modal window keeps the pointer.</summary>
     public UIComponent? WindowUnder(int x, int y)
     {
-        foreach (UIComponent? slot in Children.Reverse())
+        foreach (UIComponent? slot in Enumerable.Reverse(Children))
         {
             // No slot of the child list is empty.
-            UIComponent child = slot!;
+            UIComponent child = slot;
             if (child.Priority < _overlayPriority || !child.Visible)
             {
                 continue;

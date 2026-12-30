@@ -42,12 +42,12 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
             Troop? troop = Troop;
             combatValue = 0;
             damageValue = 0;
-            AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+            List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
             AbilityDamageValues values = default;
             int abilityValue;
             for (int i = abilities.Count - 1; i >= 0; i--)
             {
-                Ability ability = abilities[i]!;
+                Ability ability = abilities[i];
                 if (troop.GetAbilityEnabled(ability.AbilityId))
                 {
                     values = ability.FastBattleGetDamageValues(this, defender: target, wallSituation: WallSituation.None, damageValues: values);
@@ -118,7 +118,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         int bestValue = 0;
         WallSituation wall = Combat.CombatData.Players.GetPlayers(CombatPlayer!.Value).SideIndex == 1 ? WallSituation.Source : WallSituation.Target;
 
-        AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+        List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
             Ability ability = abilities[i]!;
