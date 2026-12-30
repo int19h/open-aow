@@ -3,7 +3,6 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.Units;
-using Aow.Rtl;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -39,7 +38,7 @@ public sealed partial class ControlWindow
             readOnly = true;
             PartyActionLabel1.Visible = PartyActionLabel2.Visible = true;
             PartyActionLabel1.Text = UI.Engine.TranslateResourceString(s_partyActionText);
-            PartyActionLabel2.Text = UI.Engine.TranslateResourceString(((int)army.GetBehavior(255) & 0b0111_1111) switch
+            PartyActionLabel2.Text = UI.Engine.TranslateResourceString(((int)army.GetBehavior(TroopSelection.All(army)) & 0b0111_1111) switch
             {
                 1 => s_patrollingText,
                 2 or 3 => s_guardingText,
@@ -65,8 +64,8 @@ public sealed partial class ControlWindow
             PartyMovesPanel.Visible = true;
             PartyInfoPanel.Visible = false;
             MoveIcon.Visible = true;
-            MoveIcon.CurrentImage = UI.General.MoveTypesToInt32(army.GetPartyMoves(255));
-            MovesLabel.Text = army.MovePoints(255).ToString(CultureInfo.InvariantCulture);
+            MoveIcon.CurrentImage = UI.General.MoveTypesToInt32(army.GetPartyMoves(TroopSelection.All(army)));
+            MovesLabel.Text = army.MovePoints(TroopSelection.All(army)).ToString(CultureInfo.InvariantCulture);
             UI.ControlWindow.CheckEnd();
             PartyControlPanel.Visible = true;
             PartyGuardCheckBox.Checked = army.UserMode.Contains(ArmyUserModes.Guard);
@@ -79,9 +78,9 @@ public sealed partial class ControlWindow
                 continue;
             }
 
-            int selection = (1 << index).TruncateToByte();
-            icons[i].CurrentImage = UI.General.MoveTypesToInt32(army.MoveTypes(selection));
             Troop troop = army.Units[index];
+            TroopSelection selection = TroopSelection.Of(army.Units, selected: [troop]);
+            icons[i].CurrentImage = UI.General.MoveTypesToInt32(army.MoveTypes(selection));
             gauges[i].Max = troop.Hits;
             gauges[i].Position = troop.GetHitPoints();
             checks[i].Text = UnitMoveText(army.MovePoints(selection));

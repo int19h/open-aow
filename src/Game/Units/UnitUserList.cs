@@ -231,14 +231,11 @@ public sealed class UnitUserList(CustomNode? owner) : ObservableNode(owner), ICh
     }
 
     // Unit.PAS:2406
-    public void AddUnits(UnitCollection units, int selection)
+    public void AddUnits(TroopSelection units)
     {
-        for (int index = 0, last = units.Count - 1; index <= last; index++)
+        foreach (Troop troop in units)
         {
-            if (((1 << index) & selection) != 0)
-            {
-                _ = AddUnit(units[index]);
-            }
+            _ = AddUnit(troop);
         }
     }
 

@@ -169,7 +169,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         MovePath path = [];
         _ = path.AddMapCoordinate(board.Target.X, board.Target.Y, mapLevel: board.Target.MapLevel);
         _ = path.AddMapCoordinate(board.From.X, board.From.Y, mapLevel: board.From.MapLevel);
-        MoveArmyTokenEvent move = ArmyHexSprite.CreateArmyMoveTokenEvent(arriving, selection: 255, path: path, action: MoveAction.Normal, mode: ArmyMoveModes.None)!;
+        MoveArmyTokenEvent move = ArmyHexSprite.CreateArmyMoveTokenEvent(arriving, units: TroopSelection.All(arriving.Army), path: path, action: MoveAction.Normal, mode: ArmyMoveModes.None)!;
         board.Map.SynchronizeBegin();
         _ = arriving.MoveTo(board.Field(board.Target), moveCost: 0);
         Assert.Equal(2, board.ArmiesOn(board.Target).Count);
@@ -204,9 +204,9 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         ArmyHexSprite source = Assert.Single(board.ArmiesOn(board.From));
         Assert.Single(board.ArmiesOn(board.Target)).Army.SetPlayer(PlayerId.Player1);
         TownGate gate = board.Map.Engine.GamePack.SpellControl.GetSpell<TownGate>(SpellId.TownGate);
-        Assert.True(gate.ValidTeleportLocation(source, selection, board.Target.X, board.Target.Y, mapLevel: board.Target.MapLevel));
+        Assert.True(gate.ValidTeleportLocation(source, units: SelectionMasks.Read(source.Army.Units, selection), board.Target.X, board.Target.Y, mapLevel: board.Target.MapLevel));
         using TownGateTokenEvent token = gate.CreateTokenEvent();
-        token.ArmyId = source.Army.CreateId(selection);
+        token.ArmyId = source.Army.CreateId(SelectionMasks.Read(source.Army.Units, selection));
         token.TeleportLocation = board.Target;
         board.Map.SynchronizeBegin();
         _ = typeof(TownGate).GetMethod("ExecuteTokenEvent", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(gate, parameters: [token, hero, 0]);
@@ -293,7 +293,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         Assert.True(source.Army.AddUnit(ship));
         string name = ship.GetName();
         int unitId = ship.UnitId;
-        List<string> warnings = ReadWarnings(() => _ = isSelection ? army.AddUnitSelection(source.Army.Units, selection: 255) == AddUnitsResult.Ok : army.AddUnits(source.Army.Units));
+        List<string> warnings = ReadWarnings(() => _ = isSelection ? army.AddUnitSelection(source.Army.Units, units: TroopSelection.All(source.Army)) == AddUnitsResult.Ok : army.AddUnits(source.Army.Units));
         AssertNames(Assert.Single(warnings), name: name, unitId: unitId, unitCount: 1, place: board.From);
         _ = Assert.Single(army.Units);
     }
@@ -318,7 +318,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         Assert.True(source.Army.AddUnit(ship));
         Assert.True(source.Army.AddUnit(swimmer));
         string[] names = [ship.GetName(), swimmer.GetName()];
-        List<string> warnings = ReadWarnings(() => _ = army.AddUnitSelection(source.Army.Units, selection: 255));
+        List<string> warnings = ReadWarnings(() => _ = army.AddUnitSelection(source.Army.Units, units: TroopSelection.All(source.Army)));
         output.WriteLine($"{string.Join(", ", values: names)} join, the army has {string.Join(", ", values: army.Units.Select(static unit => unit.GetName()))}");
         Assert.Equal(2, warnings.Count);
         Assert.Contains(names[0], warnings[0], comparisonType: StringComparison.Ordinal);
@@ -474,7 +474,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
         {
             foreach (ArmyHexSprite army in new[] { From, Target }.Concat(FieldsBeside(Target)).SelectMany(ArmiesOn).Distinct().ToList())
             {
-                army.Army.Kill(255);
+                army.Army.Kill(TroopSelection.All(army.Army));
             }
 
             _attacker = Place(PlayerId.Player1, location: From, units: attackers);
@@ -496,7 +496,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             ArmyHexSprite attacker = _attacker ?? throw new InvalidOperationException("No army is placed.");
             _ = attacker.MoveTo(Field(Start), moveCost: 0);
             MoveControlSettings settings = new(null) { Holder = Map, MovePointsMax = 100 };
-            settings.SetupArmy(attacker, selection: 255);
+            settings.SetupArmy(attacker, units: TroopSelection.All(attacker.Army));
             settings.Mode |= MoveModes.AI;
             Map.MoveControl.ProcessMove(settings);
             return settings.GetMovePoints(From.X, From.Y, From.MapLevel);
@@ -515,7 +515,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             }
 
             Map.DefendersSeed = seed;
-            ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, selection: 255, path: path, mode: ArmyMoveModes.None)!;
+            ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, units: TroopSelection.All(attacker.Army), path: path, mode: ArmyMoveModes.None)!;
             return $"{Run(move, beforeBattleFrames: beforeBattleFrames)} frames, {Describe()}";
         }
 
@@ -526,7 +526,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             MovePath path = [];
             _ = path.AddMapCoordinate(Target.X, Target.Y, mapLevel: Target.MapLevel);
             _ = path.AddMapCoordinate(From.X, From.Y, mapLevel: From.MapLevel);
-            ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, selection: 255, path: path, mode: ArmyMoveModes.None)!;
+            ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, units: TroopSelection.All(attacker.Army), path: path, mode: ArmyMoveModes.None)!;
             MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(move, value: CombatType.Fast);
             Map.SynchronizeBegin();
             move.ExecuteCombat();

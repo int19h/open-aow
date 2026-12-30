@@ -373,8 +373,8 @@ public sealed class SelectionNoCurrentUnitTests
         using StrategicArena arena = new();
         _ = arena.PlaceArmy(x: 8, y: 8);
         List<(string Kind, int SelectionMask)> events = [];
-        arena.Map.Selection.Selected += (_, _) => events.Add(("Select", arena.Map.SelectedArmy.Selection));
-        arena.Map.Selection.Deselected += (_, _) => events.Add(("Deselect", arena.Map.SelectedArmy.Selection));
+        arena.Map.Selection.Selected += (_, _) => events.Add(("Select", SelectionMasks.Write(arena.Map.SelectedArmy.SelectedUnits, units: arena.Map.SelectedArmy.ArmyHexSprite!.Army.Units)));
+        arena.Map.Selection.Deselected += (_, _) => events.Add(("Deselect", SelectionMasks.Write(arena.Map.SelectedArmy.SelectedUnits, units: arena.Map.SelectedArmy.ArmyHexSprite!.Army.Units)));
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
         Assert.Equal([("Select", 255)], events);
     }
@@ -483,7 +483,7 @@ public sealed class SelectionNoCurrentUnitTests
         arena.Click(x: 8, y: 8, shift: ShiftStates.None);
         Assert.Equal(0, selection.CurrentMove);
         List<(ArmyHexSprite? Sprite, int Selection, int EntryCount)> seen = [];
-        arena.Map.Selection.Deselected += (_, _) => seen.Add((selection.ArmyHexSprite, selection.Selection, selection.MoveSettingsList.Count));
+        arena.Map.Selection.Deselected += (_, _) => seen.Add((selection.ArmyHexSprite, SelectionMasks.Write(selection.SelectedUnits, units: selection.ArmyHexSprite!.Army.Units), selection.MoveSettingsList.Count));
         selection.DeleteMoves();
         (ArmyHexSprite? seenSprite, int seenSelection, int entryCount) = Assert.Single(seen);
         Assert.Same(sprite, seenSprite);
@@ -529,8 +529,8 @@ public sealed class SelectionNoCurrentUnitTests
         {
             _ = arena.PlaceArmy(x: 8, y: 8);
             _ = arena.PlaceArmy(x: 8, y: 10);
-            arena.Map.Selection.Selected += (_, _) => events.Add($"S{arena.Map.SelectedArmy.Selection}");
-            arena.Map.Selection.Deselected += (_, _) => events.Add($"D{arena.Map.SelectedArmy.Selection}");
+            arena.Map.Selection.Selected += (_, _) => events.Add($"S{SelectionMasks.Write(arena.Map.SelectedArmy.SelectedUnits, units: arena.Map.SelectedArmy.ArmyHexSprite!.Army.Units)}");
+            arena.Map.Selection.Deselected += (_, _) => events.Add($"D{SelectionMasks.Write(arena.Map.SelectedArmy.SelectedUnits, units: arena.Map.SelectedArmy.ArmyHexSprite!.Army.Units)}");
             arena.Click(x: 8, y: 8, shift: ShiftStates.None);
             arena.Click(x: 8, y: 10, shift: ShiftStates.Shift);
             arena.Click(x: 8, y: 8, shift: ShiftStates.Control);
@@ -541,8 +541,8 @@ public sealed class SelectionNoCurrentUnitTests
         {
             _ = arena.PlaceArmy(x: 8, y: 8);
             _ = arena.PlaceArmy(x: 10, y: 8);
-            arena.Map.Selection.Selected += (_, _) => events.Add($"S{arena.Map.SelectedArmy.Selection}");
-            arena.Map.Selection.Deselected += (_, _) => events.Add($"D{arena.Map.SelectedArmy.Selection}");
+            arena.Map.Selection.Selected += (_, _) => events.Add($"S{SelectionMasks.Write(arena.Map.SelectedArmy.SelectedUnits, units: arena.Map.SelectedArmy.ArmyHexSprite!.Army.Units)}");
+            arena.Map.Selection.Deselected += (_, _) => events.Add($"D{SelectionMasks.Write(arena.Map.SelectedArmy.SelectedUnits, units: arena.Map.SelectedArmy.ArmyHexSprite!.Army.Units)}");
             arena.DragRectangle(startX: 6, startY: 6, endX: 12, endY: 10);
         }
 

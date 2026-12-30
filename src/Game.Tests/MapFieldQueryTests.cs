@@ -252,7 +252,7 @@ public sealed class MapFieldQueryTests
         MinimalUnit unit = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player2 };
         _ = concealedArmy.AddChild(unit);
         unit.SetOwnerWithoutNotify(concealedArmy);
-        typeof(Army).GetProperty(nameof(Army.ConcealedUnits))!.SetValue(concealedArmy, value: AbilityRules.ArmySelectionMasks[concealedArmy.Units.Count]);
+        typeof(Army).GetProperty(nameof(Army.ConcealedUnits))!.SetValue(concealedArmy, value: TroopSelection.All(concealedArmy));
         farField.FieldFlags |= MapField.OwnerFlag;
 
         map.UpdatePlayerSeen(PlayerId.Player1, x: 3, y: 3, mapLevel: 0, sightRadius: 3, radius: 1);
@@ -392,7 +392,7 @@ public sealed class MapFieldQueryTests
         ArmyNegotiateMoveTokenEvent.NegotiateArmy(
             PlayerId.Player1,
             armyHexSprite: armySprite,
-            selection: 1,
+            units: TroopSelection.Of(armySprite.Army.Units, selected: [armySprite.Army.Units[0]]),
             x: 2,
             y: 1,
             mapLevel: 0,

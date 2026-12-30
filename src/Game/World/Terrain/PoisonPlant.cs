@@ -87,7 +87,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
 
     public virtual bool? Endangers(ArmyHexSprite sprite, MapFieldVisit visit)
         => base.Resource.TerrainList.GetTerrain(visit.HexNumber).Value is not null
-            && !sprite.Army.ImmunityTypes(255).Contains(DamageTypes.Poison)
+            && !sprite.Army.ImmunityTypes(TroopSelection.All(sprite.Army)).Contains(DamageTypes.Poison)
             && PoisonPlantActive()
             ? true
             : null;
@@ -139,7 +139,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
         string poisonPlantDamage = AbilityRules.TranslateResourceString(Engine, text: s_poisonPlantDamageText);
         _ = log.ArmyMessages.Add(poisonPlantDamage);
         log.ArmyIcon = 1;
-        log.ArmyView.Setup(armyHexSprite.Army, selection: 255);
+        log.ArmyView.Setup(armyHexSprite.Army, units: TroopSelection.All(armyHexSprite.Army));
         UnitCollection units = armyHexSprite.Army.Units;
         for (int i = 0, last = units.Count - 1; i <= last; i++)
         {

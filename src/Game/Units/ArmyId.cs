@@ -2,9 +2,9 @@
 using Aow.Engine.Nodes;
 
 using Aow.Game.Draw;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 
 namespace Aow.Game.Units;
 
@@ -55,7 +55,7 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
     }
 
     // Army.PAS:45
-    public (ArmyHexSprite Sprite, int Selection)? RetrieveArmy()
+    public (ArmyHexSprite Sprite, TroopSelection Selection)? RetrieveArmyUnits()
     {
         if (!Location.IsPlaced)
         {
@@ -68,7 +68,7 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
             return null;
         }
 
-        int selection = 0;
+        List<Troop> selected = [];
         for (int i = UnitIds.Count - 1; i >= 0; i--)
         {
             int index = armyHexSprite.Army.Units.IndexOfId(UnitIds[i]);
@@ -77,9 +77,9 @@ public sealed partial class ArmyId(CustomNode? owner) : EngineObject(owner)
                 return null;
             }
 
-            selection = (selection | (1 << index)).TruncateToByte();
+            selected.Add(armyHexSprite.Army.Units[index]);
         }
 
-        return (armyHexSprite, selection);
+        return (armyHexSprite, TroopSelection.Of(armyHexSprite.Army.Units, selected: selected));
     }
 }

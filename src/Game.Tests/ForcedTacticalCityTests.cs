@@ -220,7 +220,7 @@ public sealed class ForcedTacticalCityTests
             _ = path.AddMapCoordinate(1, 1, mapLevel: 0);
             _ = path.AddMapCoordinate(2, 1, mapLevel: 0);
             ArmyCombatMoveTokenEvent move = new(null) { Holder = EngineFixture.Engine };
-            Assert.True(move.Setup(Attacker, selection: 1, path: path, mode: ArmyMoveModes.None));
+            Assert.True(move.Setup(Attacker, units: TroopSelection.All(Attacker.Army), path: path, mode: ArmyMoveModes.None));
             MemberNames.Field(typeof(ArmyCombatMoveTokenEvent), name: "_combatType")!.SetValue(move, value: CombatType.Fast);
             return move;
         }

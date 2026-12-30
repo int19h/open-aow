@@ -11,7 +11,6 @@ using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -168,23 +167,8 @@ public class UnitSpell : Spell
     public virtual bool ValidTargetUnit(Troop source, Troop target) => true;
 
     // Spells.PAS:1228
-    public virtual int ValidateUnitSelection(Troop? source, UnitUserList targets, int selection)
-    {
-        int count = targets.Count;
-        selection &= SelectionMasks[count];
-        for (int unitIndex = 0, last = targets.Count - 1; unitIndex <= last; unitIndex++)
-        {
-            if ((selection & (1 << unitIndex)) != 0)
-            {
-                // A missing caster is passed on. The target check reads it as before.
-                if (!ValidTargetUnit(source!, target: targets[unitIndex]))
-                {
-                    selection &= ~(1 << unitIndex);
-                }
-            }
-        }
-        return selection;
-    }
+    public virtual TroopSelection ValidateUnitSelection(Troop? source, UnitUserList targets, TroopSelection units)
+        => TroopSelection.Of(targets.Units, selected: units.Where(troop => ValidTargetUnit(source!, target: troop)));
 
     // Spells.PAS:1238
     public virtual void SetupUnitSelectionControl(UnitSpellCaster caster, Troop source, UnitCollection targets)
@@ -204,14 +188,7 @@ public class UnitSpell : Spell
 
         caster.TargetUnits.SortUnits();
         caster.AllowMultipleTargets = AllowMultipleTargets;
-        caster.ValidSelection = 0;
-        for (int unitIndex = caster.TargetUnits.Count - 1; unitIndex >= 0; unitIndex--)
-        {
-            if (ValidTargetUnit(source, target: caster.TargetUnits[unitIndex]))
-            {
-                caster.ValidSelection = (caster.ValidSelection | (1 << unitIndex)).TruncateToByte();
-            }
-        }
+        caster.ValidUnits = TroopSelection.Of(caster.TargetUnits.Units, selected: caster.TargetUnits.Units.Where(troop => ValidTargetUnit(source, target: troop)));
     }
 
     // Spells.PAS:1254
@@ -426,8 +403,6 @@ public class UnitSpell : Spell
         control.ValidTargetImage = gamePack.SpellControl[SpellId].CastImages[21]!.GetPreviewImage();
         control.InvalidTargetImage = gamePack.SpellControl[SpellId].CastImages[22]!.GetPreviewImage();
     }
-
-    private static ReadOnlySpan<byte> SelectionMasks => [0, 1, 3, 7, 15, 31, 63, 127, 255];
 
     private static readonly string s_selectTargetPartyFormat = "Select target party for %s on map";
 }

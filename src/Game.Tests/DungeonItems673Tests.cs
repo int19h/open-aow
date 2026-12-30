@@ -211,7 +211,7 @@ public sealed class DungeonItems673Tests(ITestOutputHelper output)
     // Every unit dies, as in a battle, and leaves its AI group.
     private static void Empty(Army army)
     {
-        army.Kill(255);
+        army.Kill(TroopSelection.All(army));
         Assert.Empty(army.Units);
     }
 

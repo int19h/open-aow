@@ -1,7 +1,8 @@
 // Translated from AoWE.pas.
+using System.Collections;
 using Aow.Engine.Nodes;
-
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Units;
 using Aow.Rtl;
 
 namespace Aow.Game.AI.Groups;
@@ -20,94 +21,84 @@ public class AIMoveExecutorUnitList(CustomNode? owner) : OwningNode(owner), IChi
     // AIGroup.pas:4344
     public int IndexOfUnit(Troop? troop) => this.FindLastIndex(unit => unit.Troop == troop);
 
-    // AIGroup.pas:4366
-    public int ValidateSelection(int selection)
-    {
-        int unitCount = Count;
-        if (unitCount > 8)
-        {
-            unitCount = 8;
-        }
+    private TroopView Troops => field ??= new TroopView(this);
 
-        return selection & AbilityRules.ArmySelectionMasks[unitCount];
-    }
+    // AIGroup.pas:4366
+    public TroopSelection ValidateSelection(TroopSelection units)
+        => TroopSelection.Of(Troops, selected: units);
 
     // AIGroup.pas:4375
-    public int SelectionCount(int selection)
-    {
-        selection = ValidateSelection(selection);
-        int result = 0;
-        while (selection != 0)
-        {
-            if ((selection & 1) != 0)
-            {
-                result += 1;
-            }
-
-            selection >>>= 1;
-        }
-
-        return result;
-    }
+    public int SelectionCount(TroopSelection units) => ValidateSelection(units).Count;
 
     // AIGroup.pas:4386
-    public AIMoveExecutorUnit? Transporter(int selection)
+    public AIMoveExecutorUnit? Transporter(TroopSelection units)
     {
-        for (int i = 0, last = Count - 1; i <= last; i++)
+        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
         {
-            if ((selection & 1) != 0)
+            if (units.Contains(this[i].Troop) && this[i].Troop.IsTransporter())
             {
-                if (this[i].Troop.IsTransporter())
-                {
-                    return this[i];
-                }
+                return this[i];
             }
-
-            selection >>>= 1;
         }
 
         return null;
     }
 
     // AIGroup.pas:4403
-    public void SetMoveResult(int selection, int moveResult)
+    public void SetMoveResult(TroopSelection units, int moveResult)
     {
-        foreach (AIMoveExecutorUnit unit in this)
+        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
         {
-            if ((selection & 1) != 0)
+            AIMoveExecutorUnit unit = this[i];
+            if (units.Contains(unit.Troop))
             {
                 unit.MoveResult = moveResult;
             }
-
-            selection >>>= 1;
         }
     }
 
     // AIGroup.pas:4415
-    public void SetTransportStatus(int selection, AIMoveExecutorTransportStatus status)
+    public void SetTransportStatus(TroopSelection units, AIMoveExecutorTransportStatus status)
     {
-        foreach (AIMoveExecutorUnit unit in this)
+        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
         {
-            if ((selection & 1) != 0)
+            AIMoveExecutorUnit unit = this[i];
+            if (units.Contains(unit.Troop))
             {
                 unit.TransportStatus = status;
             }
-
-            selection >>>= 1;
         }
     }
 
     // AIGroup.pas:4428
-    public void SetStatus(int selection, AIMoveExecutorUnitStatus status)
+    public void SetStatus(TroopSelection units, AIMoveExecutorUnitStatus status)
     {
-        foreach (AIMoveExecutorUnit unit in this)
+        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
         {
-            if ((selection & 1) != 0)
+            AIMoveExecutorUnit unit = this[i];
+            if (units.Contains(unit.Troop))
             {
                 unit.Status = status;
             }
-
-            selection >>>= 1;
         }
+    }
+
+    internal TroopSelection AllUnits() => TroopSelection.All(Troops);
+
+    private sealed class TroopView(AIMoveExecutorUnitList units) : IReadOnlyList<Troop>
+    {
+        public int Count => Math.Min(units.Count, 8);
+
+        public Troop this[int index] => index < Count ? units[index].Troop : throw new ArgumentOutOfRangeException(nameof(index));
+
+        public IEnumerator<Troop> GetEnumerator()
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                yield return this[i];
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }

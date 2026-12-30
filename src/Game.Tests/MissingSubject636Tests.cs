@@ -161,7 +161,7 @@ public sealed class MissingSubject636Tests
         foreach (UnitSelector selector in selectors)
         {
             selector.Setup(caster, units: units.Units);
-            SetProperty(selector, name: nameof(UnitSelector.Selection), value: 1);
+            SetProperty(selector, name: nameof(UnitSelector.SelectedUnits), value: TroopSelection.Of(selector.Units.Units, selected: [target]));
         }
 
         EndUnit(scope, troop: caster, staysListed: staysListed);
@@ -195,7 +195,7 @@ public sealed class MissingSubject636Tests
         selector.Setup(caster, units: none.Units);
         UnitSelectionActivation request = new(null) { Holder = EngineFixture.Engine, Unit = caster, UnitSelector = selector };
         dialog.Execute(request);
-        SetProperty<UnitSelector>(selector, name: nameof(UnitSelector.Selection), value: 1);
+        SetProperty<UnitSelector>(selector, name: nameof(UnitSelector.SelectedUnits), value: default(TroopSelection));
 
         ClosesWhenGone(dialog.Window, endSubject: () => EndUnit(scope, troop: caster, staysListed: staysListed), click: clicks ? dialog.SelectBtnClick : null);
         Assert.Null(dialog.EventOrNull);

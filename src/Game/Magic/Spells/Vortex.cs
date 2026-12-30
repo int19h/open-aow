@@ -6,6 +6,7 @@ using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 
@@ -41,7 +42,7 @@ public class Vortex : GlobalTargetSpell
             ArmyHexSprite? armyHexSprite = strategicMap.MapContainer.GetField(x, y, mapLevel).FindArmyHexSprite();
             if (armyHexSprite is not null)
             {
-                tokenEvent.ArmyId = armyHexSprite.Army.CreateId(255);
+                tokenEvent.ArmyId = armyHexSprite.Army.CreateId(TroopSelection.All(armyHexSprite.Army));
             }
 
             TokenControl tokenControl = strategicMap.TokenManager.GetTokenControl(source.Player);

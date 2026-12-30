@@ -40,7 +40,7 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         if (result)
         {
             // Valid says that the army is there.
-            (ArmyHexSprite armyHexSprite, _) = ArmyId!.RetrieveArmy()!.Value;
+            (ArmyHexSprite armyHexSprite, _) = ArmyId!.RetrieveArmyUnits()!.Value;
             return Engine.GamePack.SpellControl.GetSpell<WarpParty>(SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))).ValidTarget(armyHexSprite, WarpLocation.X, WarpLocation.Y, mapLevel: WarpLocation.MapLevel);
         }
 
@@ -56,7 +56,7 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
         int y = location.Y;
         int mapLevel = location.MapLevel;
         // Validate found the army by this id in the same run of the event.
-        (ArmyHexSprite armyHexSprite, _) = ArmyId!.RetrieveArmy()!.Value;
+        (ArmyHexSprite armyHexSprite, _) = ArmyId!.RetrieveArmyUnits()!.Value;
         MapField field = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(WarpLocation);
         _ = armyHexSprite.MoveTo(field, moveCost: 0);
         StrategicMap strategicMap = Engine.StrategicMap;

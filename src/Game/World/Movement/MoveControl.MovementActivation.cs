@@ -76,7 +76,7 @@ public partial class MoveControl
         // The base army cache is read only by world movement callbacks.
         // A tactical sprite on a world control is absent.
         ArmyHexSprite = this is CombatMoveControl ? null : Settings.ArmyHexSprite is ArmyHexSprite armyHexSprite ? armyHexSprite : null;
-        Selection = Settings.Selection;
+        SelectedUnits = Settings.SelectedUnits;
         TransporterArmy = Settings.TransporterArmy;
         _processedMapFields = Settings.ProcessedMapFields;
         SetMapL(Map.MapContainer[Source.MapLevel]);

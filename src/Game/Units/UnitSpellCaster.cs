@@ -6,7 +6,6 @@ using Aow.Game.World.Map;
 
 namespace Aow.Game.Units;
 
-// (target-unit users, selection bits)
 public partial class UnitSpellCaster : SpellCaster
 {
     // Spells.PAS:859
@@ -15,9 +14,9 @@ public partial class UnitSpellCaster : SpellCaster
     public override SpellCasterView InputView => SpellCasterView.UnitTargets;
 
     public UnitUserList TargetUnits { get; }
-    public int SelectionMask { get; private set; }
+    public TroopSelection SelectedUnits { get; private set; }
     public bool AllowMultipleTargets { get; set; }
-    public int ValidSelection { get; set; }
+    public TroopSelection ValidUnits { get; set; }
 
     // Spells.PAS:864
     // The input that takes the caster disposes it, or the window that it opens does. That gives back the
@@ -37,7 +36,7 @@ public partial class UnitSpellCaster : SpellCaster
             return new Verdict.Refused();
         }
 
-        if (SelectionMask == 0)
+        if (SelectedUnits.IsEmpty)
         {
             return new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NoUnitSelectedText));
         }
@@ -75,12 +74,9 @@ public partial class UnitSpellCaster : SpellCaster
                 {
                     Holder = CreationHolder()
                 };
-                for (int i = 0, last = TargetUnits.Count - 1; i <= last; i++)
+                foreach (Troop troop in SelectedUnits)
                 {
-                    if (((1 << i) & SelectionMask) != 0)
-                    {
-                        _ = targets.AddUnit(TargetUnits[i]);
-                    }
+                    _ = targets.AddUnit(troop);
                 }
 
                 result = Engine.GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).CastSpell(source, targets);
@@ -99,28 +95,9 @@ public partial class UnitSpellCaster : SpellCaster
     }
 
     // Spells.PAS:896
-    public int GetSelectionCount()
-    {
-        int result = 0;
-        int bits = SelectionMask;
-        while (bits != 0)
-        {
-            if ((bits & 1) != 0)
-            {
-                result += 1;
-            }
-
-            bits = bits >>> 1;
-        }
-
-        return result;
-    }
+    public int GetSelectionCount() => SelectedUnits.Count;
 
     // Spells.PAS:869
-    public void SetSelection(int selection)
-    {
-        int validSelection = selection;
-        validSelection = Engine.GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).ValidateUnitSelection(ListedSource, targets: TargetUnits, selection: validSelection);
-        SelectionMask = validSelection;
-    }
+    public void SetSelection(TroopSelection units)
+        => SelectedUnits = Engine.GamePack.SpellControl.GetSpell<UnitSpell>(CasterSpellId).ValidateUnitSelection(ListedSource, targets: TargetUnits, units: units);
 }

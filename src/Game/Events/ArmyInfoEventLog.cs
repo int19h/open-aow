@@ -3,6 +3,7 @@ using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
@@ -27,7 +28,52 @@ public partial class ArmyInfoEventLog : EventLog
 
     public ArmyView ArmyView { get; }
 
-    public int Selection { get; set; }
+    public TroopSelection SelectedUnits { get; private set; }
+
+    public void SelectAll() => SelectedUnits = TroopSelection.All(ArmyView);
+
+    /// <summary>
+    /// Selects copies in <see cref="ArmyView"/>. A troop is either a copy itself or has the same unit id
+    /// at the same index in its source order and in the view. A chosen troop without that copy is an error.
+    /// </summary>
+    public void SelectCopies(TroopSelection units)
+    {
+        if (units.IsLiveAll)
+        {
+            SelectedUnits = TroopSelection.All(ArmyView);
+            return;
+        }
+
+        List<Troop> copies = [];
+        foreach (Troop troop in units)
+        {
+            bool matched = false;
+            if (ArmyView.Units.Contains(troop))
+            {
+                copies.Add(troop);
+                matched = true;
+            }
+            else
+            {
+                for (int i = 0; i < units.Order.Count; i++)
+                {
+                    if (ReferenceEquals(units.Order[i], troop) && i < ArmyView.Units.Count && ArmyView.Units[i].UnitId == troop.UnitId)
+                    {
+                        copies.Add(ArmyView.Units[i]);
+                        matched = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!matched)
+            {
+                throw new ArgumentException($"No copy of unit {troop.UnitId} exists in the army view.", paramName: nameof(units));
+            }
+        }
+
+        SelectedUnits = TroopSelection.Of(ArmyView.Units, selected: copies);
+    }
 
     public DelphiStringCollection Messages { get; }
 
@@ -47,7 +93,34 @@ public partial class ArmyInfoEventLog : EventLog
         base.PersistFields(persister);
         persister.Object("ArmyView", objectValue: ArmyView);
         persister.Lines(name: "Messages", lines: Messages);
-        Selection = persister.RawByte("Selection", value: Selection.TruncateToByte());
+        int[] offered = [.. ArmyView.Units.Select(troop => troop.UnitId)];
+        List<int> selected = [.. SelectedUnits.Select(troop => troop.UnitId)];
+        bool isAll = persister.SelectedUnits(offered, selected: selected, all: SelectedUnits.IsLiveAll);
+        if (persister.Loading)
+        {
+            if (isAll)
+            {
+                SelectedUnits = TroopSelection.All(ArmyView);
+            }
+            else
+            {
+                List<Troop> copies = [];
+                foreach (int unitId in selected)
+                {
+                    for (int i = 0; i < ArmyView.Units.Count; i++)
+                    {
+                        Troop copy = ArmyView.Units[i];
+                        if (copy.UnitId == unitId && !copies.Contains(copy))
+                        {
+                            copies.Add(copy);
+                            break;
+                        }
+                    }
+                }
+
+                SelectedUnits = TroopSelection.Of(ArmyView.Units, selected: copies);
+            }
+        }
         Title = persister.String("Title", value: Title);
         Text = persister.String("Text", value: Text);
         Description = persister.String("Description", value: Description);

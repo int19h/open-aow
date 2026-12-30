@@ -30,7 +30,7 @@ public partial class ArmyCombatMoveTokenEvent
         ArmyHexSprite.SetOwner(source);
         foreach (Troop? ownTroop in ArmyHexSprite.Army.Units)
         {
-            if ((Selection & 1) != 0)
+            if (SelectedUnits.Contains(ownTroop))
             {
                 Troop? unit = ownTroop;
                 ownTroop.UnitStatus = unit.UnitStatus | UnitStatuses.Moving;
@@ -40,8 +40,6 @@ public partial class ArmyCombatMoveTokenEvent
                 Troop? unit = ownTroop;
                 ownTroop.UnitStatus = unit.UnitStatus & ~UnitStatuses.Moving;
             }
-
-            Selection >>>= 1;
         }
 
         if (otherArmyHexSprite is not null)
@@ -251,7 +249,7 @@ public partial class ArmyCombatMoveTokenEvent
                     ArmyHexSprite movedArmyHexSprite = armyHexSprite;
                     ArmyHexSprite = movedArmyHexSprite;
                     movedArmyHexSprite.Army.Mode |= ArmyModes.Moving;
-                    Selection = 255;
+                    SelectedUnits = TroopSelection.All(ArmyHexSprite.Army);
                     if ((combatResult is CombatResult.Victory or CombatResult.NoDefenders && IsWonHexOpen(field)) || base.CanMoveNext())
                     {
                         int direction = GetDirection(MoveIndex);

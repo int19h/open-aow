@@ -388,7 +388,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
             ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
             if (armyHexSprite is not null)
             {
-                budget -= armyHexSprite.Army.ObtainValue(255);
+                budget -= armyHexSprite.Army.ObtainValue(TroopSelection.All(armyHexSprite.Army));
             }
 
             if (budget > 0)
@@ -408,7 +408,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                     armyHexSprite = Owner.FindArmyHexSprite();
                     if (armyHexSprite is not null && armyHexSprite.Army.Player == PlayerId.Independent)
                     {
-                        armyHexSprite.Army.SetBehavior(255, behavior: GroupBehavior.Guard);
+                        armyHexSprite.Army.SetBehavior(TroopSelection.All(armyHexSprite.Army), behavior: GroupBehavior.Guard);
                     }
                 }
             }

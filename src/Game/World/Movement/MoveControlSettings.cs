@@ -48,7 +48,7 @@ public partial class MoveControlSettings : EngineObject
     public MapCoordinate Destination { get; private set; }
     public int MovePointsMax { get; set; }
     public UnitHexSprite? ArmyHexSprite { get; set; }
-    public int Selection { get; set; }
+    public TroopSelection SelectedUnits { get; set; }
     public ArmyHexSprite? TransporterArmy { get; set; }
     public UnitUserList Units { get; }
 
@@ -122,15 +122,15 @@ public partial class MoveControlSettings : EngineObject
     // MoveT.PAS:162
     // A CPU seat paths with the AI move mode. A driven human keeps its type and takes that same
     // mode while the host plays the seat. A human who plays the turn paths without it.
-    public void SetupArmy(ArmyHexSprite armyHexSprite, int selection)
+    public void SetupArmy(ArmyHexSprite armyHexSprite, TroopSelection units)
     {
         ArmyHexSprite = armyHexSprite;
-        Selection = selection;
-        Units.AddUnits(armyHexSprite.Army.Units, selection);
+        SelectedUnits = units;
+        Units.AddUnits(units);
         Source = new MapCoordinate(armyHexSprite.HexX, armyHexSprite.HexY, armyHexSprite.HexLevel);
         Player = armyHexSprite.Army.Player;
         _ = MovePointTable;
-        MovePointTable movePointTable = armyHexSprite.Army.CreateMovePointTable(selection);
+        MovePointTable movePointTable = armyHexSprite.Army.CreateMovePointTable(units);
         MovePointTable = movePointTable;
         if (Engine.Hooks.HandSeatToAI(Engine.StrategicMap.Players[Player].PlayerType))
         {

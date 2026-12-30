@@ -193,7 +193,7 @@ public sealed class FiveSiteTroopDisposalTests
         try
         {
             // Both units desert: summoned is killed and explicitly disposed, and regular becomes independent.
-            army.Desert(selection: 0b11);
+            army.Desert(SelectionMasks.Read(army.Units, selection: 0b11));
         }
         finally
         {
@@ -278,7 +278,7 @@ public sealed class FiveSiteTroopDisposalTests
         opponentPredictor.AddOpponent(summoned, behindWall: 0);
 
         // Desert only summoned (bit 0). Stale predictor slots do not keep summoned alive.
-        army.Desert(selection: 0b01);
+        army.Desert(SelectionMasks.Read(army.Units, selection: 0b01));
 
         Assert.True(summoned.IsDisposed);
         Assert.True(summoned.IsRetired);
@@ -303,8 +303,7 @@ public sealed class FiveSiteTroopDisposalTests
         Unit keeper = world.AddUnitToArmy(army, player: PlayerId.Player1);
         Assert.True(hero.ExpandAbility(AbilityId.Summoned));
 
-        int heroBit = 1 << army.Units.IndexOf(hero);
-        army.Desert(selection: heroBit);
+        army.Desert(TroopSelection.Of(army.Units, selected: [hero]));
 
         Assert.False(hero.IsDisposed);
         Assert.False(hero.IsRetired);
@@ -396,7 +395,7 @@ public sealed class FiveSiteTroopDisposalTests
         using UnitUserList temporaryList = new(null) { Holder = EngineFixture.Engine };
         _ = temporaryList.AddUnit(summoned);
 
-        army.Desert(selection: 0b01);
+        army.Desert(SelectionMasks.Read(army.Units, selection: 0b01));
 
         Assert.True(summoned.IsRetired);
         Assert.False(summoned.IsDisposed);
@@ -592,8 +591,7 @@ public sealed class FiveSiteTroopDisposalTests
                 teardownSelector.SetTransporter(disposedOnTeardown);
 
                 // Retire deserted through Army.Desert (using its post-sort index) and dispelled/disposedOnTeardown through RemoveAbility.
-                int desertedBit = 1 << army.Units.IndexOf(deserted);
-                army.Desert(selection: desertedBit);
+                army.Desert(TroopSelection.Of(army.Units, selected: [deserted]));
                 Assert.True(dispelled.RemoveAbility(AbilityId.Summoned));
                 Assert.True(disposedOnTeardown.RemoveAbility(AbilityId.Summoned));
 
@@ -805,7 +803,7 @@ public sealed class FiveSiteTroopDisposalTests
             OverviewUnitHexSprite disposeSprite = new(null) { Holder = EngineFixture.Engine };
             disposeSprite.SetU(secondSummoned);
 
-            army.Desert(selection: 0b011);
+            army.Desert(SelectionMasks.Read(army.Units, selection: 0b011));
 
             Assert.True(firstSummoned.IsRetired);
             Assert.False(firstSummoned.IsDisposed);
@@ -871,7 +869,7 @@ public sealed class FiveSiteTroopDisposalTests
         using CombatUnit combatUnit = new(null) { Holder = EngineFixture.Engine };
         combatUnit.SetUnit(summoned);
 
-        army.Desert(selection: 0b01);
+        army.Desert(SelectionMasks.Read(army.Units, selection: 0b01));
 
         Assert.True(summoned.IsRetired);
         Assert.False(summoned.IsDisposed);
@@ -1236,7 +1234,7 @@ public sealed class FiveSiteTroopDisposalTests
         predictor.AddUnit(keeper);
         predictor.AddOpponent(defender, behindWall: 0);
 
-        attackerArmy.Desert(selection: 0b01);
+        attackerArmy.Desert(SelectionMasks.Read(attackerArmy.Units, selection: 0b01));
         Assert.True(summoned.IsDisposed);
         Assert.False(keeper.IsDisposed);
 
@@ -3107,9 +3105,9 @@ public sealed class FiveSiteTroopDisposalTests
         Leader liveLeader = world.AddLeaderToArmy(army, player: PlayerId.Player1);
 
         ArmyInfoEventLog infoLog = new(null, holder: EngineFixture.Engine);
-        infoLog.ArmyView.Setup(army, selection: 255);
+        infoLog.ArmyView.Setup(army, units: TroopSelection.All(army));
         ArmyEventLog eventLog = new(null, holder: EngineFixture.Engine);
-        eventLog.ArmyView.Setup(army, selection: 255);
+        eventLog.ArmyView.Setup(army, units: TroopSelection.All(army));
 
         Hero infoHeroCopy = Assert.IsType<Hero>(infoLog.ArmyView.Units.GetUnitOrNull(0));
         Leader infoLeaderCopy = Assert.IsType<Leader>(infoLog.ArmyView.Units.GetUnitOrNull(1));
@@ -4614,7 +4612,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(group.AddUnit(hero));
         Assert.True(group.AddUnit(keeper));
 
-        army.Kill(1 << index);
+        army.Kill(TroopSelection.Of(army.Units, selected: [hero]));
 
         Assert.True(hero.IsRetired);
         Assert.True(hero.IsDisposed);
@@ -4737,7 +4735,7 @@ public sealed class FiveSiteTroopDisposalTests
         using DisposalWorld world = new();
         (Army army, Unit unit) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
 
-        army.Kill(1);
+        army.Kill(TroopSelection.Of(army.Units, selected: [unit]));
 
         Assert.True(unit.IsRetired);
         Assert.True(unit.IsDisposed);
@@ -6033,7 +6031,7 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.True(walker.ValidTerrain(terrain, overlayType: overlay));
         Assert.False(destination.CanAddUnit(boat));
         Assert.True(destination.CanAddUnit(walker));
-        Assert.Equal(AddUnitsResult.Ok, destination.CanAddUnitSelection(source.Units, selection: 255));
+        Assert.Equal(AddUnitsResult.Ok, destination.CanAddUnitSelection(source.Units, units: TroopSelection.All(source)));
 
         int boatDestroyed = 0;
         void OnUnitDestroyed(object? sender, TroopEventArgs e)
@@ -6047,7 +6045,7 @@ public sealed class FiveSiteTroopDisposalTests
         world.Map.UnitDestroyed += OnUnitDestroyed;
         try
         {
-            Assert.Equal(AddUnitsResult.Ok, destination.AddUnitSelection(source.Units, selection: 255));
+            Assert.Equal(AddUnitsResult.Ok, destination.AddUnitSelection(source.Units, units: TroopSelection.All(source)));
         }
         finally
         {
@@ -6167,23 +6165,22 @@ public sealed class FiveSiteTroopDisposalTests
         MapField field = world.Field(2, 2);
         field.SetTerrain(TerrainType.Water);
         Unit boat = CreateSailingTransporter(army, world);
-        int passengerBit = 1 << army.IndexOfChild(passenger);
-        int boatBit = 1 << army.IndexOfChild(boat);
+        TroopSelection passengerSelection = TroopSelection.Of(army.Units, selected: [passenger]);
+        TroopSelection boatSelection = TroopSelection.Of(army.Units, selected: [boat]);
         int terrain = field.TerrainNumber;
         int overlay = field.OverlayType.ToOriginal();
         Assert.False(passenger.ValidTerrain(terrain, overlayType: overlay));
         Assert.True(boat.ValidTerrain(terrain, overlayType: overlay));
-        Assert.NotEqual(0, army.UnitsInTransporter() & passengerBit);
-        Assert.Equal(0, army.ValidateMoveSelection(boatBit));
-        Assert.Equal(passengerBit | boatBit, army.ValidateMoveSelection(passengerBit | boatBit));
+        Assert.Contains(passenger, collection: army.GetUnitsInTransporter());
+        Assert.True(army.ValidateMoveSelection(boatSelection).IsEmpty);
+        Assert.Equal(0b11, SelectionMasks.Write(army.ValidateMoveSelection(passengerSelection.Including(boat)), units: army.Units));
         Assert.False(boat.CanDisband().IsAllowed);
 
         Assert.True(land.AddUnit(passenger));
         Assert.False(passenger.IsDisposed);
         Assert.Same(land, passenger.Owner);
-        Assert.Equal(0, army.UnitsInTransporter());
-        boatBit = 1 << army.IndexOfChild(boat);
-        Assert.Equal(boatBit, army.ValidateMoveSelection(boatBit));
+        Assert.True(army.GetUnitsInTransporter().IsEmpty);
+        Assert.True(army.ValidateMoveSelection(boatSelection).SameUnits(boatSelection));
         Assert.True(boat.CanDisband().IsAllowed);
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }

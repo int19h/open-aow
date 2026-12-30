@@ -112,6 +112,37 @@ public sealed class OriginalAIBugTests
         Assert.Equal(0, actual: executor.Moves!.Count);
     }
 
+    [Fact]
+    public void TheNinthExecutorEntryDoesNotChangeTheDumpSelection()
+    {
+        using MapScope map = new();
+        using AIMoveExecutor executor = new(null) { Holder = EngineFixture.Engine };
+        for (int i = 0; i < 8; i++)
+        {
+            TestUnit troop = CreateUnit(unitId: i + 1);
+            _ = executor.AddUnit(troop);
+        }
+
+        TestUnit ninth = CreateUnit(moves: 0, unitId: 9);
+        using LocatedArmy ninthArmy = new(null) { Holder = EngineFixture.Engine, LocationValue = new MapCoordinate(4, 4, 0) };
+        Assert.True(ninthArmy.AddUnit(ninth));
+        map.Map.MapContainer.GetField(4, 4, level: 0).SetTerrain(TerrainType.Border);
+        Assert.True(ninth.IsTransporting());
+        _ = executor.AddUnit(ninth);
+        using AIMoveExecutorArmy army = new(null) { Holder = EngineFixture.Engine };
+        army.Setup(executor.Units[0]);
+        for (int i = 1; i < executor.Units.Count; i++)
+        {
+            _ = army.AddChild(executor.Units[i]);
+        }
+
+        (TroopSelection transporting, TroopSelection others) = TransportMoveExecutorControl.SplitTransportingUnits(army);
+
+        Assert.Empty(transporting);
+        Assert.Equal(8, others.Count);
+        Assert.DoesNotContain(ninth, collection: others);
+    }
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(true, true)]
@@ -688,7 +719,7 @@ public sealed class OriginalAIBugTests
             groupControl.BeginPlan();
             groupControl.ResetME();
             executor.Status = AIMoveExecutorStatus.Busy;
-            executor.InvalidateMove(null, selection: 0);
+            executor.InvalidateMove(null, units: default);
             Assert.False(executor.Process());
             Assert.False(executor.HasFailed);
             Assert.True(groupControl.IsReady);
@@ -918,6 +949,13 @@ public sealed class OriginalAIBugTests
             UnitStatus = UnitStatuses.None;
             base.Dispose();
         }
+    }
+
+    private sealed class LocatedArmy(CustomNode? owner) : Army(owner)
+    {
+        public MapCoordinate LocationValue { get; init; }
+
+        public override MapCoordinate GetLocation() => LocationValue;
     }
 
     private sealed class LocatedAIGroup(CustomNode? owner) : AIGroup(owner)

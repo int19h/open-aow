@@ -65,7 +65,7 @@ public class AIGroupControl : EngineObject
     [AllowNull]
     public ArmyHexSprite ArmyHexSprite { get; private set; }
 
-    public int Selection { get; private set; }
+    public TroopSelection SelectedUnits { get; private set; }
 
     public AIGroupControlTargetList Targets { get; }
 
@@ -196,7 +196,7 @@ public class AIGroupControl : EngineObject
             if (Location.IsPlaced)
             {
                 ArmyHexSprite = Engine.StrategicMap.MapContainer.GetFieldMapCoordinate(Location).FindArmyHexSprite();
-                (Army, Selection) = RetrieveGroupArmy(Location.X, Location.Y, mapLevel: Location.MapLevel);
+                (Army, SelectedUnits) = RetrieveGroupArmy(Location.X, Location.Y, mapLevel: Location.MapLevel);
                 UpdateGroupChanges();
                 return true;
             }
@@ -392,10 +392,10 @@ public class AIGroupControl : EngineObject
 
     // AIGroup.pas:1040
     // The army on the field, and the units of the group in it. A field without an army has no selection.
-    public (Army? Army, int Selection) RetrieveGroupArmy(int x, int y, int mapLevel)
+    public (Army? Army, TroopSelection Selection) RetrieveGroupArmy(int x, int y, int mapLevel)
     {
         Army? army = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel).FindArmyHexSprite()?.Army;
-        return (army, army?.GetGroupSelection(Group.GroupId) ?? 0);
+        return (army, army?.GetGroupUnits(Group.GroupId) ?? default);
     }
 
     // AIGroup.pas:1059
@@ -582,7 +582,7 @@ public class AIGroupControl : EngineObject
         Player? player = Engine.StrategicMap.Players[Group.Player];
         for (int i = 0, last = player.Armies.Count - 1; i <= last; i++)
         {
-            Troop? troop = player.Armies[i].Transporter(255);
+            Troop? troop = player.Armies[i].Transporter(TroopSelection.All(player.Armies[i]));
             if (troop is not null && (troop.Group is null || troop.Group.EngineClass.ClassId == TransportAIGroup.ClassId))
             {
                 MapCoordinate troopLocation = troop.Location;

@@ -33,7 +33,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public NegotiateObject Object { get; set; }
     public int MovePoints { get; set; }
 
-    private int _selection;
+    private TroopSelection _selection;
     private MoveArmyTokenEvent? _acceptMove;
     private MoveArmyTokenEvent? _rejectMove;
 
@@ -114,7 +114,7 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         _ = path.AddMapCoordinate(y: ArmyHexSprite!.HexY, x: ArmyHexSprite!.HexX, mapLevel: ArmyHexSprite!.HexLevel);
         path.List[0] = path.List[0] with { MoveCost = (sbyte)MovePoints };
         // Execute refuses an impossible answer before any target effect (deviations.md section 110).
-        return ArmyHexSprite.CreateArmyMoveTokenEvent(ArmyHexSprite!, _selection, path, action, mode: ArmyMoveModes.SelectEndLocation);
+        return ArmyHexSprite.CreateArmyMoveTokenEvent(ArmyHexSprite!, units: _selection, path, action, mode: ArmyMoveModes.SelectEndLocation);
     }
 
     // Diplomacy.pas:158
@@ -124,10 +124,10 @@ public class NegotiateTokenEvent(CustomNode? owner) : TokenEvent(owner)
         bool result;
         if (id is not null)
         {
-            (ArmyHexSprite Sprite, int Selection)? army = id.RetrieveArmy();
+            (ArmyHexSprite Sprite, TroopSelection Selection)? army = id.RetrieveArmyUnits();
             result = army is not null;
             ArmyHexSprite = army?.Sprite;
-            _selection = army?.Selection ?? 0;
+            _selection = army?.Selection ?? default;
         }
         else
         {

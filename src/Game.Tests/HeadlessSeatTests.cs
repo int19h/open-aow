@@ -408,7 +408,7 @@ public sealed class HeadlessSeatTests
             _ = path.AddMapCoordinate(0, 0, mapLevel: 0);
             _ = path.AddMapCoordinate(1, 0, mapLevel: 0);
             _ = path.AddMapCoordinate(0, 0, mapLevel: 0);
-            Assert.True(token.Setup(sprite, selection: 0, path: path, mode: ArmyMoveModes.None));
+            Assert.True(token.Setup(sprite, units: default, path: path, mode: ArmyMoveModes.None));
 
             Assert.False(token.Validate());
             Assert.True(recording.Seen.Contains(MoveModes.AI));
@@ -457,14 +457,14 @@ public sealed class HeadlessSeatTests
             _ = path.AddMapCoordinate(0, 0, mapLevel: 0);
             _ = path.AddMapCoordinate(1, 0, mapLevel: 0);
 
-            Assert.True(ArmyHexSprite.MoveArmy(mover, selection: 0, path: path, mode: ArmyMoveModes.None, force: true));
+            Assert.True(ArmyHexSprite.MoveArmy(mover, units: default, path: path, mode: ArmyMoveModes.None, force: true));
             _ = Assert.IsType<ArmyDefaultMoveTokenEvent>(LastToken(seats, player: PlayerId.Player1));
             Assert.Equal(PlayerType.Human, seats.Player(1).PlayerType);
 
             EngineFixture.Engine.Hooks.DriveHumanSeats = true;
             try
             {
-                Assert.True(ArmyHexSprite.MoveArmy(mover, selection: 0, path: path, mode: ArmyMoveModes.None, force: true));
+                Assert.True(ArmyHexSprite.MoveArmy(mover, units: default, path: path, mode: ArmyMoveModes.None, force: true));
                 _ = Assert.IsType<ArmyCombatMoveTokenEvent>(LastToken(seats, player: PlayerId.Player1));
                 Assert.Equal(PlayerType.Human, seats.Player(1).PlayerType);
             }
@@ -565,7 +565,7 @@ public sealed class HeadlessSeatTests
     private static bool AiPath(ArmyHexSprite sprite)
     {
         using MoveControlSettings settings = new(null) { Holder = EngineFixture.Engine };
-        settings.SetupArmy(sprite, selection: 0);
+        settings.SetupArmy(sprite, units: default);
         return settings.Mode.Contains(MoveModes.AI);
     }
 

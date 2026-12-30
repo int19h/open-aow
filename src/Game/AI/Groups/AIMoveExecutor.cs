@@ -185,7 +185,7 @@ public sealed class AIMoveExecutor : EngineObject
     }
 
     // AIGroup.pas:6077
-    public void InvalidateMove(ArmyHexSprite? army, int selection)
+    public void InvalidateMove(ArmyHexSprite? army, TroopSelection units)
     {
         Status = AIMoveExecutorStatus.Invalidated;
         UpdateMoveResult();
@@ -318,11 +318,11 @@ public sealed class AIMoveExecutor : EngineObject
                 MultiMoveTokenEvent multiMove = new(null) { Holder = CreationHolder(), Simultaneous = false };
                 for (int i = Moves.Count - 1; i >= 0; i--)
                 {
-                    if (Moves[i].RetrieveArmy() is ({ } army, int selection))
+                    if (Moves[i].RetrieveArmy() is ({ } army, TroopSelection selection))
                     {
                         ArmyDefaultMoveTokenEvent move = new(null) { Holder = CreationHolder() };
                         AIMoveExecutorMove moves = Moves[i];
-                        if (!move.Setup(army, selection, moves.Path, mode: ArmyMoveModes.None))
+                        if (!move.Setup(army, units: selection, moves.Path, mode: ArmyMoveModes.None))
                         {
                             throw new InvalidOperationException("FAILURE: TAIMoveExecuter.ExecuteMoves");
                         }
@@ -342,10 +342,10 @@ public sealed class AIMoveExecutor : EngineObject
             }
             else
             {
-                if (Moves[0].RetrieveArmy() is ({ } army, int selection))
+                if (Moves[0].RetrieveArmy() is ({ } army, TroopSelection selection))
                 {
                     AIMoveExecutorMove moves = Moves[0];
-                    if (!ArmyHexSprite.MoveArmy(army, selection, moves.Path))
+                    if (!ArmyHexSprite.MoveArmy(army, units: selection, moves.Path))
                     {
                         Moves[0].SetUnitStatus(AIMoveExecutorUnitStatus.Failed);
                         Status = AIMoveExecutorStatus.Failed;
@@ -534,7 +534,7 @@ public sealed class AIMoveExecutor : EngineObject
             AIMoveExecutorArmyList aiMoveExecutorArmyList = CreateArmies(AIMoveExecutorUnitStatuses.Idle);
             foreach (AIMoveExecutorArmy army in aiMoveExecutorArmyList)
             {
-                army.SetStatus(255, status: AIMoveExecutorUnitStatus.Ready);
+                army.SetStatus(army.AllUnits(), status: AIMoveExecutorUnitStatus.Ready);
             }
 
             if (aiMoveExecutorArmyList.Count != 0)

@@ -184,7 +184,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                         if (!Engine.StrategicMap.Players[armyHexSprite.Army.Player].IsBusy)
                         {
                             // { Original passes action before mode. }
-                            TokenEvent? tokenEvent = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, selection: 255, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
+                            TokenEvent? tokenEvent = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, units: TroopSelection.All(armyHexSprite.Army), path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
                             if (tokenEvent is not null)
                             {
                                 Engine.StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(tokenEvent);
@@ -202,7 +202,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                     }
                     else
                     {
-                        result = ArmyHexSprite.MoveArmy(armyHexSprite, selection: 255, path, mode: ArmyMoveModes.None, force: false);
+                        result = ArmyHexSprite.MoveArmy(armyHexSprite, units: TroopSelection.All(armyHexSprite.Army), path, mode: ArmyMoveModes.None, force: false);
                     }
 
                     if (result && (byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player))

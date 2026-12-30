@@ -150,11 +150,10 @@ public sealed class InvariantFlowTests
         MapCoordinate origin = originSprite.Army.Location;
         int originalCount = originSprite.Army.Count;
         Troop splitTroop = originSprite.Army.Units[unitIndex];
-        int selectionMask = 1 << unitIndex;
         splitTroop.MovePoints = splitTroop.Moves;
 
         long checksBeforeSplit = session.Engine.Hooks.Invariants.CheckCount;
-        Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(originSprite, selection: selectionMask, x: neighbor.X, y: neighbor.Y, mapLevel: neighbor.MapLevel, force: false));
+        Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(originSprite, units: TroopSelection.Of(originSprite.Army.Units, selected: [splitTroop]), x: neighbor.X, y: neighbor.Y, mapLevel: neighbor.MapLevel, force: false));
         session.DrainPlayer(playerId);
 
         ArmyHexSprite? remainingSprite = map.MapContainer.GetField(origin.X, origin.Y, origin.MapLevel).FindArmyHexSprite();
@@ -170,7 +169,7 @@ public sealed class InvariantFlowTests
 
         splitTroop.MovePoints = splitTroop.Moves;
         long checksBeforeMerge = session.Engine.Hooks.Invariants.CheckCount;
-        Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(splitSprite, selection: 0xFF, x: origin.X, y: origin.Y, mapLevel: origin.MapLevel, force: false));
+        Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(splitSprite, units: TroopSelection.All(splitSprite.Army), x: origin.X, y: origin.Y, mapLevel: origin.MapLevel, force: false));
         session.DrainPlayer(playerId);
 
         Assert.Null(map.MapContainer.GetField(neighbor.X, neighbor.Y, neighbor.MapLevel).FindArmyHexSprite());
@@ -204,7 +203,7 @@ public sealed class InvariantFlowTests
         Assert.True(race >= 0);
         map.Races.GetRace(race).SetPlayerRelationValue(playerId, relationValue: 0);
         _ = soloUnit.UpdateMoraleValue();
-        Assert.Equal(Army.PartyStatus.Unruly, soloArmy.GetPartyStatus(255));
+        Assert.Equal(Army.PartyStatus.Unruly, soloArmy.GetPartyStatus(TroopSelection.All(soloArmy)));
 
         map.DefendersSeed = 1;
         long checksBefore = session.Engine.Hooks.Invariants.CheckCount;
@@ -410,7 +409,7 @@ public sealed class InvariantFlowTests
         (ArmyHexSprite originSprite, int unitIndex, MapCoordinate neighbor) = FindSplittableArmyAndEmptyNeighbor(map, player: player, isNonLeaderRequired: true);
         Troop splitTroop = originSprite.Army.Units[unitIndex];
         splitTroop.MovePoints = splitTroop.Moves;
-        Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(originSprite, selection: 1 << unitIndex, x: neighbor.X, y: neighbor.Y, mapLevel: neighbor.MapLevel, force: false));
+        Assert.True(ArmyHexSprite.MoveArmyMapCoordinate(originSprite, units: TroopSelection.Of(originSprite.Army.Units, selected: [splitTroop]), x: neighbor.X, y: neighbor.Y, mapLevel: neighbor.MapLevel, force: false));
         session.DrainPlayer(playerId);
 
         ArmyHexSprite? singleSprite = map.MapContainer.GetField(neighbor.X, neighbor.Y, neighbor.MapLevel).FindArmyHexSprite();
@@ -441,7 +440,7 @@ public sealed class InvariantFlowTests
                     continue;
                 }
 
-                int selection = 1 << unitIndex;
+                TroopSelection selection = TroopSelection.Of(army.Units, selected: [army.Units[unitIndex]]);
                 int savedMoves = candidate.MovePoints;
                 candidate.MovePoints = candidate.Moves;
                 try
@@ -469,7 +468,7 @@ public sealed class InvariantFlowTests
                         settings.SetSourcePosition(sprite.HexX, sprite.HexY, sprite.HexLevel);
                         settings.Player = army.Player;
                         settings.ArmyHexSprite = sprite;
-                        settings.Selection = selection;
+                        settings.SelectedUnits = selection;
                         settings.SetDestinationPosition(neighborX, neighborY, army.Location.MapLevel);
                         settings.MovePointTable = army.CreateMovePointTable(selection);
                         map.MoveControl.ProcessMove(settings);

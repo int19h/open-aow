@@ -9,7 +9,6 @@ using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 using static Aow.Rtl.DelphiFormat;
 
 namespace Aow.Game.World.Structures;
@@ -183,15 +182,18 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             EnterArenaEventLog log = new(null, holder: CreationHolder()) { Arena = this };
             // CanEnter has found the army.
             ArmyHexSprite armyHexSprite = Owner.FindArmyHexSprite()!;
+            List<Troop> trainable = [];
             for (int unitIndex = 0, last = armyHexSprite.Army.Units.Count - 1; unitIndex <= last; unitIndex++)
             {
                 Troop? troop = armyHexSprite.Army.Units[unitIndex];
                 log.UnitIds.Add(troop.UnitId);
-                if (UnitTrainCost(armyHexSprite.Army.Units.GetUnitOrNull(unitIndex)) is not null)
+                if (UnitTrainCost(troop) is not null)
                 {
-                    log.Trainable = (log.Trainable | (1 << unitIndex)).TruncateToByte();
+                    trainable.Add(troop);
                 }
             }
+
+            log.TrainableUnits = TroopSelection.Of(armyHexSprite.Army.Units, selected: trainable);
 
             _ = log.Execute(true, trigger: ExecuteTrigger.User, done: null);
             return true;

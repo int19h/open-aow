@@ -153,7 +153,7 @@ public class Crusade : Spell
         if (party.Place(targetX.TruncateToSByte(), targetY.TruncateToSByte(), mapLevel, mode: ArmyPlaceModes.Safe | ArmyPlaceModes.ScanArea))
         {
             party.Activate();
-            party.Army.SetBehavior(255, behavior: GroupBehavior.Suicidal);
+            party.Army.SetBehavior(TroopSelection.All(party.Army), behavior: GroupBehavior.Suicidal);
             int hexLevel = party.HexLevel;
             int hexY = party.HexY;
             int hexX = party.HexX;

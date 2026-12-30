@@ -430,7 +430,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
         while (index != 0 && result is null)
         {
             index -= 1;
-            result = player.Armies[index].Transporter(255);
+            result = player.Armies[index].Transporter(TroopSelection.All(player.Armies[index]));
             if (result is not null && result.GroupId != 0)
             {
                 result = null;

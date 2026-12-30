@@ -1579,7 +1579,12 @@
                 "DelphiList\u00601._items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601._items"
               }
             },
-            "AIGroupControl.Selection": 0,
+            "AIGroupControl.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -2033,7 +2038,12 @@
                 "DelphiList\u00601._items": "$ref:$.AIGroupControl.ProductionLocations.OwningNode._children.DelphiList\u00601._items"
               }
             },
-            "AIGroupControl.Selection": 0,
+            "AIGroupControl.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "AIGroupControl.StrengthMax": 0,
             "AIGroupControl.Targets": {
               "$type": "Aow.Game.AI.Groups.AIGroupControlTargetList",
@@ -2383,7 +2393,12 @@
               ],
               "AIGroupControl.ProductionLocations": null,
               "AIGroupControl.RecruitmentGroups": null,
-              "AIGroupControl.Selection": 0,
+              "AIGroupControl.SelectedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "AIGroupControl.StrengthMax": 0,
               "AIGroupControl.Targets": null,
               "AIGroupControl._aiGroupTask": null,
@@ -3776,7 +3791,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -3844,7 +3864,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -3899,7 +3924,12 @@
                 "MapCoordinate.Y": 0
               },
               "MoveArmyTokenEvent.Mode": 0,
-              "MoveArmyTokenEvent.Selection": 0,
+              "MoveArmyTokenEvent.SelectedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "MoveArmyTokenEvent.Target": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -3963,7 +3993,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -4027,7 +4062,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -4078,7 +4118,12 @@
                 "MapCoordinate.Y": 0
               },
               "MoveArmyTokenEvent.Mode": 0,
-              "MoveArmyTokenEvent.Selection": 0,
+              "MoveArmyTokenEvent.SelectedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "MoveArmyTokenEvent.Target": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -4142,7 +4187,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -4206,7 +4256,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -4257,7 +4312,12 @@
                 "MapCoordinate.Y": 0
               },
               "MoveArmyTokenEvent.Mode": 0,
-              "MoveArmyTokenEvent.Selection": 0,
+              "MoveArmyTokenEvent.SelectedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "MoveArmyTokenEvent.Target": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -4321,7 +4381,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -4385,7 +4450,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -4436,7 +4506,12 @@
                 "MapCoordinate.Y": 0
               },
               "MoveArmyTokenEvent.Mode": 0,
-              "MoveArmyTokenEvent.Selection": 0,
+              "MoveArmyTokenEvent.SelectedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "MoveArmyTokenEvent.Target": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -6392,7 +6467,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -6456,7 +6536,12 @@
               "MapCoordinate.Y": 0
             },
             "MoveArmyTokenEvent.Mode": 0,
-            "MoveArmyTokenEvent.Selection": 0,
+            "MoveArmyTokenEvent.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveArmyTokenEvent.Target": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": 0,
@@ -6507,7 +6592,12 @@
                 "MapCoordinate.Y": 0
               },
               "MoveArmyTokenEvent.Mode": 0,
-              "MoveArmyTokenEvent.Selection": 0,
+              "MoveArmyTokenEvent.SelectedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "MoveArmyTokenEvent.Target": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,
@@ -6804,7 +6894,12 @@
             "NegotiateTokenEvent._acceptMove": null,
             "NegotiateTokenEvent._ownerPlayer": 0,
             "NegotiateTokenEvent._rejectMove": null,
-            "NegotiateTokenEvent._selection": 0,
+            "NegotiateTokenEvent._selection": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6850,7 +6945,12 @@
             "NegotiateTokenEvent._acceptMove": null,
             "NegotiateTokenEvent._ownerPlayer": 0,
             "NegotiateTokenEvent._rejectMove": null,
-            "NegotiateTokenEvent._selection": 0,
+            "NegotiateTokenEvent._selection": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "TokenEvent.TokenCounter": -1
           }
         }
@@ -6883,7 +6983,12 @@
               "NegotiateTokenEvent._acceptMove": null,
               "NegotiateTokenEvent._ownerPlayer": 0,
               "NegotiateTokenEvent._rejectMove": null,
-              "NegotiateTokenEvent._selection": 0,
+              "NegotiateTokenEvent._selection": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "TokenEvent.TokenCounter": -1
             }
           }
@@ -8975,8 +9080,6 @@
               "CampaignTransferSettings.SelectedHeroes": [],
               "CampaignTransferSettings.SelectedItems": [],
               "CampaignTransferSettings.SelectedSpheres": [],
-              "CampaignTransferSettings._selectedTransferGold": 0,
-              "CampaignTransferSettings._selectedTransferMana": 0,
               "CampaignTransferSettings.SelectedUnits": [],
               "CampaignTransferSettings.TransferGoldMax": 0,
               "CampaignTransferSettings.TransferManaMax": 0,
@@ -8998,6 +9101,8 @@
               "CampaignTransferSettings._researchPercentage": 50,
               "CampaignTransferSettings._researchPointsLeft": 0,
               "CampaignTransferSettings._researchSpellId": 0,
+              "CampaignTransferSettings._selectedTransferGold": 0,
+              "CampaignTransferSettings._selectedTransferMana": 0,
               "CampaignTransferSettings._spells": [],
               "CampaignTransferSettings._spellsDefault": 0,
               "EngineObject.ConstructionHolder": null,
@@ -9083,8 +9188,6 @@
               "CampaignTransferSettings.SelectedHeroes": [],
               "CampaignTransferSettings.SelectedItems": [],
               "CampaignTransferSettings.SelectedSpheres": [],
-              "CampaignTransferSettings._selectedTransferGold": 0,
-              "CampaignTransferSettings._selectedTransferMana": 0,
               "CampaignTransferSettings.SelectedUnits": [],
               "CampaignTransferSettings.TransferGoldMax": 0,
               "CampaignTransferSettings.TransferManaMax": 0,
@@ -9106,6 +9209,8 @@
               "CampaignTransferSettings._researchPercentage": 50,
               "CampaignTransferSettings._researchPointsLeft": 0,
               "CampaignTransferSettings._researchSpellId": 0,
+              "CampaignTransferSettings._selectedTransferGold": 0,
+              "CampaignTransferSettings._selectedTransferMana": 0,
               "CampaignTransferSettings._spells": [],
               "CampaignTransferSettings._spellsDefault": 0,
               "EngineObject.ConstructionHolder": null,
@@ -9416,7 +9521,12 @@
         "$value": {
           "$jsonText": {
             "$type": "Aow.Game.Units.Army",
-            "Army.ConcealedUnits": 0,
+            "Army.ConcealedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "Army.Destination": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": -1,
@@ -9475,7 +9585,12 @@
         "$value": {
           "$jsonText": {
             "$type": "Aow.Game.Units.Army",
-            "Army.ConcealedUnits": 0,
+            "Army.ConcealedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "Army.Destination": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": -1,
@@ -9521,7 +9636,12 @@
           {
             "$jsonText": {
               "$type": "Aow.Game.Units.Army",
-              "Army.ConcealedUnits": 0,
+              "Army.ConcealedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "Army.Destination": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": -1,
@@ -9684,9 +9804,7 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
-              "Hero._castingPoints": 0,
               "Hero.CastingProgress": 0,
-              "Hero._castingSpellId": 0,
               "Hero.Experience": 0,
               "Hero.FaceIndex": 0,
               "Hero.HeroItems": {
@@ -9726,7 +9844,6 @@
               "Hero.LibraryId": -1,
               "Hero.LibraryName": "",
               "Hero.Mode": 0,
-              "Hero._nickname": "",
               "Hero.PowerSource": {
                 "$type": "Aow.Game.Units.HeroPowerSource",
                 "EngineObject.ConstructionHolder": null,
@@ -9744,14 +9861,18 @@
               "Hero.UnitResistance": 0,
               "Hero.UpgradePending": false,
               "Hero._castSpellInstantly": false,
+              "Hero._castingPoints": 0,
+              "Hero._castingSpellId": 0,
               "Hero._deathDay": 0,
               "Hero._deathPlayer": 0,
               "Hero._gender": 0,
               "Hero._movePoints": 0,
+              "Hero._nickname": "",
               "Hero._usedSkillPoints": 0,
               "Leader.SpherePicksMax": 5,
               "Leader._spheres": [],
               "Leader._spheresDefault": 0,
+              "Troop.DefensiveStrength": 0,
               "Troop.Group": null,
               "Troop.GroupId": 0,
               "Troop.LegacyGroupBehavior": 0,
@@ -9761,7 +9882,6 @@
               "Troop.UnitId": -1,
               "Troop.UnitStatus": 0,
               "Troop._battlePins": 0,
-              "Troop.DefensiveStrength": 0,
               "Troop._holderPins": 0,
               "Troop._offensiveStrength": [
                 0,
@@ -9790,9 +9910,7 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
-              "Hero._castingPoints": 0,
               "Hero.CastingProgress": 0,
-              "Hero._castingSpellId": 0,
               "Hero.Experience": 0,
               "Hero.FaceIndex": 0,
               "Hero.HeroItems": {
@@ -9832,7 +9950,6 @@
               "Hero.LibraryId": -1,
               "Hero.LibraryName": "",
               "Hero.Mode": 0,
-              "Hero._nickname": "",
               "Hero.PowerSource": {
                 "$type": "Aow.Game.Units.HeroPowerSource",
                 "EngineObject.ConstructionHolder": null,
@@ -9850,14 +9967,18 @@
               "Hero.UnitResistance": 0,
               "Hero.UpgradePending": false,
               "Hero._castSpellInstantly": false,
+              "Hero._castingPoints": 0,
+              "Hero._castingSpellId": 0,
               "Hero._deathDay": 0,
               "Hero._deathPlayer": 0,
               "Hero._gender": 0,
               "Hero._movePoints": 0,
+              "Hero._nickname": "",
               "Hero._usedSkillPoints": 0,
               "Leader.SpherePicksMax": 5,
               "Leader._spheres": [],
               "Leader._spheresDefault": 0,
+              "Troop.DefensiveStrength": 0,
               "Troop.Group": null,
               "Troop.GroupId": 0,
               "Troop.LegacyGroupBehavior": 0,
@@ -9867,7 +9988,6 @@
               "Troop.UnitId": -1,
               "Troop.UnitStatus": 0,
               "Troop._battlePins": 0,
-              "Troop.DefensiveStrength": 0,
               "Troop._holderPins": 0,
               "Troop._offensiveStrength": [
                 0,
@@ -9930,9 +10050,7 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
-              "Hero._castingPoints": 0,
               "Hero.CastingProgress": 0,
-              "Hero._castingSpellId": 0,
               "Hero.Experience": 0,
               "Hero.FaceIndex": 0,
               "Hero.HeroItems": {
@@ -9972,7 +10090,6 @@
               "Hero.LibraryId": -1,
               "Hero.LibraryName": "",
               "Hero.Mode": 0,
-              "Hero._nickname": "",
               "Hero.PowerSource": {
                 "$type": "Aow.Game.Units.HeroPowerSource",
                 "EngineObject.ConstructionHolder": null,
@@ -9990,14 +10107,18 @@
               "Hero.UnitResistance": 0,
               "Hero.UpgradePending": false,
               "Hero._castSpellInstantly": false,
+              "Hero._castingPoints": 0,
+              "Hero._castingSpellId": 0,
               "Hero._deathDay": 0,
               "Hero._deathPlayer": 0,
               "Hero._gender": 0,
               "Hero._movePoints": 0,
+              "Hero._nickname": "",
               "Hero._usedSkillPoints": 0,
               "Leader.SpherePicksMax": 5,
               "Leader._spheres": [],
               "Leader._spheresDefault": 0,
+              "Troop.DefensiveStrength": 0,
               "Troop.Group": null,
               "Troop.GroupId": 0,
               "Troop.LegacyGroupBehavior": 0,
@@ -10007,7 +10128,6 @@
               "Troop.UnitId": -1,
               "Troop.UnitStatus": 0,
               "Troop._battlePins": 0,
-              "Troop.DefensiveStrength": 0,
               "Troop._holderPins": 0,
               "Troop._offensiveStrength": [
                 0,
@@ -10036,9 +10156,7 @@
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
               "Hero.CastingManaValue": 0,
-              "Hero._castingPoints": 0,
               "Hero.CastingProgress": 0,
-              "Hero._castingSpellId": 0,
               "Hero.Experience": 0,
               "Hero.FaceIndex": 0,
               "Hero.HeroItems": {
@@ -10078,7 +10196,6 @@
               "Hero.LibraryId": -1,
               "Hero.LibraryName": "",
               "Hero.Mode": 0,
-              "Hero._nickname": "",
               "Hero.PowerSource": {
                 "$type": "Aow.Game.Units.HeroPowerSource",
                 "EngineObject.ConstructionHolder": null,
@@ -10096,14 +10213,18 @@
               "Hero.UnitResistance": 0,
               "Hero.UpgradePending": false,
               "Hero._castSpellInstantly": false,
+              "Hero._castingPoints": 0,
+              "Hero._castingSpellId": 0,
               "Hero._deathDay": 0,
               "Hero._deathPlayer": 0,
               "Hero._gender": 0,
               "Hero._movePoints": 0,
+              "Hero._nickname": "",
               "Hero._usedSkillPoints": 0,
               "Leader.SpherePicksMax": 5,
               "Leader._spheres": [],
               "Leader._spheresDefault": 0,
+              "Troop.DefensiveStrength": 0,
               "Troop.Group": null,
               "Troop.GroupId": 0,
               "Troop.LegacyGroupBehavior": 0,
@@ -10113,7 +10234,6 @@
               "Troop.UnitId": -1,
               "Troop.UnitStatus": 0,
               "Troop._battlePins": 0,
-              "Troop.DefensiveStrength": 0,
               "Troop._holderPins": 0,
               "Troop._offensiveStrength": [
                 0,
@@ -12981,7 +13101,12 @@
               ],
               "MoveControl.MovePointsLimit": 0,
               "MoveControl.Player": 0,
-              "MoveControl.Selection": 0,
+              "MoveControl.SelectedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "MoveControl.Settings": null,
               "MoveControl.Source": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -13059,7 +13184,6 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "PlayerCommunicator._engine": "$engine",
               "PlayerCommunicator.PlayerCommunicationControl": null,
               "PlayerCommunicator.Processed": null,
               "PlayerCommunicator.ReceiveStream": {
@@ -13097,7 +13221,8 @@
                 "MemoryStream._position": 0,
                 "MemoryStream._writable": true,
                 "Stream._asyncActiveSemaphore": null
-              }
+              },
+              "PlayerCommunicator._engine": "$engine"
             },
             "StrategicMap.PlayerControl": null,
             "StrategicMap.PlayerTerminated": null,
@@ -13187,6 +13312,7 @@
                         "AIMoveExecutor.Transporter": null,
                         "AIMoveExecutor.Units": {
                           "$type": "Aow.Game.AI.Groups.AIMoveExecutorUnitList",
+                          "AIMoveExecutorUnitList.Troops": null,
                           "EngineObject.ConstructionHolder": null,
                           "EngineObject.IsDisposed": false,
                           "EngineObject._owner": null,
@@ -13339,9 +13465,7 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -13381,7 +13505,6 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -13399,14 +13522,18 @@
                       "Hero.UnitResistance": 0,
                       "Hero.UpgradePending": false,
                       "Hero._castSpellInstantly": false,
+                      "Hero._castingPoints": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero._deathDay": 0,
                       "Hero._deathPlayer": 0,
                       "Hero._gender": 0,
                       "Hero._movePoints": 0,
+                      "Hero._nickname": "",
                       "Hero._usedSkillPoints": 0,
                       "Leader.SpherePicksMax": 5,
                       "Leader._spheres": [],
                       "Leader._spheresDefault": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop.Group": null,
                       "Troop.GroupId": 0,
                       "Troop.LegacyGroupBehavior": 0,
@@ -13416,7 +13543,6 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -13712,6 +13838,7 @@
                         "AIMoveExecutor.Transporter": null,
                         "AIMoveExecutor.Units": {
                           "$type": "Aow.Game.AI.Groups.AIMoveExecutorUnitList",
+                          "AIMoveExecutorUnitList.Troops": null,
                           "EngineObject.ConstructionHolder": null,
                           "EngineObject.IsDisposed": false,
                           "EngineObject._owner": null,
@@ -13857,9 +13984,7 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -13899,7 +14024,6 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -13917,14 +14041,18 @@
                       "Hero.UnitResistance": 0,
                       "Hero.UpgradePending": false,
                       "Hero._castSpellInstantly": false,
+                      "Hero._castingPoints": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero._deathDay": 0,
                       "Hero._deathPlayer": 0,
                       "Hero._gender": 0,
                       "Hero._movePoints": 0,
+                      "Hero._nickname": "",
                       "Hero._usedSkillPoints": 0,
                       "Leader.SpherePicksMax": 5,
                       "Leader._spheres": [],
                       "Leader._spheresDefault": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop.Group": null,
                       "Troop.GroupId": 0,
                       "Troop.LegacyGroupBehavior": 0,
@@ -13934,7 +14062,6 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -14230,6 +14357,7 @@
                         "AIMoveExecutor.Transporter": null,
                         "AIMoveExecutor.Units": {
                           "$type": "Aow.Game.AI.Groups.AIMoveExecutorUnitList",
+                          "AIMoveExecutorUnitList.Troops": null,
                           "EngineObject.ConstructionHolder": null,
                           "EngineObject.IsDisposed": false,
                           "EngineObject._owner": null,
@@ -14375,9 +14503,7 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -14417,7 +14543,6 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -14435,14 +14560,18 @@
                       "Hero.UnitResistance": 0,
                       "Hero.UpgradePending": false,
                       "Hero._castSpellInstantly": false,
+                      "Hero._castingPoints": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero._deathDay": 0,
                       "Hero._deathPlayer": 0,
                       "Hero._gender": 0,
                       "Hero._movePoints": 0,
+                      "Hero._nickname": "",
                       "Hero._usedSkillPoints": 0,
                       "Leader.SpherePicksMax": 5,
                       "Leader._spheres": [],
                       "Leader._spheresDefault": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop.Group": null,
                       "Troop.GroupId": 0,
                       "Troop.LegacyGroupBehavior": 0,
@@ -14452,7 +14581,6 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -15049,7 +15177,12 @@
                   "DelphiList\u00601._count": 0,
                   "DelphiList\u00601._items": []
                 },
-                "MoveControlSettings.Selection": 0,
+                "MoveControlSettings.SelectedUnits": {
+                  "$type": "Aow.Game.Units.TroopSelection",
+                  "TroopSelection.IsLiveAll": false,
+                  "TroopSelection._order": null,
+                  "TroopSelection._units": null
+                },
                 "MoveControlSettings.Source": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": -1,
@@ -16307,7 +16440,12 @@
               ],
               "MoveControl.MovePointsLimit": 0,
               "MoveControl.Player": 0,
-              "MoveControl.Selection": 0,
+              "MoveControl.SelectedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "MoveControl.Settings": null,
               "MoveControl.Source": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
@@ -16385,7 +16523,6 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "PlayerCommunicator._engine": "$engine",
               "PlayerCommunicator.PlayerCommunicationControl": null,
               "PlayerCommunicator.Processed": null,
               "PlayerCommunicator.ReceiveStream": {
@@ -16423,7 +16560,8 @@
                 "MemoryStream._position": 0,
                 "MemoryStream._writable": true,
                 "Stream._asyncActiveSemaphore": null
-              }
+              },
+              "PlayerCommunicator._engine": "$engine"
             },
             "StrategicMap.PlayerControl": null,
             "StrategicMap.PlayerTerminated": null,
@@ -16513,6 +16651,7 @@
                         "AIMoveExecutor.Transporter": null,
                         "AIMoveExecutor.Units": {
                           "$type": "Aow.Game.AI.Groups.AIMoveExecutorUnitList",
+                          "AIMoveExecutorUnitList.Troops": null,
                           "EngineObject.ConstructionHolder": null,
                           "EngineObject.IsDisposed": false,
                           "EngineObject._owner": null,
@@ -16665,9 +16804,7 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -16707,7 +16844,6 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -16725,14 +16861,18 @@
                       "Hero.UnitResistance": 0,
                       "Hero.UpgradePending": false,
                       "Hero._castSpellInstantly": false,
+                      "Hero._castingPoints": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero._deathDay": 0,
                       "Hero._deathPlayer": 0,
                       "Hero._gender": 0,
                       "Hero._movePoints": 0,
+                      "Hero._nickname": "",
                       "Hero._usedSkillPoints": 0,
                       "Leader.SpherePicksMax": 5,
                       "Leader._spheres": [],
                       "Leader._spheresDefault": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop.Group": null,
                       "Troop.GroupId": 0,
                       "Troop.LegacyGroupBehavior": 0,
@@ -16742,7 +16882,6 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -17038,6 +17177,7 @@
                         "AIMoveExecutor.Transporter": null,
                         "AIMoveExecutor.Units": {
                           "$type": "Aow.Game.AI.Groups.AIMoveExecutorUnitList",
+                          "AIMoveExecutorUnitList.Troops": null,
                           "EngineObject.ConstructionHolder": null,
                           "EngineObject.IsDisposed": false,
                           "EngineObject._owner": null,
@@ -17183,9 +17323,7 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -17225,7 +17363,6 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -17243,14 +17380,18 @@
                       "Hero.UnitResistance": 0,
                       "Hero.UpgradePending": false,
                       "Hero._castSpellInstantly": false,
+                      "Hero._castingPoints": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero._deathDay": 0,
                       "Hero._deathPlayer": 0,
                       "Hero._gender": 0,
                       "Hero._movePoints": 0,
+                      "Hero._nickname": "",
                       "Hero._usedSkillPoints": 0,
                       "Leader.SpherePicksMax": 5,
                       "Leader._spheres": [],
                       "Leader._spheresDefault": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop.Group": null,
                       "Troop.GroupId": 0,
                       "Troop.LegacyGroupBehavior": 0,
@@ -17260,7 +17401,6 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -17556,6 +17696,7 @@
                         "AIMoveExecutor.Transporter": null,
                         "AIMoveExecutor.Units": {
                           "$type": "Aow.Game.AI.Groups.AIMoveExecutorUnitList",
+                          "AIMoveExecutorUnitList.Troops": null,
                           "EngineObject.ConstructionHolder": null,
                           "EngineObject.IsDisposed": false,
                           "EngineObject._owner": null,
@@ -17701,9 +17842,7 @@
                       "EngineObject.IsDisposed": false,
                       "EngineObject._owner": null,
                       "Hero.CastingManaValue": 0,
-                      "Hero._castingPoints": 0,
                       "Hero.CastingProgress": 0,
-                      "Hero._castingSpellId": 0,
                       "Hero.Experience": 0,
                       "Hero.FaceIndex": 0,
                       "Hero.HeroItems": {
@@ -17743,7 +17882,6 @@
                       "Hero.LibraryId": -1,
                       "Hero.LibraryName": "",
                       "Hero.Mode": 0,
-                      "Hero._nickname": "",
                       "Hero.PowerSource": {
                         "$type": "Aow.Game.Units.HeroPowerSource",
                         "EngineObject.ConstructionHolder": null,
@@ -17761,14 +17899,18 @@
                       "Hero.UnitResistance": 0,
                       "Hero.UpgradePending": false,
                       "Hero._castSpellInstantly": false,
+                      "Hero._castingPoints": 0,
+                      "Hero._castingSpellId": 0,
                       "Hero._deathDay": 0,
                       "Hero._deathPlayer": 0,
                       "Hero._gender": 0,
                       "Hero._movePoints": 0,
+                      "Hero._nickname": "",
                       "Hero._usedSkillPoints": 0,
                       "Leader.SpherePicksMax": 5,
                       "Leader._spheres": [],
                       "Leader._spheresDefault": 0,
+                      "Troop.DefensiveStrength": 0,
                       "Troop.Group": null,
                       "Troop.GroupId": 0,
                       "Troop.LegacyGroupBehavior": 0,
@@ -17778,7 +17920,6 @@
                       "Troop.UnitId": -1,
                       "Troop.UnitStatus": 0,
                       "Troop._battlePins": 0,
-                      "Troop.DefensiveStrength": 0,
                       "Troop._holderPins": 0,
                       "Troop._offensiveStrength": [
                         0,
@@ -18375,7 +18516,12 @@
                   "DelphiList\u00601._count": 0,
                   "DelphiList\u00601._items": []
                 },
-                "MoveControlSettings.Selection": 0,
+                "MoveControlSettings.SelectedUnits": {
+                  "$type": "Aow.Game.Units.TroopSelection",
+                  "TroopSelection.IsLiveAll": false,
+                  "TroopSelection._order": null,
+                  "TroopSelection._units": null
+                },
                 "MoveControlSettings.Source": {
                   "$type": "Aow.Game.World.Map.MapCoordinate",
                   "MapCoordinate.MapLevel": -1,
@@ -19441,7 +19587,12 @@
               "DelphiList\u00601._count": 0,
               "DelphiList\u00601._items": []
             },
-            "MoveControlSettings.Selection": 0,
+            "MoveControlSettings.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveControlSettings.Source": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": -1,
@@ -19848,7 +19999,12 @@
               "DelphiList\u00601._count": 0,
               "DelphiList\u00601._items": []
             },
-            "MoveControlSettings.Selection": 0,
+            "MoveControlSettings.SelectedUnits": {
+              "$type": "Aow.Game.Units.TroopSelection",
+              "TroopSelection.IsLiveAll": false,
+              "TroopSelection._order": null,
+              "TroopSelection._units": null
+            },
             "MoveControlSettings.Source": {
               "$type": "Aow.Game.World.Map.MapCoordinate",
               "MapCoordinate.MapLevel": -1,
@@ -20223,7 +20379,12 @@
               "MoveControlSettings.Path": null,
               "MoveControlSettings.Player": 0,
               "MoveControlSettings.ProcessedMapFields": null,
-              "MoveControlSettings.Selection": 0,
+              "MoveControlSettings.SelectedUnits": {
+                "$type": "Aow.Game.Units.TroopSelection",
+                "TroopSelection.IsLiveAll": false,
+                "TroopSelection._order": null,
+                "TroopSelection._units": null
+              },
               "MoveControlSettings.Source": {
                 "$type": "Aow.Game.World.Map.MapCoordinate",
                 "MapCoordinate.MapLevel": 0,

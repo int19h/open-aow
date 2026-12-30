@@ -10,7 +10,6 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
-using Aow.Rtl;
 
 namespace Aow.Game.Commands;
 
@@ -77,14 +76,16 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
                         if (groupTroopIndex == -1)
                         {
                             int troopIndex = armyHexSprite.Army.Units.IndexOf(troop);
-                            armyHexSprite.Army.SetBehavior((1 << troopIndex).TruncateToByte(), behavior);
+                            TroopSelection selectedUnits = troopIndex >= 0 && troopIndex < armyHexSprite.Army.Units.Count ? TroopSelection.Of(armyHexSprite.Army.Units, selected: [armyHexSprite.Army.Units[troopIndex]]) : default;
+                            armyHexSprite.Army.SetBehavior(selectedUnits, behavior);
                         }
                         else
                         {
                             Troop groupTroop = armyHexSprite.Army.Units[groupTroopIndex];
                             int troopIndex = armyHexSprite.Army.Units.IndexOf(troop);
+                            TroopSelection selectedUnits = troopIndex >= 0 && troopIndex < armyHexSprite.Army.Units.Count ? TroopSelection.Of(armyHexSprite.Army.Units, selected: [armyHexSprite.Army.Units[troopIndex]]) : default;
                             // A unit without a group fails in AddUnit as before.
-                            armyHexSprite.Army.SetGroup((1 << troopIndex).TruncateToByte(), groupTroop.Group!);
+                            armyHexSprite.Army.SetGroup(selectedUnits, groupTroop.Group!);
                         }
                     }
                     else if (troop.Owner is null)

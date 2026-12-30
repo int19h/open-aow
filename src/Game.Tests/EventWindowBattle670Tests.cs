@@ -124,7 +124,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
             map.SynchronizeBegin();
             try
             {
-                army.Army.Desert(selection: 0b1);
+                army.Army.Desert(TroopSelection.Of(army.Army.Units, selected: [army.Army.Units[0]]));
             }
             finally
             {
@@ -640,7 +640,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         MovePath path = [];
         _ = path.AddMapCoordinate(target.HexX, target.HexY, mapLevel: target.HexLevel);
         _ = path.AddMapCoordinate(attacker.HexX, attacker.HexY, mapLevel: attacker.HexLevel);
-        ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, selection, path, mode: ArmyMoveModes.None)!;
+        ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, units: SelectionMasks.Read(attacker.Army.Units, selection), path, mode: ArmyMoveModes.None)!;
         Assert.NotNull(move);
         map.TokenManager.GetTokenControl(attacker.Army.Player).AddEvent(move);
     }
@@ -701,7 +701,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
     private static ArmyEventLog NewDamage(StrategicMap map, Army army, string text)
     {
         ArmyEventLog log = new(null, holder: map) { ArmyText = text, Player = army.Player, ArmyIcon = 2 };
-        log.ArmyView.Setup(army, selection: 255);
+        log.ArmyView.Setup(army, units: TroopSelection.All(army));
         for (int i = 0; i < army.Units.Count; i++)
         {
             log.DamageValues.Add(1);

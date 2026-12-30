@@ -64,7 +64,7 @@ public class AIGroupWanderControl : AIGroupTask
                     MoveControlSettings moveControlSettings = _moveSettings;
                     moveControlSettings.MovePointsMax = MovePointsMax;
                     moveControlSettings.ArmyHexSprite = control.ArmyHexSprite;
-                    moveControlSettings.Selection = control.Selection;
+                    moveControlSettings.SelectedUnits = control.SelectedUnits;
                     moveControlSettings.MovePointTable = control.MovePointTable;
                     moveControlSettings.Mode |= MoveModes.LogProcessedMapFields;
                     Engine.StrategicMap.MoveControl.ProcessMove(_moveSettings);

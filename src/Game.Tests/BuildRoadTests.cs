@@ -223,8 +223,8 @@ public sealed class BuildRoadTests
         }
 
         MoveArmyTokenEvent tokenEvent = new(owner: null) { Holder = EngineFixture.Engine };
-        Assert.True(tokenEvent.Setup(sprite, selection: 1, path: path, mode: ArmyMoveModes.BuildRoads));
-        int cost = AbilityRules.RoadConstructionCost(sprite.Army!.Player, path: tokenEvent.Path, movePoints: sprite.Army.MovePoints(selection: 1), engine: EngineFixture.Engine);
+        Assert.True(tokenEvent.Setup(sprite, units: TroopSelection.All(sprite.Army), path: path, mode: ArmyMoveModes.BuildRoads));
+        int cost = AbilityRules.RoadConstructionCost(sprite.Army!.Player, path: tokenEvent.Path, movePoints: sprite.Army.MovePoints(TroopSelection.All(sprite.Army)), engine: EngineFixture.Engine);
         List<int> acceptedY = [];
         for (int index = 0; index < tokenEvent.Path.Count; index++)
         {
@@ -312,7 +312,7 @@ public sealed class BuildRoadTests
         _ = path.Add(new PathStep(Location: forward[1], MoveCost: 1));
         _ = path.Add(new PathStep(Location: forward[0], MoveCost: 1));
         MoveArmyTokenEvent tokenEvent = new(owner: null) { Holder = EngineFixture.Engine };
-        Assert.True(tokenEvent.Setup(sprite, selection: 1, path: path, mode: ArmyMoveModes.BuildRoads));
+        Assert.True(tokenEvent.Setup(sprite, units: TroopSelection.All(sprite.Army), path: path, mode: ArmyMoveModes.BuildRoads));
         tokenEvent.InitializeMove();
         InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => tokenEvent.DefaultMove());
         Assert.Equal("Build Road Failure", exception.Message);
@@ -337,8 +337,8 @@ public sealed class BuildRoadTests
         _ = path.Add(new PathStep(Location: forward[1], MoveCost: 1));
         _ = path.Add(new PathStep(Location: forward[0], MoveCost: 1));
         MoveArmyTokenEvent tokenEvent = new(owner: null) { Holder = EngineFixture.Engine };
-        Assert.True(tokenEvent.Setup(sprite, selection: 1, path: path, mode: ArmyMoveModes.BuildRoads));
-        int cost = AbilityRules.RoadConstructionCost(sprite.Army.Player, path: tokenEvent.Path, movePoints: sprite.Army.MovePoints(selection: 1), engine: EngineFixture.Engine);
+        Assert.True(tokenEvent.Setup(sprite, units: TroopSelection.All(sprite.Army), path: path, mode: ArmyMoveModes.BuildRoads));
+        int cost = AbilityRules.RoadConstructionCost(sprite.Army.Player, path: tokenEvent.Path, movePoints: sprite.Army.MovePoints(TroopSelection.All(sprite.Army)), engine: EngineFixture.Engine);
         Assert.Equal(20, cost);
 
         // The installed control reports a valid path, so the gold comparison is the refusal.

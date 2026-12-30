@@ -249,43 +249,43 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     }
 
     // Cave.pas:292
-    public int EnterMovePoints(Army army, int selection)
+    public int EnterMovePoints(Army army, TroopSelection units)
     {
         MapField? field = DestinationLevel(Entrance)?.GetField(HexX, HexY);
         // Cave.pas returns the Integer from MoveOnMovePoints. A blank destination is impassable.
         // The original indexes that terrain and reads off the table.
         return field is null || field.TryGetTerrain() is null
             ? -1
-            : army.MoveOnMovePoints(selection, terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
+            : army.MoveOnMovePoints(units, terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
     }
 
     // Cave.pas:300
-    public int CanEnterSelection(UnitCollection units)
+    public TroopSelection CanEnterSelection(UnitCollection units)
     {
         MapField? field = DestinationLevel(Entrance)?.GetField(HexX, HexY);
         if (field is null || field.TryGetTerrain() is null)
         {
-            return 0;
+            return default;
         }
 
-        int result = 0;
+        List<Troop> selected = [];
         for (int unitIndex = 0, last = units.Count - 1; unitIndex <= last; unitIndex++)
         {
             Troop? troop = units[unitIndex];
             if (troop.MovePointCost(terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal()) <= troop.MovePoints)
             {
-                result = (result + (1 << unitIndex)).TruncateToByte();
+                selected.Add(troop);
             }
         }
 
-        return result;
+        return TroopSelection.Of(units, selected: selected);
     }
 
     // Cave.pas:317
     public bool CanEnter(PlayerId? player)
     {
         ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
-        return armyHexSprite is not null && player == armyHexSprite.Army.Player && CanEnterSelection(armyHexSprite.Army.Units) != 0;
+        return armyHexSprite is not null && player == armyHexSprite.Army.Player && !CanEnterSelection(armyHexSprite.Army.Units).IsEmpty;
     }
 
     // Cave.pas:325
@@ -295,7 +295,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         bool result;
         if (armyHexSprite is not null && CanEnter(armyHexSprite.Army.Player))
         {
-            int selection = CanEnterSelection(armyHexSprite.Army.Units);
+            TroopSelection selection = CanEnterSelection(armyHexSprite.Army.Units);
             int destinationMapLevel = 0;
             MovePath path = [];
             switch (Entrance)
@@ -311,7 +311,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
                     break;
             }
             _ = path.AddMapCoordinate(y: HexY, x: HexX, mapLevel: destinationMapLevel);
-            int enterMovePoints = EnterMovePoints(armyHexSprite.Army, selection);
+            int enterMovePoints = EnterMovePoints(armyHexSprite.Army, units: selection);
             path.List[0] = path.List[0] with { MoveCost = (sbyte)enterMovePoints };
             _ = path.AddMapCoordinate(mapLevel: HexLevel, y: HexY, x: HexX);
             int hexY3 = HexY;
@@ -332,7 +332,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
                     if (!Engine.StrategicMap.Players[armyHexSprite.Army.Player].IsBusy)
                     {
                         // { Original passes action before mode. }
-                        TokenEvent? eventValue = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, selection, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
+                        TokenEvent? eventValue = ArmyHexSprite.CreateArmyMoveTokenEvent(armyHexSprite, units: selection, path, action: MoveAction.Attack, mode: ArmyMoveModes.None);
                         if (eventValue is not null)
                         {
                             Engine.StrategicMap.TokenManager.GetTokenControl(armyHexSprite.Army.Player).AddEvent(eventValue);
@@ -350,7 +350,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
                 }
                 else
                 {
-                    result = ArmyHexSprite.MoveArmy(armyHexSprite, selection, path, mode: ArmyMoveModes.None, force: false);
+                    result = ArmyHexSprite.MoveArmy(armyHexSprite, units: selection, path, mode: ArmyMoveModes.None, force: false);
                 }
 
                 if (result && (byte)PlayerIdExtensions.ToOriginal(Engine.StrategicMap.SeatedPlayer) == (byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player))
@@ -389,7 +389,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
         {
             // CanEnter has found the army.
             ArmyHexSprite armyHexSprite = Owner.FindArmyHexSprite()!;
-            if (CanEnterSelection(armyHexSprite.Army.Units) != armyHexSprite.Army.ValidateSelection(255))
+            if (!CanEnterSelection(armyHexSprite.Army.Units).IsAllOf(armyHexSprite.Army))
             {
                 EnterCaveEventLog log = new(null, holder: CreationHolder()) { Cave = this };
                 string splitOnEnterCaveWarning = AbilityRules.TranslateResourceString(Engine, text: s_splitOnEnterCaveWarningText);

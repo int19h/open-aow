@@ -80,7 +80,7 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
                 ArmyHexSprite? armyHexSprite = (ArmyHexSprite?)EngineFixture.Engine.StrategicMap.MapContainer.GetField(negotiateRequestEventLog.Hex.X, negotiateRequestEventLog.Hex.Y, negotiateRequestEventLog.Hex.MapLevel).FindOwnedChild(131607);
                 if (armyHexSprite is not null)
                 {
-                    int joinSelection = armyHexSprite.Army.GetJoinSelection(negotiateRequestEventLog.Player);
+                    TroopSelection joinSelection = armyHexSprite.Army.GetJoinUnits(negotiateRequestEventLog.Player);
                     return armyHexSprite.Army.Hero(joinSelection, types: RosterTables.AllHeroTypes) is null ? "PartyJoin" : "HeroNegotiation";
                 }
             }
@@ -128,7 +128,7 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
 
         if (eventValue is ArmyInfoEventLog armyInfoEventLog)
         {
-            return armyInfoEventLog.ArmyView.Hero(armyInfoEventLog.Selection, types: RosterTables.AllHeroTypes) is null ? "ArmyInfo" : "HeroInfo";
+            return armyInfoEventLog.ArmyView.Hero(armyInfoEventLog.SelectedUnits, types: RosterTables.AllHeroTypes) is null ? "ArmyInfo" : "HeroInfo";
         }
         if (eventValue is PrisonersJoinEventLog prisonersJoinEventLog)
         {
@@ -367,7 +367,7 @@ public sealed class EventLogViewTests(ITestOutputHelper output)
                 _ = info.ArmyView.AddChild(new Unit(null) { Holder = EngineFixture.Engine });
                 _ = info.ArmyView.AddChild(new JoiningHero(false));
             }
-            info.Selection = selection;
+            info.SelectCopies(SelectionMasks.Read(info.ArmyView.Units, selection));
         }
 
         internal void Prisoner(EventLog log, Troop? troop)

@@ -36,7 +36,7 @@ public class TownGate : CityTargetSpell
         int y = location.Y;
         int mapLevel = location.MapLevel;
         // The validation of the event found the army by this id.
-        (ArmyHexSprite armyHexSprite, int selection) = townGateEvent.ArmyId!.RetrieveArmy()!.Value;
+        (ArmyHexSprite armyHexSprite, TroopSelection selection) = townGateEvent.ArmyId!.RetrieveArmyUnits()!.Value;
         StrategicMap strategicMap = Engine.StrategicMap;
         MapField field = strategicMap.MapContainer.GetFieldMapCoordinate(townGateEvent.TeleportLocation);
         armyHexSprite.Army.ResetDestinationPosition();
@@ -48,13 +48,13 @@ public class TownGate : CityTargetSpell
         // The original puts a part of an army on the hex of an army as a second one. The map refuses it and the
         // units are gone. The port lets them join the army there, as a whole army does (deviations.md section 220).
         bool isJoining = !GateSwitches.EmulateOriginalBugs && field.FindArmyHexSprite() is not null;
-        if (!isJoining && armyHexSprite.Army.ValidateSelection(selection) != armyHexSprite.Army.ValidateSelection(255))
+        if (!isJoining && !armyHexSprite.Army.ValidateSelection(selection).IsAllOf(armyHexSprite.Army))
         {
             ArmyHexSprite newArmyHexSprite = new(null) { Holder = CreationHolder() };
             try
             {
                 newArmyHexSprite.Army.SetPlayer(armyHexSprite.Army.Player);
-                _ = newArmyHexSprite.Army.AddUnitSelection(armyHexSprite.Army.Units, selection);
+                _ = newArmyHexSprite.Army.AddUnitSelection(armyHexSprite.Army.Units, units: selection);
                 _ = Engine.StrategicMap.PlaceHex(newArmyHexSprite, townGateEvent.TeleportLocation.X, townGateEvent.TeleportLocation.Y, mapLevel: townGateEvent.TeleportLocation.MapLevel);
             }
             catch
@@ -68,7 +68,7 @@ public class TownGate : CityTargetSpell
             if (field.FindArmyHexSprite() is not null)
             {
                 // The test above found the army of the field.
-                _ = field.FindArmyHexSprite()!.Army.AddUnitSelection(armyHexSprite.Army.Units, selection);
+                _ = field.FindArmyHexSprite()!.Army.AddUnitSelection(armyHexSprite.Army.Units, units: selection);
             }
             else
             {
@@ -151,9 +151,9 @@ public class TownGate : CityTargetSpell
             // The army of a unit that casts on the map has its sprite there.
             ArmyHexSprite armyHexSprite = armyOwner.FindArmyHexSprite()!;
             StrategicMap strategicMap = Engine.StrategicMap;
-            int selection = armyHexSprite.Army.Player == strategicMap.SeatedPlayer && strategicMap.SelectedArmy.ArmyHexSprite == armyHexSprite
-                ? strategicMap.SelectedArmy.Selection
-                : 255;
+            TroopSelection selection = armyHexSprite.Army.Player == strategicMap.SeatedPlayer && strategicMap.SelectedArmy.ArmyHexSprite == armyHexSprite
+                ? strategicMap.SelectedArmy.SelectedUnits
+                : TroopSelection.All(armyHexSprite.Army);
 
             HexNumberWalkData walk = new(x, y, radius: 0);
             bool found = false;
@@ -162,7 +162,7 @@ public class TownGate : CityTargetSpell
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
-                    found = ValidTeleportLocation(armyHexSprite, selection, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: mapLevel.TruncateToSByte());
+                    found = ValidTeleportLocation(armyHexSprite, units: selection, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: mapLevel.TruncateToSByte());
                 }
 
                 if (!found)
@@ -191,17 +191,17 @@ public class TownGate : CityTargetSpell
     }
 
     // CitySpells.pas:432
-    public bool ValidTeleportLocation(ArmyHexSprite armyHexSprite, int selection, int x, int y, int mapLevel)
+    public bool ValidTeleportLocation(ArmyHexSprite armyHexSprite, TroopSelection units, int x, int y, int mapLevel)
     {
         MapField field = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         bool result = field.GetPlayer() is null || field.GetPlayer() == armyHexSprite.Army.Player;
 
         if (result)
         {
-            result = armyHexSprite.Army.ValidTerrain(selection, terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
+            result = armyHexSprite.Army.ValidTerrain(units, terrainType: field.TerrainNumber, overlayType: field.OverlayType.ToOriginal());
             // { CanAddUnitSelection returns arOK (zero) when the destination accepts the selection. }
             // The first read tests for the army that the second one asks.
-            return result && (field.FindArmyHexSprite() is null || field.FindArmyHexSprite()!.Army.CanAddUnitSelection(armyHexSprite.Army.Units, selection) == AddUnitsResult.Ok);
+            return result && (field.FindArmyHexSprite() is null || field.FindArmyHexSprite()!.Army.CanAddUnitSelection(armyHexSprite.Army.Units, units: units) == AddUnitsResult.Ok);
         }
 
         return result;

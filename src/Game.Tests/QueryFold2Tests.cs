@@ -161,12 +161,12 @@ public sealed class QueryFold2Tests
         FaceTroop second = new(null) { Holder = EngineFixture.Engine };
         Assert.True(log.ArmyView.AddUnit(first));
         Assert.True(log.ArmyView.AddUnit(second));
-        log.Selection = 0;
+        log.SelectCopies(default);
         dialog.FaceFramePreDraw(default);
         Assert.Equal(0, first.FaceReads);
         Assert.Equal(0, second.FaceReads);
 
-        log.Selection = 2;
+        log.SelectCopies(TroopSelection.Of(log.ArmyView.Units, selected: [second]));
         dialog.FaceFramePreDraw(default);
         Assert.Equal(0, first.FaceReads);
         Assert.Equal(1, second.FaceReads);
@@ -191,12 +191,12 @@ public sealed class QueryFold2Tests
         };
         Assert.True(log.ArmyView.AddUnit(troop));
         Assert.True(log.ArmyView.AddUnit(hero));
-        log.Selection = 2;
+        log.SelectCopies(TroopSelection.Of(log.ArmyView.Units, selected: [hero]));
         dialog.FaceFramePreDraw(default);
         Assert.Equal(0, troop.FaceReads);
         Assert.Equal(2, hero.FaceReads);
 
-        log.Selection = 3;
+        log.SelectCopies(TroopSelection.Of(log.ArmyView.Units, selected: [troop, hero]));
         dialog.FaceFramePreDraw(default);
         Assert.Equal(1, troop.FaceReads);
         Assert.Equal(3, hero.FaceReads);
