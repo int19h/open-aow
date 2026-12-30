@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Game.Audio;
@@ -182,6 +183,54 @@ public sealed class BlankTerrainIndexTests
         }
 
         battle.Guard.Verify();
+    }
+
+    // AoWTC.pas:4253, 4294, 4312, 4456 and 4470 include row 52 in every generated map pass.
+    // Each terrain value of the complete map is compared with the base recording, including that row.
+    [InstalledManifestFact]
+    public void RandomBattleRowsMatchBase()
+    {
+        foreach ((int x, int y, TerrainType terrain) in new[] { (32, 32, TerrainType.Desert), (12, 20, TerrainType.Snow), (30, 40, TerrainType.Wasteland) })
+        {
+            using BattleEngine battle = new();
+            battle.Map.MapContainer.GetField(x, y, level: 0).SetTerrain(terrain);
+            battle.Engine.HexSpriteMap = battle.Map;
+            RandomBattleMapGenerator generator = new(battle.Engine);
+            CombatMap? generated = generator.RandomMap(null, x, y, mapLevel: 0);
+            Assert.NotNull(generated);
+            int[] actual = Terrains(generated);
+            if (Environment.GetEnvironmentVariable("AOW_RECORD_GENERATED_MAP") is { Length: > 0 } record)
+            {
+                _ = Directory.CreateDirectory(record);
+                string json = JsonSerializer.Serialize(actual, options: new JsonSerializerOptions { WriteIndented = true });
+                File.WriteAllText(Path.Combine(record, $"random-map-{x}-{y}.json"), contents: json.Replace("\r\n", "\n", comparisonType: StringComparison.Ordinal) + "\n");
+            }
+            else
+            {
+                using Stream stream = typeof(BlankTerrainIndexTests).Assembly.GetManifestResourceStream($"Aow.Game.Tests.RandomBattleMaps.random-map-{x}-{y}.json")!;
+                int[] expected = JsonSerializer.Deserialize<int[]>(stream)!;
+                Assert.Equal(expected, actual);
+            }
+
+            battle.Guard.Verify();
+        }
+    }
+
+    private static int[] Terrains(CombatMap map)
+    {
+        int[] terrains = new int[65 * 58];
+        int index = 0;
+        MapLevel level = map.MapContainer.MapLevels[0];
+        for (int row = 0; row < 58; row++)
+        {
+            for (int column = 0; column < 65; column++)
+            {
+                terrains[index] = level.Field[column, row].TerrainNumber;
+                index++;
+            }
+        }
+
+        return terrains;
     }
 
     // A stored -1 is not a row of the image table. SetRazed writes that row and Show indexes it.

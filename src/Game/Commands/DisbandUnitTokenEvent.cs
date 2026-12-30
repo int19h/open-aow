@@ -18,7 +18,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
 {
     public new const int ClassId = 135_447;
 
-    private const int HighMenRace = 5;
+    private const int HalflingRace = 5;
 
     public int UnitId { get; set; }
     public PlayerId? Player { get; set; } = PlayerId.Independent;
@@ -40,7 +40,7 @@ public class DisbandUnitTokenEvent(CustomNode? owner) : TokenEvent(owner)
         {
             using (troop.PinOperation())
             {
-                if (troop.GetRace() == HighMenRace && PlayerIdExtensions.ToOriginal(troop.Player) > 0 && strategicMap.Players[troop.Player].PlayerRace == HighMenRace && (troop.GetAbilityEnabled(AbilityId.ConcealmentEnchantment) || troop.GetAbilityEnabled(AbilityId.WaterWalking) || troop.GetAbilityEnabled(AbilityId.WindWalking)))
+                if (troop.GetRace() == HalflingRace && PlayerIdExtensions.ToOriginal(troop.Player) > 0 && strategicMap.Players[troop.Player].PlayerRace == HalflingRace && (troop.GetAbilityEnabled(AbilityId.ConcealmentEnchantment) || troop.GetAbilityEnabled(AbilityId.WaterWalking) || troop.GetAbilityEnabled(AbilityId.WindWalking)))
                 {
                     strategicMap.Players[troop.Player].HeroEmerging = true;
                 }

@@ -20,10 +20,14 @@ namespace Aow.Game.Combat;
 public sealed class RandomBattleMapGenerator
 {
     private const int WeightStride = 19;
+    // The stored tag byte for a fixed battle location, written by the original tables.
     private const int FixedTag = 127;
+    // The stored terrain byte for a generated road.
     private const int RoadMarker = 251;
     private const int CropDecorationType = 9;
     private const int UnassignedDirection = 32;
+    // AoWTC.pas:4253, 4294, 4312, 4456 and 4470 include this row, one past the inner border of CombatMap.InitializeNewMap.
+    private const int LastGeneratedRow = 52;
 
     public ItemList? Items { get; private set; }
 
@@ -232,7 +236,7 @@ public sealed class RandomBattleMapGenerator
             shapeBuffer = new byte[CombatMap.BattlefieldWidth * CombatMap.BattlefieldHeight];
             terrainBuffer = new byte[CombatMap.BattlefieldWidth * CombatMap.BattlefieldHeight];
             byte shape;
-            for (int row = CombatMap.BattlefieldBorderDepth; row < CombatMap.BattlefieldHeight - CombatMap.BattlefieldBorderDepth; row++)
+            for (int row = CombatMap.BattlefieldBorderDepth; row <= LastGeneratedRow; row++)
             {
                 for (int column = CombatMap.BattlefieldBorderDepth; column < CombatMap.BattlefieldWidth - CombatMap.BattlefieldBorderDepth; column++)
                 {
@@ -333,7 +337,7 @@ public sealed class RandomBattleMapGenerator
                     weights[i] = roadField.OverlayType.ToOriginal();
                 }
 
-                for (int row = CombatMap.BattlefieldBorderDepth; row < CombatMap.BattlefieldHeight - CombatMap.BattlefieldBorderDepth; row++)
+                for (int row = CombatMap.BattlefieldBorderDepth; row <= LastGeneratedRow; row++)
                 {
                     for (int column = CombatMap.BattlefieldBorderDepth; column < CombatMap.BattlefieldWidth - CombatMap.BattlefieldBorderDepth; column++)
                     {
@@ -384,7 +388,7 @@ public sealed class RandomBattleMapGenerator
                 }
             }
 
-            for (int row = CombatMap.BattlefieldBorderDepth; row < CombatMap.BattlefieldHeight - CombatMap.BattlefieldBorderDepth; row++)
+            for (int row = CombatMap.BattlefieldBorderDepth; row <= LastGeneratedRow; row++)
             {
                 int terrainType;
                 int tag;
@@ -704,7 +708,7 @@ public sealed class RandomBattleMapGenerator
                 }
             }
 
-            for (int row = CombatMap.BattlefieldBorderDepth; row < CombatMap.BattlefieldHeight - CombatMap.BattlefieldBorderDepth; row++)
+            for (int row = CombatMap.BattlefieldBorderDepth; row <= LastGeneratedRow; row++)
             {
                 for (int column = CombatMap.BattlefieldBorderDepth; column < CombatMap.BattlefieldWidth - CombatMap.BattlefieldBorderDepth; column++)
                 {
@@ -748,7 +752,7 @@ public sealed class RandomBattleMapGenerator
                 }
             }
 
-            for (int row = CombatMap.BattlefieldBorderDepth; row < CombatMap.BattlefieldHeight - CombatMap.BattlefieldBorderDepth; row++)
+            for (int row = CombatMap.BattlefieldBorderDepth; row <= LastGeneratedRow; row++)
             {
                 for (int column = CombatMap.BattlefieldBorderDepth; column < CombatMap.BattlefieldWidth - CombatMap.BattlefieldBorderDepth; column++)
                 {
@@ -793,7 +797,7 @@ public sealed class RandomBattleMapGenerator
                             unit = units[^1];
                             unit.PositionIndex = (byte)(unit.Position & 0xF);
                             unit.PositionGroup = (byte)(unit.Position >>> 4);
-                            if (unit.PositionGroup == Battle.PartyPositionCount)
+                            if (unit.PositionGroup == Battle.NoPartyPosition)
                             {
                                 unit.PositionGroup = 1;
                             }
@@ -863,7 +867,7 @@ public sealed class RandomBattleMapGenerator
                             _homePosition = position;
                             engineCombatMap.PositionStatus[position] = (byte)CombatSideIndex.Neutral;
                             engineCombatMap.PositionStatus[0] = (byte)CombatSideIndex.Defender;
-                            position = Battle.PartyPositionCount;
+                            position = Battle.NoPartyPosition;
                         }
                     }
 

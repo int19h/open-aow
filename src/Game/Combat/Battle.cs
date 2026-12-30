@@ -31,6 +31,7 @@ internal enum ExplorationSiteKind : byte
 public partial class Battle : EngineObject
 {
     internal const int PartyPositionCount = 7;
+    internal const int NoPartyPosition = 7;
     private const int UnknownFieldRelation = -999;
 
     // Combat.pas:6067
@@ -639,7 +640,7 @@ public partial class Battle : EngineObject
         CombatData data = CombatData;
         return layer == data.Location.MapLevel && HexGeometry.DeltaHexToRadius(data.Location.X, data.Location.Y, x, y) <= 1
             ? (byte)HexGeometry.DeltaHexToHexNumberFast(data.Location.X, data.Location.Y, x, y)
-            : (byte)PartyPositionCount;
+            : (byte)NoPartyPosition;
     }
 
     // Combat.pas:6292
@@ -809,7 +810,7 @@ public partial class Battle : EngineObject
     public void InitializeDefaultArmies(Army army, int x, int y, int mapLevel)
     {
         CombatData data = CombatData;
-        if (GetPartyPosition(x, y, layer: mapLevel) == PartyPositionCount)
+        if (GetPartyPosition(x, y, layer: mapLevel) == NoPartyPosition)
         {
             ExplorationSite = (byte)ExplorationSiteKind.OpenField;
             _ = AddArmy(army, side: CombatSideIndex.Attacker, x, y, mapLevel);

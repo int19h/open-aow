@@ -1189,7 +1189,7 @@ public sealed partial class PersistEquivalenceTests
             VictoryCondition = 255,
             IndependentAIMode = 255,
             ConnectionType = 255,
-            TacticalBattleAvailability = 255,
+            TacticalBattleAvailability = (TacticalCombatAvailability)255,
             ExplorationEnabled = true,
             LeadersOnMap = true,
             CustomizeLeaders = true,

@@ -16,7 +16,7 @@ using Aow.Rtl.Host;
 
 namespace Aow.Game.Combat;
 
-internal enum CombatSound
+public enum CombatSound
 {
     MeleeHit = 0,
     MeleeMiss = 1,
@@ -437,26 +437,26 @@ public class CombatUnit : CombatObject
     public override WallCombatFeatures WallCombatFeatures() => WallCombatFeaturesValue;
 
     // Combat.pas:1247
-    public override void PlaySfx(int sound)
+    public override void PlaySfx(CombatSound sound)
     {
         switch (sound)
         {
-            case (int)CombatSound.MeleeHit:
+            case CombatSound.MeleeHit:
                 int unitGraphicsResourceIndex = Troop.UnitGraphicsResourceIndex;
                 UnitGraphicsResource? unitGraphicsResource = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex];
                 _ = unitGraphicsResource.SfxLibraries[2].Play(0);
                 break;
-            case (int)CombatSound.MeleeMiss:
+            case CombatSound.MeleeMiss:
                 int resourceIndex = Troop.UnitGraphicsResourceIndex;
                 UnitGraphicsResource? fUnitGraphicsResourcesUnitGraphicsResource = Engine.GamePack.UnitGraphicsResources[resourceIndex];
                 _ = fUnitGraphicsResourcesUnitGraphicsResource.SfxLibraries[2].Play(1);
                 break;
-            case (int)CombatSound.Damage:
+            case CombatSound.Damage:
                 int unitGraphicsResourceIndex2 = Troop.UnitGraphicsResourceIndex;
                 UnitGraphicsResource? unitGraphicsResource2 = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex2];
                 _ = unitGraphicsResource2.SfxLibraries[3].Play(0);
                 break;
-            case (int)CombatSound.Death:
+            case CombatSound.Death:
                 int unitGraphicsResourceIndex3 = Troop.UnitGraphicsResourceIndex;
                 UnitGraphicsResource? unitGraphicsResource3 = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex3];
                 _ = unitGraphicsResource3.SfxLibraries[4].Play(0);

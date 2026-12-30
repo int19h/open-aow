@@ -37,7 +37,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
     private const int FrostBeamStrikeFrame = 2_999;
     private const int SacredWrathCometsFrame = 5;
     private const int ScreenSweepCasterStrikeIndex = 9;
-    private const int ScreenSwarmTargetWeightBase = 13;
+    private const int ScreenSwarmTargetDistanceLimit = 13;
     private const int RangedDirectionVariantCount = 24;
 
     private enum RangedEventState
@@ -1029,11 +1029,11 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     int hexY = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2).UnitHexSprite.HexY;
                     int hexX = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2).UnitHexSprite.HexX;
                     int distance = HexGeometry.DeltaHexToRadius(TargetX, TargetY, hexX, hexY);
-                    if (distance < ScreenSwarmTargetWeightBase)
+                    if (distance < ScreenSwarmTargetDistanceLimit)
                     {
-                        totalWeight += ScreenSwarmTargetWeightBase - distance;
+                        totalWeight += ScreenSwarmTargetDistanceLimit - distance;
                         usedTargets.Add(engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2));
-                        weights.Add(ScreenSwarmTargetWeightBase - distance);
+                        weights.Add(ScreenSwarmTargetDistanceLimit - distance);
                     }
                 }
             }

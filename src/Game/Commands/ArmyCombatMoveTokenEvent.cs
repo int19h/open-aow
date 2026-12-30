@@ -25,13 +25,6 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
     private CombatType _combatType;
     private bool _ignoreDefenders;
 
-    private enum TacticalCombatAvailability : byte
-    {
-        Never = 0,
-        BetweenHumans = 1,
-        Always = 2,
-    }
-
     // The hot-seat callback releases this lock. A second call finds it gone.
     private GameOverEventLock? _hotSeatGameOverLock;
 
@@ -501,14 +494,14 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                                 StrategicMap victoryModeStrategicMap = Engine.StrategicMap;
                                 switch (victoryModeStrategicMap.VictoryMode)
                                 {
-                                    case (int)TacticalCombatAvailability.Never:
+                                    case TacticalCombatAvailability.Never:
                                         _combatType = CombatType.Fast;
                                         _combatMode = ArmyCombatMoveTokenEventMode.SetupReady;
                                         break;
-                                    case (int)TacticalCombatAvailability.Always:
+                                    case TacticalCombatAvailability.Always:
                                         _combatMode = ArmyCombatMoveTokenEventMode.RequestingCombatType;
                                         break;
-                                    case (int)TacticalCombatAvailability.BetweenHumans:
+                                    case TacticalCombatAvailability.BetweenHumans:
                                         bool isDefenderHuman = victoryModeStrategicMap.Players[ArmyHexSprite.Army.Player].PlayerType == PlayerType.Human && PlayerIdExtensions.ToOriginal(field.GetPlayer()) > 0;
                                         if (isDefenderHuman)
                                         {

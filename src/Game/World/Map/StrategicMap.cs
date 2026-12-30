@@ -31,6 +31,13 @@ using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.World.Map;
 
+public enum TacticalCombatAvailability : byte
+{
+    Never = 0,
+    BetweenHumans = 1,
+    Always = 2,
+}
+
 // map name, heroes, game mode, stream mode, fixed leaders, allied victory, day limit, turn
 // order, day/turn events, event-log locks, diplomacy events, initial seed, random seed, debug
 // save, communicator, token log Text, logging enabled
@@ -116,7 +123,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     public bool LeadersFixed { get; set; }
     public bool StartingGame { get; set; }
     public bool AlliedVictory { get; set; }
-    public int VictoryMode { get; set; }
+    public TacticalCombatAvailability VictoryMode { get; set; }
     public StrategicMapVictoryCondition VictoryCondition { get; private set; }
     public int VictoryMana { get; private set; }
     public int VictoryGold { get; private set; }
@@ -558,7 +565,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
         StartingGame = persister.Boolean("StartingGame", value: StartingGame);
         ShowAllPlayers = persister.Boolean("ShowAllPlayers", value: ShowAllPlayers);
-        VictoryMode = persister.RawByte("VictoryMode", value: VictoryMode.TruncateToByte());
+        VictoryMode = (TacticalCombatAvailability)persister.RawByte("VictoryMode", value: (byte)VictoryMode);
         // A load starts the picture seed again beside the game-seed resync, so two loads of one
         // save in one process build the same pictures. Emulation draws from RandSeed and ignores it.
         if (persister.Loading)

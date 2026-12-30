@@ -61,11 +61,11 @@ public class DamageCombatAction(CustomNode? owner) : SingleTargetCombatAction(ow
             {
                 if (!target.Status.Contains(CombatObjectStatuses.Destroyed))
                 {
-                    target.PlaySfx((int)CombatSound.Damage);
+                    target.PlaySfx(CombatSound.Damage);
                 }
                 else
                 {
-                    target.PlaySfx((int)CombatSound.Death);
+                    target.PlaySfx(CombatSound.Death);
                 }
             }
         }

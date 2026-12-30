@@ -370,7 +370,7 @@ public class FastBattleUnit(CustomNode? owner) : CombatUnit(owner)
         {
             byte position = Position;
             // The position names the party of the unit. A party behind a wall has the wall in the battle.
-            return (position & 0xF) < UnitPositionControl.PositionCount && position >>> 4 <= Battle.PartyPositionCount && Combat.CombatData.Parties[(byte)(position >>> 4)]!.Wall != 0 && !Combat.CombatData.Wall!.Status.Contains(CombatObjectStatuses.Destroyed);
+            return (position & 0xF) < UnitPositionControl.PositionCount && position >>> 4 <= Battle.NoPartyPosition && Combat.CombatData.Parties[(byte)(position >>> 4)]!.Wall != 0 && !Combat.CombatData.Wall!.Status.Contains(CombatObjectStatuses.Destroyed);
         }
 
         return false;

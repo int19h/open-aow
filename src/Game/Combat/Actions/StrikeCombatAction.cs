@@ -59,12 +59,12 @@ public class StrikeCombatAction(CustomNode? owner) : DamageCombatAction(owner)
             if (Damage == 0)
             {
                 // The action names an object of the battle, which keeps its objects until it ends.
-                viewer.Combat.CombatData.FindId(SourceId)!.PlaySfx((int)CombatSound.MeleeMiss);
+                viewer.Combat.CombatData.FindId(SourceId)!.PlaySfx(CombatSound.MeleeMiss);
             }
             else
             {
                 // The action names an object of the battle, which keeps its objects until it ends.
-                viewer.Combat.CombatData.FindId(SourceId)!.PlaySfx((int)CombatSound.MeleeHit);
+                viewer.Combat.CombatData.FindId(SourceId)!.PlaySfx(CombatSound.MeleeHit);
             }
         }
 
