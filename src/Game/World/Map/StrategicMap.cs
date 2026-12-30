@@ -2765,21 +2765,21 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         MapObjectResourceList resources = Engine.GamePack.MapObjectResourceList;
         if (overlayType is not (OverlayType.Road or OverlayType.Bridge))
         {
-            DelphiList<MapObjectResource> candidates = [];
+            List<MapObjectResource> candidates = [];
             candidates.Clear();
             foreach (CatalogSlot<MapObjectResource> resourceRow in CatalogSequence.Forward<MapObjectResource>(resources))
             {
                 MapObjectResource resource = resourceRow.Entry;
                 if (resource.EngineClass.ClassId == Hexes.TerrainMapObjectResource.ClassId && resource.TerrainList.UsedTerrain() == 1 && resource.TerrainList.Terrain[0] == FootprintCell<TerrainType>.OfOptional(terrainType) && resource.TerrainList.Overlay[0].Value == overlayType)
                 {
-                    _ = candidates.Add(resource);
+                    candidates.Add(resource);
                 }
             }
 
             if (candidates.Count != 0)
             {
                 // The loop above adds no empty entry.
-                _ = candidates[Random(candidates.Count)]!.PlaceResourceUser(Engine.StrategicMap, x, y, mapLevel);
+                _ = candidates[Random(candidates.Count)].PlaceResourceUser(Engine.StrategicMap, x, y, mapLevel);
             }
         }
         else

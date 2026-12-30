@@ -500,7 +500,7 @@ public class FortifyAIGroupControl : AIGroupControl
         for (int i = settings.ProcessedMapFields.Count - 1; i >= 0; i--)
         {
             // The index is below the count, and the move control lists only fields.
-            MapField mapField = settings.ProcessedMapFields[i]!;
+            MapField mapField = settings.ProcessedMapFields[i];
             totalStrength += mapField.GetBattleFieldStrength(in info);
         }
 

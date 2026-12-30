@@ -144,7 +144,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                 if (UI.General.Manager.Children[i] != UI.TaskBar.TaskWindow)
                 {
                     // A child list holds no empty slot.
-                    UI.General.Manager.Children[i]!.Visible = false;
+                    UI.General.Manager.Children[i].Visible = false;
                 }
             }
         }
@@ -274,10 +274,10 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     }
 
     // AoWWinMan.pas:123
-    public void SortLists(DelphiList<ListBox> lists, int order)
+    public void SortLists(List<ListBox> lists, int order)
     {
         // The caller fills the list with the columns of its page.
-        ListBox sortedColumn = lists[0]!;
+        ListBox sortedColumn = lists[0];
         for (int itemIndex = 1, last = sortedColumn.Items.Count - 1; itemIndex <= last; itemIndex++)
         {
             int placedIndex = itemIndex - 1;
@@ -348,14 +348,14 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                 int limit = lists.Count - 1;
                 for (int columnIndex = 0; columnIndex <= limit; columnIndex += 1)
                 {
-                    lists[columnIndex]!.Items.Move(itemIndex, target: insertAt);
+                    lists[columnIndex].Items.Move(itemIndex, target: insertAt);
                 }
             }
         }
 
         foreach (ListBox? box in lists)
         {
-            ListBox resetColumn = box!;
+            ListBox resetColumn = box;
             resetColumn.ListOffset = 0;
             resetColumn.Selected = -1;
             resetColumn.Sized = false;
@@ -752,7 +752,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     internal WindowControl[] FindTransientWindows()
         => [.. Manager.Children.OfType<WindowControl>().Where(window => window != UI.MapWindow.MainWindow && window.Modal && window.Visible)];
 
-    internal static bool HasModalWindow(General controller) => controller.Manager.Children.Reverse().Any(item => item is WindowControl window &&
+    internal static bool HasModalWindow(General controller) => Enumerable.Reverse(controller.Manager.Children).Any(item => item is WindowControl window &&
                                                                             window != controller.UI.MapWindow.MainWindow && window.Modal && window.Visible);
 
     internal static (bool Loaded, FileLogRecord? Record) LoadGame(General controller, string name)
@@ -863,7 +863,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         foreach (UIComponent? slot in manager.Children)
         {
             // A child list holds no empty slot.
-            UIComponent child = slot!;
+            UIComponent child = slot;
             if (ReferenceEquals(child, progress))
             {
                 continue;

@@ -67,9 +67,9 @@ internal static class FrameFixtureChecks
             Window hidden = new(null) { Modal = true };
             hidden.SetVisibleWithoutUpdate(false);
             WindowManager manager = new(null) { Children = [] };
-            _ = manager.Children.Add(mapWindow);
-            _ = manager.Children.Add(menu);
-            _ = manager.Children.Add(hidden);
+            manager.Children.Add(mapWindow);
+            manager.Children.Add(menu);
+            manager.Children.Add(hidden);
             General controller = new(ui) { Manager = manager };
             Check(!General.HasModalWindow(controller), label: "modeless menu and hidden window do not block the map");
             menu.Modal = true;

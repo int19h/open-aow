@@ -38,10 +38,13 @@ public sealed class EmptySlotTests
         _ = node.AddChild(second);
         _ = node.RemoveChild(first);
         Assert.Same(second, node.GetChild(0));
-        Assert.Null(node.GetChild(1));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => node.GetChild(1));
+        Assert.Null(node.GetChildOrNull(1));
         node.Clear();
         Assert.Equal(0, node.Count);
-        Assert.Null(node.GetChild(0));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => node.GetChild(0));
+        Assert.Null(node.GetChildOrNull(0));
+        Assert.Null(node.GetChildOrNull(-1));
     }
 
     [Theory]

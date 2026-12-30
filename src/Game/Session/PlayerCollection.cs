@@ -236,7 +236,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         int result = 0;
         for (int playerNumber = 1, last = Count - 1; playerNumber <= last; playerNumber++)
         {
-            Player player = GetChildInRange<Player>(playerNumber);
+            Player player = GetChild<Player>(playerNumber);
             for (int j = player.Heroes.Count - 1; j >= 0; j--)
             {
                 result += player.Heroes[j].GetLevel();
@@ -253,7 +253,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         int result = 0;
         for (int playerNumber = 1, last = Count - 1; playerNumber <= last; playerNumber++)
         {
-            result += GetChildInRange<Player>(playerNumber).Heroes.Count;
+            result += GetChild<Player>(playerNumber).Heroes.Count;
         }
 
         return result / (Count - 1);
@@ -265,9 +265,9 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
         int result = 0;
         for (int playerNumber = 1, last = Count - 1; playerNumber <= last; playerNumber++)
         {
-            if (GetChildInRange<Player>(playerNumber).Heroes.Count > result)
+            if (GetChild<Player>(playerNumber).Heroes.Count > result)
             {
-                result = GetChildInRange<Player>(playerNumber).Heroes.Count;
+                result = GetChild<Player>(playerNumber).Heroes.Count;
             }
         }
 

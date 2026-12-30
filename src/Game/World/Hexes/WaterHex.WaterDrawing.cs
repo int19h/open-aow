@@ -36,7 +36,7 @@ public partial class WaterHex
                 // The hexagon resources of the game set all have image sequences.
                 if (_animationIndex < ((MapObject)this).Resource.ImageSequenceList!.Count)
                 {
-                    ImageSequence? sequence = ((MapObject)this).Resource.ImageSequenceList.List[_animationIndex];
+                    ImageSequence? sequence = ((MapObject)this).Resource.ImageSequenceList[_animationIndex];
                     while (sequence is not null)
                     {
                         int image = sequence.GetUnloopedFrameIndex(_animationFrame);

@@ -47,7 +47,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     public HexSprite? MouseOverTarget { get; private set; }
 
     public Point3DList RangedPath { get; private set; }
-    public DelphiList<RangedObstacle> Obstacles { get; private set; }
+    public List<RangedObstacle> Obstacles { get; private set; }
 
     // AoWTC.pas:2733
     public override void Dispose()
@@ -292,7 +292,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     public override void CalculateMovePath(int index, int x, int y, int mapLevel)
     {
         MoveSettings moveSettings = MoveSettingsList[index];
-        DelphiList<MovementHexSprite> movements = [];
+        List<MovementHexSprite> movements = [];
         // The marks stand on the map while the path is found. A path that fails takes them away too, because a mark
         // that stays blocks its hex (deviations.md section 274).
         using HeldLock marks = new("path marks", release: () =>
@@ -317,13 +317,13 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                         PathStep lastStepForX = MoveSettingsList[i].Path[settingsForX.Path.Count - 1];
                         _ = Creator.Engine.CombatMap.PlaceHex(movement, lastStepForX.Location.X, lastStepForY.Location.Y, mapLevel: 0);
                         movement.Enabled = true;
-                        _ = movements.Add(movement);
+                        movements.Add(movement);
                         movement = new MovementHexSprite(null) { Holder = Creator.CreationHolder() };
                         PathStep firstStepForY = MoveSettingsList[i].Path[0];
                         PathStep firstStepForX = MoveSettingsList[i].Path[0];
                         _ = Creator.Engine.CombatMap.PlaceHex(movement, firstStepForX.Location.X, firstStepForY.Location.Y, mapLevel: 0);
                         movement.Enabled = false;
-                        _ = movements.Add(movement);
+                        movements.Add(movement);
                     }
                 }
             }
@@ -668,7 +668,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     // AoWTC.pas:2777
     public void RectangleSelectEvent(object? sender, EventArgs e)
     {
-        DelphiList<TacticalBattleUnitHexSprite> unitHexSprites = [];
+        List<TacticalBattleUnitHexSprite> unitHexSprites = [];
         Rect selectionRectangle = ((GameMapMouse)sender!).SelectionRectangle;
         CombatMap combatMap = Creator.Engine.CombatMap;
         MapLevel level = combatMap.MapContainer.MapLevels[combatMap.ViewMapLevel];
@@ -687,7 +687,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                     TacticalBattleUnitHexSprite? unitHexSprite = field.FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                     if (unitHexSprite is not null && unitHexSprite.Unit.CombatPlayer == combatMap.SeatedCombatPlayer)
                     {
-                        _ = unitHexSprites.Add(unitHexSprite);
+                        unitHexSprites.Add(unitHexSprite);
                     }
                 }
             }
@@ -801,7 +801,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 CombatSideIndex side = TacticalBattleUnitHexSprite.Unit.Side;
                 TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = TacticalBattleUnitHexSprite;
                 Point3DList rangedPath = RangedPath;
-                DelphiList<RangedObstacle> obstacles = Obstacles;
+                List<RangedObstacle> obstacles = Obstacles;
                 TacticalTables.MakeAbilityPath(side, ability: AbilityId.FromOriginal((short)TacticalBattleUnitHexSprite.SelectedAbility), spell: SpellId.FromRawOrNull(tacticalBattleUnitHexSprite.SelectedSpell), sourceHexX, sourceHexY, hexX.TruncateToInt16(), hexY.TruncateToInt16(), path: rangedPath, obstacles, engine: Creator.Engine!);
                 RangedPath = rangedPath;
                 Obstacles = obstacles;

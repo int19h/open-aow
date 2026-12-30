@@ -979,7 +979,7 @@ public sealed class Issue677RefundTests
             Resource resource = new(null) { Holder = EngineFixture.Engine };
             resource.TerrainList.SetTerrain(0, terrain: TerrainType.Grass);
             resource.TerrainList.SetTerrain(1, terrain: TerrainType.Grass);
-            ImageSequenceList sequences = new(null, imageLibrary: resource.ImageLibrary) { Count = 5 };
+            ImageSequenceList sequences = new(null, imageLibrary: resource.ImageLibrary) { null, null, null, null, null };
             sequences[0] = new ImageSequence(sequences);
             resource.ImageSequenceList = sequences;
             IEngineAttachment.WalkAttachToEngine(resource, engine: EngineFixture.Engine);

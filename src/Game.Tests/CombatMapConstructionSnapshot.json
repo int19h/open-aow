@@ -490,11 +490,7 @@
       "CombatMap.UnitSelection": {
         "$type": "Aow.Game.Combat.CombatUnitSelectionControl",
         "CombatUnitSelectionControl.MouseOverTarget": null,
-        "CombatUnitSelectionControl.Obstacles": {
-          "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.Combat.RangedObstacle, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": []
-        },
+        "CombatUnitSelectionControl.Obstacles": [],
         "CombatUnitSelectionControl.RangedPath": {
           "$type": "Aow.Game.Draw.Point3DList",
           "Point3DList._list": []
@@ -878,11 +874,7 @@
             "DefaultItemList\u00601._list": []
           },
           "MoveControlSettings.Player": -1,
-          "MoveControlSettings.ProcessedMapFields": {
-            "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.World.Map.MapField, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "MoveControlSettings.ProcessedMapFields": [],
           "MoveControlSettings.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
@@ -901,11 +893,7 @@
             "$type": "Aow.Game.World.Movement.SubMoveList",
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "OwningNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "OwningNode._children": []
           },
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
@@ -914,11 +902,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "MoveControlSettings._height": 0,
           "MoveControlSettings._levelCount": 0,
@@ -940,11 +924,7 @@
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-          }
+          "OwningNode._children": []
         },
         "MoveSelector.Status": 0,
         "MoveSelector._leavingMove": null
@@ -1048,11 +1028,7 @@
           "EventStore\u00601._items": null
         },
         "HexSpriteSelection.Selected": null,
-        "OwningNode._children": {
-          "$type": "Aow.Engine.Nodes.EngineObjectList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-        }
+        "OwningNode._children": []
       },
       "GameMap.ShowGrid": false,
       "GameMap.StaticFixedVisibleHexSprite": {
@@ -1122,20 +1098,13 @@
       },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
-      "OwningNode._children": {
-        "$type": "Aow.Engine.Nodes.EngineObjectList",
-        "DelphiList\u00601._count": 5,
-        "DelphiList\u00601._items": [
-          "$ref:$.GameMap.Selection",
-          "$ref:$.GameMap.StaticVisibleHexSprite",
-          "$ref:$.GameMap.DynamicVisibleHexSprite",
-          "$ref:$.GameMap.StaticFixedVisibleHexSprite",
-          "$ref:$.GameMap.DynamicFixedVisibleHexSprite",
-          null,
-          null,
-          null
-        ]
-      }
+      "OwningNode._children": [
+        "$ref:$.GameMap.Selection",
+        "$ref:$.GameMap.StaticVisibleHexSprite",
+        "$ref:$.GameMap.DynamicVisibleHexSprite",
+        "$ref:$.GameMap.StaticFixedVisibleHexSprite",
+        "$ref:$.GameMap.DynamicFixedVisibleHexSprite"
+      ]
     }
   },
   "failure0.owner0.route1": {
@@ -1629,11 +1598,7 @@
       "CombatMap.UnitSelection": {
         "$type": "Aow.Game.Combat.CombatUnitSelectionControl",
         "CombatUnitSelectionControl.MouseOverTarget": null,
-        "CombatUnitSelectionControl.Obstacles": {
-          "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.Combat.RangedObstacle, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": []
-        },
+        "CombatUnitSelectionControl.Obstacles": [],
         "CombatUnitSelectionControl.RangedPath": {
           "$type": "Aow.Game.Draw.Point3DList",
           "Point3DList._list": []
@@ -2017,11 +1982,7 @@
             "DefaultItemList\u00601._list": []
           },
           "MoveControlSettings.Player": -1,
-          "MoveControlSettings.ProcessedMapFields": {
-            "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.World.Map.MapField, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "MoveControlSettings.ProcessedMapFields": [],
           "MoveControlSettings.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
@@ -2040,11 +2001,7 @@
             "$type": "Aow.Game.World.Movement.SubMoveList",
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "OwningNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "OwningNode._children": []
           },
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
@@ -2053,11 +2010,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "MoveControlSettings._height": 0,
           "MoveControlSettings._levelCount": 0,
@@ -2079,11 +2032,7 @@
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-          }
+          "OwningNode._children": []
         },
         "MoveSelector.Status": 0,
         "MoveSelector._leavingMove": null
@@ -2187,11 +2136,7 @@
           "EventStore\u00601._items": null
         },
         "HexSpriteSelection.Selected": null,
-        "OwningNode._children": {
-          "$type": "Aow.Engine.Nodes.EngineObjectList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-        }
+        "OwningNode._children": []
       },
       "GameMap.ShowGrid": false,
       "GameMap.StaticFixedVisibleHexSprite": {
@@ -2261,20 +2206,13 @@
       },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
-      "OwningNode._children": {
-        "$type": "Aow.Engine.Nodes.EngineObjectList",
-        "DelphiList\u00601._count": 5,
-        "DelphiList\u00601._items": [
-          "$ref:$.GameMap.Selection",
-          "$ref:$.GameMap.StaticVisibleHexSprite",
-          "$ref:$.GameMap.DynamicVisibleHexSprite",
-          "$ref:$.GameMap.StaticFixedVisibleHexSprite",
-          "$ref:$.GameMap.DynamicFixedVisibleHexSprite",
-          null,
-          null,
-          null
-        ]
-      }
+      "OwningNode._children": [
+        "$ref:$.GameMap.Selection",
+        "$ref:$.GameMap.StaticVisibleHexSprite",
+        "$ref:$.GameMap.DynamicVisibleHexSprite",
+        "$ref:$.GameMap.StaticFixedVisibleHexSprite",
+        "$ref:$.GameMap.DynamicFixedVisibleHexSprite"
+      ]
     }
   },
   "failure0.owner0.route2": {
@@ -2768,11 +2706,7 @@
       "CombatMap.UnitSelection": {
         "$type": "Aow.Game.Combat.CombatUnitSelectionControl",
         "CombatUnitSelectionControl.MouseOverTarget": null,
-        "CombatUnitSelectionControl.Obstacles": {
-          "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.Combat.RangedObstacle, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": []
-        },
+        "CombatUnitSelectionControl.Obstacles": [],
         "CombatUnitSelectionControl.RangedPath": {
           "$type": "Aow.Game.Draw.Point3DList",
           "Point3DList._list": []
@@ -3156,11 +3090,7 @@
             "DefaultItemList\u00601._list": []
           },
           "MoveControlSettings.Player": -1,
-          "MoveControlSettings.ProcessedMapFields": {
-            "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.World.Map.MapField, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "MoveControlSettings.ProcessedMapFields": [],
           "MoveControlSettings.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
@@ -3179,11 +3109,7 @@
             "$type": "Aow.Game.World.Movement.SubMoveList",
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "OwningNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "OwningNode._children": []
           },
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
@@ -3192,11 +3118,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "MoveControlSettings._height": 0,
           "MoveControlSettings._levelCount": 0,
@@ -3218,11 +3140,7 @@
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-          }
+          "OwningNode._children": []
         },
         "MoveSelector.Status": 0,
         "MoveSelector._leavingMove": null
@@ -3326,11 +3244,7 @@
           "EventStore\u00601._items": null
         },
         "HexSpriteSelection.Selected": null,
-        "OwningNode._children": {
-          "$type": "Aow.Engine.Nodes.EngineObjectList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-        }
+        "OwningNode._children": []
       },
       "GameMap.ShowGrid": false,
       "GameMap.StaticFixedVisibleHexSprite": {
@@ -3400,20 +3314,13 @@
       },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
-      "OwningNode._children": {
-        "$type": "Aow.Engine.Nodes.EngineObjectList",
-        "DelphiList\u00601._count": 5,
-        "DelphiList\u00601._items": [
-          "$ref:$.GameMap.Selection",
-          "$ref:$.GameMap.StaticVisibleHexSprite",
-          "$ref:$.GameMap.DynamicVisibleHexSprite",
-          "$ref:$.GameMap.StaticFixedVisibleHexSprite",
-          "$ref:$.GameMap.DynamicFixedVisibleHexSprite",
-          null,
-          null,
-          null
-        ]
-      }
+      "OwningNode._children": [
+        "$ref:$.GameMap.Selection",
+        "$ref:$.GameMap.StaticVisibleHexSprite",
+        "$ref:$.GameMap.DynamicVisibleHexSprite",
+        "$ref:$.GameMap.StaticFixedVisibleHexSprite",
+        "$ref:$.GameMap.DynamicFixedVisibleHexSprite"
+      ]
     }
   },
   "failure0.owner0.route3": {
@@ -3907,11 +3814,7 @@
       "CombatMap.UnitSelection": {
         "$type": "Aow.Game.Combat.CombatUnitSelectionControl",
         "CombatUnitSelectionControl.MouseOverTarget": null,
-        "CombatUnitSelectionControl.Obstacles": {
-          "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.Combat.RangedObstacle, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": []
-        },
+        "CombatUnitSelectionControl.Obstacles": [],
         "CombatUnitSelectionControl.RangedPath": {
           "$type": "Aow.Game.Draw.Point3DList",
           "Point3DList._list": []
@@ -4295,11 +4198,7 @@
             "DefaultItemList\u00601._list": []
           },
           "MoveControlSettings.Player": -1,
-          "MoveControlSettings.ProcessedMapFields": {
-            "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.World.Map.MapField, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "MoveControlSettings.ProcessedMapFields": [],
           "MoveControlSettings.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
@@ -4318,11 +4217,7 @@
             "$type": "Aow.Game.World.Movement.SubMoveList",
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "OwningNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "OwningNode._children": []
           },
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
@@ -4331,11 +4226,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "MoveControlSettings._height": 0,
           "MoveControlSettings._levelCount": 0,
@@ -4357,11 +4248,7 @@
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-          }
+          "OwningNode._children": []
         },
         "MoveSelector.Status": 0,
         "MoveSelector._leavingMove": null
@@ -4465,11 +4352,7 @@
           "EventStore\u00601._items": null
         },
         "HexSpriteSelection.Selected": null,
-        "OwningNode._children": {
-          "$type": "Aow.Engine.Nodes.EngineObjectList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-        }
+        "OwningNode._children": []
       },
       "GameMap.ShowGrid": false,
       "GameMap.StaticFixedVisibleHexSprite": {
@@ -4539,20 +4422,13 @@
       },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
-      "OwningNode._children": {
-        "$type": "Aow.Engine.Nodes.EngineObjectList",
-        "DelphiList\u00601._count": 5,
-        "DelphiList\u00601._items": [
-          "$ref:$.GameMap.Selection",
-          "$ref:$.GameMap.StaticVisibleHexSprite",
-          "$ref:$.GameMap.DynamicVisibleHexSprite",
-          "$ref:$.GameMap.StaticFixedVisibleHexSprite",
-          "$ref:$.GameMap.DynamicFixedVisibleHexSprite",
-          null,
-          null,
-          null
-        ]
-      }
+      "OwningNode._children": [
+        "$ref:$.GameMap.Selection",
+        "$ref:$.GameMap.StaticVisibleHexSprite",
+        "$ref:$.GameMap.DynamicVisibleHexSprite",
+        "$ref:$.GameMap.StaticFixedVisibleHexSprite",
+        "$ref:$.GameMap.DynamicFixedVisibleHexSprite"
+      ]
     }
   },
   "failure0.owner1.route0": {
@@ -5048,11 +4924,7 @@
       "CombatMap.UnitSelection": {
         "$type": "Aow.Game.Combat.CombatUnitSelectionControl",
         "CombatUnitSelectionControl.MouseOverTarget": null,
-        "CombatUnitSelectionControl.Obstacles": {
-          "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.Combat.RangedObstacle, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": []
-        },
+        "CombatUnitSelectionControl.Obstacles": [],
         "CombatUnitSelectionControl.RangedPath": {
           "$type": "Aow.Game.Draw.Point3DList",
           "Point3DList._list": []
@@ -5436,11 +5308,7 @@
             "DefaultItemList\u00601._list": []
           },
           "MoveControlSettings.Player": -1,
-          "MoveControlSettings.ProcessedMapFields": {
-            "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.World.Map.MapField, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "MoveControlSettings.ProcessedMapFields": [],
           "MoveControlSettings.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
@@ -5459,11 +5327,7 @@
             "$type": "Aow.Game.World.Movement.SubMoveList",
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "OwningNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "OwningNode._children": []
           },
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
@@ -5472,11 +5336,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "MoveControlSettings._height": 0,
           "MoveControlSettings._levelCount": 0,
@@ -5498,11 +5358,7 @@
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-          }
+          "OwningNode._children": []
         },
         "MoveSelector.Status": 0,
         "MoveSelector._leavingMove": null
@@ -5606,11 +5462,7 @@
           "EventStore\u00601._items": null
         },
         "HexSpriteSelection.Selected": null,
-        "OwningNode._children": {
-          "$type": "Aow.Engine.Nodes.EngineObjectList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-        }
+        "OwningNode._children": []
       },
       "GameMap.ShowGrid": false,
       "GameMap.StaticFixedVisibleHexSprite": {
@@ -5680,20 +5532,13 @@
       },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
-      "OwningNode._children": {
-        "$type": "Aow.Engine.Nodes.EngineObjectList",
-        "DelphiList\u00601._count": 5,
-        "DelphiList\u00601._items": [
-          "$ref:$.GameMap.Selection",
-          "$ref:$.GameMap.StaticVisibleHexSprite",
-          "$ref:$.GameMap.DynamicVisibleHexSprite",
-          "$ref:$.GameMap.StaticFixedVisibleHexSprite",
-          "$ref:$.GameMap.DynamicFixedVisibleHexSprite",
-          null,
-          null,
-          null
-        ]
-      }
+      "OwningNode._children": [
+        "$ref:$.GameMap.Selection",
+        "$ref:$.GameMap.StaticVisibleHexSprite",
+        "$ref:$.GameMap.DynamicVisibleHexSprite",
+        "$ref:$.GameMap.StaticFixedVisibleHexSprite",
+        "$ref:$.GameMap.DynamicFixedVisibleHexSprite"
+      ]
     }
   },
   "failure0.owner1.route1": {
@@ -6189,11 +6034,7 @@
       "CombatMap.UnitSelection": {
         "$type": "Aow.Game.Combat.CombatUnitSelectionControl",
         "CombatUnitSelectionControl.MouseOverTarget": null,
-        "CombatUnitSelectionControl.Obstacles": {
-          "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.Combat.RangedObstacle, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": []
-        },
+        "CombatUnitSelectionControl.Obstacles": [],
         "CombatUnitSelectionControl.RangedPath": {
           "$type": "Aow.Game.Draw.Point3DList",
           "Point3DList._list": []
@@ -6577,11 +6418,7 @@
             "DefaultItemList\u00601._list": []
           },
           "MoveControlSettings.Player": -1,
-          "MoveControlSettings.ProcessedMapFields": {
-            "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.World.Map.MapField, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "MoveControlSettings.ProcessedMapFields": [],
           "MoveControlSettings.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
@@ -6600,11 +6437,7 @@
             "$type": "Aow.Game.World.Movement.SubMoveList",
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "OwningNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "OwningNode._children": []
           },
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
@@ -6613,11 +6446,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "MoveControlSettings._height": 0,
           "MoveControlSettings._levelCount": 0,
@@ -6639,11 +6468,7 @@
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-          }
+          "OwningNode._children": []
         },
         "MoveSelector.Status": 0,
         "MoveSelector._leavingMove": null
@@ -6747,11 +6572,7 @@
           "EventStore\u00601._items": null
         },
         "HexSpriteSelection.Selected": null,
-        "OwningNode._children": {
-          "$type": "Aow.Engine.Nodes.EngineObjectList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-        }
+        "OwningNode._children": []
       },
       "GameMap.ShowGrid": false,
       "GameMap.StaticFixedVisibleHexSprite": {
@@ -6821,20 +6642,13 @@
       },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
-      "OwningNode._children": {
-        "$type": "Aow.Engine.Nodes.EngineObjectList",
-        "DelphiList\u00601._count": 5,
-        "DelphiList\u00601._items": [
-          "$ref:$.GameMap.Selection",
-          "$ref:$.GameMap.StaticVisibleHexSprite",
-          "$ref:$.GameMap.DynamicVisibleHexSprite",
-          "$ref:$.GameMap.StaticFixedVisibleHexSprite",
-          "$ref:$.GameMap.DynamicFixedVisibleHexSprite",
-          null,
-          null,
-          null
-        ]
-      }
+      "OwningNode._children": [
+        "$ref:$.GameMap.Selection",
+        "$ref:$.GameMap.StaticVisibleHexSprite",
+        "$ref:$.GameMap.DynamicVisibleHexSprite",
+        "$ref:$.GameMap.StaticFixedVisibleHexSprite",
+        "$ref:$.GameMap.DynamicFixedVisibleHexSprite"
+      ]
     }
   },
   "failure0.owner1.route2": {
@@ -7330,11 +7144,7 @@
       "CombatMap.UnitSelection": {
         "$type": "Aow.Game.Combat.CombatUnitSelectionControl",
         "CombatUnitSelectionControl.MouseOverTarget": null,
-        "CombatUnitSelectionControl.Obstacles": {
-          "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.Combat.RangedObstacle, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": []
-        },
+        "CombatUnitSelectionControl.Obstacles": [],
         "CombatUnitSelectionControl.RangedPath": {
           "$type": "Aow.Game.Draw.Point3DList",
           "Point3DList._list": []
@@ -7718,11 +7528,7 @@
             "DefaultItemList\u00601._list": []
           },
           "MoveControlSettings.Player": -1,
-          "MoveControlSettings.ProcessedMapFields": {
-            "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.World.Map.MapField, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "MoveControlSettings.ProcessedMapFields": [],
           "MoveControlSettings.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
@@ -7741,11 +7547,7 @@
             "$type": "Aow.Game.World.Movement.SubMoveList",
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "OwningNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "OwningNode._children": []
           },
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
@@ -7754,11 +7556,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "MoveControlSettings._height": 0,
           "MoveControlSettings._levelCount": 0,
@@ -7780,11 +7578,7 @@
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-          }
+          "OwningNode._children": []
         },
         "MoveSelector.Status": 0,
         "MoveSelector._leavingMove": null
@@ -7888,11 +7682,7 @@
           "EventStore\u00601._items": null
         },
         "HexSpriteSelection.Selected": null,
-        "OwningNode._children": {
-          "$type": "Aow.Engine.Nodes.EngineObjectList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-        }
+        "OwningNode._children": []
       },
       "GameMap.ShowGrid": false,
       "GameMap.StaticFixedVisibleHexSprite": {
@@ -7962,20 +7752,13 @@
       },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
-      "OwningNode._children": {
-        "$type": "Aow.Engine.Nodes.EngineObjectList",
-        "DelphiList\u00601._count": 5,
-        "DelphiList\u00601._items": [
-          "$ref:$.GameMap.Selection",
-          "$ref:$.GameMap.StaticVisibleHexSprite",
-          "$ref:$.GameMap.DynamicVisibleHexSprite",
-          "$ref:$.GameMap.StaticFixedVisibleHexSprite",
-          "$ref:$.GameMap.DynamicFixedVisibleHexSprite",
-          null,
-          null,
-          null
-        ]
-      }
+      "OwningNode._children": [
+        "$ref:$.GameMap.Selection",
+        "$ref:$.GameMap.StaticVisibleHexSprite",
+        "$ref:$.GameMap.DynamicVisibleHexSprite",
+        "$ref:$.GameMap.StaticFixedVisibleHexSprite",
+        "$ref:$.GameMap.DynamicFixedVisibleHexSprite"
+      ]
     }
   },
   "failure0.owner1.route3": {
@@ -8471,11 +8254,7 @@
       "CombatMap.UnitSelection": {
         "$type": "Aow.Game.Combat.CombatUnitSelectionControl",
         "CombatUnitSelectionControl.MouseOverTarget": null,
-        "CombatUnitSelectionControl.Obstacles": {
-          "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.Combat.RangedObstacle, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": []
-        },
+        "CombatUnitSelectionControl.Obstacles": [],
         "CombatUnitSelectionControl.RangedPath": {
           "$type": "Aow.Game.Draw.Point3DList",
           "Point3DList._list": []
@@ -8859,11 +8638,7 @@
             "DefaultItemList\u00601._list": []
           },
           "MoveControlSettings.Player": -1,
-          "MoveControlSettings.ProcessedMapFields": {
-            "$type": "Aow.Rtl.DelphiList\u00601[[Aow.Game.World.Map.MapField, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "MoveControlSettings.ProcessedMapFields": [],
           "MoveControlSettings.SelectedUnits": {
             "$type": "Aow.Game.Units.TroopSelection",
             "TroopSelection.IsLiveAll": false,
@@ -8882,11 +8657,7 @@
             "$type": "Aow.Game.World.Movement.SubMoveList",
             "EngineObject.IsDisposed": false,
             "EngineObject._owner": null,
-            "OwningNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "OwningNode._children": []
           },
           "MoveControlSettings.TransporterArmy": null,
           "MoveControlSettings.Units": {
@@ -8895,11 +8666,7 @@
             "EngineObject._owner": null,
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "MoveControlSettings._height": 0,
           "MoveControlSettings._levelCount": 0,
@@ -8921,11 +8688,7 @@
           "$type": "Aow.Game.World.Movement.MoveSettingsList",
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-          }
+          "OwningNode._children": []
         },
         "MoveSelector.Status": 0,
         "MoveSelector._leavingMove": null
@@ -9029,11 +8792,7 @@
           "EventStore\u00601._items": null
         },
         "HexSpriteSelection.Selected": null,
-        "OwningNode._children": {
-          "$type": "Aow.Engine.Nodes.EngineObjectList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": "$ref:$.CombatMap.UnitSelection.CombatUnitSelectionControl._combatMoveSettings.MoveControlSettings.SubMoves.OwningNode._children.DelphiList\u00601._items"
-        }
+        "OwningNode._children": []
       },
       "GameMap.ShowGrid": false,
       "GameMap.StaticFixedVisibleHexSprite": {
@@ -9103,20 +8862,13 @@
       },
       "GameMap.ShowingMessage": null,
       "GameMap._terrainChangedLockCounter": 0,
-      "OwningNode._children": {
-        "$type": "Aow.Engine.Nodes.EngineObjectList",
-        "DelphiList\u00601._count": 5,
-        "DelphiList\u00601._items": [
-          "$ref:$.GameMap.Selection",
-          "$ref:$.GameMap.StaticVisibleHexSprite",
-          "$ref:$.GameMap.DynamicVisibleHexSprite",
-          "$ref:$.GameMap.StaticFixedVisibleHexSprite",
-          "$ref:$.GameMap.DynamicFixedVisibleHexSprite",
-          null,
-          null,
-          null
-        ]
-      }
+      "OwningNode._children": [
+        "$ref:$.GameMap.Selection",
+        "$ref:$.GameMap.StaticVisibleHexSprite",
+        "$ref:$.GameMap.DynamicVisibleHexSprite",
+        "$ref:$.GameMap.StaticFixedVisibleHexSprite",
+        "$ref:$.GameMap.DynamicFixedVisibleHexSprite"
+      ]
     }
   },
   "failure1.owner0.route0": {

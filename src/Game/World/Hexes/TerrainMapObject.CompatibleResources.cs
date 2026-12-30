@@ -1,15 +1,13 @@
 using Aow.Game.Magic;
 using Aow.Game.World.Map;
 
-using Aow.Rtl;
-
 namespace Aow.Game.World.Hexes;
 
 public partial class TerrainMapObject
 {
     public virtual TerrainMapObjectResource? FindTerrainResource(int terrainType)
     {
-        DelphiList<TerrainMapObjectResource> candidates = [];
+        List<TerrainMapObjectResource> candidates = [];
         MapObjectResourceList resources = GetResourceList(Resource.Engine);
         foreach (CatalogSlot<MapObjectResource> resourceRow in CatalogSequence.Forward<MapObjectResource>(resources))
         {
@@ -24,7 +22,7 @@ public partial class TerrainMapObject
                 resource.TerrainList.CompareTerrain(Resource.TerrainList,
                     mode: TerrainCompareModes.SameOverlayType))
             {
-                _ = candidates.Add(resource);
+                candidates.Add(resource);
             }
         }
         TerrainMapObjectResource? result = candidates.Count == 0 ? null : candidates[TerrainResourcePick(candidates.Count)];
@@ -33,7 +31,7 @@ public partial class TerrainMapObject
 
     public TerrainMapObjectResource? FindCompatibleResource(int terrainType, int overlayType, int decorationType)
     {
-        DelphiList<TerrainMapObjectResource> candidates = [];
+        List<TerrainMapObjectResource> candidates = [];
         MapObjectResourceList resources = GetResourceList(Resource.Engine);
         foreach (CatalogSlot<MapObjectResource> resourceRow in CatalogSequence.Forward<MapObjectResource>(resources))
         {
@@ -61,7 +59,7 @@ public partial class TerrainMapObject
             });
             if (isCompatible)
             {
-                _ = candidates.Add(resource);
+                candidates.Add(resource);
             }
         }
         TerrainMapObjectResource? result = candidates.Count == 0 ? null : candidates[TerrainResourcePick(candidates.Count)];

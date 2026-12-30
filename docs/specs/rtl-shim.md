@@ -477,34 +477,21 @@ replaces the clock with a fixed one (`testing.md`).
 The shim ports the Delphi 3 `CLASSES.PAS` classes the set uses, method by method, keeping the
 algorithms. The reasons are in the notes per class.
 
-### 4.1 DelphiList
+### 4.1 Lists
 
-`DelphiList<T>` is `TList` with the element type the list holds. Since issue 150 there is no
-untyped list: every list, field, local and parameter names its element class, and a list of
-integers that the original kept as `TObject` boxes is a `List<int>`. Fields `List` (a `T?[]`,
-exposed because the generated code reads `FList^[I]` 224 times), `Count`, `Capacity`. Methods
-`Add`, `Insert`, `Delete`, `Remove`, `IndexOf`, `Exchange`, `Move`, `First`, `Last`, `Clear`,
-`Pack`, `Expand`, `Sort(ListSortCompare<T>)`, `SortStable`. `TList.Error` is
-`DelphiListCore.Error`. `Grow` adds a quarter of
-`Capacity` when `Capacity > 64`, 16 when `Capacity > 8`, and 4 otherwise, so 8 grows to 12 and 64
-to 80 (probe `lists`). `Sort` is the `QuickSort` of `CLASSES.PAS`: pivot at
-`(L + R) shr 1`, scan from both ends with the comparator, swap while `I <= J`, recurse on the left
-part and loop on the right. The AI sorts candidate lists with its own comparators
-(`CompareAutoProductions`, `CompareWanderFields`, `CompareAIPlayerActionClasses`), and the order of
-equal elements after this exact algorithm decides which candidate wins, so the algorithm is ported
-as written and probe `lists` checks it on arrays with many equal keys.
+`List<T>` stores the object lists of the game. `Delete` becomes `RemoveAt`, `Pack` becomes
+`RemoveAll(item => item is null)`, and `ItemOrNull` serves the readers that accept an absent item.
+`SortDelphi` is the `QuickSort` of `CLASSES.PAS`: pivot at `(L + R) shr 1`, scan from both ends
+with the comparator, swap while `I <= J`, recurse on the left part and loop on the right. The AI
+sorts candidate lists with its own comparators, and the order of equal elements after this exact
+algorithm decides which candidate wins. `SortStable` keeps equal elements in insertion order.
 
-`DelphiList<EngineClass>` is the base of the engine's `EngineObjectClassList` (Delphi
-`TEObjectClassList`). The engine's `EngineObjectList` (Delphi `TEObjectList`), the child slots of
-a node, is a `DelphiList<EngineObject>`: the same storage and sorts, typed to engine
-objects. `TList.Delete` leaves the removed object in the slot behind the new end. `DelphiList<T>` empties
-that slot in `Delete`, in `Pack` and for a smaller `Count`, as `List<T>` does, so an ended list holds no
-object. A walk that goes down by index steps with `Math.Min(i, children.Count) - 1`, because a visit can
-take several children out. `Sort<TItem>` and `SortStable<TItem>` take a comparer of a class derived from `T`, for a
-list whose owner admits only that class, so a typed child list (`SortChildren<Troop>` on a unit
-list) sorts with a comparer of its child type and the same quicksort. `DelphiList<T>.TraceSort`
-sees each sort of a list of that element type with the comparer it was given, and the headless
-host's random trace hooks it for the node lists.
+The child slots of an `OwningNode` or an `ObservableNode` are a `List<EngineObject?>`, so an empty
+`KeepIndex` slot keeps its stored index. A walk that goes down by index steps with
+`Math.Min(i, children.Count) - 1`, because a visit can take several children out. `SortChildren`
+takes a comparer of the admitted child class and calls `SortDelphi` through a typed lambda.
+`DelphiListOperations.TraceSort` sees each node sort with the comparer it was given, and the
+headless host's random trace hooks it.
 
 ### 4.2 StringCollection and StringList
 

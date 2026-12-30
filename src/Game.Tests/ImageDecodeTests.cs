@@ -308,7 +308,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
                                 hash.Add(value);
                             }
                         }
-                        RectangleList? list = null;
+                        List<Rectangle>? list = null;
                         hash.Add(Read(() =>
                         {
                             list = LibraryImageClass.GetSurfaceRectangles(lockedSurface, transparentColor: key, onProgress: null);
@@ -319,7 +319,7 @@ public sealed class ImageDecodeTests(ITestOutputHelper output)
                         {
                             for (int i = 0; i < list.Count; i++)
                             {
-                                foreach (int value in new[] { list[i]!.Bounds.Left, list[i]!.Bounds.Top, list[i]!.Bounds.Right, list[i]!.Bounds.Bottom })
+                                foreach (int value in new[] { list[i].Bounds.Left, list[i].Bounds.Top, list[i].Bounds.Right, list[i].Bounds.Bottom })
                                 {
                                     hash.Add(value);
                                 }

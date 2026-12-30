@@ -121,7 +121,7 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
                 // Show takes every structure. This resource draws a sign, and another kind fails here.
                 StrategicMap strategicMap = Engine.StrategicMap;
                 bool isAnimated = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) < 0 || !((Sign)structure).HasSeenText(strategicMap.SeatedPlayer);
-                ImageSequence? sequence = index < ImageSequenceList.Count ? ImageSequenceList.List[index] : null;
+                ImageSequence? sequence = index < ImageSequenceList.Count ? ImageSequenceList[index] : null;
 
                 while (sequence is not null)
                 {

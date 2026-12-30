@@ -618,17 +618,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SNameClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityActionList);
-        _ = lists.Add(CityEnchantmentList);
+        List<ListBox> lists = [];
+        lists.Add(CityNameList);
+        lists.Add(CityRaceList);
+        lists.Add(CityIncomeList);
+        lists.Add(CityLevelList);
+        lists.Add(CityWallList);
+        lists.Add(CitySizeList);
+        lists.Add(CityRelationList);
+        lists.Add(CityMoraleList);
+        lists.Add(CityActionList);
+        lists.Add(CityEnchantmentList);
         UI.General.SortLists(lists, order: 0);
     }
 
@@ -636,17 +636,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SRaceClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityActionList);
-        _ = lists.Add(CityEnchantmentList);
+        List<ListBox> lists = [];
+        lists.Add(CityRaceList);
+        lists.Add(CityNameList);
+        lists.Add(CityIncomeList);
+        lists.Add(CityLevelList);
+        lists.Add(CityWallList);
+        lists.Add(CitySizeList);
+        lists.Add(CityRelationList);
+        lists.Add(CityMoraleList);
+        lists.Add(CityActionList);
+        lists.Add(CityEnchantmentList);
         UI.General.SortLists(lists, order: 0);
     }
 
@@ -654,17 +654,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SInClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityActionList);
-        _ = lists.Add(CityEnchantmentList);
+        List<ListBox> lists = [];
+        lists.Add(CityIncomeList);
+        lists.Add(CityNameList);
+        lists.Add(CityRaceList);
+        lists.Add(CityLevelList);
+        lists.Add(CityWallList);
+        lists.Add(CitySizeList);
+        lists.Add(CityRelationList);
+        lists.Add(CityMoraleList);
+        lists.Add(CityActionList);
+        lists.Add(CityEnchantmentList);
         UI.General.SortLists(lists, order: 2);
     }
 
@@ -672,17 +672,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SLvlClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityActionList);
-        _ = lists.Add(CityEnchantmentList);
+        List<ListBox> lists = [];
+        lists.Add(CityLevelList);
+        lists.Add(CityNameList);
+        lists.Add(CityRaceList);
+        lists.Add(CityIncomeList);
+        lists.Add(CityWallList);
+        lists.Add(CitySizeList);
+        lists.Add(CityRelationList);
+        lists.Add(CityMoraleList);
+        lists.Add(CityActionList);
+        lists.Add(CityEnchantmentList);
         UI.General.SortLists(lists, order: 1);
     }
 
@@ -690,17 +690,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SWallClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityActionList);
-        _ = lists.Add(CityEnchantmentList);
+        List<ListBox> lists = [];
+        lists.Add(CityWallList);
+        lists.Add(CityNameList);
+        lists.Add(CityRaceList);
+        lists.Add(CityIncomeList);
+        lists.Add(CityLevelList);
+        lists.Add(CitySizeList);
+        lists.Add(CityRelationList);
+        lists.Add(CityMoraleList);
+        lists.Add(CityActionList);
+        lists.Add(CityEnchantmentList);
         UI.General.SortLists(lists, order: 1);
     }
 
@@ -708,17 +708,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SSizeClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityActionList);
-        _ = lists.Add(CityEnchantmentList);
+        List<ListBox> lists = [];
+        lists.Add(CitySizeList);
+        lists.Add(CityNameList);
+        lists.Add(CityRaceList);
+        lists.Add(CityIncomeList);
+        lists.Add(CityLevelList);
+        lists.Add(CityWallList);
+        lists.Add(CityRelationList);
+        lists.Add(CityMoraleList);
+        lists.Add(CityActionList);
+        lists.Add(CityEnchantmentList);
         UI.General.SortLists(lists, order: 1);
     }
 
@@ -726,17 +726,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SRelClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityActionList);
-        _ = lists.Add(CityEnchantmentList);
+        List<ListBox> lists = [];
+        lists.Add(CityRelationList);
+        lists.Add(CityNameList);
+        lists.Add(CityRaceList);
+        lists.Add(CityIncomeList);
+        lists.Add(CityLevelList);
+        lists.Add(CityWallList);
+        lists.Add(CitySizeList);
+        lists.Add(CityMoraleList);
+        lists.Add(CityActionList);
+        lists.Add(CityEnchantmentList);
         UI.General.SortLists(lists, order: 1);
     }
 
@@ -744,17 +744,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SMorClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityActionList);
-        _ = lists.Add(CityEnchantmentList);
+        List<ListBox> lists = [];
+        lists.Add(CityMoraleList);
+        lists.Add(CityNameList);
+        lists.Add(CityRaceList);
+        lists.Add(CityIncomeList);
+        lists.Add(CityLevelList);
+        lists.Add(CityWallList);
+        lists.Add(CitySizeList);
+        lists.Add(CityRelationList);
+        lists.Add(CityActionList);
+        lists.Add(CityEnchantmentList);
         UI.General.SortLists(lists, order: 1);
     }
 
@@ -762,17 +762,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SActClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CityActionList);
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityEnchantmentList);
+        List<ListBox> lists = [];
+        lists.Add(CityActionList);
+        lists.Add(CityNameList);
+        lists.Add(CityRaceList);
+        lists.Add(CityIncomeList);
+        lists.Add(CityLevelList);
+        lists.Add(CityWallList);
+        lists.Add(CitySizeList);
+        lists.Add(CityRelationList);
+        lists.Add(CityMoraleList);
+        lists.Add(CityEnchantmentList);
         UI.General.SortLists(lists, order: 1);
     }
 
@@ -780,17 +780,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2SEncClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(CityEnchantmentList);
-        _ = lists.Add(CityNameList);
-        _ = lists.Add(CityRaceList);
-        _ = lists.Add(CityIncomeList);
-        _ = lists.Add(CityLevelList);
-        _ = lists.Add(CityWallList);
-        _ = lists.Add(CitySizeList);
-        _ = lists.Add(CityRelationList);
-        _ = lists.Add(CityMoraleList);
-        _ = lists.Add(CityActionList);
+        List<ListBox> lists = [];
+        lists.Add(CityEnchantmentList);
+        lists.Add(CityNameList);
+        lists.Add(CityRaceList);
+        lists.Add(CityIncomeList);
+        lists.Add(CityLevelList);
+        lists.Add(CityWallList);
+        lists.Add(CitySizeList);
+        lists.Add(CityRelationList);
+        lists.Add(CityMoraleList);
+        lists.Add(CityActionList);
         UI.General.SortLists(lists, order: 0);
     }
 
@@ -798,9 +798,9 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T3SNameClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(PlaceNameList);
-        _ = lists.Add(PlaceActionList);
+        List<ListBox> lists = [];
+        lists.Add(PlaceNameList);
+        lists.Add(PlaceActionList);
         UI.General.SortLists(lists, order: 0);
     }
 
@@ -853,10 +853,10 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T5SNameClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(HeroNameList);
-        _ = lists.Add(HeroHealthList);
-        _ = lists.Add(HeroLevelList);
+        List<ListBox> lists = [];
+        lists.Add(HeroNameList);
+        lists.Add(HeroHealthList);
+        lists.Add(HeroLevelList);
         UI.General.SortLists(lists, order: 0);
     }
 
@@ -864,10 +864,10 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T5SHealthClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(HeroHealthList);
-        _ = lists.Add(HeroNameList);
-        _ = lists.Add(HeroLevelList);
+        List<ListBox> lists = [];
+        lists.Add(HeroHealthList);
+        lists.Add(HeroNameList);
+        lists.Add(HeroLevelList);
         UI.General.SortLists(lists, order: 1);
     }
 
@@ -875,10 +875,10 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T5SLevelClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(HeroLevelList);
-        _ = lists.Add(HeroNameList);
-        _ = lists.Add(HeroHealthList);
+        List<ListBox> lists = [];
+        lists.Add(HeroLevelList);
+        lists.Add(HeroNameList);
+        lists.Add(HeroHealthList);
         UI.General.SortLists(lists, order: 2);
     }
 
@@ -889,9 +889,9 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T3ActivityClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(PlaceActionList);
-        _ = lists.Add(PlaceNameList);
+        List<ListBox> lists = [];
+        lists.Add(PlaceActionList);
+        lists.Add(PlaceNameList);
         UI.General.SortLists(lists, order: 1);
     }
 

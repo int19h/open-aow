@@ -391,7 +391,7 @@ public class MoveSelector : IDisposable
     {
         MoveSettings? currentMove = CurrentMoveSettings;
         // The entry can be gone already, and the slot is empty then.
-        (MoveSettingsList[index] as IDisposable)?.Dispose();
+        (MoveSettingsList.GetChildOrNull(index) as IDisposable)?.Dispose();
         if (currentMove?.MoveObject is not { } moveObject)
         {
             return;

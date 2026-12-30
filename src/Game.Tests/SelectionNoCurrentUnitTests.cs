@@ -145,7 +145,7 @@ public sealed class SelectionNoCurrentUnitTests
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(2, 2);
             selection.RangedPath.Add(new Point3D { X = pixelX + 12, Y = pixelY + 12 });
-            _ = selection.Obstacles.Add(new RangedObstacle { PathIndex = 1, Chance = 50 });
+            selection.Obstacles.Add(new RangedObstacle { PathIndex = 1, Chance = 50 });
             Exception? error = Record.Exception(() => selection.CalculateRangedPath(x: 3, y: 3));
             Assert.Null(error);
             Assert.True(selection.RangedPath.Count == 0);

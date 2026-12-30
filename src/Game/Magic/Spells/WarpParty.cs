@@ -8,7 +8,6 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-using Aow.Rtl;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -68,7 +67,7 @@ public class WarpParty : Spell
     // GlobalSpells.pas:660
     public MapCoordinate CalculateWarpLocation(ArmyHexSprite armyHexSprite)
     {
-        DelphiList<MapField> candidates = [];
+        List<MapField> candidates = [];
         MovePointTable table = armyHexSprite.Army.CreateMovePointTable(TroopSelection.All(armyHexSprite.Army));
         int hexY = armyHexSprite.HexY;
         int hexX = armyHexSprite.HexX;
@@ -83,7 +82,7 @@ public class WarpParty : Spell
                 field = level.GetField(walk.X, walk.Y);
                 if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != MovePoints.Impassable)
                 {
-                    _ = candidates.Add(field);
+                    candidates.Add(field);
                 }
             }
 
@@ -105,7 +104,7 @@ public class WarpParty : Spell
                         field = level.GetField(walk.X, walk.Y);
                         if (table.CostOf(field.TerrainNumber, overlayIndex: field.OverlayType.ToOriginal() - MovementTables.FirstOverlay) != MovePoints.Impassable)
                         {
-                            _ = candidates.Add(field);
+                            candidates.Add(field);
                         }
                     }
 
@@ -120,7 +119,7 @@ public class WarpParty : Spell
         {
             int candidateIndex = Engine.Random.Next(candidates.Count);
             // The index is below the count, and the list holds no empty slot.
-            field = candidates[candidateIndex]!;
+            field = candidates[candidateIndex];
             if (field.FindArmyHexSprite() is null && field.GetPlayer() is null)
             {
                 found = field.Ask<IFieldHazard, bool>((hazard, visit) => hazard.Endangers(armyHexSprite, visit: visit)) is null && armyHexSprite.Army.CanPlace(field.HexX, field.HexY, mapLevel: field.HexLevel);
@@ -132,7 +131,7 @@ public class WarpParty : Spell
             }
             else
             {
-                candidates.Delete(candidateIndex);
+                candidates.RemoveAt(candidateIndex);
             }
         }
         return result;

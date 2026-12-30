@@ -65,14 +65,9 @@ public class Component : Persistent, IDisposable
 
     // CLASSES.PAS TComponent.GetComponent uses TList's range error.
     public IndexedProperty<int, Component> Components => new(index =>
-    {
-        if (index < 0 || index >= _children.Count)
-        {
-            DelphiListCore.Error("List index out of bounds (%d)", value: index);
-        }
-
-        return _children[index];
-    });
+        index >= 0 && index < _children.Count
+            ? _children[index]
+            : throw new ArgumentOutOfRangeException(paramName: null, message: DelphiFormat.Format("List index out of bounds (%d)", args: index)));
 
     // CLASSES.PAS TComponent.SetName and ValidateRename.
     public string Name

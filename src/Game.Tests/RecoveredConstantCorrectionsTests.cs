@@ -666,7 +666,7 @@ public sealed class RecoveredConstantCorrectionsTests
         LifeMastery spell = new(null, holder: EngineFixture.Engine);
         packFixture.Pack.SpellControl.RegisterSpell(spell);
         ImageSequence sequence = new(spell.CastImages);
-        _ = spell.CastImages.Add(sequence);
+        spell.CastImages.Add(sequence);
 
         LocatedUnitList holder = new(new MapCoordinate(2, 3, 0)) { Holder = EngineFixture.Engine };
         Troop caster = new(holder);
@@ -710,7 +710,7 @@ public sealed class RecoveredConstantCorrectionsTests
             ?? throw new InvalidOperationException("ImageSequence.ImageLibrary is missing.");
         imageLibraryProperty.SetValue(sequence, value: library);
         sequence.ImageIndex = 0;
-        _ = spell.CastImages.Add(sequence);
+        spell.CastImages.Add(sequence);
 
         MemberNames.Field(typeof(GameEngine), name: nameof(GameEngine.AnimationDetail))!.SetValue(EngineFixture.Engine, value: 0);
 

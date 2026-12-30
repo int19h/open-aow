@@ -139,7 +139,7 @@ public sealed class RawSpellSlotTests
     public void MakeAbilityPathWithSpellCastingDifferentiatesSentinelsAndRealSpells()
     {
         Point3DList humanPath = new();
-        DelphiList<RangedObstacle> humanObstacles = [];
+        List<RangedObstacle> humanObstacles = [];
         TacticalTables.MakeAbilityPath(
             CombatSideIndex.Attacker,
             ability: AbilityId.SpellCasting,
@@ -153,7 +153,7 @@ public sealed class RawSpellSlotTests
             engine: EngineFixture.Engine);
 
         Point3DList aiPath = new();
-        DelphiList<RangedObstacle> aiObstacles = [];
+        List<RangedObstacle> aiObstacles = [];
         TacticalTables.MakeAbilityPath(
             CombatSideIndex.Attacker,
             ability: AbilityId.SpellCasting,
@@ -176,7 +176,7 @@ public sealed class RawSpellSlotTests
         }
 
         Point3DList tremorsPath = new();
-        DelphiList<RangedObstacle> tremorsObstacles = [];
+        List<RangedObstacle> tremorsObstacles = [];
         TacticalTables.MakeAbilityPath(
             CombatSideIndex.Attacker,
             ability: AbilityId.SpellCasting,
@@ -195,7 +195,7 @@ public sealed class RawSpellSlotTests
         Assert.Equal(expectedY + 12, tremorsPath[0].Y);
 
         Point3DList deathRayPath = new();
-        DelphiList<RangedObstacle> deathRayObstacles = [];
+        List<RangedObstacle> deathRayObstacles = [];
         TacticalTables.MakeAbilityPath(
             CombatSideIndex.Attacker,
             ability: AbilityId.SpellCasting,

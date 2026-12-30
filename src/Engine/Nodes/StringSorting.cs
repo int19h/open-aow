@@ -17,7 +17,7 @@ internal static class StringSorting
 
         // A compare that throws used to return with the lists still in update mode.
         strings.BeginUpdate();
-        DelphiList<DelphiStringCollection>? lists = null;
+        List<DelphiStringCollection>? lists = null;
         try
         {
             SortStringsContext context = default;
@@ -30,7 +30,7 @@ internal static class StringSorting
                 for (int i = 0, last = linkedStrings.Length - 1; i <= last; i++)
                 {
                     linkedStrings[i].BeginUpdate();
-                    _ = lists.Add(linkedStrings[i]);
+                    lists.Add(linkedStrings[i]);
                 }
 
                 context.ExchangeProc = EngineServices.ExchangeLinkedStrings;

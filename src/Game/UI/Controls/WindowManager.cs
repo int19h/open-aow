@@ -71,7 +71,7 @@ public sealed partial class WindowManager : UIComponent
                 for (int i = 0, last = Children.Count - 1; i <= last; i++)
                 {
                     // No slot of the child list is empty.
-                    UIComponent child = Children[i]!;
+                    UIComponent child = Children[i];
                     if (child.Visible && child.Priority >= _overlayPriority)
                     {
                         child.Update();
@@ -103,12 +103,12 @@ public sealed partial class WindowManager : UIComponent
         if (Valid && Visible)
         {
             // No slot of the child list is empty.
-            if (sender is null || (sender is not null && sender is WindowControl && Children[index]!.Priority >= _overlayPriority))
+            if (sender is null || (sender is not null && sender is WindowControl && Children[index].Priority >= _overlayPriority))
             {
                 for (int i = index, last = Children.Count - 1; i <= last; i++)
                 {
                     // No slot of the child list is empty.
-                    UIComponent child = Children[i]!;
+                    UIComponent child = Children[i];
                     if (child.Valid && child.Visible && WinLeft + child.WinLeft <= rectangle.Right && WinLeft + child.WinLeft + child.WinWidth >= rectangle.Left && WinTop + child.WinTop <= rectangle.Bottom && WinTop + child.WinTop + child.WinHeight >= rectangle.Top && rectangle.Left <= rectangle.Right && rectangle.Top <= rectangle.Bottom)
                     {
                         if (child.DoubleBuffered)
@@ -473,7 +473,7 @@ public sealed partial class WindowManager : UIComponent
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // No slot of the child list is empty.
-            UIComponent child = Children[i]!;
+            UIComponent child = Children[i];
             if (child.Priority >= _overlayPriority)
             {
                 bool redraw = child.Redraw;
@@ -500,7 +500,7 @@ public sealed partial class WindowManager : UIComponent
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // No slot of the child list is empty.
-            UIComponent child = Children[i]!;
+            UIComponent child = Children[i];
             if (child.Priority >= _overlayPriority)
             {
                 if (!Handled || child.Redraw)
@@ -547,7 +547,7 @@ public sealed partial class WindowManager : UIComponent
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // The child list is UIComponent. The manager shows windows, and the cast stays. No slot of the list is empty.
-            WindowControl window = (WindowControl)Children[i]!;
+            WindowControl window = (WindowControl)Children[i];
             if (window.Priority >= _overlayPriority)
             {
                 if (!Handled || window.Redraw)
@@ -610,7 +610,7 @@ public sealed partial class WindowManager : UIComponent
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // No slot of the child list is empty.
-            UIComponent child = Children[i]!;
+            UIComponent child = Children[i];
             if (child.Priority >= _overlayPriority)
             {
                 key = child.CheckKeyPress(key);
@@ -627,10 +627,10 @@ public sealed partial class WindowManager : UIComponent
     /// <summary>The text field that takes the typed characters, or null. A port addition for the on-screen keyboard.</summary>
     public Control? FocusedTextField()
     {
-        foreach (UIComponent? slot in Children.Reverse())
+        foreach (UIComponent? slot in Enumerable.Reverse(Children))
         {
             // No slot of the child list is empty.
-            UIComponent child = slot!;
+            UIComponent child = slot;
             if (child.Priority >= _overlayPriority && FocusedTextField(child) is { } field)
             {
                 return field;
@@ -657,10 +657,10 @@ public sealed partial class WindowManager : UIComponent
             return memo;
         }
 
-        foreach (UIComponent? slot in component.Children.Reverse())
+        foreach (UIComponent? slot in Enumerable.Reverse(component.Children))
         {
             // No slot of the child list is empty.
-            UIComponent child = slot!;
+            UIComponent child = slot;
             if (FocusedTextField(child) is { } field)
             {
                 return field;
@@ -677,7 +677,7 @@ public sealed partial class WindowManager : UIComponent
         for (int i = Children.Count - 1; i >= 0; i--)
         {
             // No slot of the child list is empty.
-            UIComponent child = Children[i]!;
+            UIComponent child = Children[i];
             if (!Handled && child.Priority >= _overlayPriority && child.Visible)
             {
                 key = child.CheckKeyDown(key, shift);

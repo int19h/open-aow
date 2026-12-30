@@ -23,7 +23,7 @@ public class GDPlay(Component? owner = null) : Component(owner)
     public string TCPPort { get; set; } = "";
     // The service providers found by GetConnections: their names and their TGDConnection items.
     public DelphiStringList Connections { get; } = [];
-    public DelphiList<GDConnection> ConnectionItems { get; } = [];
+    public List<GDConnection> ConnectionItems { get; } = [];
 
     public void CheckMessages() { }
 
@@ -33,7 +33,7 @@ public class GDPlay(Component? owner = null) : Component(owner)
         Connections.Clear();
         ConnectionItems.Clear();
         _ = Connections.Add("Internet TCP/IP Connection For DirectPlay");
-        _ = ConnectionItems.Add(new GDConnection { FGuid = DPSPGUID_TCPIP, FType = ConnectionType.TCP });
+        ConnectionItems.Add(new GDConnection { FGuid = DPSPGUID_TCPIP, FType = ConnectionType.TCP });
         return 0;
     }
 

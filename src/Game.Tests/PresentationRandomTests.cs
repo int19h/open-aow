@@ -889,8 +889,7 @@ public sealed class PresentationRandomTests
         ImageSequence sequence = new(null);
         SetField(sequence, "ImageLibrary", library);
         sequence.SequenceMode = SequenceMode.Up;
-        ImageSequenceList cast = new(null, imageLibrary: null);
-        _ = cast.Add(sequence);
+        ImageSequenceList cast = new(null, imageLibrary: null) { sequence };
         return cast;
     }
 

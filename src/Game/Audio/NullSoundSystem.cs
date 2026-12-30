@@ -42,7 +42,7 @@ public sealed class NullSoundSystem : SoundSystem
         for (int i = AudioHost.SampleList.Count - 1; i >= 0; i--)
         {
             // The list holds only live samples.
-            AudioHost.SampleList[i]!.Update();
+            AudioHost.SampleList[i].Update();
         }
     }
 
@@ -119,7 +119,7 @@ public sealed class NullSoundSystem : SoundSystem
         string name = soundSystemClass.Name;
         if (AudioHost.SoundSystems.Find(name) is null)
         {
-            _ = AudioHost.SoundSystems.Add(soundSystemClass);
+            AudioHost.SoundSystems.Add(soundSystemClass);
             return;
         }
         throw new InvalidOperationException($"Sound System with name: {soundSystemClass.Name} already registered");

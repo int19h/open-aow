@@ -32,7 +32,7 @@ public class AIGroupControlTargetList(CustomNode? owner) : OwningNode(owner), IC
     public void Add(AIGroupControlTarget target) => AddChild(target);
 
     // AIGroup.pas:716
-    public void Delete(int index) => RemoveChild(this[index]);
+    public void Delete(int index) => RemoveChild(GetChildOrNull(index));
 
     // AIGroup.pas:721
     public bool Validate()

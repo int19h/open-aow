@@ -84,12 +84,12 @@ public class CombatUnit : CombatObject
             Troop troop = Troop;
             combatValue = 0;
             damageValue = 0;
-            AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+            List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
             AbilityDamageValues values = default;
             int abilityValue;
             for (int i = abilities.Count - 1; i >= 0; i--)
             {
-                Ability ability = abilities[i]!;
+                Ability ability = abilities[i];
                 if (troop.GetAbilityEnabled(ability.AbilityId))
                 {
                     values = ability.TacticalBattleGetDamageValues(this, defender: target, damageValues: values);

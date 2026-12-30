@@ -1019,7 +1019,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
     // CombatTE.pas:1373
     public void NextStrike(List<BattleEffectSprite>? created = null)
     {
-        DelphiList<TacticalBattleUnit> usedTargets;
+        List<TacticalBattleUnit> usedTargets;
         int j = default;
         int k = default;
         TacticalBattleUnit? FindTarget(int x, int y)
@@ -1075,7 +1075,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     if (distance < 13)
                     {
                         totalWeight += 13 - distance;
-                        _ = usedTargets.Add(engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2));
+                        usedTargets.Add(engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2));
                         weights.Add(13 - distance);
                     }
                 }
@@ -1083,7 +1083,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
             if (target is not null)
             {
-                _ = usedTargets.Add(target);
+                usedTargets.Add(target);
                 weights.Add(totalWeight);
                 totalWeight += totalWeight;
             }
@@ -1122,7 +1122,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
         BattleEffectSprite effect = Engine.CombatMap.AddEffect(BattleEffectType.None);
         created?.Add(effect);
-        DelphiList<RangedObstacle> obstacles = [];
+        List<RangedObstacle> obstacles = [];
         int x1;
         int y1;
         int x2;
@@ -1481,17 +1481,17 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 effect.Path = chainEndHeightPath;
                 i = 3;
                 usedTargets = [];
-                _ = usedTargets.Add(_unit!);
+                usedTargets.Add(_unit!);
                 hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(TargetX, TargetY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                 if (hexSprite is not null)
                 {
-                    _ = usedTargets.Add(hexSprite.Unit);
+                    usedTargets.Add(hexSprite.Unit);
                 }
 
                 target = FindTarget(TargetX, TargetY);
                 while (target is not null && i > 0)
                 {
-                    _ = usedTargets.Add(target);
+                    usedTargets.Add(target);
                     x1 = x2 + 16;
                     y1 = y2 + 16;
                     int hexY4 = target.UnitHexSprite.HexY;

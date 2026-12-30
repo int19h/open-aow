@@ -70,7 +70,7 @@ public class Tornado : GlobalTargetSpell
     // GlobalTargetSpells.pas:1823
     public MapCoordinate CalculateWarpLocation(ArmyHexSprite armyHexSprite, TroopSelection units)
     {
-        DelphiList<MapField> locations = [];
+        List<MapField> locations = [];
         MovePointTable table = armyHexSprite.Army.CreateMovePointTable(units);
         int hexY = armyHexSprite.HexY;
         int hexX = armyHexSprite.HexX;
@@ -85,7 +85,7 @@ public class Tornado : GlobalTargetSpell
                 mapField = mapLevel.GetField(x, walk.Y);
                 if (SpellTableCost(table, terrainType: mapField.TerrainNumber, overlayType: mapField.OverlayType.ToOriginal()) != MovePoints.Impassable)
                 {
-                    _ = locations.Add(mapField);
+                    locations.Add(mapField);
                 }
             }
 
@@ -98,7 +98,7 @@ public class Tornado : GlobalTargetSpell
         {
             int index = Engine.Random.Next(locations.Count);
             // The index is below the count, and the list holds no empty slot.
-            mapField = locations[index]!;
+            mapField = locations[index];
             if (ValidWarpLocation(armyHexSprite, mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel.TruncateToSByte()))
             {
                 found = true;
@@ -106,7 +106,7 @@ public class Tornado : GlobalTargetSpell
             }
             else
             {
-                locations.Delete(index);
+                locations.RemoveAt(index);
             }
         }
         return result;

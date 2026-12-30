@@ -62,7 +62,7 @@ public sealed class TokenEventList : EngineObject
     // NetworkE.pas:1074
     public void Delete(int index)
     {
-        EngineObject? child = List.Children[index];
+        EngineObject? child = List.GetChildOrNull(index);
         _ = List.RemoveChild(child);
     }
 

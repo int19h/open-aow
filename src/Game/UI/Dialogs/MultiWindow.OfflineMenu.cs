@@ -34,7 +34,7 @@ public sealed partial class MultiWindow
         {
             for (int i = 0; i < directPlay.ConnectionItems.Count; i++)
             {
-                switch (directPlay.ConnectionItems[i]!.FType)
+                switch (directPlay.ConnectionItems[i].FType)
                 {
                     case ConnectionType.TCP: TcpButton.Visible = true; break;
                     case ConnectionType.IPX: IpxButton.Visible = true; break;

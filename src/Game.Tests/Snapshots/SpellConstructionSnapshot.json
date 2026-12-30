@@ -431,11 +431,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -443,11 +442,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Animated",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -494,11 +489,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -506,11 +500,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Blessed",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -557,11 +547,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -569,11 +558,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Bloodlust",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -622,11 +607,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -634,11 +618,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Burning",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -687,11 +667,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -699,11 +678,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "CombatResurrected",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -750,11 +725,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -762,11 +736,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "ConcealmentEnchantment",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -813,11 +783,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -825,11 +794,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Crusader",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -878,11 +843,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -890,11 +854,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Cursed",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -943,11 +903,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -955,11 +914,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "DarkGift",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1006,11 +961,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1018,11 +972,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Decay",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1071,11 +1021,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1083,11 +1032,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "EnchantedWeapon",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1134,11 +1079,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1146,11 +1090,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Entangled",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1197,11 +1137,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1209,11 +1148,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FireAura",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1260,11 +1195,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1272,11 +1206,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FireProtectionEnchantment",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1323,11 +1253,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1335,11 +1264,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FreeMovement",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1386,11 +1311,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1398,11 +1322,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Frozen",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1449,11 +1369,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1461,11 +1380,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Fury",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1512,11 +1427,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1524,11 +1438,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Haste",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1575,11 +1485,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1587,11 +1496,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "HighPrayerBlessing",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1640,11 +1545,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 567,
         "Ability.SfxLibrary": {
@@ -1652,11 +1556,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "HolyChampion",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1703,11 +1603,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1715,11 +1614,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "HolyChampionEnchantment",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1766,11 +1661,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1778,11 +1672,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "HolyFear",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1831,11 +1721,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1843,11 +1732,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "LiquidForm",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1894,11 +1779,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 567,
         "Ability.SfxLibrary": {
@@ -1906,11 +1790,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Marksmanship",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -1967,11 +1847,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -1979,11 +1858,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "NaturesBlessing",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2032,11 +1907,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2044,11 +1918,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Panicked",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2097,11 +1967,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 55,
         "Ability.SfxLibrary": {
@@ -2109,11 +1978,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "PassWall",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2160,11 +2025,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2172,11 +2036,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Poisoned",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2225,11 +2085,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2237,11 +2096,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Resurrected",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2288,11 +2143,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2300,11 +2154,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Slow",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2351,11 +2201,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2363,11 +2212,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "StoneSkin",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2414,11 +2259,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2426,11 +2270,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Stunned",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2479,11 +2319,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2491,11 +2330,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Summoned",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2542,11 +2377,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2554,11 +2388,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "TurnedUndead",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2605,11 +2435,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 567,
         "Ability.SfxLibrary": {
@@ -2617,11 +2446,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "UnholyChampion",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2668,11 +2493,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2680,11 +2504,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "UnholyChampionEnchantment",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2731,11 +2551,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2743,11 +2562,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Vertigo",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2796,11 +2611,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 567,
         "Ability.SfxLibrary": {
@@ -2808,11 +2622,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Vision",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2869,11 +2679,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 567,
         "Ability.SfxLibrary": {
@@ -2881,11 +2690,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "WallClimbing",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2932,11 +2737,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -2944,11 +2748,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "WaterWalking",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -2995,11 +2795,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -3007,11 +2806,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Webbed",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3060,11 +2855,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -3072,11 +2866,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "WindWalking",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3117,22 +2907,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "AirMastery",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3227,22 +3012,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Anarchy",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3313,22 +3093,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "AnimateDead",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3397,22 +3172,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "AnimateHero",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3472,22 +3242,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "AnimateRuins",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3554,22 +3319,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "AntiMagicShell",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3634,22 +3394,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "BirdsView",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3707,22 +3462,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Bless",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3799,22 +3549,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "CallFlames",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3883,22 +3628,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "CallHero",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -3967,22 +3707,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "ChainLightning",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4062,22 +3797,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "ColdBreath",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4146,22 +3876,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "ConcealArea",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4219,22 +3944,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Concealment",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4300,22 +4020,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "CosmagicSurgery",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4407,22 +4122,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Crusade",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4480,22 +4190,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "DarkGift",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4562,22 +4267,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "DeathMastery",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4681,22 +4381,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "DeathRay",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4776,22 +4471,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "DiseaseCloud",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4860,22 +4550,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Disjunction",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -4959,22 +4644,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "DispelMagic",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5041,22 +4721,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "EarthMastery",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5149,22 +4824,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "EnchantWeapon",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5231,22 +4901,17 @@
         "Spell.CastDuration": 20,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "EnchantedRoads",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5350,22 +5015,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Entangle",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5434,22 +5094,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FireAura",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5526,22 +5181,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Fireball",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5613,22 +5263,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FireBarrier",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5700,22 +5345,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FireBreath",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5785,22 +5425,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FireMastery",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5904,22 +5539,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FlamingArrow",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -5989,22 +5619,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Flood",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6146,22 +5771,17 @@
         "Spell.CastDuration": 20,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FountainOfLife",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6226,22 +5846,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FreeMovement",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6310,22 +5925,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FreezeWater",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6397,22 +6007,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "FrostBeam",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6481,22 +6086,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Fury",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6573,22 +6173,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Geyser",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6664,22 +6259,17 @@
         "Spell.CastDuration": 20,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "GoldRush",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6755,22 +6345,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "GreatHail",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6840,22 +6425,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Harmony",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -6950,22 +6530,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Haste",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7032,22 +6607,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Hatred",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7145,22 +6715,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "HealingShowers",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7221,22 +6786,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "HealingWater",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7313,22 +6873,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "HighPrayer",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7397,22 +6952,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "HolyChampion",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7489,22 +7039,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "IceShards",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7576,22 +7121,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "LevelTerrain",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7653,22 +7193,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "LifeMastery",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7761,22 +7296,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "LiquidForm",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7853,22 +7383,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "MindDecay",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -7948,22 +7473,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Ooze",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8033,22 +7553,17 @@
         "Spell.CastDuration": 20,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "PowerLeak",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8152,22 +7667,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "RecallSpirits",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8239,22 +7749,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Rejuvenate",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8315,22 +7820,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Remedy",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8396,22 +7896,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "ResurrectHero",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8480,22 +7975,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SacredWrath",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8575,22 +8065,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SacrificialFlame",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8670,22 +8155,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "ShockWave",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8765,22 +8245,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Slow",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8852,22 +8327,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SmokeCloud",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -8939,22 +8409,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SolarFlare",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9024,22 +8489,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SpellWard",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9132,22 +8592,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "StoneSkin",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9224,22 +8679,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Stoning",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9308,22 +8758,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonAirElemental",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9400,22 +8845,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonBlackDragon",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9492,22 +8932,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonBlackSpider",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9584,22 +9019,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonBoar",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9676,22 +9106,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonEarthElemental",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9768,22 +9193,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonFireElemental",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9860,22 +9280,17 @@
         "Spell.CastDuration": 10,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonFireSprite",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -9952,22 +9367,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonFrog",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10044,22 +9454,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonGoldDragon",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10136,22 +9541,17 @@
         "Spell.CastDuration": 10,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonGreatEagle",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10228,22 +9628,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonMermaid",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10320,22 +9715,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonSyron",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10412,22 +9802,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "SummonWaterElemental",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10515,22 +9900,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Swarm",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10610,22 +9990,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Terror",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10697,22 +10072,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Tornado",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10775,22 +10145,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "TownGate",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10852,22 +10217,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "TownQuake",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -10938,22 +10298,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Tremors",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11033,22 +10388,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "TurnUndead",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11117,22 +10467,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "UnholyChampion",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11209,22 +10554,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Vaporize",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11296,22 +10636,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Vortex",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11379,22 +10714,17 @@
         "Spell.CastDuration": 30,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Warmonger",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11459,22 +10789,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "WarpParty",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11535,22 +10860,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Watcher",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11648,22 +10968,17 @@
         "Spell.CastDuration": 40,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "WaterMastery",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11756,22 +11071,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "WaterWalking",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11837,22 +11147,17 @@
         "Spell.CastDuration": 0,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "WindWalking",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -11929,22 +11234,17 @@
         "Spell.CastDuration": 5,
         "Spell.CastImages": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Spell.CastSounds": {
           "$type": "Aow.Game.Audio.SfxLibrary",
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "WindsOfFury",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null

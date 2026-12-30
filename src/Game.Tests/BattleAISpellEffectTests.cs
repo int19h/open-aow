@@ -224,13 +224,13 @@ public sealed class BattleAISpellEffectTests
 
         (TacticalBattleUnit unit, _, CombatMoveControlSettings settings) = CreateUnitPair();
         BattleAI battleAI = new(EngineFixture.Engine);
-        DelphiList<CombatAbilityRef> abilities = [];
+        List<CombatAbilityRef> abilities = [];
 
         for (int spellIndex = 0; spellIndex < TacticalTables.SpellTypes.Length; spellIndex++)
         {
             spells[spellIndex].Reset();
             abilities.Clear();
-            _ = abilities.Add(new CombatAbilityRef { Ability = AbilityId.SpellCasting, Spell = SpellId.FromOriginal(spellIndex) });
+            abilities.Add(new CombatAbilityRef { Ability = AbilityId.SpellCasting, Spell = SpellId.FromOriginal(spellIndex) });
 
             battleAI.CheckUnit(targetX: 2, targetY: 3, hits: 1, hitPoints: 10, settings, unit, target: null!, abilities, wall: null);
 
@@ -262,7 +262,7 @@ public sealed class BattleAISpellEffectTests
 
         (TacticalBattleUnit unit, TacticalBattleUnit allyTarget, CombatMoveControlSettings settings) = CreateUnitPair();
         BattleAI battleAI = new(EngineFixture.Engine);
-        DelphiList<CombatAbilityRef> abilities = [];
+        List<CombatAbilityRef> abilities = [];
 
         for (int abilityIndex = 0; abilityIndex < TacticalTables.AbilityTypes.Length; abilityIndex++)
         {
@@ -274,7 +274,7 @@ public sealed class BattleAISpellEffectTests
 
             probeAbilities[abilityIndex].Reset();
             abilities.Clear();
-            _ = abilities.Add(new CombatAbilityRef { Ability = abilityId, Spell = null });
+            abilities.Add(new CombatAbilityRef { Ability = abilityId, Spell = null });
 
             battleAI.CheckUnit(targetX: 2, targetY: 3, hits: 1, hitPoints: 10, settings, unit, target: allyTarget, abilities, wall: null);
 

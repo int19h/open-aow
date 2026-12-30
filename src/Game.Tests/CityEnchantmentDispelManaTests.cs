@@ -72,7 +72,7 @@ public sealed class CityEnchantmentDispelManaTests
             CityEnchantmentSpell spell = CreateSpell(spellId);
             pack.SpellControl.RegisterSpell(spell);
             ImageSequence sequence = new(spell.CastImages);
-            _ = spell.CastImages.Add(sequence);
+            spell.CastImages.Add(sequence);
 
             Assert.Equal(expectedDispelMana, spell.EnchantmentDispelMana);
             Assert.Equal(expectedEnchantmentId, spell.EnchantmentId);

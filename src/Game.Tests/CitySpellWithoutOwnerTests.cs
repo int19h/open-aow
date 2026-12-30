@@ -111,7 +111,7 @@ public sealed class CitySpellWithoutOwnerTests
 
             Spell = CreateSpell(spellId);
             pack.SpellControl.RegisterSpell(Spell);
-            _ = Spell.CastImages.Add(new ImageSequence(Spell.CastImages));
+            Spell.CastImages.Add(new ImageSequence(Spell.CastImages));
             Caster.SetPlayer(PlayerId.Player1);
             Map.UnitControl.RegisterUnit(Caster);
         }

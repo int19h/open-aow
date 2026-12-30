@@ -174,7 +174,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                key = child!.CheckKeyPress(key);
+                key = child.CheckKeyPress(key);
                 if (child.Handled)
                 {
                     Handled = true;
@@ -205,7 +205,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                key = child!.CheckKeyDown(key, shift);
+                key = child.CheckKeyDown(key, shift);
                 if (child.Handled)
                 {
                     Handled = true;
@@ -255,7 +255,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
         {
             UIComponent? child = Children[i];
             // No slot of the child list is empty.
-            if (sender.RadioIndex == child!.RadioIndex && child != sender && child.Checked)
+            if (sender.RadioIndex == child.RadioIndex && child != sender && child.Checked)
             {
                 child.Checked = false;
                 child.IsDrawn = false;

@@ -1,5 +1,7 @@
 using Aow.Engine.Collections;
 using Aow.Game.AI;
+using Aow.Game.Combat;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
 using Aow.Game.UI.Dialogs;
@@ -184,6 +186,24 @@ public sealed class DelphiListOperationTests
         List<int> empty = [];
         empty.SortDelphi((left, right) => throw new InvalidOperationException("sorted an empty list"));
         Assert.Empty(empty);
+    }
+
+    [Fact]
+    public void StableSortKeepsEqualItemsInTheirInputOrder()
+    {
+        List<(int Payload, int Key)> items = [(0, 1), (1, 1), (2, 0), (3, 1)];
+        items.SortStable((left, right) => left.Key.CompareTo(right.Key));
+        Assert.Equal([2, 0, 1, 3], actual: items.Select(item => item.Payload));
+    }
+
+    [Fact]
+    public void RemoveReferenceDoesNotUseRecordEquality()
+    {
+        FastBattleCommand first = new(AbilityId.FromInt32(1)) { ExpectedDamageValue = 7 };
+        FastBattleCommand equal = new(AbilityId.FromInt32(1)) { ExpectedDamageValue = 7 };
+        List<FastBattleCommand> commands = [first, equal];
+        Assert.Equal(1, commands.RemoveReference(equal));
+        Assert.Same(first, Assert.Single(commands));
     }
 }
 

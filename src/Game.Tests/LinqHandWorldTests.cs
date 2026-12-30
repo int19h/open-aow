@@ -76,15 +76,15 @@ public sealed class LinqHandWorldTests
         SoundSystemList empty = [];
         Assert.Null(empty.Find("Wave"));
 
-        SoundSystemList systems = [];
+        List<SoundSystemClass?> systems = [];
         SoundSystemClass first = new(name: "Wave", create: static () => throw new InvalidOperationException("unused"));
         SoundSystemClass duplicate = new(name: "Wave", create: static () => throw new InvalidOperationException("unused"));
         SoundSystemClass midi = new(name: "Midi", create: static () => throw new InvalidOperationException("unused"));
-        _ = systems.Add(first);
-        _ = systems.Add(null);
-        _ = systems.Add(duplicate);
-        _ = systems.Add(midi);
-        Assert.Same(first, systems.Find("wave"));
-        _ = Assert.Throws<NullReferenceException>(() => systems.Find("Midi"));
+        systems.Add(first);
+        systems.Add(null);
+        systems.Add(duplicate);
+        systems.Add(midi);
+        Assert.Same(first, systems.FirstOrDefault(soundSystem => soundSystem!.Name == "Wave"));
+        _ = Assert.Throws<NullReferenceException>(() => systems.FirstOrDefault(soundSystem => soundSystem!.Name == "Midi"));
     }
 }

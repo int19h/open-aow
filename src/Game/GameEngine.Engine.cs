@@ -278,14 +278,14 @@ public partial class GameEngine : OwningNode
     }
 
     // Engine.pas:8867
-    public EngineObjectClassList GetDescendantClasses(Type classValue)
+    public List<EngineClass> GetDescendantClasses(Type classValue)
     {
-        EngineObjectClassList descendantClasses = [];
+        List<EngineClass> descendantClasses = [];
         for (int i = 0, last = EngineClasses.Count - 1; i <= last; i++)
         {
             if (classValue.IsAssignableFrom(EngineClasses[i].Type))
             {
-                _ = descendantClasses.Add(EngineClasses[i]);
+                descendantClasses.Add(EngineClasses[i]);
             }
         }
 

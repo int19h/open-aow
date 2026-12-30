@@ -780,14 +780,14 @@ public sealed class BattleAI(EngineObject creator)
             case BattleEffectType.Ray:
             case BattleEffectType.AltArrow:
                 Point3DList path = new();
-                DelphiList<RangedObstacle> obstacles = [];
+                List<RangedObstacle> obstacles = [];
                 if (effect == BattleEffectType.Breath)
                 {
-                    TacticalTables.MakeRangedPath(unit.Side, speed: 50, arc: 20, unusedHeight: 50, sourceX.TruncateToInt16(), sourceY.TruncateToInt16(), targetX.TruncateToInt16(), targetY.TruncateToInt16(), 0, 0, includeUnits: false, path: path, obstacles, engine: Creator.Engine!);
+                    TacticalTables.MakeRangedPath(unit.Side, speed: 50, arc: 20, unusedHeight: 50, sourceX.TruncateToInt16(), sourceY.TruncateToInt16(), targetX.TruncateToInt16(), targetY.TruncateToInt16(), 0, 0, includeUnits: false, path: path, obstacles, engine: Creator.Engine);
                 }
                 else
                 {
-                    TacticalTables.MakeAbilityPath(unit.Side, ability: ability, spell: spell, sourceX.TruncateToInt16(), sourceY.TruncateToInt16(), targetX.TruncateToInt16(), targetY.TruncateToInt16(), path: path, obstacles, engine: Creator.Engine!);
+                    TacticalTables.MakeAbilityPath(unit.Side, ability: ability, spell: spell, sourceX.TruncateToInt16(), sourceY.TruncateToInt16(), targetX.TruncateToInt16(), targetY.TruncateToInt16(), path: path, obstacles, engine: Creator.Engine);
                 }
 
                 int total = 0;
@@ -797,14 +797,14 @@ public sealed class BattleAI(EngineObject creator)
                     for (int i = 0, last = obstacles.Count - 1; i <= last; i++)
                     {
                         // The list of obstacles has no empty slot below its count.
-                        RangedObstacle obstacleForY = obstacles[i]!;
+                        RangedObstacle obstacleForY = obstacles[i];
                         Point3D? pointForY = path[obstacleForY.PathIndex];
-                        RangedObstacle obstacleForX = obstacles[i]!;
+                        RangedObstacle obstacleForX = obstacles[i];
                         (int x, int y) = HexGeometry.PixelToHex(path[obstacleForX.PathIndex].X, vertical: pointForY.Y);
                         int hexValue = EvalHex(ignore, ability, spell, x, y, moveValue: 0, hitWalls, friendly: true, unit, ignoreWall);
                         try
                         {
-                            RangedObstacle chanceObstacle = obstacles[i]!;
+                            RangedObstacle chanceObstacle = obstacles[i];
                             int weighted = TacticalArithmetic.Multiply(hexValue, right: chance, procedure: "TCAI.EvalPath") / 100;
                             int term = TacticalArithmetic.Multiply(weighted, right: chanceObstacle.Chance, procedure: "TCAI.EvalPath") / 100;
                             // 0x00414fae stores the wrapped sum in Total, then jno and @IntOver.
@@ -812,13 +812,13 @@ public sealed class BattleAI(EngineObject creator)
                         }
                         catch
                         {
-                            int obstacleChance = obstacles[i]!.Chance;
+                            int obstacleChance = obstacles[i].Chance;
                             int weighted = TacticalArithmetic.Multiply(hexValue / 100, right: chance, procedure: "TCAI.EvalPath") / 100;
                             int term = TacticalArithmetic.Multiply(obstacleChance, right: weighted, procedure: "TCAI.EvalPath");
                             TacticalArithmetic.AddTo(ref total, amount: term, procedure: "TCAI.EvalPath");
                         }
 
-                        chance = (100 - obstacles[i]!.Chance) * chance / 100;
+                        chance = (100 - obstacles[i].Chance) * chance / 100;
                     }
                 }
 
@@ -914,7 +914,7 @@ public sealed class BattleAI(EngineObject creator)
     }
 
     // AoWTC.pas:1149
-    public void CheckUnit(int targetX, int targetY, int hits, int hitPoints, CombatMoveControlSettings settings, TacticalBattleUnit unit, CombatObject target, DelphiList<CombatAbilityRef> abilities, object? wall)
+    public void CheckUnit(int targetX, int targetY, int hits, int hitPoints, CombatMoveControlSettings settings, TacticalBattleUnit unit, CombatObject target, List<CombatAbilityRef> abilities, object? wall)
     {
         MovePath movePath = [];
         MovePath basePath = [];
@@ -1063,7 +1063,7 @@ public sealed class BattleAI(EngineObject creator)
                 }
 
                 // Both reads of the list take the reference that the loop counts to.
-                ability = abilities[abilityIndex]!.Ability;
+                ability = abilities[abilityIndex].Ability;
                 spell = null;
                 targetX = originalX;
                 targetY = originalY;
@@ -1080,7 +1080,7 @@ public sealed class BattleAI(EngineObject creator)
                         {
                             if (target is not CombatWall || !Creator.Engine.CombatMap.Combat.CombatData.WallBreached)
                             {
-                                spell = abilities[abilityIndex]!.Spell;
+                                spell = abilities[abilityIndex].Spell;
                                 // AoWTC.pas:1234-1237 (int19h/aow#1). The AoWTCPCK.dpl jump table at 0x00415A09 includes Geyser and Cloud, not Blood and HailImpact.
                                 switch (TacticalTables.SpellTypes[SpellIdExtensions.ToOriginal(spell)])
                                 {
@@ -2092,7 +2092,7 @@ public sealed class BattleAI(EngineObject creator)
             BattleAIMove otherMove;
             TacticalBattleUnit unit;
             TacticalBattleUnit target;
-            DelphiList<CombatAbilityRef> abilities;
+            List<CombatAbilityRef> abilities;
             AbilityCombatInfo aiInfo = default;
             CityWall? cityWall;
             switch (_currentMove)
@@ -2351,7 +2351,7 @@ public sealed class BattleAI(EngineObject creator)
                                                         if (spellInfo.TargetTypes.Contains(CombatTargetTypes.Enemy))
                                                         {
                                                             // The lines below fill in the reference that this line adds.
-                                                            _ = abilities.Add(new CombatAbilityRef());
+                                                            abilities.Add(new CombatAbilityRef());
                                                             abilities[^1]!.Ability = AbilityId.FromInt32(abilitySlot);
                                                             abilities[^1]!.Spell = SpellId.FromOriginal(spellSlot);
                                                         }
@@ -2366,7 +2366,7 @@ public sealed class BattleAI(EngineObject creator)
                                                     if (aiInfo.TargetTypes.Contains(CombatTargetTypes.Enemy))
                                                     {
                                                         // The lines below fill in the reference that this line adds.
-                                                        _ = abilities.Add(new CombatAbilityRef());
+                                                        abilities.Add(new CombatAbilityRef());
                                                         abilities[^1]!.Ability = AbilityId.FromInt32(abilitySlot);
                                                     }
                                                 }
@@ -2435,7 +2435,7 @@ public sealed class BattleAI(EngineObject creator)
                                                         if (spellInfo.TargetTypes.Contains(CombatTargetTypes.Friend))
                                                         {
                                                             // The lines below fill in the reference that this line adds.
-                                                            _ = abilities.Add(new CombatAbilityRef());
+                                                            abilities.Add(new CombatAbilityRef());
                                                             abilities[^1]!.Ability = AbilityId.FromInt32(abilitySlot);
                                                             abilities[^1]!.Spell = SpellId.FromOriginal(spellSlot);
                                                         }
@@ -2450,7 +2450,7 @@ public sealed class BattleAI(EngineObject creator)
                                                     if (aiInfo.TargetTypes.Contains(CombatTargetTypes.Friend))
                                                     {
                                                         // The lines below fill in the reference that this line adds.
-                                                        _ = abilities.Add(new CombatAbilityRef());
+                                                        abilities.Add(new CombatAbilityRef());
                                                         abilities[^1]!.Ability = AbilityId.FromInt32(abilitySlot);
                                                     }
                                                 }
@@ -2601,7 +2601,7 @@ public sealed class BattleAI(EngineObject creator)
                                                         {
                                                             _flee = false;
                                                             // The lines below fill in the reference that this line adds.
-                                                            _ = abilities.Add(new CombatAbilityRef());
+                                                            abilities.Add(new CombatAbilityRef());
                                                             abilities[^1]!.Ability = AbilityId.FromInt32(abilitySlot);
                                                             abilities[^1]!.Spell = SpellId.FromOriginal(spellSlot);
                                                         }
@@ -2618,7 +2618,7 @@ public sealed class BattleAI(EngineObject creator)
                                                 {
                                                     _flee = false;
                                                     // The lines below fill in the reference that this line adds.
-                                                    _ = abilities.Add(new CombatAbilityRef());
+                                                    abilities.Add(new CombatAbilityRef());
                                                     abilities[^1]!.Ability = AbilityId.FromInt32(abilitySlot);
                                                 }
                                             }

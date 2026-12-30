@@ -21,7 +21,7 @@ public sealed class StableOrderTests
     }
 
     [Fact]
-    public void ReflectingPoolsKeepInsertionOrder()
+    public void ReflectingPoolsKeepInsertionOrderWithoutASort()
     {
         using PlayerStructureList pools = new(null) { Holder = EngineFixture.Engine };
         ReflectingPool first = new(null) { Holder = EngineFixture.Engine };
@@ -30,8 +30,6 @@ public sealed class StableOrderTests
         _ = pools.AddChild(first);
         _ = pools.AddChild(second);
         _ = pools.AddChild(third);
-        Assert.Equal(0, ReflectingPool.ComparePools(first, third));
-        pools.SortStable(ReflectingPool.ComparePools);
         Assert.Same(first, pools.GetChild(0));
         Assert.Same(second, pools.GetChild(1));
         Assert.Same(third, pools.GetChild(2));

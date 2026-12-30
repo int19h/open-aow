@@ -5,7 +5,6 @@ using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
 
 using Aow.Game.Magic.Abilities;
-using Aow.Rtl;
 using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.Magic.Spells;
@@ -140,7 +139,7 @@ public class CombatSpell : Spell
         if (CombatInfo.Radius > 1)
         {
             Battle combat = source.Combat;
-            DelphiList<CombatObject> targets = [];
+            List<CombatObject> targets = [];
             int distance = combat.RoundDistance;
             if (CombatInfo.Range == SpellCombatInfo.UnlimitedRange)
             {
@@ -175,7 +174,7 @@ public class CombatSpell : Spell
 
                 if (isAffected)
                 {
-                    _ = targets.Add(other);
+                    targets.Add(other);
                 }
             }
 
