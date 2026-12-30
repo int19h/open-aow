@@ -38,6 +38,10 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     // TCUnitHS.pas Show and ShowShadow. The medium ability range is a different 8.
     private const int CombatPictureRaise = 8;
 
+    // The move flag bounces through this many pictures. The index runs from 1 to the count, and the picture is that index plus 69.
+    // AoWTC.pas lines 3577 and 3581. A hex has six neighbours as well, and that count is HexGeometry.NeighborCount.
+    private const int MoveIndicatorPictureCount = 6;
+
     // Initialize sets it. A sprite that has no unit yet asks UnitOrNull.
     [AllowNull]
     public TacticalBattleUnit Unit { get; set; }
@@ -613,7 +617,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         Abilities.Clear();
         CombatAbilityCount = 0;
         GamePack gamePack = Engine.GamePack;
-        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(gamePack.AbilityControl.Abilities, first: 1, last: AbilityId.Values.DarkGift))
+        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(gamePack.AbilityControl.Abilities, first: 1, last: AbilityIdExtensions.LastOriginalAbility))
         {
             int slot = abilityRow.Slot;
             if (Unit.GetAbilityEnabled(AbilityId.FromInt32(slot)))

@@ -76,7 +76,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             PlaceAt(Find(map, name: "Elephant"), field: Neighbour(map, field: targetField, direction: 2));
             PlaceAt(striker, field: Neighbour(map, field: targetField, direction: 6));
             List<(string Name, AbilityId Ability, int Spell)> attacks = [];
-            for (int i = 0; i <= AbilityId.DarkGift.Value; i++)
+            for (int i = 0; i <= AbilityIdExtensions.LastOriginalAbility; i++)
             {
                 if (pack.AbilityControl.FindAbility(AbilityId.FromInt32(i)) is RangedAttackAbility ability && ability.BattleEffect is not BattleEffectType.None and not BattleEffectType.Touch)
                 {

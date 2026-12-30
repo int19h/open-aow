@@ -413,7 +413,7 @@ public partial class TacticalBattleUnitHexSprite
 
         if (_moveIndicator == 0)
         {
-            _moveIndicator = (PresentationRandom.Draw(HexGeometry.NeighborCount - 1) + 1).TruncateToInt16();
+            _moveIndicator = (PresentationRandom.Draw(MoveIndicatorPictureCount - 1) + 1).TruncateToInt16();
             _indicatorStep = 1;
         }
         else
@@ -425,7 +425,7 @@ public partial class TacticalBattleUnitHexSprite
             }
             else
             {
-                if (_moveIndicator == HexGeometry.NeighborCount)
+                if (_moveIndicator == MoveIndicatorPictureCount)
                 {
                     _indicatorStep = -1;
                 }

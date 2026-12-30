@@ -50,6 +50,10 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
     private const int ShockWaveBurstFrame = 150;
     private const int ShockWaveStopFrame = 230;
 
+    // The shock swarm stands on this many spokes. AoWTC.pas lines 5529, 5539, 5549 and 5559 write (I mod 6) * 60.
+    // A hex has six neighbours as well, and that count is HexGeometry.NeighborCount.
+    private const int ShockWaveSpokeCount = 6;
+
     // The beam travels for this many frames, sprays on impact, then lingers for the same length.
     // AoWTC.pas fxFrostBeam in NewFrame and ShowFrostBeam.
     private const int FrostBeamPhaseFrames = 1_000;
@@ -69,11 +73,17 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
 
     // Mind decay swarms, then comets strike, then the effect ends. AoWTC.pas fxMindDecay.
     private const int MindDecayCometFirstFrame = 50;
+
+    // The comet phase draws the swarm from index 0 through this index. AoWTC.pas line 5771.
+    // The comet starts at frame 50 as well, and that start is MindDecayCometFirstFrame.
+    private const int MindDecaySwarmLastIndex = 50;
     private const int MindDecayStrikeStopFrame = 85;
     private const int MindDecayCometLastFrame = 149;
     private const int MindDecayEndFrame = 200;
 
-    // The chain bolt plays its sound and reveals the hex at this path marker. AoWTC.pas fxChain.
+    // The chain bolt plays its sound and reveals the hex at this path marker. AoWTC.pas line 5853.
+    // The walker stores one less than the mark it read, so the countdown starts at this marker plus one and the first stored value is the marker.
+    // The case accepts a mark up through that same start. AoWTC.pas lines 5833 and 5837.
     private const int ChainStrikeMarker = 15;
 
     // Tremors shake until this frame, then the view returns. AoWTC.pas fxTremors.
@@ -739,7 +749,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         int random3 = PresentationRandom.Draw(10);
                                         Point3DList path26 = effect.Path;
                                         int sum27 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                        int product = TacticalArithmetic.Multiply(i % HexGeometry.NeighborCount, right: FullCircleDegrees / HexGeometry.NeighborCount, procedure: "TfxHS.NewFrame");
+                                        int product = TacticalArithmetic.Multiply(i % ShockWaveSpokeCount, right: FullCircleDegrees / ShockWaveSpokeCount, procedure: "TfxHS.NewFrame");
                                         int sum29 = TacticalArithmetic.Add(product, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum28 = TacticalArithmetic.Add(random3, right: Frame / 4, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeSwarmPath(sum27, radius: sum28, phase: sum29, angle: random, pathX.X, pathY.Y, direction: (SwarmDirection)random2, list: path26);
@@ -764,7 +774,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         Point3DList path27 = effect.Path;
                                         int difference49 = TacticalArithmetic.Subtract(ShockWavePhaseFrames * 2, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum30 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                        int product2 = TacticalArithmetic.Multiply(i % HexGeometry.NeighborCount, right: FullCircleDegrees / HexGeometry.NeighborCount, procedure: "TfxHS.NewFrame");
+                                        int product2 = TacticalArithmetic.Multiply(i % ShockWaveSpokeCount, right: FullCircleDegrees / ShockWaveSpokeCount, procedure: "TfxHS.NewFrame");
                                         int sum32 = TacticalArithmetic.Add(product2, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum31 = TacticalArithmetic.Add(random3, right: difference49 / 4, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeSwarmPath(sum30, radius: sum31, phase: sum32, angle: random, pathX.X, pathY.Y, direction: (SwarmDirection)random2, list: path27);
@@ -789,7 +799,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         Point3DList path28 = effect.Path;
                                         int difference50 = TacticalArithmetic.Subtract(Frame, right: ShockWavePhaseFrames * 2, procedure: "TfxHS.NewFrame");
                                         int sum33 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                        int product3 = TacticalArithmetic.Multiply(i % HexGeometry.NeighborCount, right: FullCircleDegrees / HexGeometry.NeighborCount, procedure: "TfxHS.NewFrame");
+                                        int product3 = TacticalArithmetic.Multiply(i % ShockWaveSpokeCount, right: FullCircleDegrees / ShockWaveSpokeCount, procedure: "TfxHS.NewFrame");
                                         int sum35 = TacticalArithmetic.Add(product3, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum34 = TacticalArithmetic.Add(random3, right: difference50 / 2, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeSwarmPath(sum33, radius: sum34, phase: sum35, angle: random, pathX.X, pathY.Y, direction: (SwarmDirection)random2, list: path28);
@@ -814,7 +824,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         Point3DList path29 = effect.Path;
                                         int difference51 = TacticalArithmetic.Subtract(ShockWavePhaseFrames * 4, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum36 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                        int product4 = TacticalArithmetic.Multiply(i % HexGeometry.NeighborCount, right: FullCircleDegrees / HexGeometry.NeighborCount, procedure: "TfxHS.NewFrame");
+                                        int product4 = TacticalArithmetic.Multiply(i % ShockWaveSpokeCount, right: FullCircleDegrees / ShockWaveSpokeCount, procedure: "TfxHS.NewFrame");
                                         int sum38 = TacticalArithmetic.Add(product4, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum37 = TacticalArithmetic.Add(random3, right: difference51 / 2, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeSwarmPath(sum36, radius: sum37, phase: sum38, angle: random, pathX.X, pathY.Y, direction: (SwarmDirection)random2, list: path29);
@@ -1263,7 +1273,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 if (Frame % 2 > 0)
                                 {
                                     i = 0;
-                                    for (; i <= MindDecayCometFirstFrame; i += 1)
+                                    for (; i <= MindDecaySwarmLastIndex; i += 1)
                                     {
                                         j = 0;
                                         int last = i / 25;
@@ -1443,12 +1453,12 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     case -1:
                                         int newPathCount = newPath.Count;
                                         int difference109 = TacticalArithmetic.Subtract(newPathCount, right: 1, procedure: "TfxHS.NewFrame");
-                                        newPath[difference109].Z = 16;
+                                        newPath[difference109].Z = ChainStrikeMarker + 1;
                                         int difference110 = TacticalArithmetic.Subtract(newPath.Count, right: 1, procedure: "TfxHS.NewFrame");
                                         Frame = difference110;
                                         k = 0;
                                         break;
-                                    case >= 2 and <= 16:
+                                    case >= 2 and <= ChainStrikeMarker + 1:
                                         int count8 = newPath.Count;
                                         int difference111 = TacticalArithmetic.Subtract(count8, right: 1, procedure: "TfxHS.NewFrame");
                                         int difference112 = TacticalArithmetic.Subtract(k, right: 1, procedure: "TfxHS.NewFrame");

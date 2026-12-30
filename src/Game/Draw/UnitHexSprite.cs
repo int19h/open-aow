@@ -264,9 +264,9 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     // UnitHS.PAS:195
     public override void MakeVisible(VisibilityList visibilityList)
     {
-        if ((Status & 1) == 0)
+        if ((Status & SpriteVisibleFlag) == 0)
         {
-            Status |= 1;
+            Status |= SpriteVisibleFlag;
             _ = visibilityList.AddSortChild(this, sortValue: _showPriority);
             // { Read Shadow directly. }
             if (_shadow is not null)

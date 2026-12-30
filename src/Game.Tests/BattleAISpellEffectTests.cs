@@ -264,7 +264,7 @@ public sealed class BattleAISpellEffectTests
         GamePack pack = engine.GamePack;
         using IDisposable packScope = EngineFixture.UsePack(pack);
 
-        ProbeAbility[] probeAbilities = new ProbeAbility[(AbilityId.DarkGift.Value + 1)];
+        ProbeAbility[] probeAbilities = new ProbeAbility[(AbilityIdExtensions.LastOriginalAbility + 1)];
         for (int abilityIndex = 0; abilityIndex < probeAbilities.Length; abilityIndex++)
         {
             probeAbilities[abilityIndex] = new ProbeAbility(null, holder: EngineFixture.Engine, abilityId: AbilityId.FromInt32(abilityIndex), battleEffect: pack.AbilityControl.FindAbility(AbilityId.FromInt32(abilityIndex))?.BattleEffect ?? BattleEffectType.None);
@@ -275,7 +275,7 @@ public sealed class BattleAISpellEffectTests
         BattleAI battleAI = new(EngineFixture.Engine);
         List<CombatAbilityRef> abilities = [];
 
-        for (int abilityIndex = 0; abilityIndex < (AbilityId.DarkGift.Value + 1); abilityIndex++)
+        for (int abilityIndex = 0; abilityIndex < (AbilityIdExtensions.LastOriginalAbility + 1); abilityIndex++)
         {
             AbilityId abilityId = AbilityId.FromInt32(abilityIndex);
             if (abilityId == AbilityId.SpellCasting)
