@@ -18,6 +18,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited name, spell ID, mana, sphere, level, type, sounds, images
 public class Crusade : Spell
 {
+    // GlobalSpells.pas:1377. The chance, out of a hundred, that the party is the large unit.
+    private const int LargePartyChance = 20;
+
     // GlobalSpells.pas:1302
     public Crusade(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Crusade)
     {
@@ -49,7 +52,7 @@ public class Crusade : Spell
             int unitIndex;
             ArmyHexSprite party;
             Unit newUnit;
-            if (strategicMap.Random(100) < 20)
+            if (strategicMap.Random(100) < LargePartyChance)
             {
                 party = new ArmyHexSprite(null) { Holder = CreationHolder() };
                 party.Army.SetPlayer(PlayerId.Independent);

@@ -12,6 +12,11 @@ namespace Aow.Game.Magic.Abilities;
 
 public class UnitEnchantmentAbility : AdjustableAbility
 {
+    // PassiveAb.pas:1198. Blessed, fury and dark gift start from this priority, then add the unit level.
+    protected const int CommonEnchantmentUpkeep = 200;
+
+    // PassiveAb.pas:1112. A leader shifts the upkeep priority by this much. Fury subtracts it and the others add it.
+    protected const int LeaderUpkeepAdjustment = 50;
 
     // AoWAb.PAS:601
     public UnitEnchantmentAbility(CustomNode? owner, EngineObject holder, AbilityId abilityId) : base(owner, holder: holder, abilityId: abilityId)

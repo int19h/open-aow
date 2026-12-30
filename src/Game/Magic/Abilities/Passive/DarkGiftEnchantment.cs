@@ -20,10 +20,10 @@ public class DarkGiftEnchantment : UnitEnchantmentAbility
             return 0;
         }
 
-        int result = troop.UnitLevel + 200;
+        int result = troop.UnitLevel + CommonEnchantmentUpkeep;
         if (troop is Leader)
         {
-            result += 50;
+            result += LeaderUpkeepAdjustment;
         }
 
         return result;

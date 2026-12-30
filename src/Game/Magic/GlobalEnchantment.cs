@@ -12,6 +12,10 @@ namespace Aow.Game.Magic;
 // (ID, status, mode, dispel mana, type, player, name, upkeep)
 public class GlobalEnchantment(CustomNode? owner) : EngineObject(owner)
 {
+    // GlobalEnchantmentSpells.pas:848. Harmony and hatred move relations for this many days, by this much each day.
+    internal const int RelationDriftDays = 10;
+    internal const int RelationPerDay = 4;
+
     public int EnchantmentId { get; set; }
 
     public GlobalEnchantmentStatuses EnchantmentStatus { get; private set; }

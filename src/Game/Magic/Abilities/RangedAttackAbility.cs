@@ -101,7 +101,7 @@ public class RangedAttackAbility : AdjustableAbility
     {
         // The prefetch that made the command set its target.
         CombatObject target = command.Target!;
-        int penalty = source.Combat.GetWallSituation(source, target) == WallSituation.Target ? 2 : 0;
+        int penalty = source.Combat.GetWallSituation(source, target) == WallSituation.Target ? AbilityRules.WallCover : 0;
 
         if (target.IsEnabled)
         {
@@ -142,7 +142,7 @@ public class RangedAttackAbility : AdjustableAbility
         int defense = defender.GetDefense();
         if (wallSituation == WallSituation.Target)
         {
-            defense += 2;
+            defense += AbilityRules.WallCover;
         }
 
         int hitPoints = defender.GetHitPoints();
@@ -184,7 +184,7 @@ public class RangedAttackAbility : AdjustableAbility
             int defense = defender.GetDefense();
             if (wallSituation == WallSituation.Target)
             {
-                defense += 2;
+                defense += AbilityRules.WallCover;
             }
 
             int hitPoints = defender.HitPoints;

@@ -19,6 +19,62 @@ namespace Aow.Game.Magic.Abilities;
 
 public static class AbilityRules
 {
+    // Combat.pas:1832. Grade is this origin minus two for each point of attack over defense.
+    private const int DamageGradeOrigin = 10;
+    private const int DamageGradeStep = 2;
+
+    // Combat.pas:1860. A roll of this face or higher deals the full damage. The miss faces stop at 1.
+    private const int DamageRollFaces = 20;
+    private const int DamageRollMissFace = 1;
+    private const int DamageRollFullFace = 18;
+
+    // Combat.pas:1845. The divisor of the negative-grade correction. The source writes 19, which is
+    // both one past the full-damage face and the last face of the roll.
+    private const int DamageCorrectionSpan = 19;
+    private const int DamageValueScale = 5;
+
+    // Combat.pas:1885. A target with no priority sorts far below a valued one.
+    private const int UnvaluedTargetPenalty = -99_999;
+
+    // AoWAb.PAS:5703. Gold for one road hex.
+    private const int RoadHexCost = 10;
+
+    // PlayerC.PAS:2136. Terrible, poor, ok and good are bands of this width. High is everything above the last band.
+    private const int MoraleBand = 20;
+
+    // PlayerC.PAS:2229. Tries to place a unit, reset after each success. The inner search is a different count.
+    private const int PlacementTries = 50;
+    private const int PlacementSearchCount = 20;
+
+    // PlayerC.PAS:2584. Added into the character index before the byte mask.
+    private const int EncodeKeyBias = 5;
+
+    // PlayerC.PAS:2574. Degrees in a half turn. The full circle lives in another assembly.
+    private const int HalfCircleDegrees = 180;
+
+    // Combat.pas:1930. Defense above this counts as this. It is not the hero stat ceiling.
+    private const int LimitedDefenseCap = 10;
+
+    // PlayerC.PAS:2031. Damage icons start at this combat image. The pixel offsets of that icon stay numbers.
+    private const int DamageIconOrigin = 10;
+
+    // PlayerC.PAS:2702. Time the battlefield scan may spend.
+    private const int BattleFieldScanTime = 50;
+
+    // AoWAb.PAS:4908. A wall adds this much defense. A shot at that wall loses the same amount of attack.
+    internal const int WallCover = 2;
+
+    // AoWAb.PAS:2574. Round attack and breath count at most this many extra targets, and divide that share by the same limit.
+    internal const int SplashTargetLimit = 3;
+
+    // AoWAb.PAS:3183. Touch abilities scale offensive strength by this tenth.
+    internal const double OffensiveStrengthTenth = 0.1;
+
+    // AoWAb.PAS:3183. Command, entangle and invoke death weigh the attack by this many of those tenths.
+    internal const int ControlStrengthTenths = 5;
+
+    // AoWAb.PAS:5393. Damage value of one hit point when command or possess takes the defender, before the chance.
+    internal const int TakenHitValue = 200;
 
     internal static DamageTypes AllDamageTypesForWallImmunity { get; } = DamageTypes.Fire | DamageTypes.Cold | DamageTypes.Lightning | DamageTypes.Magic | DamageTypes.Poison | DamageTypes.Death | DamageTypes.Holy | DamageTypes.Physical | DamageTypes.Wall | DamageTypes.NonSpecific;
 
@@ -52,8 +108,8 @@ public static class AbilityRules
         int result;
         if (damage > 0)
         {
-            int threshold = 10 - (attackDefense * 2);
-            if (threshold > 18)
+            int threshold = DamageGradeOrigin - (attackDefense * DamageGradeStep);
+            if (threshold > DamageRollFullFace)
             {
                 result = damage;
             }
@@ -61,7 +117,7 @@ public static class AbilityRules
             {
                 if (threshold >= 0)
                 {
-                    result = ((((damage - 1) * (18 - threshold)) + 1) >>> 1) + damage + (18 - threshold);
+                    result = ((((damage - 1) * (DamageRollFullFace - threshold)) + 1) >>> 1) + damage + (DamageRollFullFace - threshold);
                     if (threshold != 0)
                     {
                         result += 1;
@@ -69,15 +125,15 @@ public static class AbilityRules
                 }
                 else
                 {
-                    result = damage + 1 + (18 - threshold) + ((((damage - 1) * (18 - threshold)) + 1) >>> 1);
+                    result = damage + 1 + (DamageRollFullFace - threshold) + ((((damage - 1) * (DamageRollFullFace - threshold)) + 1) >>> 1);
                     threshold = -threshold;
-                    int correction = ((((damage - 1) * threshold * threshold) + threshold + 19) / (threshold + 19)) >>> 1;
+                    int correction = ((((damage - 1) * threshold * threshold) + threshold + DamageCorrectionSpan) / (threshold + DamageCorrectionSpan)) >>> 1;
                     threshold = correction + threshold + 1;
                     result -= threshold;
                 }
             }
 
-            result *= 5;
+            result *= DamageValueScale;
         }
         else
         {
@@ -91,22 +147,22 @@ public static class AbilityRules
     {
         if (damage > 0)
         {
-            int roll = engine.Random.Next(20);
-            if (roll <= 1)
+            int roll = engine.Random.Next(DamageRollFaces);
+            if (roll <= DamageRollMissFace)
             {
                 return 0;
             }
             else
             {
-                if (roll >= 18)
+                if (roll >= DamageRollFullFace)
                 {
                     return damage;
                 }
                 else
                 {
-                    attackDefense = 10 - (attackDefense * 2);
-                    return roll >= attackDefense && attackDefense < 18
-                        ? ((((damage - 1) * (roll - attackDefense)) + ((18 - attackDefense) >>> 1)) / (18 - attackDefense)) + 1
+                    attackDefense = DamageGradeOrigin - (attackDefense * DamageGradeStep);
+                    return roll >= attackDefense && attackDefense < DamageRollFullFace
+                        ? ((((damage - 1) * (roll - attackDefense)) + ((DamageRollFullFace - attackDefense) >>> 1)) / (DamageRollFullFace - attackDefense)) + 1
                         : 0;
                 }
             }
@@ -134,7 +190,7 @@ public static class AbilityRules
         }
         else
         {
-            return sourceDamageValue + -99_999 - (source.GetTargetPriority() * targetDamageValue);
+            return sourceDamageValue + UnvaluedTargetPenalty - (source.GetTargetPriority() * targetDamageValue);
         }
 
         return result;
@@ -192,7 +248,7 @@ public static class AbilityRules
                 MapField field = engine.StrategicMap.MapContainer.GetFieldMapCoordinate(step.Location);
                 if (CanConstructRoad(player, field))
                 {
-                    result += 10;
+                    result += RoadHexCost;
                 }
             }
         }
@@ -216,7 +272,7 @@ public static class AbilityRules
     {
         if (damageType != DamageType.NonSpecific)
         {
-            ImageDraw.Required(engine.GamePack.CombatImages, index: (int)damageType + 10).Show(x + 15, y + 10, lockedSurface: surface);
+            ImageDraw.Required(engine.GamePack.CombatImages, index: (int)damageType + DamageIconOrigin).Show(x + 15, y + 10, lockedSurface: surface);
             engine.CombatFont.Color = damageType is (>= DamageType.Cold and <= DamageType.Magic) or DamageType.Holy
                 ? Color.Black
                 : Color.White;
@@ -227,13 +283,13 @@ public static class AbilityRules
 
     internal static Troop.Morale MoraleValueToMorale(int moraleValue)
     {
-        if (moraleValue <= 20)
+        if (moraleValue <= MoraleBand)
         {
             return Troop.Morale.Terrible;
         }
         else
         {
-            if (moraleValue > 80)
+            if (moraleValue > MoraleBand * 4)
             {
                 return Troop.Morale.High;
             }
@@ -241,11 +297,11 @@ public static class AbilityRules
             {
                 switch (moraleValue)
                 {
-                    case >= 21 and <= 40:
+                    case >= MoraleBand + 1 and <= MoraleBand * 2:
                         return Troop.Morale.Poor;
-                    case >= 41 and <= 60:
+                    case >= (MoraleBand * 2) + 1 and <= MoraleBand * 3:
                         return Troop.Morale.Ok;
-                    case >= 61 and <= 80:
+                    case >= (MoraleBand * 3) + 1 and <= MoraleBand * 4:
                         return Troop.Morale.Good;
                     default:
                         // { Original leaks the exception without raising it. }
@@ -263,7 +319,7 @@ public static class AbilityRules
         int result = 0;
         if (unitIndexes.Count != 0)
         {
-            int tries = 50;
+            int tries = PlacementTries;
             while (result < budget && tries != 0)
             {
                 tries -= 1;
@@ -271,7 +327,7 @@ public static class AbilityRules
                 if (index != -1 && types.Contains(engine.GamePack.UnitResources[index].UnitType.ToFlag()) && engine.GamePack.UnitResources[index].GetObtainValue() + result > budget && engine.GamePack.UnitResources[index].Level <= level)
                 {
                     int bestIndex = index;
-                    int attemptsLeft = 20;
+                    int attemptsLeft = PlacementSearchCount;
                     int bestDifference = Math.Abs(engine.GamePack.UnitResources[index].GetObtainValue() - (budget - result));
                     do
                     {
@@ -299,7 +355,7 @@ public static class AbilityRules
                     if (unit.Place(x, y, mapLevel, player, mode: UnitPlaceModes.None) is not null)
                     {
                         result += unit.GetObtainValue();
-                        tries = 50;
+                        tries = PlacementTries;
                         unit.EndCreationHold();
                     }
                     else
@@ -383,7 +439,7 @@ public static class AbilityRules
 
     internal static PixelPoint PolarToCartesian(int degrees, int radius)
     {
-        float radians = (float)((double)(degrees * Math.PI) / 180);
+        float radians = (float)((double)(degrees * Math.PI) / HalfCircleDegrees);
         return new PixelPoint(Round((double)Math.Cos(radians) * radius), Round((double)Math.Sin(radians) * radius));
     }
 
@@ -392,7 +448,7 @@ public static class AbilityRules
         string result = "";
         for (int characterNumber = 1; characterNumber <= text.Length; characterNumber++)
         {
-            result += Cp1252.Text((byte)(Cp1252.Byte(text[characterNumber - 1]) ^ (text.Length + characterNumber + 5).TruncateToByte()));
+            result += Cp1252.Text((byte)(Cp1252.Byte(text[characterNumber - 1]) ^ (text.Length + characterNumber + EncodeKeyBias).TruncateToByte()));
         }
 
         return result;
@@ -504,7 +560,7 @@ public static class AbilityRules
 
             units?.Dispose();
 
-            engine.StrategicMap.AIExecutor.UseProcessTime(50);
+            engine.StrategicMap.AIExecutor.UseProcessTime(BattleFieldScanTime);
         }
         else
         {
@@ -536,9 +592,9 @@ public static class AbilityRules
 
     internal static int LimitedDamage(int attack, int defense, int damage)
     {
-        if (defense > 10)
+        if (defense > LimitedDefenseCap)
         {
-            defense = 10;
+            defense = LimitedDefenseCap;
         }
 
         return attack * defense * damage / 2;

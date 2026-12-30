@@ -3,7 +3,7 @@ using Aow.Engine.Nodes;
 
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
-
+using Aow.Game.Session;
 using Aow.Game.Units;
 
 using static Aow.Rtl.DelphiRounding;
@@ -12,6 +12,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class InvokeDeathAbility : TouchAbility
 {
+    // AoWAb.PAS:3642. The touch attack, also the first factor of the offensive strength.
+    private const int InvokeDeathTouchAttack = 6;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
 
     // AoWAb.PAS:3437
@@ -78,7 +81,7 @@ public class InvokeDeathAbility : TouchAbility
 
     // AoWAb.PAS:3456
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * 6 * 5 * 0.1), DamageTypes: DamageTypes.Death) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * InvokeDeathTouchAttack * AbilityRules.ControlStrengthTenths * AbilityRules.OffensiveStrengthTenth), DamageTypes: DamageTypes.Death) : strength;
 
     // AoWAb.PAS:3502
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
@@ -106,14 +109,14 @@ public class InvokeDeathAbility : TouchAbility
         => new(TargetTypes: CombatTargetTypes.Enemy, Attack: (sbyte)GetTouchAttack(1), Damage: AbilityCombatInfo.None, DamageTypes: DamageTypes.Death, RepeatCount: 1);
 
     // AoWAb.PAS:3452
-    public override int GetTouchAttack(int level) => 6;
+    public override int GetTouchAttack(int level) => InvokeDeathTouchAttack;
 
     // AoWAb.PAS:3561
     public override bool CanTouch(CombatObject source, CombatObject target)
     {
         bool result = base.CanTouch(source, target);
         return result
-            ? target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && targetUnit.Troop.GetRace() != 11 && !targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated)
+            ? target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && targetUnit.Troop.GetRace() != RaceNumber.Undead && !targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated)
             : result;
     }
 
@@ -124,7 +127,7 @@ public class InvokeDeathAbility : TouchAbility
         if (result)
         {
             UnitType unitType = target.UnitType;
-            return unitType is UnitType.Humanoid or UnitType.Creature && target.GetRace() != 11 && !target.GetAbilityEnabled(AbilityId.Animated);
+            return unitType is UnitType.Humanoid or UnitType.Creature && target.GetRace() != RaceNumber.Undead && !target.GetAbilityEnabled(AbilityId.Animated);
         }
 
         return result;

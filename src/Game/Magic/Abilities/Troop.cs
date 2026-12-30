@@ -31,6 +31,54 @@ namespace Aow.Game.Magic.Abilities;
 // FUnitID. FGroupID. FGroup: TAIGroup. FUnitStatus
 public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopOwner>, IMasteryWatcher
 {
+    // Unit.PAS:1378. The share of hits a living troop regains on its own turn.
+    private const double NaturalHealFraction = 0.1;
+
+    // Unit.PAS:1861. The gold a troop offers to change sides.
+    private const double JoinValueFraction = 0.75;
+
+    // Unit.PAS:164. The share of obtain value a partial wound is worth.
+    private const double DamageObtainFraction = 0.75;
+
+    // Unit.PAS:329. A bard in the army, and the drop for a hostile or wary companion.
+    private const int BardMoraleBonus = 30;
+    private const int HostileCompanyPenalty = 10;
+
+    // Unit.PAS:334. The stored morale stays inside these bounds. The relation morale above is a different cap.
+    private const int MoraleValueMaximum = 125;
+    private const int MoraleValueMinimum = -25;
+
+    // Unit.PAS:288. Relation morale, before the army adjusts it, stays in 0 to this.
+    private const int RelationMoraleMaximum = 100;
+
+    // Unit.PAS:609. Added to defense, resistance and hits so a zero stat still has weight.
+    private const int DefensiveStrengthBias = 10;
+
+    // Unit.PAS:662. Added to an offensive score before it is weighed by defensive strength.
+    private const int OffensiveStrengthBias = 10;
+
+    // Unit.PAS:937. Enchanted roads write this cost, and haste and a friendly air mastery do not go below it.
+    private const int CheapMoveCost = 2;
+
+    // Unit.PAS:978. Slow adds this many move points. It is not the cheap-move floor.
+    private const int SlowMovePenalty = 2;
+
+    // Unit.PAS:1409. Vision with no levels, plus this many hexes for each level.
+    private const int VisionRangeBase = 4;
+    private const int VisionRangePerLevel = 2;
+
+    // Unit.PAS:1323 and Unit.PAS:1344. The attack of each mastery roll, before resistance.
+    private const int LifeMasteryFearAttack = 4;
+    private const int DeathMasteryCurseAttack = 6;
+
+    // Unit.PAS:1681. The attack of a damage effect, before resistance. Each type has its own.
+    private const int FireEffectAttack = 4;
+    private const int LightningEffectAttack = 6;
+    private const int PoisonEffectAttack = 3;
+    private const int DeathEffectAttack = 4;
+    private const int HolyEffectAttack = 3;
+    private const int ColdEffectAttack = 2;
+
     [SuppressMessage("Style", "IDE0290", Justification = "Hero.cs:746 and Hero.cs:759 read UnitId from CanActivate and Activate while an owner AddChild runs during the base constructor. Delphi sees 0, and FindId looks up that id. The constructor then stores -1.")]
     public Troop(CustomNode? owner) : base(owner)
     {
@@ -472,7 +520,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
     public int MoraleValue { get; set; }
 
-    private readonly byte[] _offensiveStrength = new byte[10];
+    private readonly byte[] _offensiveStrength = new byte[(int)DamageType.NonSpecific + 1];
 
     public int MaxOffensiveStrength { get; private set; }
 
@@ -963,7 +1011,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 int heal;
                 if (!GetAbilityEnabled(AbilityId.Regeneration))
                 {
-                    heal = Round(Hits * 0.1).TruncateToSByte();
+                    heal = Round(Hits * NaturalHealFraction).TruncateToSByte();
                     if (heal == 0)
                     {
                         heal = 1;
@@ -1117,9 +1165,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 morale = 0;
             }
 
-            if (morale > 100)
+            if (morale > RelationMoraleMaximum)
             {
-                morale = 100;
+                morale = RelationMoraleMaximum;
             }
         }
         else
@@ -1325,7 +1373,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public virtual int JoinAmount(PlayerId? player)
     {
         AIGroup? group = Group;
-        return group is not null && group.GroupClass.Behavior == GroupBehavior.Refuge ? 0 : Round(GetObtainValue() * 0.75);
+        return group is not null && group.GroupClass.Behavior == GroupBehavior.Refuge ? 0 : Round(GetObtainValue() * JoinValueFraction);
     }
 
     // Unit.PAS:1843
@@ -1440,7 +1488,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         }
 
         int obtainValue = damageValue > 0 && GetHitPoints() > 0
-            ? maxDamage > damageValue ? Round(GetObtainValue() * ((double)(damageValue * 0.75) / maxDamage)) : GetObtainValue()
+            ? maxDamage > damageValue ? Round(GetObtainValue() * ((double)(damageValue * DamageObtainFraction) / maxDamage)) : GetObtainValue()
             : 0;
         return (damageValue, obtainValue);
     }
@@ -1511,19 +1559,19 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 Troop troop = OwnerUnits[i];
                 if (troop.GetAbilityEnabled(AbilityId.BardsSkills) && troop != this)
                 {
-                    value += 30;
+                    value += BardMoraleBonus;
                 }
                 else
                 {
                     if (UnitRelation(troop) is Status.Hostile or Status.Wary)
                     {
-                        value -= 10;
+                        value -= HostileCompanyPenalty;
                     }
                 }
             }
         }
 
-        MoraleValue = value > 125 ? 125 : value < -25 ? -25 : value.TruncateToSByte();
+        MoraleValue = value > MoraleValueMaximum ? MoraleValueMaximum : value < MoraleValueMinimum ? MoraleValueMinimum : value.TruncateToSByte();
 
         return MoraleValue;
     }
@@ -1534,7 +1582,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:358
     public void UpdateEnchanted()
     {
-        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Enchantment];
         // The type list holds registered abilities only.
         bool enchanted = list.FindLastIndex(ability => GetAbilityEnabled(ability.AbilityId)) != -1;
 
@@ -1548,7 +1596,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         ThrowIfDisposed();
         using OperationPin pin = PinOperation();
-        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Enchantment];
         for (int i = list.Count - 1; i >= 0; i--)
         {
             Ability? ability = list[i];
@@ -1572,7 +1620,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:403
     public void RegisterEnchantments()
     {
-        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Enchantment];
         for (int i = list.Count - 1; i >= 0; i--)
         {
             Ability? ability = list[i];
@@ -1589,7 +1637,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
     private void DetachEnchantmentsFromSource()
     {
-        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Enchantment];
         for (int i = list.Count - 1; i >= 0; i--)
         {
             Ability? ability = list[i];
@@ -1604,7 +1652,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:424
     public void UnregisterEnchantments()
     {
-        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Enchantment];
         for (int i = list.Count - 1; i >= 0; i--)
         {
             Ability? ability = list[i];
@@ -1637,7 +1685,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:463
     public bool CanDispelEnchantment(PlayerId? player)
     {
-        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Enchantment];
         // The type list holds registered abilities only.
         return list.FindLastIndex(ability => AbilityToEnchantment(ability.AbilityId) is UnitEnchantment enchantment && PlayerIdExtensions.ToOriginal(player) != enchantment.Source) != -1;
     }
@@ -1645,7 +1693,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:481
     public void ListEnchantments(CustomNode list)
     {
-        List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Enchantment];
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
             UnitEnchantment? enchantment = AbilityToEnchantment(abilities[i].AbilityId);
@@ -1659,7 +1707,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:620
     public void UpdateDefensiveStrength()
     {
-        DefensiveStrength = (GetDefense() + 10 + GetResistance()) * (GetHitPoints() + 10);
+        DefensiveStrength = (GetDefense() + DefensiveStrengthBias + GetResistance()) * (GetHitPoints() + DefensiveStrengthBias);
         if (DefensiveStrength < 0)
         {
             DefensiveStrength = 1;
@@ -1677,7 +1725,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         }
 
         int result = _offensiveStrength[(int)damageType];
-        return result != 0 ? (result + 10) * DefensiveStrength : result;
+        return result != 0 ? (result + OffensiveStrengthBias) * DefensiveStrength : result;
     }
 
     // Unit.PAS:664
@@ -1707,12 +1755,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
             if (result != 0)
             {
-                return (result + 10) * DefensiveStrength;
+                return (result + OffensiveStrengthBias) * DefensiveStrength;
             }
         }
         else
         {
-            return MaxOffensiveStrength != 0 ? (MaxOffensiveStrength + 10) * DefensiveStrength : 0;
+            return MaxOffensiveStrength != 0 ? (MaxOffensiveStrength + OffensiveStrengthBias) * DefensiveStrength : 0;
         }
 
         return result;
@@ -1797,11 +1845,11 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         {
             if (strategicMap.Players[Player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EnchantedRoads))
             {
-                for (int terrain = 0; terrain <= 15; terrain++)
+                for (int terrain = 0; terrain <= (int)TerrainType.Border; terrain++)
                 {
-                    if (table[terrain][4 - MovementTables.FirstOverlay] != World.Movement.MovePoints.Impassable)
+                    if (table[terrain][(int)OverlayType.Road - MovementTables.FirstOverlay] != World.Movement.MovePoints.Impassable)
                     {
-                        table[terrain][4 - MovementTables.FirstOverlay] = 2;
+                        table[terrain][(int)OverlayType.Road - MovementTables.FirstOverlay] = CheapMoveCost;
                     }
                 }
             }
@@ -1812,12 +1860,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 bool slower = strategicMap.Players[Player].MagicControl.EnemyEnchantments.Contains(PlayerEnchantmentTypes.AirMastery);
                 if (faster && !slower)
                 {
-                    for (int overlay = -1; overlay <= 11; overlay++)
+                    for (int overlay = -1; overlay <= OverlayType.StoredMaximum; overlay++)
                     {
-                        for (int terrain = 0; terrain <= 15; terrain++)
+                        for (int terrain = 0; terrain <= (int)TerrainType.Border; terrain++)
                         {
                             int value = table[terrain][overlay - MovementTables.FirstOverlay];
-                            if (value > 2)
+                            if (value > CheapMoveCost)
                             {
                                 table[terrain][overlay - MovementTables.FirstOverlay] = (sbyte)((value + 1) >>> 1);
                             }
@@ -1828,9 +1876,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 {
                     if (!faster && slower)
                     {
-                        for (int overlay = -1; overlay <= 11; overlay++)
+                        for (int overlay = -1; overlay <= OverlayType.StoredMaximum; overlay++)
                         {
-                            for (int terrain = 0; terrain <= 15; terrain++)
+                            for (int terrain = 0; terrain <= (int)TerrainType.Border; terrain++)
                             {
                                 if (table[terrain][overlay - MovementTables.FirstOverlay] >= 1)
                                 {
@@ -1845,18 +1893,18 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             int points;
             if (GetAbilityEnabled(AbilityId.Haste))
             {
-                for (int overlay = -1; overlay <= 11; overlay++)
+                for (int overlay = -1; overlay <= OverlayType.StoredMaximum; overlay++)
                 {
-                    for (int terrain = 0; terrain <= 15; terrain++)
+                    for (int terrain = 0; terrain <= (int)TerrainType.Border; terrain++)
                     {
                         points = table[terrain][overlay - MovementTables.FirstOverlay];
-                        if (points > 2)
+                        if (points > CheapMoveCost)
                         {
                             points -= 1;
                             // { Original retains this redundant lower bound after Points > 2. }
-                            if (points < 2)
+                            if (points < CheapMoveCost)
                             {
-                                points = 2;
+                                points = CheapMoveCost;
                             }
                         }
 
@@ -1867,14 +1915,14 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
             if (GetAbilityEnabled(AbilityId.Slow))
             {
-                for (int overlay = -1; overlay <= 11; overlay++)
+                for (int overlay = -1; overlay <= OverlayType.StoredMaximum; overlay++)
                 {
-                    for (int terrain = 0; terrain <= 15; terrain++)
+                    for (int terrain = 0; terrain <= (int)TerrainType.Border; terrain++)
                     {
                         points = table[terrain][overlay - MovementTables.FirstOverlay];
                         if (points > 0)
                         {
-                            table[terrain][overlay - MovementTables.FirstOverlay] = (sbyte)(points + 2);
+                            table[terrain][overlay - MovementTables.FirstOverlay] = (sbyte)(points + SlowMovePenalty);
                         }
                     }
                 }
@@ -2018,18 +2066,18 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 // { Original terrain branches overwrite the underground concealment result. }
                 switch ((short)field.TerrainNumber)
                 {
-                    case 1:
+                    case (short)TerrainType.Grass:
                         return GetAbilityEnabled(AbilityId.GrassConcealment);
-                    case 3:
+                    case (short)TerrainType.Snow:
                         return GetAbilityEnabled(AbilityId.SnowConcealment);
-                    case 2:
+                    case (short)TerrainType.Desert:
                         return GetAbilityEnabled(AbilityId.DesertConcealment);
-                    case 5:
+                    case (short)TerrainType.Wasteland:
                         return GetAbilityEnabled(AbilityId.WastelandConcealment);
-                    case 0:
-                    case 10:
+                    case (short)TerrainType.Water:
+                    case (short)TerrainType.UndergroundWater:
                         return GetAbilityEnabled(AbilityId.WaterConcealment);
-                    case 4:
+                    case (short)TerrainType.Steppe:
                         return GetAbilityEnabled(AbilityId.SteppeConcealment);
                     default:
                         break;
@@ -2237,7 +2285,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             condition = alignment is Alignment.Evil or Alignment.PureEvil;
         }
 
-        if (condition && !GetAbilityEnabled(AbilityId.Fearless) && !GetAbilityEnabled(AbilityId.Leadership) && HitChance.HitRole(4 - GetResistance(), engine: Engine))
+        if (condition && !GetAbilityEnabled(AbilityId.Fearless) && !GetAbilityEnabled(AbilityId.Leadership) && HitChance.HitRole(LifeMasteryFearAttack - GetResistance(), engine: Engine))
         {
             if (ExpandAbility(AbilityId.HolyFear))
             {
@@ -2276,7 +2324,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             condition = alignment is Alignment.PureGood or Alignment.Good;
         }
 
-        if (condition && HitChance.HitRole(6 - GetResistance(), engine: Engine))
+        if (condition && HitChance.HitRole(DeathMasteryCurseAttack - GetResistance(), engine: Engine))
         {
             if (ExpandAbility(AbilityId.Cursed))
             {
@@ -2309,7 +2357,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     public int VisibilityRange()
     {
         int level = GetAbilityLevel(AbilityId.Vision);
-        int result = level != 0 ? (level * 2) + 4 : 4;
+        int result = level != 0 ? (level * VisionRangePerLevel) + VisionRangeBase : VisionRangeBase;
 
         MapCoordinate location = Location;
         _ = location.X;
@@ -2520,7 +2568,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Fire) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(4 - effectiveResistance, engine: Engine))
+                if (HitChance.HitRole(FireEffectAttack - effectiveResistance, engine: Engine))
                 {
                     result |= DamageTypes.Fire;
                 }
@@ -2530,7 +2578,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Lightning) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(6 - effectiveResistance, engine: Engine))
+                if (HitChance.HitRole(LightningEffectAttack - effectiveResistance, engine: Engine))
                 {
                     result |= DamageTypes.Lightning;
                 }
@@ -2540,7 +2588,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Poison) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(3 - effectiveResistance, engine: Engine))
+                if (HitChance.HitRole(PoisonEffectAttack - effectiveResistance, engine: Engine))
                 {
                     result |= DamageTypes.Poison;
                 }
@@ -2550,7 +2598,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Death) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(4 - effectiveResistance, engine: Engine))
+                if (HitChance.HitRole(DeathEffectAttack - effectiveResistance, engine: Engine))
                 {
                     result |= DamageTypes.Death;
                 }
@@ -2560,7 +2608,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Holy) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(3 - effectiveResistance, engine: Engine) && UnitType != UnitType.Machine)
+                if (HitChance.HitRole(HolyEffectAttack - effectiveResistance, engine: Engine) && UnitType != UnitType.Machine)
                 {
                     result |= DamageTypes.Holy;
                 }
@@ -2570,7 +2618,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             {
                 effectiveResistance = protection.Contains(DamageTypes.Cold) ? resistance + 2 : GetResistance();
 
-                if (HitChance.HitRole(2 - effectiveResistance, engine: Engine))
+                if (HitChance.HitRole(ColdEffectAttack - effectiveResistance, engine: Engine))
                 {
                     result |= DamageTypes.Cold;
                 }

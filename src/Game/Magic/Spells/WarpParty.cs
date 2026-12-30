@@ -14,6 +14,12 @@ namespace Aow.Game.Magic.Spells;
 // inherited name, ID, mana, sphere, level, spell type
 public class WarpParty : Spell
 {
+    // GlobalSpells.pas:690. The same layer is searched out to this radius. Another layer stops sooner.
+    private const int SameLayerWarpRadius = 20;
+
+    // GlobalSpells.pas:704.
+    private const int OtherLayerWarpRadius = 10;
+
     // GlobalSpells.pas:632
     public WarpParty(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.WarpParty)
     {
@@ -75,7 +81,7 @@ public class WarpParty : Spell
         StrategicMap strategicMap = Engine.StrategicMap;
         MapLevel level = strategicMap.MapContainer.MapLevels[armyHexSprite.HexLevel];
         MapField field;
-        while (walk.Radius < 20)
+        while (walk.Radius < SameLayerWarpRadius)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
@@ -97,7 +103,7 @@ public class WarpParty : Spell
                 int armyHexY = armyHexSprite.HexY;
                 int armyHexX = armyHexSprite.HexX;
                 walk = new(armyHexX, armyHexY, radius: 0);
-                while (walk.Radius < 10)
+                while (walk.Radius < OtherLayerWarpRadius)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                     {

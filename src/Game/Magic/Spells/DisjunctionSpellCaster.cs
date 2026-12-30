@@ -13,6 +13,11 @@ namespace Aow.Game.Magic.Spells;
 // enchantment, dispel chance. inherited spell ID, source unit, references
 public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
 {
+    // GlobalSpells.pas:846. The window will not set a chance above this.
+    private const int DispelChanceCeiling = 75;
+
+    // GlobalSpells.pas:805. Each point of the chance takes this share of the enchantment's dispel mana.
+    private const double DispelManaChanceFactor = 0.02;
 
     public override SpellCasterView InputView => SpellCasterView.Disjunction;
 
@@ -33,9 +38,9 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
                 field = 1;
             }
 
-            if (field > 75)
+            if (field > DispelChanceCeiling)
             {
-                field = 75;
+                field = DispelChanceCeiling;
             }
         }
     } = 50;
@@ -117,11 +122,11 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
     public int? GetMana()
     {
         GlobalEnchantment? enchantment = SelectedEnchantment();
-        return enchantment is not null ? Round((double)(enchantment.DispelMana * 0.02) * DispelChance) : null;
+        return enchantment is not null ? Round((double)(enchantment.DispelMana * DispelManaChanceFactor) * DispelChance) : null;
     }
 
     // GlobalSpells.pas:846
-    public int DispelChanceMax => 75;
+    public int DispelChanceMax => DispelChanceCeiling;
 
     // GlobalSpells.pas:851
     public bool HasEnoughMana()

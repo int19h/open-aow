@@ -161,7 +161,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
                 if (overlay > 0)
                 {
                     mapField = mapLevel.GetField(x, y);
-                    if ((byte)overlay is 4 or 5)
+                    if (overlay is (sbyte)OverlayType.Road or (sbyte)OverlayType.Bridge)
                     {
                         _ = Engine.GamePack.RoadControl.Place(Engine.StrategicMap.MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: mapField.TryGetTerrain());
                     }

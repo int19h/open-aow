@@ -6,6 +6,7 @@ using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
 
+using Aow.Game.Session;
 using Aow.Game.Units;
 
 using static Aow.Rtl.DelphiRounding;
@@ -14,6 +15,18 @@ namespace Aow.Game.Magic.Abilities;
 
 public class TurnUndeadAbility : TouchAbility
 {
+    // AoWAb.PAS:3204. The ability stops at this level. The expand cost below that level is flat.
+    private const int MaximumLevel = 4;
+    private const int ExpandCostBelowMaximum = 5;
+
+    // AoWAb.PAS:3213.
+    private const int SkillPointsPerLevel = 5;
+
+    // AoWAb.PAS:3168. Offensive strength counts at most this much of the level's damage.
+    // The attack factor is the rest of that product. The tenth is AbilityRules.OffensiveStrengthTenth.
+    private const int StrengthDamageCap = 5;
+    private const int StrengthAttackFactor = 4;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
 
     // AoWAb.PAS:3121
@@ -45,7 +58,7 @@ public class TurnUndeadAbility : TouchAbility
     public override int GetSkillPoints(AbilityOwner owner)
     {
         int result = GetLevel(owner);
-        return result * 5;
+        return result * SkillPointsPerLevel;
     }
 
     // AoWAb.PAS:3374
@@ -69,13 +82,13 @@ public class TurnUndeadAbility : TouchAbility
     }
 
     // AoWAb.PAS:3204
-    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < 4;
+    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < MaximumLevel;
 
     // AoWAb.PAS:3199
     public override int ExpandCost(AbilityOwner owner)
     {
         int result = GetLevel(owner);
-        return result < 4 ? 5 : 0;
+        return result < MaximumLevel ? ExpandCostBelowMaximum : 0;
     }
 
     // AoWAb.PAS:3195
@@ -100,7 +113,7 @@ public class TurnUndeadAbility : TouchAbility
         }
         else
         {
-            if (data.Level != 4)
+            if (data.Level != MaximumLevel)
             {
                 result = true;
                 data.Level = (byte)(data.Level + 1);
@@ -176,13 +189,13 @@ public class TurnUndeadAbility : TouchAbility
         if (owner is Troop troop)
         {
             int damage = GetTurnUndeadDamage(GetLevel(troop));
-            if (damage > 5)
+            if (damage > StrengthDamageCap)
             {
-                damage = 5;
+                damage = StrengthDamageCap;
             }
 
             // { Original reports death damage here, although the attack deals holy damage. }
-            return new OffensiveStrength(Round(troop.GetAttack() * 4 * damage * 0.1), DamageTypes: DamageTypes.Death);
+            return new OffensiveStrength(Round(troop.GetAttack() * StrengthAttackFactor * damage * AbilityRules.OffensiveStrengthTenth), DamageTypes: DamageTypes.Death);
         }
 
         return strength;
@@ -243,7 +256,7 @@ public class TurnUndeadAbility : TouchAbility
     {
         bool result = base.CanTouch(source, target);
         return result
-            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == 11 || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
+            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == RaceNumber.Undead || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
             : result;
     }
 
@@ -254,7 +267,7 @@ public class TurnUndeadAbility : TouchAbility
         if (result)
         {
             UnitType unitType = target.UnitType;
-            return unitType is UnitType.Humanoid or UnitType.Creature && (target.GetRace() == 11 || target.GetAbilityEnabled(AbilityId.Animated));
+            return unitType is UnitType.Humanoid or UnitType.Creature && (target.GetRace() == RaceNumber.Undead || target.GetAbilityEnabled(AbilityId.Animated));
         }
 
         return result;

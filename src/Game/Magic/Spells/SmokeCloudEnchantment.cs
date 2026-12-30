@@ -10,6 +10,9 @@ namespace Aow.Game.Magic.Spells;
 // Cloud
 public class SmokeCloudEnchantment : GlobalEnchantment
 {
+    // SmokeCloud.pas:129. The cloud is visible inside this radius.
+    private const int CloudRadius = 3;
+
     // SmokeCloud.pas:99
     public new const int ClassId = 135_748;
 
@@ -33,7 +36,7 @@ public class SmokeCloudEnchantment : GlobalEnchantment
         int hexY = Cloud.HexY;
         int hexX = Cloud.HexX;
         HexNumberWalkData walk = new(hexX, hexY, radius: 0);
-        while (!result && walk.Radius <= 3)
+        while (!result && walk.Radius <= CloudRadius)
         {
             result = Engine.StrategicMap.VisibleForPlayer(walk.X, walk.Y, Cloud.HexLevel, player);
             walk.Advance();

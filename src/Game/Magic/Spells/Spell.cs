@@ -24,6 +24,9 @@ namespace Aow.Game.Magic.Spells;
 // remain unresolved Integers)
 public partial class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>
 {
+    // Spells.PAS:187. The share of upkeep the computer still counts as an expense.
+    private const double CountedUpkeepShare = 0.8;
+
     // Spells.PAS:10
     public Spell(CustomNode? owner, EngineObject holder, SpellId spellId) : this(spellId, owner)
     {
@@ -256,7 +259,7 @@ public partial class Spell(SpellId spellId, CustomNode? owner) : EngineObject(ow
     {
         if (upkeep > 0)
         {
-            mana -= Engine.StrategicMap.Players[source.Player].MagicControl.AIRequestOverrideUpkeep(Round(upkeep * 0.8));
+            mana -= Engine.StrategicMap.Players[source.Player].MagicControl.AIRequestOverrideUpkeep(Round(upkeep * CountedUpkeepShare));
             if (mana < 0)
             {
                 mana = 0;

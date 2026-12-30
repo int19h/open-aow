@@ -10,6 +10,10 @@ namespace Aow.Game.Magic.Abilities;
 // WallType. HitPoints. Hits
 public class WallCombatant(CustomNode? owner) : Troop(owner)
 {
+    // Unit.PAS:2501. Hits of a stone wall, and of every other wall.
+    private const int StoneWallHits = 10;
+    private const int OtherWallHits = 5;
+
     private WallType _wallType;
 
     public int HitPoints { get; set; }
@@ -48,7 +52,7 @@ public class WallCombatant(CustomNode? owner) : Troop(owner)
     public void SetWallType(WallType wallType)
     {
         _wallType = wallType;
-        _hits = _wallType == WallType.Stone ? 10 : 5;
+        _hits = _wallType == WallType.Stone ? StoneWallHits : OtherWallHits;
 
         HitPoints = _hits;
     }
