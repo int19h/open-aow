@@ -8,6 +8,12 @@ public sealed partial class ImageLibraryFont
 {
     private HashSet<int>? _missingGlyphs;
 
+    // A glyph the font does not hold still takes this width. ImageLib.pas lines 6332, 6363 and 6454.
+    private const int MissingGlyphWidth = 5;
+
+    // The warning quotes this many characters, and the mark takes the last three.
+    private const int SampleLength = 40;
+
     // ImageLib.pas:6308 and 6337 store a reference index in an image variable.
     internal int TextWidth(string text)
     {
@@ -27,7 +33,7 @@ public sealed partial class ImageLibraryFont
                 NoteGlyph(code, text: text);
             }
 
-            width += (image?.Width ?? 5) + CharacterDistance;
+            width += (image?.Width ?? MissingGlyphWidth) + CharacterDistance;
         }
         return width;
     }
@@ -49,7 +55,7 @@ public sealed partial class ImageLibraryFont
             }
 
             image?.Show(x, y, lockedSurface);
-            x += (image?.Width ?? 5) + CharacterDistance;
+            x += (image?.Width ?? MissingGlyphWidth) + CharacterDistance;
         }
     }
 
@@ -69,7 +75,7 @@ public sealed partial class ImageLibraryFont
     // A missing space is the 5 pixel gap and is not a miss. The sample keeps accents and replaces a control.
     private void NoteGlyph(int code, string text)
     {
-        if (code == 32 || !(_missingGlyphs ??= []).Add(code))
+        if (code == ' ' || !(_missingGlyphs ??= []).Add(code))
         {
             return;
         }
@@ -83,7 +89,7 @@ public sealed partial class ImageLibraryFont
 
     private static string Sample(string text)
     {
-        int keep = text.Length > 40 ? 37 : text.Length;
+        int keep = text.Length > SampleLength ? SampleLength - "...".Length : text.Length;
         if (keep < text.Length && text[keep - 1] is >= '\uD800' and <= '\uDBFF')
         {
             keep -= 1;

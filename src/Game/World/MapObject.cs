@@ -28,10 +28,55 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
     internal const int StructureSpriteLevel = 26;
 
     /// <summary>
-    /// Flag events, the center view marker, and the animations that must draw in front of a structure use this level.
-    /// FlagEvents.pas line 173, CenterViewLoc.pas line 88, and the same level on the structure animations.
+    /// Flag events, the center view marker, a watcher and the animations that must draw in front of a structure use this level.
+    /// FlagEvents.pas line 173, CenterViewLoc.pas line 88, GlobalTargetSpells.pas line 999, and the same level on the structure animations.
     /// </summary>
     internal const int ForegroundSpriteLevel = 27;
+
+    /// <summary>
+    /// Storms, twinkles, frozen water and the mastery cast animations draw one level in front of the foreground sprites.
+    /// Storms.pas line 222, Animation.pas line 539, Structur.PAS line 4279, GlobalSpells.pas line 1346, GlobalEnchantmentSpells.pas lines 726 and 1616.
+    /// </summary>
+    internal const int AboveForegroundSpriteLevel = 28;
+
+    /// <summary>
+    /// Bird's eye view and conceal area draw at this level, above the mastery animations.
+    /// GlobalSpells.pas lines 227 and 434 return $78000000, which is this level in the show-priority key.
+    /// </summary>
+    internal const int SpellAreaSpriteLevel = 30;
+
+    /// <summary>
+    /// A city overlay and a sanctuary overlay draw this many sprite levels above their structure.
+    /// City.pas line 697 and MagicSanctuary.pas line 75 add $8000000.
+    /// </summary>
+    internal const int OverlayLevelRaise = 2;
+
+    /// <summary>
+    /// A combat terrain shadow draws this many sprite levels below the terrain pixel field.
+    /// CombatTerrain.pas line 74 subtracts $8000000. The overlay raise is a separate fact.
+    /// </summary>
+    internal const int TerrainShadowLevelDrop = 2;
+
+    /// <summary>
+    /// Bit where the sprite level starts in a show-priority key. The row and the column sit below it.
+    /// </summary>
+    internal const int ShowPriorityLevelShift = 26;
+
+    /// <summary>
+    /// Bit where the pixel row starts in a show-priority key. The column sits below it.
+    /// </summary>
+    internal const int ShowPriorityRowShift = 13;
+
+    /// <summary>
+    /// The row and the column of a show-priority key. The level occupies the bits above this mask.
+    /// </summary>
+    internal const int ShowPriorityPixelMask = (1 << ShowPriorityLevelShift) - 1;
+
+    /// <summary>
+    /// Columns added to the hex pixel in the sort key of a single hex, an item and a unit.
+    /// The isometric hex adds the pixel origin instead. HXSPRITE.PAS line 718, Army.PAS line 5245, UnitHS.PAS line 643.
+    /// </summary>
+    internal const int ShowPriorityColumnInset = 16;
 
     // The creator of the object sets its resource next, and a load links it or fails. A reader that runs
     // before that asks ResourceOrNull.
@@ -148,7 +193,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
 
     // Level sits above the pixel row, and the row sits above the pixel column.
     internal static int PackShowPriority(int level, int row, int column)
-        => (level << 26) + (row << 13) + column;
+        => (level << ShowPriorityLevelShift) + (row << ShowPriorityRowShift) + column;
 
     // PoisonC.pas:68. A cloud draws this many sprite levels above the priority it inherits.
     internal const int CloudLevelRaise = 3;
@@ -157,7 +202,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
     public override int GetShowPriority()
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        return _resource.ShowPriorityOffset + (pixelY << 13) + pixelX;
+        return _resource.ShowPriorityOffset + (pixelY << ShowPriorityRowShift) + pixelX;
     }
 
     // MAPOBJ.PAS:235

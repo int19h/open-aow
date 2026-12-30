@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Aow.Game.World;
 using Aow.Game.World.Hexes;
 using Aow.Game.World.Map;
 
@@ -32,9 +33,9 @@ public sealed partial class DynamicIsometricHex
 
     public override int GetShowPriority()
     {
-        int x = (Field.HexX * 32) + 8;
-        int y = ((Field.HexX & 1) * 16) + (Field.HexY * 32);
-        return (Level << 26) + ((y + 32) << 13) + x + 8;
+        int pixelX = (Field.HexX * HexGeometry.ColumnPixels) + HexGeometry.PixelOrigin;
+        int pixelY = (Field.HexY * HexGeometry.RowPixels) + ((Field.HexX & 1) * (HexGeometry.RowPixels / 2));
+        return (Level << MapObject.ShowPriorityLevelShift) + ((pixelY + HexGeometry.RowPixels) << MapObject.ShowPriorityRowShift) + pixelX + HexGeometry.PixelOrigin;
     }
 
     public override void Show(int x, int y, in LockedSurface surface) => Hex.ShowDynamic(x, y, lockedSurface: surface);

@@ -201,7 +201,7 @@ internal static class EffectPaths
                         CityWall? wall = engineCombatMap.MapContainer[0].GetField(hexX, hexY).FindOwnedChild<CityWall>(CityWall.ClassId);
                         if (wall is not null)
                         {
-                            if (wall.WallType == 1)
+                            if (wall.WallType == (int)WallType.Wood)
                             {
                                 if (wall.HitPoints > 0)
                                 {

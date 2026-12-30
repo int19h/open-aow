@@ -1,6 +1,7 @@
 // Translated from HSEngine.pas.
 using Aow.Engine.Nodes;
 
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 
@@ -12,30 +13,36 @@ public class SingleHexSprite(CustomNode? owner) : HexSprite(owner)
 {
     private int _status;
 
+    // HXSPRITE.PAS line 690. Bit 3 means activated on this sprite. A unit uses that bit for a paused move.
+    private const int ActivatedFlag = 0b1000;
+
+    // HXSPRITE.PAS line 696 clears the activated flag and leaves the rest of the status byte.
+    private const int ActivatedClear = 0b1111_0111;
+
     // HXSPRITE.PAS:646
     public override bool Visible
     {
-        get => (_status & 1) != 0;
+        get => (_status & SpriteVisibleFlag) != 0;
         // HXSPRITE.PAS:640
-        set => _status = value ? _status | 1 : _status & 0b1111_1110;
+        set => _status = value ? _status | SpriteVisibleFlag : _status & SpriteVisibleClear;
     }
 
     // HXSPRITE.PAS:683
-    public override bool IsSelected => (_status & 0b0100) != 0;
+    public override bool IsSelected => (_status & SpriteSelectedFlag) != 0;
 
     // HXSPRITE.PAS:660
     public override bool EditMode
     {
-        get => (_status & 0b0010) != 0;
+        get => (_status & SpriteEditModeFlag) != 0;
         // HXSPRITE.PAS:665
-        set => _status = value ? _status | 0b0010 : _status & 0b1111_1101;
+        set => _status = value ? _status | SpriteEditModeFlag : _status & SpriteEditModeClear;
     }
 
-    // HXSPRITE.PAS:713
+    // HXSPRITE.PAS:718 adds one hex row, then 16 columns. IsoHex.pas:179 adds the pixel origin instead of those 16 columns.
     public override int GetShowPriority()
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        return (Level << 26) + ((pixelY + 32) << 13) + pixelX + 16;
+        return (Level << MapObject.ShowPriorityLevelShift) + ((pixelY + HexGeometry.RowPixels) << MapObject.ShowPriorityRowShift) + pixelX + MapObject.ShowPriorityColumnInset;
     }
 
     // HXSPRITE.PAS:704
@@ -62,7 +69,7 @@ public class SingleHexSprite(CustomNode? owner) : HexSprite(owner)
             RemoveFromMap();
             if (Visible)
             {
-                if (Level <= 15)
+                if (Level <= MapField.StaticSpriteLevel)
                 {
                     _ = mapField.Owner.MapContainer.Map.StaticVisibleHexSprite.RemoveChild(this);
                     mapField.Owner.MapContainer.Map.StaticSceneInvalid = true;
@@ -78,21 +85,21 @@ public class SingleHexSprite(CustomNode? owner) : HexSprite(owner)
     }
 
     // HXSPRITE.PAS:688
-    public override void Activate() => _status |= 0b1000;
+    public override void Activate() => _status |= ActivatedFlag;
 
     // HXSPRITE.PAS:693
     public override void Deactivate()
     {
         base.Deactivate();
-        _status &= 0b1111_0111;
+        _status &= ActivatedClear;
     }
 
     // HXSPRITE.PAS:651
     public override void MakeVisible(VisibilityList visibilityList)
     {
-        if ((_status & 1) == 0)
+        if ((_status & SpriteVisibleFlag) == 0)
         {
-            _status |= 1;
+            _status |= SpriteVisibleFlag;
             _ = visibilityList.AddSortChild(this, sortValue: GetShowPriority());
         }
     }
@@ -101,14 +108,14 @@ public class SingleHexSprite(CustomNode? owner) : HexSprite(owner)
     public override void Select()
     {
         base.Select();
-        _status |= 0b0100;
+        _status |= SpriteSelectedFlag;
     }
 
     // HXSPRITE.PAS:677
     public override void Unselect()
     {
         base.Unselect();
-        _status &= 0b1111_1011;
+        _status &= SpriteSelectedClear;
     }
 
     // HXSPRITE.PAS:743
@@ -130,5 +137,5 @@ public class SingleHexSprite(CustomNode? owner) : HexSprite(owner)
     }
 
     // HXSPRITE.PAS:699
-    public bool Activated() => (_status & 0b1000) != 0;
+    public bool Activated() => (_status & ActivatedFlag) != 0;
 }

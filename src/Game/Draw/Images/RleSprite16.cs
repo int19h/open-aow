@@ -13,6 +13,9 @@ namespace Aow.Game.Draw.Images;
 // in bytes), padded with the color key to a dword
 public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryImageClass
 {
+    // The buffer grows by 4 KB. ImageLib.pas lines 3102 and 3127.
+    private const int GrowthBytes = 4_096;
+
     static int ILibraryImageClass.ClassId => 17;
     static string ILibraryImageClass.Name => "RLE Sprite (16bpp)";
 
@@ -288,7 +291,7 @@ public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryIm
         {
             if (DataSize <= position)
             {
-                _data = MemorySurfaces.Reallocate(_data, byteCount: position + 4_096);
+                _data = MemorySurfaces.Reallocate(_data, byteCount: position + GrowthBytes);
             }
 
             BinaryPrimitives.WriteUInt16LittleEndian(_data.AsSpan(position, length: 2), value: (ushort)word);
@@ -319,7 +322,7 @@ public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryIm
             FlushSkip();
             if (DataSize <= position)
             {
-                _data = MemorySurfaces.Reallocate(_data, byteCount: position + 4_096);
+                _data = MemorySurfaces.Reallocate(_data, byteCount: position + GrowthBytes);
             }
 
             BinaryPrimitives.WriteUInt16LittleEndian(_data.AsSpan(rowStart, length: 2), value: (ushort)(position - rowStart));

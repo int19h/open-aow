@@ -6,6 +6,7 @@ using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
@@ -68,8 +69,8 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
         UpdateVisibleForSeatedPlayer();
     }
 
-    // GlobalTargetSpells.pas:1223
-    public override int Level => 27;
+    // GlobalTargetSpells.pas:999
+    public override int Level => MapObject.ForegroundSpriteLevel;
 
     // GlobalTargetSpells.pas:1255
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -103,7 +104,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
                     int intensity = 100 - advanced;
                     int hexY2 = HexY;
                     (x, y) = HexGeometry.HexToPixel(HexX, hexY2);
-                    x = x - pixelXSurface - 8;
+                    x = x - pixelXSurface - HexGeometry.PixelOrigin;
                     y -= pixelYSurface;
                     for (int i = _unexplored.Count - 1; i >= 0; i--)
                     {
@@ -118,7 +119,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
                 PresentationRandom.Seed = engine.StrategicMap.InitialRandomSeed;
                 for (int i = 0; i <= 300; i++)
                 {
-                    int radius = PresentationRandom.Draw(VisibilityRange() << 5);
+                    int radius = PresentationRandom.Draw(VisibilityRange() << HexGeometry.PixelShift);
                     int angle = PresentationRandom.Draw(360);
                     int delay = PresentationRandom.Draw(80);
                     if (advanced - delay >= 0)

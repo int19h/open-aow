@@ -64,8 +64,8 @@ public partial class Picture16
                 int[] tables = new int[width + height];
                 rowTable = tables.AsSpan(0, length: height);
                 columnTable = tables.AsSpan(height, length: width);
-                int xStep = DelphiRounding.Round((double)65_535 / xScale);
-                int xPosition = skippedColumnCount != 0 ? DelphiRounding.Round((double)((double)skippedColumnCount / xScale) * 65_535) : 0;
+                int xStep = DelphiRounding.Round((double)FixedPointSpan / xScale);
+                int xPosition = skippedColumnCount != 0 ? DelphiRounding.Round((double)((double)skippedColumnCount / xScale) * FixedPointSpan) : 0;
 
                 int sourceIndex;
                 for (int i = 0; i <= width - 1; i++)
@@ -80,8 +80,8 @@ public partial class Picture16
                     xPosition += xStep;
                 }
 
-                int yStep = DelphiRounding.Round((double)65_535 / yScale);
-                int yPosition = skippedRowCount != 0 ? DelphiRounding.Round((double)((double)skippedRowCount / yScale) * 65_535) : 0;
+                int yStep = DelphiRounding.Round((double)FixedPointSpan / yScale);
+                int yPosition = skippedRowCount != 0 ? DelphiRounding.Round((double)((double)skippedRowCount / yScale) * FixedPointSpan) : 0;
 
                 if (!DataLoaded)
                 {
@@ -204,8 +204,8 @@ public partial class Picture16
                 int[] tables = new int[width + height];
                 rowTable = tables.AsSpan(0, length: height);
                 columnTable = tables.AsSpan(height, length: width);
-                int xStep = DelphiRounding.Round((double)65_535 / xScale);
-                int xPosition = skippedColumnCount != 0 ? DelphiRounding.Round((double)((double)skippedColumnCount / xScale) * 65_535) : 0;
+                int xStep = DelphiRounding.Round((double)FixedPointSpan / xScale);
+                int xPosition = skippedColumnCount != 0 ? DelphiRounding.Round((double)((double)skippedColumnCount / xScale) * FixedPointSpan) : 0;
 
                 int sourceIndex;
                 for (int i = 0; i <= width - 1; i++)
@@ -220,8 +220,8 @@ public partial class Picture16
                     xPosition += xStep;
                 }
 
-                int yStep = DelphiRounding.Round((double)65_535 / yScale);
-                int yPosition = skippedRowCount != 0 ? DelphiRounding.Round((double)((double)skippedRowCount / yScale) * 65_535) : 0;
+                int yStep = DelphiRounding.Round((double)FixedPointSpan / yScale);
+                int yPosition = skippedRowCount != 0 ? DelphiRounding.Round((double)((double)skippedRowCount / yScale) * FixedPointSpan) : 0;
 
                 if (!DataLoaded)
                 {
