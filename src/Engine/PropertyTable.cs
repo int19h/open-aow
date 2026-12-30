@@ -151,7 +151,7 @@ public sealed class PropertyTable
                     break;
                 }
 
-                Add(pair.GetByte(0), offset: pair >>> 8);
+                Add(pair.TruncateToByte(), offset: pair >>> 8);
             }
         }
 

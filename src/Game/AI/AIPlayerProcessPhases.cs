@@ -16,6 +16,6 @@ public static class AIPlayerProcessPhaseConversions
     extension(AIPlayerProcessPhase phase)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public AIPlayerProcessPhases ToFlag() => (int)phase is >= 0 and <= (int)AIPlayerProcessPhase.Loop ? (AIPlayerProcessPhases)(1U << (int)phase) : AIPlayerProcessPhases.None;
+        public AIPlayerProcessPhases ToFlag() => phase is >= AIPlayerProcessPhase.None and <= AIPlayerProcessPhase.Loop ? (AIPlayerProcessPhases)(1U << (int)phase) : AIPlayerProcessPhases.None;
     }
 }

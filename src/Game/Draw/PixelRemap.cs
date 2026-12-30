@@ -139,22 +139,22 @@ internal static class PixelRemap
                 alpha = (pixelInfo >>> 8) & 1;
                 break;
             case PixelFormat.Rgb24:
-                red = (byte)pixelInfo.GetByte(2);
-                green = (byte)pixelInfo.GetByte(1);
-                blue = (byte)pixelInfo.GetByte(0);
+                red = (pixelInfo >>> 16).TruncateToByte();
+                green = (pixelInfo >>> 8).TruncateToByte();
+                blue = pixelInfo.TruncateToByte();
                 alpha = 0;
                 break;
             case PixelFormat.Bgr24:
-                red = (byte)pixelInfo.GetByte(0);
-                green = (byte)pixelInfo.GetByte(1);
-                blue = (byte)pixelInfo.GetByte(2);
+                red = pixelInfo.TruncateToByte();
+                green = (pixelInfo >>> 8).TruncateToByte();
+                blue = (pixelInfo >>> 16).TruncateToByte();
                 alpha = 0;
                 break;
             case PixelFormat.Rgb32:
-                alpha = pixelInfo.GetByte(3);
-                red = (byte)pixelInfo.GetByte(2);
-                green = (byte)pixelInfo.GetByte(1);
-                blue = (byte)pixelInfo.GetByte(0);
+                alpha = (pixelInfo >>> 24).TruncateToByte();
+                red = (pixelInfo >>> 16).TruncateToByte();
+                green = (pixelInfo >>> 8).TruncateToByte();
+                blue = pixelInfo.TruncateToByte();
                 break;
             case PixelFormat.None:
             case PixelFormat.Xrgb32:

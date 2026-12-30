@@ -45,7 +45,7 @@ public class FireMastery : GlobalEnchantmentSpell
                 AnimationLevel = 27
 ,
                 AnimationMap = strategicMap,
-                Tag = strategicMap.ViewWidth.LowWord() | (strategicMap.ViewHeight << 16)
+                Tag = strategicMap.ViewWidth.TruncateToUInt16() | (strategicMap.ViewHeight << 16)
             };
             animation.Activate();
 

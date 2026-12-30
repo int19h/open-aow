@@ -315,7 +315,7 @@ internal sealed class AviFile : IDisposable
     // A part belongs to a stream by its name: two digits and the letters of the kind.
     private bool AddPart(uint id, long start, long length, bool isKey, StreamHeaders streams)
     {
-        int stream = (((int)id.GetByte(0) - '0') * 10) + ((int)id.GetByte(1) - '0');
+        int stream = ((id.TruncateToByte() - '0') * 10) + ((id >>> 8).TruncateToByte() - '0');
         uint kind = id >> 16;
         if (stream == streams.VideoStream && (kind == Kind("db"u8) || kind == Kind("dc"u8)))
         {

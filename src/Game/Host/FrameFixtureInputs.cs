@@ -17,7 +17,7 @@ public static class FrameFixtureInputs
     public static int Address(IAddressed? instance) => instance is null ? 0 : HooksOf(instance)?.PinnedAddress ?? ObjectAddress.Of(instance);
 
     // The capture replaces the shifted offset. Ordinary play uses the address stand-in, which stays fixed for one object.
-    public static int AnimationOffset(IAddressed instance) => HooksOf(instance)?.AddressAnimationPhase ?? (ObjectAddress.Of(instance) >>> 2).LowWord();
+    public static int AnimationOffset(IAddressed instance) => HooksOf(instance)?.AddressAnimationPhase ?? (ObjectAddress.Of(instance) >>> 2).TruncateToUInt16();
 
     public static int WaterBasePhase(IAddressed? owner) => HooksOf(owner)?.WaterVariantPhase ?? (Address(owner) >>> 3);
 

@@ -138,7 +138,8 @@ public partial class MoveControl
         int left = s_sideDirections[direction][0], right = s_sideDirections[direction][1];
         int leftCount = CalculateMovePointLine(field, direction: left, moveOverCode: over);
         int rightCount = CalculateMovePointLine(field, direction: right, moveOverCode: over);
-        if (count.GetByte(0) != 0)
+        // The low byte counts the steps. Adding 0xff sets bit 8 and steps the byte down, so 256 is a finished count.
+        if (count.TruncateToByte() != 0)
         {
             ProcessHex(NeighborField(field, direction), direction, count: over == 2 ? count + 0xff : count - 1);
         }

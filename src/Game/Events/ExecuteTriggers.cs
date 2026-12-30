@@ -17,6 +17,6 @@ public static class ExecuteTriggerConversions
     extension(ExecuteTrigger trigger)
     {
         /// <summary>The flag of the trigger. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public ExecuteTriggers ToFlag() => (int)trigger is >= 0 and <= (int)ExecuteTrigger.NewTurn ? (ExecuteTriggers)(1U << (int)trigger) : ExecuteTriggers.None;
+        public ExecuteTriggers ToFlag() => trigger is >= ExecuteTrigger.Event and <= ExecuteTrigger.NewTurn ? (ExecuteTriggers)(1U << (int)trigger) : ExecuteTriggers.None;
     }
 }

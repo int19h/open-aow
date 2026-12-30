@@ -637,7 +637,7 @@ internal sealed class Indeo3Decoder
         private static uint ReadPair(ReadOnlySpan<byte> pixels, int offset, Indeo3Tables.DeltaTable deltas, int left, int right)
         {
             uint four = Read(pixels, offset);
-            uint low = unchecked(four + (uint)deltas.Pairs[left]).LowWord();
+            uint low = unchecked(four + (uint)deltas.Pairs[left]).TruncateToUInt16();
             uint high = unchecked((four >> 16) + (uint)deltas.Pairs[right]) << 16;
             return (low | high) & PixelMask;
         }

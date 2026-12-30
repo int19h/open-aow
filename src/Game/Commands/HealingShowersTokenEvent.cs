@@ -53,7 +53,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                 AnimationLevel = 27
 ,
                 AnimationMap = engineStrategicMap,
-                Tag = engineStrategicMap.ViewWidth.LowWord() | (engineStrategicMap.ViewHeight << 16)
+                Tag = engineStrategicMap.ViewWidth.TruncateToUInt16() | (engineStrategicMap.ViewHeight << 16)
             };
             _animation.Activate();
             Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(EventSpellId))].CastingDone(source, mana: EventMana);

@@ -18,6 +18,6 @@ public static class DiplomaticRelationConversions
     extension(DiplomaticRelation relation)
     {
         /// <summary>The flag of the relation. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public DiplomaticRelations ToFlag() => (int)relation is >= 0 and <= (int)DiplomaticRelation.Unknown ? (DiplomaticRelations)(1U << (int)relation) : DiplomaticRelations.None;
+        public DiplomaticRelations ToFlag() => relation is >= DiplomaticRelation.Peace and <= DiplomaticRelation.Unknown ? (DiplomaticRelations)(1U << (int)relation) : DiplomaticRelations.None;
     }
 }

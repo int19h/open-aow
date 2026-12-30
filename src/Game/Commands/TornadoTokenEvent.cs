@@ -69,7 +69,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                 AnimationLevel = 27
 ,
                 AnimationMap = engineStrategicMap,
-                Tag = engineStrategicMap.ViewWidth.LowWord() | (engineStrategicMap.ViewHeight << 16)
+                Tag = engineStrategicMap.ViewWidth.TruncateToUInt16() | (engineStrategicMap.ViewHeight << 16)
             };
             _animation!.Activate();
         }

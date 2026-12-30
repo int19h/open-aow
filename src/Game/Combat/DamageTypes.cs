@@ -24,6 +24,6 @@ public static class DamageTypeConversions
     extension(DamageType damageType)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public DamageTypes ToFlag() => (int)damageType is >= 0 and <= (int)DamageType.NonSpecific ? (DamageTypes)(1U << (int)damageType) : DamageTypes.None;
+        public DamageTypes ToFlag() => damageType is >= DamageType.Fire and <= DamageType.NonSpecific ? (DamageTypes)(1U << (int)damageType) : DamageTypes.None;
     }
 }

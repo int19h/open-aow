@@ -226,14 +226,14 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     public string TranslateResourceString(string text) => Dictionary.Language > 0 ? Dictionary.Translate(text) : CompareText(text, GameText.UndeadPluralText) == 0 ? GameText.UndeadText : text;
 
     // Army.PAS:5915
-    public int MajorVersion => Version.GetByte(3);
+    public int MajorVersion => (Version >>> 24).TruncateToByte();
 
     // Army.PAS:5918
     public int MinorVersion
     {
         get
         {
-            int result = Version.GetByte(2);
+            int result = (Version >>> 16).TruncateToByte();
             return result > 99 ? 99 : result;
         }
     }
@@ -243,7 +243,7 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     {
         get
         {
-            int result = Version.LowWord();
+            int result = Version.TruncateToUInt16();
             return result > 9_999 ? 9_999 : result;
         }
     }

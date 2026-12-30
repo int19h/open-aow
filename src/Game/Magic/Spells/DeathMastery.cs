@@ -44,7 +44,7 @@ public class DeathMastery : GlobalEnchantmentSpell
             AnimationLevel = 28
 ,
             AnimationMap = strategicMap,
-            Tag = strategicMap.ViewWidth.LowWord() | (strategicMap.ViewHeight << 16)
+            Tag = strategicMap.ViewWidth.TruncateToUInt16() | (strategicMap.ViewHeight << 16)
         };
         animation.Activate();
 
@@ -68,7 +68,7 @@ public class DeathMastery : GlobalEnchantmentSpell
         };
         for (int i = 0; i <= count - 1; i++)
         {
-            int x = PresentationRandom.Draw(animation.Tag.LowWord());
+            int x = PresentationRandom.Draw(animation.Tag.TruncateToUInt16());
             int y = PresentationRandom.Draw((int)(uint)animation.Tag >>> 16);
             int speed = PresentationRandom.Draw(15) + 5;
             int image = PresentationRandom.Draw(3);

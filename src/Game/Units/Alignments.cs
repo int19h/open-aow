@@ -21,6 +21,6 @@ public static class AlignmentConversions
     extension(Alignment value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public Alignments ToFlag() => (int)value is >= 0 and <= (int)Alignment.Unaligned ? (Alignments)(1U << (int)value) : Alignments.None;
+        public Alignments ToFlag() => value is >= Alignment.PureGood and <= Alignment.Unaligned ? (Alignments)(1U << (int)value) : Alignments.None;
     }
 }

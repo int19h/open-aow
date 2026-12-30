@@ -30,7 +30,7 @@ public static class TerrainTypeConversions
     extension(TerrainType value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public TerrainTypes ToFlag() => (int)value is >= 0 and <= (int)TerrainType.Border ? (TerrainTypes)(1U << (int)value) : TerrainTypes.None;
+        public TerrainTypes ToFlag() => value is >= TerrainType.Water and <= TerrainType.Border ? (TerrainTypes)(1U << (int)value) : TerrainTypes.None;
 
         /// <summary>The original terrain number of a terrain.</summary>
         public sbyte ToOriginal() => (sbyte)value;

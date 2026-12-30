@@ -20,7 +20,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
     // Diplomacy.pas:1125
     public new const int ClassId = 135_432;
 
-    public int Operation { get; set; }
+    public DiplomaticOperation Operation { get; set; }
     public DiplomaticAction? Action { get; set; }
 
     // Diplomacy.pas:1140
@@ -28,7 +28,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
     {
         base.PersistFields(persister);
         Action = persister.Created("Action", objectValue: Action);
-        Operation = persister.Int32("Operation", value: Operation);
+        Operation = (DiplomaticOperation)persister.Int32("Operation", value: (int)Operation);
     }
 
     // Diplomacy.pas:1147
@@ -37,7 +37,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
         // The sender gives the event its action, or the load reads it.
         switch (Operation)
         {
-            case (int)DiplomaticOperation.Send:
+            case DiplomaticOperation.Send:
                 if (Action!.CanSend().IsAllowed)
                 {
                     Action.ExecuteSend(this);
@@ -45,7 +45,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case (int)DiplomaticOperation.Accept:
+            case DiplomaticOperation.Accept:
                 if (Action!.CanAccept().IsAllowed)
                 {
                     Action.ExecuteAccept(this);
@@ -53,7 +53,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case (int)DiplomaticOperation.Reject:
+            case DiplomaticOperation.Reject:
                 if (Action!.CanReject().IsAllowed)
                 {
                     Action.ExecuteReject(this);

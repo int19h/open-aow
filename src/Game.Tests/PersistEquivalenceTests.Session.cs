@@ -558,7 +558,7 @@ public sealed partial class PersistEquivalenceTests
 
         try
         {
-            using DiplomaticActionTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine, Operation = 3 };
+            using DiplomaticActionTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine, Operation = DiplomaticOperation.Accept };
             tokenEvent.Action = new DiplomaticAction(null)
             {
                 Holder = EngineFixture.Engine,
@@ -571,10 +571,56 @@ public sealed partial class PersistEquivalenceTests
             _ = EngineFixture.Engine.StoreEngineObject(memory, objectValue: tokenEvent, progress: null);
             memory.Position = 0;
             using DiplomaticActionTokenEvent received = Assert.IsType<DiplomaticActionTokenEvent>(EngineFixture.Engine.RetrieveEngineObject(memory, progress: null));
-            Assert.Equal(3, received.Operation);
+            Assert.Equal(DiplomaticOperation.Accept, received.Operation);
             Assert.Equal(tokenEvent.Action.Proposal, received.Action!.Proposal);
             Assert.Equal(((sbyte)1, (sbyte)2, 9), ((sbyte)PlayerIdExtensions.ToOriginal(received.Action.Source), (sbyte)PlayerIdExtensions.ToOriginal(received.Action.Target), received.Action.Day));
             EqualBytes(Image(tokenEvent.Action), actual: Image(received.Action), label: "diplomatic action received");
+        }
+        finally
+        {
+            if (added)
+            {
+                EngineFixture.Engine.UnregisterEngineClasses([descriptor]);
+            }
+        }
+    }
+
+    // A stored operation outside the three members loads as that number and the execute does nothing.
+    [Fact]
+    public void AnUnknownDiplomaticOperationLoadsAndDoesNothing()
+    {
+        EngineClass descriptor = EngineClass.Of<DiplomaticActionTokenEvent>();
+        bool added = !EngineFixture.Engine.ClassTable.ContainsKey(descriptor.ClassId);
+        if (added)
+        {
+            EngineFixture.Engine.RegisterEngineClasses([descriptor]);
+        }
+
+        try
+        {
+            using DiplomaticActionTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine, Operation = DiplomaticOperation.Accept };
+            tokenEvent.Action = new DiplomaticAction(null)
+            {
+                Holder = EngineFixture.Engine,
+                Proposal = DiplomaticProposal.FromFields(1, gold: 100, mana: 20) with { Message = ["Hail", "Neighbor"] },
+                Source = PlayerId.Player1,
+                Target = PlayerId.Player2,
+                Day = 9,
+            };
+            EnginePersistableFactory factory = new(EngineFixture.Engine);
+            ObjectNode tree = TreeWriter.Write(tokenEvent, factory: factory);
+            IntegerNode operation = Assert.IsType<IntegerNode>(tree.Find("Operation"));
+            Assert.Equal((long)DiplomaticOperation.Accept, operation.Value);
+            Assert.True(tree.Remove("Operation"));
+            tree.Add("Operation", new IntegerNode(operation.Width, signed: operation.Signed, value: 3, mapping: operation.Mapping));
+            using DiplomaticActionTokenEvent loaded = new(null) { Holder = EngineFixture.Engine };
+            TreeReader.Read(tree, objectValue: loaded, factory: factory);
+            Assert.Equal(3, (int)loaded.Operation);
+            Assert.Equal(tokenEvent.Action.Proposal, loaded.Action!.Proposal);
+            using TokenExecutor executor = new(null);
+            Assert.Equal(ExecuteResult.Done, loaded.Execute(executor));
+            Assert.Equal(tokenEvent.Action.Proposal, loaded.Action.Proposal);
+            Assert.Equal(9, loaded.Action.Day);
         }
         finally
         {

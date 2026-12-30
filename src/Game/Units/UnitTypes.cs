@@ -17,6 +17,6 @@ public static class UnitTypeConversions
     extension(UnitType value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public UnitTypes ToFlag() => (int)value is >= 0 and <= (int)UnitType.Machine ? (UnitTypes)(1U << (int)value) : UnitTypes.None;
+        public UnitTypes ToFlag() => value is >= UnitType.Humanoid and <= UnitType.Machine ? (UnitTypes)(1U << (int)value) : UnitTypes.None;
     }
 }

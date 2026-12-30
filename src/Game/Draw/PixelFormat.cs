@@ -17,5 +17,5 @@ public enum PixelFormat
 
 public static class PixelFormatExtensions
 {
-    public static int BitCount(this PixelFormat format) => ((int)format).GetByte(0);
+    public static int BitCount(this PixelFormat format) => ((int)format).TruncateToByte();
 }

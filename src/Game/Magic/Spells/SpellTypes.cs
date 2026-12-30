@@ -17,6 +17,6 @@ public static class SpellTypeConversions
     extension(SpellType value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public SpellTypes ToFlag() => (int)value is >= 0 and <= (int)SpellType.Global ? (SpellTypes)(1U << (int)value) : SpellTypes.None;
+        public SpellTypes ToFlag() => value is >= SpellType.Combat and <= SpellType.Global ? (SpellTypes)(1U << (int)value) : SpellTypes.None;
     }
 }
