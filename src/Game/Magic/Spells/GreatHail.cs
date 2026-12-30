@@ -10,6 +10,14 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class GreatHail : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.ScreenNS;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.BestAreaWithWalls;
+    public override int ScreenStrikeCount => 21;
+    public override RangedTargetMarker RangedTargetMarker => RangedTargetMarker.Ring7;
+    public override RangedImpactKind RangedImpactKind => RangedImpactKind.GreatHail;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.Clear;
+
     // CombatSpells.pas:1472
     public GreatHail(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.GreatHail)
     {

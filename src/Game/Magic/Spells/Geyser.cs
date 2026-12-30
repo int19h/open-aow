@@ -11,6 +11,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class Geyser : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Geyser;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+
     // CombatSpells.pas:1505
     public Geyser(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Geyser)
     {

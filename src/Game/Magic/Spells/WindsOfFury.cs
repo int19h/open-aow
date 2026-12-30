@@ -12,6 +12,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited spell ID, combat statistics, damage mode
 public class WindsOfFury : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Winds;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+
     // CombatSpells.pas:1889
     public WindsOfFury(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.WindsOfFury)
     {

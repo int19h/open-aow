@@ -22,7 +22,7 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        GetResource<Resource>().Show(pixelX - pixelXSurface - 8 - 6, pixelY - pixelYSurface - 9, lockedSurface, bridge: this);
+        GetResource<Resource>().Show(pixelX - pixelXSurface - HexGeometry.PixelOrigin - 6, pixelY - pixelYSurface - 9, lockedSurface, bridge: this);
     }
 
     // Bridge.pas:63
@@ -47,12 +47,12 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
     // Bridge.pas:82
     public override void UpdateTransitions()
     {
-        Span<byte> sides = stackalloc byte[6];
+        Span<byte> sides = stackalloc byte[HexGeometry.NeighborCount];
         int transitions = 0;
         MapLevel level = Owner.Owner;
         int shores = 0;
         bool inShore = false;
-        for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
+        for (int hexNumber = 1; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
         {
             (int hexX, int hexY) = HexGeometry.HexNumberToHex(hexNumber);
             (hexX, hexY) = HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, hexX, hexY);
@@ -96,7 +96,7 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
         // { the shores on side 1 and side 6 are one shore }
         if (sides[1 - 1] > 2 && sides[6 - 1] > 2 && sides[1 - 1] != sides[6 - 1])
         {
-            for (int hexNumber = 3; hexNumber <= 6; hexNumber++)
+            for (int hexNumber = 3; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
             {
                 if (sides[hexNumber - 1] == sides[6 - 1])
                 {
@@ -109,7 +109,7 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
 
         // { the side the bridge starts from: a road, else the first side without water }
         int start = 1;
-        while (start <= 6 && sides[start - 1] != 1)
+        while (start <= HexGeometry.NeighborCount && sides[start - 1] != 1)
         {
             start += 1;
         }
@@ -129,10 +129,10 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
             }
         }
 
-        if (start == 7)
+        if (start == HexGeometry.NeighborCount + 1)
         {
             start = 1;
-            while (start <= 6 && sides[start - 1] == 0)
+            while (start <= HexGeometry.NeighborCount && sides[start - 1] == 0)
             {
                 start += 1;
             }
@@ -153,7 +153,7 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
             }
         }
 
-        if (start <= 6)
+        if (start <= HexGeometry.NeighborCount)
         {
             // { of every shore keep the side farthest from the start }
             for (int shore = 3; shore <= shores + 2; shore++)
@@ -162,14 +162,14 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
                 if (shore != sides[start - 1] || shores == 1)
                 {
                     int maxDistance = 0;
-                    for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
+                    for (int hexNumber = 1; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
                     {
                         if (shore == sides[hexNumber - 1])
                         {
                             int distance = Math.Abs(hexNumber - start);
-                            if (distance > 3)
+                            if (distance > HexGeometry.NeighborCount / 2)
                             {
-                                distance = Math.Abs(distance - 6);
+                                distance = Math.Abs(distance - HexGeometry.NeighborCount);
                             }
 
                             if (distance > maxDistance)
@@ -185,7 +185,7 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
                     maxSide = start;
                 }
 
-                for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
+                for (int hexNumber = 1; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
                 {
                     if (hexNumber != start && shore == sides[hexNumber - 1])
                     {
@@ -194,7 +194,7 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
                 }
             }
 
-            for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
+            for (int hexNumber = 1; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
             {
                 transitions += sides[hexNumber - 1] << ((hexNumber - 1) * 2);
             }
@@ -205,7 +205,7 @@ public class Bridge(CustomNode? owner) : AbstractRoad(owner)
 
     public new class Resource : AbstractRoadResource
     {
-        public Resource(CustomNode? owner) : base(owner) => SetLevel(10);
+        public Resource(CustomNode? owner) : base(owner) => SetLevel(PlaceableSpriteLevel);
 
         // Bridge.pas:205
         public new const int ClassId = 131_445;

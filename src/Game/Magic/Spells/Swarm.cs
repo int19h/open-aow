@@ -10,6 +10,10 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class Swarm : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.ScreenSwarm;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.Swarm;
+
     // CombatSpells.pas:1455
     public Swarm(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Swarm)
     {

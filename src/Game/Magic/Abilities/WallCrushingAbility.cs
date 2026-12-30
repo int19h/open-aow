@@ -9,6 +9,11 @@ namespace Aow.Game.Magic.Abilities;
 
 public partial class WallCrushingAbility : TouchAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+    public override int AIValueFactorWithoutMelee => 100;
+    public override TouchMoveKind TouchMoveKind => TouchMoveKind.WallCrushing;
+    public override bool PreventsFlee => true;
+
     // AoWAb.PAS:1991
     public WallCrushingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.WallCrushing)
     {

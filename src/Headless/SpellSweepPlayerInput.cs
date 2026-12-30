@@ -289,7 +289,7 @@ internal sealed class SpellSweepPlayerInput : IPlayerInput
     // SelectSpell fires these effect types at hex 0, 0. Every other combat spell waits for the target click.
     private static bool FieldCast(Spell spell)
     {
-        BattleEffectType effectType = TacticalTables.SpellTypes[spell.SpellId.Value];
+        BattleEffectType effectType = spell.BattleEffect;
         return effectType is BattleEffectType.ScreenNESW
             or BattleEffectType.SacredWrath
             or BattleEffectType.Tremors

@@ -19,7 +19,7 @@ public class SingleCombatHex(CustomNode? owner) : AbstractHexagon(owner)
     {
         (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TSingleCombatHexagon.Show");
-        int imageX = TacticalArithmetic.Subtract(surfaceX, right: 8, procedure: "TSingleCombatHexagon.Show");
+        int imageX = TacticalArithmetic.Subtract(surfaceX, right: HexGeometry.PixelOrigin, procedure: "TSingleCombatHexagon.Show");
         x = imageX;
         TacticalArithmetic.SubtractFrom(ref y, amount: pixelYSurface, procedure: "TSingleCombatHexagon.Show");
         // The hexagon resources of the game set all have image sequences, and the first slot holds one.

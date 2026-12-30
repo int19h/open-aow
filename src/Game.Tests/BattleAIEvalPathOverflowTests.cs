@@ -1,4 +1,3 @@
-using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 
@@ -7,6 +6,8 @@ namespace Aow.Game.Tests;
 // AoWTCPCK.dpl TCAI.EvalPath at 0x00414da8. The try at 0x0041505c multiplies Value by Chance
 // and calls @IntOver. The handler at 0x00415082 divides first (AoWTC.pas:1115 and AoWTC.pas:1118).
 // A shot that starts and ends on one hex adds no obstacles, so Chance stays 100.
+[Collection("Engine")]
+[EngineState]
 public sealed class BattleAIEvalPathOverflowTests
 {
     [Fact]
@@ -23,9 +24,8 @@ public sealed class BattleAIEvalPathOverflowTests
 
     private static void AssertPath(int value, int expectedValue, int expectedBlocked)
     {
-        using EngineObject creator = new(null);
         using TacticalBattleUnit unit = new(null);
-        BattleAI battleAi = new(creator);
+        BattleAI battleAi = new(EngineFixture.Engine);
         (int blocked, int moveValue) = battleAi.EvalPath(
             value,
             ignore: null!,

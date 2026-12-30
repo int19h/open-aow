@@ -8,13 +8,16 @@ namespace Aow.Game.World.Map;
 
 public partial class MapField
 {
+    // HSEngine.pas:1979. A field that holds any sprite keeps at least this many slots.
+    private const int MinimumSpriteCapacity = 3;
+
     private byte[] _directions = [];
 
     public void Resize(int capacity)
     {
-        if (capacity is > 0 and < 3)
+        if (capacity is > 0 and < MinimumSpriteCapacity)
         {
-            capacity = 3;
+            capacity = MinimumSpriteCapacity;
         }
 
         Array.Resize(ref _hexSpriteList, newSize: capacity);
@@ -64,7 +67,7 @@ public partial class MapField
             Array.Copy(_hexSpriteList, sourceIndex: index, destinationArray: _hexSpriteList, destinationIndex: index + 1, length: StoredCount - index);
             Array.Copy(_directions, sourceIndex: index, destinationArray: _directions, destinationIndex: index + 1, length: StoredCount - index);
         }
-        if (priority >>> 26 <= 15)
+        if (priority >>> 26 <= StaticSpriteLevel)
         {
             StaticCount = (StaticCount + 1).TruncateToByte();
         }
@@ -97,7 +100,7 @@ public partial class MapField
 
         Array.Clear(_hexSpriteList, index: StoredCount, length: 1);
         // The loop above found the sprite in the list.
-        if (sprite!.GetShowPriority() >>> 26 <= 15)
+        if (sprite!.GetShowPriority() >>> 26 <= StaticSpriteLevel)
         {
             if (StaticCount != 0)
             {
@@ -136,7 +139,7 @@ public partial class MapField
             }
         }
         StaticCount = 0;
-        while (StaticCount != StoredCount && _hexSpriteList[StaticCount].GetShowPriority() >>> 26 <= 15)
+        while (StaticCount != StoredCount && _hexSpriteList[StaticCount].GetShowPriority() >>> 26 <= StaticSpriteLevel)
         {
             StaticCount = (StaticCount + 1).TruncateToByte();
         }

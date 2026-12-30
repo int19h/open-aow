@@ -839,13 +839,13 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         mouse.CursorMode = CurrentMove is not null && (!map.ExplorationEnabled || field.GetExplored(map.SeatedPlayer)) && isVisible
             ? (field.GetMoveAction(ArmyHexSprite!.Army.Player) switch
             {
-                MoveAction.Attack => 258,
-                MoveAction.Negotiate => 259,
-                MoveAction.Normal or MoveAction.Combine or _ => 256
+                MoveAction.Attack => HexSpriteMapMouse.AttackCursor,
+                MoveAction.Negotiate => HexSpriteMapMouse.NegotiateCursor,
+                MoveAction.Normal or MoveAction.Combine or _ => HexSpriteMapMouse.OwnedCursor
             })
-            : MoveSettingsList.Count <= 1 ? 256 : 0;
+            : MoveSettingsList.Count <= 1 ? HexSpriteMapMouse.OwnedCursor : 0;
 
-        if (mouse.CursorMode != 256)
+        if (mouse.CursorMode != HexSpriteMapMouse.OwnedCursor)
         {
             return;
         }

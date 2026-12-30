@@ -11,6 +11,13 @@ namespace Aow.Game.Magic.Spells;
 // inherited spell ID, combat statistics, damage mode
 public class AnimateDead : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Resurrect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override RangedEventKind RangedEventKind => RangedEventKind.Resurrection;
+    public override RangedTargetMarker RangedTargetMarker => RangedTargetMarker.Ring7;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.Clear;
+    public override BattleParticleStyle BattleParticleStyle => BattleParticleStyle.Death;
+
     // CombatSpells.pas:2046
     public AnimateDead(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.AnimateDead)
     {

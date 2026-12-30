@@ -498,7 +498,7 @@ public sealed class SiegeBattleTests(ITestOutputHelper output)
         {
             int i = abilityRow.Slot;
             AbilityId ability = AbilityId.FromInt32(i);
-            if (unit.GetAbilityEnabled(ability) && TacticalTables.AbilityTypes[i] is not (BattleEffectType.None or BattleEffectType.Touch))
+            if (unit.GetAbilityEnabled(ability) && CombatKind.Resolve(ability, spell: null, engine: unit.Engine).BattleEffect is not (BattleEffectType.None or BattleEffectType.Touch))
             {
                 return true;
             }

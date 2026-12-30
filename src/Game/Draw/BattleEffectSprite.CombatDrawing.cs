@@ -703,12 +703,12 @@ public sealed partial class BattleEffectSprite
                         break;
                     case BattleEffectType.GeyserWater:
                         SelectSequence(0);
-                        ShowParticle(SpellId.FromRawOrNull(SpellIndex) == SpellId.AnimateDead || SpellId.FromRawOrNull(SpellIndex) == SpellId.MindDecay);
+                        ShowParticle(CombatKind.Resolve(AbilityIndex, spell: SpellId.FromRawOrNull(SpellIndex), engine: Engine).BattleParticleStyle != BattleParticleStyle.Default);
                         FinishPath();
                         break;
                     case BattleEffectType.Frost:
                         SelectSequence(1);
-                        ShowParticle(SpellId.FromRawOrNull(SpellIndex) == SpellId.AnimateDead);
+                        ShowParticle(CombatKind.Resolve(AbilityIndex, spell: SpellId.FromRawOrNull(SpellIndex), engine: Engine).BattleParticleStyle == BattleParticleStyle.Death);
                         FinishPath();
                         break;
                     case BattleEffectType.DecayLeg:

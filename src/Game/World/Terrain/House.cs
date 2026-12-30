@@ -14,6 +14,9 @@ public class House(CustomNode? owner) : CombatStructure(owner)
 {
     public new const int ClassId = 2_229_522;
 
+    // House.pas:84. Each ruined-house terrain uses this many frames.
+    private const int RuinFramesPerTerrain = 3;
+
     private int _race;
     private int _flagId;
 
@@ -50,18 +53,18 @@ public class House(CustomNode? owner) : CombatStructure(owner)
             sequence = Engine.GamePack.ImageSequences.ItemOrNull(50);
             int hexY = HexY;
             int hexX = HexX;
-            terrainOffset = Engine.CombatMap.MapContainer[0].GetField(hexX, hexY).TerrainNumber switch
-            {
-                3 => 1,
-                5 or 7 or 12 => 2,
-                _ => 0,
-            };
+            TerrainType? ground = Engine.CombatMap.MapContainer[0].GetField(hexX, hexY).TryGetTerrain();
+            terrainOffset = ground is Map.TerrainType.Snow
+                ? 1
+                : ground is Map.TerrainType.Wasteland or Map.TerrainType.Earth or Map.TerrainType.Dirt
+                    ? 2
+                    : 0;
             if (sequence is not null)
             {
                 do
                 {
-                    int product = TacticalArithmetic.Multiply(terrainOffset, right: 3, procedure: "THouse.Show");
-                    int sum = TacticalArithmetic.Add(FrameFixtureInputs.PhaseModulo(this, divisor: 3), right: product, procedure: "THouse.Show");
+                    int product = TacticalArithmetic.Multiply(terrainOffset, right: RuinFramesPerTerrain, procedure: "THouse.Show");
+                    int sum = TacticalArithmetic.Add(FrameFixtureInputs.PhaseModulo(this, divisor: RuinFramesPerTerrain), right: product, procedure: "THouse.Show");
                     imageIndex = sequence.GetUnloopedFrameIndex(sum);
                     if (imageIndex != -1)
                     {
@@ -81,12 +84,12 @@ public class House(CustomNode? owner) : CombatStructure(owner)
         {
             int hexY = HexY;
             int hexX = HexX;
-            terrainOffset = Engine.CombatMap.MapContainer[0].GetField(hexX, hexY).TerrainNumber switch
-            {
-                3 => 20,
-                5 or 7 or 12 => 40,
-                _ => 0,
-            };
+            TerrainType? ground = Engine.CombatMap.MapContainer[0].GetField(hexX, hexY).TryGetTerrain();
+            terrainOffset = ground is Map.TerrainType.Snow
+                ? 20
+                : ground is Map.TerrainType.Wasteland or Map.TerrainType.Earth or Map.TerrainType.Dirt
+                    ? 40
+                    : 0;
             int sequenceIndex = TacticalArithmetic.Add(terrainOffset, right: _race, procedure: "THouse.Show");
             // The house resources of the game set all have image sequences.
             sequence = ((MapObject)this).Resource.ImageSequenceList!.ItemOrNull(sequenceIndex);

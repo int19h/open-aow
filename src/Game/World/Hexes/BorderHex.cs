@@ -10,6 +10,8 @@ namespace Aow.Game.World.Hexes;
 //   TBorderHexagonResource has ClassID $20558. }
 public class BorderHex(CustomNode? owner) : AbstractBorderHexagon(owner)
 {
+    // The border hexagon draws at this level over the map edge. BorderHx.pas line 79 and the show priority.
+    private const int ShowLevel = 11;
 
     // BorderHx.pas:59
     public new const int ClassId = 132_439;
@@ -42,21 +44,21 @@ public class BorderHex(CustomNode? owner) : AbstractBorderHexagon(owner)
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        ImageDraw.Required(((MapObject)this).Resource.ImageLibrary, index: 0).Show(pixelX - pixelXSurface - 8, pixelY - pixelYSurface, lockedSurface);
+        ImageDraw.Required(((MapObject)this).Resource.ImageLibrary, index: 0).Show(pixelX - pixelXSurface - HexGeometry.PixelOrigin, pixelY - pixelYSurface, lockedSurface);
     }
 
     // BorderHx.pas:72
     public override bool CanSelect(int pixelX, int pixelY) => false;
 
     // BorderHx.pas:77
-    public override int Level => 11;
+    public override int Level => ShowLevel;
 
-    // BorderHx.pas:82
+    // BorderHx.pas:82. The extra 8 is the sort point of this picture. The hex pixel already holds the origin.
     public override int GetShowPriority()
     {
-        int pixelX = (Owner.HexX * 32) + 8;
-        int pixelY = ((Owner.HexX & 1) * 16) + (Owner.HexY * 32);
-        return ((pixelY + 32) << 13) + (11 << 26) + pixelX + 8;
+        int pixelX = (Owner.HexX * HexGeometry.ColumnPixels) + HexGeometry.PixelOrigin;
+        int pixelY = ((Owner.HexX & 1) * (HexGeometry.RowPixels / 2)) + (Owner.HexY * HexGeometry.RowPixels);
+        return PackShowPriority(ShowLevel, row: pixelY + HexGeometry.RowPixels, column: pixelX) + 8;
     }
 
     // BorderHx.pas:95

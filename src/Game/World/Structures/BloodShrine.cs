@@ -67,7 +67,7 @@ public class BloodShrine(CustomNode? owner) : Structure(owner)
             BloodShrineAnimation animation = new(null, show: ShowBlessingAnimation) { Holder = CreationHolder() };
             Rect dimensions = new(-16, -8, 32, 40);
             animation.Dimensions = dimensions;
-            animation.AnimationLevel = 27;
+            animation.AnimationLevel = ForegroundSpriteLevel;
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;

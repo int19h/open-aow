@@ -13,6 +13,7 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Rtl;
+using CombatWall = Aow.Game.Combat.WallType;
 
 namespace Aow.Game.World.Terrain;
 
@@ -21,6 +22,12 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
 
     // CityWall.pas:78
     public new const int ClassId = 2_229_508;
+
+    // CityWall.pas:165. Moving along a wall costs this many points.
+    internal const int WallWalkCost = 25;
+
+    // CityWall.pas:218. The smoke starts inside a square of this edge.
+    internal const int SmokeScatter = 20;
 
     public int HitPoints { get; private set; }
 
@@ -37,7 +44,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
     public virtual void TakeAbilityStrike(Ability ability, CombatStrike strike, MapFieldVisit visit)
     {
         if (visit.HexNumber == 0
-            && (WallType == 1
+            && (WallType == (int)CombatWall.Wood
                 ? ability.StrikeReach.HasFlag(StrikeTargets.WoodenWalls)
                 : ability.StrikeReach.HasFlag(StrikeTargets.StoneWalls)))
         {
@@ -53,7 +60,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
     public virtual void TakeSpellStrike(Spell spell, CombatStrike strike, MapFieldVisit visit)
     {
         if (visit.HexNumber == 0
-            && (WallType == 1
+            && (WallType == (int)CombatWall.Wood
                 ? spell.StrikeReach.HasFlag(StrikeTargets.WoodenWalls)
                 : spell.StrikeReach.HasFlag(StrikeTargets.StoneWalls)))
         {
@@ -77,7 +84,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
     // CityWall.pas:230
     public virtual void TakeFireDamage(MapFieldVisit visit)
     {
-        if (visit.HexNumber == 0 && WallType == 1)
+        if (visit.HexNumber == 0 && WallType == (int)CombatWall.Wood)
         {
             Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
             int defense = GetDefense();
@@ -92,9 +99,9 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
         if (info.HexNumber == 0)
         {
             int cost = HitPoints == 0
-                ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 6 - MovementTables.FirstOverlay)
+                ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: (int)OverlayType.Rubble - MovementTables.FirstOverlay)
                 : ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Wall)
-                    ? 25
+                    ? WallWalkCost
                     : ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.WallCrushing) && HexX == ((MoveControl)info.Sender).Destination.X && HexY == ((MoveControl)info.Sender).Destination.Y
                         ? 0
                         : StandingWallMoveCost(((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Troop, table: ((MoveControl)info.Sender).MovePointTable, terrainNumber: info.MapField.TerrainNumber);
@@ -115,10 +122,10 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
     public static int StandingWallMoveCost(Troop? troop, in MovePointTable table, int terrainNumber)
     {
         return troop is not null && (troop.GetAbilityEnabled(AbilityId.Flying) || troop.GetAbilityEnabled(AbilityId.PassWall) || troop.GetAbilityEnabled(AbilityId.WallClimbing))
-            ? table.CostOf(terrainNumber, overlayIndex: -1 - MovementTables.FirstOverlay)
+            ? table.CostOf(terrainNumber, overlayIndex: OverlayType.StoredNone - MovementTables.FirstOverlay)
             : troop is not null && troop.GetAbilityEnabled(AbilityId.Floating)
                 ? -1
-                : table.CostOf(terrainNumber, overlayIndex: 8 - MovementTables.FirstOverlay);
+                : table.CostOf(terrainNumber, overlayIndex: (int)OverlayType.Obstacle - MovementTables.FirstOverlay);
     }
 
     /// <summary>
@@ -152,7 +159,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                     ? 0
                     : info.MapField.TryGetTerrain() is null
                         ? 0
-                        : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 8 - MovementTables.FirstOverlay) != 0 ? 1 : 0
+                        : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: (int)OverlayType.Obstacle - MovementTables.FirstOverlay) != 0 ? 1 : 0
             : 1;
     }
 
@@ -179,17 +186,17 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 Tower? tower = field.FindNoneTransparentHexSprite<Tower>();
                 if (tower is not null)
                 {
-                    WallType = 1;
+                    WallType = (int)CombatWall.Wood;
                     isRazed = tower.IsRazed;
                     _flagId = OriginalFlag.Of(tower.Player, strategicMap);
                 }
                 else
                 {
-                    WallType = 0;
+                    WallType = (int)CombatWall.None;
                 }
             }
 
-            if (WallType == 0)
+            if (WallType == (int)CombatWall.None)
             {
                 RemoveFromMap();
                 int hexY = HexY;
@@ -213,7 +220,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
         }
         else
         {
-            WallType = 2;
+            WallType = (int)CombatWall.Stone;
         }
     }
 
@@ -267,8 +274,8 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 Point3D point = new();
                 effect.Path.Add(point);
                 (point.X, point.Y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-                point.X = PresentationRandom.Draw(20) + point.X + 6;
-                point.Y = PresentationRandom.Draw(20) + point.Y - 20;
+                point.X = PresentationRandom.Draw(SmokeScatter) + point.X + 6;
+                point.Y = PresentationRandom.Draw(SmokeScatter) + point.Y - 20;
             }
             else
             {
@@ -296,12 +303,12 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
         pixelYSurface = surfaceY;
         int hexY = HexY;
         int hexX = HexX;
-        int terrainOffset = Engine.CombatMap.MapContainer[0].GetField(hexX, hexY).TerrainNumber switch
-        {
-            3 => 10,
-            5 or 7 or 12 => 20,
-            _ => 0,
-        };
+        TerrainType? ground = Engine.CombatMap.MapContainer[0].GetField(hexX, hexY).TryGetTerrain();
+        int terrainOffset = ground is Map.TerrainType.Snow
+            ? 10
+            : ground is Map.TerrainType.Wasteland or Map.TerrainType.Earth or Map.TerrainType.Dirt
+                ? 20
+                : 0;
         int sequenceBase = TacticalArithmetic.Add(WallIsIndex[WallType - 1], right: terrainOffset, procedure: "TCityWall.Show");
         int sequenceIndex = TacticalArithmetic.Add(sequenceBase, right: _damageImage, procedure: "TCityWall.Show");
         // The wall resources of the game set all have image sequences.

@@ -171,7 +171,7 @@ public class MoveSelector : IDisposable
             Map.Mouse.ButtonPressed += MouseDownEvent;
             Map.Mouse.Moved += MouseMoveEvent;
             Map.Mouse.CaptureChanged += MouseDownEvent;
-            Map.Mouse.CursorMode = 256;
+            Map.Mouse.CursorMode = HexSpriteMapMouse.OwnedCursor;
             UpdateMoveCursor();
             Status |= MoveSelectorStatuses.Activated;
             Map.ShowHexSelector();
@@ -251,11 +251,11 @@ public class MoveSelector : IDisposable
                                     (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
                                     if (CurrentMove is null || CurrentMove == moveIndex)
                                     {
-                                        ImageDraw.Required(Creator.Engine.GamePack.CursorImages, index: imageIndex).Show(pixelX - Map.ViewPixelX - 8, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
+                                        ImageDraw.Required(Creator.Engine.GamePack.CursorImages, index: imageIndex).Show(pixelX - Map.ViewPixelX - HexGeometry.PixelOrigin, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
                                     }
                                     else
                                     {
-                                        ImageDraw.Required(Creator.Engine.GamePack.CursorImages, index: imageIndex).ShowTransparent(pixelX - Map.ViewPixelX - 8, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
+                                        ImageDraw.Required(Creator.Engine.GamePack.CursorImages, index: imageIndex).ShowTransparent(pixelX - Map.ViewPixelX - HexGeometry.PixelOrigin, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
                                     }
                                 }
                             }
@@ -267,13 +267,13 @@ public class MoveSelector : IDisposable
 
                                     (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
                                     GamePack gamePack = Creator.Engine.GamePack;
-                                    ImageDraw.Required(gamePack.CursorImages, index: imageIndex).Show(pixelX - Map.ViewPixelX - 8, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
+                                    ImageDraw.Required(gamePack.CursorImages, index: imageIndex).Show(pixelX - Map.ViewPixelX - HexGeometry.PixelOrigin, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
                                     if (pointsLeft - settings.Path[stepIndex].MoveCost != 0 && settings.Path[stepIndex + 1].Location.MapLevel == Map.ViewMapLevel)
                                     {
                                         imageIndex = pointsLeft - settings.Path[stepIndex].MoveCost <= settings.MovePoints ? 41 : 48;
 
                                         (pixelX, pixelY) = HexGeometry.HexToPixel(nextHexX, nextHexY);
-                                        ImageDraw.Required(gamePack.CursorImages, index: imageIndex).Show(pixelX - Map.ViewPixelX - 8, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
+                                        ImageDraw.Required(gamePack.CursorImages, index: imageIndex).Show(pixelX - Map.ViewPixelX - HexGeometry.PixelOrigin, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
                                     }
                                 }
                                 else
@@ -282,11 +282,11 @@ public class MoveSelector : IDisposable
 
                                     (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
                                     GamePack gamePack = Creator.Engine.GamePack;
-                                    ImageDraw.Required(gamePack.CursorImages, index: imageIndex).ShowTransparent(pixelX - Map.ViewPixelX - 8, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
+                                    ImageDraw.Required(gamePack.CursorImages, index: imageIndex).ShowTransparent(pixelX - Map.ViewPixelX - HexGeometry.PixelOrigin, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
                                     imageIndex = pointsLeft - settings.Path[stepIndex].MoveCost <= settings.MovePoints ? 41 : 48;
 
                                     (pixelX, pixelY) = HexGeometry.HexToPixel(nextHexX, nextHexY);
-                                    ImageDraw.Required(gamePack.CursorImages, index: imageIndex).ShowTransparent(pixelX - Map.ViewPixelX - 8, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
+                                    ImageDraw.Required(gamePack.CursorImages, index: imageIndex).ShowTransparent(pixelX - Map.ViewPixelX - HexGeometry.PixelOrigin, pixelY - Map.ViewPixelY - 8, lockedSurface: surface);
                                 }
                             }
                         }
@@ -301,7 +301,7 @@ public class MoveSelector : IDisposable
                         PathStep stepForX = settings.Path[0];
                         mapField = Map.MapContainer.GetField(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel);
                         (pixelX, pixelY) = HexGeometry.HexToPixel(mapField.HexX, mapField.HexY);
-                        pixelX = pixelX - Map.ViewPixelX - 8;
+                        pixelX = pixelX - Map.ViewPixelX - HexGeometry.PixelOrigin;
                         pixelY = pixelY - Map.ViewPixelY - 8;
                         if (settings.PathMovePoints <= settings.MovePoints)
                         {
@@ -334,7 +334,7 @@ public class MoveSelector : IDisposable
                         {
                             PathStep stepForY = settings.Path[stepIndex];
                             (pixelX, pixelY) = HexGeometry.HexToPixel(settings.Path[stepIndex].Location.X, stepForY.Location.Y);
-                            pixelX = pixelX - Map.ViewPixelX - 8;
+                            pixelX = pixelX - Map.ViewPixelX - HexGeometry.PixelOrigin;
                             pixelY = pixelY - Map.ViewPixelY - 8;
                             imageIndex = 41;
                             if (CurrentMove is null || CurrentMove == moveIndex)
@@ -357,7 +357,7 @@ public class MoveSelector : IDisposable
                         PathStep stepForX = settings.Path[0];
                         mapField = Map.MapContainer.GetField(stepForX.Location.X, stepForY.Location.Y, stepForLevel.Location.MapLevel);
                         (pixelX, pixelY) = HexGeometry.HexToPixel(mapField.HexX, mapField.HexY);
-                        pixelX = pixelX - Map.ViewPixelX - 8;
+                        pixelX = pixelX - Map.ViewPixelX - HexGeometry.PixelOrigin;
                         pixelY = pixelY - Map.ViewPixelY - 8;
                         ImageDraw.Required(Creator.Engine.GamePack.CursorImages, index: 41).Show(pixelX, pixelY, lockedSurface: surface);
                     }

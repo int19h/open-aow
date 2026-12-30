@@ -10,6 +10,11 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class SolarFlare : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.CometBall;
+    public override RangedPathKind RangedPathKind => RangedPathKind.Arc35;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.DirectPath;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.SolarFlare;
+
     // CombatSpells.pas:845
     public SolarFlare(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.SolarFlare)
     {

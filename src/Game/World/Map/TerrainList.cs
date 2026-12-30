@@ -107,7 +107,7 @@ public sealed class TerrainList
             {
                 (int hexX, int hexY) = HexGeometry.HexNumberToHex(hexNumber);
                 HexNumberWalkData walk = new(hexX, hexY, radius: 1);
-                while (walk.HexNumber != 7)
+                while (walk.HexNumber != HexGeometry.RadiusToHexNumber(2))
                 {
                     int neighbourHexNumber = HexGeometry.HexToHexNumber(walk.X, walk.Y);
                     if (neighbourHexNumber >= _count || (neighbourHexNumber < _count && GetTerrain(neighbourHexNumber).Value is null))

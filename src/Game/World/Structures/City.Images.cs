@@ -1,6 +1,7 @@
 using Aow.Game.Draw.Images;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
+using CombatWall = Aow.Game.Combat.WallType;
 
 namespace Aow.Game.World.Structures;
 
@@ -35,7 +36,12 @@ public partial class City
     {
         MapField? field = Owner;
         int terrainNumber = field.TerrainNumber;
-        int offset = terrainNumber switch { 3 => 20, 5 or (>= 7 and <= 9) or 12 or 13 => 40, _ => 0 };
+        TerrainType? ground = field.TryGetTerrain();
+        int offset = ground is Map.TerrainType.Snow
+            ? 20
+            : ground is Map.TerrainType.Wasteland or Map.TerrainType.Earth or Map.TerrainType.Rock or Map.TerrainType.Lava or Map.TerrainType.Dirt or Map.TerrainType.UndergroundIce
+                ? 40
+                : 0;
         // The image file of a city holds sequences.
         CustomImageLibrary? imageLibrary = Resource.ImageSequenceList!.ImageSequences[0].ImageLibraryOrNull;
         if (!IsRazed)
@@ -59,7 +65,7 @@ public partial class City
                 CityImage = imageLibrary?.GetSafe(index);
                 CityImage ??= ImageDraw.Optional(imageLibrary, index: 1);
             }
-            if (WallType is not 0 and not 3)
+            if (WallType is not ((int)CombatWall.None or UndecidedWall))
             {
                 int index = (WallType << 1) + offset;
                 if (imageLibrary?.GetSafe(index) is null)

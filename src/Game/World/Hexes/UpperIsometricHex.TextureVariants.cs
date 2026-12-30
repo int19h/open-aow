@@ -11,16 +11,16 @@ public partial class UpperIsometricHex
     public override void ShowDynamic(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        pixelX = pixelX - pixelXSurface - 8;
+        pixelX = pixelX - pixelXSurface - HexGeometry.PixelOrigin;
         pixelY -= pixelYSurface;
         // The hexagon resources of the game set all have image sequences.
         CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList!.ImageSequences[0].ImageLibrary;
         int variant = FrameFixtureInputs.TextureVariant(this);
-        if (variant == 3)
+        if (variant == TextureVariantCount - 1)
         {
             variant = 0;
         }
-        ImageDraw.Required(imageLibrary, index: (Sides >>> 6) + 40).Show(pixelX, pixelY, lockedSurface);
+        ImageDraw.Required(imageLibrary, index: (Sides >>> TextureShift) + 40).Show(pixelX, pixelY, lockedSurface);
         if (OpenSides != 0)
         {
             if ((OpenSides & 1) != 0)

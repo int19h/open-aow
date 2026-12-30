@@ -159,41 +159,15 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                     case BattleEffectType.Breath:
                     case BattleEffectType.CometBall:
                     case BattleEffectType.Swarm:
-                        switch (AbilityIndex.Value)
+                        int frameStep = CombatKind.Resolve(AbilityIndex, spell: SpellId.FromRawOrNull(SpellIndex), engine: engine).RangedFrameStep;
+                        if (frameStep > 1)
                         {
-                            case AbilityId.Values.FireCannon:
-                            case AbilityId.Values.FireMusket:
-                            case AbilityId.Values.ShootJavelin:
-                            case AbilityId.Values.ShootBlackJavelin:
-                            case AbilityId.Values.LightningBolts:
-                                {
-                                    int heldFrame = Frame;
-                                    Frame = heldFrame + 1;
-                                    _ = TacticalArithmetic.Add(heldFrame, right: 1, procedure: "TfxHS.NewFrame");
-                                }
-
-                                break;
-                            case AbilityId.Values.SpellCasting:
-                                switch (SpellIndex)
-                                {
-                                    case SpellId.Values.Fireball:
-                                        {
-                                            int heldFrame = Frame;
-                                            Frame = heldFrame + 1;
-                                            _ = TacticalArithmetic.Add(heldFrame, right: 1, procedure: "TfxHS.NewFrame");
-                                        }
-
-                                        break;
-                                    default:
-                                        break;
-                                }
-
-                                break;
-                            default:
-                                break;
+                            int heldFrame = Frame;
+                            Frame = heldFrame + 1;
+                            _ = TacticalArithmetic.Add(heldFrame, right: 1, procedure: "TfxHS.NewFrame");
                         }
 
-                        if (Frame == 0 && engine.CombatMap.PlaySounds && AbilityIndex == AbilityId.SpellCasting && SpellId.FromRawOrNull(SpellIndex) == SpellId.Stoning)
+                        if (Frame == 0 && engine.CombatMap.PlaySounds && AbilityIndex == AbilityId.SpellCasting && CombatKind.Resolve(AbilityIndex, spell: SpellId.FromRawOrNull(SpellIndex), engine: engine).PlayEffectStartSound)
                         {
                             _ = engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds.Play(0);
                         }
@@ -1464,7 +1438,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                         break;
                     case BattleEffectType.Touch:
                     case BattleEffectType.Effect:
-                        if (Frame == 0 && engine.CombatMap.PlaySounds && AbilityIndex == AbilityId.SelfDestruct)
+                        if (Frame == 0 && engine.CombatMap.PlaySounds && AbilityIndex != AbilityId.SpellCasting && CombatKind.Resolve(AbilityIndex, spell: SpellId.FromRawOrNull(SpellIndex), engine: engine).PlayEffectStartSound)
                         {
                             _ = engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary.Play(0);
                         }

@@ -80,7 +80,7 @@ public class HexagonResource : AbstractHexagonResource
             {
                 if ((sides & 0b0001_0000) != 0)
                 {
-                    ImageDraw.Required(TransitionLibrary, index: hex.Transitions[1]).Show(pixelX - 6, pixelY - 9 - 32, lockedSurface);
+                    ImageDraw.Required(TransitionLibrary, index: hex.Transitions[1]).Show(pixelX - 6, pixelY - 9 - HexGeometry.RowPixels, lockedSurface);
                 }
                 else
                 {
@@ -92,7 +92,7 @@ public class HexagonResource : AbstractHexagonResource
             {
                 if ((sides & 0b1000) != 0)
                 {
-                    ImageDraw.Required(TransitionLibrary, index: hex.Transitions[0]).Show(pixelX - 6 - 32, pixelY - 9 - 16, lockedSurface);
+                    ImageDraw.Required(TransitionLibrary, index: hex.Transitions[0]).Show(pixelX - 6 - HexGeometry.ColumnPixels, pixelY - 9 - (HexGeometry.RowPixels / 2), lockedSurface);
                 }
                 else
                 {
@@ -104,7 +104,7 @@ public class HexagonResource : AbstractHexagonResource
             {
                 if ((sides & 0b0010_0000) != 0)
                 {
-                    ImageDraw.Required(TransitionLibrary, index: hex.Transitions[2]).Show(pixelX - 6 + 32, pixelY - 9 - 16, lockedSurface);
+                    ImageDraw.Required(TransitionLibrary, index: hex.Transitions[2]).Show(pixelX - 6 + HexGeometry.ColumnPixels, pixelY - 9 - (HexGeometry.RowPixels / 2), lockedSurface);
                 }
                 else
                 {

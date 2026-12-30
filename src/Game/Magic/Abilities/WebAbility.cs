@@ -10,6 +10,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class WebAbility : TouchAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+    public override bool ScaleCombatDamage => false;
+
     // AoWAb.PAS:2806
     public WebAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Web)
     {

@@ -1,11 +1,15 @@
 // Translated from UnitSpells.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 
 namespace Aow.Game.Magic.Spells;
 
 public class Remedy : UnitSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+
     // UnitSpells.pas:424
     public Remedy(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Remedy)
     {

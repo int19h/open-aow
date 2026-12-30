@@ -42,7 +42,7 @@ public static class OverlayTypeConversions
         public static OverlayType? FromOriginal(int value) => value switch
         {
             -1 => null,
-            >= 0 and <= 11 => (OverlayType)value,
+            >= 0 and <= (int)OverlayType.Ooze => (OverlayType)value,
             _ => throw new ArgumentOutOfRangeException(paramName: nameof(value), actualValue: value, message: "An overlay number is -1 or 0 to 11."),
         };
     }

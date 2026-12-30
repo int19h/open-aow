@@ -10,6 +10,12 @@ public sealed record Migrate(int Race) : ProductionOrder
 {
     public const int Kind = 13;
 
+    // The relation lost when a migration starts, and paid back when it is cancelled before anyone moves.
+    private const int RelationChange = 15;
+
+    // The relation once the move has started: the finished migration, and a cancel after the first turn.
+    private const int SettledRelationChange = 10;
+
     public override (int Kind, int Parameter, int GroupId) ToFields() => (Kind, Race, 0);
 
     public override CityAction CityAction => CityAction.Migrate;
@@ -53,7 +59,7 @@ public sealed record Migrate(int Race) : ProductionOrder
         }
 
         control.Status = ProductionControlStatus.Producing;
-        ChangeRelation(control, city, change: -15);
+        ChangeRelation(control, city, change: -RelationChange);
     }
 
     public override void Completed(ProductionControl control)
@@ -68,7 +74,7 @@ public sealed record Migrate(int Race) : ProductionOrder
         string raceNamesPlural = AbilityRules.TranslateResourceString(control.Engine, text: GameTables.RaceNamesPluralTexts[Race]);
         Log(control, city, text: DelphiFormat.Format(AbilityRules.TranslateResourceString(control.Engine, text: s_cityMigratedToFormat), args: [city.GetName(), raceNamesPlural]));
         city.SetRace(Race.TruncateToSByte());
-        ChangeRelation(control, city, change: 10);
+        ChangeRelation(control, city, change: SettledRelationChange);
         control.UnitProductions.Clear();
         city.SetUpgradeLevel(city.UpgradeLevel);
         control.ProductionDone();
@@ -87,7 +93,7 @@ public sealed record Migrate(int Race) : ProductionOrder
         City? city = control.ProductionCity();
         if (city is not null)
         {
-            ChangeRelation(control, city, change: control.Settings.TurnsLeft == control.Settings.TurnsTotal ? 15 : 10);
+            ChangeRelation(control, city, change: control.Settings.TurnsLeft == control.Settings.TurnsTotal ? RelationChange : SettledRelationChange);
         }
     }
 

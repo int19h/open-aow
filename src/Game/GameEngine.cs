@@ -737,12 +737,41 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
 
     private static readonly string s_registerDoomGazeText = "Doom Gaze";
 
+    private static readonly AbilityBattleView s_boltsBattleView = new()
+    {
+        BattleEffect = BattleEffectType.Comet,
+        CombatTargetEvaluation = CombatTargetEvaluation.DirectPath,
+    };
+
+    private static readonly AbilityBattleView s_breathBattleView = new()
+    {
+        BattleEffect = BattleEffectType.Breath,
+        RangedPathKind = RangedPathKind.TargetOnly,
+        CombatTargetEvaluation = CombatTargetEvaluation.Breath,
+        RangedImpactKind = RangedImpactKind.Breath,
+        StrikeReach = StrikeTargets.Units,
+    };
+
+    private static readonly AbilityBattleView s_fireBreathBattleView = s_breathBattleView with
+    {
+        StrikeReach = StrikeTargets.Units | StrikeTargets.Structures | StrikeTargets.Terrain,
+    };
+
+    private static readonly AbilityBattleView s_javelinBattleView = new()
+    {
+        BattleEffect = BattleEffectType.Arrow,
+        RangedPathKind = RangedPathKind.Arc20,
+        CombatTargetEvaluation = CombatTargetEvaluation.DirectPath,
+        RangedFrameStep = 2,
+    };
+
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Delphi signature keeps enchantment and the original ignores it.")]
-    private RangedAttackAbility CreateRangedAttack(AbilityId id, string name, int attack, int damage, int repeats, RangedAttackAbility.CombatRange range, DamageTypes damageTypes, int enchantment)
+    private RangedAttackAbility CreateRangedAttack(AbilityId id, string name, int attack, int damage, int repeats, RangedAttackAbility.CombatRange range, DamageTypes damageTypes, int enchantment, AbilityBattleView battleView)
     {
         RangedAttackAbility ability = new(null, holder: this, abilityId: id)
         {
             AbilityName = name,
+            BattleView = battleView,
             RangeRangedAttack = range,
             DamageTypesRangedAttack = damageTypes,
             AttackRangedAttack = attack,
@@ -754,11 +783,12 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     }
 
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Delphi signature keeps enchantment and the original ignores it.")]
-    private BoltsAbility CreateBolts(AbilityId id, string name, int attack, int damage, DamageType damageType, int enchantment)
+    private BoltsAbility CreateBolts(AbilityId id, string name, int attack, int damage, DamageType damageType, int enchantment, AbilityBattleView battleView)
     {
         BoltsAbility ability = new(null, holder: this, abilityId: id)
         {
             AbilityName = name,
+            BattleView = battleView,
             DamageTypesRangedAttack = damageType.ToFlag(),
             DamageRangedAttack = damage,
             AttackRangedAttack = attack.TruncateToSByte()
@@ -768,11 +798,12 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     }
 
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Delphi signature keeps enchantment and the original ignores it.")]
-    private BreathAbility CreateBreath(AbilityId id, string name, DamageType damageType, int enchantment)
+    private BreathAbility CreateBreath(AbilityId id, string name, DamageType damageType, int enchantment, AbilityBattleView battleView)
     {
         BreathAbility ability = new(null, holder: this, abilityId: id)
         {
             AbilityName = name,
+            BattleView = battleView,
             DamageTypesRangedAttack = damageType.ToFlag()
         };
         // { Original ignores Enchantment. }
@@ -791,40 +822,40 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
 
     private void RegisterRangedGroup1(AbilityControl control)
     {
-        control.RegisterAbility(CreateBolts(AbilityId.BlackBolts, name: TranslateResourceString(s_registerBlackBoltsText), attack: 6, damage: 3, damageType: DamageType.Death, enchantment: 126));
-        control.RegisterAbility(CreateBolts(AbilityId.MagicBolts, name: TranslateResourceString(s_registerMagicBoltsText), attack: 7, damage: 3, damageType: DamageType.Magic, enchantment: 124));
-        control.RegisterAbility(CreateBolts(AbilityId.FrostBolts, name: TranslateResourceString(s_registerFrostBoltsText), attack: 6, damage: 3, damageType: DamageType.Cold, enchantment: 125));
-        control.RegisterAbility(CreateBolts(AbilityId.LightningBolts, name: TranslateResourceString(s_registerLightningBoltsText), attack: 6, damage: 3, damageType: DamageType.Lightning, enchantment: -1));
-        control.RegisterAbility(CreateBolts(AbilityId.HolyBolts, name: TranslateResourceString(s_registerHolyBoltsText), attack: 6, damage: 3, damageType: DamageType.Holy, enchantment: 125));
-        control.RegisterAbility(CreateBreath(AbilityId.FireBreath, name: TranslateResourceString(GameText.FireBreathText), damageType: DamageType.Fire, enchantment: -1));
-        control.RegisterAbility(CreateBreath(AbilityId.ColdBreath, name: TranslateResourceString(GameText.ColdBreathText), damageType: DamageType.Cold, enchantment: -1));
+        control.RegisterAbility(CreateBolts(AbilityId.BlackBolts, name: TranslateResourceString(s_registerBlackBoltsText), attack: 6, damage: 3, damageType: DamageType.Death, enchantment: 126, battleView: s_boltsBattleView));
+        control.RegisterAbility(CreateBolts(AbilityId.MagicBolts, name: TranslateResourceString(s_registerMagicBoltsText), attack: 7, damage: 3, damageType: DamageType.Magic, enchantment: 124, battleView: s_boltsBattleView));
+        control.RegisterAbility(CreateBolts(AbilityId.FrostBolts, name: TranslateResourceString(s_registerFrostBoltsText), attack: 6, damage: 3, damageType: DamageType.Cold, enchantment: 125, battleView: s_boltsBattleView));
+        control.RegisterAbility(CreateBolts(AbilityId.LightningBolts, name: TranslateResourceString(s_registerLightningBoltsText), attack: 6, damage: 3, damageType: DamageType.Lightning, enchantment: -1, battleView: s_boltsBattleView with { RangedPathKind = RangedPathKind.Arc20, RangedFrameStep = 2 }));
+        control.RegisterAbility(CreateBolts(AbilityId.HolyBolts, name: TranslateResourceString(s_registerHolyBoltsText), attack: 6, damage: 3, damageType: DamageType.Holy, enchantment: 125, battleView: s_boltsBattleView));
+        control.RegisterAbility(CreateBreath(AbilityId.FireBreath, name: TranslateResourceString(GameText.FireBreathText), damageType: DamageType.Fire, enchantment: -1, battleView: s_fireBreathBattleView));
+        control.RegisterAbility(CreateBreath(AbilityId.ColdBreath, name: TranslateResourceString(GameText.ColdBreathText), damageType: DamageType.Cold, enchantment: -1, battleView: s_breathBattleView));
     }
 
     private void RegisterRangedGroup2(AbilityControl control)
     {
-        control.RegisterAbility(CreateBreath(AbilityId.BlackBreath, name: TranslateResourceString(s_registerBlackBreathText), damageType: DamageType.Death, enchantment: -1));
-        control.RegisterAbility(CreateBreath(AbilityId.DivineBreath, name: TranslateResourceString(s_registerDivineBreathText), damageType: DamageType.Holy, enchantment: -1));
-        control.RegisterAbility(CreateBreath(AbilityId.GasBreath, name: TranslateResourceString(s_registerGasBreathText), damageType: DamageType.Poison, enchantment: -1));
+        control.RegisterAbility(CreateBreath(AbilityId.BlackBreath, name: TranslateResourceString(s_registerBlackBreathText), damageType: DamageType.Death, enchantment: -1, battleView: s_breathBattleView));
+        control.RegisterAbility(CreateBreath(AbilityId.DivineBreath, name: TranslateResourceString(s_registerDivineBreathText), damageType: DamageType.Holy, enchantment: -1, battleView: s_breathBattleView));
+        control.RegisterAbility(CreateBreath(AbilityId.GasBreath, name: TranslateResourceString(s_registerGasBreathText), damageType: DamageType.Poison, enchantment: -1, battleView: s_breathBattleView));
         control.RegisterAbility(new FlameThrowingAbility(null, holder: this));
-        control.RegisterAbility(CreateRangedAttack(AbilityId.ShootJavelin, name: TranslateResourceString(s_registerShootJavelinText), attack: 5, damage: 5, repeats: 2, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Physical, enchantment: 122));
-        control.RegisterAbility(CreateRangedAttack(AbilityId.ShootBlackJavelin, name: TranslateResourceString(s_registerShootBlackJavelinText), attack: 5, damage: 5, repeats: 2, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Death | DamageTypes.Physical, enchantment: 123));
-        control.RegisterAbility(CreateRangedAttack(AbilityId.HurlStones, name: TranslateResourceString(s_registerHurlStonesText), attack: 3, damage: 1, repeats: 4, range: RangedAttackAbility.CombatRange.Medium, damageTypes: DamageTypes.Physical, enchantment: 111));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.ShootJavelin, name: TranslateResourceString(s_registerShootJavelinText), attack: 5, damage: 5, repeats: 2, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Physical, enchantment: 122, battleView: s_javelinBattleView));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.ShootBlackJavelin, name: TranslateResourceString(s_registerShootBlackJavelinText), attack: 5, damage: 5, repeats: 2, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Death | DamageTypes.Physical, enchantment: 123, battleView: s_javelinBattleView));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.HurlStones, name: TranslateResourceString(s_registerHurlStonesText), attack: 3, damage: 1, repeats: 4, range: RangedAttackAbility.CombatRange.Medium, damageTypes: DamageTypes.Physical, enchantment: 111, battleView: new() { BattleEffect = BattleEffectType.Rock, RangedPathKind = RangedPathKind.Arc100, CombatTargetEvaluation = CombatTargetEvaluation.DirectPath }));
     }
 
     private void RegisterRangedGroup3(AbilityControl control)
     {
-        control.RegisterAbility(CreateRangedAttack(AbilityId.FireMusket, name: TranslateResourceString(s_registerFireMusketText), attack: 5, damage: 7, repeats: 1, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Physical, enchantment: 113));
-        control.RegisterAbility(CreateRangedAttack(AbilityId.FireCannon, name: TranslateResourceString(s_registerFireCannonText), attack: 5, damage: 8, repeats: 1, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Physical | DamageTypes.Wall, enchantment: 112));
-        control.RegisterAbility(CreateRangedAttack(AbilityId.HurlBoulder, name: TranslateResourceString(s_registerHurlBoulderText), attack: 3, damage: 7, repeats: 1, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Physical | DamageTypes.Wall, enchantment: 110));
-        control.RegisterAbility(CreateRangedAttack(AbilityId.VenomousSpit, name: TranslateResourceString(s_registerVenomousSpitText), attack: 5, damage: 4, repeats: 1, range: RangedAttackAbility.CombatRange.Short, damageTypes: DamageTypes.Poison, enchantment: -1));
-        control.RegisterAbility(CreateRangedAttack(AbilityId.CallFlames, name: TranslateResourceString(GameText.CallFlamesText), attack: 5, damage: 4, repeats: 1, range: RangedAttackAbility.CombatRange.Medium, damageTypes: DamageTypes.Fire, enchantment: -1));
-        control.RegisterAbility(CreateRangedAttack(AbilityId.Archery, name: TranslateResourceString(s_registerArcheryText), attack: 4, damage: 2, repeats: 2, range: RangedAttackAbility.CombatRange.Medium, damageTypes: DamageTypes.Physical, enchantment: -1));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.FireMusket, name: TranslateResourceString(s_registerFireMusketText), attack: 5, damage: 7, repeats: 1, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Physical, enchantment: 113, battleView: new() { BattleEffect = BattleEffectType.Rock, RangedPathKind = RangedPathKind.Arc20, CombatTargetEvaluation = CombatTargetEvaluation.DirectPath, RangedFrameStep = 2 }));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.FireCannon, name: TranslateResourceString(s_registerFireCannonText), attack: 5, damage: 8, repeats: 1, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Physical | DamageTypes.Wall, enchantment: 112, battleView: new() { BattleEffect = BattleEffectType.Rock, RangedPathKind = RangedPathKind.Arc20, ShotHitsWalls = true, CombatTargetEvaluation = CombatTargetEvaluation.WallPath, RangedImpactKind = RangedImpactKind.FireCannon, RangedFrameStep = 2, StrikeReach = StrikeTargets.AllWalls | StrikeTargets.Structures | StrikeTargets.Terrain }));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.HurlBoulder, name: TranslateResourceString(s_registerHurlBoulderText), attack: 3, damage: 7, repeats: 1, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Physical | DamageTypes.Wall, enchantment: 110, battleView: new() { BattleEffect = BattleEffectType.Rock, RangedPathKind = RangedPathKind.Arc100, ShotHitsWalls = true, CombatTargetEvaluation = CombatTargetEvaluation.WallPath, RangedImpactKind = RangedImpactKind.HurlBoulder, StrikeReach = StrikeTargets.AllWalls | StrikeTargets.Structures | StrikeTargets.Terrain }));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.VenomousSpit, name: TranslateResourceString(s_registerVenomousSpitText), attack: 5, damage: 4, repeats: 1, range: RangedAttackAbility.CombatRange.Short, damageTypes: DamageTypes.Poison, enchantment: -1, battleView: s_boltsBattleView));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.CallFlames, name: TranslateResourceString(GameText.CallFlamesText), attack: 5, damage: 4, repeats: 1, range: RangedAttackAbility.CombatRange.Medium, damageTypes: DamageTypes.Fire, enchantment: -1, battleView: new() { BattleEffect = BattleEffectType.Effect, RangedPathKind = RangedPathKind.TargetOnly, RangedImpactKind = RangedImpactKind.CallFlames, RangedTargetMode = RangedTargetMode.Clear, StrikeReach = StrikeTargets.Units | StrikeTargets.WoodenWalls | StrikeTargets.Structures | StrikeTargets.Terrain }));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.Archery, name: TranslateResourceString(s_registerArcheryText), attack: 4, damage: 2, repeats: 2, range: RangedAttackAbility.CombatRange.Medium, damageTypes: DamageTypes.Physical, enchantment: -1, battleView: new() { BattleEffect = BattleEffectType.Arrow, RangedPathKind = RangedPathKind.Arc100, CombatTargetEvaluation = CombatTargetEvaluation.DirectPath }));
     }
 
     private void RegisterRangedGroup4(AbilityControl control)
     {
-        control.RegisterAbility(CreateRangedAttack(AbilityId.PoisonDarts, name: TranslateResourceString(s_registerPoisonDartsText), attack: 4, damage: 1, repeats: 3, range: RangedAttackAbility.CombatRange.Medium, damageTypes: DamageTypes.Poison | DamageTypes.Physical, enchantment: 114));
-        control.RegisterAbility(CreateRangedAttack(AbilityId.DoomGaze, name: TranslateResourceString(s_registerDoomGazeText), attack: 6, damage: 5, repeats: 1, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Death, enchantment: -1));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.PoisonDarts, name: TranslateResourceString(s_registerPoisonDartsText), attack: 4, damage: 1, repeats: 3, range: RangedAttackAbility.CombatRange.Medium, damageTypes: DamageTypes.Poison | DamageTypes.Physical, enchantment: 114, battleView: new() { BattleEffect = BattleEffectType.Arrow, CombatTargetEvaluation = CombatTargetEvaluation.DirectPath }));
+        control.RegisterAbility(CreateRangedAttack(AbilityId.DoomGaze, name: TranslateResourceString(s_registerDoomGazeText), attack: 6, damage: 5, repeats: 1, range: RangedAttackAbility.CombatRange.Long, damageTypes: DamageTypes.Death, enchantment: -1, battleView: new() { BattleEffect = BattleEffectType.Ray, RangedPathKind = RangedPathKind.Straight25, CombatTargetEvaluation = CombatTargetEvaluation.DirectPath }));
     }
 
     private void RegisterStrikeGroup1(AbilityControl control)

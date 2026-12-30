@@ -6,12 +6,13 @@ namespace Aow.Game.Magic.Abilities.Passive;
 internal static class PassiveAbilities
 {
 
-    internal static MovementAbility CreateMovementAbility(AbilityId id, string name, MoveTypes moveTypes, GameEngine engine)
+    internal static MovementAbility CreateMovementAbility(AbilityId id, string name, MoveTypes moveTypes, GameEngine engine, AbilityBattleView? battleView = null)
     {
         MovementAbility ability = new(null, holder: engine, abilityId: id)
         {
             AbilityName = name,
-            MoveTypes = moveTypes
+            MoveTypes = moveTypes,
+            BattleView = battleView ?? AbilityBattleView.Default
         };
         if (moveTypes.Contains(MoveTypes.Mountaineering) || moveTypes.Contains(MoveTypes.Forestry) || moveTypes.Contains(MoveTypes.CaveCrawling))
         {

@@ -27,6 +27,9 @@ public class PlayerCropStructure : PlayerStructure
 
     public override PlayerCropStructureResource Resource => GetResource<PlayerCropStructureResource>();
 
+    // Crops.pas:294. Trampling adds this much, written there as a subtraction of the negative.
+    private const int TrampleRelationChange = -5;
+
     public int Income { get; private set; }
 
     private bool _changingCrops;
@@ -101,7 +104,7 @@ public class PlayerCropStructure : PlayerStructure
                 int neighbourHexX = cropHexX;
                 int neighbourHexY = cropHexY;
                 int hexNumber = 0;
-                while (result && hexNumber != 7)
+                while (result && hexNumber != HexGeometry.RadiusToHexNumber(2))
                 {
                     if (neighbourHexX >= 0 && neighbourHexX < mapLevel.Width && neighbourHexY >= 0 && neighbourHexY < mapLevel.Height)
                     {
@@ -175,14 +178,14 @@ public class PlayerCropStructure : PlayerStructure
             if (result)
             {
                 HexSprite? hexSprite = field.FindMaxLevelNoneTransparentHexSprite();
-                result = hexSprite is null || hexSprite.Level < 26;
+                result = hexSprite is null || hexSprite.Level < StructureSpriteLevel;
             }
 
             if (result)
             {
                 // A field without a terrain yet takes no crop: the original reads -1 there while a map is torn
                 // down (Crops.pas:440).
-                return field.TryGetTerrain() is TerrainType terrain && (terrain is (>= Map.TerrainType.Grass and <= Map.TerrainType.Steppe) or Map.TerrainType.Dirt || (terrain == Map.TerrainType.Wasteland && GetRace() == 11));
+                return field.TryGetTerrain() is TerrainType terrain && (terrain is (>= Map.TerrainType.Grass and <= Map.TerrainType.Steppe) or Map.TerrainType.Dirt || (terrain == Map.TerrainType.Wasteland && GetRace() == RaceNumber.Undead));
             }
         }
         else
@@ -250,7 +253,7 @@ public class PlayerCropStructure : PlayerStructure
             StrategicMap strategicMap = Engine.StrategicMap;
             int? raceIndex = strategicMap.Players[Player].PlayerRace;
             int playerRelationValue = strategicMap.Races.GetRace(raceIndex).GetPlayerRelationValue(player);
-            strategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(player, relationValue: playerRelationValue - -5);
+            strategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(player, relationValue: playerRelationValue - TrampleRelationChange);
         }
     }
 

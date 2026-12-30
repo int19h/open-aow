@@ -61,16 +61,16 @@ public class CityWallDoor(CustomNode? owner) : CityWall(owner)
         if (info.HexNumber == 0)
         {
             int cost = HitPoints == 0
-                ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 6 - MovementTables.FirstOverlay)
+                ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: (int)OverlayType.Rubble - MovementTables.FirstOverlay)
                 : ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.Wall)
-                    ? 25
+                    ? WallWalkCost
                     : ((CombatMoveControl)info.Sender).MoveFlags.Contains(CombatMoveModes.WallCrushing) && HexX == ((MoveControl)info.Sender).Destination.X && HexY == ((MoveControl)info.Sender).Destination.Y
                         ? 0
                         : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) || ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.PassWall) || ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side == CombatSideIndex.Defender
-                            ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: -1 - MovementTables.FirstOverlay)
+                            ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: OverlayType.StoredNone - MovementTables.FirstOverlay)
                             : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Floating)
                                 ? -1
-                                : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 8 - MovementTables.FirstOverlay);
+                                : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: (int)OverlayType.Obstacle - MovementTables.FirstOverlay);
 
             return new HexSpriteMoveOnResult(cost, Done: true);
         }
@@ -92,7 +92,7 @@ public class CityWallDoor(CustomNode? owner) : CityWall(owner)
                     ? 0
                     : info.MapField.TryGetTerrain() is null
                         ? 0
-                        : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 8 - MovementTables.FirstOverlay) != 0 ? 1 : 0
+                        : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: (int)OverlayType.Obstacle - MovementTables.FirstOverlay) != 0 ? 1 : 0
             : 1;
     }
 

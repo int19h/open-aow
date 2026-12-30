@@ -12,6 +12,8 @@ namespace Aow.Game.Magic.Abilities;
 
 public class InvokeDeathAbility : TouchAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+
     // AoWAb.PAS:3437
     public InvokeDeathAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.InvokeDeath)
     {

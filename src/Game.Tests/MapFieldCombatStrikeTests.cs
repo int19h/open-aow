@@ -183,17 +183,16 @@ public sealed class MapFieldCombatStrikeTests
         }
     }
 
-    // The spell strike send (0x31013) runs for every spell whose TacticalTables.SpellTypes entry is a
-    // breath. Every unit there took the strike in the old receiver, so every such spell has to reach
-    // units.
+    // The spell strike send (0x31013) runs for every spell whose BattleEffect is Breath.
+    // Every unit there took the strike in the old receiver, so every such spell has to reach units.
     [Fact]
     public void EveryBreathSpellAtTheStrikeSendReachesUnits()
     {
         using CombatSpellRegistration registration = new();
         List<int> breathSpellValues = [];
-        for (int spellValue = 0; spellValue < TacticalTables.SpellTypes.Length; spellValue++)
+        for (int spellValue = 0; spellValue <= SpellId.AnimateDead.Value; spellValue++)
         {
-            if (TacticalTables.SpellTypes[spellValue] == BattleEffectType.Breath)
+            if (CombatKind.Resolve(AbilityId.SpellCasting, spell: SpellId.FromInt32(spellValue), engine: EngineFixture.Engine).BattleEffect == BattleEffectType.Breath)
             {
                 breathSpellValues.Add(spellValue);
             }

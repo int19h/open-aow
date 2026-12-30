@@ -35,7 +35,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
                     SetResource(replacement);
                     Owner = oldOwner;
                     _ = PlaceOnMap();
-                    if (Resource.Level <= 15)
+                    if (Resource.Level <= MapField.StaticSpriteLevel)
                     {
                         // The terrain changes on the map that the engine runs.
                         Resource.Engine.HexSpriteMap!.StaticSceneInvalid = true;

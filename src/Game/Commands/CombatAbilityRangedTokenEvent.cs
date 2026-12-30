@@ -71,6 +71,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
     public override ExecuteResult Execute(TokenExecutor executor)
     {
         _ = base.Execute(executor);
+        CombatKind combatKind = CombatKind.Resolve(AbilityId, spell: Magic.Spells.SpellId.FromRawOrNull(SpellId), engine: Engine);
         ExecuteResult result = ExecuteResult.Retry;
         bool reported = false;
         bool soundDisposed = false;
@@ -99,7 +100,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                             _unit!.UnitHexSprite.Unselect();
                             _unit!.UnitHexSprite.SelectedAbility = AbilityIdExtensions.ToOriginal(AbilityId);
                             _unit!.UnitHexSprite.SelectedSpell = SpellId;
-                            _effectType = AbilityId == Magic.Abilities.AbilityId.SpellCasting ? TacticalTables.SpellTypes[SpellId] : TacticalTables.AbilityTypes[AbilityIdExtensions.ToOriginal(AbilityId)];
+                            _effectType = combatKind.BattleEffect;
 
                             if (AbilityId == Magic.Abilities.AbilityId.SpellCasting)
                             {
@@ -131,12 +132,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                     _strikeCount = 10;
                                     break;
                                 case BattleEffectType.ScreenNS:
-                                    _strikeCount = SpellId switch
-                                    {
-                                        Magic.Spells.SpellId.Values.GreatHail => 21,
-                                        Magic.Spells.SpellId.Values.Ooze => 19,
-                                        _ => 35,
-                                    };
+                                    _strikeCount = combatKind.ScreenStrikeCount;
                                     break;
                                 case BattleEffectType.ShockWave:
                                     TargetX = SourceX;
@@ -295,12 +291,13 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                         while (effectIndex < Engine.CombatMap.Effects.Count)
                         {
                             BattleEffectSprite effect = Engine.CombatMap.Effects[effectIndex];
+                            CombatKind effectKind = CombatKind.Resolve(effect.AbilityIndex, spell: Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex), engine: Engine);
                             walkedEffects.Add(effect);
                             int x;
                             int y;
                             int endX;
                             int endY;
-                            if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.Fireball)
+                            if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.Fireball)
                             {
                                 if (effect.EffectType == BattleEffectType.Rock)
                                 {
@@ -341,7 +338,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                             }
                             else
                             {
-                                if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.ChainLightning)
+                                if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.ChainLightning)
                                 {
                                     if (effect.Frame != -1 && effect.Path[effect.Frame].Z == 15)
                                     {
@@ -374,7 +371,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                 }
                                 else
                                 {
-                                    if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.Tremors)
+                                    if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.Tremors)
                                     {
                                         switch (effect.Frame)
                                         {
@@ -398,7 +395,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                     }
                                     else
                                     {
-                                        if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effect.EffectType == BattleEffectType.Resurrect && (Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.AnimateDead || Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.RecallSpirits))
+                                        if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effect.EffectType == BattleEffectType.Resurrect && effectKind.RangedEventKind == RangedEventKind.Resurrection)
                                         {
                                             switch (effect.Frame)
                                             {
@@ -433,7 +430,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                         }
                                         else
                                         {
-                                            if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.DiseaseCloud)
+                                            if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.DiseaseCloud)
                                             {
                                                 switch (effect.Frame)
                                                 {
@@ -456,7 +453,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                             }
                                             else
                                             {
-                                                if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.ShockWave)
+                                                if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.ShockWave)
                                                 {
                                                     switch (effect.Frame)
                                                     {
@@ -505,7 +502,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                 }
                                                 else
                                                 {
-                                                    if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.SacrificialFlame)
+                                                    if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.SacrificialFlame)
                                                     {
                                                         switch (effect.Frame)
                                                         {
@@ -538,7 +535,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                     }
                                                     else
                                                     {
-                                                        if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.Terror && effect.Target is not null)
+                                                        if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.Terror && effect.Target is not null)
                                                         {
                                                             i = 0;
                                                             int last = Engine.CombatMap.Combat.CombatData.Count - 1;
@@ -567,7 +564,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                         }
                                                         else
                                                         {
-                                                            if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.FrostBeam)
+                                                            if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.FrostBeam)
                                                             {
                                                                 switch (effect.Frame)
                                                                 {
@@ -590,7 +587,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                             }
                                                             else
                                                             {
-                                                                if (effect.EffectType == BattleEffectType.SacredWrath && effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex) == Magic.Spells.SpellId.SacredWrath)
+                                                                if (effect.EffectType == BattleEffectType.SacredWrath && effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.SacredWrath)
                                                                 {
                                                                     switch (effect.Frame)
                                                                     {
@@ -700,133 +697,69 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                                         {
                                                                             if (endX > -1)
                                                                             {
-                                                                                switch (effect.AbilityIndex.Value)
+                                                                                RangedImpactKind impactKind = effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effect.EffectType != effectKind.BattleEffect
+                                                                                    ? RangedImpactKind.None
+                                                                                    : effectKind.RangedImpactKind;
+                                                                                switch (impactKind)
                                                                                 {
-                                                                                    case Magic.Abilities.AbilityId.Values.FlameThrowing:
-                                                                                    case >= Magic.Abilities.AbilityId.Values.FireBreath and <= Magic.Abilities.AbilityId.Values.GasBreath:
+                                                                                    case RangedImpactKind.Breath:
                                                                                         if (effect.TargetX > 0)
                                                                                         {
-                                                                                            Ability breathAbility = Engine.GamePack.AbilityControl[effect.AbilityIndex];
-                                                                                            CombatStrike breathAbilityStrike = new(_unit!);
-                                                                                            Engine.CombatMap.MapContainer.MapLevels[0].GetField(effect.TargetX, effect.TargetY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeAbilityStrike(breathAbility, strike: breathAbilityStrike, visit: visit));
+                                                                                            if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting)
+                                                                                            {
+                                                                                                Spell breathSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex)];
+                                                                                                CombatStrike breathSpellStrike = new(_unit!);
+                                                                                                Engine.CombatMap.MapContainer.MapLevels[0].GetField(effect.TargetX, effect.TargetY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(breathSpell, strike: breathSpellStrike, visit: visit));
+                                                                                            }
+                                                                                            else
+                                                                                            {
+                                                                                                Ability breathAbility = Engine.GamePack.AbilityControl[effect.AbilityIndex];
+                                                                                                CombatStrike breathAbilityStrike = new(_unit!);
+                                                                                                Engine.CombatMap.MapContainer.MapLevels[0].GetField(effect.TargetX, effect.TargetY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeAbilityStrike(breathAbility, strike: breathAbilityStrike, visit: visit));
+                                                                                            }
                                                                                         }
 
                                                                                         break;
-                                                                                    case Magic.Abilities.AbilityId.Values.HurlBoulder:
+                                                                                    case RangedImpactKind.HurlBoulder:
                                                                                         Ability hurlBoulderAbility = Engine.GamePack.AbilityControl[Magic.Abilities.AbilityId.HurlBoulder];
                                                                                         CombatStrike hurlBoulderStrike = new(_unit!);
                                                                                         Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeAbilityStrike(hurlBoulderAbility, strike: hurlBoulderStrike, visit: visit));
                                                                                         break;
-                                                                                    case Magic.Abilities.AbilityId.Values.FireCannon:
+                                                                                    case RangedImpactKind.FireCannon:
                                                                                         Ability fireCannonAbility = Engine.GamePack.AbilityControl[Magic.Abilities.AbilityId.FireCannon];
                                                                                         CombatStrike fireCannonStrike = new(_unit!);
                                                                                         Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeAbilityStrike(fireCannonAbility, strike: fireCannonStrike, visit: visit));
                                                                                         break;
-                                                                                    case Magic.Abilities.AbilityId.Values.CallFlames:
-                                                                                        Ability callFlamesAbility = Engine.GamePack.AbilityControl[Magic.Abilities.AbilityId.CallFlames];
-                                                                                        CombatStrike callFlamesAbilityStrike = new(_unit!);
-                                                                                        Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeAbilityStrike(callFlamesAbility, strike: callFlamesAbilityStrike, visit: visit));
+                                                                                    case RangedImpactKind.CallFlames:
+                                                                                        if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting)
+                                                                                        {
+                                                                                            Spell callFlamesSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.CallFlames];
+                                                                                            CombatStrike callFlamesSpellStrike = new(_unit!);
+                                                                                            Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(callFlamesSpell, strike: callFlamesSpellStrike, visit: visit));
+                                                                                        }
+                                                                                        else
+                                                                                        {
+                                                                                            Ability callFlamesAbility = Engine.GamePack.AbilityControl[Magic.Abilities.AbilityId.CallFlames];
+                                                                                            CombatStrike callFlamesAbilityStrike = new(_unit!);
+                                                                                            Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeAbilityStrike(callFlamesAbility, strike: callFlamesAbilityStrike, visit: visit));
+                                                                                        }
+
                                                                                         EffectPaths.CreateFire(100, endX, endY, engine: Engine);
                                                                                         break;
-                                                                                    case Magic.Abilities.AbilityId.Values.SpellCasting:
-                                                                                        switch (effect.EffectType)
+                                                                                    case RangedImpactKind.GreatHail:
+                                                                                        Spell greatHailSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.GreatHail];
+                                                                                        CombatStrike greatHailStrike = new(_unit!);
+                                                                                        Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(greatHailSpell, strike: greatHailStrike, visit: visit));
+                                                                                        break;
+                                                                                    case RangedImpactKind.Ooze:
+                                                                                        if (Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.Water.ToOriginal() && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.UndergroundWater.ToOriginal() && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).OverlayType != OverlayType.Hill && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).OverlayType != OverlayType.Ooze && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).OverlayType != OverlayType.Obstacle && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.Lava.ToOriginal() && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.Border.ToOriginal() && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.Earth.ToOriginal())
                                                                                         {
-                                                                                            case BattleEffectType.Breath:
-                                                                                                if (effect.TargetX > 0)
-                                                                                                {
-                                                                                                    Spell breathSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FromRawOrNull(effect.SpellIndex)];
-                                                                                                    CombatStrike breathSpellStrike = new(_unit!);
-                                                                                                    Engine.CombatMap.MapContainer.MapLevels[0].GetField(effect.TargetX, effect.TargetY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(breathSpell, strike: breathSpellStrike, visit: visit));
-                                                                                                }
-
-                                                                                                break;
-                                                                                            case BattleEffectType.ScreenNS:
-                                                                                                switch (effect.SpellIndex)
-                                                                                                {
-                                                                                                    case Magic.Spells.SpellId.Values.GreatHail:
-                                                                                                        Spell greatHailSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.GreatHail];
-                                                                                                        CombatStrike greatHailStrike = new(_unit!);
-                                                                                                        Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(greatHailSpell, strike: greatHailStrike, visit: visit));
-                                                                                                        break;
-                                                                                                    case Magic.Spells.SpellId.Values.Ooze:
-                                                                                                        if (Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.Water.ToOriginal() && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.UndergroundWater.ToOriginal() && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).OverlayType != OverlayType.Hill && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).OverlayType != OverlayType.Ooze && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).OverlayType != OverlayType.Obstacle && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.Lava.ToOriginal() && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.Border.ToOriginal() && Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).TerrainNumber != TerrainType.Earth.ToOriginal())
-                                                                                                        {
-                                                                                                            TacticalBattleOozeHexSprite ooze = new(null) { Holder = CreationHolder() };
-                                                                                                            _ = Engine.CombatMap.PlaceHex(ooze, endX, endY, mapLevel: 0);
-                                                                                                        }
-
-                                                                                                        break;
-                                                                                                    default:
-                                                                                                        break;
-                                                                                                }
-
-                                                                                                break;
-                                                                                            case BattleEffectType.Effect:
-                                                                                                switch (effect.SpellIndex)
-                                                                                                {
-                                                                                                    case Magic.Spells.SpellId.Values.CallFlames:
-                                                                                                        Spell callFlamesSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.CallFlames];
-                                                                                                        CombatStrike callFlamesSpellStrike = new(_unit!);
-                                                                                                        Engine.CombatMap.MapContainer.MapLevels[0].GetField(endX, endY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(callFlamesSpell, strike: callFlamesSpellStrike, visit: visit));
-                                                                                                        EffectPaths.CreateFire(100, endX, endY, engine: Engine);
-                                                                                                        break;
-                                                                                                    default:
-                                                                                                        break;
-                                                                                                }
-
-                                                                                                break;
-                                                                                            case BattleEffectType.None:
-                                                                                            case BattleEffectType.Arrow:
-                                                                                            case BattleEffectType.Rock:
-                                                                                            case BattleEffectType.Comet:
-                                                                                            case BattleEffectType.Touch:
-                                                                                            case BattleEffectType.CometBall:
-                                                                                            case BattleEffectType.FBExplosion:
-                                                                                            case BattleEffectType.ScreenNESW:
-                                                                                            case BattleEffectType.Ray:
-                                                                                            case BattleEffectType.Chain:
-                                                                                            case BattleEffectType.Swarm:
-                                                                                            case BattleEffectType.ScreenSwarm:
-                                                                                            case BattleEffectType.SFOverlay:
-                                                                                            case BattleEffectType.DamLightning:
-                                                                                            case BattleEffectType.DamFire:
-                                                                                            case BattleEffectType.DamPoison:
-                                                                                            case BattleEffectType.DamMagic:
-                                                                                            case BattleEffectType.DamHoly:
-                                                                                            case BattleEffectType.DamDeath:
-                                                                                            case BattleEffectType.DamCold:
-                                                                                            case BattleEffectType.SacredWrath:
-                                                                                            case BattleEffectType.SWComet:
-                                                                                            case BattleEffectType.Dispel:
-                                                                                            case BattleEffectType.WallSmoke:
-                                                                                            case BattleEffectType.Blood:
-                                                                                            case BattleEffectType.AltArrow:
-                                                                                            case BattleEffectType.Tremors:
-                                                                                            case BattleEffectType.Geyser:
-                                                                                            case BattleEffectType.GeyserWater:
-                                                                                            case BattleEffectType.HailImpact:
-                                                                                            case BattleEffectType.Cloud:
-                                                                                            case BattleEffectType.CloudPuff:
-                                                                                            case BattleEffectType.HitGround:
-                                                                                            case BattleEffectType.HitWater:
-                                                                                            case BattleEffectType.HighPrayer:
-                                                                                            case BattleEffectType.PrayerGlow:
-                                                                                            case BattleEffectType.Resurrect:
-                                                                                            case BattleEffectType.FrostBeam:
-                                                                                            case BattleEffectType.Frost:
-                                                                                            case BattleEffectType.MindDecay:
-                                                                                            case BattleEffectType.DecayLeg:
-                                                                                            case BattleEffectType.ShockWave:
-                                                                                            case BattleEffectType.DecayComet:
-                                                                                            case BattleEffectType.SacFlame:
-                                                                                            case BattleEffectType.Winds:
-                                                                                            case BattleEffectType.SacFire:
-                                                                                            case BattleEffectType.BreathDam:
-                                                                                            default:
-                                                                                                break;
+                                                                                            TacticalBattleOozeHexSprite ooze = new(null) { Holder = CreationHolder() };
+                                                                                            _ = Engine.CombatMap.PlaceHex(ooze, endX, endY, mapLevel: 0);
                                                                                         }
 
                                                                                         break;
+                                                                                    case RangedImpactKind.None:
                                                                                     default:
                                                                                         break;
                                                                                 }
@@ -1019,6 +952,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
     // CombatTE.pas:1373
     public void NextStrike(List<BattleEffectSprite>? created = null)
     {
+        CombatKind combatKind = CombatKind.Resolve(AbilityId, spell: Magic.Spells.SpellId.FromRawOrNull(SpellId), engine: Engine);
         List<TacticalBattleUnit> usedTargets;
         int j = default;
         int k = default;
@@ -1437,11 +1371,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                 break;
             case BattleEffectType.ScreenNS:
-                i = SpellId switch
-                {
-                    Magic.Spells.SpellId.Values.Ooze => 19,
-                    _ => 7,
-                };
+                i = combatKind.ScreenTarget.HexCount;
                 (deltaX, deltaY) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: RandomHex[_strikeIndex % i]);
                 (x2, y2) = HexGeometry.HexToPixel(deltaX, deltaY);
                 Engine.CombatMap.MakeVisible(deltaX, deltaY, 0, radius: 5);
@@ -1450,21 +1380,17 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 Point3DList screenLinePath = effect.Path;
                 EffectPaths.MakeLinePath(x2 + x1 - 100, y2 + y1 - 300, x2 + x1, y2 + y1, steps: 30, list: screenLinePath);
                 effect.Path = screenLinePath;
-                switch (SpellId)
+                if (combatKind.ScreenTarget.Kind == ScreenTargetKind.Terrain)
                 {
-                    case Magic.Spells.SpellId.Values.Ooze:
-                        effect.Target = null;
-                        break;
-                    default:
-                        {
-                            hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(deltaX, deltaY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
-                            if (hexSprite is not null)
-                            {
-                                effect.Target = hexSprite.Unit;
-                            }
-                        }
-
-                        break;
+                    effect.Target = null;
+                }
+                else
+                {
+                    hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(deltaX, deltaY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
+                    if (hexSprite is not null)
+                    {
+                        effect.Target = hexSprite.Unit;
+                    }
                 }
 
                 break;
@@ -1836,60 +1762,41 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
         }
         else
         {
-            switch (AbilityIdExtensions.ToOriginal(AbilityId))
+            RangedTargetMode targetMode = combatKind.RangedTargetMode;
+            switch (targetMode)
             {
-                case Magic.Abilities.AbilityId.Values.CallFlames:
+                case RangedTargetMode.Clear:
                     effect.Target = null;
                     break;
-                case Magic.Abilities.AbilityId.Values.SpellCasting:
-                    switch (SpellId)
+                case RangedTargetMode.Caster:
+                    effect.Target = _unit!;
+                    break;
+                case RangedTargetMode.Swarm:
+                    if (Engine.StrategicMap.Random(100) < 75)
                     {
-                        case Magic.Spells.SpellId.Values.DiseaseCloud:
-                        case Magic.Spells.SpellId.Values.ChainLightning:
-                        case Magic.Spells.SpellId.Values.CallFlames:
-                        case Magic.Spells.SpellId.Values.GreatHail:
-                        case Magic.Spells.SpellId.Values.Fireball:
-                        case Magic.Spells.SpellId.Values.ShockWave:
-                        case Magic.Spells.SpellId.Values.RecallSpirits:
-                        case Magic.Spells.SpellId.Values.AnimateDead:
-                            effect.Target = null;
-                            break;
-                        case Magic.Spells.SpellId.Values.HighPrayer:
-                        case Magic.Spells.SpellId.Values.MindDecay:
-                        case Magic.Spells.SpellId.Values.FrostBeam:
-                        case Magic.Spells.SpellId.Values.SacrificialFlame:
-                            effect.Target = _unit!;
-                            break;
-                        case Magic.Spells.SpellId.Values.Swarm:
-                            if (Engine.StrategicMap.Random(100) < 75)
-                            {
-                                effect.Target = null;
-                            }
-
-                            break;
-                        case Magic.Spells.SpellId.Values.SolarFlare:
-                            BattleEffectSprite extraEffect = Engine.CombatMap.AddEffect(BattleEffectType.SFOverlay);
-                            created?.Add(extraEffect);
-                            int hexY = _unit!.UnitHexSprite.HexY;
-                            (x1, y1) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, hexY);
-                            while (extraEffect.Path.Count < effect.Path.Count)
-                            {
-                                point = new Point3D
-                                {
-                                    X = x1 + 16,
-                                    Y = y1
-                                };
-                                extraEffect.Path.Add(point);
-                            }
-
-                            extraEffect.AbilityIndex = Magic.Abilities.AbilityId.FromInt32(AbilityIdExtensions.ToOriginal(AbilityId));
-                            extraEffect.SpellIndex = SpellId;
-                            break;
-                        default:
-                            break;
+                        effect.Target = null;
                     }
 
                     break;
+                case RangedTargetMode.SolarFlare:
+                    BattleEffectSprite extraEffect = Engine.CombatMap.AddEffect(BattleEffectType.SFOverlay);
+                    created?.Add(extraEffect);
+                    int hexY = _unit!.UnitHexSprite.HexY;
+                    (x1, y1) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, hexY);
+                    while (extraEffect.Path.Count < effect.Path.Count)
+                    {
+                        point = new Point3D
+                        {
+                            X = x1 + 16,
+                            Y = y1
+                        };
+                        extraEffect.Path.Add(point);
+                    }
+
+                    extraEffect.AbilityIndex = Magic.Abilities.AbilityId.FromInt32(AbilityIdExtensions.ToOriginal(AbilityId));
+                    extraEffect.SpellIndex = SpellId;
+                    break;
+                case RangedTargetMode.Keep:
                 default:
                     break;
             }
@@ -1995,7 +1902,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
         }
         else
         {
-            if ((AbilityId != Magic.Abilities.AbilityId.SpellCasting && TacticalTables.AbilityTypes[AbilityIdExtensions.ToOriginal(AbilityId)] != BattleEffectType.Breath) || _strikeIndex == 0)
+            if ((AbilityId != Magic.Abilities.AbilityId.SpellCasting && combatKind.BattleEffect != BattleEffectType.Breath) || _strikeIndex == 0)
             {
                 _unit!.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.Ability;
             }

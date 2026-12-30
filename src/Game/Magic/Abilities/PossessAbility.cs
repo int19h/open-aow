@@ -12,6 +12,10 @@ namespace Aow.Game.Magic.Abilities;
 
 public class PossessAbility : TouchAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+    public override bool ScaleCombatDamage => false;
+    public override TouchMoveKind TouchMoveKind => TouchMoveKind.Possession;
+
     // AoWAb.PAS:2627
     public PossessAbility(CustomNode? owner, EngineObject holder) : this(owner, holder: holder, abilityId: AbilityId.Possess)
     {

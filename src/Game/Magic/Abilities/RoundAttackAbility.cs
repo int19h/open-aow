@@ -10,6 +10,11 @@ namespace Aow.Game.Magic.Abilities;
 
 public class RoundAttackAbility : TouchAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.RoundAttackArea;
+    public override TouchMoveKind TouchMoveKind => TouchMoveKind.RoundAttack;
+    public override bool AllowsEmptyTouchTarget => true;
+
     // AoWAb.PAS:2262
     public RoundAttackAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.RoundAttack)
     {

@@ -53,7 +53,7 @@ public class CenterViewLocation(CustomNode? owner) : MapObject(owner)
 
     public new class Resource : MapObjectResource
     {
-        public Resource(CustomNode? owner) : base(owner) => SetLevel(27);
+        public Resource(CustomNode? owner) : base(owner) => SetLevel(ForegroundSpriteLevel);
 
         // CenterViewLoc.pas:91
         public new const int ClassId = 2_233_641;
@@ -62,7 +62,7 @@ public class CenterViewLocation(CustomNode? owner) : MapObject(owner)
         public override int ResourceUserClassId() => CenterViewLocation.ClassId;
 
         // CenterViewLoc.pas:94
-        public override void SetLevel(int level) => base.SetLevel(27);
+        public override void SetLevel(int level) => base.SetLevel(ForegroundSpriteLevel);
 
         // CenterViewLoc.pas:99
         public override string ResourceEditName() => "Center View Location";

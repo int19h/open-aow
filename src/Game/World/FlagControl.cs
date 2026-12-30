@@ -9,6 +9,8 @@ using Aow.Game.Session;
 
 using Aow.Game.World.Map;
 
+using Aow.Game.World.Structures;
+
 using Aow.Rtl;
 
 namespace Aow.Game.World;
@@ -19,6 +21,9 @@ public class FlagControl : ControlStyleObject
 {
 
     private readonly RaceResourceList _raceResources;
+
+    // PlayerC.PAS:1931
+    private const int FlagAnimationFrameCount = 12;
 
     public CustomImageLibrary? Flags { get; set; }
 
@@ -37,14 +42,14 @@ public class FlagControl : ControlStyleObject
     public void ShowFlag(int x, int y, int frameOffset, byte flagId, in LockedSurface lockedSurface)
     {
         ImageDraw.Required(Flags, index: 4).Show(x, y, lockedSurface);
-        frameOffset = (frameOffset >>> 2) % 12;
-        if ((flagId & 0b0010_0000) != 0)
+        frameOffset = (frameOffset >>> 2) % FlagAnimationFrameCount;
+        if ((flagId & PlayerStructure.IndependentFlag) != 0)
         {
             ImageDraw.Required(Flags, index: frameOffset + 22).Show(x - 21, y - 16, lockedSurface);
         }
         else
         {
-            ImageDraw.Required(_raceResources.GetRaceResource(flagId & 31).ImageLibrary, index: frameOffset + 12).Show(x - 21, y - 16, lockedSurface);
+            ImageDraw.Required(_raceResources.GetRaceResource(flagId & PlayerStructure.FlagRaceMask).ImageLibrary, index: frameOffset + 12).Show(x - 21, y - 16, lockedSurface);
         }
     }
 
@@ -56,14 +61,14 @@ public class FlagControl : ControlStyleObject
             ImageDraw.Required(Flags, index: 4).Show(x, y, lockedSurface);
         }
 
-        frameOffset = (frameOffset >>> 2) % 12;
-        if ((flagId & 0b0010_0000) != 0)
+        frameOffset = (frameOffset >>> 2) % FlagAnimationFrameCount;
+        if ((flagId & PlayerStructure.IndependentFlag) != 0)
         {
             ImageDraw.Required(Flags, index: frameOffset + 22).Show(x - 21, y - 16, lockedSurface);
         }
         else
         {
-            ImageDraw.Required(_raceResources.GetRaceResource(flagId & 31).ImageLibrary, index: frameOffset + 12).Show(x - 21, y - 16, lockedSurface);
+            ImageDraw.Required(_raceResources.GetRaceResource(flagId & PlayerStructure.FlagRaceMask).ImageLibrary, index: frameOffset + 12).Show(x - 21, y - 16, lockedSurface);
         }
     }
 
@@ -71,14 +76,14 @@ public class FlagControl : ControlStyleObject
     public void ShowStructureFlag(int x, int y, int frameOffset, byte flagId, in LockedSurface lockedSurface)
     {
         ImageDraw.Required(Flags, index: flagId >>> 6).Show(x, y, lockedSurface);
-        frameOffset = (frameOffset >>> 1) % 12;
-        if ((flagId & 0b0010_0000) != 0)
+        frameOffset = (frameOffset >>> 1) % FlagAnimationFrameCount;
+        if ((flagId & PlayerStructure.IndependentFlag) != 0)
         {
             ImageDraw.Required(Flags, index: frameOffset + 10).Show(x - 21, y - 16, lockedSurface);
         }
         else
         {
-            ImageDraw.Required(_raceResources.GetRaceResource(flagId & 31).ImageLibrary, index: frameOffset).Show(x - 21, y - 16, lockedSurface);
+            ImageDraw.Required(_raceResources.GetRaceResource(flagId & PlayerStructure.FlagRaceMask).ImageLibrary, index: frameOffset).Show(x - 21, y - 16, lockedSurface);
         }
     }
 
@@ -90,14 +95,14 @@ public class FlagControl : ControlStyleObject
             ImageDraw.Required(Flags, index: flagId >>> 6).Show(x, y, lockedSurface);
         }
 
-        frameOffset = (frameOffset >>> 1) % 12;
-        if ((flagId & 0b0010_0000) != 0)
+        frameOffset = (frameOffset >>> 1) % FlagAnimationFrameCount;
+        if ((flagId & PlayerStructure.IndependentFlag) != 0)
         {
             ImageDraw.Required(Flags, index: frameOffset + 10).Show(x - 21, y - 16, lockedSurface);
         }
         else
         {
-            ImageDraw.Required(_raceResources.GetRaceResource(flagId & 31).ImageLibrary, index: frameOffset).Show(x - 21, y - 16, lockedSurface);
+            ImageDraw.Required(_raceResources.GetRaceResource(flagId & PlayerStructure.FlagRaceMask).ImageLibrary, index: frameOffset).Show(x - 21, y - 16, lockedSurface);
         }
     }
 

@@ -6,6 +6,8 @@ namespace Aow.Game.Magic.Abilities.Passive;
 // inherited name, ability ID, selection types, ability type
 public class WallClimbingAbility : AdjustableAbility
 {
+    public override bool PreventsFlee => true;
+
     // PassiveAb.pas:922
     public WallClimbingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.WallClimbing)
     {

@@ -14,6 +14,15 @@ public sealed record Loot : ProductionOrder
 {
     public const int Kind = 14;
 
+    // The relation lost when looting starts, and paid back when a loot is cancelled before it runs.
+    private const int RelationChange = 30;
+
+    // The relation paid back when a loot is cancelled after it has started.
+    private const int PartialCancelRelationChange = 20;
+
+    // The gold of a finished loot is this many times the city's income.
+    private const int GoldIncomes = 3;
+
     public override (int Kind, int Parameter, int GroupId) ToFields() => (Kind, 0, 0);
 
     public override CityAction CityAction => CityAction.Loot;
@@ -49,7 +58,7 @@ public sealed record Loot : ProductionOrder
         {
             control.Settings.Mana = 0;
         }
-        ChangeRelation(control, city, change: -30);
+        ChangeRelation(control, city, change: -RelationChange);
         LocationTextEventLog log = new(null, holder: control)
         {
             Player = control.GetPlayer(),
@@ -70,10 +79,10 @@ public sealed record Loot : ProductionOrder
         }
 
         using HeldLock update = control.BeginUpdate();
-        Log(control, city, text: Format(AbilityRules.TranslateResourceString(control.Engine, text: s_cityLootedFormat), args: [city.GetName(), (city.Income * 3).ToString(CultureInfo.InvariantCulture)]));
+        Log(control, city, text: Format(AbilityRules.TranslateResourceString(control.Engine, text: s_cityLootedFormat), args: [city.GetName(), (city.Income * GoldIncomes).ToString(CultureInfo.InvariantCulture)]));
         StrategicMap strategicMap = control.Engine.StrategicMap;
         Player? playerGems = strategicMap.Players[control.GetPlayer()];
-        strategicMap.Players[control.GetPlayer()].SetGems(playerGems.Gems + (city.Income * 3));
+        strategicMap.Players[control.GetPlayer()].SetGems(playerGems.Gems + (city.Income * GoldIncomes));
         city.Overlay.Mode = CityOverlayHexSprite.OverlayMode.Idle;
         city.SetRazed(true);
     }
@@ -92,7 +101,7 @@ public sealed record Loot : ProductionOrder
         City? city = control.ProductionCity();
         if (city is not null)
         {
-            ChangeRelation(control, city, change: control.Settings.TurnsLeft == control.Settings.TurnsTotal ? 30 : 20);
+            ChangeRelation(control, city, change: control.Settings.TurnsLeft == control.Settings.TurnsTotal ? RelationChange : PartialCancelRelationChange);
         }
     }
 

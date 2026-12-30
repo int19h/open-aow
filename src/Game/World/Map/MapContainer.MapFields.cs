@@ -10,7 +10,7 @@ public partial class MapContainer
 
     public void RemoveHexSprite(int x, int y, int level, HexSprite sprite)
     {
-        if (this[level].GetField(x, y).RemoveHexSprite(sprite) != -1 && sprite.Level <= 15)
+        if (this[level].GetField(x, y).RemoveHexSprite(sprite) != -1 && sprite.Level <= MapField.StaticSpriteLevel)
         {
             Map.InvalidateStaticScene(x, y, level);
         }
@@ -19,7 +19,7 @@ public partial class MapContainer
     public void InsertHexSprite(int x, int y, int level, HexSprite sprite, int hexNumber)
     {
         _ = this[level].GetField(x, y).AddHexSprite(sprite, hexNumber);
-        if (sprite.Level <= 15)
+        if (sprite.Level <= MapField.StaticSpriteLevel)
         {
             Map.InvalidateStaticScene(x, y, level);
         }
