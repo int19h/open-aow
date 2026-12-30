@@ -42,20 +42,20 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                     case (byte)GameSettings.Language.French:
                         switch (key)
                         {
-                            case 83:
-                                translatedKey = 78;
+                            case 'S':
+                                translatedKey = 'N';
                                 break;
-                            case 67:
-                                translatedKey = 76;
+                            case 'C':
+                                translatedKey = 'L';
                                 break;
-                            case 84:
-                                translatedKey = 68;
+                            case 'T':
+                                translatedKey = 'D';
                                 break;
-                            case 86:
-                                translatedKey = 67;
+                            case 'V':
+                                translatedKey = 'C';
                                 break;
-                            case 68:
-                                translatedKey = 77;
+                            case 'D':
+                                translatedKey = 'M';
                                 break;
                             default:
                                 break;
@@ -65,23 +65,23 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                     case (byte)GameSettings.Language.Italian:
                         switch (key)
                         {
-                            case 86:
-                                translatedKey = 78;
+                            case 'V':
+                                translatedKey = 'N';
                                 break;
-                            case 69:
-                                translatedKey = 72;
+                            case 'E':
+                                translatedKey = 'H';
                                 break;
-                            case 67:
-                                translatedKey = 76;
+                            case 'C':
+                                translatedKey = 'L';
                                 break;
-                            case 70:
-                                translatedKey = 68;
+                            case 'F':
+                                translatedKey = 'D';
                                 break;
-                            case 83:
-                                translatedKey = 71;
+                            case 'S':
+                                translatedKey = 'G';
                                 break;
-                            case 84:
-                                translatedKey = 67;
+                            case 'T':
+                                translatedKey = 'C';
                                 break;
                             default:
                                 break;
@@ -89,9 +89,9 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
 
                         break;
                     case (byte)GameSettings.Language.Spanish:
-                        if (key is 65)
+                        if (key is 'A')
                         {
-                            translatedKey = 68;
+                            translatedKey = 'D';
                         }
 
                         break;
@@ -103,7 +103,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                 {
                     switch (translatedKey)
                     {
-                        case 79:
+                        case 'O':
                             Engine.StrategicMap.ShowIndependentMoves = !Engine.StrategicMap.ShowIndependentMoves;
                             if (Engine.StrategicMap.ShowIndependentMoves)
                             {
@@ -117,51 +117,51 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                             }
 
                             break;
-                        case 78:
-                        case 188:
+                        case 'N':
+                        case 0xBC:
                             _ = Engine.StrategicMap.SelectNextArmy();
                             break;
-                        case 80:
-                        case 190:
+                        case 'P':
+                        case 0xBE:
                             _ = Engine.StrategicMap.SelectPreviousArmy();
                             break;
-                        case 72:
+                        case 'H':
                             _ = Engine.StrategicMap.SelectNextHero();
                             break;
-                        case 77:
+                        case 'M':
                             Engine.StrategicMap.SelectedArmy.ExecuteMove();
                             break;
-                        case 68:
+                        case 'D':
                             Engine.StrategicMap.SelectedArmy.TurnDone();
                             break;
-                        case 71:
+                        case 'G':
                             Engine.StrategicMap.SelectedArmy.ToggleGuard();
                             break;
-                        case 76:
+                        case 'L':
                             Engine.StrategicMap.CenterOnLeader(Engine.StrategicMap.SeatedPlayer, select: true, animate: false);
                             break;
-                        case 67:
+                        case 'C':
                             if (!shift.Contains(ShiftStates.Control))
                             {
                                 Engine.StrategicMap.SelectedArmy.Center();
                             }
 
                             break;
-                        case 82:
+                        case 'R':
                             if (Engine.Debug)
                             {
                                 Engine.OutputDebugString($"Random Seed: {Engine.StrategicMap.DefendersSeed.ToString(CultureInfo.InvariantCulture)}");
                             }
 
                             break;
-                        case 83:
+                        case 'S':
                             if (!shift.Contains(ShiftStates.Control) && Engine.Registry.ReadDebugMode())
                             {
                                 RunDefaultTest();
                             }
 
                             break;
-                        case 65:
+                        case 'A':
                             if (Engine.Registry.Developer && Engine.StrategicMap.Players[Engine.StrategicMap.SeatedPlayer].PlayerType != PlayerType.Human)
                             {
                                 StrategicMap strategicMap = Engine.StrategicMap;
@@ -169,7 +169,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                             }
 
                             break;
-                        case 73:
+                        case 'I':
                             if (Engine.Debug)
                             {
                                 HeapStatus heapStatus = new(unchecked((int)GC.GetTotalMemory(false)));

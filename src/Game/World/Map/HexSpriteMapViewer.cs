@@ -109,8 +109,8 @@ public sealed class HexSpriteMapViewer : Component
         if (_hexSpriteMap is not null)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
-            SceneX = pixelX + 16 - (_sceneWidth >>> 1);
-            SceneY = pixelY + 16 - (_sceneHeight >>> 1);
+            SceneX = pixelX + (HexGeometry.ColumnPixels / 2) - (_sceneWidth >>> 1);
+            SceneY = pixelY + (HexGeometry.RowPixels / 2) - (_sceneHeight >>> 1);
             SceneL = hexLevel;
             if (_hexSpriteMap.SetViewPort(_sceneX, _sceneY, mapLevel: _sceneL, _sceneWidth, _sceneHeight) && SceneChanged is not null)
             {
@@ -230,7 +230,7 @@ public sealed class HexSpriteMapViewer : Component
 
     // Port extension: the original never showed a scene wider or taller than the map. SceneX and
     // SceneY keep the original clamp there, so the view port and the saved view stay the original's.
-    public bool SceneExceedsMap => _hexSpriteMap is not null && (_sceneWidth > _hexSpriteMap.MaxPixelX - 32 || _sceneHeight > _hexSpriteMap.MaxPixelY - 32);
+    public bool SceneExceedsMap => _hexSpriteMap is not null && (_sceneWidth > _hexSpriteMap.MaxPixelX - HexGeometry.ColumnPixels || _sceneHeight > _hexSpriteMap.MaxPixelY - HexGeometry.RowPixels);
 
     // Port extension: the part of the scene that shows the map under the original clamp. On an axis
     // where the scene fits inside the map it spans the scene.
@@ -241,10 +241,10 @@ public sealed class HexSpriteMapViewer : Component
             Rect rectangle = default;
             if (_hexSpriteMap is not null)
             {
-                rectangle.Left = Math.Max(16 - _sceneX, 0);
-                rectangle.Top = Math.Max(16 - _sceneY, 0);
-                rectangle.Right = Math.Min(_hexSpriteMap.MaxPixelX - 16 - _sceneX, _sceneWidth);
-                rectangle.Bottom = Math.Min(_hexSpriteMap.MaxPixelY - 16 - _sceneY, _sceneHeight);
+                rectangle.Left = Math.Max((HexGeometry.ColumnPixels / 2) - _sceneX, 0);
+                rectangle.Top = Math.Max((HexGeometry.RowPixels / 2) - _sceneY, 0);
+                rectangle.Right = Math.Min(_hexSpriteMap.MaxPixelX - (HexGeometry.ColumnPixels / 2) - _sceneX, _sceneWidth);
+                rectangle.Bottom = Math.Min(_hexSpriteMap.MaxPixelY - (HexGeometry.RowPixels / 2) - _sceneY, _sceneHeight);
             }
 
             return rectangle;
@@ -344,12 +344,12 @@ public sealed class HexSpriteMapViewer : Component
         {
             if (_hexSpriteMap is not null)
             {
-                if (value < 16)
+                if (value < HexGeometry.ColumnPixels / 2)
                 {
-                    value = 16;
+                    value = HexGeometry.ColumnPixels / 2;
                 }
 
-                _sceneX = _hexSpriteMap.MaxPixelX < _sceneWidth + value + 16 ? _hexSpriteMap.MaxPixelX - _sceneWidth - 16 : value;
+                _sceneX = _hexSpriteMap.MaxPixelX < _sceneWidth + value + (HexGeometry.ColumnPixels / 2) ? _hexSpriteMap.MaxPixelX - _sceneWidth - (HexGeometry.ColumnPixels / 2) : value;
             }
         }
     }
@@ -361,12 +361,12 @@ public sealed class HexSpriteMapViewer : Component
         {
             if (_hexSpriteMap is not null)
             {
-                if (value < 16)
+                if (value < HexGeometry.RowPixels / 2)
                 {
-                    value = 16;
+                    value = HexGeometry.RowPixels / 2;
                 }
 
-                _sceneY = _hexSpriteMap.MaxPixelY - 16 < _sceneHeight + value ? _hexSpriteMap.MaxPixelY - _sceneHeight - 16 : value;
+                _sceneY = _hexSpriteMap.MaxPixelY - (HexGeometry.RowPixels / 2) < _sceneHeight + value ? _hexSpriteMap.MaxPixelY - _sceneHeight - (HexGeometry.RowPixels / 2) : value;
             }
         }
     }

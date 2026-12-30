@@ -29,8 +29,8 @@ public partial class MoveControlSettings : EngineObject
     // The move points of each level. A level that no move entered has none yet, and SetupLevel makes them.
     private int[]?[] _levelData = [];
 
-    public int[] EvenOffsets { get; } = new int[8];
-    public int[] OddOffsets { get; } = new int[8];
+    public int[] EvenOffsets { get; } = new int[HexGeometry.HexNumberToXYTable[0].Length];
+    public int[] OddOffsets { get; } = new int[HexGeometry.HexNumberToXYTable[1].Length];
 
     private bool _movePointsClear;
 
@@ -158,7 +158,7 @@ public partial class MoveControlSettings : EngineObject
             _levelCount = levelCount;
             _movePointsClear = true;
             int offset = 0;
-            int rowByteCount = width * 4;
+            int rowByteCount = width * sizeof(int);
             Array.Resize(ref _rowOffsets, newSize: height);
             for (int i = 0; i <= height - 1; i++)
             {
@@ -168,10 +168,10 @@ public partial class MoveControlSettings : EngineObject
 
             Array.Resize(ref _levelData, newSize: levelCount);
             Array.Clear(_levelData);
-            for (int i = 1; i <= 6; i++)
+            for (int i = 1; i <= HexGeometry.NeighborCount; i++)
             {
-                EvenOffsets[i] = (HexGeometry.HexNumberToXYTable[0][i].X * 4) + (HexGeometry.HexNumberToXYTable[0][i].Y * width * 4);
-                OddOffsets[i] = (HexGeometry.HexNumberToXYTable[1][i].X * 4) + (HexGeometry.HexNumberToXYTable[1][i].Y * width * 4);
+                EvenOffsets[i] = (HexGeometry.HexNumberToXYTable[0][i].X * sizeof(int)) + (HexGeometry.HexNumberToXYTable[0][i].Y * width * sizeof(int));
+                OddOffsets[i] = (HexGeometry.HexNumberToXYTable[1][i].X * sizeof(int)) + (HexGeometry.HexNumberToXYTable[1][i].Y * width * sizeof(int));
             }
         }
         else

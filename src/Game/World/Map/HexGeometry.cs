@@ -5,9 +5,36 @@ namespace Aow.Game.World.Map;
 
 public static class HexGeometry
 {
+    // Direction numbers of the six neighbors run from 1 through this count. Hex number 0 is the center.
+    internal const int NeighborCount = 6;
+
+    // HPtoHX divides by the column and the row with an arithmetic shift, so a negative pixel rounds
+    // down. HSEngine.pas line 4196. Both sizes are that power of two.
+    private const int PixelShift = 5;
+
+    // Pixels across one hex column. HXtoHP in HSEngine.pas line 4190.
+    internal const int ColumnPixels = 1 << PixelShift;
+
+    // Pixels down one hex row. An odd column sits half a row lower. HXtoHP in HSEngine.pas line 4191.
+    internal const int RowPixels = 1 << PixelShift;
+
+    // HXtoHP adds this inset, and the pixel-to-hex conversion removes it. HSEngine.pas line 4190.
+    internal const int PixelOrigin = 8;
+
+    // The inverse of the hex count of a ring. HNtoRad leaves out the division by the side count.
+    // HSEngine.pas line 3977.
+    private static int RingRadiusNumerator(int hexNumber)
+    {
+        int halfSides = NeighborCount / 2;
+        return (int)Math.Sqrt(((hexNumber - 1) * NeighborCount * 2) + (halfSides * halfSides)) + halfSides;
+    }
+
     internal static HexPosition HVtoHex(int hAxis, int vAxis) => new(hAxis + vAxis, (vAxis - hAxis) >> 1);
 
-    internal static int RadiusToHexNumber(int radius) => radius <= 10 ? RadiusToHexNumberTable[radius] : ((radius - 1) * radius * 3) + 1;
+    internal static int RadiusToHexNumber(int radius)
+        => radius < RadiusToHexNumberTable.Length
+            ? RadiusToHexNumberTable[radius]
+            : ((radius - 1) * radius * (NeighborCount / 2)) + 1;
 
     internal static HexPosition CenterHexNumberToHex(int hexX, int hexY, int hexNumber)
     {
@@ -19,8 +46,8 @@ public static class HexGeometry
     // top and each of the six sides has as many hexes as the radius.
     private static HexPosition RingHexNumberToHex(int hexNumber)
     {
-        int radius = ((int)Math.Sqrt(((hexNumber - 1) * 12) + 9) + 3) / 6;
-        hexNumber = hexNumber - ((radius - 1) * radius * 3) - 1;
+        int radius = RingRadiusNumerator(hexNumber) / NeighborCount;
+        hexNumber = hexNumber - ((radius - 1) * radius * (NeighborCount / 2)) - 1;
         int side = hexNumber / radius;
         int position = hexNumber % radius;
         return side switch
@@ -70,19 +97,19 @@ public static class HexGeometry
 
     internal static int HexNumberToRadius(int hexNumber)
     {
-        if (hexNumber < 37)
+        if (hexNumber < HexNumberToRadiusTable.Length)
         {
             return HexNumberToRadiusTable[hexNumber];
         }
         else
         {
             // { the original lacks the "div 6" of InvHN and HNtoHX here }
-            return (int)Math.Sqrt(((hexNumber - 1) * 12) + 9) + 3;
+            return RingRadiusNumerator(hexNumber);
         }
     }
 
     internal static HexPosition HexNumberToHex(int hexNumber)
-        => hexNumber < 37
+        => hexNumber < s_hexNumberToHexTable.Length
             ? new HexPosition(s_hexNumberToHexTable[hexNumber][0], s_hexNumberToHexTable[hexNumber][1])
             : RingHexNumberToHex(hexNumber);
 
@@ -90,7 +117,7 @@ public static class HexGeometry
     {
         (int hexX, int hexY) = HexNumberToHex(hexNumber);
         (int pixelX, int pixelY) = HexToPixel(hexX, hexY);
-        return new PixelPoint(pixelX - 8, pixelY);
+        return new PixelPoint(pixelX - PixelOrigin, pixelY);
     }
 
     internal static ImmutableArray<ImmutableArray<XYTableEntry>> HexNumberToXYTable { get; } = [[new XYTableEntry(0, 0), new XYTableEntry(0, -1), new XYTableEntry(1, -1), new XYTableEntry(1, 0), new XYTableEntry(0, 1), new XYTableEntry(-1, 0), new XYTableEntry(-1, -1), new XYTableEntry(0, 0)], [new XYTableEntry(0, 0), new XYTableEntry(0, -1), new XYTableEntry(1, 0), new XYTableEntry(1, 1), new XYTableEntry(0, 1), new XYTableEntry(-1, 1), new XYTableEntry(-1, 0), new XYTableEntry(0, 0)]];
@@ -101,8 +128,8 @@ public static class HexGeometry
 
     internal static HexPosition PixelToHex(int horizontal, int vertical)
     {
-        int column = (horizontal - 8) >> 5;
-        return new HexPosition(column, (vertical - ((column & 1) * 16)) >> 5);
+        int column = (horizontal - PixelOrigin) >> PixelShift;
+        return new HexPosition(column, (vertical - ((column & 1) * (RowPixels / 2))) >> PixelShift);
     }
 
     internal static int HexToV(int x, int y) => ((x + 1) >> 1) + y;
@@ -230,7 +257,7 @@ public static class HexGeometry
                 }
             }
 
-            return position + ((radius - 1) * radius * 3) + 1 + (side * radius);
+            return position + ((radius - 1) * radius * (NeighborCount / 2)) + 1 + (side * radius);
         }
         else
         {
@@ -251,7 +278,8 @@ public static class HexGeometry
             : !((sourceX & 1) != 0) ? targetX < sourceX ? targetY < sourceY ? 6 : 5 : targetY < sourceY ? 2 : 3 : targetX < sourceX ? targetY > sourceY ? 5 : 6 : targetY > sourceY ? 3 : 2;
     }
 
-    internal static PixelPoint HexToPixel(int hexX, int hexY) => new((hexX * 32) + 8, (hexY * 32) + ((hexX & 1) * 16));
+    internal static PixelPoint HexToPixel(int hexX, int hexY)
+        => new((hexX * ColumnPixels) + PixelOrigin, (hexY * RowPixels) + ((hexX & 1) * (RowPixels / 2)));
 
     internal static int HexToHexDirection(int hexX, int hexY)
     {

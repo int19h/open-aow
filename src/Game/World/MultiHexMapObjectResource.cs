@@ -1,6 +1,7 @@
 // Translated from HSEngine.pas.
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
+using Aow.Game.World.Map;
 
 namespace Aow.Game.World;
 
@@ -12,8 +13,8 @@ public class MultiHexMapObjectResource : MapObjectResource
 
     public MultiHexMapObjectResource(CustomNode? owner) : base(owner)
     {
-        MainPointOffsetX = 16;
-        MainPointOffsetY = 32;
+        MainPointOffsetX = HexGeometry.ColumnPixels / 2;
+        MainPointOffsetY = HexGeometry.RowPixels;
     }
 
     // MAPOBJ.PAS:1256. A load stores the offsets and does not recompute the show priority.

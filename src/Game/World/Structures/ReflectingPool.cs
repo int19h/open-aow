@@ -15,6 +15,9 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
     // ReflectingPool.pas:58
     public new const int ClassId = 132_670;
 
+    // Frames the view stays on one pool before it centers the next. ReflectingPool.pas line 105.
+    private const int FramesPerPool = 8;
+
     private int? _centerFrame;
 
     public override bool? SeesFor(PlayerId? player, int radius, MapFieldVisit visit)
@@ -177,7 +180,7 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
         {
             int centerFrame = _centerFrame is { } lastFrame ? lastFrame + 1 : 0;
             _centerFrame = centerFrame;
-            if (centerFrame % 8 == 0)
+            if (centerFrame % FramesPerPool == 0)
             {
                 PlayerStructureList list = new(null)
                 {
@@ -186,9 +189,9 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                 ListReflectingPools(list);
                 _ = list.RemoveChild(this);
                 int count = list.Count;
-                if (centerFrame / 8 < count)
+                if (centerFrame / FramesPerPool < count)
                 {
-                    PlayerStructure pool = list[centerFrame / 8];
+                    PlayerStructure pool = list[centerFrame / FramesPerPool];
                     int hexLevel = pool.HexLevel;
                     int hexY = pool.HexY;
                     int hexX = pool.HexX;

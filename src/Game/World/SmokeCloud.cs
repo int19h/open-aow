@@ -87,7 +87,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
     public virtual void UpdateVisibleForSeatedPlayerAfterChildren() => UpdateVisibleForSeatedPlayer();
 
     // SmokeCloud.pas:190
-    public override int GetShowPriority() => base.GetShowPriority() + 201_326_592;
+    public override int GetShowPriority() => base.GetShowPriority() + PackShowPriority(CloudLevelRaise, row: 0, column: 0);
 
     // SmokeCloud.pas:300
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -144,7 +144,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
         base.Activate();
         if (_direction == 0)
         {
-            _direction = (Engine.StrategicMap.Random(6) + 1).TruncateToByte();
+            _direction = (Engine.StrategicMap.Random(HexGeometry.NeighborCount) + 1).TruncateToByte();
         }
 
         SmokeCloudEnchantment smokeCloudEnchantment = Enchantment;
@@ -170,7 +170,8 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
     // SmokeCloud.pas:238
     public override void UpdateMapField(in HexSpriteMapFieldInfo info)
     {
-        if (info.HexNumber is > 18 and < 37)
+        // SmokeCloud.pas:206. Ring 3 runs from RadiusToHexNumber(3) up to the next ring.
+        if (info.HexNumber >= HexGeometry.RadiusToHexNumber(3) && info.HexNumber < HexGeometry.RadiusToHexNumber(4))
         {
             info.MapField.FieldFlags = info.MapField.FieldFlags | MapField.PlayerChangeListenerFlag;
         }
@@ -249,9 +250,9 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
                 List<byte> directions = [];
                 bool isValid = false;
                 directions.Add(_direction.TruncateToByte());
-                directions.Add(_direction != 1 ? (_direction - 1).TruncateToByte() : (byte)6);
+                directions.Add(_direction != 1 ? (_direction - 1).TruncateToByte() : (byte)HexGeometry.NeighborCount);
 
-                directions.Add(_direction != 6 ? (_direction + 1).TruncateToByte() : (byte)1);
+                directions.Add(_direction != HexGeometry.NeighborCount ? (_direction + 1).TruncateToByte() : (byte)1);
 
                 while (directions.Count != 0 && !isValid)
                 {
@@ -267,7 +268,7 @@ public class SmokeCloud : MultiHexMapObject, IFieldViewer, ITurnCycle, ISeatedPl
                     int tries = 20;
                     while (!isValid && tries != 0)
                     {
-                        direction = Engine.StrategicMap.Random(6) + 1;
+                        direction = Engine.StrategicMap.Random(HexGeometry.NeighborCount) + 1;
                         isValid = ValidMoveDirection(direction);
                         tries -= 1;
                     }

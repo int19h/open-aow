@@ -12,7 +12,7 @@ public partial class WaterHex
     public override void ShowDynamic(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        pixelX = pixelX - pixelXSurface - 8;
+        pixelX = pixelX - pixelXSurface - HexGeometry.PixelOrigin;
         pixelY -= pixelYSurface;
         // { Original uses the shared engine settings and the Flood enchantment. }
         if (Engine.AnimationDetail != 0 && (Owner.FogCount != 0 || !Owner.Owner.Map.FogEnabled))
@@ -64,7 +64,7 @@ public partial class WaterHex
         // The hexagon resources of the game set all have image sequences.
         CustomImageLibrary? imageLibrary = ((MapObject)this).Resource.ImageSequenceList!.ImageSequences[0].ImageLibrary;
         int variant = FrameFixtureInputs.TextureVariant(this);
-        if (variant == 3)
+        if (variant == TextureVariantCount - 1)
         {
             variant = 0;
         }

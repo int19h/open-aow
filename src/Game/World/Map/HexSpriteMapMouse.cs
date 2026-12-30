@@ -90,8 +90,8 @@ public class HexSpriteMapMouse
             }
             else
             {
-                X = -2147483648;
-                X = -2147483648;
+                X = int.MinValue;
+                X = int.MinValue;
             }
 
             Button = button;
@@ -117,8 +117,8 @@ public class HexSpriteMapMouse
         }
         else
         {
-            X = -2147483648;
-            X = -2147483648;
+            X = int.MinValue;
+            X = int.MinValue;
         }
 
         Button = button;
@@ -143,8 +143,8 @@ public class HexSpriteMapMouse
         }
         else
         {
-            X = -2147483648;
-            Y = -2147483648;
+            X = int.MinValue;
+            Y = int.MinValue;
         }
 
         if (MouseMove())
@@ -156,7 +156,7 @@ public class HexSpriteMapMouse
     // HSEngine.pas:3672
     public virtual void DoubleClick()
     {
-        if (PixelX != -2_147_483_648)
+        if (PixelX != int.MinValue)
         {
             if (MouseDoubleClick())
             {
@@ -170,8 +170,8 @@ public class HexSpriteMapMouse
     // HSEngine.pas:3496
     public void Reset()
     {
-        X = -2147483648;
-        Y = -2147483648;
+        X = int.MinValue;
+        Y = int.MinValue;
         Shift = ShiftStates.None;
         _cursor = 0;
         SetCapture(null);
@@ -183,17 +183,17 @@ public class HexSpriteMapMouse
         get
         {
             int result;
-            if (X != -2147483648)
+            if (X != int.MinValue)
             {
                 result = HexSpriteMap.ViewPixelX + X;
                 if (result > HexSpriteMap.MaxPixelX || result < 0)
                 {
-                    return -2_147_483_648;
+                    return int.MinValue;
                 }
             }
             else
             {
-                return -2_147_483_648;
+                return int.MinValue;
             }
 
             return result;
@@ -206,17 +206,17 @@ public class HexSpriteMapMouse
         get
         {
             int result;
-            if (Y != -2147483648)
+            if (Y != int.MinValue)
             {
                 result = HexSpriteMap.ViewPixelY + Y;
                 if (result > HexSpriteMap.MaxPixelY || result < 0)
                 {
-                    return -2_147_483_648;
+                    return int.MinValue;
                 }
             }
             else
             {
-                return -2_147_483_648;
+                return int.MinValue;
             }
 
             return result;
@@ -240,7 +240,7 @@ public class HexSpriteMapMouse
         get
         {
             int result;
-            if (X != -2147483648)
+            if (X != int.MinValue)
             {
                 (result, _) = HexGeometry.PixelToHex(HexSpriteMap.ViewPixelX + X, vertical: 0);
                 if (result < 0 || HexSpriteMap.MapContainer.Width <= result || HexSpriteMap.MapContainer.Height <= result)
@@ -263,7 +263,7 @@ public class HexSpriteMapMouse
         get
         {
             int result;
-            if (Y != -2147483648)
+            if (Y != int.MinValue)
             {
                 (_, result) = HexGeometry.PixelToHex(HexSpriteMap.ViewPixelX + X, vertical: HexSpriteMap.ViewPixelY + Y);
                 if (result < 0 || HexSpriteMap.MapContainer.Width <= result || HexSpriteMap.MapContainer.Height <= result)
@@ -314,6 +314,22 @@ public class HexSpriteMapMouse
 
     // HSEngine.pas:3505, HSEngine.pas:3510
     public virtual int Cursor { get => _cursor; set => _cursor = value; }
+
+    /// <summary>
+    /// A captured selector sets the cursor image itself. UpdateCursor leaves this mode alone.
+    /// Structur.PAS line 4063 stores it as $100.
+    /// </summary>
+    public const int OwnedCursor = 0x100;
+
+    /// <summary>The pointer is over a place the player can select. UpdateCursor animates it. AoWHSMap.PAS line 2486.</summary>
+    public const int SelectableCursor = 0x101;
+
+    /// <summary>The pointer is over an enemy the unit can attack. UpdateCursor animates it. AoWHSMap.PAS line 2487.</summary>
+    public const int AttackCursor = 0x102;
+
+    /// <summary>The pointer is over an independent party the unit can talk to. UpdateCursor animates it. Army.PAS line 3984.</summary>
+    public const int NegotiateCursor = 0x103;
+
     public int CursorMode { get; set; }
     public bool IgnoreDown { get; private set; }
     public bool CursorVisible { get; set; }

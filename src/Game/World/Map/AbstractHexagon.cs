@@ -16,8 +16,8 @@ public class AbstractHexagon(CustomNode? owner) : MapObject(owner)
     // MAPOBJ.PAS:671
     public override int GetShowPriority()
     {
-        int pixelX = (Owner.HexX * 32) + 8;
-        int pixelY = ((Owner.HexX & 1) * 16) + (Owner.HexY * 32);
+        int pixelX = (Owner.HexX * HexGeometry.ColumnPixels) + HexGeometry.PixelOrigin;
+        int pixelY = ((Owner.HexX & 1) * (HexGeometry.RowPixels / 2)) + (Owner.HexY * HexGeometry.RowPixels);
         return pixelX + (pixelY << 13);
     }
 
@@ -87,7 +87,7 @@ public class AbstractHexagon(CustomNode? owner) : MapObject(owner)
             if (!isPlaceable)
             {
                 // The condition above holds for no sprite.
-                bool canReplace = hexSprite!.Level < 10;
+                bool canReplace = hexSprite!.Level < PlaceableSpriteLevel;
                 if (!canReplace)
                 {
                     canReplace = mapField.CanChangeTerrain(overlay: GetOverlay(0), sender: this, terrain: GetTerrain(0));

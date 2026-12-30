@@ -25,6 +25,12 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     // AoWHSMap.PAS (TAoWMapField). HSEngine.pas:1933 gives the engine field 65793.
     public new const int ClassId = 131_090;
 
+    /// <summary>
+    /// A sprite at this show level or below belongs to the static scene.
+    /// HSEngine.pas line 235 counts those sprites while sorting by show priority.
+    /// </summary>
+    internal const int StaticSpriteLevel = 15;
+
     public MapField(CustomNode? owner) : base(owner)
     {
         TerrainType = null;
@@ -283,7 +289,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
         info.TerrainType = TerrainType;
         info.OverlayType = OverlayType;
         HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
-        for (int i = 1; i <= 6; i++)
+        for (int i = 1; i <= HexGeometry.NeighborCount; i++)
         {
             walk.Advance();
             if (walk.X >= 0 && walk.X < Owner.Width && walk.Y >= 0 && Owner.Height > walk.Y)

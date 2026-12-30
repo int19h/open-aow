@@ -117,7 +117,7 @@ public partial class Sign(CustomNode? owner) : Structure(owner)
             if (ImageSequenceList is not null)
             {
                 int index = structure.ImageIndex;
-                int offset = structure.Owner.HexX + (structure.Owner.HexY * 16);
+                int offset = structure.Owner.HexX + (structure.Owner.HexY * FramePhasePerRow);
                 // Show takes every structure. This resource draws a sign, and another kind fails here.
                 StrategicMap strategicMap = Engine.StrategicMap;
                 bool isAnimated = PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer) < 0 || !((Sign)structure).HasSeenText(strategicMap.SeatedPlayer);

@@ -114,7 +114,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
             Connect();
             int count = TerrainCount;
             MapLevel mapLevel = Owner.Owner;
-            if (Level <= 15)
+            if (Level <= MapField.StaticSpriteLevel)
             {
                 HexNumberWalkData walk = new(StoredHexX, StoredHexY, radius: 0);
                 while (walk.HexNumber < count)
@@ -161,7 +161,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
                             mapField.UpdateTerrain();
                         }
 
-                        if (Level <= 15)
+                        if (Level <= MapField.StaticSpriteLevel)
                         {
                             mapLevel.Map.InvalidateStaticScene(walk.X, walk.Y, mapLevel.HexLevel);
                         }
@@ -246,7 +246,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
     }
 
     // MAPOBJ.PAS:1091
-    public virtual bool CanPlaceOnHexSprite(HexSprite hexSprite) => hexSprite.Level < 10;
+    public virtual bool CanPlaceOnHexSprite(HexSprite hexSprite) => hexSprite.Level < PlaceableSpriteLevel;
 
     // MAPOBJ.PAS:1146
     // { The terrain type that most of the fields under the object have (the counts of Default win ties) }

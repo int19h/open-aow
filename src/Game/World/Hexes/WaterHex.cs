@@ -15,8 +15,8 @@ public partial class WaterHex : LowerIsometricHex
     public WaterHex(CustomNode? owner) : base(owner)
     {
         _animationFrame = (-1 - PresentationRandom.Draw(20)).TruncateToSByte();
-        int random = PresentationRandom.Draw(4);
-        Sides = (Sides | (random << 6)).TruncateToByte();
+        int random = PresentationRandom.Draw(TextureVariantCount);
+        Sides = (Sides | (random << TextureShift)).TruncateToByte();
     }
 
     // AoWHex.pas:275
@@ -25,19 +25,19 @@ public partial class WaterHex : LowerIsometricHex
     private int _animationFrame;
     private byte _animationIndex;
 
-    public byte[] ShoreTerrain { get; } = new byte[6];
+    public byte[] ShoreTerrain { get; } = new byte[HexGeometry.NeighborCount];
 
     // AoWHex.pas:315. The base texture includes an owner-address phase.
     public override void Show(int xSurface, int ySurface, in LockedSurface surface)
     {
         MapField field = Owner;
         (int x, int y) = HexGeometry.HexToPixel(field.HexX, field.HexY);
-        x -= xSurface + 8;
+        x -= xSurface + HexGeometry.PixelOrigin;
         y -= ySurface;
         // The hexagon resources of the game set all have image sequences.
         CustomImageLibrary? library = ((MapObject)this).Resource.ImageSequenceList!.ImageSequences[0].ImageLibrary;
         int phase = FrameFixtureInputs.WaterBasePhase(Owner);
-        ImageDraw.Required(library, index: ((phase + field.HexX + (field.HexY * 2) + (Sides >> 6)) & 0xF) + 140).Show(x, y, lockedSurface: surface);
+        ImageDraw.Required(library, index: ((phase + field.HexX + (field.HexY * 2) + (Sides >> TextureShift)) & 0xF) + 140).Show(x, y, lockedSurface: surface);
         x -= 6;
         y -= 9;
         if ((Sides & 1) != 0)

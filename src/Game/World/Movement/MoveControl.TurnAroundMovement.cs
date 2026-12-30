@@ -61,27 +61,27 @@ public partial class MoveControl
                     }
                 }
                 direction += isRight ? 1 : -1;
-                if (direction > 6)
+                if (direction > HexGeometry.NeighborCount)
                 {
                     direction = 1;
                 }
 
                 if (direction == 0)
                 {
-                    direction = 6;
+                    direction = HexGeometry.NeighborCount;
                 }
 
                 attempts++;
-            } while (points < 0 && attempts <= 6);
-            direction += (isRight ? -1 : 1) * (over == 2 ? 3 : 2);
+            } while (points < 0 && attempts <= HexGeometry.NeighborCount);
+            direction += (isRight ? -1 : 1) * (over == 2 ? HexGeometry.NeighborCount / 2 : 2);
             if (direction <= 0)
             {
-                direction += 6;
+                direction += HexGeometry.NeighborCount;
             }
 
-            if (direction > 6)
+            if (direction > HexGeometry.NeighborCount)
             {
-                direction -= 6;
+                direction -= HexGeometry.NeighborCount;
             }
 
             over = nextOver == 2 ? 2 : 1;

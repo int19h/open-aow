@@ -60,7 +60,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
     }
 
     // PoisonC.pas:67
-    public override int GetShowPriority() => base.GetShowPriority() + 201_326_592;
+    public override int GetShowPriority() => base.GetShowPriority() + PackShowPriority(CloudLevelRaise, row: 0, column: 0);
 
     // PoisonC.pas:89
     public override bool PlaceOnMap()
@@ -132,7 +132,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
         base.Activate();
         if (_direction == 0)
         {
-            _direction = (Engine.StrategicMap.Random(6) + 1).TruncateToByte();
+            _direction = (Engine.StrategicMap.Random(HexGeometry.NeighborCount) + 1).TruncateToByte();
         }
     }
 
@@ -236,9 +236,9 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
                 List<byte> directions = [];
                 bool isValid = false;
                 directions.Add(_direction.TruncateToByte());
-                directions.Add(_direction != 1 ? (_direction - 1).TruncateToByte() : (byte)6);
+                directions.Add(_direction != 1 ? (_direction - 1).TruncateToByte() : (byte)HexGeometry.NeighborCount);
 
-                directions.Add(_direction != 6 ? (_direction + 1).TruncateToByte() : (byte)1);
+                directions.Add(_direction != HexGeometry.NeighborCount ? (_direction + 1).TruncateToByte() : (byte)1);
 
                 while (directions.Count != 0 && !isValid)
                 {
@@ -254,7 +254,7 @@ public class PoisonCloud(CustomNode? owner) : MultiHexMapObject(owner), IArmyPre
                     int tries = 20;
                     while (!isValid && tries != 0)
                     {
-                        direction = Engine.StrategicMap.Random(6) + 1;
+                        direction = Engine.StrategicMap.Random(HexGeometry.NeighborCount) + 1;
                         isValid = ValidMoveDirection(direction);
                         tries -= 1;
                     }

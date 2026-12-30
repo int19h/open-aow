@@ -81,10 +81,10 @@ public sealed record Fortify : ProductionOrder
         switch (city.WallType)
         {
             case (byte)WallType.None:
-                city.WallType = 1;
+                city.WallType = (byte)WallType.Wood;
                 break;
             case (byte)WallType.Wood:
-                city.WallType = 2;
+                city.WallType = (byte)WallType.Stone;
                 break;
             default:
                 break;
@@ -98,16 +98,16 @@ public sealed record Fortify : ProductionOrder
 
     public override bool Loopable(ProductionControl control) => control.ProductionCity() is null;
 
-    public override int ActivityImage(City city) => city.WallType == 0 ? 41 : 42;
+    public override int ActivityImage(City city) => city.WallType == (byte)WallType.None ? 41 : 42;
 
     public override int? CitySequence(City city, int row) => city.WallType switch
     {
-        0 => 30 + row,
-        1 => 48 + row,
+        (byte)WallType.None => 30 + row,
+        (byte)WallType.Wood => 48 + row,
         _ => NoCityPicture,
     };
 
-    public override string RealmActivity(City city) => city.WallType == 1 ? "1" : "0";
+    public override string RealmActivity(City city) => city.WallType == (byte)WallType.Wood ? "1" : "0";
 
     private static readonly string s_cityFortifiedFormat = "%s fortified";
     private static readonly string s_fortifyingText = "Fortifying";

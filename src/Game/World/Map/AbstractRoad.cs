@@ -10,15 +10,15 @@ public class AbstractRoad(CustomNode? owner) : MapObject(owner)
 {
     public new const int ClassId = 65_906;
 
-    // MAPOBJ.PAS:803
-    public override int Level => 10;
+    // MAPOBJ.PAS:723. A road sits at the first level that blocks placement.
+    public override int Level => PlaceableSpriteLevel;
 
-    // MAPOBJ.PAS:808
+    // MAPOBJ.PAS:727. $28000000 is this level packed above the two pixel fields.
     public override int GetShowPriority()
     {
-        int pixelX = (Owner.HexX * 32) + 8;
-        int pixelY = ((Owner.HexX & 1) * 16) + (Owner.HexY * 32);
-        return pixelX + (pixelY << 13) + 671_088_640;
+        int pixelX = (Owner.HexX * HexGeometry.ColumnPixels) + HexGeometry.PixelOrigin;
+        int pixelY = ((Owner.HexX & 1) * (HexGeometry.RowPixels / 2)) + (Owner.HexY * HexGeometry.RowPixels);
+        return PackShowPriority(PlaceableSpriteLevel, row: pixelY, column: pixelX);
     }
 
     // MAPOBJ.PAS:848. At MAPOBJ.PAS:852 of the original Keep and an empty notice are
@@ -74,7 +74,7 @@ public class AbstractRoad(CustomNode? owner) : MapObject(owner)
         if (isMatchingTerrain)
         {
             HexSprite? hexSprite = mapContainer.GetField(hexX, hexY, hexLevel).FindMaxLevelNoneTransparentHexSprite();
-            return hexSprite is null || hexSprite.Level < 10 || hexSprite is AbstractRoad;
+            return hexSprite is null || hexSprite.Level < PlaceableSpriteLevel || hexSprite is AbstractRoad;
         }
         else
         {

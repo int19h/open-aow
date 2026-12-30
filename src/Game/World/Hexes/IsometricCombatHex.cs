@@ -22,17 +22,17 @@ public class IsometricCombatHex(CustomNode? owner) : UpperIsometricHex(owner)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TIsometricCombatHexagon.ShowDynamic");
-        int shiftedX = TacticalArithmetic.Subtract(surfaceX, right: 8, procedure: "TIsometricCombatHexagon.ShowDynamic");
+        int shiftedX = TacticalArithmetic.Subtract(surfaceX, right: HexGeometry.PixelOrigin, procedure: "TIsometricCombatHexagon.ShowDynamic");
         pixelX = shiftedX;
         TacticalArithmetic.SubtractFrom(ref pixelY, amount: pixelYSurface, procedure: "TIsometricCombatHexagon.ShowDynamic");
         // The hexagon resources of the game set all have image sequences.
         CustomImageLibrary? imageLibrary = ((MapObject)this).Resource.ImageSequenceList!.ImageSequences[0].ImageLibrary;
         int variant = FrameFixtureInputs.CombatTextureVariant(this);
-        if (variant == 3)
+        if (variant == TextureVariantCount - 1)
         {
             variant = 0;
         }
-        ImageDraw.Required(imageLibrary, index: (Sides >>> 6) + 40).Show(pixelX, pixelY, lockedSurface);
+        ImageDraw.Required(imageLibrary, index: (Sides >>> TextureShift) + 40).Show(pixelX, pixelY, lockedSurface);
         if (OpenSides != 0)
         {
             TacticalArithmetic.SubtractFrom(ref pixelY, amount: 38, procedure: "TIsometricCombatHexagon.ShowDynamic");

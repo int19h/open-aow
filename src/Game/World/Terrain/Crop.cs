@@ -19,6 +19,9 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
     // Crops.pas:119
     public new const int ClassId = 131_946;
 
+    // The undead crop pictures follow the ordinary terrain row by this many images. Crops.pas line 225.
+    private const int UndeadImageOffset = 30;
+
     public PlayerCropStructure? CropOwner { get; private set; }
 
     // Crops.pas:151
@@ -87,16 +90,16 @@ public class Crop(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IFir
     {
         MapField field = mapContainer.GetField(hexX, hexY, hexLevel);
         HexSprite? hexSprite = field.FindMaxLevelNoneTransparentHexSprite();
-        return field.FindOwnedHexSprite(typeof(Fire)) is null && (hexSprite is null || hexSprite.Level < 10 || hexSprite is AbstractRoad);
+        return field.FindOwnedHexSprite(typeof(Fire)) is null && (hexSprite is null || hexSprite.Level < PlaceableSpriteLevel || hexSprite is AbstractRoad);
     }
 
     // Crops.pas:228
     public override int GetTerrainTypeImage(TerrainType? terrainType)
     {
         int result = terrainType.ToOriginal();
-        if (CropOwner is not null && CropOwner.GetRace() == 11)
+        if (CropOwner is not null && CropOwner.GetRace() == RaceNumber.Undead)
         {
-            result += 30;
+            result += UndeadImageOffset;
         }
 
         return result;

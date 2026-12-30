@@ -21,7 +21,7 @@ public class Pad(CustomNode? owner) : FixedImageLibraryTerrainMapObject(owner)
     // PadSize
     public new class Resource : FixedImageLibraryTerrainMapObjectResource
     {
-        public Resource(CustomNode? owner) : base(owner) => SetLevel(10);
+        public Resource(CustomNode? owner) : base(owner) => SetLevel(PlaceableSpriteLevel);
 
         // Pad.pas:76
         public new const int ClassId = 131_335;

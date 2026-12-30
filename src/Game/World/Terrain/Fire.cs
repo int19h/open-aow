@@ -26,10 +26,14 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
 
     private Modes _mode = Modes.Expandable;
 
-    public int TurnsLeft { get; set; } = 3;
+    // Structur.PAS:3584. A new fire burns for this many turns.
+    private const int InitialTurns = 3;
+
+    public int TurnsLeft { get; set; } = InitialTurns;
     public int Age { get; set; }
 
-    private int _showPriority = 1_744_830_464;
+    // Structur.PAS:3362. $68000000 packs the structure band above the pixel fields.
+    private int _showPriority = PackShowPriority(StructureSpriteLevel, row: 0, column: 0);
 
     public PlayerId? Player { get; set; } = PlayerId.Independent;
 
@@ -266,7 +270,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
     {
         (int x, int y) = HexGeometry.HexToPixel(mapField.HexX, mapField.HexY);
         HexSprite? hexSprite = mapField.FindMaxLevelNoneTransparentHexSprite();
-        _showPriority = 1_744_830_464 + ((y + 36) << 13) + x + 16;
+        _showPriority = PackShowPriority(StructureSpriteLevel, row: y + 36, column: x) + 16;
         if (hexSprite != this && hexSprite is not null)
         {
             if (hexSprite.GetShowPriority() >= _showPriority)
@@ -335,7 +339,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
                         if (fire is not null)
                         {
                             fire.Player = Player;
-                            fire.TurnsLeft = 3;
+                            fire.TurnsLeft = InitialTurns;
                         }
                     }
                 }

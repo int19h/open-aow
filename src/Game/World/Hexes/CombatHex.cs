@@ -67,14 +67,14 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             int surfaceX = TacticalArithmetic.Subtract(pixelX, right: pixelXSurface, procedure: "TCombatHexagon.Show");
-            int imageX = TacticalArithmetic.Subtract(surfaceX, right: 8, procedure: "TCombatHexagon.Show");
+            int imageX = TacticalArithmetic.Subtract(surfaceX, right: HexGeometry.PixelOrigin, procedure: "TCombatHexagon.Show");
             pixelX = imageX;
             TacticalArithmetic.SubtractFrom(ref pixelY, amount: pixelYSurface, procedure: "TCombatHexagon.Show");
             // The hexagon resources of the game set all have image sequences, and the first slot holds one.
             CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList![0]!.ImageLibrary;
             ImageDraw.Required(imageLibrary, index: _imageVariant).Show(pixelX, pixelY, lockedSurface);
             imageLibrary = GetResource<Resource>().TransitionLibrary;
-            for (int side = 1; side <= 3; side++)
+            for (int side = 1; side <= _transitions.Length; side++)
             {
                 if (_transitions[side - 1] != NoTransition)
                 {
@@ -99,7 +99,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
     // CombatHex.pas:134
     public override void UpdateTransitions()
     {
-        for (int side = 1; side <= 3; side++)
+        for (int side = 1; side <= _transitions.Length; side++)
         {
             UpdateTransition(side.TruncateToByte());
         }
@@ -115,41 +115,41 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
             int neighbourTerrainNumber = mapLevel.GetField(x, y).TerrainNumber;
             int terrainType = base.Resource.TerrainList.GetTerrain(0).ToOriginal();
             int? transition = null;
-            if (neighbourTerrainNumber != terrainType && neighbourTerrainNumber != 7)
+            if (neighbourTerrainNumber != terrainType && neighbourTerrainNumber != (int)TerrainType.Earth)
             {
-                if (terrainType == 0)
+                if (terrainType == (int)TerrainType.Water)
                 {
-                    transition = neighbourTerrainNumber == 6 ? 10 : neighbourTerrainNumber + 4;
+                    transition = neighbourTerrainNumber == (int)TerrainType.Ice ? 10 : neighbourTerrainNumber + 4;
                 }
                 else
                 {
-                    if (terrainType == 6)
+                    if (terrainType == (int)TerrainType.Ice)
                     {
-                        transition = neighbourTerrainNumber == 0 ? 16 : neighbourTerrainNumber + 10;
+                        transition = neighbourTerrainNumber == (int)TerrainType.Water ? 16 : neighbourTerrainNumber + 10;
                     }
                     else
                     {
-                        if (terrainType == 12)
+                        if (terrainType == (int)TerrainType.Dirt)
                         {
                             transition = 17;
                         }
                         else
                         {
-                            if (terrainType == 10)
+                            if (terrainType == (int)TerrainType.UndergroundWater)
                             {
-                                if (neighbourTerrainNumber == 12)
+                                if (neighbourTerrainNumber == (int)TerrainType.Dirt)
                                 {
                                     transition = 18;
                                 }
                                 else
                                 {
-                                    if (neighbourTerrainNumber == 13)
+                                    if (neighbourTerrainNumber == (int)TerrainType.UndergroundIce)
                                     {
                                         transition = 19;
                                     }
                                     else
                                     {
-                                        if (neighbourTerrainNumber == 9)
+                                        if (neighbourTerrainNumber == (int)TerrainType.Lava)
                                         {
                                             transition = 20;
                                         }
@@ -158,21 +158,21 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                             }
                             else
                             {
-                                if (terrainType == 13)
+                                if (terrainType == (int)TerrainType.UndergroundIce)
                                 {
-                                    if (neighbourTerrainNumber == 12)
+                                    if (neighbourTerrainNumber == (int)TerrainType.Dirt)
                                     {
                                         transition = 21;
                                     }
                                     else
                                     {
-                                        if (neighbourTerrainNumber == 10)
+                                        if (neighbourTerrainNumber == (int)TerrainType.UndergroundWater)
                                         {
                                             transition = 22;
                                         }
                                         else
                                         {
-                                            if (neighbourTerrainNumber == 9)
+                                            if (neighbourTerrainNumber == (int)TerrainType.Lava)
                                             {
                                                 transition = 23;
                                             }
@@ -181,7 +181,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
                                 }
                                 else
                                 {
-                                    transition = terrainType == 9 ? neighbourTerrainNumber == 12 ? 24 : 25 : terrainType - 1;
+                                    transition = terrainType == (int)TerrainType.Lava ? neighbourTerrainNumber == (int)TerrainType.Dirt ? 24 : 25 : terrainType - 1;
                                 }
                             }
                         }
@@ -191,7 +191,9 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
 
             if (transition is { } row)
             {
-                int imageIndex = (PresentationRandom.Draw(2) * 3) + (row * 6) + (side - 1);
+                int imageIndex = (PresentationRandom.Draw(TransitionVariantCount) * _transitions.Length)
+                    + (row * TransitionVariantCount * _transitions.Length)
+                    + (side - 1);
                 // A library file that is not there links no library, and the hexagon has no transition then.
                 _transitions[side - 1] = GetResource<Resource>().TransitionLibrary?.GetSafe(imageIndex) is not null ? (byte)imageIndex : NoTransition;
             }
@@ -205,6 +207,10 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
     // The picture number of a side without a transition.
     private const byte NoTransition = 255;
 
+    // CombatHex.pas:127. Two pictures of each transition, one block of sides each.
+    private const int TransitionVariantCount = 2;
+
+    // Directions 6, 1 and 2. A direction number, beside the 1 and the 2, not the count of neighbours.
     private static ReadOnlySpan<byte> TransitionNeighbours => [6, 1, 2];
 
     public new class Resource(CustomNode? owner) : AbstractHexagonResource(owner)
@@ -242,10 +248,7 @@ public class CombatHex(CustomNode? owner) : AbstractHexagon(owner)
         }
 
         private bool IsUnregisteredTerrain()
-        {
-            int terrainNumber = TerrainList.GetTerrain(0).ToOriginal();
-            return (byte)terrainNumber is 0 or 6;
-        }
+            => TerrainList.GetTerrain(0).Value is TerrainType.Water or TerrainType.Ice;
 
         // CombatHex.pas:207
         public override LibraryImage? GetCellImage()

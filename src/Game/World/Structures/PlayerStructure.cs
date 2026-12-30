@@ -22,6 +22,17 @@ namespace Aow.Game.World.Structures;
 // player, turns owned (FProductionPriority), flag ID, victory-location bits, unfog range
 public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFieldOwner, IFieldViewer, IPlayerListObserver
 {
+    // The flag image of a structure that shows no owner.
+    internal const byte NoFlag = 63;
+
+    // The flag image of an independent owner. That bit stays set on an independent city's later upgrade bands.
+    internal const byte IndependentFlag = 32;
+
+    // The race number sits in the bits below the independent bit. PlayerC.PAS:1935.
+    internal const byte FlagRaceMask = IndependentFlag - 1;
+
+    // Structur.PAS:2383. The scanner marks a location that the capture-locations victory counts.
+    private const int CaptureLocationBit = 24;
 
     public new const int ClassId = 131_916;
 
@@ -69,7 +80,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         pixelXSurface = pixelX - pixelXSurface;
         pixelYSurface = pixelY - pixelYSurface;
-        if (_flagId != 63 && (!Engine.StrategicMap.FogEnabled || !Fogged))
+        if (_flagId != NoFlag && (!Engine.StrategicMap.FogEnabled || !Fogged))
         {
             // The engine holds the map that draws the structure.
             PlayerStructureResource playerStructureResource = Resource;
@@ -98,26 +109,26 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
                     if (PlayerIdExtensions.ToOriginal(Player) > 0)
                     {
                         Player? players = strategicMap.Players[Player];
-                        query.Value += (RaceNumber.ToOriginal(players.PlayerRace) + 1) * 256;
+                        query.Value += (RaceNumber.ToOriginal(players.PlayerRace) + 1) << ScannerRaceBit;
                     }
                     else
                     {
-                        query.Value += 3_328;
+                        query.Value += ScannerIconQuery.IndependentCode << ScannerRaceBit;
                     }
                 }
                 else
                 {
-                    query.Value += 3_584;
+                    query.Value += ScannerIconQuery.NoRaceCode << ScannerRaceBit;
                 }
 
                 if (strategicMap.VictoryCondition == StrategicMapVictoryCondition.CaptureLocations && _victoryLocations.ItemOrDefault(PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer), defaultValue: false))
                 {
-                    query.Value |= 0b0001_0000_0000_0000_0000_0000_0000;
+                    query.Value |= 1 << CaptureLocationBit;
                 }
             }
             else
             {
-                query.Value += 3_584;
+                query.Value += ScannerIconQuery.NoRaceCode << ScannerRaceBit;
             }
         }
         else
@@ -284,7 +295,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     public override void NewTurn(PlayerId player)
     {
         base.NewTurn(player);
-        if (player == Player && ProductionPriority != 255)
+        if (player == Player && ProductionPriority != byte.MaxValue)
         {
             ProductionPriority = (byte)(ProductionPriority + 1);
         }
@@ -443,8 +454,8 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
         _flagId = !Status.Contains(MapObjectStatuses.EditMode)
             ? PlayerIdExtensions.ToOriginal(Player) > 0
                 ? (byte)RaceNumber.ToOriginal(Engine.StrategicMap.Players[Player].PlayerRace)
-                : Resource.Claimed ? (byte)32 : (byte)63
-            : (byte)63;
+                : Resource.Claimed ? IndependentFlag : NoFlag
+            : NoFlag;
     }
 
     // Underground, or an owner above zero under an enemy Water Mastery.

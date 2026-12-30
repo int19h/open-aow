@@ -39,6 +39,20 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
     public new const int ClassId = 131_089;
 
+    // A new map paints this many hexes of border, and the interior starts on the next hex.
+    // AoWHSMap.PAS:2260. An inclusive loop ends one hex before the far border.
+    private const int MapBorderDepth = 6;
+
+    // Ground, underground, and one further level. AoWHSMap.PAS:2309.
+    private const int MaximumLevelCount = 3;
+
+    // A visibility or fog query walks this far looking for a viewer. AoWHSMap.PAS:2389.
+    private const int PlayerSightRadius = 12;
+
+    // Extra gold and mana for a wizard of that difficulty. AoWHSMap.PAS:2593 and 2598.
+    private const int Cpu4StartBonus = 250;
+    private const int Cpu5StartBonus = 500;
+
     public SelectedArmy SelectedArmy { get; }
     public bool IgnoreStreamErrors { get; private set; }
     public TargetSelectionControl TargetSelection { get; }
@@ -805,7 +819,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:2315
     public override bool AddMapLevel()
     {
-        if (MapContainer.LevelCount < 3 && MapContainer.AddLevel(MapLevel.ClassId))
+        if (MapContainer.LevelCount < MaximumLevelCount && MapContainer.AddLevel(MapLevel.ClassId))
         {
             InitializeMapLevel((MapContainer.LevelCount - 1).TruncateToSByte());
             return true;
@@ -1126,15 +1140,15 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             {
                 case PlayerType.Cpu4:
                     Player? playerForCpu4Gems = Players[playerIndex];
-                    Players[playerIndex].SetGems(playerForCpu4Gems.Gems + 250);
+                    Players[playerIndex].SetGems(playerForCpu4Gems.Gems + Cpu4StartBonus);
                     Player? playerForCpu4Mana = Players[playerIndex];
-                    Players[playerIndex].MagicControl.SetMana(playerForCpu4Mana.MagicControl.Mana + 250);
+                    Players[playerIndex].MagicControl.SetMana(playerForCpu4Mana.MagicControl.Mana + Cpu4StartBonus);
                     break;
                 case PlayerType.Cpu5:
                     Player? playerForCpu5Gems = Players[playerIndex];
-                    Players[playerIndex].SetGems(playerForCpu5Gems.Gems + 500);
+                    Players[playerIndex].SetGems(playerForCpu5Gems.Gems + Cpu5StartBonus);
                     Player? playerForCpu5Mana = Players[playerIndex];
-                    Players[playerIndex].MagicControl.SetMana(playerForCpu5Mana.MagicControl.Mana + 500);
+                    Players[playerIndex].MagicControl.SetMana(playerForCpu5Mana.MagicControl.Mana + Cpu5StartBonus);
                     break;
                 case PlayerType.Human:
                 case PlayerType.Cpu1:
@@ -1927,9 +1941,9 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         HexControl control = EngineOrNull!.GamePack.HexControl;
         if (level == 0)
         {
-            for (int x = 6, last = MapContainer.Width - 7; x <= last; x++)
+            for (int x = MapBorderDepth, last = MapContainer.Width - MapBorderDepth - 1; x <= last; x++)
             {
-                for (int y = 6, lastY = MapContainer.Height - 7; y <= lastY; y++)
+                for (int y = MapBorderDepth, lastY = MapContainer.Height - MapBorderDepth - 1; y <= lastY; y++)
                 {
                     _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Water);
                 }
@@ -1937,9 +1951,9 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         }
         else
         {
-            for (int x = 1, last = MapContainer.Width - 7; x <= last; x++)
+            for (int x = 1, last = MapContainer.Width - MapBorderDepth - 1; x <= last; x++)
             {
-                for (int y = 1, lastY = MapContainer.Height - 7; y <= lastY; y++)
+                for (int y = 1, lastY = MapContainer.Height - MapBorderDepth - 1; y <= lastY; y++)
                 {
                     _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: level.TruncateToSByte(), terrainType: TerrainType.Earth);
                 }
@@ -1948,25 +1962,25 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
 
         for (int x = 0, last = MapContainer.Width - 1; x <= last; x++)
         {
-            for (int y = 0; y <= 5; y++)
+            for (int y = 0; y < MapBorderDepth; y++)
             {
                 _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: level.TruncateToSByte(), terrainType: TerrainType.Border);
             }
 
-            for (int y = MapContainer.Height - 6, lastY = MapContainer.Height - 1; y <= lastY; y++)
+            for (int y = MapContainer.Height - MapBorderDepth, lastY = MapContainer.Height - 1; y <= lastY; y++)
             {
                 _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: level.TruncateToSByte(), terrainType: TerrainType.Border);
             }
         }
 
-        for (int y = 6, lastY = MapContainer.Height - 7; y <= lastY; y++)
+        for (int y = MapBorderDepth, lastY = MapContainer.Height - MapBorderDepth - 1; y <= lastY; y++)
         {
-            for (int x = 0; x <= 5; x++)
+            for (int x = 0; x < MapBorderDepth; x++)
             {
                 _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: level.TruncateToSByte(), terrainType: TerrainType.Border);
             }
 
-            for (int x = MapContainer.Width - 6, last = MapContainer.Width - 1; x <= last; x++)
+            for (int x = MapContainer.Width - MapBorderDepth, last = MapContainer.Width - 1; x <= last; x++)
             {
                 _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: level.TruncateToSByte(), terrainType: TerrainType.Border);
             }
@@ -2026,7 +2040,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     }
 
     // AoWHSMap.PAS:2395
-    public void NotifyPlayerChanged(int x, int y, int mapLevel) => NotifyPlayerChanged(x, y, mapLevel, radius: 12);
+    public void NotifyPlayerChanged(int x, int y, int mapLevel) => NotifyPlayerChanged(x, y, mapLevel, radius: PlayerSightRadius);
 
     // AoWHSMap.PAS:2401
     public bool VisibleForPlayer(int x, int y, int mapLevel, PlayerId? player)
@@ -2036,7 +2050,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         if (PlayerIdExtensions.ToOriginal(normalizedPlayer) >= 0)
         {
             HexNumberWalkData walk = new(x, y, radius: 0);
-            while (walk.Radius <= 12)
+            while (walk.Radius <= PlayerSightRadius)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
@@ -2069,7 +2083,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 {
                     PlayerId? normalizedPlayer = player.NormalizeOptional();
                     HexNumberWalkData walk = new(x, y, radius: 0);
-                    while (walk.Radius <= 12)
+                    while (walk.Radius <= PlayerSightRadius)
                     {
                         if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                         {
@@ -2120,7 +2134,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 int pixelY = Mouse.PixelY;
                 int pixelX = Mouse.PixelX;
                 Mouse.CursorMode = Selection.CanSelectLocation(pixelX, pixelY, mapLevel: ViewMapLevel) && !Mouse.SelectingRectangle
-                    ? 257
+                    ? HexSpriteMapMouse.SelectableCursor
                     : 0;
             }
         }
@@ -2134,13 +2148,13 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             case 0:
                 Mouse.Cursor = 0;
                 break;
-            case 257:
+            case HexSpriteMapMouse.SelectableCursor:
                 Mouse.Cursor = ((Frame >>> 2) % 4) + 52;
                 break;
-            case 258:
+            case HexSpriteMapMouse.AttackCursor:
                 Mouse.Cursor = ((Frame >>> 2) & 1) + 49;
                 break;
-            case 259:
+            case HexSpriteMapMouse.NegotiateCursor:
                 Mouse.Cursor = ((Frame >>> 2) % 3) + 58;
                 break;
             default:
@@ -2463,12 +2477,12 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             // The class id selects a battle class, and the factory returns the engine object it creates.
             result = Engine.CreateEngineObject<Battle>(classId, owner: null);
             Combat = result;
-            if (GameType == GameType.Tutorial && classId == 2_228_496)
+            if (GameType == GameType.Tutorial && classId == TacticalBattle.ClassId)
             {
                 TutorialControl.ShowMessage(53, immediate: false, onceOnly: true, showsDuringBattle: true);
             }
 
-            if (classId == 2_228_496)
+            if (classId == TacticalBattle.ClassId)
             {
                 StrategicMap strategicMap = Engine.StrategicMap;
                 strategicMap.Mouse.ResetRectangleSelection();

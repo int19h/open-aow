@@ -23,13 +23,13 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        GetResource<HexagonResource>().Show(pixelX - pixelXSurface - 8, pixelY - pixelYSurface, lockedSurface, hex: this);
+        GetResource<HexagonResource>().Show(pixelX - pixelXSurface - HexGeometry.PixelOrigin, pixelY - pixelYSurface, lockedSurface, hex: this);
     }
 
     // Hexagon.pas:74
     public override void UpdateTransitions()
     {
-        for (int sideOrdinal = 0; sideOrdinal <= 2; sideOrdinal++)
+        for (int sideOrdinal = 0; sideOrdinal < Transitions.Length; sideOrdinal++)
         {
             int side = sideOrdinal.TruncateToByte();
             UpdateTransition(side);
@@ -113,7 +113,8 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
     {
         bool isShifted = false;
         Transitions[side] = NoTransition;
-        TransitionSides &= SideClear[side];
+        // Bits 0..2 mark a transition on that side and bits 3..5 mark the shifted picture.
+        TransitionSides = (TransitionSides & ~((1 << side) | (1 << (side + 3)))).TruncateToByte();
         MapLevel mapLevel = Owner.Owner;
         (int neighbourHexX, int neighbourHexY) = HexGeometry.HexNumberToHex(SideHexNumber[side]);
         (neighbourHexX, neighbourHexY) = HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, neighbourHexX, neighbourHexY);
@@ -123,18 +124,18 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
             // while the map is set up (AoWHex.pas:150).
             int neighbourTerrainNumber = mapLevel.GetField(neighbourHexX, neighbourHexY).TerrainNumber;
             int ownTerrainNumber = GetTerrain(0).ToOriginal();
-            if (ownTerrainNumber != neighbourTerrainNumber && ownTerrainNumber >= 0 && neighbourTerrainNumber is >= 0 and not 8 and not 7 and not 15 && ownTerrainNumber != 15)
+            if (ownTerrainNumber != neighbourTerrainNumber && ownTerrainNumber >= 0 && neighbourTerrainNumber is >= 0 and not (int)TerrainType.Rock and not (int)TerrainType.Earth and not (int)TerrainType.Border && ownTerrainNumber != (int)TerrainType.Border)
             {
-                if (ownTerrainNumber == 9)
+                if (ownTerrainNumber == (int)TerrainType.Lava)
                 {
-                    if (neighbourTerrainNumber is 10 or 13)
+                    if (neighbourTerrainNumber is (int)TerrainType.UndergroundWater or (int)TerrainType.UndergroundIce)
                     {
                         int random = PresentationRandom.Draw(3);
                         Transitions[side] = (byte)((random * 3) + side + 182);
                     }
                     else
                     {
-                        if (neighbourTerrainNumber is not 8 and not 7)
+                        if (neighbourTerrainNumber is not (int)TerrainType.Rock and not (int)TerrainType.Earth)
                         {
                             Transitions[side] = (byte)(side + 147);
                             isShifted = true;
@@ -143,16 +144,16 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                 }
                 else
                 {
-                    if (neighbourTerrainNumber == 9)
+                    if (neighbourTerrainNumber == (int)TerrainType.Lava)
                     {
-                        if (ownTerrainNumber is 10 or 13)
+                        if (ownTerrainNumber is (int)TerrainType.UndergroundWater or (int)TerrainType.UndergroundIce)
                         {
                             int random = PresentationRandom.Draw(3);
                             Transitions[side] = (byte)((random * 3) + side + 182);
                         }
                         else
                         {
-                            if (ownTerrainNumber is not 8 and not 7)
+                            if (ownTerrainNumber is not (int)TerrainType.Rock and not (int)TerrainType.Earth)
                             {
                                 Transitions[side] = (byte)(side + 144);
                             }
@@ -160,9 +161,9 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                     }
                     else
                     {
-                        if (ownTerrainNumber == 13)
+                        if (ownTerrainNumber == (int)TerrainType.UndergroundIce)
                         {
-                            if (neighbourTerrainNumber == 10)
+                            if (neighbourTerrainNumber == (int)TerrainType.UndergroundWater)
                             {
                                 Transitions[side] = (byte)(side + 208);
                             }
@@ -174,9 +175,9 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                         }
                         else
                         {
-                            if (neighbourTerrainNumber == 13)
+                            if (neighbourTerrainNumber == (int)TerrainType.UndergroundIce)
                             {
-                                if (ownTerrainNumber == 10)
+                                if (ownTerrainNumber == (int)TerrainType.UndergroundWater)
                                 {
                                     Transitions[side] = (byte)(side + 211);
                                     isShifted = true;
@@ -188,25 +189,25 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                             }
                             else
                             {
-                                if (ownTerrainNumber == 10)
+                                if (ownTerrainNumber == (int)TerrainType.UndergroundWater)
                                 {
                                     Transitions[side] = (byte)(side + 163);
                                     isShifted = true;
                                 }
                                 else
                                 {
-                                    if (neighbourTerrainNumber == 10)
+                                    if (neighbourTerrainNumber == (int)TerrainType.UndergroundWater)
                                     {
                                         Transitions[side] = (byte)(side + 160);
                                     }
                                     else
                                     {
-                                        if (neighbourTerrainNumber is not 0 and not 6)
+                                        if (neighbourTerrainNumber is not (int)TerrainType.Water and not (int)TerrainType.Ice)
                                         {
-                                            if (ownTerrainNumber == 6)
+                                            if (ownTerrainNumber == (int)TerrainType.Ice)
                                             {
                                                 // { Original unreachable branch retained: the outer condition excludes terrain 0. }
-                                                if (neighbourTerrainNumber == 0)
+                                                if (neighbourTerrainNumber == (int)TerrainType.Water)
                                                 {
                                                     Transitions[side] = (byte)(side + 96);
                                                 }
@@ -218,7 +219,7 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
                                             }
                                             else
                                             {
-                                                if (ownTerrainNumber == 0)
+                                                if (ownTerrainNumber == (int)TerrainType.Water)
                                                 {
                                                     Transitions[side] = (byte)(side + 3);
                                                     isShifted = true;
@@ -253,8 +254,8 @@ public class Hex(CustomNode? owner) : AbstractHexagon(owner)
         }
     }
 
+    // Directions 6, 1 and 2. A direction number, beside the 1 and the 2, not the count of neighbours.
     private static ReadOnlySpan<byte> SideHexNumber => [6, 1, 2];
-    private static ReadOnlySpan<byte> SideClear => [246, 237, 219];
 
     public new class Resource(CustomNode? owner) : HexagonResource(owner)
     {

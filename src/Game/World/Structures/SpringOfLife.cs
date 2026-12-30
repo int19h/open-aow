@@ -70,7 +70,7 @@ public partial class SpringOfLife(CustomNode? owner) : Structure(owner)
             SpringOfLifeAnimation animation = new(null, show: ShowBlessingAnimation) { Holder = CreationHolder() };
             Rect dimensions = new(-16, -8, 32, 40);
             animation.Dimensions = dimensions;
-            animation.AnimationLevel = 27;
+            animation.AnimationLevel = ForegroundSpriteLevel;
             int hexLevel = HexLevel;
             int hexY = HexY;
             int hexX = HexX;

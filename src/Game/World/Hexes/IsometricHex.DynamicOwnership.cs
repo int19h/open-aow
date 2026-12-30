@@ -10,11 +10,11 @@ public partial class IsometricHex
     protected void UpdateTransitionCore(Type peer, bool isWater, Action<int, int>? shore = null)
     {
         OpenSides = 0;
-        Sides &= 0b1100_0000;
+        Sides &= (TextureVariantCount - 1) << TextureShift;
         MapField? ownerField = Owner;
         MapLevel level = ownerField.Owner;
         HexNumberWalkData walk = new(ownerField.HexX, ownerField.HexY, radius: 1);
-        while (walk.HexNumber <= 6)
+        while (walk.HexNumber <= HexGeometry.NeighborCount)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {
@@ -31,7 +31,8 @@ public partial class IsometricHex
                     if (isWater)
                     {
                         // A water hexagon passes its shore handler.
-                        shore!(walk.HexNumber, neighbourTerrainNumber switch { 3 => 40, 5 => 80, _ => 0 });
+                        TerrainType? neighbourGround = neighbour.TryGetTerrain();
+                        shore!(walk.HexNumber, neighbourGround is TerrainType.Snow ? 40 : neighbourGround is TerrainType.Wasteland ? 80 : 0);
                     }
                 }
                 else if ((!isWater || hasPeer) && neighbourTerrainNumber != GetTerrain(0).ToOriginal())
@@ -48,7 +49,7 @@ public partial class IsometricHex
         else if (Dynamic is not null)
         {
             ReleaseDynamic();
-            Sides = (PresentationRandom.Draw(4) << 6).TruncateToByte();
+            Sides = (PresentationRandom.Draw(TextureVariantCount) << TextureShift).TruncateToByte();
             // A hexagon changes on the map that the engine runs.
             Resource.Engine.HexSpriteMap!.InvalidateStaticScene(ownerField.HexX, ownerField.HexY, ownerField.HexLevel);
         }

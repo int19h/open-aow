@@ -61,7 +61,7 @@ public class Terrain(CustomNode? owner) : TerrainMapObject(owner), IFireTarget, 
                     SetResource(replacement);
                     Owner = oldOwner;
                     _ = PlaceOnMap();
-                    if (base.Resource.Level <= 15)
+                    if (base.Resource.Level <= MapField.StaticSpriteLevel)
                     {
                         // The terrain changes on the map that the engine runs.
                         base.Resource.Engine.HexSpriteMap!.StaticSceneInvalid = true;
@@ -93,7 +93,7 @@ public class Terrain(CustomNode? owner) : TerrainMapObject(owner), IFireTarget, 
         SetResource(resource);
         Owner = owner;
         _ = PlaceOnMap();
-        if (base.Resource.Level <= 15)
+        if (base.Resource.Level <= MapField.StaticSpriteLevel)
         {
             // The terrain changes on the map that the engine runs.
             base.Resource.Engine.HexSpriteMap!.StaticSceneInvalid = true;

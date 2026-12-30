@@ -27,7 +27,7 @@ public partial class MoveControl
             _ = path.AddMapCoordinate(currentField.HexX, currentField.HexY, currentField.HexLevel);
             int cost = _movePoint(currentField, 1);
             bool found = false;
-            for (int direction = 1; !found && direction <= 6; direction++)
+            for (int direction = 1; !found && direction <= HexGeometry.NeighborCount; direction++)
             {
                 neighbor = NeighborField(currentField, direction);
                 if (Settings.GetMovePoints(neighbor.HexX, neighbor.HexY, neighbor.HexLevel) != points - cost)

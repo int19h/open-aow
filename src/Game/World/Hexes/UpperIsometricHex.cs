@@ -17,11 +17,11 @@ public partial class UpperIsometricHex(CustomNode? owner) : IsometricHex(owner)
         if (Dynamic is null)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-            pixelX = pixelX - pixelXSurface - 8;
+            pixelX = pixelX - pixelXSurface - HexGeometry.PixelOrigin;
             pixelY -= pixelYSurface;
             // The hexagon resources of the game set all have image sequences.
             CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList!.ImageSequences[0].ImageLibrary;
-            ImageDraw.Required(imageLibrary, index: (Sides >>> 6) + 40).Show(pixelX, pixelY, lockedSurface);
+            ImageDraw.Required(imageLibrary, index: (Sides >>> TextureShift) + 40).Show(pixelX, pixelY, lockedSurface);
             pixelX -= 6;
             pixelY -= 9;
             if ((Sides & 1) != 0)
