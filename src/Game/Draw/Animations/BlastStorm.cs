@@ -16,6 +16,15 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
 {
     private CustomImageLibrary? _stormImages;
 
+    // The hexes the blast reaches. Storms.pas lines 298, 332, 335 and 370. The target highlight at line 365 draws one ring wider.
+    private const int OuterRadius = 4;
+
+    // Storms.pas lines 325 to 331. Each ring of the blast changes the terrain on its own frame.
+    private const int FirstRingFrame = 8;
+    private const int SecondRingFrame = 12;
+    private const int ThirdRingFrame = 18;
+    private const int OuterRingFrame = 22;
+
     // Storms.pas:338
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
@@ -36,14 +45,14 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
 
     // Storms.pas:358
     public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel)
-        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType(), x, y, mapLevel, innerRadius: 0, outerRadius: 4, engine: Engine);
+        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType(), x, y, mapLevel, innerRadius: 0, outerRadius: OuterRadius, engine: Engine);
 
     // Storms.pas:349
     public override void UpdateTargetSelection(TargetSelectionControl selection)
     {
         base.UpdateTargetSelection(selection);
         selection.HexNumbers.Clear();
-        for (int i = 0, last = HexGeometry.RadiusToHexNumber(5) - 1; i <= last; i++)
+        for (int i = 0, last = HexGeometry.RadiusToHexNumber(OuterRadius + 1) - 1; i <= last; i++)
         {
             selection.HexNumbers.Add(0);
         }
@@ -70,9 +79,9 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
         dimensions.Bottom = stormImage.Height >>> 1;
         Dimensions = dimensions;
         StrategicMap strategicMap = engine.StrategicMap;
-        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 4);
+        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: OuterRadius);
         StrategicMap engineStrategicMap = engine.StrategicMap;
-        if (engineStrategicMap.CurrentPlayer == engineStrategicMap.SeatedPlayer || engineStrategicMap.TerrainVisible(x, y, mapLevel: mapLevel, radius: 4))
+        if (engineStrategicMap.CurrentPlayer == engineStrategicMap.SeatedPlayer || engineStrategicMap.TerrainVisible(x, y, mapLevel: mapLevel, radius: OuterRadius))
         {
             _ = AudioPlayback.PlaySample("SFX\\ATTACK\\STORMBIG.WAV");
         }
@@ -85,7 +94,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
     {
         GameEngine engine = Engine;
         NewFrame();
-        if (FrameCounter == 8)
+        if (FrameCounter == FirstRingFrame)
         {
             int hexLevel = HexLevel;
             int hexY = HexY;
@@ -94,7 +103,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
         }
         else
         {
-            if (FrameCounter == 12)
+            if (FrameCounter == SecondRingFrame)
             {
                 int hexLevel = HexLevel;
                 int hexY = HexY;
@@ -103,7 +112,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
             }
             else
             {
-                if (FrameCounter == 18)
+                if (FrameCounter == ThirdRingFrame)
                 {
                     int hexLevel = HexLevel;
                     int hexY = HexY;
@@ -112,12 +121,12 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
                 }
                 else
                 {
-                    if (FrameCounter == 22)
+                    if (FrameCounter == OuterRingFrame)
                     {
                         int hexLevel = HexLevel;
                         int hexY = HexY;
                         int hexX = HexX;
-                        _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, mapLevel: hexLevel, radius: 4, changeTerrain: ChangeStormTerrain, terrainChanged: StormTerrainChanged);
+                        _ = engine.StrategicMap.ChangeTerrain(null, hexX, hexY, mapLevel: hexLevel, radius: OuterRadius, changeTerrain: ChangeStormTerrain, terrainChanged: StormTerrainChanged);
                     }
                 }
             }
@@ -125,7 +134,7 @@ public class BlastStorm(CustomNode? owner) : Storm(owner)
         // A storm has its images from its start to its end.
         if (_stormImages!.Count == FrameCounter)
         {
-            AbilityRules.TriggerStormDamage(mapLevel: HexLevel, y: HexY, x: HexX, storm: StormType(), innerRadius: 0, outerRadius: 4, player: engine.StrategicMap.CurrentPlayer, engine: engine);
+            AbilityRules.TriggerStormDamage(mapLevel: HexLevel, y: HexY, x: HexX, storm: StormType(), innerRadius: 0, outerRadius: OuterRadius, player: engine.StrategicMap.CurrentPlayer, engine: engine);
             return false;
         }
         else

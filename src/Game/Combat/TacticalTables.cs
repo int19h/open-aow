@@ -11,6 +11,17 @@ namespace Aow.Game.Combat;
 
 internal static class TacticalTables
 {
+    internal const int BreathDirectionEntryCount = 12;
+
+    private enum RangedObstacleKind
+    {
+        None = 0,
+        UnitOrOverlay = 1,
+        Wall = 2,
+        ImpassableTerrain = 3,
+        SourceNeighborWall = 4,
+    }
+
     internal static int GetMeleeDirectionIndex(int x, int deltaX, int deltaY)
     {
         switch (deltaY)
@@ -82,7 +93,7 @@ internal static class TacticalTables
 
     // AoWTC.pas:4890 indexes BreathHN as hex number times 12. That stays inside the 72 entries
     // only for hex numbers 1 to 6, the leading cell of a cone that the aim stored.
-    internal static bool TryBreathMarker(int hexNumber) => hexNumber is >= 1 and <= 6;
+    internal static bool TryBreathMarker(int hexNumber) => hexNumber is >= 1 and <= HexGeometry.NeighborCount;
 
     internal static ReadOnlySpan<int> WallMaxHitPoints => [7, 13];
 
@@ -180,17 +191,17 @@ internal static class TacticalTables
             if ((x != startX || y != startY) && (x != endX || y != endY))
             {
                 int distanceFromStart = 0;
-                steps = 0;
+                RangedObstacleKind obstacleKind = RangedObstacleKind.None;
                 CombatMap combatMap = engine.CombatMap;
                 if (combatMap.MapContainer.MapLevels[0].Field[x, y].TerrainNumber == TerrainType.Border.ToOriginal())
                 {
-                    steps = 3;
+                    obstacleKind = RangedObstacleKind.ImpassableTerrain;
                 }
                 else
                 {
                     if (combatMap.MapContainer.MapLevels[0].Field[x, y].TerrainNumber == TerrainType.Earth.ToOriginal())
                     {
-                        steps = 3;
+                        obstacleKind = RangedObstacleKind.ImpassableTerrain;
                     }
                     else
                     {
@@ -209,12 +220,12 @@ internal static class TacticalTables
                         {
                             if (unitHexSprite is not null && unitHexSprite.Unit.Side != side)
                             {
-                                steps = 1;
+                                obstacleKind = RangedObstacleKind.UnitOrOverlay;
                             }
 
                             if (wall is not null && wall.HitPoints > 0 && side == CombatSideIndex.Attacker)
                             {
-                                steps = 4;
+                                obstacleKind = RangedObstacleKind.SourceNeighborWall;
                             }
                         }
                         else
@@ -223,14 +234,14 @@ internal static class TacticalTables
                             {
                                 if (unitHexSprite is not null)
                                 {
-                                    steps = 1;
+                                    obstacleKind = RangedObstacleKind.UnitOrOverlay;
                                 }
 
                                 if (wall is null)
                                 {
                                     if (combatMap.MapContainer.MapLevels[0].Field[x, y].OverlayType == OverlayType.Obstacle)
                                     {
-                                        steps = 1;
+                                        obstacleKind = RangedObstacleKind.UnitOrOverlay;
                                     }
                                 }
                                 else
@@ -239,13 +250,13 @@ internal static class TacticalTables
                                     {
                                         if (distanceFromStart > 2)
                                         {
-                                            steps = 2;
+                                            obstacleKind = RangedObstacleKind.Wall;
                                         }
                                         else
                                         {
                                             wall = null;
                                             int neighborHexNumber = 1;
-                                            while (wall is null && neighborHexNumber < 7)
+                                            while (wall is null && neighborHexNumber <= HexGeometry.NeighborCount)
                                             {
                                                 (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(startX, startY, hexNumber: neighborHexNumber);
                                                 wall = combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(2_229_510) as CityWall;
@@ -254,7 +265,7 @@ internal static class TacticalTables
 
                                             if (wall is null)
                                             {
-                                                steps = 2;
+                                                obstacleKind = RangedObstacleKind.Wall;
                                             }
                                         }
                                     }
@@ -264,12 +275,12 @@ internal static class TacticalTables
                     }
                 }
 
-                if (steps > 0)
+                if (obstacleKind != RangedObstacleKind.None)
                 {
                     int chance;
-                    switch (steps)
+                    switch (obstacleKind)
                     {
-                        case 1:
+                        case RangedObstacleKind.UnitOrOverlay:
                             (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
                             int alongX = point.X + 11 - pixelX;
                             if (alongX > 23)
@@ -285,15 +296,16 @@ internal static class TacticalTables
 
                             chance = (alongX + alongY - point.Z) * 2;
                             break;
-                        case 2:
+                        case RangedObstacleKind.Wall:
                             chance = 200 - (point.Z * 3);
                             break;
-                        case 3:
+                        case RangedObstacleKind.ImpassableTerrain:
                             chance = 100;
                             break;
-                        case 4:
+                        case RangedObstacleKind.SourceNeighborWall:
                             chance = 50;
                             break;
+                        case RangedObstacleKind.None:
                         default:
                             chance = distanceFromStart;
                             break;
@@ -302,6 +314,7 @@ internal static class TacticalTables
                     if (chance > 0)
                     {
                         RangedObstacle? obstacle;
+                        bool addedObstacle = false;
                         if (x != lastX || y != lastY)
                         {
                             obstacle = new RangedObstacle
@@ -311,19 +324,19 @@ internal static class TacticalTables
                             obstacles.Add(obstacle);
                             lastX = x;
                             lastY = y;
-                            steps = 1;
+                            addedObstacle = true;
                         }
                         else
                         {
                             // The list is not empty here, and it has no empty slot.
                             obstacle = obstacles[^1];
-                            if (steps == 2 && obstacle.Chance < chance)
+                            if (obstacleKind == RangedObstacleKind.Wall && obstacle.Chance < chance)
                             {
                                 obstacle.Chance = chance;
                             }
                         }
 
-                        if (steps is not 2 and not 4)
+                        if (addedObstacle || obstacleKind is not RangedObstacleKind.Wall and not RangedObstacleKind.SourceNeighborWall)
                         {
                             obstacle.Chance += chance;
                         }

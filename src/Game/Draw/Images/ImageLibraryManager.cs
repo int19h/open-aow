@@ -69,7 +69,7 @@ public sealed class ImageLibraryManager : Component
 
         DiskList.Clear();
         SearchPath = UpperCase(path);
-        if (SearchPath[^1] != 92)
+        if (SearchPath[^1] != '\\')
         {
             SearchPath += "\\";
         }

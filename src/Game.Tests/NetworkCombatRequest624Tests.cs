@@ -256,7 +256,7 @@ public sealed class NetworkCombatRequest624Tests
         {
             _computer = computer;
             World = new NetworkWorld(playMode: playMode, seatedPlayer: PlayerId.Player1, currentPlayer: playMode == Turn ? current : null);
-            Map.VictoryMode = 2;
+            Map.VictoryMode = TacticalCombatAvailability.Always;
             Map.AIGroupManager.RegisterAIGroupClasses(
             [
                 AIGroupClass.Of<DefenderAIGroup>(),

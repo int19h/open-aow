@@ -2,6 +2,7 @@
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Draw.Images;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 
@@ -16,8 +17,8 @@ public sealed class MagicSanctuaryOverlayHexSprite(CustomNode? owner) : SingleHe
 
     private int? _fadeEndFrame;
 
-    // MagicSanctuary.pas:73
-    public override int GetShowPriority() => Structure.GetShowPriority() + 134_217_728;
+    // MagicSanctuary.pas:75. The overlay draws two sprite levels above the sanctuary.
+    public override int GetShowPriority() => Structure.GetShowPriority() + (MapObject.OverlayLevelRaise << MapObject.ShowPriorityLevelShift);
 
     // MagicSanctuary.pas:78
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -26,7 +27,7 @@ public sealed class MagicSanctuaryOverlayHexSprite(CustomNode? owner) : SingleHe
         pixelXSurface = pixelX - pixelXSurface;
         pixelYSurface = pixelY - pixelYSurface;
         // The resource of every structure has its images.
-        ImageSequence? sequence = ((World.MapObject)Structure).Resource.ImageSequenceList!.ItemOrNull(19);
+        ImageSequence? sequence = ((MapObject)Structure).Resource.ImageSequenceList!.ItemOrNull(19);
         if (sequence is not null)
         {
             int blend = 50;

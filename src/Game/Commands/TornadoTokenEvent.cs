@@ -10,6 +10,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Rtl;
@@ -66,7 +67,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
             _animation = new Animation(null, show: ShowAnimation)
             {
                 Holder = CreationHolder(),
-                AnimationLevel = 27
+                AnimationLevel = MapObject.ForegroundSpriteLevel
 ,
                 AnimationMap = engineStrategicMap,
                 Tag = engineStrategicMap.ViewWidth.TruncateToUInt16() | (engineStrategicMap.ViewHeight << 16)

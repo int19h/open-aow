@@ -16,6 +16,8 @@ using Aow.Rtl;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.IntegerObjects;
 
+using UnitSheet = Aow.Game.Units.UnitGraphicsResource;
+
 namespace Aow.Game.Draw;
 
 // Unit. MoveIndicator. IndicatorStep. Action. ActionDone. ActionFrame. OffsetX.
@@ -25,6 +27,20 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
 
     // AoWTC.pas:3348
     public new const int ClassId = 2_228_484;
+
+    // Hexes of the three ranged combat modes. A spell range of -1 draws the path across the whole map.
+    private const int ShortAbilityRange = 4;
+    private const int MediumAbilityRange = 8;
+    private const int LongAbilityRange = 12;
+    internal const int WholeMapRange = 100;
+
+    // The combat picture and its shadow sit this many pixels above the hex pixel.
+    // TCUnitHS.pas Show and ShowShadow. The medium ability range is a different 8.
+    private const int CombatPictureRaise = 8;
+
+    // The move flag bounces through this many pictures. The index runs from 1 to the count, and the picture is that index plus 69.
+    // AoWTC.pas lines 3577 and 3581. A hex has six neighbours as well, and that count is HexGeometry.NeighborCount.
+    private const int MoveIndicatorPictureCount = 6;
 
     // Initialize sets it. A sprite that has no unit yet asks UnitOrNull.
     [AllowNull]
@@ -350,7 +366,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         }
         else
         {
-            if (info.HexNumber <= 6)
+            if (info.HexNumber <= HexGeometry.NeighborCount)
             {
                 info.MapField.FieldFlags = info.MapField.FieldFlags | MapField.MoveOnFlag;
             }
@@ -370,7 +386,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
             combatMap.UnitSelection.SetTacticalBattleUnitHexSprite(this);
         }
 
-        _ = UnitGraphicsResource.SfxLibraries[0].Play(0);
+        _ = UnitGraphicsResource.SfxLibraries[UnitSheet.SelectSound].Play(0);
         CombatMap engineCombatMap = engine.CombatMap;
         if (engineCombatMap.SeatedCombatPlayer is { } seated && seated == Unit.CombatPlayer)
         {
@@ -473,10 +489,10 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
                         {
                             CombatMap engineCombatMap = engine.CombatMap;
                             engineCombatMap.UnitSelection.RangedPathHexSprite.Range = gamePack.AbilityControl[AbilityId.FromInt32(abilityId)].GetCombatMode(Unit.Troop) == CombatMode.ShortRange
-                                ? 4
-: gamePack.AbilityControl[AbilityId.FromInt32(abilityId)].GetCombatMode(Unit.Troop) == CombatMode.MediumRange
-                                    ? 8
-                                    : 12;
+                                ? ShortAbilityRange
+                                : gamePack.AbilityControl[AbilityId.FromInt32(abilityId)].GetCombatMode(Unit.Troop) == CombatMode.MediumRange
+                                    ? MediumAbilityRange
+                                    : LongAbilityRange;
 
                             engineCombatMap.UnitSelection.RangedPathHexSprite.Selection = engineCombatMap.UnitSelection;
                             _ = engineCombatMap.DynamicFixedVisibleHexSprite.AddChild(engineCombatMap.UnitSelection.RangedPathHexSprite);
@@ -516,7 +532,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         SpellCombatInfo info = engine.GamePack.SpellControl[spellId].GetCombatInfo(Unit.Troop);
         if (info.Range != 0)
         {
-            combatMap.UnitSelection.RangedPathHexSprite.Range = info.Range == -1 ? 100 : info.Range.TruncateToUInt16();
+            combatMap.UnitSelection.RangedPathHexSprite.Range = info.Range == -1 ? WholeMapRange : info.Range.TruncateToUInt16();
 
             combatMap.UnitSelection.RangedPathHexSprite.Selection = combatMap.UnitSelection;
             _ = combatMap.DynamicFixedVisibleHexSprite.AddChild(combatMap.UnitSelection.RangedPathHexSprite);
@@ -601,7 +617,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
         Abilities.Clear();
         CombatAbilityCount = 0;
         GamePack gamePack = Engine.GamePack;
-        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(gamePack.AbilityControl.Abilities, first: 1, last: 169))
+        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(gamePack.AbilityControl.Abilities, first: 1, last: AbilityIdExtensions.LastOriginalAbility))
         {
             int slot = abilityRow.Slot;
             if (Unit.GetAbilityEnabled(AbilityId.FromInt32(slot)))

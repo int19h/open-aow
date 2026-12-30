@@ -138,7 +138,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                     direction = GetHexDirection(MoveIndex + 1);
                 }
 
-                if (direction is > 0 and <= 6)
+                if (direction is > 0 and <= HexGeometry.NeighborCount)
                 {
                     ArmyHexSprite.SetDirection(direction.TruncateToByte());
                 }
@@ -494,14 +494,14 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                                 StrategicMap victoryModeStrategicMap = Engine.StrategicMap;
                                 switch (victoryModeStrategicMap.VictoryMode)
                                 {
-                                    case 0:
+                                    case TacticalCombatAvailability.Never:
                                         _combatType = CombatType.Fast;
                                         _combatMode = ArmyCombatMoveTokenEventMode.SetupReady;
                                         break;
-                                    case 2:
+                                    case TacticalCombatAvailability.Always:
                                         _combatMode = ArmyCombatMoveTokenEventMode.RequestingCombatType;
                                         break;
-                                    case 1:
+                                    case TacticalCombatAvailability.BetweenHumans:
                                         bool isDefenderHuman = victoryModeStrategicMap.Players[ArmyHexSprite.Army.Player].PlayerType == PlayerType.Human && PlayerIdExtensions.ToOriginal(field.GetPlayer()) > 0;
                                         if (isDefenderHuman)
                                         {
@@ -832,7 +832,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
                 combatEventLog.SetCombatLogbook(logbook);
                 EventLogbook playerLogbook = logbook.Engine.StrategicMap.Players[playerNumber].EventLogbook;
                 playerLogbook.AddEvent(combatEventLog);
-                if (execute && playerNumber == PlayerIdExtensions.ToOriginal(logbook.Engine.StrategicMap.SeatedPlayer) && logbook.Engine.StrategicMap.Players[playerNumber].PlayerType == PlayerType.Human && logbook.FinalData.CombatResult != 6)
+                if (execute && playerNumber == PlayerIdExtensions.ToOriginal(logbook.Engine.StrategicMap.SeatedPlayer) && logbook.Engine.StrategicMap.Players[playerNumber].PlayerType == PlayerType.Human && logbook.FinalData.CombatResult != (int)CombatResult.NoDefenders)
                 {
                     _ = combatEventLog.Execute(isImmediate: false, trigger: ExecuteTrigger.Event, done: null);
                 }

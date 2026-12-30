@@ -12,6 +12,21 @@ namespace Aow.Game.Draw.Images;
 // FFileName, FFileIndex (where the image was grabbed), FShowInfo
 public class LibraryImage : Persistent, ILibraryImageClass
 {
+    // A row of this many pixels or more aligns to 8 bytes. A shorter row aligns to 4. graphics.md section 6.8.
+    internal const int WideRowPixels = 32;
+
+    // A short library-image row rounds its byte count up to a multiple of this.
+    internal const int ShortRowByteAlign = 4;
+
+    // A wide library-image row rounds its byte count up to a multiple of this.
+    internal const int WideRowByteAlign = 8;
+
+    // The allocation keeps these spare bytes after the last row. graphics.md section 6.8.
+    internal const int RowSpareBytes = 7;
+    // ImageLib.pas lines 1714 and 1723. Version 2 stores the data position, and version 3 stores the show info.
+    private const int DataPositionVersion = 2;
+    private const int ShowInfoVersion = 3;
+
     static int ILibraryImageClass.ClassId => 0;
     static byte ILibraryImageClass.ClassVersion => 3;
     static string ILibraryImageClass.Name => "Abstract Library Image";
@@ -115,7 +130,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
         stream.ReadExactly(Bytes.Of(ref _dataSize));
         if (_version > 0)
         {
-            if (_version >= 2)
+            if (_version >= DataPositionVersion)
             {
                 stream.ReadExactly(Bytes.Of(ref _dataPosition));
             }
@@ -129,7 +144,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
             _height = _dataHeight + _yshift;
         }
 
-        if (_version >= 3)
+        if (_version >= ShowInfoVersion)
         {
             ShowInfo showInfo = ShowInfoValue;
             _ = showInfo.ReadImage(stream, exact: false);
@@ -276,7 +291,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
     public virtual void LoadFromStream(Stream stream, Stream dataStream)
     {
         ReadImageData(stream);
-        if (_version >= 2)
+        if (_version >= DataPositionVersion)
         {
             if (_loadMode == LoadMode.LoadAlways || _owner is null || !_owner.Reloading || !_owner.Status.Contains(ImageLibraryStatuses.LoadingFromFile) || _dataPosition == -1)
             {
@@ -407,7 +422,7 @@ public class LibraryImage : Persistent, ILibraryImageClass
     {
         Clear();
         ReadImageData(stream);
-        if (_version < 2)
+        if (_version < DataPositionVersion)
         {
             _dataPosition = (int)stream.Position;
             if (_loadMode == LoadMode.LoadAlways || _owner is null || !_owner.Reloading || !_owner.Status.Contains(ImageLibraryStatuses.LoadingFromFile))

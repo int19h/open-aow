@@ -34,6 +34,13 @@ public class CombatMap : GameMap
     // AoWTC.pas:2183
     public new const int ClassId = 2_228_480;
 
+    internal const int BattlefieldWidth = 65;
+    internal const int BattlefieldHeight = 58;
+    internal const int BattlefieldBorderDepth = 6;
+    internal const int BattlefieldCenterX = 32;
+    internal const int BattlefieldCenterY = 29;
+    private const int SearchCompleteIndex = -10;
+
     public TacticalBattlePlayerList Players { get; }
     // Set with the battle, before its first turn. A reader that runs outside a battle asks CombatOrNull.
     [AllowNull]
@@ -106,7 +113,7 @@ public class CombatMap : GameMap
     public bool EndTurnPending { get; set; }
     public bool PlaySounds { get; set; }
 
-    public byte[] PositionStatus { get; } = new byte[8];
+    public byte[] PositionStatus { get; } = new byte[Battle.PartyPositionCount + 1];
 
     public int Round { get; private set; }
 
@@ -195,10 +202,10 @@ public class CombatMap : GameMap
         AI = new BattleAI(this);
         Mouse.SetCapture(this);
         Mouse.Moved += MouseMoveEvent;
-        Mouse.CursorMode = 256;
-        for (int i = 0; i <= 7; i++)
+        Mouse.CursorMode = HexSpriteMapMouse.OwnedCursor;
+        for (int i = 0; i < PositionStatus.Length; i++)
         {
-            PositionStatus[i] = 2;
+            PositionStatus[i] = (byte)CombatSideIndex.Neutral;
         }
     }
 
@@ -220,9 +227,9 @@ public class CombatMap : GameMap
     // AoWTC.pas:2267
     public override void InitializeNewMap()
     {
-        for (int x = 6, last = MapContainer.Width - 7; x <= last; x++)
+        for (int x = BattlefieldBorderDepth, last = MapContainer.Width - BattlefieldBorderDepth - 1; x <= last; x++)
         {
-            for (int y = 6, lastY = MapContainer.Height - 7; y <= lastY; y++)
+            for (int y = BattlefieldBorderDepth, lastY = MapContainer.Height - BattlefieldBorderDepth - 1; y <= lastY; y++)
             {
                 _ = Engine.GamePack.CombatHexes.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Grass);
             }
@@ -232,25 +239,25 @@ public class CombatMap : GameMap
         HexControl control = EngineOrNull!.GamePack.HexControl;
         for (int x = 0, last = MapContainer.Width - 1; x <= last; x++)
         {
-            for (int y = 0; y <= 5; y++)
+            for (int y = 0; y < BattlefieldBorderDepth; y++)
             {
                 _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Border);
             }
 
-            for (int y = MapContainer.Height - 6, lastY = MapContainer.Height - 1; y <= lastY; y++)
+            for (int y = MapContainer.Height - BattlefieldBorderDepth, lastY = MapContainer.Height - 1; y <= lastY; y++)
             {
                 _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Border);
             }
         }
 
-        for (int y = 6, lastY = MapContainer.Height - 7; y <= lastY; y++)
+        for (int y = BattlefieldBorderDepth, lastY = MapContainer.Height - BattlefieldBorderDepth - 1; y <= lastY; y++)
         {
-            for (int x = 0; x <= 5; x++)
+            for (int x = 0; x < BattlefieldBorderDepth; x++)
             {
                 _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Border);
             }
 
-            for (int x = MapContainer.Width - 6, last = MapContainer.Width - 1; x <= last; x++)
+            for (int x = MapContainer.Width - BattlefieldBorderDepth, last = MapContainer.Width - 1; x <= last; x++)
             {
                 _ = control.Place(MapContainer, x.TruncateToSByte(), y.TruncateToSByte(), mapLevel: 0, terrainType: TerrainType.Border);
             }
@@ -404,7 +411,7 @@ public class CombatMap : GameMap
             TacticalBattleUnitHexSprite? hexSprite = MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
             if (hexSprite is not null)
             {
-                Mouse.CursorMode = 257;
+                Mouse.CursorMode = HexSpriteMapMouse.SelectableCursor;
             }
         }
     }
@@ -489,7 +496,7 @@ public class CombatMap : GameMap
         ITurnCycle.WalkStartCombatTurnBelow(this);
         if (ExplorationEnabled)
         {
-            Rect wholeMap = new(0, 0, 65, 58);
+            Rect wholeMap = new(0, 0, BattlefieldWidth, BattlefieldHeight);
             TriggerMapChangedEvent(wholeMap, mapLevel: 0);
         }
 
@@ -587,7 +594,7 @@ public class CombatMap : GameMap
             if (Combat.CombatData[index] is not null && Combat.CombatData[index] is CombatUnit && (allUnits || Combat.CombatData.GetObjects<TacticalBattleUnit>(index).MovePoints > 0) && Combat.CombatData[index].IsEnabled && Combat.CombatData[index].CombatPlayer == CurrentCombatPlayer)
             {
                 result = Combat.CombatData.GetObjects<TacticalBattleUnit>(index);
-                index = -10;
+                index = SearchCompleteIndex;
             }
 
             index += step;
@@ -602,7 +609,7 @@ public class CombatMap : GameMap
                 if (Combat.CombatData[index] is not null && Combat.CombatData[index] is CombatUnit && (allUnits || Combat.CombatData.GetObjects<TacticalBattleUnit>(index).MovePoints > 0) && Combat.CombatData[index].IsEnabled && Combat.CombatData[index].CombatPlayer == CurrentCombatPlayer)
                 {
                     result = Combat.CombatData.GetObjects<TacticalBattleUnit>(index);
-                    index = -10;
+                    index = SearchCompleteIndex;
                 }
 
                 index += step;
@@ -642,10 +649,10 @@ public class CombatMap : GameMap
                 case 0:
                     Mouse.Cursor = 0;
                     break;
-                case 257:
+                case HexSpriteMapMouse.SelectableCursor:
                     Mouse.Cursor = ((Frame >>> 2) % 4) + 52;
                     break;
-                case 258:
+                case HexSpriteMapMouse.AttackCursor:
                     Mouse.Cursor = ((Frame >>> 2) & 1) + 49;
                     break;
                 default:
@@ -743,7 +750,7 @@ public class CombatMap : GameMap
             occupant = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
             hexNumber += 1;
         }
-        while (!(overlay != 8 && occupant is null));
+        while (!(overlay != (int)OverlayType.Obstacle && occupant is null));
         bool placed = map.PlaceHex(hexSprite, x, y, mapLevel: 0);
         if (!placed)
         {

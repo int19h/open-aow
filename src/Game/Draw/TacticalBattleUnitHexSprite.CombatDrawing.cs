@@ -7,9 +7,11 @@ using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
+using Aow.Game.World.Structures;
 using Aow.Game.World.Terrain;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiRounding;
+using UnitSheet = Aow.Game.Units.UnitGraphicsResource;
 
 namespace Aow.Game.Draw;
 
@@ -30,7 +32,7 @@ public partial class TacticalBattleUnitHexSprite
             int sum = TacticalArithmetic.Add(difference, right: OffsetX, procedure: "TTacticalCombatUnitHS.Show");
             pixelXSurface = sum;
             int difference2 = TacticalArithmetic.Subtract(y, right: pixelYSurface, procedure: "TTacticalCombatUnitHS.Show");
-            int difference3 = TacticalArithmetic.Subtract(difference2, right: 8, procedure: "TTacticalCombatUnitHS.Show");
+            int difference3 = TacticalArithmetic.Subtract(difference2, right: CombatPictureRaise, procedure: "TTacticalCombatUnitHS.Show");
             int sum2 = TacticalArithmetic.Add(difference3, right: OffsetY, procedure: "TTacticalCombatUnitHS.Show");
             pixelYSurface = sum2;
             int race;
@@ -42,7 +44,7 @@ public partial class TacticalBattleUnitHexSprite
             }
             else
             {
-                race = 32;
+                race = PlayerStructure.IndependentFlag;
             }
 
             int flyingOffset = Unit.GetAbilityEnabled(AbilityId.Flying) ? -8 : 0;
@@ -50,12 +52,12 @@ public partial class TacticalBattleUnitHexSprite
             int hexX;
             if (Unit.GetAbilityEnabled(AbilityId.WallClimbing))
             {
-                CityWall? wall = Owner.FindOwnedChild<CityWall>(CityWall.ClassId) ?? Owner.FindOwnedChild(2_229_510) as CityWall;
+                CityWall? wall = Owner.FindOwnedChild<CityWall>(CityWall.ClassId) ?? Owner.FindOwnedChild(CityWallDoor.ClassId) as CityWall;
                 if (MoveStep is not { } step)
                 {
                     if (wall is not null && wall.HitPoints > 0)
                     {
-                        TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: 32, procedure: "TTacticalCombatUnitHS.Show");
+                        TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: HexGeometry.RowPixels, procedure: "TTacticalCombatUnitHS.Show");
                     }
                 }
                 else
@@ -63,7 +65,7 @@ public partial class TacticalBattleUnitHexSprite
                     int yhx = HexY;
                     (hexX, int hexY) = HexGeometry.CenterHexNumberToHex(HexX, yhx, hexNumber: Direction);
                     CombatMap combatMap = engine.CombatMap;
-                    CityWall? nextWall = combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(2_229_510) as CityWall;
+                    CityWall? nextWall = combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[hexX, hexY].FindOwnedChild(CityWallDoor.ClassId) as CityWall;
                     int moveSteps = GetMoveSteps();
                     if (step < moveSteps / 2)
                     {
@@ -71,14 +73,14 @@ public partial class TacticalBattleUnitHexSprite
                         {
                             if (nextWall is not null && nextWall.HitPoints > 0)
                             {
-                                TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: 32, procedure: "TTacticalCombatUnitHS.Show");
+                                TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: HexGeometry.RowPixels, procedure: "TTacticalCombatUnitHS.Show");
                             }
                             else
                             {
                                 int moveSteps2 = GetMoveSteps();
                                 int moveSteps3 = GetMoveSteps();
                                 int difference4 = TacticalArithmetic.Subtract(moveSteps2, right: step, procedure: "TTacticalCombatUnitHS.Show");
-                                int product = TacticalArithmetic.Multiply(difference4, right: 32, procedure: "TTacticalCombatUnitHS.Show");
+                                int product = TacticalArithmetic.Multiply(difference4, right: HexGeometry.RowPixels, procedure: "TTacticalCombatUnitHS.Show");
                                 TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: product / moveSteps3, procedure: "TTacticalCombatUnitHS.Show");
                             }
                         }
@@ -89,12 +91,12 @@ public partial class TacticalBattleUnitHexSprite
                         {
                             if (wall is not null && wall.HitPoints > 0)
                             {
-                                TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: 32, procedure: "TTacticalCombatUnitHS.Show");
+                                TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: HexGeometry.RowPixels, procedure: "TTacticalCombatUnitHS.Show");
                             }
                             else
                             {
                                 int moveSteps2 = GetMoveSteps();
-                                TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: step * 32 / moveSteps2, procedure: "TTacticalCombatUnitHS.Show");
+                                TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: step * HexGeometry.RowPixels / moveSteps2, procedure: "TTacticalCombatUnitHS.Show");
                             }
                         }
                     }
@@ -115,7 +117,7 @@ public partial class TacticalBattleUnitHexSprite
                         double progress = (double)moveStep / moveSteps;
                         TacticalArithmetic.AddTo(ref pixelXSurface, amount: Round(deltaX * progress), procedure: "TTacticalCombatUnitHS.Show");
                         TacticalArithmetic.AddTo(ref pixelYSurface, amount: Round(deltaY * progress), procedure: "TTacticalCombatUnitHS.Show");
-                        int sum3 = TacticalArithmetic.Add(Direction, right: 5, procedure: "TTacticalCombatUnitHS.Show");
+                        int sum3 = TacticalArithmetic.Add(Direction, right: UnitSheet.MoveSequenceBand - 1, procedure: "TTacticalCombatUnitHS.Show");
                         sequence = UnitGraphicsResource.Sequences.ItemOrNull(sum3);
                     }
                     else
@@ -143,7 +145,7 @@ public partial class TacticalBattleUnitHexSprite
                 case SpriteAction.MeleeMiss:
                 case SpriteAction.Ability:
                 case SpriteAction.BreathAttack:
-                    int sum7 = TacticalArithmetic.Add(Direction, right: 11, procedure: "TTacticalCombatUnitHS.Show");
+                    int sum7 = TacticalArithmetic.Add(Direction, right: UnitSheet.MeleeSequenceBand - 1, procedure: "TTacticalCombatUnitHS.Show");
                     sequence = UnitGraphicsResource.Sequences.ItemOrNull(sum7);
                     if (sequence is not null)
                     {
@@ -164,7 +166,7 @@ public partial class TacticalBattleUnitHexSprite
 
                     break;
                 case SpriteAction.Hit:
-                    int sum11 = TacticalArithmetic.Add(Direction, right: 17, procedure: "TTacticalCombatUnitHS.Show");
+                    int sum11 = TacticalArithmetic.Add(Direction, right: UnitSheet.HitSequenceBand - 1, procedure: "TTacticalCombatUnitHS.Show");
                     sequence = UnitGraphicsResource.Sequences.ItemOrNull(sum11);
                     if (sequence is not null)
                     {
@@ -186,7 +188,7 @@ public partial class TacticalBattleUnitHexSprite
                     break;
                 case SpriteAction.StepUp:
                 case SpriteAction.StepBack:
-                    int sum15 = TacticalArithmetic.Add(Direction, right: 5, procedure: "TTacticalCombatUnitHS.Show");
+                    int sum15 = TacticalArithmetic.Add(Direction, right: UnitSheet.MoveSequenceBand - 1, procedure: "TTacticalCombatUnitHS.Show");
                     sequence = UnitGraphicsResource.Sequences.ItemOrNull(sum15);
                     if (sequence is not null)
                     {
@@ -220,13 +222,13 @@ public partial class TacticalBattleUnitHexSprite
                             {
                                 if (sequence.Layer == 0)
                                 {
-                                    int sum21 = TacticalArithmetic.Add(Direction, right: 11, procedure: "TTacticalCombatUnitHS.Show");
+                                    int sum21 = TacticalArithmetic.Add(Direction, right: UnitSheet.MeleeSequenceBand - 1, procedure: "TTacticalCombatUnitHS.Show");
                                     while (index > 0 && !UnitGraphicsResource.Sequences.ImageSequences[sum21].ImageLibrary.ImageExist(index))
                                     {
                                         TacticalArithmetic.SubtractFrom(ref index, amount: 1, procedure: "TTacticalCombatUnitHS.Show");
                                     }
 
-                                    int sum22 = TacticalArithmetic.Add(Direction, right: 11, procedure: "TTacticalCombatUnitHS.Show");
+                                    int sum22 = TacticalArithmetic.Add(Direction, right: UnitSheet.MeleeSequenceBand - 1, procedure: "TTacticalCombatUnitHS.Show");
                                     int sum25 = TacticalArithmetic.Add(pixelYSurface, right: flyingOffset, procedure: "TTacticalCombatUnitHS.Show");
                                     int sum26 = TacticalArithmetic.Add(sum25, right: sequence.OffsetY, procedure: "TTacticalCombatUnitHS.Show");
                                     int sum27 = TacticalArithmetic.Add(sum26, right: 16, procedure: "TTacticalCombatUnitHS.Show");
@@ -287,9 +289,9 @@ public partial class TacticalBattleUnitHexSprite
                 }
             }
 
-            if (!IsSelected || (engine.CombatMap.Frame & 0b0110) != 0b0110)
+            if (!IsSelected || (engine.CombatMap.Frame & SelectionBlinkMask) != SelectionBlinkMask)
             {
-                if (race == 32)
+                if (race == PlayerStructure.IndependentFlag)
                 {
                     if (Unit.MovePoints == 0 || Unit.CombatPlayer != engine.CombatMap.SeatedCombatPlayer)
                     {
@@ -366,13 +368,13 @@ public partial class TacticalBattleUnitHexSprite
         if (Busy)
         {
             int difference19 = TacticalArithmetic.Subtract(pixelY, right: y, procedure: "TTacticalCombatUnitHS.ShowShadow");
-            int difference20 = TacticalArithmetic.Subtract(difference19, right: 8, procedure: "TTacticalCombatUnitHS.ShowShadow");
+            int difference20 = TacticalArithmetic.Subtract(difference19, right: CombatPictureRaise, procedure: "TTacticalCombatUnitHS.ShowShadow");
             y = difference20;
         }
         else
         {
             int difference21 = TacticalArithmetic.Subtract(pixelY, right: y, procedure: "TTacticalCombatUnitHS.ShowShadow");
-            int difference22 = TacticalArithmetic.Subtract(difference21, right: 8, procedure: "TTacticalCombatUnitHS.ShowShadow");
+            int difference22 = TacticalArithmetic.Subtract(difference21, right: CombatPictureRaise, procedure: "TTacticalCombatUnitHS.ShowShadow");
             int sum44 = TacticalArithmetic.Add(difference22, right: OffsetY, procedure: "TTacticalCombatUnitHS.ShowShadow");
             y = sum44;
         }
@@ -386,7 +388,7 @@ public partial class TacticalBattleUnitHexSprite
             TacticalArithmetic.AddTo(ref y, amount: Round((double)deltaY * progress), procedure: "TTacticalCombatUnitHS.ShowShadow");
         }
 
-        ImageSequence? sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + 23);
+        ImageSequence? sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + (UnitSheet.ShadowSequenceBand - 1));
         GameEngine engine = Engine;
         while (sequence is not null)
         {
@@ -411,7 +413,7 @@ public partial class TacticalBattleUnitHexSprite
 
         if (_moveIndicator == 0)
         {
-            _moveIndicator = (PresentationRandom.Draw(5) + 1).TruncateToInt16();
+            _moveIndicator = (PresentationRandom.Draw(MoveIndicatorPictureCount - 1) + 1).TruncateToInt16();
             _indicatorStep = 1;
         }
         else
@@ -423,7 +425,7 @@ public partial class TacticalBattleUnitHexSprite
             }
             else
             {
-                if (_moveIndicator == 6)
+                if (_moveIndicator == MoveIndicatorPictureCount)
                 {
                     _indicatorStep = -1;
                 }
@@ -488,7 +490,7 @@ public partial class TacticalBattleUnitHexSprite
             case SpriteAction.MeleeHit:
             case SpriteAction.MeleeMiss:
             case SpriteAction.Ability:
-                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + 11);
+                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + (UnitSheet.MeleeSequenceBand - 1));
                 if (sequence is not null)
                 {
                     {
@@ -509,7 +511,7 @@ public partial class TacticalBattleUnitHexSprite
 
                 break;
             case SpriteAction.BreathAttack:
-                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + 11);
+                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + (UnitSheet.MeleeSequenceBand - 1));
                 if (sequence is not null)
                 {
                     int totalSequenceFrames = sequence.TotalSequenceFrames;
@@ -528,7 +530,7 @@ public partial class TacticalBattleUnitHexSprite
 
                 break;
             case SpriteAction.Hit:
-                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + 17);
+                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + (UnitSheet.HitSequenceBand - 1));
                 if (sequence is not null)
                 {
                     {
@@ -586,11 +588,11 @@ public partial class TacticalBattleUnitHexSprite
             case SpriteAction.StepBack:
                 if (MoveStep is not null)
                 {
-                    sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + 5);
+                    sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + (UnitSheet.MoveSequenceBand - 1));
                     if (sequence is not null && sequence.SpeedCount == sequence.SequenceSpeed && engine.CombatMap.PlaySounds)
                     {
                         int frameIndex = sequence.GetFrameIndex(engine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
-                        _ = UnitGraphicsResource.SfxLibraries[1].Find(frameIndex % 100)?.Play();
+                        _ = UnitGraphicsResource.SfxLibraries[UnitSheet.MoveSound].Find(frameIndex % 100)?.Play();
                     }
                 }
 
@@ -617,7 +619,7 @@ public partial class TacticalBattleUnitHexSprite
                     }
                     else
                     {
-                        _ = UnitGraphicsResource.SfxLibraries[2].Play(Action == SpriteAction.MeleeMiss ? 1 : 0);
+                        _ = UnitGraphicsResource.SfxLibraries[UnitSheet.MeleeSound].Play(Action == SpriteAction.MeleeMiss ? 1 : 0);
                     }
                 }
 
@@ -626,15 +628,15 @@ public partial class TacticalBattleUnitHexSprite
             case SpriteAction.Killed:
                 if (ActionFrame == 0 && engine.CombatMap.PlaySounds)
                 {
-                    _ = (Action == SpriteAction.Hit ? UnitGraphicsResource.SfxLibraries[3] : UnitGraphicsResource.SfxLibraries[4]).Play(0);
+                    _ = (Action == SpriteAction.Hit ? UnitGraphicsResource.SfxLibraries[UnitSheet.HitSound] : UnitGraphicsResource.SfxLibraries[UnitSheet.DeathSound]).Play(0);
                 }
 
                 break;
             case SpriteAction.RoundAttack:
             case SpriteAction.RoundAttackHit:
-                if (ActionFrame < 18 && engine.CombatMap.PlaySounds && TacticalTables.RangedAttackDirection[ActionFrame] > 0)
+                if (ActionFrame < TacticalTables.RangedAttackDirection.Length && engine.CombatMap.PlaySounds && TacticalTables.RangedAttackDirection[ActionFrame] > 0)
                 {
-                    _ = UnitGraphicsResource.SfxLibraries[2].Play(Action == SpriteAction.RoundAttack ? 1 : 0);
+                    _ = UnitGraphicsResource.SfxLibraries[UnitSheet.MeleeSound].Play(Action == SpriteAction.RoundAttack ? 1 : 0);
                 }
 
                 break;

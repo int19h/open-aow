@@ -41,7 +41,7 @@ public sealed class CombatKindViewTests
     public void EveryAbilityKeepsItsOldKindAnswers()
     {
         using GameEngine engine = Startup.CreateEngine(EngineFixture.PlayerInput);
-        for (int id = 0; id <= AbilityId.DarkGift.Value; id++)
+        for (int id = 0; id <= AbilityIdExtensions.LastOriginalAbility; id++)
         {
             AbilityId abilityId = AbilityId.FromInt32(id);
             Ability? ability = engine.GamePack.AbilityControl.FindAbility(abilityId);

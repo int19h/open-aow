@@ -26,7 +26,7 @@ public sealed class TacticalBattleItemHexSprite(CustomNode? owner) : ItemHexSpri
 
     private void ReturnItems(GameEngine engine, TacticalBattle combat)
     {
-        if (combat.ExplorationSite == 1)
+        if (combat.ExplorationSite == ExplorationSiteKind.Site)
         {
             // The items return to the list that the site gave to its combat. Null stays null.
             ItemList? items = combat.Items;

@@ -6,7 +6,7 @@ namespace Aow.Game.Combat;
 public sealed class CombatPredictorSide : CombatPredictorUnitList
 {
     public byte[] UnitsChangedFlags { get; } = new byte[4];
-    public int[] Strength { get; } = new int[10];
+    public int[] Strength { get; } = new int[(int)DamageType.NonSpecific + 1];
 
     // CombatPredictor.pas:278
     public void Reset() => Array.Clear(Strength);

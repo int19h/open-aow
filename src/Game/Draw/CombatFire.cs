@@ -6,6 +6,7 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
@@ -30,11 +31,15 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
         }
     }
 
-    // CombatFire.pas:83
-    public override int Level => 27;
+    // A unit with fire protection pays the smaller penalty. Either penalty saturates at the stored move cost.
+    private const int ProtectedMovePenalty = 10;
+    private const int OpenMovePenalty = 20;
 
-    // CombatFire.pas:86
-    public override int GetShowPriority() => 1_811_939_328;
+    // CombatFire.pas:114
+    public override int Level => MapObject.ForegroundSpriteLevel;
+
+    // CombatFire.pas:117. The same foreground band as the other battle effects.
+    public override int GetShowPriority() => MapObject.ForegroundSpriteLevel << MapObject.ShowPriorityLevelShift;
 
     // CombatFire.pas:146
     public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
@@ -49,9 +54,9 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
 
             int penalty = ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.FireImmunity)
                 ? 0
-                : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.FireProtection) ? 10 : 20;
+                : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.FireProtection) ? ProtectedMovePenalty : OpenMovePenalty;
 
-            return moveResult with { Code = moveResult.Code > 127 - penalty ? 127 : moveResult.Code + penalty };
+            return moveResult with { Code = moveResult.Code > sbyte.MaxValue - penalty ? sbyte.MaxValue : moveResult.Code + penalty };
         }
 
         return moveResult;
@@ -83,7 +88,7 @@ public sealed class CombatFire(CustomNode? owner) : SingleHexSprite(owner), ITur
                 int fireHexY = HexY;
                 int fireHexX = HexX;
                 combatMap.MapContainer[0].GetField(fireHexX, fireHexY).Visit<ICombatStrikeTarget>(static (target, visit) => target.TakeFireDamage(visit));
-                for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
+                for (int hexNumber = 1; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
                 {
                     int centerHexY = HexY;
                     (int neighborHexX, int neighborHexY) = HexGeometry.CenterHexNumberToHex(HexX, centerHexY, hexNumber: hexNumber);

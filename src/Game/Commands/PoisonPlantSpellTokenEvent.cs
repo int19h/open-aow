@@ -6,6 +6,7 @@ using Aow.Game.Draw.Animations;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
@@ -55,7 +56,7 @@ public class PoisonPlantSpellTokenEvent(CustomNode? owner) : GlobalTargetSpellTo
                         ImageSequenceAnimation animation = new(null, show: plant.ShowSummonAnimation, newFrame: plant.NewFrameSummonAnimation) { Holder = CreationHolder() };
                         animation.SetImageSequence(Engine.GamePack.SpellControl[SpellId.PoisonPlants].CastImages.ImageSequences[0]);
                         animation.FrameCounter = -Engine.StrategicMap.Random(15);
-                        animation.AnimationLevel = 27;
+                        animation.AnimationLevel = MapObject.ForegroundSpriteLevel;
                         _ = Engine.StrategicMap.PlaceHex(animation, walk.X, walk.Y, mapLevel: Location.MapLevel);
                         TwinkleAnimation twinkle = new(null) { Holder = CreationHolder() };
                         twinkle.Setup(Engine.GamePack.SpellControl[SpellId.BirdsView].CastImages.ImageSequences[0], mode: TwinkleModes.None, count: 2, radius: 6, duration: Math.Abs(animation.FrameCounter + 5), startDelay: Math.Abs(animation.FrameCounter + 5) / 2);

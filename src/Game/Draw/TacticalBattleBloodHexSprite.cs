@@ -3,6 +3,7 @@ using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.Draw;
@@ -17,12 +18,12 @@ public sealed class TacticalBattleBloodHexSprite(CustomNode owner) : SingleHexSp
     public int OffsetY { get; set; }
 
     // AoWTC.pas:6393
-    public override int Level => 26;
+    public override int Level => MapObject.StructureSpriteLevel;
 
     // AoWTC.pas:6398
     public override int GetShowPriority()
     {
-        int rowPriority = TacticalArithmetic.Add(OffsetY << 13, right: 1_744_830_464, procedure: "TCBloodHS.GetShowPriority");
+        int rowPriority = TacticalArithmetic.Add(OffsetY << MapObject.ShowPriorityRowShift, right: MapObject.StructureSpriteLevel << MapObject.ShowPriorityLevelShift, procedure: "TCBloodHS.GetShowPriority");
         int priority = TacticalArithmetic.Add(rowPriority, right: OffsetX, procedure: "TCBloodHS.GetShowPriority");
         return priority;
     }

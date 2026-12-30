@@ -3,6 +3,7 @@ using Aow.Engine.Nodes;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl.Host;
@@ -18,8 +19,8 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
     private readonly List<int> _hexes = [];
     private int _frame;
 
-    // GlobalSpells.pas:211
-    public override int GetShowPriority() => 2_013_265_920;
+    // GlobalSpells.pas:227 returns $78000000.
+    public override int GetShowPriority() => MapObject.SpellAreaSpriteLevel << MapObject.ShowPriorityLevelShift;
 
     // GlobalSpells.pas:244
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -36,7 +37,7 @@ public sealed class ConcealAreaHexSprite(CustomNode? owner) : FixedVisibleHexSpr
             if (highDetail || !GateSwitches.EmulateOriginalBugs)
             {
                 (pixelX, pixelY) = HexGeometry.HexToPixel(_x, _y);
-                pixelX = pixelX - pixelXSurface - 8;
+                pixelX = pixelX - pixelXSurface - HexGeometry.PixelOrigin;
                 pixelY -= pixelYSurface;
             }
 

@@ -20,12 +20,12 @@ public class MindDecayCombatAction(CustomNode? owner) : ExclusiveCombatSpellComb
             CombatObject source = combat.CombatData.FindId(SourceId)!;
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
             source.SetExperience(source.Experience + target.Level);
-            for (int i = 0; i <= 2; i++)
+            for (int i = 0; i < AbilityRules.CommandAbilityIds.Length; i++)
             {
                 Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).ResetCommandedUnits(target);
             }
 
-            for (int i = 0; i <= 2; i++)
+            for (int i = 0; i < AbilityRules.CommandAbilityIds.Length; i++)
             {
                 Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).Uncommand(target);
             }

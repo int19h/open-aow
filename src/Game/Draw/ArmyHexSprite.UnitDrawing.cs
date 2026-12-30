@@ -5,9 +5,11 @@ using Aow.Game.Host;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
+using Aow.Game.World.Structures;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.DelphiRounding;
+using UnitSheet = Aow.Game.Units.UnitGraphicsResource;
 
 namespace Aow.Game.Draw;
 
@@ -30,20 +32,20 @@ public partial class ArmyHexSprite
             if (MoveStep is { } step)
             {
                 (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
-                if ((Status & 0b0001_0000) == 0)
+                if ((Status & InstantMoveFlag) == 0)
                 {
                     double part = (double)step / MoveSteps;
                     pixelXSurface += Round((double)part * deltaX);
                     pixelYSurface += Round((double)part * deltaY);
                 }
 
-                sequence = (Status & 0b1000) == 0
-                    ? Direction == 0 ? UnitGraphicsResource.Sequences.ItemOrNull(9) : UnitGraphicsResource.Sequences.ItemOrNull(Direction + 5)
-                    : Direction == 0 ? UnitGraphicsResource.Sequences[3] : UnitGraphicsResource.Sequences[Direction - 1];
+                sequence = (Status & PauseMoveFlag) == 0
+                    ? Direction == 0 ? UnitGraphicsResource.Sequences.ItemOrNull(UnitSheet.MoveSequenceBand + UnitSheet.UnfacedDirection - 1) : UnitGraphicsResource.Sequences.ItemOrNull(Direction + (UnitSheet.MoveSequenceBand - 1))
+                    : Direction == 0 ? UnitGraphicsResource.Sequences[UnitSheet.UnfacedDirection - 1] : UnitGraphicsResource.Sequences[Direction - 1];
             }
             else
             {
-                sequence = Direction == 0 ? UnitGraphicsResource.Sequences[3] : UnitGraphicsResource.Sequences[Direction - 1];
+                sequence = Direction == 0 ? UnitGraphicsResource.Sequences[UnitSheet.UnfacedDirection - 1] : UnitGraphicsResource.Sequences[Direction - 1];
             }
 
             int frame;
@@ -64,9 +66,9 @@ public partial class ArmyHexSprite
                     }
 
                     ShowEnchantments(pixelXSurface, pixelYSurface + _unitYOffset, lockedSurface);
-                    if (!Army.Status.Contains(ArmyStatuses.Selected) || (engine.StrategicMap.Frame & 0b0110) != 0b0110)
+                    if (!Army.Status.Contains(ArmyStatuses.Selected) || (engine.StrategicMap.Frame & SelectionBlinkMask) != SelectionBlinkMask)
                     {
-                        if (FlagId == 32)
+                        if (FlagId == PlayerStructure.IndependentFlag)
                         {
                             int count = Army.Units.Count;
                             ImageDraw.Required(engine.GamePack.FlagControl.Flags, index: count + 39).Show(pixelXSurface - 5, pixelYSurface - 12, lockedSurface);
@@ -98,9 +100,9 @@ public partial class ArmyHexSprite
                     ShowEnchantments(pixelXSurface, pixelYSurface + _unitYOffset, lockedSurface);
                     if (Army.Status.Contains(ArmyStatuses.Selected))
                     {
-                        if ((engine.StrategicMap.Frame & 0b0110) != 0b0110)
+                        if ((engine.StrategicMap.Frame & SelectionBlinkMask) != SelectionBlinkMask)
                         {
-                            if (FlagId != 32)
+                            if (FlagId != PlayerStructure.IndependentFlag)
                             {
                                 int count = Army.Units.Count;
                                 ImageDraw.Required(engine.GamePack.RaceResources.GetRaceResource(FlagId).ImageLibrary, index: count + 29).ShowBlended(pixelXSurface - 5, pixelYSurface - 12, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[50]);
@@ -118,7 +120,7 @@ public partial class ArmyHexSprite
                     }
                     else
                     {
-                        if (FlagId != 32)
+                        if (FlagId != PlayerStructure.IndependentFlag)
                         {
                             int count = Army.Units.Count;
                             ImageDraw.Required(engine.GamePack.RaceResources.GetRaceResource(FlagId).ImageLibrary, index: count + 29).ShowBlended(pixelXSurface - 5, pixelYSurface - 12, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[Math.Abs(((engine.StrategicMap.Frame << 2) % 60) - 30) + 40]);
@@ -150,9 +152,9 @@ public partial class ArmyHexSprite
                         sequence = sequence.Next;
                     }
 
-                    if (!Army.Status.Contains(ArmyStatuses.Selected) || (engine.StrategicMap.Frame & 0b0110) != 0b0110)
+                    if (!Army.Status.Contains(ArmyStatuses.Selected) || (engine.StrategicMap.Frame & SelectionBlinkMask) != SelectionBlinkMask)
                     {
-                        if (FlagId == 32)
+                        if (FlagId == PlayerStructure.IndependentFlag)
                         {
                             int count = Army.Units.Count;
                             int concealedUnitsCount = Army.ConcealedUnitsCount();
@@ -185,7 +187,7 @@ public partial class ArmyHexSprite
             if (MoveStep is { } step)
             {
                 (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
-                if ((Status & 0b0001_0000) == 0)
+                if ((Status & InstantMoveFlag) == 0)
                 {
                     int moveSteps = GetMoveSteps();
                     float part = (float)((double)step / moveSteps);
@@ -195,8 +197,8 @@ public partial class ArmyHexSprite
             }
 
             ImageSequence? sequence = Direction == 0
-                ? UnitGraphicsResource.Sequences.ItemOrNull(27)
-                : UnitGraphicsResource.Sequences.ItemOrNull(Direction + 23);
+                ? UnitGraphicsResource.Sequences.ItemOrNull(UnitSheet.ShadowSequenceBand + UnitSheet.UnfacedDirection - 1)
+                : UnitGraphicsResource.Sequences.ItemOrNull(Direction + (UnitSheet.ShadowSequenceBand - 1));
 
             while (sequence is not null)
             {
@@ -209,9 +211,9 @@ public partial class ArmyHexSprite
 
     public void PlayMoveSfx()
     {
-        if (MoveStep is not null && (Status & 0b1000) == 0)
+        if (MoveStep is not null && (Status & PauseMoveFlag) == 0)
         {
-            ImageSequence? sequence = Direction == 0 ? UnitGraphicsResource.Sequences[9] : UnitGraphicsResource.Sequences[Direction + 5];
+            ImageSequence? sequence = Direction == 0 ? UnitGraphicsResource.Sequences[UnitSheet.MoveSequenceBand + UnitSheet.UnfacedDirection - 1] : UnitGraphicsResource.Sequences[Direction + (UnitSheet.MoveSequenceBand - 1)];
 
             if (sequence is not null)
             {
@@ -239,7 +241,7 @@ public partial class ArmyHexSprite
                 if (sequence.SpeedCount == sequence.SequenceSpeed)
                 {
                     int sfxId = frame % 100;
-                    SfxSequence? sfxSequence = UnitGraphicsResource.SfxLibraries[1].Find(sfxId);
+                    SfxSequence? sfxSequence = UnitGraphicsResource.SfxLibraries[UnitSheet.MoveSound].Find(sfxId);
                     int childCount = sfxSequence?.Count ?? 0;
                     _ = sfxSequence?.Play();
                     if (engine.Hooks.MoveSfxPlayed is { } moveSfxPlayed)

@@ -1261,7 +1261,7 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:1109
-    public void SetTacticalBattleAvailability(byte tacticalBattleAvailability)
+    public void SetTacticalBattleAvailability(TacticalCombatAvailability tacticalBattleAvailability)
     {
         if (IsHost && tacticalBattleAvailability != Settings.TacticalBattleAvailability)
         {
@@ -1459,7 +1459,7 @@ public sealed class SetupControl : Component
                     Settings.TurnTime = preview.TurnTime;
                     Settings.DayLimit = preview.DayLimit;
                     Settings.AlwaysViewTacticalBattle = preview.StartingGame;
-                    Settings.TacticalBattleAvailability = (byte)preview.VictoryMode;
+                    Settings.TacticalBattleAvailability = preview.VictoryMode;
                 }
 
                 bool isFirstHuman = true;

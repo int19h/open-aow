@@ -17,6 +17,9 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
 
     static LibraryImage ILibraryImageClass.CreateInstance(CustomImageLibrary? owner) => new Picture16(owner);
 
+    // The stretch walks a 16.16 position and stays on the last source pixel. ImageLib.pas lines 2651, 2663, 2764 and 2776 use 65535 as that span.
+    private const int FixedPointSpan = 65_535;
+
     private int _pitch;
     private byte[]? _buffer;
 
@@ -26,10 +29,12 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
     // ImageLib.pas:2206
     internal void AllocateDiscardableImageData(int width, int height)
     {
-        _pitch = width < 32 ? ((width << 1) + 3) & ~0b0011 : ((width << 1) + 7) & ~0b0111;
+        _pitch = width < WideRowPixels
+            ? ((width << 1) + (ShortRowByteAlign - 1)) & ~(ShortRowByteAlign - 1)
+            : ((width << 1) + (WideRowByteAlign - 1)) & ~(WideRowByteAlign - 1);
 
         // The rows start at the first byte of FBuffer, as TPicture08's (graphics.md 6.8).
-        int byteCount = (_pitch * height) + 7;
+        int byteCount = (_pitch * height) + RowSpareBytes;
         _buffer = MemorySurfaces.Reallocate(_buffer, byteCount);
     }
 
@@ -378,7 +383,7 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
                     destination = lockedSurface.View((destinationX << 1) + (lockedSurface.Pitch * destinationY));
                     if (lockedSurface.PixelFormatId == PixelFormatId)
                     {
-                        if (table.Bits == 5)
+                        if (table.Bits == BlendTable5Bit.ChannelBits)
                         {
                             switch (PixelFormatId)
                             {
@@ -411,7 +416,7 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
                             throw new NotSupportedException("Surface pixel format not supported!");
                         }
 
-                        if (table.Bits == 5)
+                        if (table.Bits == BlendTable5Bit.ChannelBits)
                         {
                             switch (PixelFormatId)
                             {
@@ -446,7 +451,7 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
                     destination = lockedSurface.View((destinationX << 1) + (lockedSurface.Pitch * destinationY));
                     if (lockedSurface.PixelFormatId == PixelFormatId)
                     {
-                        if (table.Bits == 5)
+                        if (table.Bits == BlendTable5Bit.ChannelBits)
                         {
                             switch (PixelFormatId)
                             {
@@ -479,7 +484,7 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
                             throw new NotSupportedException("Surface pixel format not supported!");
                         }
 
-                        if (table.Bits == 5)
+                        if (table.Bits == BlendTable5Bit.ChannelBits)
                         {
                             switch (PixelFormatId)
                             {

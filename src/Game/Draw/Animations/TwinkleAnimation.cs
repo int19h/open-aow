@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Aow.Engine.Nodes;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using static Aow.Rtl.DelphiRounding;
 
@@ -11,7 +12,10 @@ namespace Aow.Game.Draw.Animations;
 // sequence, particle count, radius, lifetime, random start delay, mode
 public sealed class TwinkleAnimation : Animation
 {
-    public TwinkleAnimation(CustomNode? owner) : base(owner) => AnimationLevel = 28;
+    public TwinkleAnimation(CustomNode? owner) : base(owner) => AnimationLevel = MapObject.AboveForegroundSpriteLevel;
+
+    // Animation.pas line 562. The rotate mode adds these degrees on each frame.
+    private const int RotateDegreesPerFrame = 4;
 
     private ImageSequence? _imageSequence;
     private int _count;
@@ -56,7 +60,7 @@ public sealed class TwinkleAnimation : Animation
 
                 if (Mode.Contains(TwinkleModes.Rotate))
                 {
-                    angle += FrameCounter * 4;
+                    angle += FrameCounter * RotateDegreesPerFrame;
                 }
 
                 (int deltaX, int deltaY) = AbilityRules.PolarToCartesian(angle, radius);

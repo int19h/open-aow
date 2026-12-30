@@ -4,6 +4,7 @@ using Aow.Engine.Nodes;
 
 using Aow.Formats.Tree;
 using Aow.Game.Session;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 
@@ -34,8 +35,8 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
     // Structur.PAS:4518
     public virtual void StartTurnAfterChildren(PlayerId? player) => NewTurn(player ?? PlayerId.FromInt32(PlayerId.NoneValue));
 
-    // Structur.PAS:4482
-    public override int Level => 28;
+    // Structur.PAS:4279. $1C is one level in front of the foreground sprites.
+    public override int Level => MapObject.AboveForegroundSpriteLevel;
 
     // Structur.PAS:4503. A notice with no terrain reads as -1, which is outside ice, and the sprite disposes.
     public override void TerrainChanged(in HexSpriteTerrainInfo info)

@@ -10,6 +10,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
+using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiStrings;
@@ -488,7 +489,13 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     public void TacticalCombatCBChange()
     {
         object? objectValue = TacticalCombatComboBox.Items.Objects[TacticalCombatComboBox.Selected];
-        SetupControl.SetTacticalBattleAvailability((byte)ObjectToInt(objectValue));
+        SetupControl.SetTacticalBattleAvailability(ObjectToInt(objectValue) switch
+        {
+            0 => TacticalCombatAvailability.Never,
+            1 => TacticalCombatAvailability.BetweenHumans,
+            2 => TacticalCombatAvailability.Always,
+            _ => TacticalCombatAvailability.BetweenHumans,
+        });
     }
 
     // AoWScenSetup.pas:498
@@ -601,9 +608,9 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             setup.RestartSettingsFogPanel.Visible = !setup.SettingsFogPanel.Visible && setup.SetupControl.Settings.MapDay != 0;
             setup.LeadersOnMapCheckBox.Checked = setup.SetupControl.Settings.LeadersOnMap;
             setup.AlliedVictoryCheckBox.Checked = setup.SetupControl.Settings.AlliedVictory;
-            int itemsIndexOfObject = setup.TacticalCombatComboBox.Items.IndexOfObject(IntToObject(setup.SetupControl.Settings.TacticalBattleAvailability));
+            int itemsIndexOfObject = setup.TacticalCombatComboBox.Items.IndexOfObject(IntToObject((int)setup.SetupControl.Settings.TacticalBattleAvailability));
             setup.TacticalCombatComboBox.Selected = itemsIndexOfObject;
-            setup.AlwaysViewTacticalCombatCheckBox.Visible = setup.TacticalCombatComboBox.Visible && setup.SetupControl.Settings.TacticalBattleAvailability != 0;
+            setup.AlwaysViewTacticalCombatCheckBox.Visible = setup.TacticalCombatComboBox.Visible && setup.SetupControl.Settings.TacticalBattleAvailability != TacticalCombatAvailability.Never;
             setup.AlwaysViewTacticalCombatCheckBox.Checked = setup.SetupControl.Settings.AlwaysViewTacticalBattle;
             setup.AlwaysViewTacticalCombatLabel.Visible = setup.AlwaysViewTacticalCombatCheckBox.Visible;
             bool remote = setup.SetupControl.IsRemote;

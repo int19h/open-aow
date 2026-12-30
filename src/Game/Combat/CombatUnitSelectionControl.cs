@@ -39,6 +39,8 @@ public sealed class CombatUnitSelectionControl : MoveSelector
     public CustomImageLibrary? TargetImages { get; }
     public RangedPathHexSprite RangedPathHexSprite { get; }
 
+    private const int CursorAdvancePeriod = 5;
+
     private int _targetX;
     private int _targetY;
     private int _cursorImage;
@@ -427,14 +429,14 @@ public sealed class CombatUnitSelectionControl : MoveSelector
         CombatMap engineCombatMap = Creator.Engine.CombatMap;
         if (unitHexSprite.Unit.CombatPlayer != engineCombatMap.SeatedCombatPlayer && targetHexSprite is not null)
         {
-            engineCombatMap.Mouse.CursorMode = 257;
+            engineCombatMap.Mouse.CursorMode = HexSpriteMapMouse.SelectableCursor;
             goto FinishCursor;
         }
 
         if (unitHexSprite.SelectedAbility > -1)
         {
             _cursorFrame++;
-            if (_cursorFrame >= 5)
+            if (_cursorFrame >= CursorAdvancePeriod)
             {
                 _cursorFrame = 0;
                 int heldImage = _cursorImage;
@@ -494,7 +496,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
             }
 
             CombatMap mouseCombatMap = Creator.Engine.CombatMap;
-            mouseCombatMap.Mouse.CursorMode = 256;
+            mouseCombatMap.Mouse.CursorMode = HexSpriteMapMouse.OwnedCursor;
             mouseCombatMap.Mouse.Cursor = _cursorImage;
         }
         else
@@ -503,19 +505,19 @@ public sealed class CombatUnitSelectionControl : MoveSelector
             {
                 if (targetHexSprite.Unit.Player == unitHexSprite.Unit.Player)
                 {
-                    Creator.Engine.CombatMap.Mouse.CursorMode = 257;
+                    Creator.Engine.CombatMap.Mouse.CursorMode = HexSpriteMapMouse.SelectableCursor;
                 }
                 else
                 {
                     if (unitHexSprite.Unit.GetAbilityEnabled(AbilityId.Flying) || !targetHexSprite.Unit.GetAbilityEnabled(AbilityId.Flying))
                     {
-                        Creator.Engine.CombatMap.Mouse.CursorMode = 258;
+                        Creator.Engine.CombatMap.Mouse.CursorMode = HexSpriteMapMouse.AttackCursor;
                     }
                     else
                     {
                         _cursorImage = 89;
                         CombatMap creatorCombatMap = Creator.Engine.CombatMap;
-                        creatorCombatMap.Mouse.CursorMode = 256;
+                        creatorCombatMap.Mouse.CursorMode = HexSpriteMapMouse.OwnedCursor;
                         creatorCombatMap.Mouse.Cursor = _cursorImage;
                     }
                 }
@@ -582,7 +584,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 getExploredCombatMap.Mouse.Cursor = getExploredCombatMap.Mouse.Cursor + 1;
             }
 
-            getExploredCombatMap.Mouse.CursorMode = 256;
+            getExploredCombatMap.Mouse.CursorMode = HexSpriteMapMouse.OwnedCursor;
         }
     }
 
@@ -634,7 +636,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
 
             if (MoveSettingsList.Count == 1 && MoveSettingsList[0].Path.Count > 1)
             {
-                for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
+                for (int hexNumber = 1; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
                 {
                     PathStep path = MoveSettingsList[0].Path[1];
                     (int x, int y) = HexGeometry.CenterHexNumberToHex(MoveSettingsList[0].Path[1].Location.X, path.Location.Y, hexNumber: hexNumber);
@@ -777,7 +779,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 if (selectedEffect == BattleEffectType.Breath && TacticalTables.BreathAim(direction) is int aim)
                 {
                     int unitHexSpriteHexY = unitHexSprite.HexY;
-                    (hexX, hexY) = HexGeometry.CenterHexNumberToHex(unitHexSprite.HexX, unitHexSpriteHexY, hexNumber: TacticalTables.BreathHexNumber[(aim * 12) - 12]);
+                    (hexX, hexY) = HexGeometry.CenterHexNumberToHex(unitHexSprite.HexX, unitHexSpriteHexY, hexNumber: TacticalTables.BreathHexNumber[(aim * TacticalTables.BreathDirectionEntryCount) - TacticalTables.BreathDirectionEntryCount]);
                 }
 
                 int sourceHexX = TacticalBattleUnitHexSprite.HexX;

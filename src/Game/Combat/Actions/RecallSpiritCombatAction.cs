@@ -11,6 +11,8 @@ public class RecallSpiritCombatAction(CustomNode? owner) : ExclusiveCombatSpellC
     // CombatSpells.pas:1950
     public new const int ClassId = 131_781;
 
+    private const int SpiritPuppetResourceIndex = 130;
+
     // Replaces a destroyed corpse slot with a newly created unit without mutating the old troop.
     protected override bool AllowsRetiredTarget(CombatObject target)
         => target.Status.Contains(CombatObjectStatuses.Destroyed);
@@ -25,7 +27,7 @@ public class RecallSpiritCombatAction(CustomNode? owner) : ExclusiveCombatSpellC
             CombatUnit source = combat.CombatData.FindId<CombatUnit>(SourceId)!;
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
             Unit newUnit = new(null) { Holder = CreationHolder() };
-            newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(130));
+            newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(SpiritPuppetResourceIndex));
             newUnit.SetPlayer(source.Troop.Player);
             _ = newUnit.ExpandAbility(AbilityId.CombatResurrected);
             newUnit.Activate();

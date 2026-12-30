@@ -9,8 +9,9 @@ public static class HexGeometry
     internal const int NeighborCount = 6;
 
     // HPtoHX divides by the column and the row with an arithmetic shift, so a negative pixel rounds
-    // down. HSEngine.pas line 4196. Both sizes are that power of two.
-    private const int PixelShift = 5;
+    // down. HSEngine.pas line 4196. Both sizes are that power of two. A radius in hexes shifts by
+    // the same amount to become pixels.
+    internal const int PixelShift = 5;
 
     // Pixels across one hex column. HXtoHP in HSEngine.pas line 4190.
     internal const int ColumnPixels = 1 << PixelShift;

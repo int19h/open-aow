@@ -102,7 +102,7 @@ public class CombatWall : CombatObject
     {
         switch (_wallType)
         {
-            case 1:
+            case (int)WallType.Wood:
                 ImageDraw.Required(Engine.GamePack.CombatImages, index: 21).Show(x + 15, y + 5, lockedSurface: surface);
                 break;
             case (int)WallType.Stone:

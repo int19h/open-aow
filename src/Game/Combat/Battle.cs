@@ -19,10 +19,21 @@ using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Combat;
 
+public enum ExplorationSiteKind : byte
+{
+    None = 0,
+    Site = 1,
+    OpenField = 2,
+}
+
 // FCombatStatus. CombatData. NextCombatObjectId. FResult. Logbook. Sides. Executed.
 // ExecutedLock. OnExecuted. Terminated. OnTerminated. FVisibilityMode
 public partial class Battle : EngineObject
 {
+    internal const int PartyPositionCount = 7;
+    internal const int NoPartyPosition = 7;
+    private const int UnknownFieldRelation = -999;
+
     // Combat.pas:6067
     public Battle(CustomNode? owner) : base(owner)
     {
@@ -66,7 +77,7 @@ public partial class Battle : EngineObject
 
     protected void SetTerminatedHandler(NotifyEvent<Battle> handler) => _terminated = handler;
 
-    public byte ExplorationSite { get; set; }
+    public ExplorationSiteKind ExplorationSite { get; set; }
 
     // The items of the site. The battle map lays them out, and it returns what is left on its field.
     public ItemList? Items { get; set; }
@@ -466,11 +477,11 @@ public partial class Battle : EngineObject
     // AIGroup.pas:7180
     public bool GetWallInBetween(int source, int target)
     {
-        if ((source & 0xF) <= 7 && (target & 0xF) <= 7 && CombatData.Wall is not null && !CombatData.Wall.Status.Contains(CombatObjectStatuses.Destroyed))
+        if ((source & 0xF) < UnitPositionControl.PositionCount && (target & 0xF) < UnitPositionControl.PositionCount && CombatData.Wall is not null && !CombatData.Wall.Status.Contains(CombatObjectStatuses.Destroyed))
         {
             source >>>= 4;
             target >>>= 4;
-            if (source < 7 && target < 7)
+            if (source < PartyPositionCount && target < PartyPositionCount)
             {
                 // The positions of two objects of the battle name the parties that they stand in.
                 CombatParty sourceParty = CombatData.Parties.ItemOrNull((byte)source)!;
@@ -629,7 +640,7 @@ public partial class Battle : EngineObject
         CombatData data = CombatData;
         return layer == data.Location.MapLevel && HexGeometry.DeltaHexToRadius(data.Location.X, data.Location.Y, x, y) <= 1
             ? (byte)HexGeometry.DeltaHexToHexNumberFast(data.Location.X, data.Location.Y, x, y)
-            : (byte)7;
+            : (byte)NoPartyPosition;
     }
 
     // Combat.pas:6292
@@ -659,7 +670,7 @@ public partial class Battle : EngineObject
 
         MapCoordinate location = army.Location;
         int fieldRelation = location.X < 0
-            ? -999
+            ? UnknownFieldRelation
             : Engine.StrategicMap.MapContainer.GetField(location.X, location.Y, location.MapLevel).GetIndependentRelation();
         probe($"combat-army day={Engine.StrategicMap.Day} side={side} player={PlayerIdExtensions.ToOriginal(army.Player)} relation={army.IndependentRelation} location={location.X},{location.Y},{location.MapLevel} fieldRelation={fieldRelation} defenders={string.Join(",", values: defenders)}");
     }
@@ -681,7 +692,7 @@ public partial class Battle : EngineObject
     // of an exploration site, or on the hex of the battle.
     internal void LeaveItem(Item item)
     {
-        ItemList? siteItems = ExplorationSite != 1 ? null : Items;
+        ItemList? siteItems = ExplorationSite != ExplorationSiteKind.Site ? null : Items;
         if (siteItems is not null)
         {
             item.SetOwner(siteItems);
@@ -799,9 +810,9 @@ public partial class Battle : EngineObject
     public void InitializeDefaultArmies(Army army, int x, int y, int mapLevel)
     {
         CombatData data = CombatData;
-        if (GetPartyPosition(x, y, layer: mapLevel) == 7)
+        if (GetPartyPosition(x, y, layer: mapLevel) == NoPartyPosition)
         {
-            ExplorationSite = 2;
+            ExplorationSite = ExplorationSiteKind.OpenField;
             _ = AddArmy(army, side: CombatSideIndex.Attacker, x, y, mapLevel);
             ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(data.Location.X, data.Location.Y, data.Location.MapLevel).FindArmyHexSprite();
             if (armyHexSprite is not null)

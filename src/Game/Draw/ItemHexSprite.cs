@@ -6,6 +6,7 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 namespace Aow.Game.Draw;
@@ -54,13 +55,13 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     }
 
     // Army.PAS:5235
-    public override int Level => 26;
+    public override int Level => MapObject.StructureSpriteLevel;
 
     // Army.PAS:5240
     public override int GetShowPriority()
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        int result = 1_744_830_464 + ((pixelY + 33) << 13) + pixelX + 16;
+        int result = MapObject.PackShowPriority(MapObject.StructureSpriteLevel, row: pixelY + 33, column: pixelX) + MapObject.ShowPriorityColumnInset;
         HexSprite? hexSprite = Owner.FindMaxLevelNoneTransparentHexSprite();
         if (hexSprite != this && hexSprite is not null)
         {
@@ -77,7 +78,7 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         GameEngine engine = Engine;
-        if (!IsSelected || (engine.StrategicMap.Frame & 0b0110) != 0b0110)
+        if (!IsSelected || (engine.StrategicMap.Frame & SelectionBlinkMask) != SelectionBlinkMask)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             ImageDraw.Required(engine.GamePack.GeneralImages, index: 0).Show(pixelX - pixelXSurface, pixelY - pixelYSurface, lockedSurface);
@@ -120,14 +121,14 @@ public partial class ItemHexSprite : SingleHexSprite, ITurnCycle
             Items.SetChangedHandler(null);
             if (_generateMode == ItemHexSpriteGenerateMode.Random)
             {
-                _generateMode = (ItemHexSpriteGenerateMode)(engine.StrategicMap.Random(3) + 1);
+                _generateMode = (ItemHexSpriteGenerateMode)(engine.StrategicMap.Random((int)ItemHexSpriteGenerateMode.High) + (int)ItemHexSpriteGenerateMode.Low);
             }
 
             Items.Clear();
             for (int itemNumber = 1, last = (int)_generateMode; itemNumber <= last; itemNumber++)
             {
                 int checkedItemNumber = itemNumber.TruncateToByte();
-                Item? item = engine.StrategicMap.ItemControl.GenerateItem(ItemTypes.Head | ItemTypes.Torso | ItemTypes.Attack | ItemTypes.Defense | ItemTypes.Ring | ItemTypes.Use, 0, 65535);
+                Item? item = engine.StrategicMap.ItemControl.GenerateItem(ItemTypes.Head | ItemTypes.Torso | ItemTypes.Attack | ItemTypes.Defense | ItemTypes.Ring | ItemTypes.Use, 0, ushort.MaxValue);
                 item?.SetOwner(Items);
             }
 

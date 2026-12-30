@@ -77,9 +77,9 @@ public class TacticalBattleMeleeMoveTokenEvent(CustomNode? owner) : CombatMoveTo
                                 int meleeDirectionIndex = TacticalTables.GetMeleeDirectionIndex(Unit.UnitHexSprite.HexX, hexX - previousUnitHexX, hexY - previousUnitHexY);
                                 Unit.UnitHexSprite.SetDirection(meleeDirectionIndex.TruncateToByte());
                                 PreviousUnit.UnitHexSprite.SetDirection((Unit.UnitHexSprite.Direction + 3).TruncateToByte());
-                                if (PreviousUnit.UnitHexSprite.Direction > 6)
+                                if (PreviousUnit.UnitHexSprite.Direction > HexGeometry.NeighborCount)
                                 {
-                                    PreviousUnit.UnitHexSprite.SetDirection((PreviousUnit.UnitHexSprite.Direction - 6).TruncateToByte());
+                                    PreviousUnit.UnitHexSprite.SetDirection((PreviousUnit.UnitHexSprite.Direction - HexGeometry.NeighborCount).TruncateToByte());
                                 }
                             }
                         }

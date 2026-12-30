@@ -22,5 +22,8 @@ public readonly partial record struct AbilityId(int Value) : IOptionalOriginalId
 
 public static class AbilityIdExtensions
 {
+    // The last ability the original game numbered. Dark Gift is the ability that carries this number.
+    internal const int LastOriginalAbility = AbilityId.Values.DarkGift;
+
     public static int ToOriginal(this AbilityId? ability) => ability?.Value ?? AbilityId.NoneValue;
 }

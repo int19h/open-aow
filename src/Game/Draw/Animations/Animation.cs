@@ -5,6 +5,7 @@ using Aow.Formats.Tree;
 using Aow.Game.Commands;
 
 using Aow.Game.Net;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 
@@ -24,7 +25,8 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
     // The stored hex. GetHexX, GetHexY and GetHexLevel read it, and HexSprite.Location returns that.
     public override MapCoordinate Location { get; set; }
 
-    public int AnimationLevel { get; set; } = 26;
+    // Animation.pas line 134. A new animation draws at the structure level.
+    public int AnimationLevel { get; set; } = MapObject.StructureSpriteLevel;
 
     private States _state;
 
@@ -110,7 +112,7 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
     public override int GetShowPriority()
     {
         (int x, int y) = HexGeometry.HexToPixel(Location.X, Location.Y);
-        return (AnimationLevel << 26) + ((y + Dimensions.Bottom) << 13) + x;
+        return (AnimationLevel << MapObject.ShowPriorityLevelShift) + ((y + Dimensions.Bottom) << MapObject.ShowPriorityRowShift) + x;
     }
 
     // Animation.pas:315
@@ -162,7 +164,8 @@ public class Animation(CustomNode? owner, ShowAnimationEvent? show = null, Actio
         base.Remove();
         if (Visible)
         {
-            _ = (AnimationLevel <= 15 ? AnimationMap.StaticVisibleHexSprite : AnimationMap.DynamicVisibleHexSprite).RemoveChild(this);
+            // Animation.pas line 381. A level in the static band lives on the static list.
+            _ = (AnimationLevel <= MapField.StaticSpriteLevel ? AnimationMap.StaticVisibleHexSprite : AnimationMap.DynamicVisibleHexSprite).RemoveChild(this);
 
             Visible = false;
         }
