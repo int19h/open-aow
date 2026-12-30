@@ -450,8 +450,10 @@ public sealed class Item : AbilityOwner, IOwned<ItemOwner>, IOwnedSink<ItemOwner
         Clear();
     }
 
-    // Army.PAS:4443
-    public int ObtainValue => _obtainValue > 10 ? _obtainValue : 10;
+    // Army.PAS:4446. An item is worth at least this much.
+    private const int MinimumObtainValue = 10;
+
+    public int ObtainValue => _obtainValue > MinimumObtainValue ? _obtainValue : MinimumObtainValue;
 
     // Army.PAS:4474. The border test reads the stored terrain number, as Army.PAS:4479 does, so a field
     // with no terrain (-1) takes the item.

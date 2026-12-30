@@ -15,6 +15,9 @@ namespace Aow.Game.Magic.Spells;
 
 public class Tornado : GlobalTargetSpell
 {
+    // GlobalTargetSpells.pas:1571. The search stops before this radius.
+    private const int TornadoRadius = 15;
+
     // GlobalTargetSpells.pas:1798
     public Tornado(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Tornado)
     {
@@ -77,7 +80,7 @@ public class Tornado : GlobalTargetSpell
         HexNumberWalkData walk = new(hexX, hexY, radius: 10);
         MapLevel mapLevel = Engine.StrategicMap.MapContainer.MapLevels[armyHexSprite.HexLevel];
         MapField mapField;
-        while (walk.Radius < 15)
+        while (walk.Radius < TornadoRadius)
         {
             int x = walk.X;
             if (x >= 0 && walk.Y >= 0 && x < mapLevel.Width && walk.Y < mapLevel.Height)
@@ -127,7 +130,7 @@ public class Tornado : GlobalTargetSpell
             return MovePoints.Impassable;
         }
 
-        int offset = 1 + (16 * terrainType) + overlayType;
+        int offset = 1 + (MovePointTable.TerrainCount * terrainType) + overlayType;
         return offset < MovePointTable.EntryCount ? table.AtOffset(offset) : 0;
     }
 }

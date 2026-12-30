@@ -15,6 +15,19 @@ namespace Aow.Game.Magic.Abilities;
 
 public class DispelMagicAbility : TouchAbility
 {
+    // AoWAb.PAS:4139. This ability stops at level three. Turn Undead stops at four.
+    private const int MaximumLevel = 3;
+
+    // AoWAb.PAS:4148.
+    private const int SkillPointsPerLevel = 5;
+
+    // AoWAb.PAS:4083. Mana is this base plus this many for each level.
+    private const int DispelManaPerLevel = 10;
+    private const int DispelManaBase = 20;
+
+    // AoWAb.PAS:4135.
+    private const int ExpandCostAmount = 5;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
     public override bool ScaleCombatDamage => false;
 
@@ -73,7 +86,7 @@ public class DispelMagicAbility : TouchAbility
     public override int GetSkillPoints(AbilityOwner owner)
     {
         int result = GetLevel(owner);
-        return result * 5;
+        return result * SkillPointsPerLevel;
     }
 
     // AoWAb.PAS:4048
@@ -174,10 +187,10 @@ public class DispelMagicAbility : TouchAbility
     }
 
     // AoWAb.PAS:4139
-    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < 3;
+    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < MaximumLevel;
 
     // AoWAb.PAS:4135
-    public override int ExpandCost(AbilityOwner owner) => 5;
+    public override int ExpandCost(AbilityOwner owner) => ExpandCostAmount;
 
     // AoWAb.PAS:4125
     public override string ExpandName(AbilityOwner owner) => GetLevelName(GetLevel(owner) + 1);
@@ -201,7 +214,7 @@ public class DispelMagicAbility : TouchAbility
         }
         else
         {
-            if (data.Level != 3)
+            if (data.Level != MaximumLevel)
             {
                 result = true;
                 data.Level = (data.Level + 1).TruncateToByte();
@@ -248,9 +261,9 @@ public class DispelMagicAbility : TouchAbility
         if (!defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             int result = defender.Hits - defender.GetHitPoints();
-            if (result > 5)
+            if (result > HealingAbility.HealHitsPerCast)
             {
-                result = 5;
+                result = HealingAbility.HealHitsPerCast;
             }
 
             return result * 100;
@@ -265,7 +278,7 @@ public class DispelMagicAbility : TouchAbility
         // { Original evaluates dispelling with the healing hit-point formula. }
         if (wallSituation == WallSituation.None && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
-            int lostHitPoints = Math.Min(defender.Hits - defender.GetHitPoints(), 5);
+            int lostHitPoints = Math.Min(defender.Hits - defender.GetHitPoints(), val2: HealingAbility.HealHitsPerCast);
             return new AbilityDamageValues(
                 SourceDamage: lostHitPoints * 100,
                 SourceCost: lostHitPoints,
@@ -323,7 +336,7 @@ public class DispelMagicAbility : TouchAbility
     }
 
     // AoWAb.PAS:4083
-    public int GetDispelMana(AbilityOwner owner) => (GetLevel(owner) * 10) + 20;
+    public int GetDispelMana(AbilityOwner owner) => (GetLevel(owner) * DispelManaPerLevel) + DispelManaBase;
 
     // AoWAb.PAS:4116
     public string GetLevelName(int level)

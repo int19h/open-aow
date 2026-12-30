@@ -55,9 +55,9 @@ public class HighPrayer : CombatSpell
     public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject source, CombatObject target)
     {
         int healing = target.Hits - target.HitPoints;
-        if (healing > 5)
+        if (healing > HealingAbility.HealHitsPerCast)
         {
-            healing = 5;
+            healing = HealingAbility.HealHitsPerCast;
         }
 
         int healingValue = healing * 100;
@@ -111,7 +111,7 @@ public class HighPrayer : CombatSpell
     {
         CombatSideIndex side = source.Side;
         CombatSide combatSide = source.Combat.Sides[(int)side];
-        int healingValue = combatSide.Sum(static ally => ally.CombatValue != 0 && ally is CombatUnit ? Math.Min(ally.Hits - ally.HitPoints, val2: 5) * 100 : 0);
+        int healingValue = combatSide.Sum(static ally => ally.CombatValue != 0 && ally is CombatUnit ? Math.Min(ally.Hits - ally.HitPoints, val2: HealingAbility.HealHitsPerCast) * 100 : 0);
 
         return healingValue != 0 ? new AbilityDamageValues(SourceDamage: healingValue, SourceCost: healingValue / 100, TargetDamage: 0, TargetCost: 0, DamageTypes: DamageTypes.Death) : default;
     }

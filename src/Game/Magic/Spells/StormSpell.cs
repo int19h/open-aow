@@ -15,6 +15,13 @@ namespace Aow.Game.Magic.Spells;
 // targeting storm, caster
 public class StormSpell : Spell
 {
+    // Storms.pas:889. The cast is worth it when net damage exceeds this share of the mana cost.
+    private const double DamageWorthManaShare = 0.75;
+
+    // Storms.pas:890. Priority is this much for each point of net damage, plus this base.
+    private const int PriorityPerDamage = 5;
+    private const int StormPriorityBase = 750;
+
     private Storm? _targetStorm;
     // Activate sets it before the target selection reads it.
     private Troop _source = null!;
@@ -182,9 +189,9 @@ public class StormSpell : Spell
                 if (storm.GetBestTarget(source.Player, x, y, mapLevel, range: 12) is (_, { } info))
                 {
                     int damage = info.EnemyDamage - info.FriendlyDamage;
-                    if ((double)(CastingManaWithOriginalSlip * 0.75) < damage)
+                    if ((double)(CastingManaWithOriginalSlip * DamageWorthManaShare) < damage)
                     {
-                        result = (damage * 5) + 750;
+                        result = (damage * PriorityPerDamage) + StormPriorityBase;
                     }
                 }
 

@@ -10,6 +10,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class RoundAttackAbility : TouchAbility
 {
+    // AoWAb.PAS:2485. Offensive strength counts this many strikes. The splash cap is a separate limit.
+    private const int RoundAttackStrengthFactor = 3;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
     public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.RoundAttackArea;
     public override TouchMoveKind TouchMoveKind => TouchMoveKind.RoundAttack;
@@ -108,7 +111,7 @@ public class RoundAttackAbility : TouchAbility
             int damage = troop.GetDamage();
 
             return new OffensiveStrength(
-                AbilityRules.LimitedDamage(attack, defense: damage, damage: 1) * 3,
+                AbilityRules.LimitedDamage(attack, defense: damage, damage: 1) * RoundAttackStrengthFactor,
                 DamageTypes: Engine.GamePack.AbilityControl.GetAbility<StrikeAbility>(AbilityId.Strike).GetDamageTypes(owner));
         }
 
@@ -143,12 +146,12 @@ public class RoundAttackAbility : TouchAbility
 
             if (count != 0)
             {
-                if (count > 3)
+                if (count > AbilityRules.SplashTargetLimit)
                 {
-                    count = 3;
+                    count = AbilityRules.SplashTargetLimit;
                 }
 
-                return damageValues with { SourceDamage = damageValues.SourceDamage + Round((double)(damageValues.SourceDamage * count) / 3) };
+                return damageValues with { SourceDamage = damageValues.SourceDamage + Round((double)(damageValues.SourceDamage * count) / AbilityRules.SplashTargetLimit) };
             }
 
             return damageValues;

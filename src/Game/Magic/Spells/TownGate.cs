@@ -16,6 +16,9 @@ namespace Aow.Game.Magic.Spells;
 
 public class TownGate : CityTargetSpell
 {
+    // CitySpells.pas:478. The army is placed inside this radius of the gate.
+    private const int GateRadius = 4;
+
     // CitySpells.pas:421
     public TownGate(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.TownGate)
     {
@@ -158,7 +161,7 @@ public class TownGate : CityTargetSpell
             HexNumberWalkData walk = new(x, y, radius: 0);
             bool found = false;
             MapLevel level = strategicMap.MapContainer[mapLevel];
-            while (walk.Radius < 4 && !found)
+            while (walk.Radius < GateRadius && !found)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {

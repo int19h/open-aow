@@ -33,7 +33,7 @@ public class Remedy : UnitSpell
     {
         if (ValidTargetUnit(source, target))
         {
-            int hitPoints = target.GetHitPoints() + 5;
+            int hitPoints = target.GetHitPoints() + HealingAbility.HealHitsPerCast;
             if (hitPoints > target.Hits)
             {
                 hitPoints = target.Hits;

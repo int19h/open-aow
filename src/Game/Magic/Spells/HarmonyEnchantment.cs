@@ -47,13 +47,13 @@ public class HarmonyEnchantment : GlobalEnchantment, ITurnCycle
     public override bool Deactivate(PlayerId? player)
     {
         _ = base.Deactivate(player);
-        if (DaysActive > 10)
+        if (DaysActive > RelationDriftDays)
         {
-            Engine.StrategicMap.Races.RelationOffset -= 40;
+            Engine.StrategicMap.Races.RelationOffset -= RelationDriftDays * RelationPerDay;
         }
         else
         {
-            Engine.StrategicMap.Races.RelationOffset -= DaysActive * 4;
+            Engine.StrategicMap.Races.RelationOffset -= DaysActive * RelationPerDay;
         }
 
         return true;
@@ -71,9 +71,9 @@ public class HarmonyEnchantment : GlobalEnchantment, ITurnCycle
     public void NewDay()
     {
         DaysActive += 1;
-        if (DaysActive <= 10)
+        if (DaysActive <= RelationDriftDays)
         {
-            Engine.StrategicMap.Races.RelationOffset += 4;
+            Engine.StrategicMap.Races.RelationOffset += RelationPerDay;
         }
     }
 }

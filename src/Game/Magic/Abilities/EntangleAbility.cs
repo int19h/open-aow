@@ -10,6 +10,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class EntangleAbility : TouchAbility
 {
+    // AoWAb.PAS:3165. The touch attack, also the first factor of the offensive strength.
+    private const int EntangleTouchAttack = 7;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
     public override bool ScaleCombatDamage => false;
 
@@ -80,7 +83,7 @@ public class EntangleAbility : TouchAbility
 
     // AoWAb.PAS:2991
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * 7 * 5 * 0.1), DamageTypes: DamageTypes.NonSpecific) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * EntangleTouchAttack * AbilityRules.ControlStrengthTenths * AbilityRules.OffensiveStrengthTenth), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:3035
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
@@ -104,7 +107,7 @@ public class EntangleAbility : TouchAbility
     }
 
     // AoWAb.PAS:2975
-    public override int GetTouchAttack(int level) => 7;
+    public override int GetTouchAttack(int level) => EntangleTouchAttack;
 
     // AoWAb.PAS:2984
     public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && source is CombatUnit && target is CombatUnit && !target.GetAbilityEnabled(AbilityId.Entangled);

@@ -14,6 +14,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class HealingAbility : TouchAbility
 {
+    // AoWAb.PAS:3707. One healing touch restores at most this many hits. Dispel, High Prayer and Remedy use the same amount.
+    internal const int HealHitsPerCast = 5;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
 
     // AoWAb.PAS:3616
@@ -161,9 +164,9 @@ public class HealingAbility : TouchAbility
         if (!defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             int result = defender.Hits - defender.GetHitPoints();
-            if (result > 5)
+            if (result > HealHitsPerCast)
             {
-                result = 5;
+                result = HealHitsPerCast;
             }
 
             return result * 100;
@@ -177,7 +180,7 @@ public class HealingAbility : TouchAbility
     {
         if (wallSituation == WallSituation.None && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
-            int lostHitPoints = Math.Min(defender.Hits - defender.GetHitPoints(), 5);
+            int lostHitPoints = Math.Min(defender.Hits - defender.GetHitPoints(), val2: HealHitsPerCast);
             return new AbilityDamageValues(
                 SourceDamage: lostHitPoints * 100,
                 SourceCost: lostHitPoints,
@@ -253,7 +256,7 @@ public class HealingAbility : TouchAbility
     public int GetHealHitPoints(CombatObject target)
     {
         int result = target.Hits - target.HitPoints;
-        return result > 5 ? 5 : result;
+        return result > HealHitsPerCast ? HealHitsPerCast : result;
     }
 
     // AoWAb.PAS:3680. The ranged event already drew its random value.
@@ -282,9 +285,9 @@ public class HealingAbility : TouchAbility
         if (troop.Hits != troop.GetHitPoints())
         {
             int hitPoints = troop.Hits - troop.GetHitPoints();
-            if (hitPoints > 5)
+            if (hitPoints > HealHitsPerCast)
             {
-                hitPoints = 5;
+                hitPoints = HealHitsPerCast;
             }
 
             troop.SetHitPoints((sbyte)(troop.GetHitPoints() + (sbyte)hitPoints));

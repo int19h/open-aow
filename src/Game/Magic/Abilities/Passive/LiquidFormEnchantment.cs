@@ -9,6 +9,9 @@ namespace Aow.Game.Magic.Abilities.Passive;
 // (name, ID, selection types, ability type.)
 public class LiquidFormEnchantment : UnitEnchantmentAbility
 {
+    // PassiveAb.pas:1396. The priority before the unit level and the leader adjustment.
+    private const int LiquidFormUpkeep = 300;
+
     // PassiveAb.pas:1357
     public LiquidFormEnchantment(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.LiquidForm) => AbilityName = AbilityRules.TranslateResourceString(Engine, text: GameText.LiquidFormText);
 
@@ -40,10 +43,10 @@ public class LiquidFormEnchantment : UnitEnchantmentAbility
             return 0;
         }
 
-        int result = troop.UnitLevel + 300;
+        int result = troop.UnitLevel + LiquidFormUpkeep;
         if (troop is Leader)
         {
-            result += 50;
+            result += LeaderUpkeepAdjustment;
         }
 
         return result;

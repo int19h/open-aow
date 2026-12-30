@@ -18,6 +18,15 @@ public class Leader(CustomNode? owner) : Hero(owner)
 
     public new const int ClassId = 131_634;
 
+    // Hero.PAS:2888. The added power is the leader's own base, not another level of the shared rate.
+    private const int LeaderPowerBase = 5;
+
+    // Hero.PAS:2809. Cosmos counts as a full sphere, and a sphere at this many picks takes no more.
+    private const int FullSpherePicks = 4;
+
+    // Hero.PAS:2829. A demo game allows fewer picks of one sphere.
+    private const int DemoPicksPerSphere = 2;
+
     public int SpherePicksMax { get; private set; } = 5;
 
     private readonly List<byte> _spheres = [];
@@ -107,7 +116,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
     public override int GetUpkeep() => 0;
 
     // Hero.PAS:2886
-    public override int GetPowerGeneration() => GetAbilityEnabled(AbilityId.SpellCasting) ? (GetAbilityLevel(AbilityId.SpellCasting) * 5) + 5 : 0;
+    public override int GetPowerGeneration() => GetAbilityEnabled(AbilityId.SpellCasting) ? (GetAbilityLevel(AbilityId.SpellCasting) * PowerPerSpellcastingLevel) + LeaderPowerBase : 0;
 
     // Hero.PAS:2908
     public override void SetPlayer(PlayerId? player)
@@ -276,7 +285,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
 
     // Hero.PAS:2800
     public int GetSpherePicks(MagicSphere sphere)
-        => sphere == MagicSphere.Cosmos ? 4 : CountDomain.FitByte(_spheres.Count(value => value == (byte)sphere));
+        => sphere == MagicSphere.Cosmos ? FullSpherePicks : CountDomain.FitByte(_spheres.Count(value => value == (byte)sphere));
 
     // Hero.PAS:2812
     public MagicSphere GetSpheres(int index) => (MagicSphere)_spheres[index];
@@ -295,7 +304,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
     }
 
     // Hero.PAS:2824
-    public bool CanAddSphere(MagicSphere sphere) => _spheres.Count < SpherePicksMax && sphere != MagicSphere.Cosmos && (!Engine.Demo || GetSpherePicks(sphere) < 2) && GetSpherePicks(sphere) != 4 && (sphere != MagicSphere.Fire || GetSpherePicks(MagicSphere.Water) == 0) && (sphere != MagicSphere.Water || GetSpherePicks(MagicSphere.Fire) == 0) && (sphere != MagicSphere.Life || GetSpherePicks(MagicSphere.Death) == 0) && (sphere != MagicSphere.Death || GetSpherePicks(MagicSphere.Life) == 0) && (sphere != MagicSphere.Earth || GetSpherePicks(MagicSphere.Air) == 0) && (sphere != MagicSphere.Air || GetSpherePicks(MagicSphere.Earth) == 0);
+    public bool CanAddSphere(MagicSphere sphere) => _spheres.Count < SpherePicksMax && sphere != MagicSphere.Cosmos && (!Engine.Demo || GetSpherePicks(sphere) < DemoPicksPerSphere) && GetSpherePicks(sphere) != FullSpherePicks && (sphere != MagicSphere.Fire || GetSpherePicks(MagicSphere.Water) == 0) && (sphere != MagicSphere.Water || GetSpherePicks(MagicSphere.Fire) == 0) && (sphere != MagicSphere.Life || GetSpherePicks(MagicSphere.Death) == 0) && (sphere != MagicSphere.Death || GetSpherePicks(MagicSphere.Life) == 0) && (sphere != MagicSphere.Earth || GetSpherePicks(MagicSphere.Air) == 0) && (sphere != MagicSphere.Air || GetSpherePicks(MagicSphere.Earth) == 0);
 
     // Hero.PAS:2842
     public bool AddSphere(MagicSphere sphere)

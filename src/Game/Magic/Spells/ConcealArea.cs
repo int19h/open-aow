@@ -15,6 +15,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited name, spell ID, mana, sphere, level, type
 public class ConcealArea : Spell
 {
+    // GlobalSpells.pas:338. Hexes of the area the spell hides.
+    private const int ConcealRadius = 14;
+
     // GlobalSpells.pas:286
     public ConcealArea(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.ConcealArea)
     {
@@ -37,7 +40,7 @@ public class ConcealArea : Spell
         if (source.Player == Engine.StrategicMap.SeatedPlayer)
         {
             ConcealAreaHexSprite conceal = new(null) { Holder = CreationHolder() };
-            conceal.StartAnimation(x, y, layer: mapLevel, radius: 14);
+            conceal.StartAnimation(x, y, layer: mapLevel, radius: ConcealRadius);
         }
 
         for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
@@ -49,7 +52,7 @@ public class ConcealArea : Spell
             {
                 log = null;
                 HexNumberWalkData walk = new(x, y, radius: 0);
-                while (walk.Radius <= 14)
+                while (walk.Radius <= ConcealRadius)
                 {
                     if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                     {
