@@ -25,12 +25,16 @@ public class RangedAttackAbility : AdjustableAbility
 
     public int AttackRepeatRangedAttack { get; init; }
 
-    public override StrikeTargets StrikeReach
-        => AbilityId == AbilityId.HurlBoulder || AbilityId == AbilityId.FireCannon
-            ? StrikeTargets.AllWalls | StrikeTargets.Structures | StrikeTargets.Terrain
-            : AbilityId == AbilityId.CallFlames
-                ? StrikeTargets.Units | StrikeTargets.WoodenWalls | StrikeTargets.Structures | StrikeTargets.Terrain
-                : StrikeTargets.None;
+    public AbilityBattleView BattleView { get; init; } = AbilityBattleView.Default;
+
+    public override BattleEffectType BattleEffect => BattleView.BattleEffect;
+    public override RangedPathKind RangedPathKind => BattleView.RangedPathKind;
+    public override bool CanTargetWalls => BattleView.CanTargetWalls;
+    public override CombatTargetEvaluation CombatTargetEvaluation => BattleView.CombatTargetEvaluation;
+    public override RangedImpactKind RangedImpactKind => BattleView.RangedImpactKind;
+    public override RangedTargetMode RangedTargetMode => BattleView.RangedTargetMode;
+    public override int RangedFrameStep => BattleView.RangedFrameStep;
+    public override StrikeTargets StrikeReach => BattleView.StrikeReach;
 
     public override DamageCombatAction CreateStrikeCombatAction(CombatObject attacker, CombatUnit target)
         => CreateRangedAttackCombatAction(attacker, target: target, attackPenalty: 0);

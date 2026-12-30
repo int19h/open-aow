@@ -39,6 +39,8 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
     // CombatTE.pas:633
     public override MoveStatus LastMove()
     {
+        CombatKind combatKind = CombatKind.Resolve(AbilityId, spell: null, engine: Engine);
+        TouchMoveKind touchMoveKind = combatKind.TouchMoveKind;
         MoveStatus result = MoveStatus.Moving;
         bool reported = false;
         bool activationSpent = false;
@@ -53,7 +55,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                 case TokenStep.Start:
                     try
                     {
-                        _effectType = TacticalTables.AbilityTypes[AbilityIdExtensions.ToOriginal(AbilityId)];
+                        _effectType = combatKind.BattleEffect;
                         Unit.UnitHexSprite.CancelMove();
                         Unit.UnitHexSprite.Unselect();
                         Unit.UnitHexSprite.SelectedAbility = AbilityIdExtensions.ToOriginal(AbilityId);
@@ -79,13 +81,13 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                         PathStep pathX = Path[0];
                         int meleeDirectionIndex = TacticalTables.GetMeleeDirectionIndex(Unit.UnitHexSprite.HexX, unitHexX - pathX.Location.X, unitHexY - pathY.Location.Y);
                         Unit.UnitHexSprite.SetDirection(meleeDirectionIndex.TruncateToByte());
-                        if (AbilityId == Magic.Abilities.AbilityId.SelfDestruct)
+                        if (touchMoveKind == TouchMoveKind.SelfDestruct)
                         {
                             Step = TokenStep.InitializeStrike;
                         }
                         else
                         {
-                            if (AbilityId == Magic.Abilities.AbilityId.RoundAttack)
+                            if (touchMoveKind == TouchMoveKind.RoundAttack)
                             {
                                 Step = TokenStep.ExecuteStrike;
                                 Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.RoundAttack;
@@ -99,7 +101,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 hexSprite = engineCombatMap.MapContainer.MapLevels[0].GetField(firstStepForX.Location.X, path.Location.Y).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
                                 PreviousUnit = hexSprite?.Unit;
 
-                                if (PreviousUnitOrNull is not null && AbilityId != Magic.Abilities.AbilityId.WallCrushing)
+                                if (PreviousUnitOrNull is not null && touchMoveKind != TouchMoveKind.WallCrushing)
                                 {
                                     PreviousUnit.UnitHexSprite.SetDirection((Unit.UnitHexSprite.Direction + 3).TruncateToByte());
                                     if (PreviousUnit.UnitHexSprite.Direction > 6)
@@ -109,7 +111,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 }
                                 else
                                 {
-                                    if (AbilityId == Magic.Abilities.AbilityId.WallCrushing)
+                                    if (touchMoveKind == TouchMoveKind.WallCrushing)
                                     {
                                         PathStep wallStepForY = Path[0];
                                         PathStep wallStepForX = Path[0];
@@ -121,7 +123,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                             _wall = engineCombatMap.MapContainer.MapLevels[0].GetField(otherWallStepForX.Location.X, otherWallStepForY.Location.Y).FindOwnedChild(2_229_510) as CityWall;
                                         }
 
-                                        if (_wall is null && AbilityId == Magic.Abilities.AbilityId.WallCrushing)
+                                        if (_wall is null && touchMoveKind == TouchMoveKind.WallCrushing)
                                         {
                                             result = MoveStatus.Done;
                                         }
@@ -177,11 +179,11 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                         }
                         else
                         {
-                            if (_wall is not null || AbilityId == Magic.Abilities.AbilityId.SelfDestruct)
+                            if (_wall is not null || touchMoveKind == TouchMoveKind.SelfDestruct)
                             {
-                                switch (AbilityIdExtensions.ToOriginal(AbilityId))
+                                switch (touchMoveKind)
                                 {
-                                    case Magic.Abilities.AbilityId.Values.WallCrushing:
+                                    case TouchMoveKind.WallCrushing:
                                         Step = TokenStep.End;
                                         Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
                                         // This ability is not the self destruction, so the test above found the wall.
@@ -190,7 +192,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                         _wall.SetHitPoints(_wall.HitPoints - executeDamageRole);
                                         Unit.UnitHexSprite.Action = TacticalBattleUnitHexSprite.SpriteAction.StepBack;
                                         break;
-                                    case Magic.Abilities.AbilityId.Values.SelfDestruct:
+                                    case TouchMoveKind.SelfDestruct:
                                         _effect = Engine.CombatMap.AddEffect(_effectType);
                                         _effect.AbilityIndex = Magic.Abilities.AbilityId.FromInt32(AbilityIdExtensions.ToOriginal(AbilityId));
                                         point = new Point3D();
@@ -200,6 +202,9 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                         _effect.Path.Add(point);
                                         Step = TokenStep.ExecuteStrike;
                                         break;
+                                    case TouchMoveKind.Default:
+                                    case TouchMoveKind.RoundAttack:
+                                    case TouchMoveKind.Possession:
                                     default:
                                         break;
                                 }
@@ -224,9 +229,9 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                             }
                             else
                             {
-                                switch (AbilityIdExtensions.ToOriginal(AbilityId))
+                                switch (touchMoveKind)
                                 {
-                                    case Magic.Abilities.AbilityId.Values.RoundAttack:
+                                    case TouchMoveKind.RoundAttack:
                                         if (Unit.UnitHexSprite.ActionDone || Unit.UnitHexSprite.ActionFrame >= 17)
                                         {
                                             result = MoveStatus.Done;
@@ -270,6 +275,10 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                         }
 
                                         break;
+                                    case TouchMoveKind.Default:
+                                    case TouchMoveKind.SelfDestruct:
+                                    case TouchMoveKind.WallCrushing:
+                                    case TouchMoveKind.Possession:
                                     default:
                                         break;
                                 }
@@ -319,7 +328,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                     }
                                 }
 
-                                if (!Unit.IsEnabled || ((AbilityId == Magic.Abilities.AbilityId.Possess || AbilityId == Magic.Abilities.AbilityId.Possessed) && _successful))
+                                if (!Unit.IsEnabled || (touchMoveKind == TouchMoveKind.Possession && _successful))
                                 {
                                     result = MoveStatus.Done;
                                 }
@@ -345,9 +354,9 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                             {
                                 if (Unit.IsEnabled)
                                 {
-                                    switch (AbilityIdExtensions.ToOriginal(AbilityId))
+                                    switch (touchMoveKind)
                                     {
-                                        case Magic.Abilities.AbilityId.Values.SelfDestruct:
+                                        case TouchMoveKind.SelfDestruct:
                                             if (_effect.Frame == 5)
                                             {
                                                 Ability strikeAbility = Engine.GamePack.AbilityControl[Magic.Abilities.AbilityId.SelfDestruct];
@@ -365,6 +374,10 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                             }
 
                                             break;
+                                        case TouchMoveKind.Default:
+                                        case TouchMoveKind.RoundAttack:
+                                        case TouchMoveKind.WallCrushing:
+                                        case TouchMoveKind.Possession:
                                         default:
                                             break;
                                     }

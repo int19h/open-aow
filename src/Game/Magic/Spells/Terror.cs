@@ -12,6 +12,10 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class Terror : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.ScreenNESW;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.AllEnemies;
+    public override RangedEventKind RangedEventKind => RangedEventKind.Terror;
+
     // CombatSpells.pas:1759
     public Terror(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Terror)
     {

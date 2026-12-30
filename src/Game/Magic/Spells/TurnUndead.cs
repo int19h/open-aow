@@ -13,6 +13,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class TurnUndead : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+
     // CombatSpells.pas:888
     public TurnUndead(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.TurnUndead)
     {

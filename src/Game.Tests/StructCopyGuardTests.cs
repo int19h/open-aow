@@ -443,12 +443,11 @@ public sealed class StructCopyGuardTests
     // compiler builds the copy in a temporary local and stores it back or returns it in the same statement. A second such
     // statement uses the same temporary again. No copy lives past its statement, so none is stale.
     private const string RuledCanMoveOnFinding = "Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOn: struct HexSpriteMoveOnResult copy local 10 from local 19 is read after local 19 is passed by reference";
-    private const string RuledEvalHexFinding1 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 4 from local 0 is read after local 0 is passed by reference";
-    private const string RuledEvalHexFinding2 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 0 from local 4 is read after local 4 is passed by reference";
+    private const string RuledEvalHexFinding1 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 5 from local 1 is read after local 1 is passed by reference";
+    private const string RuledEvalHexFinding2 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 1 from local 5 is read after local 5 is passed by reference";
     // CheckUnit still builds the copy with "values = values with". The declarations moved
-    // earlier in that method put the source at local 21. Fold 1 added reachedDistance and
-    // the two scale locals, and the temporary is now local 186.
-    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 186 from local 21 is read after local 21 is passed by reference";
+    // earlier in that method put the source at local 21. The kind dispatch uses fewer locals, and the temporary is now local 183.
+    private const string RuledCheckUnitFinding = "Aow.Game.Combat.BattleAI.CheckUnit: struct AbilityDamageValues copy local 183 from local 21 is read after local 21 is passed by reference";
     private const string RuledDimensionsFinding = "Aow.Game.Draw.Images.ImageSequence.GetDimensions: struct Rect copy local 0 from local 2 is read after local 2 is passed by reference";
 
     private static Assembly[] ProductAssemblies()

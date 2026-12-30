@@ -10,6 +10,14 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class FireBall : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Rock;
+    public override bool CanTargetWalls => true;
+    public override RangedTargetMarker RangedTargetMarker => RangedTargetMarker.Ring7;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.Fireball;
+    public override RangedEventKind RangedEventKind => RangedEventKind.Fireball;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.Clear;
+    public override int RangedFrameStep => 2;
+
     // CombatSpells.pas:1489
     public FireBall(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Fireball)
     {

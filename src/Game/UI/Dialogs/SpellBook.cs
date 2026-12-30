@@ -280,7 +280,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 if (condition)
                 {
                     Spell spell = _spells[spellIndex]!;
-                    condition = TacticalTables.SpellTypes[spell.SpellId.Value] == BattleEffectType.None;
+                    condition = spell.BattleEffect == BattleEffectType.None;
                 }
 
                 if (condition)

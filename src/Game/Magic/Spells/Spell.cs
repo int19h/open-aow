@@ -22,7 +22,7 @@ namespace Aow.Game.Magic.Spells;
 
 // (name, control types, spell ID, base mana cost, sphere, level, type, text, sounds, images.
 // remain unresolved Integers)
-public class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>
+public partial class Spell(SpellId spellId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>
 {
     // Spells.PAS:10
     public Spell(CustomNode? owner, EngineObject holder, SpellId spellId) : this(spellId, owner)

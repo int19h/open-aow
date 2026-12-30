@@ -4,6 +4,7 @@ using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Magic.Spells;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 
@@ -88,16 +89,8 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                 }
 
                 BattleEffectType effectType;
-                if (Selection.TacticalBattleUnitHexSprite.SelectedAbility == AbilityId.SpellCasting.Value)
-                {
-                    TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = Selection.TacticalBattleUnitHexSprite;
-                    effectType = TacticalTables.SpellTypes[tacticalBattleUnitHexSprite.SelectedSpell];
-                }
-                else
-                {
-                    TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = Selection.TacticalBattleUnitHexSprite;
-                    effectType = TacticalTables.AbilityTypes[tacticalBattleUnitHexSprite.SelectedAbility];
-                }
+                TacticalBattleUnitHexSprite selectedUnit = Selection.TacticalBattleUnitHexSprite;
+                effectType = CombatKind.Resolve(AbilityId.FromInt32(selectedUnit.SelectedAbility), spell: SpellId.FromRawOrNull(selectedUnit.SelectedSpell), engine: Engine).BattleEffect;
 
                 int targetHexX;
                 int targetHexY;
@@ -180,92 +173,40 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                     case BattleEffectType.SacFire:
                     case BattleEffectType.BreathDam:
                     default:
-                        switch (Selection.TacticalBattleUnitHexSprite.SelectedAbility)
+                        RangedTargetMarker marker = CombatKind.Resolve(AbilityId.FromInt32(selectedUnit.SelectedAbility), spell: SpellId.FromRawOrNull(selectedUnit.SelectedSpell), engine: Engine).RangedTargetMarker;
+                        switch (marker)
                         {
-                            case 52:
-                                // AoWTC.pas:4897,4904. AoWTCPCK.dpl index table at 0x00428296 routes 124 and 128 to the 0..18 arm (0x004282BD)
-                                // and 104, 106, 116, 117, 120, 129, 130 to the 0..6 arm (0x004283A4).
-                                switch (Selection.TacticalBattleUnitHexSprite.SelectedSpell)
+                            case RangedTargetMarker.Ring7:
+                            case RangedTargetMarker.Ring19:
+                                int lastHexNumber = marker == RangedTargetMarker.Ring19 ? 18 : 6;
+                                for (int hexNumber = 0; hexNumber <= lastHexNumber; hexNumber++)
                                 {
-                                    case 124:
-                                    case 128:
-                                        {
-                                            for (int hexNumber = 0; hexNumber <= 18; hexNumber++)
-                                            {
-                                                int pointCountForY = Selection.RangedPath.Count;
-                                                int lastIndexForY = TacticalArithmetic.Subtract(pointCountForY, right: 1, procedure: "TRangedPathHS.Show");
-                                                Point3D? pointForY = Selection.RangedPath[lastIndexForY];
-                                                int pointCountForX = Selection.RangedPath.Count;
-                                                int lastIndexForX = TacticalArithmetic.Subtract(pointCountForX, right: 1, procedure: "TRangedPathHS.Show");
-                                                (targetHexX, targetHexY) = HexGeometry.PixelToHex(Selection.RangedPath[lastIndexForX].X, vertical: pointForY.Y);
-                                                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(targetHexX, targetHexY, hexNumber: hexNumber);
-                                                (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
-                                                int loweredY = TacticalArithmetic.Add(pixelY, right: 2, procedure: "TRangedPathHS.Show");
-                                                int imageY = TacticalArithmetic.Subtract(loweredY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
-                                                int shiftedX = TacticalArithmetic.Subtract(pixelX, right: 8, procedure: "TRangedPathHS.Show");
-                                                int imageX = TacticalArithmetic.Subtract(shiftedX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
-                                                ImageDraw.Required(_targetImages, index: 0).ShowClipped(imageX, imageY, lockedSurface);
-                                            }
-                                        }
-
-                                        break;
-                                    case 104:
-                                    case 106:
-                                    case 116:
-                                    case 117:
-                                    case 120:
-                                    case 129:
-                                    case 130:
-                                        {
-                                            for (int hexNumber = 0; hexNumber <= 6; hexNumber++)
-                                            {
-                                                int pointCountForY = Selection.RangedPath.Count;
-                                                int lastIndexForY = TacticalArithmetic.Subtract(pointCountForY, right: 1, procedure: "TRangedPathHS.Show");
-                                                Point3D? pointForY = Selection.RangedPath[lastIndexForY];
-                                                int pointCountForX = Selection.RangedPath.Count;
-                                                int lastIndexForX = TacticalArithmetic.Subtract(pointCountForX, right: 1, procedure: "TRangedPathHS.Show");
-                                                (targetHexX, targetHexY) = HexGeometry.PixelToHex(Selection.RangedPath[lastIndexForX].X, vertical: pointForY.Y);
-                                                (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(targetHexX, targetHexY, hexNumber: hexNumber);
-                                                (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
-                                                int loweredY = TacticalArithmetic.Add(pixelY, right: 2, procedure: "TRangedPathHS.Show");
-                                                int imageY = TacticalArithmetic.Subtract(loweredY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
-                                                int shiftedX = TacticalArithmetic.Subtract(pixelX, right: 8, procedure: "TRangedPathHS.Show");
-                                                int imageX = TacticalArithmetic.Subtract(shiftedX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
-                                                ImageDraw.Required(_targetImages, index: 0).ShowClipped(imageX, imageY, lockedSurface);
-                                            }
-                                        }
-
-                                        break;
-                                    default:
-                                        int spellPointCountForY = Selection.RangedPath.Count;
-                                        int spellPointIndexForY = TacticalArithmetic.Subtract(spellPointCountForY, right: 1, procedure: "TRangedPathHS.Show");
-                                        int raisedSpellY = TacticalArithmetic.Subtract(Selection.RangedPath[spellPointIndexForY].Y, right: 20, procedure: "TRangedPathHS.Show");
-                                        int surfaceSpellY = TacticalArithmetic.Subtract(raisedSpellY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
-                                        int spellMarkerY = surfaceSpellY;
-                                        int spellPointCountForX = Selection.RangedPath.Count;
-                                        int spellPointIndexForX = TacticalArithmetic.Subtract(spellPointCountForX, right: 1, procedure: "TRangedPathHS.Show");
-                                        int shiftedSpellX = TacticalArithmetic.Subtract(Selection.RangedPath[spellPointIndexForX].X, right: 21, procedure: "TRangedPathHS.Show");
-                                        int surfaceSpellX = TacticalArithmetic.Subtract(shiftedSpellX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
-                                        int spellMarkerX = surfaceSpellX;
-                                        int spellMarkerFrame = _frame + 3;
-                                        ImageDraw.Required(_miscellaneousImages, index: spellMarkerFrame).ShowClipped(spellMarkerX, spellMarkerY, lockedSurface);
-                                        break;
+                                    int pointCountForY = Selection.RangedPath.Count;
+                                    int lastIndexForY = TacticalArithmetic.Subtract(pointCountForY, right: 1, procedure: "TRangedPathHS.Show");
+                                    Point3D? pointForY = Selection.RangedPath[lastIndexForY];
+                                    int pointCountForX = Selection.RangedPath.Count;
+                                    int lastIndexForX = TacticalArithmetic.Subtract(pointCountForX, right: 1, procedure: "TRangedPathHS.Show");
+                                    (targetHexX, targetHexY) = HexGeometry.PixelToHex(Selection.RangedPath[lastIndexForX].X, vertical: pointForY.Y);
+                                    (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(targetHexX, targetHexY, hexNumber: hexNumber);
+                                    (pixelX, pixelY) = HexGeometry.HexToPixel(hexX, hexY);
+                                    int loweredY = TacticalArithmetic.Add(pixelY, right: 2, procedure: "TRangedPathHS.Show");
+                                    int imageY = TacticalArithmetic.Subtract(loweredY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
+                                    int shiftedX = TacticalArithmetic.Subtract(pixelX, right: 8, procedure: "TRangedPathHS.Show");
+                                    int imageX = TacticalArithmetic.Subtract(shiftedX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
+                                    ImageDraw.Required(_targetImages, index: 0).ShowClipped(imageX, imageY, lockedSurface);
                                 }
 
                                 break;
+                            case RangedTargetMarker.Path:
                             default:
-                                int abilityPointCountForY = Selection.RangedPath.Count;
-                                int abilityPointIndexForY = TacticalArithmetic.Subtract(abilityPointCountForY, right: 1, procedure: "TRangedPathHS.Show");
-                                int raisedAbilityY = TacticalArithmetic.Subtract(Selection.RangedPath[abilityPointIndexForY].Y, right: 20, procedure: "TRangedPathHS.Show");
-                                int surfaceAbilityY = TacticalArithmetic.Subtract(raisedAbilityY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
-                                int abilityMarkerY = surfaceAbilityY;
-                                int abilityPointCountForX = Selection.RangedPath.Count;
-                                int abilityPointIndexForX = TacticalArithmetic.Subtract(abilityPointCountForX, right: 1, procedure: "TRangedPathHS.Show");
-                                int shiftedAbilityX = TacticalArithmetic.Subtract(Selection.RangedPath[abilityPointIndexForX].X, right: 21, procedure: "TRangedPathHS.Show");
-                                int surfaceAbilityX = TacticalArithmetic.Subtract(shiftedAbilityX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
-                                int abilityMarkerX = surfaceAbilityX;
-                                int abilityMarkerFrame = _frame + 3;
-                                ImageDraw.Required(_miscellaneousImages, index: abilityMarkerFrame).ShowClipped(abilityMarkerX, abilityMarkerY, lockedSurface);
+                                int pointCount = Selection.RangedPath.Count;
+                                int lastPointIndex = TacticalArithmetic.Subtract(pointCount, right: 1, procedure: "TRangedPathHS.Show");
+                                int raisedY = TacticalArithmetic.Subtract(Selection.RangedPath[lastPointIndex].Y, right: 20, procedure: "TRangedPathHS.Show");
+                                int markerY = TacticalArithmetic.Subtract(raisedY, right: pixelYSurface, procedure: "TRangedPathHS.Show");
+                                int shiftedMarkerX = TacticalArithmetic.Subtract(Selection.RangedPath[lastPointIndex].X, right: 21, procedure: "TRangedPathHS.Show");
+                                int markerX = TacticalArithmetic.Subtract(shiftedMarkerX, right: pixelXSurface, procedure: "TRangedPathHS.Show");
+                                int markerFrame = _frame + 3;
+                                ImageDraw.Required(_miscellaneousImages, index: markerFrame).ShowClipped(markerX, markerY, lockedSurface);
                                 break;
                         }
 

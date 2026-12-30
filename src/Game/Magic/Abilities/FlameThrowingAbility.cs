@@ -7,6 +7,11 @@ namespace Aow.Game.Magic.Abilities;
 
 public class FlameThrowingAbility : BreathAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Breath;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.Breath;
+    public override RangedImpactKind RangedImpactKind => RangedImpactKind.Breath;
+
     // AoWAb.PAS:4934
     public FlameThrowingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.FlameThrowing)
     {

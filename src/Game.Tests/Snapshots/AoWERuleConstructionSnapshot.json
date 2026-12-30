@@ -13747,6 +13747,18 @@
         "EngineObject._owner": "$owner",
         "RangedAttackAbility.AttackRangedAttack": 4,
         "RangedAttackAbility.AttackRepeatRangedAttack": 1,
+        "RangedAttackAbility.BattleView": {
+          "$type": "Aow.Game.Magic.Abilities.AbilityBattleView",
+          "AbilityBattleView.BattleEffect": 0,
+          "AbilityBattleView.CanTargetWalls": false,
+          "AbilityBattleView.CombatTargetEvaluation": 0,
+          "AbilityBattleView.PreventsFlee": false,
+          "AbilityBattleView.RangedFrameStep": 1,
+          "AbilityBattleView.RangedImpactKind": 0,
+          "AbilityBattleView.RangedPathKind": 0,
+          "AbilityBattleView.RangedTargetMode": 0,
+          "AbilityBattleView.StrikeReach": 0
+        },
         "RangedAttackAbility.DamageRangedAttack": 3,
         "RangedAttackAbility.DamageTypesRangedAttack": 1,
         "RangedAttackAbility.RangeRangedAttack": 1

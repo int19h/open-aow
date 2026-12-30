@@ -1,5 +1,6 @@
 // Translated from UnitSpells.pas.
 using Aow.Engine.Nodes;
+using Aow.Game.Combat;
 
 using Aow.Game.Magic.Abilities;
 
@@ -10,6 +11,10 @@ namespace Aow.Game.Magic.Spells;
 
 public class UnholyChampion : UnitSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override bool ScaleCombatDamage => false;
+
     // UnitSpells.pas:537
     public UnholyChampion(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.UnholyChampion)
     {

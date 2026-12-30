@@ -10,6 +10,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class FlamingArrow : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.CometBall;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.DirectPath;
+
     // CombatSpells.pas:1603
     public FlamingArrow(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.FlamingArrow)
     {

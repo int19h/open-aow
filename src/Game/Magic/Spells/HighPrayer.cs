@@ -11,6 +11,12 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class HighPrayer : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.HighPrayer;
+    public override bool ScaleCombatDamage => false;
+    public override bool ReverseAllTargetDamage => true;
+    public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.AllUnits;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.Caster;
+
     // CombatSpells.pas:996
     public HighPrayer(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.HighPrayer)
     {

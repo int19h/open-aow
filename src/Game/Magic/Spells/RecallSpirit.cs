@@ -11,6 +11,12 @@ namespace Aow.Game.Magic.Spells;
 // inherited spell ID, combat statistics, damage mode
 public class RecallSpirit : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Resurrect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override RangedEventKind RangedEventKind => RangedEventKind.Resurrection;
+    public override RangedTargetMarker RangedTargetMarker => RangedTargetMarker.Ring7;
+    public override RangedTargetMode RangedTargetMode => RangedTargetMode.Clear;
+
     // CombatSpells.pas:1975
     public RecallSpirit(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.RecallSpirits)
     {

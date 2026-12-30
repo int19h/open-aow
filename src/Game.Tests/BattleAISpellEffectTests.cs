@@ -53,8 +53,12 @@ public sealed class BattleAISpellEffectTests
         public override sbyte HexLevel => 0;
     }
 
-    private sealed class ProbeSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : Spell(owner, holder: holder, spellId: spellId)
+    private sealed class ProbeSpell(CustomNode? owner, EngineObject holder, SpellId spellId, BattleEffectType battleEffect) : Spell(owner, holder: holder, spellId: spellId)
     {
+        private readonly BattleEffectType _battleEffect = battleEffect;
+
+        public override BattleEffectType BattleEffect => _battleEffect;
+
         public bool CalledGetCombatInfo { get; private set; }
 
         public void Reset() => CalledGetCombatInfo = false;
@@ -68,8 +72,12 @@ public sealed class BattleAISpellEffectTests
         public override AbilityDamageValues GetCombatDamageValues(CombatObject? source, CombatObject? target) => default;
     }
 
-    private sealed class ProbeAbility(CustomNode? owner, EngineObject holder, AbilityId abilityId) : TouchAbility(owner, holder: holder, abilityId: abilityId)
+    private sealed class ProbeAbility(CustomNode? owner, EngineObject holder, AbilityId abilityId, BattleEffectType battleEffect) : TouchAbility(owner, holder: holder, abilityId: abilityId)
     {
+        private readonly BattleEffectType _battleEffect = battleEffect;
+
+        public override BattleEffectType BattleEffect => _battleEffect;
+
         public byte RecordedBranch { get; private set; }
 
         public void Reset() => RecordedBranch = ExitBranch;
@@ -212,13 +220,13 @@ public sealed class BattleAISpellEffectTests
         GamePack pack = EngineFixture.CreateGamePack(new ImageLibraryManager(null));
         using IDisposable packScope = EngineFixture.UsePack(pack);
 
-        ProbeAbility castAbility = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.SpellCasting);
+        ProbeAbility castAbility = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.SpellCasting, battleEffect: CombatKindViewTests.ExpectedAbilityEffect(AbilityId.SpellCasting.Value));
         pack.AbilityControl.RegisterAbility(castAbility);
 
-        ProbeSpell[] spells = new ProbeSpell[TacticalTables.SpellTypes.Length];
+        ProbeSpell[] spells = new ProbeSpell[(SpellId.AnimateDead.Value + 1)];
         for (int spellIndex = 0; spellIndex < spells.Length; spellIndex++)
         {
-            spells[spellIndex] = new ProbeSpell(null, holder: EngineFixture.Engine, spellId: SpellId.FromInt32(spellIndex));
+            spells[spellIndex] = new ProbeSpell(null, holder: EngineFixture.Engine, spellId: SpellId.FromInt32(spellIndex), battleEffect: CombatKindViewTests.ExpectedSpellEffect(spellIndex));
             pack.SpellControl.RegisteredSpells.Add(spells[spellIndex]);
         }
 
@@ -226,7 +234,7 @@ public sealed class BattleAISpellEffectTests
         BattleAI battleAI = new(EngineFixture.Engine);
         List<CombatAbilityRef> abilities = [];
 
-        for (int spellIndex = 0; spellIndex < TacticalTables.SpellTypes.Length; spellIndex++)
+        for (int spellIndex = 0; spellIndex < (SpellId.AnimateDead.Value + 1); spellIndex++)
         {
             spells[spellIndex].Reset();
             abilities.Clear();
@@ -234,12 +242,14 @@ public sealed class BattleAISpellEffectTests
 
             battleAI.CheckUnit(targetX: 2, targetY: 3, hits: 1, hitPoints: 10, settings, unit, target: null!, abilities, wall: null);
 
-            bool expected = ExpectedSpellActive(TacticalTables.SpellTypes[spellIndex]);
+            bool expected = ExpectedSpellActive(spells[spellIndex].BattleEffect);
             Assert.Equal(expected, actual: spells[spellIndex].CalledGetCombatInfo);
         }
 
-        Assert.Equal(BattleEffectType.Cloud, TacticalTables.SpellTypes[SpellId.DiseaseCloud.Value]);
-        Assert.Equal(BattleEffectType.Geyser, TacticalTables.SpellTypes[SpellId.Geyser.Value]);
+        using Spell diseaseCloud = new DiseaseCloud(null, holder: EngineFixture.Engine);
+        using Spell geyser = new Geyser(null, holder: EngineFixture.Engine);
+        Assert.Equal(BattleEffectType.Cloud, diseaseCloud.BattleEffect);
+        Assert.Equal(BattleEffectType.Geyser, geyser.BattleEffect);
         Assert.True(spells[SpellId.DiseaseCloud.Value].CalledGetCombatInfo);
         Assert.True(spells[SpellId.Geyser.Value].CalledGetCombatInfo);
         Assert.False(spells[SpellId.FrostBeam.Value].CalledGetCombatInfo);
@@ -253,10 +263,10 @@ public sealed class BattleAISpellEffectTests
         GamePack pack = EngineFixture.CreateGamePack(new ImageLibraryManager(null));
         using IDisposable packScope = EngineFixture.UsePack(pack);
 
-        ProbeAbility[] probeAbilities = new ProbeAbility[TacticalTables.AbilityTypes.Length];
+        ProbeAbility[] probeAbilities = new ProbeAbility[(AbilityId.DarkGift.Value + 1)];
         for (int abilityIndex = 0; abilityIndex < probeAbilities.Length; abilityIndex++)
         {
-            probeAbilities[abilityIndex] = new ProbeAbility(null, holder: EngineFixture.Engine, abilityId: AbilityId.FromInt32(abilityIndex));
+            probeAbilities[abilityIndex] = new ProbeAbility(null, holder: EngineFixture.Engine, abilityId: AbilityId.FromInt32(abilityIndex), battleEffect: CombatKindViewTests.ExpectedAbilityEffect(abilityIndex));
             pack.AbilityControl.RegisterAbility(probeAbilities[abilityIndex]);
         }
 
@@ -264,7 +274,7 @@ public sealed class BattleAISpellEffectTests
         BattleAI battleAI = new(EngineFixture.Engine);
         List<CombatAbilityRef> abilities = [];
 
-        for (int abilityIndex = 0; abilityIndex < TacticalTables.AbilityTypes.Length; abilityIndex++)
+        for (int abilityIndex = 0; abilityIndex < (AbilityId.DarkGift.Value + 1); abilityIndex++)
         {
             AbilityId abilityId = AbilityId.FromInt32(abilityIndex);
             if (abilityId == AbilityId.SpellCasting)
@@ -278,7 +288,7 @@ public sealed class BattleAISpellEffectTests
 
             battleAI.CheckUnit(targetX: 2, targetY: 3, hits: 1, hitPoints: 10, settings, unit, target: allyTarget, abilities, wall: null);
 
-            byte expected = ExpectedAbilityBranch(TacticalTables.AbilityTypes[abilityId.Value]);
+            byte expected = ExpectedAbilityBranch(probeAbilities[abilityIndex].BattleEffect);
             Assert.Equal(expected, actual: probeAbilities[abilityIndex].RecordedBranch);
         }
     }

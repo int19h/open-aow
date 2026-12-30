@@ -11,6 +11,14 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class Ooze : CombatSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.ScreenNS;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override int ScreenStrikeCount => 19;
+    public override int ScreenTargetHexCount => 19;
+    public override ScreenTargetKind ScreenTargetKind => ScreenTargetKind.Terrain;
+    public override RangedTargetMarker RangedTargetMarker => RangedTargetMarker.Ring19;
+    public override RangedImpactKind RangedImpactKind => RangedImpactKind.Ooze;
+
     // CombatSpells.pas:1619
     public Ooze(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.Ooze)
     {

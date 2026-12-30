@@ -14,6 +14,8 @@ namespace Aow.Game.Magic.Abilities;
 
 public class HealingAbility : TouchAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+
     // AoWAb.PAS:3616
     public HealingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Healing)
     {

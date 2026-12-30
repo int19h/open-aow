@@ -15,6 +15,10 @@ namespace Aow.Game.Magic.Spells;
 // inherited multiple targets, target range, dispel resistance, AI value
 public class DispelMagic : UnitSpell
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Effect;
+    public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
+    public override bool ScaleCombatDamage => false;
+
     // UnitSpells.pas:1000
     public DispelMagic(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.DispelMagic)
     {

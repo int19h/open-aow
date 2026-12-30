@@ -20,7 +20,7 @@ namespace Aow.Game.Magic.Abilities;
 
 // name, ID, description, cost, Sfx library, image sequences, selection types. Procedure
 // return-ABI adapters preserve unmarked overrides in other packages
-public class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>, IStableOrdered<CatalogPosition>
+public partial class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>, IStableOrdered<CatalogPosition>
 {
     // Ability.PAS:1238
     public Ability(CustomNode? owner, EngineObject holder, AbilityId abilityId) : this(abilityId, owner)

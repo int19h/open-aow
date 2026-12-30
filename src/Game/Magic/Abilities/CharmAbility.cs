@@ -9,6 +9,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class CharmAbility : CommandAbility
 {
+    public override BattleEffectType BattleEffect => BattleEffectType.Touch;
+    public override bool ScaleCombatDamage => false;
+
     // AoWAb.PAS:5339
     public CharmAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Charm)
     {
