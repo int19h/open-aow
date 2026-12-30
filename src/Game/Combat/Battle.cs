@@ -150,22 +150,15 @@ public partial class Battle : EngineObject
             }
         }
 
-        switch ((int)CombatResult)
+        if (CombatResult is >= CombatResult.Defeat and <= CombatResult.BothDefeated)
         {
-            case >= 4 and <= 5:
+            for (int i = CombatData.Count - 1; i >= 0; i--)
+            {
+                if (CombatData[i].Status.Contains(CombatObjectStatuses.Fled))
                 {
-                    for (int i = CombatData.Count - 1; i >= 0; i--)
-                    {
-                        if (CombatData[i].Status.Contains(CombatObjectStatuses.Fled))
-                        {
-                            CombatResult = CombatResult.Fled;
-                        }
-                    }
+                    CombatResult = CombatResult.Fled;
                 }
-
-                break;
-            default:
-                break;
+            }
         }
     }
 

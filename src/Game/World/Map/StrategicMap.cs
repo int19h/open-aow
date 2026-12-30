@@ -1451,7 +1451,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         if (player.Armies.Count != 0)
         {
             int left = player.Armies.Count;
-            int armyIndex = player.HeroJoinDay is { } chosen && chosen >= 0 && chosen < player.Armies.Count ? chosen : 0;
+            int armyIndex = player.LastChosenHeroArmyIndex is { } chosen && chosen >= 0 && chosen < player.Armies.Count ? chosen : 0;
 
             while (true)
             {
@@ -1475,7 +1475,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 Selection.UnselectLocation();
                 (int pixelX, int pixelY) = HexGeometry.HexToPixel(army.Location.X, army.Location.Y);
                 Selection.SelectLocation(pixelX, pixelY, mapLevel: army.Location.MapLevel);
-                player.HeroJoinDay = armyIndex;
+                player.LastChosenHeroArmyIndex = armyIndex;
             }
             else
             {
@@ -1493,7 +1493,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         if (player.Armies.Count != 0)
         {
             int left = player.Armies.Count;
-            int armyIndex = player.BaseHeroJoinDay is { } chosen && chosen >= 0 && chosen < player.Armies.Count ? chosen : 0;
+            int armyIndex = player.LastChosenArmyIndex is { } chosen && chosen >= 0 && chosen < player.Armies.Count ? chosen : 0;
 
             while (true)
             {
@@ -1517,7 +1517,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 Selection.UnselectLocation();
                 (int pixelX, int pixelY) = HexGeometry.HexToPixel(army.Location.X, army.Location.Y);
                 Selection.SelectLocation(pixelX, pixelY, mapLevel: army.Location.MapLevel);
-                player.BaseHeroJoinDay = armyIndex;
+                player.LastChosenArmyIndex = armyIndex;
             }
             else
             {
@@ -1534,7 +1534,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         Player? player = Players[SeatedPlayer];
         if (player.Armies.Count != 0)
         {
-            int armyIndex = player.BaseHeroJoinDay is { } chosen && chosen >= 0 && chosen < player.Armies.Count ? chosen : 0;
+            int armyIndex = player.LastChosenArmyIndex is { } chosen && chosen >= 0 && chosen < player.Armies.Count ? chosen : 0;
 
             int left = player.Armies.Count;
             while (true)
@@ -1559,7 +1559,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
                 Selection.UnselectLocation();
                 (int pixelX, int pixelY) = HexGeometry.HexToPixel(army.Location.X, army.Location.Y);
                 Selection.SelectLocation(pixelX, pixelY, mapLevel: army.Location.MapLevel);
-                player.BaseHeroJoinDay = armyIndex;
+                player.LastChosenArmyIndex = armyIndex;
             }
             else
             {

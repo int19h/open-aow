@@ -18,6 +18,6 @@ public static class CityEnchantmentIdConversions
     extension(CityEnchantmentId value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public CityEnchantmentIds ToFlag() => (int)value is >= 0 and <= 3 ? (CityEnchantmentIds)(1U << (int)value) : CityEnchantmentIds.None;
+        public CityEnchantmentIds ToFlag() => value is >= CityEnchantmentId.FountainOfLife and <= CityEnchantmentId.Warmonger ? (CityEnchantmentIds)(1U << (int)value) : CityEnchantmentIds.None;
     }
 }

@@ -167,7 +167,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
             }
             else
             {
-                query.Value |= 0b1101;
+                query.Value |= RaceNumber.Independents + 1;
             }
         }
     }
@@ -453,7 +453,7 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
 
             if (!Unit.IsLocked() && Unit.MovePoints > 0 && Unit.CombatPlayer == combatMap.CurrentCombatPlayer && index < CombatAbilityCount && index > -1)
             {
-                if (abilityId == 52)
+                if (abilityId == AbilityId.SpellCasting.Value)
                 {
                     if (Unit.Troop.Moves == Unit.MovePoints)
                     {

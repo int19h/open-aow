@@ -21,6 +21,6 @@ public static class ItemTypeConversions
     extension(ItemType value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public ItemTypes ToFlag() => (int)value is >= 0 and <= 6 ? (ItemTypes)(1U << (int)value) : ItemTypes.None;
+        public ItemTypes ToFlag() => value is >= ItemType.Head and <= ItemType.Use ? (ItemTypes)(1U << (int)value) : ItemTypes.None;
     }
 }

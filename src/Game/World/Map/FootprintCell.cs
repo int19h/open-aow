@@ -57,8 +57,8 @@ public static class TerrainCellConversions
         public static FootprintCell<TerrainType> FromOriginal(int value) => value switch
         {
             -1 => FootprintCell<TerrainType>.Keep,
-            >= 0 and <= 15 => (TerrainType)value,
-            > 15 => throw new ArgumentOutOfRangeException(paramName: nameof(value), actualValue: value, message: "A terrain number above -1 is 0 to 15."),
+            >= 0 and <= (int)TerrainType.Border => (TerrainType)value,
+            > (int)TerrainType.Border => throw new ArgumentOutOfRangeException(paramName: nameof(value), actualValue: value, message: "A terrain number above -1 is 0 to 15."),
             _ => FootprintCell<TerrainType>.Outside,
         };
     }

@@ -276,7 +276,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             for (int spellIndex = _spells.Count - 1; spellIndex >= 0; spellIndex--)
             {
                 // The list has no empty slot below its count.
-                bool condition = _spells[spellIndex]!.SpellId.Value >= 100;
+                bool condition = _spells[spellIndex] is CombatSpell;
                 if (condition)
                 {
                     Spell spell = _spells[spellIndex]!;

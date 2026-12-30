@@ -149,7 +149,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
             {
                 if (data.EnchantmentDuration is { } turns && turns > 0 && data.CountsTurnsOf(combatPlayer))
                 {
-                    data.EnchantmentDuration = CountDomain.StepDownSigned(turns);
+                    data.EnchantmentDuration = CountDomain.StepDownByte(turns);
                     if (data.EnchantmentDuration == 0)
                     {
                         // The combat object runs its own abilities, so it has an ability owner.

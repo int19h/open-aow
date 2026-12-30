@@ -3,6 +3,7 @@ using System.Globalization;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 
@@ -87,7 +88,7 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
                 }
 
                 BattleEffectType effectType;
-                if (Selection.TacticalBattleUnitHexSprite.SelectedAbility == 52)
+                if (Selection.TacticalBattleUnitHexSprite.SelectedAbility == AbilityId.SpellCasting.Value)
                 {
                     TacticalBattleUnitHexSprite tacticalBattleUnitHexSprite = Selection.TacticalBattleUnitHexSprite;
                     effectType = TacticalTables.SpellTypes[tacticalBattleUnitHexSprite.SelectedSpell];

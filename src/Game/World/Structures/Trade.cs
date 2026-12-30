@@ -28,7 +28,7 @@ public sealed record Trade(int TurnsTotal) : ProductionOrder
 
     public override void Executed(ProductionControl control)
     {
-        control.Settings.TurnsTotal = CountDomain.FitTurn(TurnsTotal);
+        control.Settings.TurnsTotal = CountDomain.FitSignedDuration(TurnsTotal);
         control.Settings.TurnsLeft = 1;
         control.Settings.Player = control.GetPlayer();
         // Trade pays no gold and no mana, so it writes 0. The original leaves the stored price.

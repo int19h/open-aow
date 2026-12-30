@@ -218,7 +218,7 @@ public class PoisonPlant(CustomNode? owner) : ImageLibraryTerrainMapObject(owner
 
         if (player == CasterPlayer && DaysRemaining is { } days && days > 0)
         {
-            DaysRemaining = CountDomain.StepDownSigned(days);
+            DaysRemaining = CountDomain.StepDownByte(days);
             if (DaysRemaining == 0)
             {
                 RestoreTerrain();

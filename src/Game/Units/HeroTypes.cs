@@ -18,6 +18,6 @@ public static class HeroTypeConversions
     extension(HeroType value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public HeroTypes ToFlag() => (int)value is >= 0 and <= 3 ? (HeroTypes)(1U << (int)value) : HeroTypes.None;
+        public HeroTypes ToFlag() => value is >= HeroType.Hero and <= HeroType.Merchant ? (HeroTypes)(1U << (int)value) : HeroTypes.None;
     }
 }
