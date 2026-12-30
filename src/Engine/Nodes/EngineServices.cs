@@ -30,12 +30,12 @@ public static class EngineServices
         return crc ^ -1;
     }
 
-    internal static void ExchangeLinkedStrings(DelphiList<DelphiStringCollection> lists, int firstIndex, int secondIndex)
+    internal static void ExchangeLinkedStrings(List<DelphiStringCollection> lists, int firstIndex, int secondIndex)
     {
         // SortStrings fills every slot of the list.
         for (int k = lists.Count - 1; k >= 0; k--)
         {
-            lists.List[k]!.Exchange(firstIndex, second: secondIndex);
+            lists[k].Exchange(firstIndex, second: secondIndex);
         }
     }
 

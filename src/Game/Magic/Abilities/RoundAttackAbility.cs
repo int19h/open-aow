@@ -4,8 +4,6 @@ using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Combat.Actions;
 
-using Aow.Rtl;
-
 using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.Magic.Abilities;
@@ -23,7 +21,7 @@ public class RoundAttackAbility : TouchAbility
     public override bool FastBattleExecuteCombatCommand(FastBattleUnit source, FastBattleCommand command)
     {
         Battle combat = source.Combat;
-        DelphiList<CombatObject> targets = [];
+        List<CombatObject> targets = [];
         DamageTypes damageTypes = CombatObject.MeleeDamageTypes(source);
         // The prefetch that made the command set its target.
         CombatObject target = command.Target!;
@@ -51,7 +49,7 @@ public class RoundAttackAbility : TouchAbility
             other = combat.Sides[(int)side][i];
             if (other != target && other.IsEnabled && other.Position >>> 4 == target.Position >>> 4 && (!other.GetAbilityEnabled(AbilityId.Flying) || source.GetAbilityEnabled(AbilityId.Flying)) && !source.FastBattleWallInBetween(other.Position) && other.FastBattleRoundDistance() <= combat.Round - 1 && (damageTypes & ~other.ImmunityTypes) != DamageTypes.None)
             {
-                _ = targets.Add(other);
+                targets.Add(other);
             }
         }
 

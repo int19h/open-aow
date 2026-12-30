@@ -46,7 +46,7 @@ public partial class MoveControl(GameMap owner)
     public MovePointTable MovePointTable { get; private set; }
 
     // Activate takes it from the settings of the move, and only the steps of an active move read it.
-    private DelphiList<MapField> _processedMapFields = null!;
+    private List<MapField> _processedMapFields = null!;
 
     public ArmyHexSprite? ArmyHexSprite { get; private set; }
     public TroopSelection SelectedUnits { get; private set; }
@@ -80,7 +80,7 @@ public partial class MoveControl(GameMap owner)
         Settings.Path.Clear();
         if (Mode.Contains(MoveModes.LogProcessedMapFields))
         {
-            Settings.ProcessedMapFields.Count = 0;
+            Settings.ProcessedMapFields.Clear();
             Settings.ProcessedMapFields.Capacity = 4_096;
         }
 
@@ -114,7 +114,7 @@ public partial class MoveControl(GameMap owner)
             MapField field = MapLevel.GetField(Source.X, Source.Y);
             if (Mode.Contains(MoveModes.LogProcessedMapFields))
             {
-                _ = _processedMapFields.Add(field);
+                _processedMapFields.Add(field);
             }
 
             PathFindingStep pathFindingStep = SetupSubMove(field, origin: null);
@@ -249,7 +249,7 @@ public partial class MoveControl(GameMap owner)
 
                 if (Mode.Contains(MoveModes.LogProcessedMapFields) && previous == MovePoints.Unreached)
                 {
-                    _ = _processedMapFields.Add(target);
+                    _processedMapFields.Add(target);
                 }
 
                 Settings.SetMovePoints(target.HexX, target.HexY, target.HexLevel, movePoints: points);

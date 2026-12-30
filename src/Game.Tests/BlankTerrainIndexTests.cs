@@ -508,7 +508,7 @@ public sealed class BlankTerrainIndexTests
 
     private static void AttachSequences(MapObjectResource resource, bool sequenceAtZero)
     {
-        ImageSequenceList sequences = new(null, imageLibrary: resource.ImageLibrary) { Count = 5 };
+        ImageSequenceList sequences = new(null, imageLibrary: resource.ImageLibrary) { null, null, null, null, null };
         if (sequenceAtZero)
         {
             sequences[0] = new ImageSequence(sequences);

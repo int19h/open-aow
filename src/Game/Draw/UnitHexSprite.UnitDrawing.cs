@@ -31,7 +31,7 @@ public partial class UnitHexSprite
 
             if ((Status & 0b1000) == 0)
             {
-                sequence = UnitGraphicsResource.Sequences.List[Direction + 5];
+                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + 5);
                 if (sequence is not null && IsSelected)
                 {
                     index = sequence.GetFrameIndex(engine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
@@ -44,12 +44,12 @@ public partial class UnitHexSprite
             }
             else
             {
-                sequence = UnitGraphicsResource.Sequences.List[Direction - 1];
+                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction - 1);
             }
         }
         else
         {
-            sequence = UnitGraphicsResource.Sequences.List[Direction - 1];
+            sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction - 1);
         }
 
         if (!IsSelected || (engine.StrategicMap.Frame & 0b0110) != 0b0110)

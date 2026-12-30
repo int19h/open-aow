@@ -185,7 +185,6 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
                 };
                 ListReflectingPools(list);
                 _ = list.RemoveChild(this);
-                list.SortStable(ComparePools);
                 int count = list.Count;
                 if (centerFrame / 8 < count)
                 {
@@ -269,10 +268,6 @@ public partial class ReflectingPool(CustomNode? owner) : PlayerStructure(owner)
             }
         }
     }
-
-    // ReflectingPool.pas:97 compares heap pointers. Keeping 0 with SortStable preserves deterministic
-    // list order (docs/specs/deviations.md section 81).
-    internal static int ComparePools(object? leftPool, object? rightPool) => 0;
 
     public new class Resource : PlayerStructureResource
     {

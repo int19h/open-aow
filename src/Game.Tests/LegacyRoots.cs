@@ -99,10 +99,12 @@ internal static class LegacyRoots
         typeof(CityRegistrar),
         typeof(FireControl),
         typeof(Canvas),
-        // Untyped DelphiList until issue 150 gave every list its element type.
-        typeof(DelphiList<>),
-        // A DelphiList until issue 158 typed the node's child slots.
-        typeof(EngineObjectList),
+        // List owners that used to inherit the legacy list root.
+        typeof(SampleList),
+        typeof(SoundSystemList),
+        typeof(CombatPredictorUnitList),
+        typeof(ImageFileClassList),
+        typeof(ImageSequenceList),
         typeof(Filer),
         typeof(GDConnection),
         typeof(GDFile),

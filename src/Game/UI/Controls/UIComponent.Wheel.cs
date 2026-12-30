@@ -74,7 +74,7 @@ public partial class UIComponent
     private WheelLink Link() => s_wheelLinks.GetOrAdd(this, create: static () => new WheelLink());
 
     // No slot of the child list is empty.
-    protected UIComponent? TopWheelChild(int x, int y) => Children.Reverse().FirstOrDefault(item => item!.WantsMouseWheel && item.ContainsPoint(x, y));
+    protected UIComponent? TopWheelChild(int x, int y) => Enumerable.Reverse(Children).FirstOrDefault(item => item.WantsMouseWheel && item.ContainsPoint(x, y));
 
     // The named bar wins. A hidden named bar does not fall through to another bar. With no named
     // bar, exactly one visible enabled vertical scroll bar among the direct children is used.

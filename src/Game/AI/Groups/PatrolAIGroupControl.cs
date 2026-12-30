@@ -212,7 +212,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
         settings.SelectedUnits = SelectedUnits;
         settings.MovePointTable = MovePointTable;
         Engine.StrategicMap.MoveControl.ProcessMove(settings);
-        DelphiList<MapField> fields = settings.ProcessedMapFields;
+        List<MapField> fields = settings.ProcessedMapFields;
         for (int i = 0; i < HexDirectionSlotCount; i++)
         {
             lists[i] = [];
@@ -228,7 +228,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             if ((i & 0b0011) == 0b0011)
             {
                 // The index is below the count, and the move control lists only fields.
-                mapField = fields.List[i]!;
+                mapField = fields[i];
                 heading = HexGeometry.DeltaHexToHexDirection(x, y, mapField.HexX, mapField.HexY);
                 int movePoints = settings.GetMovePoints(mapField.HexX, mapField.HexY, mapField.HexLevel);
                 lists[heading].Add(new PatrolField(mapField, MovePoints: movePoints));

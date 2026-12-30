@@ -85,7 +85,7 @@ public sealed class PortReview578Tests
 
             Resource cityResource = new(pack.MapObjectResourceList) { Holder = EngineFixture.Engine, ResourceId = 1 };
             cityResource.ImageSequenceList = new ImageSequenceList(null, imageLibrary: cityResource.ImageLibrary);
-            _ = cityResource.ImageSequenceList.Add(new ImageSequence(cityResource.ImageSequenceList));
+            cityResource.ImageSequenceList.Add(new ImageSequence(cityResource.ImageSequenceList));
             cityResource.AttachToEngineAfterChildren(EngineFixture.Engine);
             using City sourceCity = new(null!, holder: EngineFixture.Engine)
             {
@@ -550,7 +550,7 @@ public sealed class PortReview578Tests
         using IDisposable packScope = EngineFixture.UsePack(pack);
         _ = new UnitGraphicsResource(pack.UnitGraphicsResources) { Holder = EngineFixture.Engine };
         Ability healingAbility = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.Healing);
-        _ = healingAbility.ImageSequences.Add(new ImageSequence(healingAbility.ImageSequences));
+        healingAbility.ImageSequences.Add(new ImageSequence(healingAbility.ImageSequences));
         pack.AbilityControl.RegisterAbility(healingAbility);
         Spell healingShowersSpell = new(null, holder: EngineFixture.Engine, spellId: SpellId.HealingShowers);
         pack.SpellControl.RegisterSpell(healingShowersSpell);

@@ -14,8 +14,6 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 
-using Aow.Rtl;
-
 using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.Session;
@@ -220,7 +218,7 @@ public sealed class CampaignTransferSettings : EngineObject
     {
         Span<int> levelCounts = stackalloc int[4];
         Units.Clear();
-        DelphiList<Troop> candidates = [];
+        List<Troop> candidates = [];
         int maxUnits = 10;
         levelCounts[1 - 1] = 8;
         levelCounts[2 - 1] = 4;
@@ -238,7 +236,7 @@ public sealed class CampaignTransferSettings : EngineObject
                     Troop? troop = units[i];
                     if (troop.UnitLevel == level && Units.IndexOf(troop) == -1)
                     {
-                        _ = candidates.Add(troop);
+                        candidates.Add(troop);
                     }
                 }
 
@@ -249,7 +247,7 @@ public sealed class CampaignTransferSettings : EngineObject
                     int index = Engine.Random.Next(candidates.Count);
                     Troop abstractUnit = candidates[index]!;
                     _ = Units.AddUnit(abstractUnit);
-                    candidates.Delete(index);
+                    candidates.RemoveAt(index);
                 }
             }
         }

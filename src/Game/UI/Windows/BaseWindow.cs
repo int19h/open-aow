@@ -78,7 +78,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                if (child!.Valid && child.Visible && rectangle.Right >= child.WinLeft && child.WinLeft + child.WinWidth >= rectangle.Left && rectangle.Bottom >= child.WinTop && child.WinTop + child.WinHeight >= rectangle.Top && child != sender)
+                if (child.Valid && child.Visible && rectangle.Right >= child.WinLeft && child.WinLeft + child.WinWidth >= rectangle.Left && rectangle.Bottom >= child.WinTop && child.WinTop + child.WinHeight >= rectangle.Top && child != sender)
                 {
                     if (child is BaseWindow)
                     {
@@ -275,7 +275,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                             {
                                 child = Children[childIndex];
                                 // No slot of the child list is empty.
-                                if (child!.Valid && child.Visible && (!IsDrawn || !child.IsDrawn))
+                                if (child.Valid && child.Visible && (!IsDrawn || !child.IsDrawn))
                                 {
                                     if (!IsDrawn && child is BaseWindow)
                                     {
@@ -376,21 +376,21 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                         for (int i = 0, last = Children.Count - 1; i <= last; i++)
                         {
                             child = Children[i];
-                            if (!IsDrawn || !child!.IsDrawn || child is BaseWindow)
+                            if (!IsDrawn || !child.IsDrawn || child is BaseWindow)
                             {
                                 try
                                 {
-                                    child!.Draw(lockedSurface);
+                                    child.Draw(lockedSurface);
                                 }
                                 catch (Exception error)
                                 {
-                                    if (!DrawFault.Record(error, itemKind: child!.GetType().Name))
+                                    if (!DrawFault.Record(error, itemKind: child.GetType().Name))
                                     {
                                         throw;
                                     }
                                 }
 
-                                child!.IsDrawn = true;
+                                child.IsDrawn = true;
                             }
                         }
 
@@ -508,7 +508,7 @@ public class BaseWindow(Component? owner) : WindowControl(owner)
                 {
                     UIComponent? child = Children[i];
                     // No slot of the child list is empty.
-                    if (child!.Valid && child.Visible && (!IsDrawn || !child.IsDrawn))
+                    if (child.Valid && child.Visible && (!IsDrawn || !child.IsDrawn))
                     {
                         child.Draw(lockedSurface);
                         child.IsDrawn = true;

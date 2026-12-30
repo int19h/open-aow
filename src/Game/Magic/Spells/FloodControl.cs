@@ -151,7 +151,7 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
         }
 
         MapObjectResourceList resources = Engine.GamePack.MapObjectResourceList;
-        DelphiList<MapObjectResource> candidates = [];
+        List<MapObjectResource> candidates = [];
         for (int y = 1, last = mapLevel.Height - 1; y <= last; y++)
         {
             index = ((Width * y) + 1) * 2;
@@ -173,14 +173,14 @@ public sealed class FloodControl(CustomNode? owner) : EngineObject(owner)
                             MapObjectResource resource = resourceRow.Entry;
                             if (resource.EngineClass.ClassId == World.Hexes.TerrainMapObjectResource.ClassId && resource.TerrainList.UsedTerrain() == 1 && resource.TerrainList.Terrain[0] is { IsCovered: true } terrainCell && terrainCell.ToOriginal() == mapField.TerrainNumber && overlay == resource.TerrainList.Overlay[0].ToOriginal())
                             {
-                                _ = candidates.Add(resource);
+                                candidates.Add(resource);
                             }
                         }
 
                         if (candidates.Count != 0)
                         {
                             // The index is below the count, and the list holds no empty slot.
-                            _ = candidates[Engine.StrategicMap.Random(candidates.Count)]!.PlaceResourceUser(Engine.StrategicMap, x.TruncateToSByte(), y.TruncateToSByte(), 0);
+                            _ = candidates[Engine.StrategicMap.Random(candidates.Count)].PlaceResourceUser(Engine.StrategicMap, x.TruncateToSByte(), y.TruncateToSByte(), 0);
                         }
                     }
                 }

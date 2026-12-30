@@ -120,7 +120,7 @@ public sealed class ContentMissTests
         TextControl control = new(null);
         try
         {
-            _ = Assert.Throws<IndexOutOfRangeException>(() => _ = control[4]);
+            Assert.Null(control[4]);
             Assert.Empty(Warnings(logs));
         }
         finally

@@ -13,6 +13,8 @@ namespace Aow.Engine.Collections;
 /// </summary>
 public static class DelphiListOperations
 {
+    public static Action<IReadOnlyList<EngineObject?>, Delegate>? TraceSort { get; set; }
+
     /// <summary>
     /// The index <c>RandomChanceItemB</c> returns. An empty list returns -1. A non-positive
     /// <c>weight(item) + bonus</c> adds nothing. The positive total is a checked sum. A non-empty
@@ -78,6 +80,48 @@ public static class DelphiListOperations
 
         QuickSort(CollectionsMarshal.AsSpan(items), first: 0, last: items.Count - 1, compare: compare);
     }
+
+    public static void SortStable<T>(this List<T> items, Comparison<T> compare)
+    {
+        for (int index = 1; index < items.Count; index++)
+        {
+            T item = items[index];
+            int position = index - 1;
+            while (position >= 0 && compare(items[position], item) > 0)
+            {
+                items[position + 1] = items[position];
+                position--;
+            }
+
+            items[position + 1] = item;
+        }
+    }
+
+    public static int RemoveReference<T>(this List<T> items, T item)
+    {
+        int index = items.FindIndex(candidate => ReferenceEquals(candidate, item));
+        if (index >= 0)
+        {
+            items.RemoveAt(index);
+        }
+
+        return index;
+    }
+
+    public static void Move<T>(this List<T> items, int current, int target)
+    {
+        if (current == target)
+        {
+            return;
+        }
+
+        T item = items[current];
+        items.RemoveAt(current);
+        items.Insert(target, item);
+    }
+
+    public static void Exchange<T>(this List<T> items, int first, int second)
+        => (items[first], items[second]) = (items[second], items[first]);
 
     /// <summary>
     /// Sorts by <paramref name="key"/> ascending. Under <see cref="GateSwitches.EmulateOriginalBugs"/>

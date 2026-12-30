@@ -135,9 +135,9 @@ public sealed class EngineLeafConstructionTests
     {
         object value = kind switch
         {
-            3 => new EngineObjectList(),
+            3 => new List<EngineObject?>(),
             4 => new PropertyTable(),
-            8 => new EngineObjectClassList(),
+            8 => new List<EngineClass>(),
             _ => new EngineObjectEditorList()
         };
         try
@@ -154,10 +154,10 @@ public sealed class EngineLeafConstructionTests
                 case EngineObjectEditorList editors:
                     Assert.Equal(0, editors.Count);
                     break;
-                case EngineObjectList children:
-                    Assert.Empty(children); Assert.Equal(0, children.Capacity); Assert.Empty(children.List);
+                case List<EngineObject?> children:
+                    Assert.Empty(children); Assert.Equal(0, children.Capacity);
                     break;
-                case EngineObjectClassList list:
+                case List<EngineClass> list:
                     Assert.Empty(list); Assert.Equal(0, list.Capacity);
                     break;
                 default: Assert.Fail("Missing helper assertion"); break;

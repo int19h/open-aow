@@ -38,12 +38,12 @@ public partial class ArmyHexSprite
                 }
 
                 sequence = (Status & 0b1000) == 0
-                    ? Direction == 0 ? UnitGraphicsResource.Sequences.List[9] : UnitGraphicsResource.Sequences.List[Direction + 5]
-                    : Direction == 0 ? UnitGraphicsResource.Sequences.List[3] : UnitGraphicsResource.Sequences.List[Direction - 1];
+                    ? Direction == 0 ? UnitGraphicsResource.Sequences.ItemOrNull(9) : UnitGraphicsResource.Sequences.ItemOrNull(Direction + 5)
+                    : Direction == 0 ? UnitGraphicsResource.Sequences.ItemOrNull(3) : UnitGraphicsResource.Sequences.ItemOrNull(Direction - 1);
             }
             else
             {
-                sequence = Direction == 0 ? UnitGraphicsResource.Sequences.List[3] : UnitGraphicsResource.Sequences.List[Direction - 1];
+                sequence = Direction == 0 ? UnitGraphicsResource.Sequences.ItemOrNull(3) : UnitGraphicsResource.Sequences.ItemOrNull(Direction - 1);
             }
 
             int frame;
@@ -211,7 +211,7 @@ public partial class ArmyHexSprite
     {
         if (MoveStep is not null && (Status & 0b1000) == 0)
         {
-            ImageSequence? sequence = Direction == 0 ? UnitGraphicsResource.Sequences.List[9] : UnitGraphicsResource.Sequences.List[Direction + 5];
+            ImageSequence? sequence = Direction == 0 ? UnitGraphicsResource.Sequences[9] : UnitGraphicsResource.Sequences[Direction + 5];
 
             if (sequence is not null)
             {

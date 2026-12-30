@@ -12,13 +12,13 @@
         "Type": "Aow.Game.GameEngine"
       },
       "Engine.ClassTable": {
-        "Type": "System.Collections.Generic.Dictionary`2[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.Dictionary\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.ControlNode": {
         "Type": "Aow.Engine.Nodes.ControlStyleNode"
       },
       "Engine.ControlNode._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.Dictionary": {
         "Type": "Aow.Rtl.Localize.IvBinaryDictionary"
@@ -33,10 +33,10 @@
         "Type": "Aow.Game.Net.EmailGameList"
       },
       "Engine.EmailGames._games._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.EngineClasses": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack": {
         "Type": "Aow.Game.World.Map.GamePack"
@@ -45,7 +45,7 @@
         "Type": "Aow.Game.Magic.Abilities.AbilityControl"
       },
       "Engine.GamePack.AbilityControl.Abilities": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[106]": {
         "Type": "Aow.Game.Magic.Abilities.PossessAbility"
@@ -60,7 +60,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[106].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[107]": {
         "Type": "Aow.Game.Magic.Abilities.PossessedAbility"
@@ -75,7 +75,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[107].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[111]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -90,7 +90,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[111].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[112]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -105,7 +105,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[112].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[113]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -120,7 +120,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[113].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[114]": {
         "Type": "Aow.Game.Magic.Abilities.RoundAttackAbility"
@@ -135,7 +135,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[114].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[115]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -150,7 +150,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[115].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[116]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -165,7 +165,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[116].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[117]": {
         "Type": "Aow.Game.Magic.Abilities.WallCrushingAbility"
@@ -180,7 +180,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[117].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[118]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -195,7 +195,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[118].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[119]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -210,7 +210,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[119].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[120]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -225,7 +225,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[120].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[121]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -240,7 +240,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[121].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[122]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -255,7 +255,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[122].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[123]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -270,7 +270,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[123].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[124]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -285,7 +285,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[124].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[125]": {
         "Type": "Aow.Game.Magic.Abilities.ConstructAbility"
@@ -294,7 +294,7 @@
         "Type": "Aow.Game.World.Structures.ConstructionControlList"
       },
       "Engine.GamePack.AbilityControl.Abilities[125].ConstructionControls._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[125].ConstructionControls._children[0]": {
         "Type": "Aow.Game.World.Structures.RebuildConstructionControl"
@@ -312,7 +312,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[125].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[148]": {
         "Type": "Aow.Game.Magic.Abilities.CharmAbility"
@@ -327,7 +327,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[148].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[149]": {
         "Type": "Aow.Game.Magic.Abilities.CharmedAbility"
@@ -342,7 +342,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[149].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[14]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -360,19 +360,19 @@
         "Type": "Aow.Game.Draw.Images.ImageLibraryManagerList"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].ImageSequences.ImageLibraryManager.DiskList.HashTable": {
-        "Type": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Game.Draw.Images.ImageLibraryManagerObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Game.Draw.Images.ImageLibraryManagerObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].ImageSequences.ImageLibraryManager.OwnedList": {
         "Type": "Aow.Game.Draw.Images.ImageLibraryManagerList"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].ImageSequences.ImageLibraryManager.OwnedList.HashTable": {
-        "Type": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Game.Draw.Images.ImageLibraryManagerObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Game.Draw.Images.ImageLibraryManagerObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].SfxLibrary": {
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[150]": {
         "Type": "Aow.Game.Magic.Abilities.DominatedAbility"
@@ -387,7 +387,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[150].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[15]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -402,7 +402,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[15].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[16]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -417,7 +417,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[16].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[17]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -432,7 +432,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[17].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[18]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -447,7 +447,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[18].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[19]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -462,7 +462,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[19].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[20]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -477,7 +477,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[20].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[21]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeAbility"
@@ -495,7 +495,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[21].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[22]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -510,7 +510,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[22].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[24]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -525,7 +525,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[24].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[25]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -540,7 +540,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[25].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[27]": {
         "Type": "Aow.Game.Magic.Abilities.WebAbility"
@@ -555,7 +555,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[27].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[28]": {
         "Type": "Aow.Game.Magic.Abilities.DominateAbility"
@@ -570,7 +570,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[28].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[29]": {
         "Type": "Aow.Game.Magic.Abilities.SeduceAbility"
@@ -585,7 +585,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[29].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[30]": {
         "Type": "Aow.Game.Magic.Abilities.FlameThrowingAbility"
@@ -600,7 +600,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[30].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[31]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -615,7 +615,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[31].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[35]": {
         "Type": "Aow.Game.Magic.Abilities.InvokeDeathAbility"
@@ -630,7 +630,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[35].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[38]": {
         "Type": "Aow.Game.Magic.Abilities.TurnUndeadAbility"
@@ -645,7 +645,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[38].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[40]": {
         "Type": "Aow.Game.Magic.Abilities.EntangleAbility"
@@ -660,7 +660,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[40].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[44]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -675,7 +675,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[44].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[45]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -690,7 +690,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[45].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[46]": {
         "Type": "Aow.Game.Magic.Abilities.LeadershipAbility"
@@ -702,13 +702,13 @@
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
       },
       "Engine.GamePack.AbilityControl.Abilities[46].LevelCosts": {
-        "Type": "System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[46].SfxLibrary": {
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[46].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[47]": {
         "Type": "Aow.Game.Magic.Abilities.HealingAbility"
@@ -723,7 +723,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[47].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[48]": {
         "Type": "Aow.Game.Magic.Abilities.SeducedAbility"
@@ -738,7 +738,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[48].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[50]": {
         "Type": "Aow.Game.Magic.Abilities.TransportAbility"
@@ -750,13 +750,13 @@
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
       },
       "Engine.GamePack.AbilityControl.Abilities[50].LevelCosts": {
-        "Type": "System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[50].SfxLibrary": {
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[50].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[52]": {
         "Type": "Aow.Game.Magic.Abilities.SpellCastingAbility"
@@ -768,13 +768,13 @@
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
       },
       "Engine.GamePack.AbilityControl.Abilities[52].LevelCosts": {
-        "Type": "System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[52].SfxLibrary": {
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[52].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[55]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -789,7 +789,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[55].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[57]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -804,7 +804,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[57].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[58]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -819,7 +819,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[58].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[60]": {
         "Type": "Aow.Game.Magic.Abilities.DispelMagicAbility"
@@ -834,7 +834,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[60].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[61]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -849,7 +849,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[61].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[62]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -864,7 +864,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[62].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[65]": {
         "Type": "Aow.Game.Magic.Abilities.SelfDestructAbility"
@@ -879,7 +879,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[65].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[86]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -894,7 +894,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[86].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[87]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -909,7 +909,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[87].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[88]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -924,7 +924,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[88].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[89]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -939,7 +939,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[89].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[90]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -954,25 +954,25 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[90].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.CombatHexes": {
         "Type": "Aow.Game.World.Map.HexControl"
       },
       "Engine.GamePack.CombatHexes.Resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Rtl.DelphiList`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], Aow.Rtl, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.CombatResources": {
         "Type": "Aow.Game.World.MapObjectResourceList"
       },
       "Engine.GamePack.CombatResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.CombatRoads": {
         "Type": "Aow.Game.World.Map.RoadControl"
       },
       "Engine.GamePack.CombatRoads.Resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Rtl.DelphiList`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], Aow.Rtl, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.DecorationTypes": {
         "Type": "Aow.Rtl.DelphiStringList"
@@ -981,13 +981,13 @@
         "Type": "Aow.Game.Units.FaceResourceList"
       },
       "Engine.GamePack.FaceResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.FireControl": {
         "Type": "Aow.Game.World.Terrain.FireControl"
       },
       "Engine.GamePack.FireControl._resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Game.World.Terrain.Fire+Resource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.World.Terrain.Fire+Resource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.FlagControl": {
         "Type": "Aow.Game.World.FlagControl"
@@ -996,7 +996,7 @@
         "Type": "Aow.Game.Session.RaceResourceList"
       },
       "Engine.GamePack.FlagControl._raceResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.HeroLibraries": {
         "Type": "Aow.Game.Units.HeroLibraryManager"
@@ -1005,25 +1005,25 @@
         "Type": "Aow.Game.Units.HeroLibrary"
       },
       "Engine.GamePack.HeroLibraries.SystemLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.HeroLibraries._libraries": {
         "Type": "Aow.Engine.Nodes.OwningNode"
       },
       "Engine.GamePack.HeroLibraries._libraries._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.HeroResources": {
         "Type": "Aow.Game.Units.HeroResourceList"
       },
       "Engine.GamePack.HeroResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.HexControl": {
         "Type": "Aow.Game.World.Map.HexControl"
       },
       "Engine.GamePack.HexControl.Resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Rtl.DelphiList`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], Aow.Rtl, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.ImageSequences": {
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
@@ -1032,7 +1032,7 @@
         "Type": "Aow.Game.Units.ItemGFXList"
       },
       "Engine.GamePack.ItemGraphicsResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.ItemLibraries": {
         "Type": "Aow.Game.Units.ItemLibraryManager"
@@ -1041,19 +1041,19 @@
         "Type": "Aow.Engine.Nodes.OwningNode"
       },
       "Engine.GamePack.ItemLibraries.Libraries._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.ItemLibraries.SystemLibrary": {
         "Type": "Aow.Game.Units.ItemLibrary"
       },
       "Engine.GamePack.ItemLibraries.SystemLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.MapObjectResourceList": {
         "Type": "Aow.Game.World.MapObjectResourceList"
       },
       "Engine.GamePack.MapObjectResourceList._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.OverlayTypes": {
         "Type": "Aow.Rtl.DelphiStringList"
@@ -1062,7 +1062,7 @@
         "Type": "Aow.Game.World.PadControl"
       },
       "Engine.GamePack.PadControl.PadResources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.PluginControl": {
         "Type": "Aow.Engine.PluginControl"
@@ -1080,7 +1080,7 @@
         "Type": "Aow.Game.World.Map.RoadControl"
       },
       "Engine.GamePack.RoadControl.Resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Rtl.DelphiList`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], Aow.Rtl, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.SfxManager": {
         "Type": "Aow.Game.Audio.SfxManager"
@@ -1092,7 +1092,7 @@
         "Type": "Aow.Game.Magic.Spells.SpellControl"
       },
       "Engine.GamePack.SpellControl.RegisteredSpells": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Game.Magic.Spells.Spell, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Magic.Spells.Spell, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.TerrainTypes": {
         "Type": "Aow.Rtl.DelphiStringList"
@@ -1101,28 +1101,205 @@
         "Type": "Aow.Game.World.Map.TextControl"
       },
       "Engine.GamePack.TextControl._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.UnitGraphicsResources": {
         "Type": "Aow.Game.Units.UnitGFXResourceList"
       },
       "Engine.GamePack.UnitGraphicsResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.UnitResources": {
         "Type": "Aow.Game.Units.UnitResourceList"
       },
       "Engine.GamePack.UnitResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.Registry": {
         "Type": "Aow.Game.GameSettings"
       },
       "Engine._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[106].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[107].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[111].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[112].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[113].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[114].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[115].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[116].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[117].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[118].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[119].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[120].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[121].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[122].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[123].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[124].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[125].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[148].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[149].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[14].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[150].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[15].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[16].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[17].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[18].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[19].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[20].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[21].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[22].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[24].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[25].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[27].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[28].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[29].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[30].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[31].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[35].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[38].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[40].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[44].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[45].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[46].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[47].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[48].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[50].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[52].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[55].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[57].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[58].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[60].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[61].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[62].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[65].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[86].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[87].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[88].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[89].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[90].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       }
     },
     "DestroyExceptionFrames": null,
@@ -75695,13 +75872,13 @@
         "Type": "Aow.Game.GameEngine"
       },
       "Engine.ClassTable": {
-        "Type": "System.Collections.Generic.Dictionary`2[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.Dictionary\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.ControlNode": {
         "Type": "Aow.Engine.Nodes.ControlStyleNode"
       },
       "Engine.ControlNode._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.Dictionary": {
         "Type": "Aow.Rtl.Localize.IvBinaryDictionary"
@@ -75716,10 +75893,10 @@
         "Type": "Aow.Game.Net.EmailGameList"
       },
       "Engine.EmailGames._games._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.EngineClasses": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack": {
         "Type": "Aow.Game.World.Map.GamePack"
@@ -75728,7 +75905,7 @@
         "Type": "Aow.Game.Magic.Abilities.AbilityControl"
       },
       "Engine.GamePack.AbilityControl.Abilities": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Magic.Abilities.Ability, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[106]": {
         "Type": "Aow.Game.Magic.Abilities.PossessAbility"
@@ -75743,7 +75920,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[106].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[107]": {
         "Type": "Aow.Game.Magic.Abilities.PossessedAbility"
@@ -75758,7 +75935,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[107].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[111]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -75773,7 +75950,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[111].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[112]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -75788,7 +75965,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[112].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[113]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -75803,7 +75980,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[113].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[114]": {
         "Type": "Aow.Game.Magic.Abilities.RoundAttackAbility"
@@ -75818,7 +75995,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[114].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[115]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -75833,7 +76010,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[115].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[116]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -75848,7 +76025,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[116].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[117]": {
         "Type": "Aow.Game.Magic.Abilities.WallCrushingAbility"
@@ -75863,7 +76040,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[117].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[118]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -75878,7 +76055,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[118].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[119]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -75893,7 +76070,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[119].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[120]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -75908,7 +76085,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[120].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[121]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -75923,7 +76100,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[121].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[122]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -75938,7 +76115,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[122].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[123]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -75953,7 +76130,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[123].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[124]": {
         "Type": "Aow.Game.Magic.Abilities.BoltsAbility"
@@ -75968,7 +76145,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[124].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[125]": {
         "Type": "Aow.Game.Magic.Abilities.ConstructAbility"
@@ -75977,7 +76154,7 @@
         "Type": "Aow.Game.World.Structures.ConstructionControlList"
       },
       "Engine.GamePack.AbilityControl.Abilities[125].ConstructionControls._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[125].ConstructionControls._children[0]": {
         "Type": "Aow.Game.World.Structures.RebuildConstructionControl"
@@ -75995,7 +76172,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[125].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[148]": {
         "Type": "Aow.Game.Magic.Abilities.CharmAbility"
@@ -76010,7 +76187,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[148].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[149]": {
         "Type": "Aow.Game.Magic.Abilities.CharmedAbility"
@@ -76025,7 +76202,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[149].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[14]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -76043,19 +76220,19 @@
         "Type": "Aow.Game.Draw.Images.ImageLibraryManagerList"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].ImageSequences.ImageLibraryManager.DiskList.HashTable": {
-        "Type": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Game.Draw.Images.ImageLibraryManagerObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Game.Draw.Images.ImageLibraryManagerObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].ImageSequences.ImageLibraryManager.OwnedList": {
         "Type": "Aow.Game.Draw.Images.ImageLibraryManagerList"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].ImageSequences.ImageLibraryManager.OwnedList.HashTable": {
-        "Type": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Game.Draw.Images.ImageLibraryManagerObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.Dictionary\u00602[[System.String, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Game.Draw.Images.ImageLibraryManagerObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].SfxLibrary": {
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[14].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[150]": {
         "Type": "Aow.Game.Magic.Abilities.DominatedAbility"
@@ -76070,7 +76247,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[150].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[15]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -76085,7 +76262,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[15].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[16]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -76100,7 +76277,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[16].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[17]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -76115,7 +76292,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[17].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[18]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -76130,7 +76307,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[18].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[19]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -76145,7 +76322,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[19].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[20]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeEnhancementAbility"
@@ -76160,7 +76337,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[20].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[21]": {
         "Type": "Aow.Game.Magic.Abilities.StrikeAbility"
@@ -76178,7 +76355,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[21].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[22]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76193,7 +76370,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[22].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[24]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76208,7 +76385,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[24].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[25]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76223,7 +76400,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[25].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[27]": {
         "Type": "Aow.Game.Magic.Abilities.WebAbility"
@@ -76238,7 +76415,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[27].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[28]": {
         "Type": "Aow.Game.Magic.Abilities.DominateAbility"
@@ -76253,7 +76430,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[28].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[29]": {
         "Type": "Aow.Game.Magic.Abilities.SeduceAbility"
@@ -76268,7 +76445,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[29].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[30]": {
         "Type": "Aow.Game.Magic.Abilities.FlameThrowingAbility"
@@ -76283,7 +76460,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[30].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[31]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76298,7 +76475,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[31].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[35]": {
         "Type": "Aow.Game.Magic.Abilities.InvokeDeathAbility"
@@ -76313,7 +76490,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[35].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[38]": {
         "Type": "Aow.Game.Magic.Abilities.TurnUndeadAbility"
@@ -76328,7 +76505,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[38].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[40]": {
         "Type": "Aow.Game.Magic.Abilities.EntangleAbility"
@@ -76343,7 +76520,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[40].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[44]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76358,7 +76535,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[44].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[45]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76373,7 +76550,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[45].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[46]": {
         "Type": "Aow.Game.Magic.Abilities.LeadershipAbility"
@@ -76385,13 +76562,13 @@
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
       },
       "Engine.GamePack.AbilityControl.Abilities[46].LevelCosts": {
-        "Type": "System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[46].SfxLibrary": {
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[46].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[47]": {
         "Type": "Aow.Game.Magic.Abilities.HealingAbility"
@@ -76406,7 +76583,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[47].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[48]": {
         "Type": "Aow.Game.Magic.Abilities.SeducedAbility"
@@ -76421,7 +76598,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[48].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[50]": {
         "Type": "Aow.Game.Magic.Abilities.TransportAbility"
@@ -76433,13 +76610,13 @@
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
       },
       "Engine.GamePack.AbilityControl.Abilities[50].LevelCosts": {
-        "Type": "System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[50].SfxLibrary": {
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[50].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[52]": {
         "Type": "Aow.Game.Magic.Abilities.SpellCastingAbility"
@@ -76451,13 +76628,13 @@
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
       },
       "Engine.GamePack.AbilityControl.Abilities[52].LevelCosts": {
-        "Type": "System.Collections.Generic.List`1[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[52].SfxLibrary": {
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[52].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[55]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76472,7 +76649,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[55].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[57]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76487,7 +76664,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[57].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[58]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76502,7 +76679,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[58].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[60]": {
         "Type": "Aow.Game.Magic.Abilities.DispelMagicAbility"
@@ -76517,7 +76694,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[60].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[61]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76532,7 +76709,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[61].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[62]": {
         "Type": "Aow.Game.Magic.Abilities.RangedAttackAbility"
@@ -76547,7 +76724,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[62].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[65]": {
         "Type": "Aow.Game.Magic.Abilities.SelfDestructAbility"
@@ -76562,7 +76739,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[65].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[86]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -76577,7 +76754,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[86].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[87]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -76592,7 +76769,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[87].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[88]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -76607,7 +76784,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[88].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[89]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -76622,7 +76799,7 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[89].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.AbilityControl.Abilities[90]": {
         "Type": "Aow.Game.Magic.Abilities.BreathAbility"
@@ -76637,25 +76814,25 @@
         "Type": "Aow.Game.Audio.SfxLibrary"
       },
       "Engine.GamePack.AbilityControl.Abilities[90].SfxLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.CombatHexes": {
         "Type": "Aow.Game.World.Map.HexControl"
       },
       "Engine.GamePack.CombatHexes.Resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Rtl.DelphiList`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], Aow.Rtl, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.CombatResources": {
         "Type": "Aow.Game.World.MapObjectResourceList"
       },
       "Engine.GamePack.CombatResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.CombatRoads": {
         "Type": "Aow.Game.World.Map.RoadControl"
       },
       "Engine.GamePack.CombatRoads.Resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Rtl.DelphiList`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], Aow.Rtl, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.DecorationTypes": {
         "Type": "Aow.Rtl.DelphiStringList"
@@ -76664,13 +76841,13 @@
         "Type": "Aow.Game.Units.FaceResourceList"
       },
       "Engine.GamePack.FaceResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.FireControl": {
         "Type": "Aow.Game.World.Terrain.FireControl"
       },
       "Engine.GamePack.FireControl._resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Game.World.Terrain.Fire+Resource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.World.Terrain.Fire+Resource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.FlagControl": {
         "Type": "Aow.Game.World.FlagControl"
@@ -76679,7 +76856,7 @@
         "Type": "Aow.Game.Session.RaceResourceList"
       },
       "Engine.GamePack.FlagControl._raceResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.HeroLibraries": {
         "Type": "Aow.Game.Units.HeroLibraryManager"
@@ -76688,25 +76865,25 @@
         "Type": "Aow.Game.Units.HeroLibrary"
       },
       "Engine.GamePack.HeroLibraries.SystemLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.HeroLibraries._libraries": {
         "Type": "Aow.Engine.Nodes.OwningNode"
       },
       "Engine.GamePack.HeroLibraries._libraries._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.HeroResources": {
         "Type": "Aow.Game.Units.HeroResourceList"
       },
       "Engine.GamePack.HeroResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.HexControl": {
         "Type": "Aow.Game.World.Map.HexControl"
       },
       "Engine.GamePack.HexControl.Resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Rtl.DelphiList`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], Aow.Rtl, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.ImageSequences": {
         "Type": "Aow.Game.Draw.Images.ImageSequenceList"
@@ -76715,7 +76892,7 @@
         "Type": "Aow.Game.Units.ItemGFXList"
       },
       "Engine.GamePack.ItemGraphicsResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.ItemLibraries": {
         "Type": "Aow.Game.Units.ItemLibraryManager"
@@ -76724,19 +76901,19 @@
         "Type": "Aow.Engine.Nodes.OwningNode"
       },
       "Engine.GamePack.ItemLibraries.Libraries._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.ItemLibraries.SystemLibrary": {
         "Type": "Aow.Game.Units.ItemLibrary"
       },
       "Engine.GamePack.ItemLibraries.SystemLibrary._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.MapObjectResourceList": {
         "Type": "Aow.Game.World.MapObjectResourceList"
       },
       "Engine.GamePack.MapObjectResourceList._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.OverlayTypes": {
         "Type": "Aow.Rtl.DelphiStringList"
@@ -76745,7 +76922,7 @@
         "Type": "Aow.Game.World.PadControl"
       },
       "Engine.GamePack.PadControl.PadResources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.PluginControl": {
         "Type": "Aow.Engine.PluginControl"
@@ -76763,7 +76940,7 @@
         "Type": "Aow.Game.World.Map.RoadControl"
       },
       "Engine.GamePack.RoadControl.Resources": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Rtl.DelphiList`1[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], Aow.Rtl, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[System.Collections.Generic.List\u00601[[Aow.Game.World.MapObjectResource, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
       },
       "Engine.GamePack.SfxManager": {
         "Type": "Aow.Game.Audio.SfxManager"
@@ -76775,7 +76952,7 @@
         "Type": "Aow.Game.Magic.Spells.SpellControl"
       },
       "Engine.GamePack.SpellControl.RegisteredSpells": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Game.Magic.Spells.Spell, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Magic.Spells.Spell, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.TerrainTypes": {
         "Type": "Aow.Rtl.DelphiStringList"
@@ -76784,28 +76961,205 @@
         "Type": "Aow.Game.World.Map.TextControl"
       },
       "Engine.GamePack.TextControl._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.UnitGraphicsResources": {
         "Type": "Aow.Game.Units.UnitGFXResourceList"
       },
       "Engine.GamePack.UnitGraphicsResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack.UnitResources": {
         "Type": "Aow.Game.Units.UnitResourceList"
       },
       "Engine.GamePack.UnitResources._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.GamePack._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.Registry": {
         "Type": "Aow.Game.GameSettings"
       },
       "Engine._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[106].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[107].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[111].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[112].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[113].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[114].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[115].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[116].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[117].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[118].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[119].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[120].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[121].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[122].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[123].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[124].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[125].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[148].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[149].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[14].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[150].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[15].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[16].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[17].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[18].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[19].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[20].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[21].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[22].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[24].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[25].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[27].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[28].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[29].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[30].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[31].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[35].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[38].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[40].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[44].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[45].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[46].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[47].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[48].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[50].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[52].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[55].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[57].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[58].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[60].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[61].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[62].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[65].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[86].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[87].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[88].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[89].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.AbilityControl.Abilities[90].ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+      },
+      "Engine.GamePack.ImageSequences._items": {
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Game.Draw.Images.ImageSequence, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       }
     },
     "DestroyExceptionFrames": null,
@@ -76975,22 +77329,22 @@
         "Type": "Aow.Game.GameEngine"
       },
       "Engine.ClassTable": {
-        "Type": "System.Collections.Generic.Dictionary`2[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.Dictionary\u00602[[System.Int32, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.ControlNode": {
         "Type": "Aow.Engine.Nodes.ControlStyleNode"
       },
       "Engine.ControlNode._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine.Editors": {
         "Type": "Aow.Engine.Nodes.EngineObjectEditorList"
       },
       "Engine.EngineClasses": {
-        "Type": "System.Collections.Generic.List`1[[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.EngineClass, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       },
       "Engine._children": {
-        "Type": "Aow.Engine.Nodes.EngineObjectList"
+        "Type": "System.Collections.Generic.List\u00601[[Aow.Engine.Nodes.EngineObject, Aow.Game, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]"
       }
     },
     "DestroyExceptionFrames": null,

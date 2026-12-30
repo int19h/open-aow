@@ -5,7 +5,6 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
-using Aow.Rtl;
 using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.Combat;
@@ -91,7 +90,7 @@ internal static class TacticalTables
 
     internal static ReadOnlySpan<int> WallMaxHitPoints => [7, 13];
 
-    internal static void MakeAbilityPath(CombatSideIndex side, AbilityId? ability, SpellId? spell, int sourceX, int sourceY, int targetX, int targetY, Point3DList path, DelphiList<RangedObstacle> obstacles, GameEngine engine)
+    internal static void MakeAbilityPath(CombatSideIndex side, AbilityId? ability, SpellId? spell, int sourceX, int sourceY, int targetX, int targetY, Point3DList path, List<RangedObstacle> obstacles, GameEngine engine)
     {
         int x;
         int y;
@@ -215,7 +214,7 @@ internal static class TacticalTables
     }
 
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Delphi signature keeps unusedHeight on purpose.")]
-    internal static void MakeRangedPath(CombatSideIndex side, int speed, int arc, int unusedHeight, int sourceX, int sourceY, int targetX, int targetY, int offsetX, int offsetY, bool includeUnits, Point3DList path, DelphiList<RangedObstacle> obstacles, GameEngine engine)
+    internal static void MakeRangedPath(CombatSideIndex side, int speed, int arc, int unusedHeight, int sourceX, int sourceY, int targetX, int targetY, int offsetX, int offsetY, bool includeUnits, Point3DList path, List<RangedObstacle> obstacles, GameEngine engine)
     {
         path.Clear();
         obstacles.Clear();
@@ -401,7 +400,7 @@ internal static class TacticalTables
                             {
                                 PathIndex = pathIndex
                             };
-                            _ = obstacles.Add(obstacle);
+                            obstacles.Add(obstacle);
                             lastX = x;
                             lastY = y;
                             steps = 1;
@@ -409,7 +408,7 @@ internal static class TacticalTables
                         else
                         {
                             // The list is not empty here, and it has no empty slot.
-                            obstacle = obstacles[^1]!;
+                            obstacle = obstacles[^1];
                             if (steps == 2 && obstacle.Chance < chance)
                             {
                                 obstacle.Chance = chance;

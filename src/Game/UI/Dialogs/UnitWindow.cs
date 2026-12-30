@@ -372,10 +372,10 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void T1SortNameClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(AbilityAbilityList);
-        _ = lists.Add(AbilityTypeList);
-        _ = lists.Add(AbilitySourceList);
+        List<ListBox> lists = [];
+        lists.Add(AbilityAbilityList);
+        lists.Add(AbilityTypeList);
+        lists.Add(AbilitySourceList);
         UI.General.SortLists(lists, order: 0);
         AbilityUseButton.Visible = false;
     }
@@ -384,10 +384,10 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void T1SortTypeClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(AbilityTypeList);
-        _ = lists.Add(AbilityAbilityList);
-        _ = lists.Add(AbilitySourceList);
+        List<ListBox> lists = [];
+        lists.Add(AbilityTypeList);
+        lists.Add(AbilityAbilityList);
+        lists.Add(AbilitySourceList);
         UI.General.SortLists(lists, order: 0);
         AbilityUseButton.Visible = false;
     }
@@ -396,10 +396,10 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void T1SortSourceClick(int button)
     {
         UI.General.PlayButtonSound(0);
-        DelphiList<ListBox> lists = [];
-        _ = lists.Add(AbilitySourceList);
-        _ = lists.Add(AbilityAbilityList);
-        _ = lists.Add(AbilityTypeList);
+        List<ListBox> lists = [];
+        lists.Add(AbilitySourceList);
+        lists.Add(AbilityAbilityList);
+        lists.Add(AbilityTypeList);
         UI.General.SortLists(lists, order: 0);
         AbilityUseButton.Visible = false;
     }

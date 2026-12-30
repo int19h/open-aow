@@ -69,7 +69,7 @@ public class Sample : IDisposable
     protected Sample(ConstructionContext context, SampleData sampleData)
     {
         context.Capture(this);
-        _ = AudioHost.SampleList.Add(this);
+        AudioHost.SampleList.Add(this);
         SampleData = sampleData;
     }
 

@@ -109,7 +109,7 @@ public sealed class MapNetSoundFailureTests
             AudioHost.SampleList = [];
             SampleData data = SampleData.Create("reference");
             _ = Assert.Throws<InvalidDataException>(() => new SampleClass("FailingSample", FailingSample.Create).CreateInstance(data));
-            Assert.Empty(AudioHost.SampleList.List.Take(AudioHost.SampleList.Count));
+            Assert.Empty(AudioHost.SampleList);
         }
         finally
         {

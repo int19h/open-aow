@@ -116,7 +116,7 @@ public static class AudioPlayback
             for (int i = AudioHost.SampleList.Count - 1; i >= 0; i--)
             {
                 // The list holds only live samples.
-                AudioHost.SampleList.List[i]!.Update();
+                AudioHost.SampleList[i].Update();
             }
         }
 
@@ -135,7 +135,7 @@ public static class AudioPlayback
     private static Sample CreateSample(SoundSystem soundSystem, string name)
     {
         // The list holds only live samples.
-        SampleData sampleData = AudioHost.SampleList.FirstOrDefault(sample => CompareText(name, b: sample!.SampleData.Name) == 0)?.SampleData
+        SampleData sampleData = AudioHost.SampleList.FirstOrDefault(sample => CompareText(name, b: sample.SampleData.Name) == 0)?.SampleData
             ?? soundSystem.SampleDataClass().CreateInstance(name);
         return soundSystem.SampleClass().CreateInstance(sampleData);
     }

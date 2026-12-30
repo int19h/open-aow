@@ -17,11 +17,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 65,
         "Ability.SfxLibrary": {
@@ -29,11 +28,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Charm",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -90,11 +85,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 49,
         "Ability.SfxLibrary": {
@@ -102,11 +96,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Charm",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -155,11 +145,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 33,
         "Ability.SfxLibrary": {
@@ -167,11 +156,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Charm",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -220,11 +205,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 561,
         "Ability.SfxLibrary": {
@@ -232,11 +216,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Charm",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null
@@ -285,11 +265,10 @@
         },
         "Ability.ImageSequences": {
           "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-          "DelphiList\u00601._count": 0,
-          "DelphiList\u00601._items": [],
           "ImageSequenceList.ImageLibrary": null,
           "ImageSequenceList.ImageLibraryManager": "$image-manager",
-          "ImageSequenceList.Linked": false
+          "ImageSequenceList.Linked": false,
+          "ImageSequenceList._items": []
         },
         "Ability.SelectionTypes": 0,
         "Ability.SfxLibrary": {
@@ -297,11 +276,7 @@
           "EngineObject.ConstructionHolder": null,
           "EngineObject.IsDisposed": false,
           "EngineObject._owner": null,
-          "OwningNode._children": {
-            "$type": "Aow.Engine.Nodes.EngineObjectList",
-            "DelphiList\u00601._count": 0,
-            "DelphiList\u00601._items": []
-          },
+          "OwningNode._children": [],
           "SfxLibrary.ListName": "Charm",
           "SfxLibrary.NameSource": null,
           "SfxLibrary._reportedIds": null

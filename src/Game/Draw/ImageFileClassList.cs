@@ -1,14 +1,15 @@
 // Translated from GFXE.pas.
-using Aow.Rtl;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.Draw;
 
-// { The implementation list of image file classes (TList of TImageFileClass). }
-public sealed class ImageFileClassList : DelphiList<ImageFileClass>
+public sealed class ImageFileClassList
 {
-    // GFXE.pas:949
+    private readonly List<ImageFileClass> _items = [];
+
+    public void Add(ImageFileClass imageClass) => _items.Add(imageClass);
+
     public ImageFileClass? FindClass(string extension)
     {
         if (!IsEmpty(extension) && extension[0] == 46)
@@ -16,7 +17,6 @@ public sealed class ImageFileClassList : DelphiList<ImageFileClass>
             extension = Copy(extension, index: 2, count: extension.Length - 1);
         }
 
-        // Every entry holds a registered class.
-        return this.FirstOrDefault(imageClass => CompareText(imageClass!.Extension, b: extension) == 0);
+        return _items.FirstOrDefault(imageClass => CompareText(imageClass.Extension, b: extension) == 0);
     }
 }

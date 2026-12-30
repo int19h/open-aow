@@ -1534,9 +1534,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:358
     public void UpdateEnchanted()
     {
-        AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         // The type list holds registered abilities only.
-        bool enchanted = list.FindLastIndex(ability => GetAbilityEnabled(ability!.AbilityId)) != -1;
+        bool enchanted = list.FindLastIndex(ability => GetAbilityEnabled(ability.AbilityId)) != -1;
 
         UnitStatus = enchanted
             ? UnitStatus | UnitStatuses.Enchanted
@@ -1548,7 +1548,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         ThrowIfDisposed();
         using OperationPin pin = PinOperation();
-        AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = list.Count - 1; i >= 0; i--)
         {
             Ability? ability = list[i];
@@ -1572,7 +1572,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:403
     public void RegisterEnchantments()
     {
-        AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = list.Count - 1; i >= 0; i--)
         {
             Ability? ability = list[i];
@@ -1589,7 +1589,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
     private void DetachEnchantmentsFromSource()
     {
-        AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = list.Count - 1; i >= 0; i--)
         {
             Ability? ability = list[i];
@@ -1604,7 +1604,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:424
     public void UnregisterEnchantments()
     {
-        AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = list.Count - 1; i >= 0; i--)
         {
             Ability? ability = list[i];
@@ -1637,18 +1637,18 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:463
     public bool CanDispelEnchantment(PlayerId? player)
     {
-        AbilityTypeList list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> list = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         // The type list holds registered abilities only.
-        return list.FindLastIndex(ability => AbilityToEnchantment(ability!.AbilityId) is UnitEnchantment enchantment && PlayerIdExtensions.ToOriginal(player) != enchantment.Source) != -1;
+        return list.FindLastIndex(ability => AbilityToEnchantment(ability.AbilityId) is UnitEnchantment enchantment && PlayerIdExtensions.ToOriginal(player) != enchantment.Source) != -1;
     }
 
     // Unit.PAS:481
     public void ListEnchantments(CustomNode list)
     {
-        AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[4];
+        List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[4];
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
-            UnitEnchantment? enchantment = AbilityToEnchantment(abilities[i]!.AbilityId);
+            UnitEnchantment? enchantment = AbilityToEnchantment(abilities[i].AbilityId);
             if (enchantment is not null)
             {
                 _ = list.AddChild(enchantment);
@@ -1723,10 +1723,10 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         AbilityDamageValues info = default;
         int result = 0;
-        AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+        List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
-            Ability ability = abilities[i]!;
+            Ability ability = abilities[i];
             if (GetAbilityEnabled(ability.AbilityId))
             {
                 info = ability.GetDamageValues(this, defender: target, wallSituation: (WallSituation)mode, damageValues: info);
@@ -2719,12 +2719,12 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
     public void UpdateOffensiveStrength()
     {
-        AbilityTypeList abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
+        List<Ability> abilities = Engine.GamePack.AbilityControl.AbilitiesByType[(int)AbilityType.Combat];
         MaxOffensiveStrength = 0;
         Array.Clear(_offensiveStrength);
         for (int i = abilities.Count - 1; i >= 0; i--)
         {
-            Ability ability = abilities[i]!;
+            Ability ability = abilities[i];
             if (!GetAbilityEnabled(ability.AbilityId))
             {
                 continue;

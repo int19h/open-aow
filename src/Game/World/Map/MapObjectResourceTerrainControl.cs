@@ -20,7 +20,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
         // The attachment to the engine sets the engine and then calls this step.
         for (int i = 0, last = HexSpriteEngine!.GamePack.TerrainTypes.Count - 1; i <= last; i++)
         {
-            DelphiList<MapObjectResource> list = [];
+            List<MapObjectResource> list = [];
             Resources.Add(list);
         }
     }
@@ -46,13 +46,13 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
             return null;
         }
 
-        DelphiList<MapObjectResource> list = Resources[(int)terrain];
+        List<MapObjectResource> list = Resources[(int)terrain];
         int count = list.Count;
         if (count != 0)
         {
             int random = Engine.Random.Next(count);
             // RegisterResource adds no empty entry.
-            MapObjectResource resource = list.List[random]!;
+            MapObjectResource resource = list[random];
             return resource.CreateResourceUser();
         }
         else
@@ -70,7 +70,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
         }
 
         MapObject? result = null;
-        DelphiList<MapObjectResource> list = Resources[(int)terrain];
+        List<MapObjectResource> list = Resources[(int)terrain];
         if (list.Count != 0)
         {
             MapObjectResource? resource = null;
@@ -90,7 +90,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
             if (resource is null)
             {
                 int random = Engine.Random.Next(list.Count);
-                resource = list.List[random];
+                resource = list[random];
                 if (resource is not null)
                 {
                     return resource.PlaceResourceUser(container.Map, x, y, mapLevel);
@@ -147,7 +147,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
             return null;
         }
 
-        DelphiList<MapObjectResource> list = Resources[(int)terrain];
+        List<MapObjectResource> list = Resources[(int)terrain];
         MapObjectResource? result;
         if (list.Count != 0)
         {
@@ -158,7 +158,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
             {
                 int random = generator.Next(list.Count);
                 // RegisterResource adds no empty entry.
-                result = list.List[random]!;
+                result = list[random];
                 if (result.EngineClass.ClassId != classId)
                 {
                     result = null;
@@ -167,7 +167,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
                 attempt += 1;
             }
 
-            result ??= list.Find(classId, match: static (sought, resource) => resource!.EngineClass.ClassId == sought);
+            result ??= list.Find(classId, match: static (sought, resource) => resource.EngineClass.ClassId == sought);
         }
         else
         {
@@ -187,7 +187,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
                 throw new InvalidOperationException("Resource double defined (TMORTerrainControl)");
             }
 
-            _ = Resources[(int)terrain].Add(resource);
+            Resources[(int)terrain].Add(resource);
         }
     }
 
@@ -195,7 +195,7 @@ public class MapObjectResourceTerrainControl(CustomNode? owner) : EngineObject(o
     public int Tries { get; } = 5;
 
     // One list for each terrain type.
-    public List<DelphiList<MapObjectResource>> Resources { get; } = [];
+    public List<List<MapObjectResource>> Resources { get; } = [];
     public Type MapObjectClass { get; init; } = typeof(MapObject);
 
 }

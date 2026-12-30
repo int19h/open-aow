@@ -87,7 +87,7 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
     // UnitHS.PAS:97
     public void Show(int direction, int x, int y, in LockedSurface lockedSurface)
     {
-        ImageSequence? sequence = Sequences.List[direction - 1];
+        ImageSequence? sequence = Sequences.ItemOrNull(direction - 1);
         while (sequence is not null)
         {
             int index = sequence.GetFrameIndex(1, offset: 0);

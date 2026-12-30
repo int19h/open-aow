@@ -11,24 +11,20 @@ public sealed class LinqHandCombatTests
     [Fact]
     public void PredictorUnitSearchKeepsTheLastMatchAndANullSlot()
     {
-        CombatPredictorUnitList empty = [];
-        Assert.Equal(-1, empty.IndexOfCpuId(3));
-        Assert.Equal(-1, empty.IndexOfUnit(null));
+        List<CombatPredictorUnit?> empty = [];
+        Assert.Equal(-1, empty.FindLastIndex(unit => unit!.CpuId == 3));
+        Assert.Equal(-1, empty.FindLastIndex(unit => unit!.Troop is null));
 
         CombatPredictorUnit first = new() { CpuId = 3 };
         CombatPredictorUnit last = new() { CpuId = 3 };
-        CombatPredictorUnitList units = [];
-        _ = units.Add(first);
-        _ = units.Add(null);
-        _ = units.Add(last);
-        Assert.Equal(2, units.IndexOfCpuId(3));
-        Assert.Equal(2, units.IndexOfUnit(null));
-        _ = Assert.Throws<NullReferenceException>(() => units.IndexOfCpuId(1));
+        List<CombatPredictorUnit?> units = [first, null, last];
+        Assert.Equal(2, units.FindLastIndex(unit => unit!.CpuId == 3));
+        Assert.Equal(2, units.FindLastIndex(unit => unit!.Troop is null));
+        _ = Assert.Throws<NullReferenceException>(() => units.FindLastIndex(unit => unit!.CpuId == 1));
 
-        CombatPredictorUnitList hole = [];
-        _ = hole.Add(null);
-        _ = Assert.Throws<NullReferenceException>(() => hole.IndexOfCpuId(3));
-        _ = Assert.Throws<NullReferenceException>(() => hole.IndexOfUnit(null));
+        List<CombatPredictorUnit?> hole = [null];
+        _ = Assert.Throws<NullReferenceException>(() => hole.FindLastIndex(unit => unit!.CpuId == 3));
+        _ = Assert.Throws<NullReferenceException>(() => hole.FindLastIndex(unit => unit!.Troop is null));
     }
 }
 

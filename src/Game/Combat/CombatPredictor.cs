@@ -67,14 +67,14 @@ public sealed class CombatPredictor : IDisposable
     {
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            (_allUnits.List[i] as IDisposable)?.Dispose();
+            (_allUnits[i] as IDisposable)?.Dispose();
         }
 
         _wall = null;
-        _allUnits.Count = 0;
-        _activeUnits.Count = 0;
-        Sides[0].Count = 0;
-        Sides[1].Count = 0;
+        _allUnits.Clear();
+        _activeUnits.Clear();
+        Sides[0].Clear();
+        Sides[1].Clear();
         _superiority = -1;
         _efficiency = -1;
         _nextCpuId = 0;
@@ -94,9 +94,9 @@ public sealed class CombatPredictor : IDisposable
         PruneDepartedUnits();
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            if (_allUnits.List[i]!.Enabled == 0)
+            if (_allUnits[i].Enabled == 0)
             {
-                _allUnits.List[i]!.Enabled = 1;
+                _allUnits[i].Enabled = 1;
                 Invalid = 1;
             }
         }
@@ -121,7 +121,7 @@ public sealed class CombatPredictor : IDisposable
         _round = 0;
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            _allUnits.List[i]!.ResetCombat();
+            _allUnits[i].ResetCombat();
         }
     }
 
@@ -134,7 +134,7 @@ public sealed class CombatPredictor : IDisposable
         {
             for (int i = Sides[1].Count - 1; i >= 0; i--)
             {
-                Sides[1].List[i]!.InvalidateTargets();
+                Sides[1][i].InvalidateTargets();
             }
 
             Sides[0].UnitsChangedFlags[0] = 0;
@@ -144,7 +144,7 @@ public sealed class CombatPredictor : IDisposable
         {
             for (int i = Sides[0].Count - 1; i >= 0; i--)
             {
-                Sides[0].List[i]!.InvalidateTargets();
+                Sides[0][i].InvalidateTargets();
             }
 
             Sides[1].UnitsChangedFlags[0] = 0;
@@ -152,26 +152,26 @@ public sealed class CombatPredictor : IDisposable
 
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            _allUnits.List[i]!.ResetRoundTargets();
+            _allUnits[i].ResetRoundTargets();
         }
 
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            _allUnits.List[i]!.SetupRoundTargets(wallPhase.TruncateToByte());
+            _allUnits[i].SetupRoundTargets(wallPhase.TruncateToByte());
         }
 
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            _allUnits.List[i]!.UpdateRoundTargetPriority();
+            _allUnits[i].UpdateRoundTargetPriority();
         }
 
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            CombatPredictorUnit unit = _allUnits.List[i]!;
+            CombatPredictorUnit unit = _allUnits[i];
             if (unit.Enabled != 0 && unit.RoundTargets.Count != 0)
             {
                 unit.SortRoundTargets();
-                _ = _activeUnits.Add(unit);
+                _activeUnits.Add(unit);
             }
         }
     }
@@ -184,10 +184,10 @@ public sealed class CombatPredictor : IDisposable
         bool result = false;
         for (int i = _activeUnits.Count - 1; i >= 0; i--)
         {
-            unit = _activeUnits.List[i]!;
+            unit = _activeUnits[i];
             if (!unit.ExecuteRound())
             {
-                _activeUnits.Delete(i);
+                _activeUnits.RemoveAt(i);
             }
             else
             {
@@ -197,10 +197,10 @@ public sealed class CombatPredictor : IDisposable
 
         for (int i = _activeUnits.Count - 1; i >= 0; i--)
         {
-            unit = _activeUnits.List[i]!;
+            unit = _activeUnits[i];
             if (unit.HitPoints <= 0)
             {
-                _activeUnits.Delete(i);
+                _activeUnits.RemoveAt(i);
             }
         }
 
@@ -224,7 +224,7 @@ public sealed class CombatPredictor : IDisposable
             int terrain = WallTerrain;
             return _allUnits.FindLastIndex(unit =>
             {
-                if (unit!.Troop is { IsDisposed: true })
+                if (unit.Troop is { IsDisposed: true })
                 {
                     Debug.Assert(false, message: "CombatPredictor timing gate broke: cached troop was disposed before CanPassWall.");
                     return false;
@@ -257,7 +257,7 @@ public sealed class CombatPredictor : IDisposable
         Span<int> hits = stackalloc int[2];
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            CombatPredictorUnit unit = _allUnits.List[i]!;
+            CombatPredictorUnit unit = _allUnits[i];
             unit.FinishCombat();
             if (!unit.Status.Contains(CombatPredictorUnitStatuses.Destroyed))
             {
@@ -342,7 +342,7 @@ public sealed class CombatPredictor : IDisposable
         int unitIndex = _allUnits.IndexOfUnit(troop);
         if (unitIndex != -1)
         {
-            CombatPredictorUnit unit = _allUnits[unitIndex]!;
+            CombatPredictorUnit unit = _allUnits[unitIndex];
             int sideUnitIndex = Sides[unit.Side].IndexOfUnit(troop);
             if (sideUnitIndex != -1)
             {
@@ -351,7 +351,7 @@ public sealed class CombatPredictor : IDisposable
                     _wall = null;
                 }
 
-                Sides[unit.Side].Delete(sideUnitIndex);
+                Sides[unit.Side].RemoveAt(sideUnitIndex);
                 Sides[unit.Side].UnitsChangedFlags[0] = 1;
                 if (!troop.IsDisposed && !troop.IsRetired)
                 {
@@ -366,7 +366,7 @@ public sealed class CombatPredictor : IDisposable
             }
 
             Invalid = 1;
-            _allUnits.Delete(unitIndex);
+            _allUnits.RemoveAt(unitIndex);
             unit.Dispose();
         }
     }
@@ -379,7 +379,7 @@ public sealed class CombatPredictor : IDisposable
         int prunedSides = 0;
         for (int i = _allUnits.Count - 1; i >= 0; i--)
         {
-            CombatPredictorUnit unit = _allUnits[i]!;
+            CombatPredictorUnit unit = _allUnits[i];
             Troop? cachedTroop = unit.Troop;
             if (cachedTroop is { IsDisposed: true } or { IsRetired: true })
             {
@@ -391,7 +391,7 @@ public sealed class CombatPredictor : IDisposable
                         _wall = null;
                     }
 
-                    Sides[unit.Side].Delete(sideIndex);
+                    Sides[unit.Side].RemoveAt(sideIndex);
                     Sides[unit.Side].UnitsChangedFlags[0] = 1;
                 }
 
@@ -399,13 +399,13 @@ public sealed class CombatPredictor : IDisposable
                 // The cached results counted the unit this prune removes.
                 _superiority = -1;
                 _efficiency = -1;
-                _allUnits.Delete(i);
+                _allUnits.RemoveAt(i);
                 // ExecuteCombatRound prunes and then walks _activeUnits. Drop the wrapper here so
                 // that walk does not call a predictor unit this prune just disposed.
                 int activeIndex = _activeUnits.IndexOf(unit);
                 if (activeIndex != -1)
                 {
-                    _activeUnits.Delete(activeIndex);
+                    _activeUnits.RemoveAt(activeIndex);
                 }
 
                 unit.Dispose();
@@ -427,7 +427,7 @@ public sealed class CombatPredictor : IDisposable
                 Sides[side].Reset();
                 for (int i = Sides[side].Count - 1; i >= 0; i--)
                 {
-                    Troop? troop = Sides[side][i]!.Troop;
+                    Troop? troop = Sides[side][i].Troop;
                     if (troop is { IsDisposed: false, IsRetired: false })
                     {
                         foreach (DamageType damageType in damageTypes)
@@ -454,8 +454,8 @@ public sealed class CombatPredictor : IDisposable
         CombatPredictorUnit unit = new();
         unit.Setup(troop, predictor: (CombatPredictor)(object)this, side);
         unit.BehindWall = behindWall;
-        _ = _allUnits.Add(unit);
-        _ = Sides[side].Add(unit);
+        _allUnits.Add(unit);
+        Sides[side].Add(unit);
         Sides[side].UnitsChangedFlags[0] = 1;
         for (int damageTypeOrdinal = (int)DamageType.Fire; damageTypeOrdinal <= (int)DamageType.NonSpecific; damageTypeOrdinal++)
         {
@@ -517,7 +517,7 @@ public sealed class CombatPredictor : IDisposable
         for (int i = Sides[1].Count - 1; i >= 0; i--)
         {
             // A unit has its troop until it leaves the lists.
-            DeleteUnit(Sides[1][i]!.Troop!);
+            DeleteUnit(Sides[1][i].Troop!);
         }
     }
 
@@ -584,7 +584,7 @@ public sealed class CombatPredictor : IDisposable
                 remainingValue = 0;
                 for (int i = Sides[0].Count - 1; i >= 0; i--)
                 {
-                    unit = Sides[0].List[i]!;
+                    unit = Sides[0][i];
                     combatValue = unit.CombatValueTotal;
                     totalValue += combatValue;
                     if (unit.HitPoints > 0)
@@ -603,7 +603,7 @@ public sealed class CombatPredictor : IDisposable
                     remainingValue = 0;
                     for (int i = Sides[1].Count - 1; i >= 0; i--)
                     {
-                        unit = Sides[1].List[i]!;
+                        unit = Sides[1][i];
                         combatValue = unit.CombatValueTotal;
                         totalValue += combatValue;
                         if (unit.HitPoints > 0)
@@ -637,7 +637,7 @@ public sealed class CombatPredictor : IDisposable
                 lost[side] = 0;
                 for (int i = Sides[side].Count - 1; i >= 0; i--)
                 {
-                    CombatPredictorUnit unit = Sides[side].List[i]!;
+                    CombatPredictorUnit unit = Sides[side][i];
                     if (unit.Troop is null || unit.Troop.IsDisposed)
                     {
                         Debug.Assert(unit.Troop is null, message: "CombatPredictor timing gate broke: cached troop was disposed before GetEfficiency.");
@@ -700,7 +700,7 @@ public sealed class CombatPredictor : IDisposable
             int total = 0;
             for (int i = Sides[0].Count - 1; i >= 0; i--)
             {
-                unit = Sides[0].List[i]!;
+                unit = Sides[0][i];
                 int score = unit.IncomingCombatValue != 0 ? unit.CombatValueTotal * 100 / unit.IncomingCombatValue : 9_999;
 
                 total += unit.CombatValueTotal;
@@ -824,7 +824,7 @@ public sealed class CombatPredictor : IDisposable
         {
             for (int i = Sides[0].Count - 1; i >= 0; i--)
             {
-                unit = Sides[0].List[i]!;
+                unit = Sides[0][i];
                 AddLiveUnit(unit.CombatValueTotal == 0 ? useless : required, troop: unit.Troop, caller: nameof(ListRequiredUnits));
             }
         }

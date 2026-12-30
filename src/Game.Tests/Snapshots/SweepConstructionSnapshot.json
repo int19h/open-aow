@@ -4100,11 +4100,7 @@
               ],
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "ItemHexSprite._generateMode": 0,
             "SingleHexSprite._status": 0
@@ -4135,11 +4131,7 @@
               ],
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "ItemHexSprite._generateMode": 0,
             "SingleHexSprite._status": 0
@@ -4597,11 +4589,7 @@
               ],
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "ItemHexSprite._generateMode": 0,
             "SingleHexSprite._status": 0
@@ -4632,11 +4620,7 @@
               ],
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "ItemHexSprite._generateMode": 0,
             "SingleHexSprite._status": 0
@@ -4960,8 +4944,6 @@
             "Spell.CastDuration": 0,
             "Spell.CastImages": {
               "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": [],
               "ImageSequenceList.ImageLibrary": null,
               "ImageSequenceList.ImageLibraryManager": {
                 "$type": "Aow.Game.Draw.Images.ImageLibraryManager",
@@ -5024,18 +5006,15 @@
                 },
                 "ImageLibraryManager.SearchPath": ""
               },
-              "ImageSequenceList.Linked": false
+              "ImageSequenceList.Linked": false,
+              "ImageSequenceList._items": []
             },
             "Spell.CastSounds": {
               "$type": "Aow.Game.Audio.SfxLibrary",
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              },
+              "OwningNode._children": [],
               "SfxLibrary.ListName": "HolyWoods",
               "SfxLibrary.NameSource": null,
               "SfxLibrary._reportedIds": null
@@ -5081,8 +5060,6 @@
             "Spell.CastDuration": 0,
             "Spell.CastImages": {
               "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": [],
               "ImageSequenceList.ImageLibrary": null,
               "ImageSequenceList.ImageLibraryManager": {
                 "$type": "Aow.Game.Draw.Images.ImageLibraryManager",
@@ -5145,18 +5122,15 @@
                 },
                 "ImageLibraryManager.SearchPath": ""
               },
-              "ImageSequenceList.Linked": false
+              "ImageSequenceList.Linked": false,
+              "ImageSequenceList._items": []
             },
             "Spell.CastSounds": {
               "$type": "Aow.Game.Audio.SfxLibrary",
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              },
+              "OwningNode._children": [],
               "SfxLibrary.ListName": "HolyWoods",
               "SfxLibrary.NameSource": null,
               "SfxLibrary._reportedIds": null
@@ -5230,8 +5204,6 @@
             "Spell.CastDuration": 0,
             "Spell.CastImages": {
               "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": [],
               "ImageSequenceList.ImageLibrary": null,
               "ImageSequenceList.ImageLibraryManager": {
                 "$type": "Aow.Game.Draw.Images.ImageLibraryManager",
@@ -5294,18 +5266,15 @@
                 },
                 "ImageLibraryManager.SearchPath": ""
               },
-              "ImageSequenceList.Linked": false
+              "ImageSequenceList.Linked": false,
+              "ImageSequenceList._items": []
             },
             "Spell.CastSounds": {
               "$type": "Aow.Game.Audio.SfxLibrary",
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              },
+              "OwningNode._children": [],
               "SfxLibrary.ListName": "PoisonPlants",
               "SfxLibrary.NameSource": null,
               "SfxLibrary._reportedIds": null
@@ -5351,8 +5320,6 @@
             "Spell.CastDuration": 0,
             "Spell.CastImages": {
               "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": [],
               "ImageSequenceList.ImageLibrary": null,
               "ImageSequenceList.ImageLibraryManager": {
                 "$type": "Aow.Game.Draw.Images.ImageLibraryManager",
@@ -5415,18 +5382,15 @@
                 },
                 "ImageLibraryManager.SearchPath": ""
               },
-              "ImageSequenceList.Linked": false
+              "ImageSequenceList.Linked": false,
+              "ImageSequenceList._items": []
             },
             "Spell.CastSounds": {
               "$type": "Aow.Game.Audio.SfxLibrary",
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              },
+              "OwningNode._children": [],
               "SfxLibrary.ListName": "PoisonPlants",
               "SfxLibrary.NameSource": null,
               "SfxLibrary._reportedIds": null
@@ -5500,8 +5464,6 @@
             "Spell.CastDuration": 0,
             "Spell.CastImages": {
               "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": [],
               "ImageSequenceList.ImageLibrary": null,
               "ImageSequenceList.ImageLibraryManager": {
                 "$type": "Aow.Game.Draw.Images.ImageLibraryManager",
@@ -5564,18 +5526,15 @@
                 },
                 "ImageLibraryManager.SearchPath": ""
               },
-              "ImageSequenceList.Linked": false
+              "ImageSequenceList.Linked": false,
+              "ImageSequenceList._items": []
             },
             "Spell.CastSounds": {
               "$type": "Aow.Game.Audio.SfxLibrary",
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              },
+              "OwningNode._children": [],
               "SfxLibrary.ListName": "RaiseTerrain",
               "SfxLibrary.NameSource": null,
               "SfxLibrary._reportedIds": null
@@ -5621,8 +5580,6 @@
             "Spell.CastDuration": 0,
             "Spell.CastImages": {
               "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": [],
               "ImageSequenceList.ImageLibrary": null,
               "ImageSequenceList.ImageLibraryManager": {
                 "$type": "Aow.Game.Draw.Images.ImageLibraryManager",
@@ -5685,18 +5642,15 @@
                 },
                 "ImageLibraryManager.SearchPath": ""
               },
-              "ImageSequenceList.Linked": false
+              "ImageSequenceList.Linked": false,
+              "ImageSequenceList._items": []
             },
             "Spell.CastSounds": {
               "$type": "Aow.Game.Audio.SfxLibrary",
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              },
+              "OwningNode._children": [],
               "SfxLibrary.ListName": "RaiseTerrain",
               "SfxLibrary.NameSource": null,
               "SfxLibrary._reportedIds": null
@@ -5770,8 +5724,6 @@
             "Spell.CastDuration": 0,
             "Spell.CastImages": {
               "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": [],
               "ImageSequenceList.ImageLibrary": null,
               "ImageSequenceList.ImageLibraryManager": {
                 "$type": "Aow.Game.Draw.Images.ImageLibraryManager",
@@ -5834,18 +5786,15 @@
                 },
                 "ImageLibraryManager.SearchPath": ""
               },
-              "ImageSequenceList.Linked": false
+              "ImageSequenceList.Linked": false,
+              "ImageSequenceList._items": []
             },
             "Spell.CastSounds": {
               "$type": "Aow.Game.Audio.SfxLibrary",
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              },
+              "OwningNode._children": [],
               "SfxLibrary.ListName": "EvilWoods",
               "SfxLibrary.NameSource": null,
               "SfxLibrary._reportedIds": null
@@ -5891,8 +5840,6 @@
             "Spell.CastDuration": 0,
             "Spell.CastImages": {
               "$type": "Aow.Game.Draw.Images.ImageSequenceList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": [],
               "ImageSequenceList.ImageLibrary": null,
               "ImageSequenceList.ImageLibraryManager": {
                 "$type": "Aow.Game.Draw.Images.ImageLibraryManager",
@@ -5955,18 +5902,15 @@
                 },
                 "ImageLibraryManager.SearchPath": ""
               },
-              "ImageSequenceList.Linked": false
+              "ImageSequenceList.Linked": false,
+              "ImageSequenceList._items": []
             },
             "Spell.CastSounds": {
               "$type": "Aow.Game.Audio.SfxLibrary",
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              },
+              "OwningNode._children": [],
               "SfxLibrary.ListName": "EvilWoods",
               "SfxLibrary.NameSource": null,
               "SfxLibrary._reportedIds": null
@@ -13792,11 +13736,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -13821,11 +13761,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -13890,11 +13826,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -13919,11 +13851,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -17861,11 +17789,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -17890,11 +17814,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -17959,11 +17879,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -17988,11 +17904,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -18457,11 +18369,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.City.Production"
               },
               "ProductionControl.Settings": {
@@ -18486,11 +18394,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.City.Production.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0
             },
@@ -18505,11 +18409,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.City.Production.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-              }
+              "OwningNode._children": []
             },
             "City._flagId": 0,
             "EngineObject.ConstructionHolder": null,
@@ -18588,11 +18488,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.City.Production"
               },
               "ProductionControl.Settings": {
@@ -18617,11 +18513,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.City.Production.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0
             },
@@ -18636,11 +18528,7 @@
               "EngineObject.ConstructionHolder": null,
               "EngineObject.IsDisposed": false,
               "EngineObject._owner": null,
-              "OwningNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.City.Production.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-              }
+              "OwningNode._children": []
             },
             "City._flagId": 0,
             "EngineObject.ConstructionHolder": null,
@@ -19068,11 +18956,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -19090,11 +18974,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -19162,11 +19042,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -19184,11 +19060,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -19572,11 +19444,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -19601,11 +19469,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -19670,11 +19534,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -19699,11 +19559,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -20135,11 +19991,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.Dungeon.Prisoners.PrisonersArmy.Items.ObservableNode._children.DelphiList\u00601._items"
-              },
+              "ObservableNode._children": [],
               "PrisonersArmy.Items": {
                 "$type": "Aow.Game.Units.ItemList",
                 "EngineObject.ConstructionHolder": null,
@@ -20148,11 +20000,7 @@
                 "ItemList._changed": null,
                 "ObservableNode.CollectionChanged": null,
                 "ObservableNode.UpdateCount": 0,
-                "ObservableNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                }
+                "ObservableNode._children": []
               }
             },
             "Dungeon._prisonersMode": 2,
@@ -20197,11 +20045,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.Dungeon.Prisoners.PrisonersArmy.Items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -20273,11 +20117,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.Dungeon.Prisoners.PrisonersArmy.Items.ObservableNode._children.DelphiList\u00601._items"
-              },
+              "ObservableNode._children": [],
               "PrisonersArmy.Items": {
                 "$type": "Aow.Game.Units.ItemList",
                 "EngineObject.ConstructionHolder": null,
@@ -20286,11 +20126,7 @@
                 "ItemList._changed": null,
                 "ObservableNode.CollectionChanged": null,
                 "ObservableNode.UpdateCount": 0,
-                "ObservableNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                }
+                "ObservableNode._children": []
               }
             },
             "Dungeon._prisonersMode": 2,
@@ -20335,11 +20171,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.Dungeon.Prisoners.PrisonersArmy.Items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -20730,11 +20562,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -20759,11 +20587,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -20828,11 +20652,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -20857,11 +20677,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -20975,11 +20791,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -21054,11 +20866,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -22151,11 +21959,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -22180,11 +21984,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -22249,11 +22049,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -22278,11 +22074,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -22396,11 +22188,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -22418,11 +22206,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -22490,11 +22274,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -22512,11 +22292,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -23185,11 +22961,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -23214,11 +22986,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -23283,11 +23051,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -23312,11 +23076,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -24505,11 +24265,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -24527,11 +24283,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -24599,11 +24351,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -24621,11 +24369,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -25932,11 +25676,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -25961,11 +25701,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -26030,11 +25766,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -26059,11 +25791,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -26755,11 +26483,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -26777,11 +26501,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -26849,11 +26569,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -26871,11 +26587,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -27944,11 +27656,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -27966,11 +27674,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -28038,11 +27742,7 @@
               "EngineObject._owner": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": "$ref:$.ItemExplorationSite._items.ObservableNode._children.DelphiList\u00601._items"
-              }
+              "ObservableNode._children": []
             },
             "ExplorationSite._defendersMode": 2,
             "ImageLibraryTerrainMapObject.ImageIndex": 0,
@@ -28060,11 +27760,7 @@
               "ItemList._changed": null,
               "ObservableNode.CollectionChanged": null,
               "ObservableNode.UpdateCount": 0,
-              "ObservableNode._children": {
-                "$type": "Aow.Engine.Nodes.EngineObjectList",
-                "DelphiList\u00601._count": 0,
-                "DelphiList\u00601._items": []
-              }
+              "ObservableNode._children": []
             },
             "MapObject.Status": 0,
             "MapObject._resource": null,
@@ -28448,11 +28144,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -28477,11 +28169,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -28546,11 +28234,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -28575,11 +28259,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -30864,11 +30544,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -30893,11 +30569,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"
@@ -30962,11 +30634,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": []
-                },
+                "OwningNode._children": [],
                 "ProductionQueue.ProductionControl": "$ref:$.ProductionPlace.ProductionControl"
               },
               "ProductionControl.Settings": {
@@ -30991,11 +30659,7 @@
                 "EngineObject.ConstructionHolder": null,
                 "EngineObject.IsDisposed": false,
                 "EngineObject._owner": null,
-                "OwningNode._children": {
-                  "$type": "Aow.Engine.Nodes.EngineObjectList",
-                  "DelphiList\u00601._count": 0,
-                  "DelphiList\u00601._items": "$ref:$.ProductionPlace.ProductionControl.ProductionControl.Queue.OwningNode._children.DelphiList\u00601._items"
-                }
+                "OwningNode._children": []
               },
               "ProductionControl.UpdateCount": 0,
               "ProductionPlaceControl.ProductionPlace": "$ref:$"

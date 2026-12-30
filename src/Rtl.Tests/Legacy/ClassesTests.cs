@@ -5,54 +5,6 @@ namespace Aow.Rtl.Tests;
 
 public sealed class ClassesTests
 {
-    private sealed class Identical
-    {
-        public override bool Equals(object? other) => other is Identical;
-        public override int GetHashCode() => 0;
-    }
-
-    [Fact]
-    public void ListPropertiesAndErrorsFollowSource()
-    {
-        // CLASSES.PAS:1435..1619, including pointer identity and Count's zero fill.
-        Identical first = new();
-        Identical equal = new();
-        DelphiList<Identical> list = [];
-        _ = Assert.Throws<ArgumentOutOfRangeException>(list.First);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(list.Last);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list[-1]);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list[0] = first);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Count = -1);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Capacity = -1);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Count = 134_217_728);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Capacity = 134_217_728);
-        _ = list.Add(first);
-        Assert.Equal(-1, list.IndexOf(equal));
-        Assert.Same(first, list.List[0]);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Capacity = 0);
-        list[0] = equal;
-        Assert.Same(equal, list[0]);
-        list.Count = 3;
-        Assert.Equal(4, list.Capacity);
-        Assert.Null(list[1]);
-        Assert.Null(list[2]);
-        list.Count = 1;
-        list.Count = 5;
-        Assert.Equal(5, list.Capacity);
-        Assert.All(list.List.Skip(1), action: Assert.Null);
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Exchange(0, second: 5));
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Exchange(-1, second: 0));
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Move(0, target: 5));
-        _ = Assert.Throws<ArgumentOutOfRangeException>(() => list.Move(-1, target: 0));
-        list.Move(-1, target: -1);
-        Assert.Same(list, list.Expand());
-        Assert.Equal(9, list.Capacity);
-        Assert.Equal("problem 7", Assert.Throws<ArgumentOutOfRangeException>(() => DelphiListCore.Error("problem %d", value: 7)).Message);
-        list.Clear();
-        Assert.Empty(list);
-        Assert.Empty(list.List);
-    }
-
     private sealed class Assigned : Persistent
     {
         internal Persistent? Target { get; private set; }

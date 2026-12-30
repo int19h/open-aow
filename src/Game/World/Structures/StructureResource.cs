@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using Aow.Engine;
+using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 
@@ -91,7 +92,7 @@ public class StructureResource : FixedImageLibraryTerrainMapObjectResource
             int offset = structure.Owner.HexX + (structure.Owner.HexY * 16);
             if (ImageSequenceList is not null)
             {
-                ImageSequence? sequence = ImageSequenceList.List[index];
+                ImageSequence? sequence = ImageSequenceList.ItemOrNull(index);
                 while (sequence is not null)
                 {
                     int frameIndex = sequence.GetFrameIndex(Engine.StrategicMap.Frame, offset);

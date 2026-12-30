@@ -64,7 +64,7 @@ public sealed class ConcealAreaDetailTests
             library.Add(image);
             ImageSequence sequence = new(spell.CastImages);
             MemberNames.Field(typeof(ImageSequence), name: nameof(ImageSequence.ImageLibrary))!.SetValue(sequence, value: library);
-            _ = spell.CastImages.Add(sequence);
+            spell.CastImages.Add(sequence);
             List<(int X, int Y)> near = Draw(image, pixelXSurface: 16, pixelYSurface: 24);
             List<(int X, int Y)> far = Draw(image, pixelXSurface: 80, pixelYSurface: 70);
             return (near, far);

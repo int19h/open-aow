@@ -166,7 +166,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
     private UIComponent? _ownerComponent;
 
-    public DelphiList<UIComponent> Children { get; init; } = [];
+    public List<UIComponent> Children { get; init; } = [];
 
     public List<DirtyRectangle> BlitList { get; } = [];
     public List<DirtyRectangle> DrawList { get; } = [];
@@ -190,7 +190,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         while (Children.Count > 0)
         {
             // No slot of the child list is empty.
-            Children[0]!.SetOwner(null);
+            Children[0].SetOwner(null);
         }
 
         BlitList.Clear();
@@ -209,7 +209,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         foreach (UIComponent? component in Children)
         {
             // No slot of the child list is empty.
-            component!.Valid = false;
+            component.Valid = false;
         }
     }
 
@@ -223,7 +223,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         foreach (UIComponent? component in Children)
         {
             // No slot of the child list is empty.
-            component!.Aligned = false;
+            component.Aligned = false;
         }
     }
 
@@ -298,7 +298,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         foreach (UIComponent? component in Children)
         {
             // No slot of the child list is empty.
-            component!.Aligned = false;
+            component.Aligned = false;
         }
     }
 
@@ -377,9 +377,9 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                     for (int i = 0, last = Children.Count - 1; i <= last; i++)
                     {
                         // No slot of the child list is empty.
-                        if (Children[i]!._visible)
+                        if (Children[i]._visible)
                         {
-                            Children[i]!.Setup();
+                            Children[i].Setup();
                         }
                     }
                 }
@@ -406,7 +406,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
                 for (int i = Children.Count - 1; i >= 0; i--)
                 {
                     // No slot of the child list is empty.
-                    Children[i]!.Update();
+                    Children[i].Update();
                 }
 
                 if (!Valid || !Aligned || !Sized)
@@ -431,7 +431,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         foreach (UIComponent? component in Children)
         {
             // No slot of the child list is empty.
-            if (component!._visible)
+            if (component._visible)
             {
                 component.ClearDrawList();
             }
@@ -445,7 +445,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         foreach (UIComponent? component in Children)
         {
             // No slot of the child list is empty.
-            if (component!._visible)
+            if (component._visible)
             {
                 component.ClearBlitList();
             }
@@ -914,7 +914,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
         if (_ownerComponent is not null)
         {
             oldIndex = _ownerComponent.Children.IndexOf(this);
-            _ownerComponent.Children.Delete(oldIndex);
+            _ownerComponent.Children.RemoveAt(oldIndex);
         }
         else
         {
@@ -934,7 +934,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
             while (childIndex < _ownerComponent.Children.Count)
             {
                 // No slot of the child list is empty.
-                if (_ownerComponent.Children[childIndex]!._priority > _priority)
+                if (_ownerComponent.Children[childIndex]._priority > _priority)
                 {
                     newIndex = childIndex;
                     childIndex = _ownerComponent.Children.Count;
@@ -947,7 +947,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
             if (newIndex == -1)
             {
-                _ = _ownerComponent.Children.Add(this);
+                _ownerComponent.Children.Add(this);
             }
             else
             {

@@ -32,9 +32,9 @@ internal sealed class RandomTrace(string path, Func<long> frame) : IDisposable
         path = Enumerable.Range(0, move.Path.Count).Select(index => unchecked((uint)PathStepImage.From(move.Path.List[index]).ToInt32()))
     }));
 
-    public void Sort(DelphiList<EngineObject> list, Delegate compare)
+    public void Sort(IReadOnlyList<EngineObject?> list, Delegate compare)
     {
-        if (compare.Method.Name is not ("CompareAIGroupTargetPriority" or "CompareTargetSetupPriority"))
+        if (compare.Method.Name is not "CompareTargetSetupPriority")
         {
             return;
         }

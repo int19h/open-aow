@@ -4,7 +4,6 @@ using Aow.Game.Draw;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 
 namespace Aow.Game.World.Movement;
 
@@ -24,7 +23,7 @@ public partial class MoveControlSettings : EngineObject
     public int MovePointsLimit { get; set; }
     public SubMoveList SubMoves { get; }
     public int SubMoveIndex { get; set; }
-    public DelphiList<MapField> ProcessedMapFields { get; }
+    public List<MapField> ProcessedMapFields { get; }
 
     private int[] _rowOffsets = [];
     // The move points of each level. A level that no move entered has none yet, and SetupLevel makes them.

@@ -454,14 +454,14 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
             settings.MovePointsMax = armyHexSprite!.Army.Moves(selection);
             settings.Mode |= MoveModes.LogProcessedMapFields;
             Engine.StrategicMap.MoveControl.ProcessMove(settings);
-            DelphiList<MapField> fields = settings.ProcessedMapFields;
+            List<MapField> fields = settings.ProcessedMapFields;
             found = false;
             index = 0;
             field = null;
             while (!found && index != fields.Count)
             {
                 // The index is below the count, and the move control lists only fields.
-                field = fields.List[index]!;
+                field = fields[index];
                 if (army.Location.X != field.HexX || army.Location.Y != field.HexY || army.Location.MapLevel != field.HexLevel)
                 {
                     found = CanMoveTo(army, units: transportingSelection, field.HexX, field.HexY, field.HexLevel).SameUnits(transportingSelection);
@@ -503,13 +503,13 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
             settings.Mode |= MoveModes.LogProcessedMapFields;
             Engine.StrategicMap.MoveControl.ProcessMove(settings);
             field = null;
-            DelphiList<MapField> otherFields = settings.ProcessedMapFields;
+            List<MapField> otherFields = settings.ProcessedMapFields;
             found = false;
             index = 0;
             while (!found && index != otherFields.Count)
             {
                 // The index is below the count, and the move control lists only fields.
-                field = otherFields.List[index]!;
+                field = otherFields[index];
                 if (army.Location.X != field.HexX || army.Location.Y != field.HexY || army.Location.MapLevel != field.HexLevel)
                 {
                     found = CanMoveTo(army, units: othersSelection, field.HexX, field.HexY, field.HexLevel).SameUnits(othersSelection);

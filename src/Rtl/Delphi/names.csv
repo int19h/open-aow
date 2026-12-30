@@ -94,12 +94,10 @@ type,EAbort,Aow.Rtl.AbortException
 type,EAbstractError,Aow.Rtl.AbstractErrorException
 type,EAssertionFailed,Aow.Rtl.AssertionFailedException
 type,EClass,Aow.Engine.EngineClass
-type,EClassesAccessor,Aow.Engine.EngineObjectClassList.ClassesAccessor
 type,EDoublePrioriyID,Aow.Engine.DoublePriorityIdException
 type,EGameFileError,Aow.Game.Saves.GameFileErrorException
 type,EHalt,Aow.Rtl.HaltException
 type,EMapObjectResourceMissing,Aow.Game.World.MapObjectResourceMissingException
-type,EObjectsAccessor,Aow.Engine.Nodes.EngineObjectList.ObjectsAccessor
 type,EPlugInMissing,Aow.Engine.PluginMissingException
 type,EditorClass,Aow.Engine.Nodes.EditorClass
 type,EffectPaths,Aow.Game.Draw.EffectPaths
@@ -343,7 +341,6 @@ type,RecordNode,Aow.Formats.Tree.RecordNode
 type,RecordTypeInfo,Aow.Formats.Tree.RecordTypeInfo
 type,RecordValues,Aow.Formats.Tree.RecordValues
 type,RecordingShell,Aow.Rtl.Host.RecordingShell
-type,RectanglesAccessor,Aow.Game.Draw.RectangleList.RectanglesAccessor
 type,Reference,Aow.Game.Saves.Reference
 type,ReferenceDomain,Aow.Game.Saves.ReferenceDomain
 type,ReferenceList,Aow.Game.Saves.ReferenceList
@@ -532,7 +529,6 @@ type,TAbilityInfoModeElement,Aow.Game.Magic.Abilities.AbilityInfoModes,AbilityIn
 type,TAbilityOwner,Aow.Game.Magic.Abilities.AbilityOwner
 type,TAbilitySelectionType,Aow.Game.Magic.Abilities.AbilitySelectionTypes,AbilitySelectionType
 type,TAbilityType,Aow.Game.Magic.Abilities.AbilityType
-type,TAbilityTypeList,Aow.Game.Magic.Abilities.AbilityTypeList
 type,TAbstractAoWHSMap,Aow.Game.World.Map.GameMap
 type,TAbstractAoWHSMapMouse,Aow.Game.World.Map.GameMapMouse
 type,TAbstractBehaviorAG,Aow.Game.AI.Groups.BehaviorAIGroup
@@ -776,7 +772,6 @@ type,TCombatMoveModeElement,Aow.Game.Combat.CombatMoveModes,CombatMoveModeElemen
 type,TCombatMoveTE,Aow.Game.Commands.CombatMoveTokenEvent
 type,TCombatObject,Aow.Game.Combat.CombatObject
 type,TCombatObjectControlModeElement,Aow.Game.Combat.CombatObjectControlModes,CombatObjectControlModeElement
-type,TCombatObjectList,Aow.Game.Combat.CombatObjectList
 type,TCombatObjectStatusElement,Aow.Game.Combat.CombatObjectStatuses,CombatObjectStatusElement
 type,TCombatObjectTurnDoneCA,Aow.Game.Combat.Actions.CombatObjectTurnDoneCombatAction
 type,TCombatObstacle,Aow.Game.World.CombatObstacle
@@ -941,10 +936,8 @@ type,TEMsg,Aow.Engine.Nodes.EngineMessage
 type,TEMsgParams,Aow.Engine.Nodes.EngineMessageParameters
 type,TENode,Aow.Engine.Nodes.OwningNode,ENode
 type,TEObject,Aow.Engine.Nodes.EngineObject
-type,TEObjectClassList,Aow.Engine.EngineObjectClassList
 type,TEObjectEditor,Aow.Engine.Nodes.EngineObjectEditor
 type,TEObjectEditorList,Aow.Engine.Nodes.EngineObjectEditorList
-type,TEObjectList,Aow.Engine.Nodes.EngineObjectList
 type,TEReferenceNode,Aow.Engine.Nodes.ReferenceNode,EReferenceNode
 type,TEResource,Aow.Engine.Nodes.EngineResource
 type,TEResourceEditSettings,Aow.Engine.Nodes.ResourceEditSettings
@@ -1538,7 +1531,6 @@ type,TRecordList`1,Aow.Game.Engine.Collections.RecordList`1
 type,TRecordSortCompare`1,Aow.Game.Engine.Collections.RecordList`1.RecordSortCompare`1
 type,TRect,Aow.Rtl.Rect
 type,TRectangle,Aow.Game.Draw.Rectangle
-type,TRectangleList,Aow.Game.Draw.RectangleList
 type,TReflectingPool,Aow.Game.World.Structures.ReflectingPool
 type,TReflectingPoolResource,Aow.Game.World.Structures.ReflectingPool.Resource
 type,TRefugeAG,Aow.Game.AI.Groups.RefugeAIGroup
@@ -2203,13 +2195,9 @@ type,EControlStyleObject,Aow.Engine.Nodes.ControlStyleObject
 type,EMsg,Aow.Engine.Nodes.EngineMessage
 type,EMsgParams,Aow.Engine.Nodes.EngineMessageParameters
 type,EObject,Aow.Engine.Nodes.EngineObject
-type,EObjectClassList,Aow.Engine.EngineObjectClassList
-type,EObjectClassList.EClassesAccessor,Aow.Engine.EngineObjectClassList.ClassesAccessor
 type,EObjectEditor,Aow.Engine.Nodes.EngineObjectEditor
 type,EObjectEditor.EditModeElement,Aow.Engine.Nodes.EngineObjectEditor.EditModes,EngineObjectEditor.EditModeElement
 type,EObjectEditorList,Aow.Engine.Nodes.EngineObjectEditorList
-type,EObjectList,Aow.Engine.Nodes.EngineObjectList
-type,EObjectList.EObjectsAccessor,Aow.Engine.Nodes.EngineObjectList.ObjectsAccessor
 type,EResource,Aow.Engine.Nodes.EngineResource
 type,EResourceEditSettings,Aow.Engine.Nodes.ResourceEditSettings
 type,EmailGameSettingsDlg,Aow.Game.UI.Dialogs.EmailGameSettingsDialog

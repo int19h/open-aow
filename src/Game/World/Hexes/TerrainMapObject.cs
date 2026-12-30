@@ -143,7 +143,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
     // Terrain.pas:70
     public virtual TerrainMapObjectResource? FindDecorationResource(int decorationType)
     {
-        DelphiList<TerrainMapObjectResource> candidates = [];
+        List<TerrainMapObjectResource> candidates = [];
         MapObjectResourceList resources = GetResourceList(Resource.Engine);
         foreach (CatalogSlot<MapObjectResource> resourceRow in CatalogSequence.Forward<MapObjectResource>(resources))
         {
@@ -152,7 +152,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
                 TerrainMapObjectResource resource = terrainResource;
                 if (resource.EngineClass.ClassId == Resource.EngineClass.ClassId && resource.TerrainType == Resource.TerrainType && resource.DecorationType == decorationType && resource != Resource && resource.TerrainList.CompareTerrain(Resource.TerrainList, mode: TerrainCompareModes.SameOverlayType))
                 {
-                    _ = candidates.Add(resource);
+                    candidates.Add(resource);
                 }
             }
         }
@@ -161,7 +161,7 @@ public partial class TerrainMapObject(CustomNode? owner) : MultiHexMapObject(own
         if (candidates.Count != 0)
         {
             int random = Resource.Engine.Random.Next(candidates.Count);
-            result = candidates.List[random];
+            result = candidates[random];
         }
         else
         {

@@ -237,7 +237,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
         }
 
         // The drawing calls this only for a resource with image sequences.
-        ImageSequence? sequence = index < ImageSequenceList!.Count ? ImageSequenceList.List[index] : null;
+        ImageSequence? sequence = index < ImageSequenceList!.Count ? ImageSequenceList[index] : null;
 
         while (sequence is not null)
         {

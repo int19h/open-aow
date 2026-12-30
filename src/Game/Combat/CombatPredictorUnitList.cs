@@ -1,15 +1,32 @@
 // Translated from AoWE.pas.
+using System.Collections;
 using Aow.Game.Magic.Abilities;
-
-using Aow.Rtl;
 
 namespace Aow.Game.Combat;
 
-public class CombatPredictorUnitList : DelphiList<CombatPredictorUnit>
+public class CombatPredictorUnitList : IEnumerable<CombatPredictorUnit>
 {
-    // CombatPredictor.pas:256
-    public int IndexOfUnit(Troop? troop) => this.FindLastIndex(troop, match: static (sought, unit) => unit!.Troop == sought);
+    private readonly List<CombatPredictorUnit> _items = [];
 
-    // CombatPredictor.pas:267
-    public int IndexOfCpuId(int cpuId) => this.FindLastIndex(cpuId, match: static (sought, unit) => unit!.CpuId == sought);
+    public int Count => _items.Count;
+
+    public CombatPredictorUnit this[int index] => _items[index];
+
+    public void Add(CombatPredictorUnit unit) => _items.Add(unit);
+
+    public void RemoveAt(int index) => _items.RemoveAt(index);
+
+    public void Clear() => _items.Clear();
+
+    public IEnumerator<CombatPredictorUnit> GetEnumerator() => _items.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    public int IndexOf(CombatPredictorUnit unit) => _items.IndexOf(unit);
+
+    public int IndexOfUnit(Troop? troop) => _items.FindLastIndex(unit => unit.Troop == troop);
+
+    public int IndexOfCpuId(int cpuId) => _items.FindLastIndex(unit => unit.CpuId == cpuId);
+
+    public int FindLastIndex(Predicate<CombatPredictorUnit> match) => _items.FindLastIndex(match);
 }

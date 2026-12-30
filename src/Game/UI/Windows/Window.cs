@@ -354,7 +354,7 @@ public partial class Window : GenericWindow
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                child!.Handled = false;
+                child.Handled = false;
                 if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
                 {
                     child.CheckMouseDown(button, shift, X, Y);
@@ -493,7 +493,7 @@ public partial class Window : GenericWindow
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                child!.Handled = false;
+                child.Handled = false;
                 if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
                 {
                     child.CheckMouseUp(button, shift, x, y);
@@ -707,7 +707,7 @@ public partial class Window : GenericWindow
             {
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
-                child!.Handled = false;
+                child.Handled = false;
                 if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput)
                 {
                     child.CheckMouseMove(shift, x, y);

@@ -1881,18 +1881,18 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
         Army? goodArmy;
         Army? evilArmy;
-        DelphiList<Army> raceArmies;
+        List<Army?> raceArmies;
         using (BeginUpdate())
         {
             goodArmy = null;
             evilArmy = null;
             raceArmies = [];
-            DelphiList<Troop> units = [];
+            List<Troop> units = [];
             try
             {
                 foreach (Troop selectedTroop in selection)
                 {
-                    _ = units.Add(selectedTroop);
+                    units.Add(selectedTroop);
                 }
 
                 // The loop above adds units only, so no entry of units is empty. A race index that is set
@@ -1900,36 +1900,36 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 Troop troop;
                 for (int i = units.Count - 1; i >= 0; i--)
                 {
-                    troop = units.List[i]!;
+                    troop = units[i]!;
                     if (troop.GetRace() is { } raceIndex && !troop.GetAbilityEnabled(AbilityId.Possessed))
                     {
-                        if (raceIndex >= raceArmies.Count)
+                        while (raceIndex >= raceArmies.Count)
                         {
-                            raceArmies.Count = raceIndex + 1;
+                            raceArmies.Add(null);
                         }
 
-                        if (raceArmies.List[raceIndex] is null)
+                        if (raceArmies[raceIndex] is null)
                         {
                             Army raceArmy = new(null) { Holder = CreationHolder() };
-                            raceArmies.List[raceIndex] = raceArmy;
+                            raceArmies[raceIndex] = raceArmy;
                         }
 
-                        _ = raceArmies.List[raceIndex]!.AddUnit(troop);
-                        units.Delete(i);
+                        _ = raceArmies[raceIndex]!.AddUnit(troop);
+                        units.RemoveAt(i);
                     }
                 }
 
                 for (int i = units.Count - 1; i >= 0; i--)
                 {
-                    troop = units.List[i]!;
+                    troop = units[i]!;
                     Alignment alignment = troop.GetAlignment();
                     int? bestRaceIndex = null;
                     for (int raceIndex = raceArmies.Count - 1; raceIndex >= 0; raceIndex--)
                     {
-                        if (raceArmies.List[raceIndex] is not null && Engine.GamePack.RaceResources.GetRaceResource(raceIndex).Alignments.Contains(alignment.ToFlag()))
+                        if (raceArmies[raceIndex] is not null && Engine.GamePack.RaceResources.GetRaceResource(raceIndex).Alignments.Contains(alignment.ToFlag()))
                         {
                             // { Original chooses the largest compatible race group. }
-                            if (bestRaceIndex is not { } largestRaceIndex || raceArmies.List[largestRaceIndex]!.Units.Count <= raceArmies.List[raceIndex]!.Units.Count)
+                            if (bestRaceIndex is not { } largestRaceIndex || raceArmies[largestRaceIndex]!.Units.Count <= raceArmies[raceIndex]!.Units.Count)
                             {
                                 bestRaceIndex = raceIndex;
                             }
@@ -1938,8 +1938,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
                     if (bestRaceIndex is { } joinedRaceIndex)
                     {
-                        _ = raceArmies.List[joinedRaceIndex]!.AddUnit(troop);
-                        units.Delete(i);
+                        _ = raceArmies[joinedRaceIndex]!.AddUnit(troop);
+                        units.RemoveAt(i);
                     }
                     else
                     {
@@ -1948,14 +1948,14 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                             goodArmy ??= new Army(null) { Holder = CreationHolder() };
 
                             _ = goodArmy.AddUnit(troop);
-                            units.Delete(i);
+                            units.RemoveAt(i);
                         }
                         else
                         {
                             evilArmy ??= new Army(null) { Holder = CreationHolder() };
 
                             _ = evilArmy.AddUnit(troop);
-                            units.Delete(i);
+                            units.RemoveAt(i);
                         }
                     }
                 }
@@ -1963,7 +1963,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             catch
             {
                 // Units that wait in an army without a hex are lost with it (deviations.md section 260).
-                List<Army> waitingArmies = [.. raceArmies.List.Append(goodArmy).Append(evilArmy).OfType<Army>()];
+                List<Army> waitingArmies = [.. raceArmies.Append(goodArmy).Append(evilArmy).OfType<Army>()];
                 TeardownSequence giveBack = new();
                 foreach (Troop waitingTroop in waitingArmies.SelectMany(static army => army.Units).ToList())
                 {
@@ -1994,16 +1994,16 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         ArmyHexSprite? armyHexSprite;
         for (int i = 0, last = raceArmies.Count - 1; i <= last; i++)
         {
-            if (raceArmies.List[i] is not null)
+            if (raceArmies[i] is not null)
             {
-                armyHexSprite = PlaceIndependentArmy(locationX, locationY, mapLevel: locationMapLevel, army: raceArmies.List[i]!);
+                armyHexSprite = PlaceIndependentArmy(locationX, locationY, mapLevel: locationMapLevel, army: raceArmies[i]!);
                 if (armies is not null && armyHexSprite is not null)
                 {
                     _ = armies.AddChild(armyHexSprite);
                 }
 
-                raceArmies.List[i]?.Dispose();
-                raceArmies.List[i] = null;
+                raceArmies[i]?.Dispose();
+                raceArmies[i] = null;
             }
         }
 
@@ -2136,7 +2136,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         StrategicMap strategicMap = Engine.StrategicMap;
         using (strategicMap.LockGameOverEvent())
         {
-            DelphiList<Troop> units = [];
+            List<Troop> units = [];
             int count = SelectionCount(selection);
             ArmyInfoEventLog log = new(null, holder: CreationHolder());
             log.ArmyView.Setup(this, units: TroopSelection.All(this));
@@ -2215,7 +2215,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 Troop troop = selection[unitIndex];
                 if (troop.GetAbilityEnabled(AbilityId.Summoned))
                 {
-                    _ = units.Add(troop);
+                    units.Add(troop);
                     _ = remaining.Remove(troop);
                 }
             }
@@ -2226,8 +2226,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             while (units.Count != 0)
             {
                 // The loop above adds units only.
-                Troop troop = units[0]!;
-                units.Delete(0);
+                Troop troop = units[0];
+                units.RemoveAt(0);
                 if (troop is Hero { Registered: true })
                 {
                     troop.Killed();

@@ -192,6 +192,8 @@ public abstract class CustomNode : EngineObject, IOwner
     // The slot is a filled one. A reader of a list with empty slots reads GetChild and tests it.
     public T GetChild<T>(int index) where T : EngineObject => (T)GetChild(index)!;
 
+    public virtual T GetChildInRange<T>(int index) where T : EngineObject => (T)GetChild(index)!;
+
     // Engine.pas:2762
     public virtual int FindChildIndex(EngineObject? child)
     {

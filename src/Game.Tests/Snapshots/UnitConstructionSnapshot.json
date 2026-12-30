@@ -28,11 +28,7 @@
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "Hero.HeroName": "",
           "Hero.HeroResource": null,
@@ -47,11 +43,7 @@
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "Hero.Level": 1,
           "Hero.LibraryId": -1,
@@ -140,11 +132,7 @@
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "Hero.HeroName": "",
           "Hero.HeroResource": null,
@@ -159,11 +147,7 @@
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "Hero.Level": 1,
           "Hero.LibraryId": -1,
@@ -252,11 +236,7 @@
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "Hero.HeroName": "",
           "Hero.HeroResource": null,
@@ -271,11 +251,7 @@
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "Hero.Level": 1,
           "Hero.LibraryId": -1,
@@ -534,11 +510,7 @@
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "Hero.HeroName": "",
           "Hero.HeroResource": null,
@@ -553,11 +525,7 @@
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "Hero.Level": 1,
           "Hero.LibraryId": -1,
@@ -649,11 +617,7 @@
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "Hero.HeroName": "",
           "Hero.HeroResource": null,
@@ -668,11 +632,7 @@
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "Hero.Level": 1,
           "Hero.LibraryId": -1,
@@ -764,11 +724,7 @@
             "HeroItems.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": []
-            }
+            "ObservableNode._children": []
           },
           "Hero.HeroName": "",
           "Hero.HeroResource": null,
@@ -783,11 +739,7 @@
             "HeroInventory.Hero": "$ref:$",
             "ObservableNode.CollectionChanged": null,
             "ObservableNode.UpdateCount": 0,
-            "ObservableNode._children": {
-              "$type": "Aow.Engine.Nodes.EngineObjectList",
-              "DelphiList\u00601._count": 0,
-              "DelphiList\u00601._items": "$ref:$.Hero.HeroItems.ObservableNode._children.DelphiList\u00601._items"
-            }
+            "ObservableNode._children": []
           },
           "Hero.Level": 1,
           "Hero.LibraryId": -1,

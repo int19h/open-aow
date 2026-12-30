@@ -25,7 +25,7 @@ public sealed class ImageMissTests
         libraryField.SetValue(sequence, value: library);
         sequence.SequenceMode = SequenceMode.None;
         sequence.ImageIndex = 1;
-        _ = list.Add(sequence);
+        list.Add(sequence);
         list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
         list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
         Assert.Equal(2, recorder.Misses.Count);
@@ -51,7 +51,7 @@ public sealed class ImageMissTests
         libraryField.SetValue(sequence, value: library);
         sequence.SequenceMode = SequenceMode.None;
         sequence.ImageIndex = 1;
-        _ = list.Add(sequence);
+        list.Add(sequence);
         list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
         list.ShowLooped(0, 0, 0, frame: 0, lockedSurface: default);
         RecordedImageMiss stored = Assert.Single(recorder.Misses);
