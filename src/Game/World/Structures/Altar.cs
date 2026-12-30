@@ -138,7 +138,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
         base.NewDay();
         if (RechargeDaysMax != RechargeDays)
         {
-            RechargeDays = CountDomain.StepUpToCeiling(RechargeDays, ceiling: RechargeDaysMax);
+            RechargeDays += 1;
         }
     }
 

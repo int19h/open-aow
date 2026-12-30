@@ -184,7 +184,7 @@ public sealed partial class PersistEquivalenceTests
             }
 
             Player player = NewPlayer(index: 2);
-            player.BaseHeroJoinDay = 6;
+            player.LastChosenArmyIndex = 6;
             ObjectNode stored = TreeWriter.Write(player, factory: Factory);
             Assert.Equal(network, actual: stored.Find("View") is null);
             Assert.Equal(network, actual: stored.Find("BaseHeroJoinDay") is null);

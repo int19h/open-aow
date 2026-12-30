@@ -40,7 +40,7 @@ public sealed record Upgrade : ProductionOrder
             return;
         }
 
-        control.Settings.TurnsTotal = CountDomain.FitTurn(city.UpgradeTime());
+        control.Settings.TurnsTotal = CountDomain.FitSignedDuration(city.UpgradeTime());
         control.Settings.TurnsLeft = control.Settings.TurnsTotal;
         control.Settings.Player = control.GetPlayer();
         control.Settings.Gold = city.UpgradeCost();

@@ -13352,7 +13352,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": null,
+                    "Player.LastChosenArmyIndex": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -13418,7 +13418,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": null,
+                    "Player.LastChosenHeroArmyIndex": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -13878,7 +13878,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": null,
+                    "Player.LastChosenArmyIndex": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -13944,7 +13944,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": null,
+                    "Player.LastChosenHeroArmyIndex": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -14397,7 +14397,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": null,
+                    "Player.LastChosenArmyIndex": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -14463,7 +14463,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": null,
+                    "Player.LastChosenHeroArmyIndex": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -16691,7 +16691,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": null,
+                    "Player.LastChosenArmyIndex": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -16757,7 +16757,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": null,
+                    "Player.LastChosenHeroArmyIndex": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -17217,7 +17217,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": null,
+                    "Player.LastChosenArmyIndex": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -17283,7 +17283,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": null,
+                    "Player.LastChosenHeroArmyIndex": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,
@@ -17736,7 +17736,7 @@
                       }
                     },
                     "Player.ArmyUpkeep": 0,
-                    "Player.BaseHeroJoinDay": null,
+                    "Player.LastChosenArmyIndex": null,
                     "Player.BaseHeroJoinLevel": 0,
                     "Player.BaseIncome": 0,
                     "Player.Behavior": 0,
@@ -17802,7 +17802,7 @@
                     "Player.Gems": 0,
                     "Player.GemsChanged": null,
                     "Player.HeroEmerging": false,
-                    "Player.HeroJoinDay": null,
+                    "Player.LastChosenHeroArmyIndex": null,
                     "Player.Heroes": {
                       "$type": "Aow.Game.Units.HeroList",
                       "EngineObject.ConstructionHolder": null,

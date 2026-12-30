@@ -40,7 +40,7 @@ public sealed record Loot : ProductionOrder
             return;
         }
 
-        control.Settings.TurnsTotal = CountDomain.FitTurn(city.LootTime());
+        control.Settings.TurnsTotal = CountDomain.FitSignedDuration(city.LootTime());
         control.Settings.TurnsLeft = control.Settings.TurnsTotal;
         control.Settings.Player = control.GetPlayer();
         control.Settings.Gold = 0;
