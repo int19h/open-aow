@@ -60,7 +60,7 @@ public sealed class HeroItems682Tests(ITestOutputHelper output)
         Item[] items = GiveItems(board, hero: board.TakeHero());
         ItemList site = new(null) { Holder = board.Map.Engine };
         Battle battle = board.Map.CreateCombat(FastBattle.ClassId);
-        battle.ExplorationSite = 1;
+        battle.ExplorationSite = ExplorationSiteKind.Site;
         battle.Items = site;
         battle.LeaveItem(items[0]);
         Assert.Same(site, items[0].Owner);

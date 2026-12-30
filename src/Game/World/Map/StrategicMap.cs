@@ -2574,7 +2574,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         });
         teardown.Step("turn log", step: () =>
         {
-            if (RequestCombatType && battle.EngineClass.ClassId != FastBattle.ClassId && battle.CombatData.Round != 0 && battle.ExplorationSite != 1 && Players[CurrentPlayer].PlayerType == PlayerType.Human)
+            if (RequestCombatType && battle.EngineClass.ClassId != FastBattle.ClassId && battle.CombatData.Round != 0 && battle.ExplorationSite != ExplorationSiteKind.Site && Players[CurrentPlayer].PlayerType == PlayerType.Human)
             {
                 turnContinues = true;
                 LockExecuteEventLog();

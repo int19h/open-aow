@@ -22,7 +22,7 @@ public readonly record struct CombatKind(AbilityId? AbilityId, SpellId? SpellId,
         ? throw new IndexOutOfRangeException()
         : SpellKind?.RangedPathKind ?? AbilityKind?.RangedPathKind ?? CombatKindDefaults.RangedPathKind;
 
-    private bool SpellPastOriginalRange => SpellKind is null && AbilityId == Magic.Abilities.AbilityId.SpellCasting && SpellIdExtensions.ToOriginal(SpellId) > Magic.Spells.SpellId.Values.AnimateDead;
+    private bool SpellPastOriginalRange => SpellKind is null && AbilityId == Magic.Abilities.AbilityId.SpellCasting && SpellIdExtensions.ToOriginal(SpellId) > SpellIdExtensions.LastOriginalSpell;
 
     private bool AbilityPastOriginalRange => AbilityKind is null && AbilityId != Magic.Abilities.AbilityId.SpellCasting && AbilityIdExtensions.ToOriginal(AbilityId) > AbilityIdExtensions.LastOriginalAbility;
 

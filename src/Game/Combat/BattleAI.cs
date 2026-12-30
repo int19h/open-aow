@@ -81,8 +81,8 @@ public sealed class BattleAI(EngineObject creator)
         TurnStep.CreateWallCrushList => TurnStep.BuildGroupBonuses,
         TurnStep.BuildGroupBonuses => TurnStep.AddGroupBonuses,
         TurnStep.AddGroupBonuses => TurnStep.PickMove,
-        TurnStep.PickMove => TurnStep.PickMove,
-        _ => _currentMove,
+        TurnStep.PickMove => throw new InvalidOperationException("No battle AI turn step follows PickMove."),
+        _ => throw new InvalidOperationException($"Unknown battle AI turn step {_currentMove}."),
     };
 
     // AoWTC.pas:780
@@ -2192,7 +2192,7 @@ public sealed class BattleAI(EngineObject creator)
                                     int hexX = target.UnitHexSprite.HexX;
                                     int unitHexY = unit.UnitHexSprite.HexY;
                                     int distance = HexGeometry.DeltaHexToRadius(unit.UnitHexSprite.HexX, unitHexY, hexX, hexY);
-                                    foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(Creator.Engine.GamePack.AbilityControl.Abilities, first: 22, last: 169))
+                                    foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(Creator.Engine.GamePack.AbilityControl.Abilities, first: 22, last: AbilityIdExtensions.LastOriginalAbility))
                                     {
                                         int abilitySlot = abilityRow.Slot;
                                         if (target.GetAbilityEnabled(AbilityId.FromInt32(abilitySlot)))
@@ -2200,7 +2200,7 @@ public sealed class BattleAI(EngineObject creator)
                                             CombatKind abilityKind = CombatKind.Resolve(AbilityId.FromInt32(abilitySlot), spell: null, engine: Creator.Engine);
                                             if (abilitySlot == AbilityId.SpellCasting.Value && target.Troop is Hero)
                                             {
-                                                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
+                                                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: SpellIdExtensions.LastOriginalSpell))
                                                 {
                                                     int spellSlot = spellRow.Slot;
                                                     CombatKind spellKind = CombatKind.Resolve(AbilityId.SpellCasting, spell: SpellId.FromInt32(spellSlot), engine: Creator.Engine);
@@ -2316,7 +2316,7 @@ public sealed class BattleAI(EngineObject creator)
                                         _flee = false;
                                     }
 
-                                    foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(Creator.Engine.GamePack.AbilityControl.Abilities, first: 0, last: 169))
+                                    foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(Creator.Engine.GamePack.AbilityControl.Abilities, first: 0, last: AbilityIdExtensions.LastOriginalAbility))
                                     {
                                         int abilitySlot = abilityRow.Slot;
                                         if (unit.GetAbilityEnabled(AbilityId.FromInt32(abilitySlot)))
@@ -2329,7 +2329,7 @@ public sealed class BattleAI(EngineObject creator)
 
                                             if (abilitySlot == AbilityId.SpellCasting.Value && unit.Troop is Hero)
                                             {
-                                                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
+                                                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: SpellIdExtensions.LastOriginalSpell))
                                                 {
                                                     int spellSlot = spellRow.Slot;
                                                     CombatKind spellKind = CombatKind.Resolve(AbilityId.SpellCasting, spell: SpellId.FromInt32(spellSlot), engine: Creator.Engine);
@@ -2407,7 +2407,7 @@ public sealed class BattleAI(EngineObject creator)
                                 abilities.Clear();
                                 try
                                 {
-                                    foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(Creator.Engine.GamePack.AbilityControl.Abilities, first: 22, last: 169))
+                                    foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(Creator.Engine.GamePack.AbilityControl.Abilities, first: 22, last: AbilityIdExtensions.LastOriginalAbility))
                                     {
                                         int abilitySlot = abilityRow.Slot;
                                         if (unit.GetAbilityEnabled(AbilityId.FromInt32(abilitySlot)))
@@ -2415,7 +2415,7 @@ public sealed class BattleAI(EngineObject creator)
                                             CombatKind abilityKind = CombatKind.Resolve(AbilityId.FromInt32(abilitySlot), spell: null, engine: Creator.Engine);
                                             if (abilitySlot == AbilityId.SpellCasting.Value && unit.Troop is Hero)
                                             {
-                                                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
+                                                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: SpellIdExtensions.LastOriginalSpell))
                                                 {
                                                     int spellSlot = spellRow.Slot;
                                                     CombatKind spellKind = CombatKind.Resolve(AbilityId.SpellCasting, spell: SpellId.FromInt32(spellSlot), engine: Creator.Engine);
@@ -2567,7 +2567,7 @@ public sealed class BattleAI(EngineObject creator)
                                     _flee = false;
                                 }
 
-                                foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(Creator.Engine.GamePack.AbilityControl.Abilities, first: 0, last: 169))
+                                foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(Creator.Engine.GamePack.AbilityControl.Abilities, first: 0, last: AbilityIdExtensions.LastOriginalAbility))
                                 {
                                     int abilitySlot = abilityRow.Slot;
                                     if (unit.GetAbilityEnabled(AbilityId.FromInt32(abilitySlot)))
@@ -2582,7 +2582,7 @@ public sealed class BattleAI(EngineObject creator)
                                         {
                                             if (PlayerIdExtensions.ToOriginal(unit.Troop.Player) > 0)
                                             {
-                                                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: 130))
+                                                foreach (CatalogSlot<Spell?> spellRow in CatalogSequence.Range(Creator.Engine.GamePack.SpellControl.RegisteredSpells, first: 1, last: SpellIdExtensions.LastOriginalSpell))
                                                 {
                                                     int spellSlot = spellRow.Slot;
                                                     CombatKind spellKind = CombatKind.Resolve(AbilityId.SpellCasting, spell: SpellId.FromInt32(spellSlot), engine: Creator.Engine);

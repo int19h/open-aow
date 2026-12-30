@@ -215,7 +215,7 @@ public sealed class ThrowingCastTests
             TacticalBattle combat = new(null)
             {
                 Holder = EngineFixture.Engine,
-                ExplorationSite = 1
+                ExplorationSite = ExplorationSiteKind.Site
             };
             // The generator keeps going after the item field and can fail on the map file.
             RandomBattleMapGenerator withoutItems = new(EngineFixture.Engine);

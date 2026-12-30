@@ -95,9 +95,9 @@ public sealed class RandomBattleMapGenerator
         }
 
         Items = null;
-        bool isSiteCombat = combat is not null && combat.ExplorationSite == (byte)ExplorationSiteKind.Site;
+        bool isSiteCombat = combat is not null && combat.ExplorationSite == ExplorationSiteKind.Site;
 
-        bool isTerrainRandom = combat is null || !(isSiteCombat || combat.ExplorationSite == (byte)ExplorationSiteKind.OpenField);
+        bool isTerrainRandom = combat is null || !(isSiteCombat || combat.ExplorationSite == ExplorationSiteKind.OpenField);
 
         _randomTerrain = isTerrainRandom;
         Creator.Engine.BattleLocation = new MapCoordinate(x, y, MapLevel: mapLevel);

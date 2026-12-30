@@ -19,7 +19,7 @@ using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Combat;
 
-internal enum ExplorationSiteKind : byte
+public enum ExplorationSiteKind : byte
 {
     None = 0,
     Site = 1,
@@ -77,7 +77,7 @@ public partial class Battle : EngineObject
 
     protected void SetTerminatedHandler(NotifyEvent<Battle> handler) => _terminated = handler;
 
-    public byte ExplorationSite { get; set; }
+    public ExplorationSiteKind ExplorationSite { get; set; }
 
     // The items of the site. The battle map lays them out, and it returns what is left on its field.
     public ItemList? Items { get; set; }
@@ -692,7 +692,7 @@ public partial class Battle : EngineObject
     // of an exploration site, or on the hex of the battle.
     internal void LeaveItem(Item item)
     {
-        ItemList? siteItems = ExplorationSite != (byte)ExplorationSiteKind.Site ? null : Items;
+        ItemList? siteItems = ExplorationSite != ExplorationSiteKind.Site ? null : Items;
         if (siteItems is not null)
         {
             item.SetOwner(siteItems);
@@ -812,7 +812,7 @@ public partial class Battle : EngineObject
         CombatData data = CombatData;
         if (GetPartyPosition(x, y, layer: mapLevel) == NoPartyPosition)
         {
-            ExplorationSite = (byte)ExplorationSiteKind.OpenField;
+            ExplorationSite = ExplorationSiteKind.OpenField;
             _ = AddArmy(army, side: CombatSideIndex.Attacker, x, y, mapLevel);
             ArmyHexSprite? armyHexSprite = Engine.StrategicMap.MapContainer.GetField(data.Location.X, data.Location.Y, data.Location.MapLevel).FindArmyHexSprite();
             if (armyHexSprite is not null)

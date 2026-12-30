@@ -268,7 +268,7 @@ public class CombatUnit : CombatObject
             int level = troop.GetAbilityLevel(AbilityId.Vision);
             result = level != 0 ? (level * 2) + 4 : 4;
 
-            if (Combat.ExplorationSite == (byte)ExplorationSiteKind.Site && !Troop.GetAbilityEnabled(AbilityId.NightVision))
+            if (Combat.ExplorationSite == ExplorationSiteKind.Site && !Troop.GetAbilityEnabled(AbilityId.NightVision))
             {
                 return (result + 1) / 2;
             }
