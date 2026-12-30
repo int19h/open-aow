@@ -353,7 +353,7 @@ public partial class ProductionControl : EngineObject
             {
                 if (Settings.TurnsLeft > 0)
                 {
-                    Settings.TurnsLeft = CountDomain.StepDownSigned(Settings.TurnsLeft);
+                    Settings.TurnsLeft = CountDomain.StepDownByte(Settings.TurnsLeft);
                 }
 
                 if (Settings.TurnsLeft == 0)

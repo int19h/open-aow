@@ -290,7 +290,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.UnitAbilityList.HoverItem = -1;
                     window.UnitAbilityList.ListOffset = 0;
                 }
-                else if (window.UI.General.CombatUnit.SelectedAbility == 52 && SpellId.FromRawOrNull(window.UI.General.CombatUnit.SelectedSpell) is SpellId selectedSpell)
+                else if (window.UI.General.CombatUnit.SelectedAbility == AbilityId.SpellCasting.Value && SpellId.FromRawOrNull(window.UI.General.CombatUnit.SelectedSpell) is SpellId selectedSpell)
                 {
                     window.CombatUnitPanel.Visible = false;
                     window.CombatAbilityPanel.Visible = true;

@@ -207,7 +207,7 @@ public sealed class SetupControl : Component
         }
         else
         {
-            if (player.Version >>> 24 == 1 && ((player.Version >>> 16) & 0xFF) <= 10)
+            if (player.Version >>> 24 == 1 && (player.Version >>> 16).TruncateToByte() <= 10)
             {
                 _host.EjectPlayer(player.RemoteId);
             }

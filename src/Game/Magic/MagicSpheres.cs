@@ -22,6 +22,6 @@ public static class MagicSphereConversions
     extension(MagicSphere value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public MagicSpheres ToFlag() => (int)value is >= 0 and <= 8 ? (MagicSpheres)(1U << (int)value) : MagicSpheres.None;
+        public MagicSpheres ToFlag() => value is >= MagicSphere.Cosmos and <= MagicSphere.None ? (MagicSpheres)(1U << (int)value) : MagicSpheres.None;
     }
 }

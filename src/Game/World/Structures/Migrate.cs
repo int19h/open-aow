@@ -41,7 +41,7 @@ public sealed record Migrate(int Race) : ProductionOrder
         // A race the city cannot take has no time. The stored turn keeps the duration minimum.
         int? migrationTime = city.MigrationTime(Race.TruncateToSByte());
         int storedTurns = migrationTime is { } time ? time : CountDomain.TurnMinimum;
-        control.Settings.TurnsTotal = CountDomain.FitTurn(storedTurns);
+        control.Settings.TurnsTotal = CountDomain.FitSignedDuration(storedTurns);
         control.Settings.TurnsLeft = control.Settings.TurnsTotal;
         control.Settings.Player = control.GetPlayer();
         // Migration pays no gold and no mana, so it writes 0. The original leaves the stored price.

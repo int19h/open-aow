@@ -22,6 +22,6 @@ public static class MoveTypeConversions
     extension(MoveType value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public MoveTypes ToFlag() => (int)value is >= 0 and <= 7 ? (MoveTypes)(1U << (int)value) : MoveTypes.None;
+        public MoveTypes ToFlag() => value is >= MoveType.Walking and <= MoveType.Tunneling ? (MoveTypes)(1U << (int)value) : MoveTypes.None;
     }
 }

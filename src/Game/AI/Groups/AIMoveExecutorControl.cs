@@ -78,7 +78,7 @@ public partial class AIMoveExecutorControl : EngineObject
                 {
                     points = settings.GetMovePoints(walk.X, walk.Y, mapLevel);
                     MapField mapField = Engine.StrategicMap.MapContainer.GetField(walk.X, walk.Y, mapLevel);
-                    if (points != 16777215 && (mapField.GetPlayer() is null || mapField.GetPlayer() == army.Player))
+                    if (points != MovePoints.Unreached && (mapField.GetPlayer() is null || mapField.GetPlayer() == army.Player))
                     {
                         if (CanMoveTo(army, units, walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel).SameUnits(units))
                         {

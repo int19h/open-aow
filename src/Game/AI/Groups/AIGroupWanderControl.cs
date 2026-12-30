@@ -74,7 +74,7 @@ public class AIGroupWanderControl : AIGroupTask
                     AIGroup group = control.Group;
                     // { Original reloads the current control. }
                     MapCoordinate aimed = _control.Group.TargetLocation ?? MapCoordinate.None;
-                    Enter(group.TargetMode == 1 && WanderTargetColumnIsValid(aimed) && _moveSettings.GetMovePoints(aimed.X, aimed.Y, aimed.MapLevel) != 16777215 && _control.Group.TargetLocation != control.Location
+                    Enter(group.TargetMode == 1 && WanderTargetColumnIsValid(aimed) && _moveSettings.GetMovePoints(aimed.X, aimed.Y, aimed.MapLevel) != MovePoints.Unreached && _control.Group.TargetLocation != control.Location
                         ? Step.MoveToTarget
                         : Step.PickField);
                 }
@@ -94,7 +94,7 @@ public class AIGroupWanderControl : AIGroupTask
                         {
                             // The index is below the count, and the move control lists only fields.
                             field = settings.ProcessedMapFields[index];
-                            if (_moveSettings.GetMovePoints(field.HexX, field.HexY, field.HexLevel) != 16777215)
+                            if (_moveSettings.GetMovePoints(field.HexX, field.HexY, field.HexLevel) != MovePoints.Unreached)
                             {
                                 fields.Add(new WanderField(field, MovePoints: _moveSettings.GetMovePoints(field.HexX, field.HexY, field.HexLevel)));
                             }
@@ -108,7 +108,7 @@ public class AIGroupWanderControl : AIGroupTask
                     {
                         // The index is below the count, and the move control lists only fields.
                         field = settings.ProcessedMapFields[index];
-                        if (_moveSettings.GetMovePoints(field.HexX, field.HexY, field.HexLevel) != 16777215)
+                        if (_moveSettings.GetMovePoints(field.HexX, field.HexY, field.HexLevel) != MovePoints.Unreached)
                         {
                             fields.Add(new WanderField(field, MovePoints: _moveSettings.GetMovePoints(field.HexX, field.HexY, field.HexLevel)));
                         }

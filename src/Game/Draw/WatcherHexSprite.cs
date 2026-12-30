@@ -159,7 +159,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
         {
             PlayerId? targetPlayer = player.NormalizeOptional();
             int ownerPlayerNumber = PlayerIdExtensions.ToOriginal(Enchantment.PlayerIndex);
-            if (ownerPlayerNumber == PlayerIdExtensions.ToOriginal(targetPlayer) || (byte)Engine.StrategicMap.Players[ownerPlayerNumber << 0].DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == 2)
+            if (ownerPlayerNumber == PlayerIdExtensions.ToOriginal(targetPlayer) || Engine.StrategicMap.Players[ownerPlayerNumber << 0].DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
             {
                 int visibilityRange = VisibilityRange();
                 if (radius <= visibilityRange)
@@ -178,7 +178,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
         {
             PlayerId? targetPlayer = player.NormalizeOptional();
             int ownerPlayerNumber = PlayerIdExtensions.ToOriginal(Enchantment.PlayerIndex);
-            if (ownerPlayerNumber == PlayerIdExtensions.ToOriginal(targetPlayer) || (byte)Engine.StrategicMap.Players[ownerPlayerNumber << 0].DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == 2)
+            if (ownerPlayerNumber == PlayerIdExtensions.ToOriginal(targetPlayer) || Engine.StrategicMap.Players[ownerPlayerNumber << 0].DiplomaticRelations.GetDiplomaticRelation(targetPlayer) == DiplomaticRelation.Alliance)
             {
                 int visibilityRange = VisibilityRange();
                 if (radius <= visibilityRange)
@@ -298,7 +298,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
             for (int playerNumber = 1, last = engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
             {
                 int ownerPlayerNumber = PlayerIdExtensions.ToOriginal(Enchantment.PlayerIndex);
-                if (ownerPlayerNumber == playerNumber || (byte)engine.StrategicMap.Players[ownerPlayerNumber].DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)(byte)playerNumber)) == 2)
+                if (ownerPlayerNumber == playerNumber || engine.StrategicMap.Players[ownerPlayerNumber].DiplomaticRelations.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)(byte)playerNumber)) == DiplomaticRelation.Alliance)
                 {
                     int visibilityRange = VisibilityRange();
                     int hexY = HexY;
@@ -317,7 +317,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
     {
         GameEngine engine = Engine;
         StrategicMap strategicMap = engine.StrategicMap;
-        int radius = strategicMap.SeatedPlayer.NormalizeOptional() is not null && (Enchantment.PlayerIndex == strategicMap.SeatedPlayer || (byte)strategicMap.Players[Enchantment.PlayerIndex].DiplomaticRelations.GetDiplomaticRelation(strategicMap.SeatedPlayer) == 2) && Activated()
+        int radius = strategicMap.SeatedPlayer.NormalizeOptional() is not null && (Enchantment.PlayerIndex == strategicMap.SeatedPlayer || strategicMap.Players[Enchantment.PlayerIndex].DiplomaticRelations.GetDiplomaticRelation(strategicMap.SeatedPlayer) == DiplomaticRelation.Alliance) && Activated()
             ? VisibilityRange()
             : 0;
         if (radius != _unfogRadius)

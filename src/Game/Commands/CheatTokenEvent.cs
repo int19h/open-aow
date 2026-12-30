@@ -12,19 +12,33 @@ using Aow.Game.World.Map;
 
 namespace Aow.Game.Commands;
 
+public enum CheatCode
+{
+    AddGems = 0,
+    AddMana = 1,
+    ToggleExploration = 2,
+    ToggleFog = 3,
+    ToggleSpellCheat = 4,
+    Win = 5,
+    ToggleFreeMovement = 6,
+    CaptureNeutralCities = 7,
+    Lose = 8,
+    GrantAllSpells = 9,
+}
+
 public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
 {
     public new const int ClassId = 131_829;
 
     public PlayerId? Player { get; set; } = PlayerId.Independent;
-    public int CheatId { get; set; }
+    public CheatCode CheatId { get; set; }
 
     // MoveT.PAS:3460
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
         Player = persister.OptionalPlayer(name: "Player", value: Player, width: IdWidth.UnsignedByte, fallback: 0);
-        CheatId = persister.Int32("CheatId", value: CheatId);
+        CheatId = (CheatCode)persister.Int32("CheatId", value: (int)CheatId);
     }
 
     // MoveT.PAS:3467
@@ -33,7 +47,7 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
         _ = base.Execute(executor);
         switch (CheatId)
         {
-            case 0:
+            case CheatCode.AddGems:
                 {
                     for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                     {
@@ -44,7 +58,7 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case 1:
+            case CheatCode.AddMana:
                 {
                     for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
                     {
@@ -55,7 +69,7 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case 2:
+            case CheatCode.ToggleExploration:
                 Engine.StrategicMap.SetExplorationEnabled(!Engine.StrategicMap.ExplorationEnabled);
                 if (Engine.StrategicMap.ExplorationEnabled)
                 {
@@ -69,7 +83,7 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case 3:
+            case CheatCode.ToggleFog:
                 Engine.StrategicMap.SetFogEnabled(!Engine.StrategicMap.FogEnabled);
                 if (Engine.StrategicMap.FogEnabled)
                 {
@@ -83,7 +97,7 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case 4:
+            case CheatCode.ToggleSpellCheat:
                 bool wasCheatEnabled = Engine.StrategicMap.Players[Player].MagicControl.CanCheat;
                 Engine.StrategicMap.Players[Player].MagicControl.CheatEnabled = !wasCheatEnabled;
                 if (Engine.StrategicMap.Players[Player].MagicControl.CanCheat)
@@ -107,10 +121,10 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case 5:
+            case CheatCode.Win:
                 Engine.StrategicMap.PlayerControl.GameOver(Player, status: GameOverStatus.Won);
                 break;
-            case 6:
+            case CheatCode.ToggleFreeMovement:
                 Engine.StrategicMap.UnlimitedMoves = !Engine.StrategicMap.UnlimitedMoves;
                 if (Engine.StrategicMap.UnlimitedMoves)
                 {
@@ -124,7 +138,7 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case 7:
+            case CheatCode.CaptureNeutralCities:
                 {
                     for (int i = Engine.StrategicMap.Players[0].Structures.Count - 1; i >= 0; i--)
                     {
@@ -137,10 +151,10 @@ public class CheatTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case 8:
+            case CheatCode.Lose:
                 Engine.StrategicMap.PlayerControl.GameOver(Player, status: GameOverStatus.Lost);
                 break;
-            case 9:
+            case CheatCode.GrantAllSpells:
                 {
                     foreach (Player? player in Engine.StrategicMap.Players.Skip(1))
                     {

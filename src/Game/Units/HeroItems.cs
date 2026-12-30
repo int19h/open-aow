@@ -244,7 +244,7 @@ public sealed partial class HeroItems : ObservableNode, IChildList<Item>, IItemH
     public HeroItemPosition GetItemTypePosition(ItemType itemType) => ItemTypePositions[(int)itemType];
 
     // Hero.PAS:571
-    public bool CanPlaceItem(Item? item, HeroItemPosition position) => item is not null && (int)position < 6 && GetPositionItem(position) is null && GetPositionItemType(position) == item.ItemType;
+    public bool CanPlaceItem(Item? item, HeroItemPosition position) => item is not null && position < HeroItemPosition.InventorySlot1 && GetPositionItem(position) is null && GetPositionItemType(position) == item.ItemType;
 
     // Hero.PAS:577
     public bool PlaceItem(Item? item, HeroItemPosition position)

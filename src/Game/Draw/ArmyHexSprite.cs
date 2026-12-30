@@ -151,7 +151,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             }
             else
             {
-                query.Value |= 0b1101;
+                query.Value |= RaceNumber.Independents + 1;
             }
         }
     }

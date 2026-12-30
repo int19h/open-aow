@@ -6,6 +6,13 @@ using Aow.Game.Session;
 
 namespace Aow.Game.Commands;
 
+public enum DiplomaticOperation
+{
+    Send = 0,
+    Accept = 1,
+    Reject = 2,
+}
+
 // Operation, Action
 public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
 {
@@ -13,7 +20,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
     // Diplomacy.pas:1125
     public new const int ClassId = 135_432;
 
-    public int Operation { get; set; }
+    public DiplomaticOperation Operation { get; set; }
     public DiplomaticAction? Action { get; set; }
 
     // Diplomacy.pas:1140
@@ -21,7 +28,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
     {
         base.PersistFields(persister);
         Action = persister.Created("Action", objectValue: Action);
-        Operation = persister.Int32("Operation", value: Operation);
+        Operation = (DiplomaticOperation)persister.Int32("Operation", value: (int)Operation);
     }
 
     // Diplomacy.pas:1147
@@ -30,7 +37,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
         // The sender gives the event its action, or the load reads it.
         switch (Operation)
         {
-            case 0:
+            case DiplomaticOperation.Send:
                 if (Action!.CanSend().IsAllowed)
                 {
                     Action.ExecuteSend(this);
@@ -38,7 +45,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case 1:
+            case DiplomaticOperation.Accept:
                 if (Action!.CanAccept().IsAllowed)
                 {
                     Action.ExecuteAccept(this);
@@ -46,7 +53,7 @@ public class DiplomaticActionTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 }
 
                 break;
-            case 2:
+            case DiplomaticOperation.Reject:
                 if (Action!.CanReject().IsAllowed)
                 {
                     Action.ExecuteReject(this);

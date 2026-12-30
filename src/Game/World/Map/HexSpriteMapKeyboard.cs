@@ -189,14 +189,15 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                 break;
             case HexSpriteMapKeyboardMode.Cheat:
                 _cheatText += Cp1252.Text((byte)key);
-                int cheatIndex = 10;
+                int cheatIndex = s_cheatNames.Length;
                 bool isComplete = false;
                 bool isPrefix = false;
                 while (cheatIndex != 0 && !isComplete)
                 {
                     cheatIndex -= 1;
-                    isPrefix = isPrefix || CompareText(_cheatText, DelphiStrings.Copy(s_cheatNames[cheatIndex], index: 1, count: _cheatText.Length)) == 0;
-                    isComplete = CompareText(_cheatText, s_cheatNames[cheatIndex]) == 0;
+                    string word = s_cheatNames[cheatIndex].Word;
+                    isPrefix = isPrefix || CompareText(_cheatText, DelphiStrings.Copy(word, index: 1, count: _cheatText.Length)) == 0;
+                    isComplete = CompareText(_cheatText, word) == 0;
                 }
 
                 if (isComplete && Engine.StrategicMap.SeatedPlayer is not null && !Engine.StrategicMap.Players[Engine.StrategicMap.SeatedPlayer].IsBusy)
@@ -206,7 +207,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                     {
                         Holder = CreationHolder(),
                         Player = strategicMap.SeatedPlayer,
-                        CheatId = cheatIndex,
+                        CheatId = s_cheatNames[cheatIndex].Code,
                     };
                     TokenControl cheatControl = strategicMap.TokenManager.GetTokenControl(strategicMap.SeatedPlayer);
                     cheatControl.AddEvent(cheat);
@@ -252,7 +253,22 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
 
     private static readonly string s_observeEnabledText = "Observe enabled";
     private static readonly string s_observeDisabledText = "Observe disabled";
-    private static readonly ImmutableArray<string> s_cheatNames = ["gold", "mana", "explore", "fog", "spells", "win", "freemove", "towns", "lose", "research"];
+
+    private readonly record struct CheatWord(string Word, CheatCode Code);
+
+    private static readonly ImmutableArray<CheatWord> s_cheatNames =
+    [
+        new("gold", Code: CheatCode.AddGems),
+        new("mana", Code: CheatCode.AddMana),
+        new("explore", Code: CheatCode.ToggleExploration),
+        new("fog", Code: CheatCode.ToggleFog),
+        new("spells", Code: CheatCode.ToggleSpellCheat),
+        new("win", Code: CheatCode.Win),
+        new("freemove", Code: CheatCode.ToggleFreeMovement),
+        new("towns", Code: CheatCode.CaptureNeutralCities),
+        new("lose", Code: CheatCode.Lose),
+        new("research", Code: CheatCode.GrantAllSpells),
+    ];
 }
 
 public enum HexSpriteMapKeyboardMode : byte
