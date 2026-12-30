@@ -172,7 +172,7 @@ public partial class Battle
         }
     }
 
-    private CombatParty? FindParty(CombatUnit unit) => (unit.Position & 0xF) <= 7 ? CombatData.Parties.ItemOrNull((byte)(unit.Position >>> 4)) : null;
+    private CombatParty? FindParty(CombatUnit unit) => (unit.Position & 0xF) < UnitPositionControl.PositionCount ? CombatData.Parties.ItemOrNull((byte)(unit.Position >>> 4)) : null;
 
     // The defenders of an exploration site have no hex. The site takes them back when the battle is over.
     private bool WaitsForSite(CombatUnit unit) => FindParty(unit) is { Location.X: -1 } party && party.PlayerIndex == unit.CombatPlayer;
@@ -223,7 +223,7 @@ public partial class Battle
             {
                 if (field.FindArmyHexSprite() is { } armyHexSprite)
                 {
-                    if (armyHexSprite.Army.Player == player && armyHexSprite.Army.Units.Count < 8)
+                    if (armyHexSprite.Army.Player == player && armyHexSprite.Army.Units.Count < UnitPositionControl.PositionCount)
                     {
                         return field;
                     }

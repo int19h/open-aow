@@ -9,6 +9,7 @@ using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Units;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
@@ -67,7 +68,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
 
             Animation animation = new(null, show: ShowAnimation) { Holder = CreationHolder() };
             _animation = animation;
-            animation.AnimationLevel = 27;
+            animation.AnimationLevel = MapObject.ForegroundSpriteLevel;
             StrategicMap engineStrategicMap = Engine.StrategicMap;
             animation.AnimationMap = engineStrategicMap;
             animation.Tag = engineStrategicMap.ViewWidth.TruncateToUInt16() | (engineStrategicMap.ViewHeight << 16);
@@ -115,7 +116,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
                         }
 
                         log.DamageValues.Add(damage.TruncateToByte());
-                        log.DamageTypes.Add(7);
+                        log.DamageTypes.Add(((int)DamageType.Physical).TruncateToByte());
                     }
 
                     if (isDamaged)

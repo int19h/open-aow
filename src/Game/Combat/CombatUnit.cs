@@ -16,6 +16,14 @@ using Aow.Rtl.Host;
 
 namespace Aow.Game.Combat;
 
+internal enum CombatSound
+{
+    MeleeHit = 0,
+    MeleeMiss = 1,
+    Damage = 2,
+    Death = 3,
+}
+
 // Troop. Party. Disabled. WallCombatFeaturesValue. Inherited: FID.
 // FPosition. FStatus. FControlMode
 public class CombatUnit : CombatObject
@@ -260,7 +268,7 @@ public class CombatUnit : CombatObject
             int level = troop.GetAbilityLevel(AbilityId.Vision);
             result = level != 0 ? (level * 2) + 4 : 4;
 
-            if (Combat.ExplorationSite == 1 && !Troop.GetAbilityEnabled(AbilityId.NightVision))
+            if (Combat.ExplorationSite == (byte)ExplorationSiteKind.Site && !Troop.GetAbilityEnabled(AbilityId.NightVision))
             {
                 return (result + 1) / 2;
             }
@@ -342,7 +350,7 @@ public class CombatUnit : CombatObject
             CombatParty? party;
             if (mode != FinalizeMode.All)
             {
-                if ((Position & 0xF) <= 7)
+                if ((Position & 0xF) < UnitPositionControl.PositionCount)
                 {
                     party = Combat.CombatData.Parties.ItemOrNull((byte)(Position >>> 4));
                     if (party is not null && party.PlayerIndex == CombatPlayer)
@@ -368,7 +376,7 @@ public class CombatUnit : CombatObject
             }
             else
             {
-                party = (Position & 0xF) <= 7 ? Combat.CombatData.Parties.ItemOrNull((byte)(Position >>> 4)) : null;
+                party = (Position & 0xF) < UnitPositionControl.PositionCount ? Combat.CombatData.Parties.ItemOrNull((byte)(Position >>> 4)) : null;
 
                 if (party is null || party.Location.IsPlaced)
                 {
@@ -433,22 +441,22 @@ public class CombatUnit : CombatObject
     {
         switch (sound)
         {
-            case 0:
+            case (int)CombatSound.MeleeHit:
                 int unitGraphicsResourceIndex = Troop.UnitGraphicsResourceIndex;
                 UnitGraphicsResource? unitGraphicsResource = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex];
                 _ = unitGraphicsResource.SfxLibraries[2].Play(0);
                 break;
-            case 1:
+            case (int)CombatSound.MeleeMiss:
                 int resourceIndex = Troop.UnitGraphicsResourceIndex;
                 UnitGraphicsResource? fUnitGraphicsResourcesUnitGraphicsResource = Engine.GamePack.UnitGraphicsResources[resourceIndex];
                 _ = fUnitGraphicsResourcesUnitGraphicsResource.SfxLibraries[2].Play(1);
                 break;
-            case 2:
+            case (int)CombatSound.Damage:
                 int unitGraphicsResourceIndex2 = Troop.UnitGraphicsResourceIndex;
                 UnitGraphicsResource? unitGraphicsResource2 = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex2];
                 _ = unitGraphicsResource2.SfxLibraries[3].Play(0);
                 break;
-            case 3:
+            case (int)CombatSound.Death:
                 int unitGraphicsResourceIndex3 = Troop.UnitGraphicsResourceIndex;
                 UnitGraphicsResource? unitGraphicsResource3 = Engine.GamePack.UnitGraphicsResources[unitGraphicsResourceIndex3];
                 _ = unitGraphicsResource3.SfxLibraries[4].Play(0);
@@ -796,7 +804,7 @@ public class CombatUnit : CombatObject
     public int CommandingTargetPriority()
     {
         int result = 0;
-        for (int i = 0; i <= 2; i++)
+        for (int i = 0; i < CombatAbilityTables.CommandingPriorityAbilityIds.Length; i++)
         {
             if (GetAbilityEnabled(CombatAbilityTables.CommandingPriorityAbilityIds[i]))
             {
@@ -815,7 +823,7 @@ public class CombatUnit : CombatObject
     public int CommandingTargetStrength()
     {
         int result = 0;
-        for (int i = 0; i <= 2; i++)
+        for (int i = 0; i < CombatAbilityTables.CommandingStrengthAbilityIds.Length; i++)
         {
             if (GetAbilityEnabled(CombatAbilityTables.CommandingStrengthAbilityIds[i]))
             {

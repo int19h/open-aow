@@ -227,7 +227,7 @@ public sealed class TargetSelectionControl(EngineObject creator)
                 strategicMap.Mouse.Moved += MouseMoveEvent;
                 strategicMap.FrameStarted += NewFrameEvent;
                 strategicMap.Selection.Deselected += DeselectHexSprite;
-                strategicMap.Mouse.CursorMode = 256;
+                strategicMap.Mouse.CursorMode = HexSpriteMapMouse.OwnedCursor;
                 TriggerOnChangeEvent(TargetSelectionChange.Activated);
                 MouseMoveEvent(this, e: EventArgs.Empty);
                 isComplete = true;

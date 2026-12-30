@@ -8,6 +8,8 @@ namespace Aow.Game.Combat;
 // Positions: the unit positions, eight per army position, each with the direction the unit faces
 public sealed class UnitPositionControl(CustomNode? owner) : EngineObject(owner), IEditorDropTarget
 {
+    internal const int PositionCount = 8;
+
     // AoWTC.pas:4990. The border test reads the stored terrain number, and -1 is not the border.
     public void EditDropAfterChildren(EditorDrop drop)
     {
@@ -32,16 +34,16 @@ public sealed class UnitPositionControl(CustomNode? owner) : EngineObject(owner)
     // AoWTC.pas:4950
     public UnitPosition GetUnitPosition(int position, int index)
     {
-        int slot = (position * 8) + index;
+        int slot = (position * PositionCount) + index;
         return slot < Positions.Count ? Positions[slot] : UnitPosition.None;
     }
 
     // AoWTC.pas:4963
     public void SetUnitPosition(int position, int index, UnitPosition unitPosition)
     {
-        if (position < 7 && index < 8)
+        if (position < Battle.PartyPositionCount && index < PositionCount)
         {
-            Positions[(position * 8) + index] = unitPosition;
+            Positions[(position * PositionCount) + index] = unitPosition;
         }
     }
 
@@ -50,29 +52,29 @@ public sealed class UnitPositionControl(CustomNode? owner) : EngineObject(owner)
     // false when every place is taken, and the place is then the one where the search ended.
     public (sbyte Position, sbyte Index, bool IsFree) ValidatePosition(sbyte position, sbyte index)
     {
-        bool result = !Positions[(position * 8) + index].Location.IsPlaced;
+        bool result = !Positions[(position * PositionCount) + index].Location.IsPlaced;
         if (!result)
         {
             index = 0;
-            while (Positions[(position * 8) + index].Location.IsPlaced && index != 8)
+            while (Positions[(position * PositionCount) + index].Location.IsPlaced && index != PositionCount)
             {
                 index = (sbyte)(index + 1);
             }
 
-            result = index != 8;
+            result = index != PositionCount;
         }
 
         if (!result)
         {
             position = 0;
-            while (!result && position < 7)
+            while (!result && position < Battle.PartyPositionCount)
             {
-                while (Positions[(position * 8) + index].Location.IsPlaced && index != 8)
+                while (Positions[(position * PositionCount) + index].Location.IsPlaced && index != PositionCount)
                 {
                     index = (sbyte)(index + 1);
                 }
 
-                result = index != 8;
+                result = index != PositionCount;
                 if (!result)
                 {
                     index = 0;

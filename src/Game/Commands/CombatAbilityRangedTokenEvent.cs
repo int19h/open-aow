@@ -23,6 +23,29 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
     // CombatTE.pas:917
     public new const int ClassId = 2_236_419;
 
+    private const int FireballStrikeFrame = 5;
+    private const int ChainLightningStrikeHeight = 15;
+    private const int TremorsStrikeFrame = 89;
+    private const int ResurrectionBeginFrame = 0;
+    private const int ResurrectionEndFrame = 99;
+    private const int DiseaseCloudStrikeFrame = 199;
+    private const int ShockWaveInnerRingFrame = 175;
+    private const int ShockWaveMiddleRingFrame = 200;
+    private const int ShockWaveOuterRingFrame = 225;
+    private const int SacrificialFlameCasterStrikeFrame = 100;
+    private const int SacrificialFlameAreaStrikeFrame = 175;
+    private const int FrostBeamStrikeFrame = 2_999;
+    private const int SacredWrathCometsFrame = 5;
+    private const int ScreenSweepCasterStrikeIndex = 9;
+    private const int ScreenSwarmTargetWeightBase = 13;
+    private const int RangedDirectionVariantCount = 24;
+
+    private enum RangedEventState
+    {
+        Start,
+        Execute,
+    }
+
     // The first step stores the unit, and the event ends when it finds none. The failure cleanup
     // tests it. A reader after that step uses ! because the step stored the unit.
     private TacticalBattleUnit? _unit = null;
@@ -39,7 +62,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
     private object? _sound;
     private int _delay;
     private int _strikeIndex;
-    private int _state;
+    private RangedEventState _state;
 
     // CombatTE.pas:920
     public override void PersistFields(IPersister persister)
@@ -86,7 +109,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             TacticalBattleUnitHexSprite? hexSprite;
             switch (_state)
             {
-                case 0:
+                case RangedEventState.Start:
                     try
                     {
                         hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(SourceX, SourceY).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
@@ -275,7 +298,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                             }
 
                             _unit!.MovePoints = 0;
-                            _state += 1;
+                            _state = RangedEventState.Execute;
                         }
                     }
                     catch (Exception exception)
@@ -284,7 +307,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     }
 
                     break;
-                case 1:
+                case RangedEventState.Execute:
                     try
                     {
                         int effectIndex = 0;
@@ -315,14 +338,14 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                 {
                                     switch (effect.Frame)
                                     {
-                                        case 5:
+                                        case FireballStrikeFrame:
                                             Point3D? path = effect.Path[0];
                                             (endX, endY) = HexGeometry.PixelToHex(effect.Path[0].X, vertical: path.Y);
                                             Spell fireballSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.Fireball];
                                             CombatStrike fireballStrike = new(_unit!);
                                             {
                                                 i = 0;
-                                                for (; i <= 6; i += 1)
+                                                for (; i <= HexGeometry.NeighborCount; i += 1)
                                                 {
                                                     (x, y) = HexGeometry.CenterHexNumberToHex(endX, endY, hexNumber: i);
                                                     Engine.CombatMap.MapContainer.MapLevels[0].GetField(x, y).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(fireballSpell, strike: fireballStrike, visit: visit));
@@ -340,7 +363,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                             {
                                 if (effect.AbilityIndex == Magic.Abilities.AbilityId.SpellCasting && effectKind.RangedEventKind == RangedEventKind.ChainLightning)
                                 {
-                                    if (effect.Frame != -1 && effect.Path[effect.Frame].Z == 15)
+                                    if (effect.Frame != -1 && effect.Path[effect.Frame].Z == ChainLightningStrikeHeight)
                                     {
                                         Point3D? path = effect.Path[effect.Frame];
                                         (x, y) = HexGeometry.PixelToHex(effect.Path[effect.Frame].X, vertical: path.Y);
@@ -375,7 +398,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                     {
                                         switch (effect.Frame)
                                         {
-                                            case 89:
+                                            case TremorsStrikeFrame:
                                                 Spell tremorsSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.Tremors];
                                                 CombatStrike tremorsStrike = new(_unit!, singleImpactSound: true);
                                                 {
@@ -399,11 +422,11 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                         {
                                             switch (effect.Frame)
                                             {
-                                                case 0:
+                                                case ResurrectionBeginFrame:
                                                     SpellId? beginResurrectionSpellId = Magic.Spells.SpellId.FromRawOrNull(SpellId);
                                                     {
                                                         i = 0;
-                                                        for (; i <= 6; i += 1)
+                                                        for (; i <= HexGeometry.NeighborCount; i += 1)
                                                         {
                                                             (x, y) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: i);
                                                             Engine.CombatMap.MapContainer.MapLevels[0].GetField(x, y).Visit<TacticalBattleCorpseHexSprite>((corpse, visit) => corpse.BeginResurrection(beginResurrectionSpellId, visit: visit));
@@ -411,12 +434,12 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                     }
 
                                                     break;
-                                                case 99:
+                                                case ResurrectionEndFrame:
                                                     CombatUnit casterUnit = _unit!;
                                                     SpellId? endResurrectionSpellId = Magic.Spells.SpellId.FromRawOrNull(SpellId);
                                                     {
                                                         i = 0;
-                                                        for (; i <= 6; i += 1)
+                                                        for (; i <= HexGeometry.NeighborCount; i += 1)
                                                         {
                                                             (x, y) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: i);
                                                             Engine.CombatMap.MapContainer.MapLevels[0].GetField(x, y).Visit<TacticalBattleCorpseHexSprite>((corpse, visit) => corpse.EndResurrection(casterUnit, spellId: endResurrectionSpellId, visit: visit));
@@ -434,12 +457,12 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                             {
                                                 switch (effect.Frame)
                                                 {
-                                                    case 199:
+                                                    case DiseaseCloudStrikeFrame:
                                                         Spell diseaseCloudSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.DiseaseCloud];
                                                         CombatStrike diseaseCloudStrike = new(_unit!);
                                                         {
                                                             i = 0;
-                                                            for (; i <= 6; i += 1)
+                                                            for (; i <= HexGeometry.NeighborCount; i += 1)
                                                             {
                                                                 (x, y) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: i);
                                                                 Engine.CombatMap.MapContainer.MapLevels[0].GetField(x, y).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(diseaseCloudSpell, strike: diseaseCloudStrike, visit: visit));
@@ -457,12 +480,12 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                 {
                                                     switch (effect.Frame)
                                                     {
-                                                        case 175:
+                                                        case ShockWaveInnerRingFrame:
                                                             Spell innerRingSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.ShockWave];
                                                             CombatStrike innerRingStrike = new(_unit!);
                                                             {
                                                                 i = 1;
-                                                                for (; i <= 6; i += 1)
+                                                                for (; i <= HexGeometry.NeighborCount; i += 1)
                                                                 {
                                                                     (x, y) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: i);
                                                                     Engine.CombatMap.MapContainer.MapLevels[0].GetField(x, y).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(innerRingSpell, strike: innerRingStrike, visit: visit));
@@ -470,7 +493,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                             }
 
                                                             break;
-                                                        case 200:
+                                                        case ShockWaveMiddleRingFrame:
                                                             Spell middleRingSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.ShockWave];
                                                             CombatStrike middleRingStrike = new(_unit!);
                                                             {
@@ -483,7 +506,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                             }
 
                                                             break;
-                                                        case 225:
+                                                        case ShockWaveOuterRingFrame:
                                                             Spell outerRingSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.ShockWave];
                                                             CombatStrike outerRingStrike = new(_unit!);
                                                             {
@@ -506,7 +529,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                     {
                                                         switch (effect.Frame)
                                                         {
-                                                            case 100:
+                                                            case SacrificialFlameCasterStrikeFrame:
                                                                 int hexY = _unit!.UnitHexSprite.HexY;
                                                                 EffectPaths.CreateFire(50, _unit!.UnitHexSprite.HexX, hexY, engine: Engine);
                                                                 int unitHexY = _unit!.UnitHexSprite.HexY;
@@ -515,7 +538,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                                 CombatStrike casterHexStrike = new(_unit!);
                                                                 Engine.CombatMap.MapContainer.MapLevels[0].GetField(hexX, unitHexY).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(casterHexSpell, strike: casterHexStrike, visit: visit));
                                                                 break;
-                                                            case 175:
+                                                            case SacrificialFlameAreaStrikeFrame:
                                                                 Spell sacrificialFlameSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.SacrificialFlame];
                                                                 CombatStrike sacrificialFlameStrike = new(_unit!);
                                                                 {
@@ -568,12 +591,12 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                             {
                                                                 switch (effect.Frame)
                                                                 {
-                                                                    case 2_999:
+                                                                    case FrostBeamStrikeFrame:
                                                                         Spell frostBeamSpell = Engine.GamePack.SpellControl[Magic.Spells.SpellId.FrostBeam];
                                                                         CombatStrike frostBeamStrike = new(_unit!);
                                                                         {
                                                                             i = 0;
-                                                                            for (; i <= 6; i += 1)
+                                                                            for (; i <= HexGeometry.NeighborCount; i += 1)
                                                                             {
                                                                                 (x, y) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: i);
                                                                                 Engine.CombatMap.MapContainer.MapLevels[0].GetField(x, y).Visit<ICombatStrikeTarget>((target, visit) => target.TakeSpellStrike(frostBeamSpell, strike: frostBeamStrike, visit: visit));
@@ -591,7 +614,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                                                                 {
                                                                     switch (effect.Frame)
                                                                     {
-                                                                        case 5:
+                                                                        case SacredWrathCometsFrame:
                                                                             {
                                                                                 i = 0;
                                                                                 CombatMap getCountCombatMap = Engine.CombatMap;
@@ -1006,11 +1029,11 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     int hexY = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2).UnitHexSprite.HexY;
                     int hexX = engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2).UnitHexSprite.HexX;
                     int distance = HexGeometry.DeltaHexToRadius(TargetX, TargetY, hexX, hexY);
-                    if (distance < 13)
+                    if (distance < ScreenSwarmTargetWeightBase)
                     {
-                        totalWeight += 13 - distance;
+                        totalWeight += ScreenSwarmTargetWeightBase - distance;
                         usedTargets.Add(engineCombatMap.Combat.CombatData.GetObjects<TacticalBattleUnit>(i2));
-                        weights.Add(13 - distance);
+                        weights.Add(ScreenSwarmTargetWeightBase - distance);
                     }
                 }
             }
@@ -1077,7 +1100,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 }
 
                 int unitHexY = _unit!.UnitHexSprite.HexY;
-                (j, k) = HexGeometry.CenterHexNumberToHex(_unit!.UnitHexSprite.HexX, unitHexY, hexNumber: TacticalTables.BreathHexNumber[(aim * 12) - 3]);
+                (j, k) = HexGeometry.CenterHexNumberToHex(_unit!.UnitHexSprite.HexX, unitHexY, hexNumber: TacticalTables.BreathHexNumber[(aim * TacticalTables.BreathDirectionEntryCount) - 3]);
                 int hexY2 = _unit!.UnitHexSprite.HexY;
                 (x1, y1) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, hexY2);
                 (x2, y2) = HexGeometry.HexToPixel(j, k);
@@ -1111,7 +1134,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 Point3DList breathPath = effect.Path;
                 TacticalTables.MakeRangedPath(_unit!.Side, speed: 50, arc: 20, unusedHeight: 50, hexX, hexY3, j.TruncateToInt16(), k.TruncateToInt16(), deltaX.TruncateToInt16(), deltaY.TruncateToInt16(), includeUnits: false, path: breathPath, obstacles, engine: _unit!.Engine);
                 effect.Path = breathPath;
-                if (_strikeIndex < 12)
+                if (_strikeIndex < TacticalTables.BreathDirectionEntryCount)
                 {
                     int hexY4 = _unit!.UnitHexSprite.HexY;
                     int strikeAimHexNumber = HexGeometry.DeltaHexToHexNumber(_unit!.UnitHexSprite.HexX, hexY4, TargetX, TargetY);
@@ -1120,7 +1143,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                     int targetY = effect.TargetY;
                     if (TacticalTables.BreathAim(strikeAimHexNumber) is int strikeAim)
                     {
-                        (targetX, targetY) = HexGeometry.CenterHexNumberToHex(_unit!.UnitHexSprite.HexX, hexY5, hexNumber: TacticalTables.BreathHexNumber[(strikeAim * 12) + BreathHit[_strikeIndex] - 12]);
+                        (targetX, targetY) = HexGeometry.CenterHexNumberToHex(_unit!.UnitHexSprite.HexX, hexY5, hexNumber: TacticalTables.BreathHexNumber[(strikeAim * TacticalTables.BreathDirectionEntryCount) + BreathHit[_strikeIndex] - TacticalTables.BreathDirectionEntryCount]);
                     }
                     effect.TargetX = targetX;
                     effect.TargetY = targetY;
@@ -1137,8 +1160,8 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
             case BattleEffectType.SacFlame:
                 if (_effectType == BattleEffectType.SacredWrath)
                 {
-                    TargetX = 32;
-                    TargetY = 29;
+                    TargetX = CombatMap.BattlefieldCenterX;
+                    TargetY = CombatMap.BattlefieldCenterY;
                 }
 
                 (x2, y2) = HexGeometry.HexToPixel(TargetX, TargetY);
@@ -1364,7 +1387,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 };
 
                 effect.Path.Add(point);
-                if (_strikeIndex == 9)
+                if (_strikeIndex == ScreenSweepCasterStrikeIndex)
                 {
                     effect.Target = _unit!;
                 }
@@ -1938,9 +1961,9 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
         if (deltaY > 0)
         {
-            result = (12 - result).TruncateToUInt16();
+            result = ((RangedDirectionVariantCount / 2) - result).TruncateToUInt16();
         }
 
-        return deltaX < 0 && result > 0 ? (24 - result).TruncateToUInt16() : result;
+        return deltaX < 0 && result > 0 ? (RangedDirectionVariantCount - result).TruncateToUInt16() : result;
     }
 }

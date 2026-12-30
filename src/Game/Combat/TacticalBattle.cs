@@ -218,7 +218,7 @@ public sealed partial class TacticalBattle(CustomNode? owner) : Battle(owner)
                         }
 
                         Engine.CombatMap.SetSeatedCombatPlayer(seated);
-                        Engine.CombatMap.CenterViewTo(32, 29, 0);
+                        Engine.CombatMap.CenterViewTo(CombatMap.BattlefieldCenterX, CombatMap.BattlefieldCenterY, 0);
                         Engine.CombatMap.Combat.NewRound();
                         Engine.CombatMap.NewTurn(CombatData.TurnOrder[0]);
                         result = CombatResult.Busy;

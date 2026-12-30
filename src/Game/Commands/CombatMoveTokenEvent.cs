@@ -77,7 +77,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             {
                 mapField = Unit.UnitHexSprite.Owner;
                 int hexNumber = _neighbour + 1;
-                while (hexNumber <= 6)
+                while (hexNumber <= HexGeometry.NeighborCount)
                 {
                     int unitHexY = Unit.UnitHexSprite.HexY;
                     (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(Unit.UnitHexSprite.HexX, unitHexY, hexNumber);
@@ -100,7 +100,7 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
 
                         if (_freeStrikeUnit is not null)
                         {
-                            hexNumber = 6;
+                            hexNumber = HexGeometry.NeighborCount;
                             Step = TokenStep.Start;
                         }
                     }
