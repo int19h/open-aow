@@ -79,7 +79,7 @@ public class ArmyNegotiateMoveTokenEvent(CustomNode? owner) : MoveArmyTokenEvent
                     direction = GetHexDirection(1);
                 }
 
-                if (direction is > 0 and <= 6)
+                if (direction is > 0 and <= HexGeometry.NeighborCount)
                 {
                     ArmyHexSprite.SetDirection(direction.TruncateToByte());
                 }

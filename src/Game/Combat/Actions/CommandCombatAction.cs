@@ -36,12 +36,12 @@ public class CommandCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
             CombatUnit source = combat.CombatData.FindId<CombatUnit>(SourceId)!;
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
             source.SetExperience(source.Experience + target.Level);
-            for (int i = 0; i <= 2; i++)
+            for (int i = 0; i < AbilityRules.CommandAbilityIds.Length; i++)
             {
                 Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).ResetCommandedUnits(target);
             }
 
-            for (int i = 0; i <= 2; i++)
+            for (int i = 0; i < AbilityRules.CommandAbilityIds.Length; i++)
             {
                 Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).Uncommand(target);
             }

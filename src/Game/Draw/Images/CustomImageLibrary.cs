@@ -17,6 +17,13 @@ namespace Aow.Game.Draw.Images;
 // starts in the file), FCapacity, FCount, FImages, FPaletteManager
 public partial class CustomImageLibrary : Component
 {
+    // ImageLib.pas line 9971 keeps the older layout below version 4, and line 10049 writes version 4.
+    private const float LengthVersion = 4;
+    private const float VersionPastLength = 5;
+    private const double PaletteVersion = 1.5;
+    private const float InlineIndexVersion = 2;
+    private const float ReferenceIndexVersion = 3;
+
     public event EventHandler? Changed;
     private byte _changeLock;
     private bool _loadOnDemand;
@@ -219,17 +226,17 @@ public partial class CustomImageLibrary : Component
         int startPosition = (int)stream.Position;
         stream.ReadExactly(Bytes.Of(ref header));
         // Version 4 stores the file length. Earlier versions leave Size unused, so the check stays on version 4.
-        bool version4 = header.Version is >= 4f and < 5f;
+        bool version4 = header.Version is >= LengthVersion and < VersionPastLength;
         if (version4 && stream.CanSeek && header.Size > header.HeaderSize && stream.Length < (long)startPosition + header.Size)
         {
             throw new EndOfStreamException("The image library is shorter than the length in its header.");
         }
 
         _ = stream.Seek(header.HeaderSize + startPosition, origin: SeekOrigin.Begin);
-        if ((double)header.Version < 4)
+        if ((double)header.Version < LengthVersion)
         {
             DataOffset = 0;
-            if (header.Version > 1.5)
+            if (header.Version > PaletteVersion)
             {
                 PaletteManager.LoadFromStream(stream);
             }
@@ -243,7 +250,7 @@ public partial class CustomImageLibrary : Component
             // ReadBuffer, which raises EndOfStreamException on a short read. Valid files always end with the -1
             // terminator. The version 4 path below reads its index region the same way, so a region
             // without the terminator raises there too.
-            if ((double)header.Version <= 2)
+            if ((double)header.Version <= InlineIndexVersion)
             {
                 stream.ReadBuffer(Bytes.Of(ref index));
                 while (index != -1)
@@ -264,7 +271,7 @@ public partial class CustomImageLibrary : Component
             }
             else
             {
-                if ((double)header.Version == 3)
+                if ((double)header.Version == ReferenceIndexVersion)
                 {
                     stream.ReadBuffer(Bytes.Of(ref index));
                     while (index != -1)
@@ -316,9 +323,9 @@ public partial class CustomImageLibrary : Component
         try
         {
             Status |= ImageLibraryStatuses.Saving;
-            header.HeaderSize = 24;
+            header.HeaderSize = ImageLibraryHeader.ByteCount;
             header.Id = "ILB\0";
-            header.Version = 4;
+            header.Version = LengthVersion;
             stream.Write(Bytes.Of(ref header));
             PaletteManager.SaveToStream(stream);
             int index = 0;

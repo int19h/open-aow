@@ -1122,9 +1122,9 @@ public partial class GameMap : OwningNode, IEngineAttachment
 
     public bool ShowGrid { get; set; }
 
-    // The show priority of a structure-level sprite with no pixel offset. The 26-bit shift is the
-    // pixel fields under the level. AoWHSMap.PAS line 800 stores the same value as $68000000.
-    private const int GroundShowPriority = MapObject.StructureSpriteLevel << 26;
+    // The show priority of a structure-level sprite with no pixel offset. The level shift leaves
+    // the pixel fields below it. AoWHSMap.PAS line 800 stores the same value as $68000000.
+    private const int GroundShowPriority = MapObject.StructureSpriteLevel << MapObject.ShowPriorityLevelShift;
 
     // ShowMessage counts down from here. Bit 4 is clear, so the blink is gray. AoWHSMap.PAS:588.
     private const int MessageFrameStart = 0x80;

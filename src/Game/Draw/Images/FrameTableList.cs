@@ -13,6 +13,20 @@ namespace Aow.Game.Draw.Images;
 
 public class FrameTableList : Persistent
 {
+    // ImageLib.pas line 9440. Past 64 the list grows by a quarter, past 8 by 16, and otherwise by 4.
+    private const int QuarterGrowthFrom = 64;
+    private const int StepGrowthFrom = 8;
+    private const int StepGrowth = 16;
+    private const int SmallGrowth = 4;
+
+    // ImageLib.pas lines 9504 and 9515. A Delphi list stops at this capacity.
+    private const int MaxCapacity = 134_217_727;
+
+    // ImageLib.pas line 9599 keeps the comma and the digits, and drops every other character.
+    private const byte Comma = 44;
+    private const byte DigitZero = 48;
+    private const byte DigitNine = 57;
+
     private int _count;
     private int _capacity;
     private int _defaultValue;
@@ -31,7 +45,7 @@ public class FrameTableList : Persistent
     // ImageLib.pas:9440
     protected internal virtual void Grow()
     {
-        int delta = _capacity > 64 ? _capacity / 4 : _capacity > 8 ? 16 : 4;
+        int delta = _capacity > QuarterGrowthFrom ? _capacity / 4 : _capacity > StepGrowthFrom ? StepGrowth : SmallGrowth;
         SetCapacity(_capacity + delta);
     }
 
@@ -55,7 +69,7 @@ public class FrameTableList : Persistent
     // ImageLib.pas:9506
     protected internal void SetCapacity(int newCapacity)
     {
-        if (newCapacity < _count || newCapacity > 134_217_727)
+        if (newCapacity < _count || newCapacity > MaxCapacity)
         {
             Error("List capacity out of bounds (%d)", value: newCapacity);
         }
@@ -70,7 +84,7 @@ public class FrameTableList : Persistent
     // ImageLib.pas:9517
     protected internal void SetCount(int newCount)
     {
-        if (newCount is < 0 or > 134_217_727)
+        if (newCount is < 0 or > MaxCapacity)
         {
             Error("List count out of bounds (%d)", value: newCount);
         }
@@ -180,7 +194,7 @@ public class FrameTableList : Persistent
         int position = text.Length;
         for (; position >= 1; position -= 1)
         {
-            if (Cp1252.Byte(text[position - 1]) is not (44 or (>= 48 and <= 57)))
+            if (Cp1252.Byte(text[position - 1]) is not (Comma or (>= DigitZero and <= DigitNine)))
             {
                 text = Delete(text, index: position, count: 1);
             }

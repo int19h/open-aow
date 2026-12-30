@@ -8,6 +8,7 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Units;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiRounding;
@@ -35,12 +36,12 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
     private int _sequenceFrame;
 
     // AoWTC.pas:4007
-    public override int Level => 26;
+    public override int Level => MapObject.StructureSpriteLevel;
 
     // AoWTC.pas:4012
     public override int GetShowPriority()
     {
-        int rowPriority = TacticalArithmetic.Add(OffsetY << 13, right: 1_744_830_464, procedure: "TCCorpseHS.GetShowPriority");
+        int rowPriority = TacticalArithmetic.Add(OffsetY << MapObject.ShowPriorityRowShift, right: MapObject.StructureSpriteLevel << MapObject.ShowPriorityLevelShift, procedure: "TCCorpseHS.GetShowPriority");
         int priority = TacticalArithmetic.Add(rowPriority, right: OffsetX, procedure: "TCCorpseHS.GetShowPriority");
         return priority;
     }
@@ -76,7 +77,7 @@ public sealed class TacticalBattleCorpseHexSprite(CustomNode? owner) : SingleHex
             }
         }
 
-        sequence = UnitGraphics.Sequences.ItemOrNull(30);
+        sequence = UnitGraphics.Sequences.ItemOrNull(UnitGraphicsResource.DeathSequence);
         while (sequence is not null)
         {
             frame = sequence.GetUnloopedFrameIndex(Frame);

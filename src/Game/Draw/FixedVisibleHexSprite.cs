@@ -1,6 +1,7 @@
 // Translated from HSEngine.pas.
 using Aow.Engine.Nodes;
 
+using Aow.Game.World;
 using Aow.Game.World.Map;
 
 using static Aow.Rtl.DelphiAssert;
@@ -15,13 +16,13 @@ public class FixedVisibleHexSprite(CustomNode? owner) : HexSprite(owner)
     // HXSPRITE.PAS:775
     public override bool Visible
     {
-        get => (_status & 1) != 0;
+        get => (_status & SpriteVisibleFlag) != 0;
         // HXSPRITE.PAS:770
-        set => _status = value ? _status | 1 : _status & 0b1111_1110;
+        set => _status = value ? _status | SpriteVisibleFlag : _status & SpriteVisibleClear;
     }
 
     // HXSPRITE.PAS:787
-    public override int GetShowPriority() => Level << 26;
+    public override int GetShowPriority() => Level << MapObject.ShowPriorityLevelShift;
 
     // HXSPRITE.PAS:791
     public override void MainRemove()
@@ -34,9 +35,9 @@ public class FixedVisibleHexSprite(CustomNode? owner) : HexSprite(owner)
     // HXSPRITE.PAS:779
     public override void MakeVisible(VisibilityList visibilityList)
     {
-        if ((_status & 1) == 0)
+        if ((_status & SpriteVisibleFlag) == 0)
         {
-            _status |= 1;
+            _status |= SpriteVisibleFlag;
             _ = visibilityList.AddSortChild(this, sortValue: GetShowPriority());
         }
     }

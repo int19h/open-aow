@@ -9,11 +9,14 @@ public sealed class BloodShrineAnimation(CustomNode? owner, ShowAnimationEvent? 
     {
     }
 
+    // BloodShrine.pas line 59. The blessing ends after this frame.
+    private const int LastFrame = 20;
+
     // BloodShrine.pas:56
     public override void NewFrame()
     {
         base.NewFrame();
-        if (FrameCounter > 20)
+        if (FrameCounter > LastFrame)
         {
             Dispose();
         }

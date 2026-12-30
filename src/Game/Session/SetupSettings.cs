@@ -2,6 +2,7 @@
 using Aow.Engine.Nodes;
 
 using Aow.Formats.Tree;
+using Aow.Game.World.Map;
 using Aow.Rtl;
 
 namespace Aow.Game.Session;
@@ -41,7 +42,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
     public RemotePlayerList RemotePlayers { get; }
 
     public int ConnectionType { get; set; }
-    public byte TacticalBattleAvailability { get; set; }
+    public TacticalCombatAvailability TacticalBattleAvailability { get; set; }
     public bool AlwaysViewTacticalBattle { get; set; }
 
     public string EmailGameName { get; set; } = "";
@@ -75,7 +76,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
         ConnectionType = persister.RawByte("ConnectionType", value: ConnectionType.TruncateToByte());
         MapCrc = persister.Int32("MapCrc", value: MapCrc);
         SetCrc = persister.Int32("SetCrc", value: SetCrc);
-        TacticalBattleAvailability = persister.Narrow<byte>("TacticalBattleAvailability", persister.RawByte("TacticalBattleAvailability", value: TacticalBattleAvailability));
+        TacticalBattleAvailability = (TacticalCombatAvailability)persister.RawByte("TacticalBattleAvailability", value: (byte)TacticalBattleAvailability);
         AlwaysViewTacticalBattle = persister.Boolean("AlwaysViewTacticalBattle", value: AlwaysViewTacticalBattle);
     }
 
@@ -90,7 +91,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
     public void Reset()
     {
         Clear();
-        TacticalBattleAvailability = 1;
+        TacticalBattleAvailability = TacticalCombatAvailability.BetweenHumans;
         CustomizeLeaders = false;
         TurnTime = 0;
         DayLimit = 0;

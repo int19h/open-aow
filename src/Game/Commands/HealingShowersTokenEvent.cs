@@ -7,6 +7,7 @@ using Aow.Game.Draw.Animations;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
@@ -50,7 +51,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
             _animation = new Animation(null, show: ShowAnimation)
             {
                 Holder = CreationHolder(),
-                AnimationLevel = 27
+                AnimationLevel = MapObject.ForegroundSpriteLevel
 ,
                 AnimationMap = engineStrategicMap,
                 Tag = engineStrategicMap.ViewWidth.TruncateToUInt16() | (engineStrategicMap.ViewHeight << 16)
@@ -116,7 +117,7 @@ public class HealingShowersTokenEvent(CustomNode? owner) : GlobalTargetSpellToke
                                 {
                                     ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                                     animation.SetImageSequence(Engine.GamePack.AbilityControl[AbilityId.Healing].ImageSequences.ImageSequences[0]);
-                                    animation.AnimationLevel = 27;
+                                    animation.AnimationLevel = MapObject.ForegroundSpriteLevel;
                                     int armyHexY = armyHexSprite.HexY;
                                     int armyHexX = armyHexSprite.HexX;
                                     _ = Engine.StrategicMap.PlaceHex(animation, armyHexX, armyHexY, mapLevel: armyHexSprite.HexLevel);

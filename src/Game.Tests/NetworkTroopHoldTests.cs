@@ -316,7 +316,7 @@ public sealed class NetworkTroopHoldTests
             seatedPlayer: PlayerId.Player2,
             currentPlayer: PlayerId.Player1);
         world.SetCombatResolveMode(resolveMode);
-        world.Map.VictoryMode = 2;
+        world.Map.VictoryMode = TacticalCombatAvailability.Always;
         world.Map.Players[PlayerId.Player1].PlayerType = PlayerType.Cpu3;
         world.Remote.SetConnectionMode(1, mode: ConnectionMode.Global);
         world.Remote.SetSystemId(1, systemId: 0);
@@ -412,7 +412,7 @@ public sealed class NetworkTroopHoldTests
     {
         using NetworkWorld world = new(playMode: PlayMode.Turn, seatedPlayer: PlayerId.Player1);
         world.SetCombatResolveMode(resolveMode);
-        world.Map.VictoryMode = 2;
+        world.Map.VictoryMode = TacticalCombatAvailability.Always;
         world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
         world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
@@ -509,7 +509,7 @@ public sealed class NetworkTroopHoldTests
         // non-seated branch (FinishMove and ArmyHexSprite = null) without clearing remote queues
         // or creating a CombatTypeRequestEventLog.
         using NetworkWorld world = new(playMode: PlayMode.Turn, seatedPlayer: PlayerId.Player2);
-        world.Map.VictoryMode = 2;
+        world.Map.VictoryMode = TacticalCombatAvailability.Always;
         world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
         world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
 
@@ -818,7 +818,7 @@ public sealed class NetworkTroopHoldTests
                 PlayMode = (byte)PlayMode.Turn,
                 CustomizeLeaders = true,
                 LeadersOnMap = true,
-                TacticalBattleAvailability = 2,
+                TacticalBattleAvailability = TacticalCombatAvailability.Always,
             };
             _ = new RemotePlayer(hostSettings.RemotePlayers) { RemoteId = 20, Name = "ClientPeer" };
 

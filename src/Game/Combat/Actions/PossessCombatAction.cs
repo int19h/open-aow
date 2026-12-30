@@ -35,12 +35,12 @@ public class PossessCombatAction(CustomNode? owner) : SingleTargetCombatAction(o
             // The action names two objects of the battle, which keeps its objects until it ends.
             CombatUnit source = combat.CombatData.FindId<CombatUnit>(SourceId)!;
             CombatUnit target = combat.CombatData.FindId<CombatUnit>(TargetId)!;
-            for (int i = 0; i <= 2; i++)
+            for (int i = 0; i < AbilityRules.CommandAbilityIds.Length; i++)
             {
                 Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).ResetCommandedUnits(target);
             }
 
-            for (int i = 0; i <= 2; i++)
+            for (int i = 0; i < AbilityRules.CommandAbilityIds.Length; i++)
             {
                 Engine.GamePack.AbilityControl.GetAbility<CommandAbility>(AbilityRules.CommandAbilityIds[i]).Uncommand(target);
             }

@@ -5,6 +5,7 @@ using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 
@@ -33,8 +34,8 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
         _miscellaneousImages = miscellaneousImages;
     }
 
-    // AoWTC.pas:4849
-    public override int GetShowPriority() => 1_811_939_328;
+    // AoWTC.pas:4786. $6C000000 is the foreground band above the pixel fields.
+    public override int GetShowPriority() => MapObject.ForegroundSpriteLevel << MapObject.ShowPriorityLevelShift;
 
     // AoWTC.pas:4859
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -48,14 +49,14 @@ public sealed class RangedPathHexSprite(CustomNode? owner) : FixedVisibleHexSpri
 
             int pixelX;
             int pixelY;
-            if (Range < 100)
+            if (Range < TacticalBattleUnitHexSprite.WholeMapRange)
             {
-                int ringHexCount = 6;
+                int ringHexCount = HexGeometry.NeighborCount;
                 int firstHexNumber = 1;
                 for (int i = 0, last = Range - 2; i <= last; i++)
                 {
                     TacticalArithmetic.AddTo(ref firstHexNumber, amount: ringHexCount, procedure: "TRangedPathHS.Show");
-                    TacticalArithmetic.AddTo(ref ringHexCount, amount: 6, procedure: "TRangedPathHS.Show");
+                    TacticalArithmetic.AddTo(ref ringHexCount, amount: HexGeometry.NeighborCount, procedure: "TRangedPathHS.Show");
                 }
 
                 int nextRingStart = TacticalArithmetic.Add(firstHexNumber, right: ringHexCount, procedure: "TRangedPathHS.Show");

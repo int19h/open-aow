@@ -59,7 +59,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                 while (bloodCount > 0)
                 {
                     int direction = PresentationRandom.Draw(12);
-                    if (direction > 6)
+                    if (direction > HexGeometry.NeighborCount)
                     {
                         direction = 0;
                     }

@@ -12,6 +12,10 @@ namespace Aow.Game.Draw.Images;
 // FRLEWidth, FRLEHeight (the rectangle of the encoded pixels in the data rectangle)
 public sealed class RleSprite08(CustomImageLibrary? owner) : Image08(owner), ILibraryImageClass
 {
+    // The buffer grows by 4 KB, and a transparent run holds at most 254 pixels. ImageLib.pas lines 7664 and 7684.
+    private const int GrowthBytes = 4_096;
+    private const int MaxRun = 254;
+
     static int ILibraryImageClass.ClassId => 2;
     static string ILibraryImageClass.Name => "RLE Sprite (08bpp)";
 
@@ -243,7 +247,7 @@ public sealed class RleSprite08(CustomImageLibrary? owner) : Image08(owner), ILi
         {
             if (DataSize <= position)
             {
-                Data = MemorySurfaces.Reallocate(Data, byteCount: position + 4_096);
+                Data = MemorySurfaces.Reallocate(Data, byteCount: position + GrowthBytes);
             }
 
             // The first byte is past the size of 0 that Clear leaves, so the buffer is there.
@@ -267,10 +271,10 @@ public sealed class RleSprite08(CustomImageLibrary? owner) : Image08(owner), ILi
             while (count != 0)
             {
                 AddByte((byte)_transparentColor);
-                if (count > 254)
+                if (count > MaxRun)
                 {
-                    count -= 254;
-                    AddByte(254);
+                    count -= MaxRun;
+                    AddByte(MaxRun);
                 }
                 else
                 {
@@ -285,7 +289,7 @@ public sealed class RleSprite08(CustomImageLibrary? owner) : Image08(owner), ILi
             FlushTransparent();
             if (DataSize <= position)
             {
-                Data = MemorySurfaces.Reallocate(Data, byteCount: position + 4_096);
+                Data = MemorySurfaces.Reallocate(Data, byteCount: position + GrowthBytes);
             }
 
             BinaryPrimitives.WriteUInt16LittleEndian(Data.AsSpan(lineStart, length: 2), value: (ushort)(position - lineStart));

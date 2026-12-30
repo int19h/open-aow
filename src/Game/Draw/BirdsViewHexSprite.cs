@@ -3,6 +3,7 @@ using Aow.Engine.Nodes;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 namespace Aow.Game.Draw;
@@ -16,8 +17,8 @@ public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprit
     private readonly List<int> _hexes = [];
     private int _frame;
 
-    // GlobalSpells.pas:418
-    public override int GetShowPriority() => 2_013_265_920;
+    // GlobalSpells.pas:434 returns $78000000.
+    public override int GetShowPriority() => MapObject.SpellAreaSpriteLevel << MapObject.ShowPriorityLevelShift;
 
     // GlobalSpells.pas:451
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -28,7 +29,7 @@ public sealed class BirdsViewHexSprite(CustomNode? owner) : FixedVisibleHexSprit
             _frame += 1;
             int intensity = 100 - (_frame * 2);
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(_x, _y);
-            pixelX = pixelX - pixelXSurface - 8;
+            pixelX = pixelX - pixelXSurface - HexGeometry.PixelOrigin;
             pixelY -= pixelYSurface;
             for (int i = 0, last = _hexes.Count - 1; i <= last; i++)
             {

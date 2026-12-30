@@ -74,7 +74,7 @@ public sealed class FailedBattle624Tests
     private static FailingUnit SetupArmies(NetworkWorld world, BattleStage stage, bool isAttackerFailing)
     {
         StrategicMap map = world.Map;
-        map.VictoryMode = 2;
+        map.VictoryMode = TacticalCombatAvailability.Always;
         map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
         map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         (Army attacker, Unit attackingUnit) = world.PlaceArmy(x: 2, y: 2, player: PlayerId.Player1);

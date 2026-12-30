@@ -69,7 +69,12 @@ internal static class SoundDrawShapes
 
     internal static void SfxPlay(Sfx[] effects) => _ = effects[EngineFixture.Engine.Random.Next(effects.Length)].Play();
 
-    internal static void WrapperPlay(CombatObject combatObject) => combatObject.PlaySfx(EngineFixture.Engine.Random.Next(3));
+    internal static void WrapperPlay(CombatObject combatObject) => combatObject.PlaySfx(EngineFixture.Engine.Random.Next(3) switch
+    {
+        0 => CombatSound.MeleeHit,
+        1 => CombatSound.MeleeMiss,
+        _ => CombatSound.Damage,
+    });
 
     internal static void SongDraw(string[] songs) => _ = AudioPlayback.PlaySong(songs[EngineFixture.Engine.Random.Next(songs.Length)], fadeOut: 2, fadeIn: 0, loop: true);
 

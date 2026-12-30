@@ -13,6 +13,7 @@
   <ItemGroup>
     <EmbeddedResource Include="*Snapshot.json;EClassBaseline.json" LogicalName="Aow.Game.Tests.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Snapshots/*.json" LogicalName="Aow.Game.Tests.Snapshots.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="RandomBattleMaps/*.json" LogicalName="Aow.Game.Tests.RandomBattleMaps.%(Filename)%(Extension)" />
     <None Include="Probes\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures\gog-v136-file-list.ini" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />

@@ -1,6 +1,7 @@
 // Translated from AoWE.pas.
 using Aow.Engine.Nodes;
 
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
@@ -11,6 +12,10 @@ namespace Aow.Game.Draw;
 public sealed class StructureShadow(CustomNode? owner) : HexSprite(owner)
 {
     public StructureShadowStatuses ShadowStatus { get; private set; }
+
+    // The shadow keeps the parent's row and column and draws at this sprite level. Structur.PAS:997 adds $30000000.
+    private const int ShadowSpriteLevel = 12;
+
     // The structure that makes the shadow sets it.
     public Structure Structure { get; init; } = null!;
 
@@ -36,8 +41,8 @@ public sealed class StructureShadow(CustomNode? owner) : HexSprite(owner)
             : ShadowStatus & ~StructureShadowStatuses.Visible;
     }
 
-    // Structur.PAS:995
-    public override int GetShowPriority() => (Structure.GetShowPriority() & 0b0011_1111_1111_1111_1111_1111_1111) + 805_306_368;
+    // Structur.PAS:997
+    public override int GetShowPriority() => (Structure.GetShowPriority() & MapObject.ShowPriorityPixelMask) + (ShadowSpriteLevel << MapObject.ShowPriorityLevelShift);
 
     // Structur.PAS:951
     public override void Connect()

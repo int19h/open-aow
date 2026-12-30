@@ -20,6 +20,9 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
     // CombatTE.pas:624
     public new const int ClassId = 2_236_418;
 
+    private const int RoundAttackEndFrame = 17;
+    private const int SelfDestructStrikeFrame = 5;
+
     private BattleEffectSprite? _effect;
 
     public AbilityId? AbilityId { get; set; } = default(AbilityId);
@@ -104,9 +107,9 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 if (PreviousUnitOrNull is not null && touchMoveKind != TouchMoveKind.WallCrushing)
                                 {
                                     PreviousUnit.UnitHexSprite.SetDirection((Unit.UnitHexSprite.Direction + 3).TruncateToByte());
-                                    if (PreviousUnit.UnitHexSprite.Direction > 6)
+                                    if (PreviousUnit.UnitHexSprite.Direction > HexGeometry.NeighborCount)
                                     {
-                                        PreviousUnit.UnitHexSprite.SetDirection((PreviousUnit.UnitHexSprite.Direction - 6).TruncateToByte());
+                                        PreviousUnit.UnitHexSprite.SetDirection((PreviousUnit.UnitHexSprite.Direction - HexGeometry.NeighborCount).TruncateToByte());
                                     }
                                 }
                                 else
@@ -232,7 +235,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 switch (touchMoveKind)
                                 {
                                     case TouchMoveKind.RoundAttack:
-                                        if (Unit.UnitHexSprite.ActionDone || Unit.UnitHexSprite.ActionFrame >= 17)
+                                        if (Unit.UnitHexSprite.ActionDone || Unit.UnitHexSprite.ActionFrame >= RoundAttackEndFrame)
                                         {
                                             result = MoveStatus.Done;
                                         }
@@ -240,7 +243,7 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                         {
                                             if (TacticalTables.RangedAttackDirection[Unit.UnitHexSprite.ActionFrame] > 0)
                                             {
-                                                i = ((TacticalTables.RangedAttackDirection[Unit.UnitHexSprite.ActionFrame] + Unit.UnitHexSprite.Direction) % 6) + 1;
+                                                i = ((TacticalTables.RangedAttackDirection[Unit.UnitHexSprite.ActionFrame] + Unit.UnitHexSprite.Direction) % HexGeometry.NeighborCount) + 1;
                                                 PathStep path = Path[1];
                                                 (x, y) = HexGeometry.CenterHexNumberToHex(Path[1].Location.X, path.Location.Y, hexNumber: i);
                                                 hexSprite = Engine.CombatMap.MapContainer.MapLevels[0].GetField(x, y).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
@@ -357,12 +360,12 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                     switch (touchMoveKind)
                                     {
                                         case TouchMoveKind.SelfDestruct:
-                                            if (_effect.Frame == 5)
+                                            if (_effect.Frame == SelfDestructStrikeFrame)
                                             {
                                                 Ability strikeAbility = Engine.GamePack.AbilityControl[Magic.Abilities.AbilityId.SelfDestruct];
                                                 CombatStrike strike = new(Unit);
                                                 i = 0;
-                                                for (; i <= 6; i += 1)
+                                                for (; i <= HexGeometry.NeighborCount; i += 1)
                                                 {
                                                     PathStep path = Path[1];
                                                     (x, y) = HexGeometry.CenterHexNumberToHex(Path[1].Location.X, path.Location.Y, hexNumber: i);

@@ -32,10 +32,12 @@ public sealed class Sprite16(CustomImageLibrary? owner) : Image16(owner), ILibra
     // ImageLib.pas:4302
     internal void AllocateDiscardableImageData(int width, int height)
     {
-        _pitch = width < 32 ? ((width << 1) + 3) & ~0b0011 : ((width << 1) + 7) & ~0b0111;
+        _pitch = width < WideRowPixels
+            ? ((width << 1) + (ShortRowByteAlign - 1)) & ~(ShortRowByteAlign - 1)
+            : ((width << 1) + (WideRowByteAlign - 1)) & ~(WideRowByteAlign - 1);
 
         // The rows start at the first byte of FBuffer, as TPicture08's (graphics.md 6.8).
-        int byteCount = (_pitch * height) + 7;
+        int byteCount = (_pitch * height) + RowSpareBytes;
         _buffer = MemorySurfaces.Reallocate(_buffer, byteCount);
     }
 

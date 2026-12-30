@@ -140,7 +140,7 @@ public partial class ExplorationSite : Structure
         int hexX2 = HexX;
         _ = combat.AddArmy(armyHexSprite.Army, side: CombatSideIndex.Attacker, hexX2, hexY3, mapLevel: hexLevel3);
         _ = combat.AddArmy(Defenders, side: CombatSideIndex.Defender, MapCoordinate.None.X, MapCoordinate.None.Y, mapLevel: MapCoordinate.None.MapLevel, position: 1);
-        combat.ExplorationSite = 1;
+        combat.ExplorationSite = ExplorationSiteKind.Site;
     }
 
     // ExploreS.pas:110

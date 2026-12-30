@@ -424,7 +424,7 @@ public sealed class OneArmyPerHex682Tests(ITestOutputHelper output)
             }
 
             Map.Players.SetDiplomaticRelation(PlayerId.Player1, otherPlayer: PlayerId.Player2, relation: DiplomaticRelation.War);
-            Map.VictoryMode = 0;
+            Map.VictoryMode = TacticalCombatAvailability.Never;
             Map.ConnectionType = PlayerConnectionType.Local;
             Map.RequestCombatType = true;
             Map.SeatedPlayer = PlayerId.Player1;

@@ -2,6 +2,7 @@
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Game.Draw.Images;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 
@@ -28,8 +29,8 @@ public sealed class CityOverlayHexSprite(CustomNode? owner) : SingleHexSprite(ow
     private ShellAnimationPhase _shellAnimation;
     private int _shellEndFrame;
 
-    // City.pas:718
-    public override int GetShowPriority() => City.GetShowPriority() + 134_217_728;
+    // City.pas:697. The overlay draws two sprite levels above the city.
+    public override int GetShowPriority() => City.GetShowPriority() + (MapObject.OverlayLevelRaise << MapObject.ShowPriorityLevelShift);
 
     // City.pas:733
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)

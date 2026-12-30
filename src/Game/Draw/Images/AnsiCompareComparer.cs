@@ -7,6 +7,10 @@ internal sealed class AnsiCompareComparer : IEqualityComparer<string>
 {
     internal static AnsiCompareComparer Instance { get; } = new();
 
+    private const byte SoftHyphen = 173;
+    private const byte Circumflex = 136;
+    private const byte Caret = 94;
+
     private AnsiCompareComparer()
     {
     }
@@ -37,6 +41,7 @@ internal sealed class AnsiCompareComparer : IEqualityComparer<string>
         }
 
         byte mapped = Cp1252.Byte(character);
-        return mapped == 173 ? 0 : mapped == 136 ? 94 : mapped;
+        // The soft hyphen sorts as NUL. Byte 136 is U+02C6 and sorts as ^.
+        return mapped == SoftHyphen ? 0 : mapped == Circumflex ? Caret : mapped;
     }
 }

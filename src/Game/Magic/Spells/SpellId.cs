@@ -21,5 +21,8 @@ public readonly partial record struct SpellId(int Value) : IOptionalOriginalId<S
 
 public static class SpellIdExtensions
 {
+    // The last spell the original game numbered. Animate Dead is the spell that carries this number.
+    internal const int LastOriginalSpell = SpellId.Values.AnimateDead;
+
     public static int ToOriginal(this SpellId? spell) => spell?.Value ?? SpellId.NoneValue;
 }

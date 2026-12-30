@@ -417,7 +417,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         ActiveAbilityCount = 0;
 
         Abilities.Clear();
-        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(UI.Engine.GamePack.AbilityControl.Abilities, first: 0, last: 169))
+        foreach (CatalogSlot<Ability?> abilityRow in CatalogSequence.Range(UI.Engine.GamePack.AbilityControl.Abilities, first: 0, last: AbilityIdExtensions.LastOriginalAbility))
         {
             int abilityIndex = abilityRow.Slot;
             // The caller sets the unit before it opens the ability list.

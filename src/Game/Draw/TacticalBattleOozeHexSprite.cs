@@ -4,6 +4,7 @@ using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.Draw;
@@ -19,10 +20,10 @@ public sealed class TacticalBattleOozeHexSprite(CustomNode? owner) : SingleHexSp
     public override FootprintCell<OverlayType> GetOverlay(int hexNumber) => OverlayType.Ooze;
 
     // AoWTC.pas:4121
-    public override int Level => 26;
+    public override int Level => MapObject.StructureSpriteLevel;
 
     // AoWTC.pas:4126
-    public override int GetShowPriority() => 1_744_830_464 + (HexY << 13) + HexX;
+    public override int GetShowPriority() => MapObject.PackShowPriority(MapObject.StructureSpriteLevel, row: HexY, column: HexX);
 
     // AoWTC.pas:4102
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -37,8 +38,8 @@ public sealed class TacticalBattleOozeHexSprite(CustomNode? owner) : SingleHexSp
         GameEngine engine = Engine;
         ImageSequence? sequence = Owner.TerrainNumber switch
         {
-            3 or 6 or 13 => engine.GamePack.ImageSequences.ItemOrNull(26),
-            12 => engine.GamePack.ImageSequences.ItemOrNull(27),
+            (sbyte)TerrainType.Snow or (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce => engine.GamePack.ImageSequences.ItemOrNull(26),
+            (sbyte)TerrainType.Dirt => engine.GamePack.ImageSequences.ItemOrNull(27),
             _ => engine.GamePack.ImageSequences.ItemOrNull(25),
         };
         while (sequence is not null)

@@ -7,6 +7,11 @@ namespace Aow.Game.Draw.Images;
 public sealed class LibraryImageClass
 {
     private static readonly Catalog<TypeKey, LibraryImageClass> s_catalog = new("library image class");
+
+    // The grab reports analysis as the first part and the images as the rest. A row report runs every 20 rows.
+    private const int AnalysisPercent = 10;
+    private const int FullPercent = 100;
+    private const int ReportRowStride = 20;
     private readonly Func<CustomImageLibrary?, LibraryImage> _create;
 
     private LibraryImageClass(Type type, int classId, byte classVersion, string name, Func<CustomImageLibrary?, LibraryImage> create)
@@ -38,7 +43,7 @@ public sealed class LibraryImageClass
     {
         void Progress(int percent, string message) => onProgress?.Invoke(null, percent, message);
 
-        Progress(10, message: "Analyzing Image..");
+        Progress(AnalysisPercent, message: "Analyzing Image..");
         LibraryImageClass? imageClass = LibraryCatalog.FindLibraryImageClass(ClassId);
         List<Rectangle>? rectangles;
         if (grabInfo.FindRectangles)
@@ -58,11 +63,11 @@ public sealed class LibraryImageClass
             {
                 if (rectangles.Count > 1)
                 {
-                    Progress(DelphiRounding.Round((double)(rectangleIndex * 90) / (rectangles.Count - 1)) + 10, message: $"Grabbing Image {(rectangleIndex + 1).ToString(CultureInfo.InvariantCulture)}");
+                    Progress(DelphiRounding.Round((double)(rectangleIndex * (FullPercent - AnalysisPercent)) / (rectangles.Count - 1)) + AnalysisPercent, message: $"Grabbing Image {(rectangleIndex + 1).ToString(CultureInfo.InvariantCulture)}");
                 }
                 else
                 {
-                    Progress(100, message: "Grabbing Image");
+                    Progress(FullPercent, message: "Grabbing Image");
                 }
 
                 LibraryImage image = imageClass.CreateInstance(null);
@@ -104,9 +109,9 @@ public sealed class LibraryImageClass
                     }
                 }
             }
-            if (onProgress is not null && (y % 20 == 0 || y == lockedSurface.Height - 1))
+            if (onProgress is not null && (y % ReportRowStride == 0 || y == lockedSurface.Height - 1))
             {
-                onProgress(null, DelphiRounding.Round(y * 100 / (double)(lockedSurface.Height - 1)), 0);
+                onProgress(null, DelphiRounding.Round(y * FullPercent / (double)(lockedSurface.Height - 1)), 0);
             }
         }
         return rectangleList.Count == 0 ? null : rectangleList;

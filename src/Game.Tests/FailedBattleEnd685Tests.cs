@@ -309,7 +309,7 @@ public sealed class FailedBattleEnd685Tests(ITestOutputHelper output)
     private static NetworkWorld NewSmallWorld()
     {
         NetworkWorld world = new(PlayMode.Turn, seatedPlayer: PlayerId.Player1, currentPlayer: PlayerId.Player1);
-        world.Map.VictoryMode = 2;
+        world.Map.VictoryMode = TacticalCombatAvailability.Always;
         world.Map.Players[PlayerId.Player1].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player2, relation: DiplomaticRelation.War);
         world.Map.Players[PlayerId.Player2].DiplomaticRelations.SetDiplomaticRelation(PlayerId.Player1, relation: DiplomaticRelation.War);
         return world;

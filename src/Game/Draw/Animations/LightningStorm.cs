@@ -18,6 +18,9 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
 
     private CustomImageLibrary? _stormImages;
 
+    // The hexes the strike shows and reveals. Storms.pas lines 465 and 494.
+    private const int ShownRadius = 2;
+
     // Storms.pas:429
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
@@ -48,7 +51,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
         base.UpdateTargetSelection(selection);
         GameEngine engine = Engine;
         // { Original adds to the map selection, without clearing its existing hexes. }
-        for (int i = 0, last = HexGeometry.RadiusToHexNumber(2) - 1; i <= last; i++)
+        for (int i = 0, last = HexGeometry.RadiusToHexNumber(ShownRadius) - 1; i <= last; i++)
         {
             engine.StrategicMap.TargetSelection.HexNumbers.Add(0);
         }
@@ -74,7 +77,7 @@ public class LightningStorm(CustomNode? owner) : Storm(owner)
         dimensions.Bottom = 32;
         Dimensions = dimensions;
         StrategicMap strategicMap = engine.StrategicMap;
-        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 2);
+        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: ShownRadius);
         _ = PlaceHex(engine.StrategicMap.MapContainer, x, y, mapLevel);
     }
 

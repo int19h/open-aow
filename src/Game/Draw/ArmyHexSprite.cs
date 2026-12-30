@@ -13,6 +13,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
@@ -485,7 +486,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
             return;
         }
 
-        FlagId = 32;
+        FlagId = PlayerStructure.IndependentFlag;
     }
 
     // Army.PAS:3517
@@ -547,7 +548,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
                     {
                         ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                         animation.SetImageSequence(gamePack.AbilityControl[AbilityId.Tunneling].ImageSequences.ItemOrNull(0));
-                        animation.AnimationLevel = 27;
+                        animation.AnimationLevel = MapObject.ForegroundSpriteLevel;
                         (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(direction);
                         animation.SetPixelXOffset(deltaX / 2);
                         animation.SetPixelYOffset(deltaY / 2);
@@ -579,7 +580,7 @@ public partial class ArmyHexSprite : UnitHexSprite, IFieldOwner, INegotiationPar
         {
             Owner.Visit<IArmyPresenceObserver>((observer, visit) => observer.ArmyChanged(this, visit: visit));
             UpdateUnitGraphicsResource();
-            FlagId = Army.Player != PlayerId.Independent ? (byte)RaceNumber.ToOriginal(Engine.StrategicMap.Players[Army.Player].PlayerRace) : (byte)32;
+            FlagId = Army.Player != PlayerId.Independent ? (byte)RaceNumber.ToOriginal(Engine.StrategicMap.Players[Army.Player].PlayerRace) : PlayerStructure.IndependentFlag;
         }
         else
         {

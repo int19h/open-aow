@@ -4,6 +4,7 @@ using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
@@ -31,7 +32,7 @@ public class Storm(CustomNode? owner) : Animation(owner)
     public virtual void InitializeStorm(PlayerId? player, int x, int y, int mapLevel)
     {
         Player = player;
-        AnimationLevel = 28;
+        AnimationLevel = MapObject.AboveForegroundSpriteLevel;
         StrategicMap map = Engine.StrategicMap;
         map.LockExecuteEventLog();
         _lockedMap = map;

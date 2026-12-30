@@ -17,6 +17,11 @@ public class BitMask(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
 
     static LibraryImage ILibraryImageClass.CreateInstance(CustomImageLibrary? owner) => new BitMask(owner);
 
+    // A mask row is a run of 32-bit words. ImageLib.pas line 4715 rounds the width up to one of those words.
+    private const int WordShift = 5;
+    private const int BitsPerWord = 1 << WordShift;
+    private const int BytesPerWord = BitsPerWord / 8;
+
     private int _pitch;
 
     internal byte[]? MaskData { get; private set; }
@@ -155,11 +160,11 @@ public class BitMask(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
             }
 
             bitCount += 1;
-            if (bitCount == 32)
+            if (bitCount == BitsPerWord)
             {
-                BinaryPrimitives.WriteInt32LittleEndian(MaskData.AsSpan(offset, length: 4), value: bits);
+                BinaryPrimitives.WriteInt32LittleEndian(MaskData.AsSpan(offset, length: BytesPerWord), value: bits);
 
-                offset += 4;
+                offset += BytesPerWord;
                 bitCount = 0;
                 bits = 0;
             }
@@ -167,8 +172,8 @@ public class BitMask(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
 
         void FlushBits()
         {
-            bits <<= 32 - bitCount;
-            BinaryPrimitives.WriteInt32LittleEndian(MaskData.AsSpan(offset, length: 4), value: bits);
+            bits <<= BitsPerWord - bitCount;
+            BinaryPrimitives.WriteInt32LittleEndian(MaskData.AsSpan(offset, length: BytesPerWord), value: bits);
             bitCount = 0;
             bits = 0;
         }
@@ -234,10 +239,10 @@ public class BitMask(CustomImageLibrary? owner) : LibraryImage(owner), ILibraryI
 
     public void AllocateMaskData(int width, int height)
     {
-        _pitch = checked(((width + 31) >> 5) * 4);
+        _pitch = checked(((width + (BitsPerWord - 1)) >> WordShift) * BytesPerWord);
         DataSize = checked(_pitch * MaskHeight);
         // GrabImage flushes one extra zero dword after a full final word.
-        MaskData = MemorySurfaces.Reallocate(MaskData, byteCount: checked(DataSize + 4));
+        MaskData = MemorySurfaces.Reallocate(MaskData, byteCount: checked(DataSize + BytesPerWord));
     }
 
     internal static int GetPixelInfo(in LockedSurface lockedSurface, int x, int y)
