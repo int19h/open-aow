@@ -216,7 +216,7 @@ public class UnholyGround(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
 
         if (player == Player && Duration is { } days && days > 0)
         {
-            Duration = CountDomain.StepDownSigned(days);
+            Duration = CountDomain.StepDownByte(days);
             if (Duration == 0)
             {
                 RestoreTerrain();

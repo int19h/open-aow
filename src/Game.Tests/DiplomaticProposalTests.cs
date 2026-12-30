@@ -187,7 +187,7 @@ public sealed class DiplomaticProposalTests
             DiplomaticAction action = Action(c);
             Assert.Equal(c.Alone, Write(engine, value: action));
 
-            DiplomaticActionTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine, Operation = 1, Action = Action(c) };
+            DiplomaticActionTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine, Operation = DiplomaticOperation.Accept, Action = Action(c) };
             Assert.Equal(c.Token, Write(engine, value: tokenEvent));
 
             DiplomaticActionEventLog log = new(null, holder: EngineFixture.Engine) { Day = 5, Action = Action(c) };

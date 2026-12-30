@@ -75,7 +75,7 @@ public class RaisedMountain(CustomNode? owner) : ImageLibraryTerrainMapObject(ow
     {
         if (player == Player && Duration is { } days && days > 0)
         {
-            Duration = CountDomain.StepDownSigned(days);
+            Duration = CountDomain.StepDownByte(days);
             if (Duration == 0)
             {
                 RestoreTerrain();

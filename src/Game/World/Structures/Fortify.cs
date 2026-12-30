@@ -46,7 +46,7 @@ public sealed record Fortify : ProductionOrder
             return;
         }
 
-        control.Settings.TurnsTotal = CountDomain.FitTurn(city.FortifyTime());
+        control.Settings.TurnsTotal = CountDomain.FitSignedDuration(city.FortifyTime());
         control.Settings.TurnsLeft = control.Settings.TurnsTotal;
         control.Settings.Player = control.GetPlayer();
         // A wall pays gold and no mana, so it writes 0 mana. The original leaves the stored mana.

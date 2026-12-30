@@ -603,9 +603,9 @@ public partial class TacticalBattleUnitHexSprite
                 {
                     if (SelectedAbility > -1)
                     {
-                        if (SelectedAbility == 52)
+                        if (SelectedAbility == AbilityId.SpellCasting.Value)
                         {
-                            if (SelectedSpell is not 112 and not 122 and not 119 && SpellId.FromRawOrNull(SelectedSpell) is SpellId selectedSpell)
+                            if (SelectedSpell != SpellId.Tremors.Value && SelectedSpell != SpellId.Stoning.Value && SelectedSpell != SpellId.IceShards.Value && SpellId.FromRawOrNull(SelectedSpell) is SpellId selectedSpell)
                             {
                                 _ = engine.GamePack.SpellControl[selectedSpell].CastSounds.Play(0);
                             }

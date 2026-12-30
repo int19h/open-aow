@@ -5,9 +5,11 @@ using Aow.Rtl;
 namespace Aow.Game.World.Map;
 
 // terrain and overlay types by hexagon number, one pair per hexagon (terrain type, overlay
-// type. -2: none). The stream holds the pairs as two signed bytes each.
+// type). StoredEmpty means none. The stream holds the pairs as two signed bytes each.
 public sealed class TerrainList
 {
+    public const sbyte StoredEmpty = -2;
+
     private int _count;
     private (sbyte Terrain, sbyte Overlay)[] _list = [];
 
@@ -38,7 +40,7 @@ public sealed class TerrainList
         Array.Resize(ref _list, newSize: newCount);
         if (newCount > _count)
         {
-            _list.AsSpan(_count, length: newCount - _count).Fill((-2, -2));
+            _list.AsSpan(_count, length: newCount - _count).Fill((StoredEmpty, StoredEmpty));
         }
 
         _count = newCount;
@@ -49,7 +51,7 @@ public sealed class TerrainList
 
     // The stored bytes of one pair, as the stream holds them. The save writes these, so a stored byte
     // that the answers read the same way as another (below -2) still saves unchanged.
-    public (sbyte Terrain, sbyte Overlay) GetStoredPair(int index) => index < _count ? _list[index] : (Terrain: (sbyte)-2, Overlay: (sbyte)-2);
+    public (sbyte Terrain, sbyte Overlay) GetStoredPair(int index) => index < _count ? _list[index] : (Terrain: StoredEmpty, Overlay: StoredEmpty);
 
     // The other direction, for the load.
     public void SetStoredPair(int index, (sbyte Terrain, sbyte Overlay) pair)

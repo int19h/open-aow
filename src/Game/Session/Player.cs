@@ -246,11 +246,11 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     private const int StoredNoArmy = -1;
 
     // The place in Armies of the army that the "next army" and "previous army" keys chose last. Null until the
-    // first one.
-    public int? BaseHeroJoinDay { get; set; }
+    // first one. The save keeps the word BaseHeroJoinDay.
+    public int? LastChosenArmyIndex { get; set; }
 
     // The same for the "next hero" key. The save does not hold it.
-    public int? HeroJoinDay { get; set; }
+    public int? LastChosenHeroArmyIndex { get; set; }
 
     public string Settings { get; set; } = "";
 
@@ -543,7 +543,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         HeroEmerging = persister.Boolean("HeroEmerging", value: HeroEmerging);
         if (persister.Loading || isTranslating || Engine.StrategicMap.ConnectionType != PlayerConnectionType.Network)
         {
-            BaseHeroJoinDay = persister.Int32("BaseHeroJoinDay", value: BaseHeroJoinDay ?? StoredNoArmy) is not StoredNoArmy and int armyIndex ? armyIndex : null;
+            LastChosenArmyIndex = persister.Int32("BaseHeroJoinDay", value: LastChosenArmyIndex ?? StoredNoArmy) is not StoredNoArmy and int armyIndex ? armyIndex : null;
         }
 
         persister.Object("DiplomaticRelations", objectValue: DiplomaticRelations);
@@ -556,7 +556,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             {
                 tail.Object("PbemSettings", objectValue: PbemSettings);
                 _ = tail.Boolean("HeroEmerging", value: HeroEmerging);
-                _ = tail.Int32("BaseHeroJoinDay", value: BaseHeroJoinDay ?? StoredNoArmy);
+                _ = tail.Int32("BaseHeroJoinDay", value: LastChosenArmyIndex ?? StoredNoArmy);
                 tail.Object("DiplomaticRelations", objectValue: DiplomaticRelations);
             });
         }

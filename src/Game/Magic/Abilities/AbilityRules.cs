@@ -392,7 +392,7 @@ public static class AbilityRules
         string result = "";
         for (int characterNumber = 1; characterNumber <= text.Length; characterNumber++)
         {
-            result += Cp1252.Text((byte)(Cp1252.Byte(text[characterNumber - 1]) ^ ((text.Length + characterNumber + 5) & 0xFF)));
+            result += Cp1252.Text((byte)(Cp1252.Byte(text[characterNumber - 1]) ^ (text.Length + characterNumber + 5).TruncateToByte()));
         }
 
         return result;

@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 
 using Aow.Engine.Buffers;
+using Aow.Game.World.Map;
 
 namespace Aow.Game.World.Movement;
 
@@ -58,5 +59,5 @@ public struct MovePointTable
     // A byte copy of -1 is 255, and that index is impassable too. A terrain of 0 to 15 reads the same
     // entry as the indexer. The overlay index is already shifted by MovementTables.FirstOverlay.
     public readonly sbyte CostOf(int terrainType, int overlayIndex)
-        => terrainType is >= 0 and <= 15 ? this[terrainType][overlayIndex] : MovePoints.Impassable;
+        => terrainType is >= 0 and <= (int)TerrainType.Border ? this[terrainType][overlayIndex] : MovePoints.Impassable;
 }

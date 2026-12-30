@@ -198,107 +198,33 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
 
     private static int StatusToStatusValue(Status status)
     {
-        switch ((int)status)
+        switch (status)
         {
-            case 0:
+            case Status.Hostile:
                 return 10;
-            case 1:
+            case Status.Wary:
                 return 30;
-            case 2:
+            case Status.Neutral:
                 return 50;
-            case 3:
+            case Status.Polite:
                 return 70;
-            case 4:
+            case Status.Friendly:
                 return 90;
             default:
                 _ = new ArgumentException("Invalid TStatus Value");
                 break;
         }
+
         return 50;
     }
 
-    internal static Status StatusValueToStatus(int statusValue)
+    // 21 to 40 are wary, 41 to 60 neutral, 61 to 80 polite. The sides are hostile and friendly.
+    internal static Status StatusValueToStatus(int statusValue) => statusValue switch
     {
-        if (statusValue <= 20)
-        {
-            return Status.Hostile;
-        }
-        else if (statusValue > 80)
-        {
-            return Status.Friendly;
-        }
-        else
-        {
-            switch (statusValue)
-            {
-                case 21:
-                case 22:
-                case 23:
-                case 24:
-                case 25:
-                case 26:
-                case 27:
-                case 28:
-                case 29:
-                case 30:
-                case 31:
-                case 32:
-                case 33:
-                case 34:
-                case 35:
-                case 36:
-                case 37:
-                case 38:
-                case 39:
-                case 40:
-                    return Status.Wary;
-                case 41:
-                case 42:
-                case 43:
-                case 44:
-                case 45:
-                case 46:
-                case 47:
-                case 48:
-                case 49:
-                case 50:
-                case 51:
-                case 52:
-                case 53:
-                case 54:
-                case 55:
-                case 56:
-                case 57:
-                case 58:
-                case 59:
-                case 60:
-                    return Status.Neutral;
-                case 61:
-                case 62:
-                case 63:
-                case 64:
-                case 65:
-                case 66:
-                case 67:
-                case 68:
-                case 69:
-                case 70:
-                case 71:
-                case 72:
-                case 73:
-                case 74:
-                case 75:
-                case 76:
-                case 77:
-                case 78:
-                case 79:
-                case 80:
-                    return Status.Polite;
-                default:
-                    _ = new ArgumentException("Invalid StatusValue");
-                    break;
-            }
-        }
-        return Status.Neutral;
-    }
+        <= 20 => Status.Hostile,
+        <= 40 => Status.Wary,
+        <= 60 => Status.Neutral,
+        <= 80 => Status.Polite,
+        _ => Status.Friendly,
+    };
 }
