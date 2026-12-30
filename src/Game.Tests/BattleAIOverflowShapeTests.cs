@@ -161,11 +161,9 @@ public sealed class BattleAIOverflowShapeTests
         Assert.Equal(5, actual: TacticalArithmetic.Abs(5));
     }
 
-    // The melee increment is the first of the eight FHeroMoves sites. The counter starts at the
-    // maximum, so the add stores the wrapped value, the warning names CheckUnit, and the move is
-    // not created.
+    // The enemy blocker offsets the obstacle chance loss. Wall damage changes only the broad second-loop answer.
     [Fact]
-    public void SecondLoopShotEvaluationIgnoresWallsLikeTheOriginal()
+    public void CheckUnitSecondLoopShotIgnoresWallsLikeTheOriginal()
     {
         using Arena arena = new();
         using StrategicMap strategicMap = new(null, holder: EngineFixture.Engine);
@@ -173,8 +171,8 @@ public sealed class BattleAIOverflowShapeTests
         RangedAttackAbility boulder = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.HurlBoulder)
         {
             RangeRangedAttack = RangedAttackAbility.CombatRange.Long,
-            AttackRangedAttack = 10_000,
-            DamageRangedAttack = 70_000,
+            AttackRangedAttack = 3,
+            DamageRangedAttack = 24,
             AttackRepeatRangedAttack = 1,
             DamageTypesRangedAttack = DamageTypes.Physical | DamageTypes.Wall,
             BattleView = new()
@@ -189,13 +187,18 @@ public sealed class BattleAIOverflowShapeTests
         };
         EngineFixture.Engine.GamePack.AbilityControl.RegisterAbility(boulder);
         TacticalBattleUnit mover = arena.PlaceUnit(new BoulderTroop { Holder = EngineFixture.Engine }, strength: 10);
+        mover.SetCombatPlayer(new CombatPlayerId(0));
         mover.Troop.AddOwnAbility(boulder);
-        mover.MovePoints = 30;
+        mover.MovePoints = 20;
         arena.PlaceOnMap(mover, x: 8, y: 8);
         using ScriptedTroop enemyTroop = new(attack: 1, damage: 1, hitPoints: 10) { Holder = EngineFixture.Engine };
         TacticalBattleUnit enemy = arena.PlaceUnit(enemyTroop, strength: 100);
         enemy.SetCombatPlayer(new CombatPlayerId(1));
         arena.PlaceOnMap(enemy, x: 8, y: 10);
+        using ScriptedTroop blockerTroop = new(attack: 1, damage: 1, hitPoints: 10) { Holder = EngineFixture.Engine };
+        TacticalBattleUnit blocker = arena.PlaceUnit(blockerTroop, strength: 100);
+        blocker.SetCombatPlayer(new CombatPlayerId(1));
+        arena.PlaceOnMap(blocker, x: 8, y: 9);
 
         CityWall wall = new(null) { Holder = EngineFixture.Engine };
         wall.SetResource(new CityWall.Resource(null!) { Holder = EngineFixture.Engine });
@@ -217,11 +220,25 @@ public sealed class BattleAIOverflowShapeTests
 
         Assert.NotNull(wallField.FindOwnedChild<CityWall>(CityWall.ClassId));
         Assert.True(boulder.TacticalBattleGetDamageValues(mover, defender: arena.Combat.CombatData.Wall!, damageValues: default).SourceDamage > 0);
-        int evaluation = arena.BattleAI.EvalHex(ignore: enemy, ability: AbilityId.HurlBoulder, spell: null, x: 8, y: 9, moveValue: 0, hitWalls: false, friendly: true, unit: mover, ignoreWall: wall);
+        CombatUnitSelectionControl selection = arena.CombatMap.UnitSelection;
+        selection.Clear();
+        _ = selection.AddUnit(mover.UnitHexSprite);
+        selection.SetCurrentMove(0);
+        selection.CalculateMovePath(0, x: 8, y: 10, mapLevel: 0);
+        CombatMoveControlSettings settings = (CombatMoveControlSettings)selection.MoveControlSettings;
+        List<CombatAbilityRef> abilities = [new() { Ability = AbilityId.HurlBoulder }];
+        RequireField(typeof(BattleAI), name: "_ignoreWalls").SetValue(arena.BattleAI, value: true);
+        arena.BattleAI.CheckUnit(8, targetY: 10, hits: 10, hitPoints: 10, settings, unit: mover, target: enemy, abilities, wall);
 
-        Assert.Equal(0, evaluation);
+        IList moves = (IList)RequireField(typeof(BattleAI), name: "_moves").GetValue(arena.BattleAI)!;
+        BattleAIMove detour = Assert.Single(moves.Cast<BattleAIMove>(), move => move.MoveType == BattleAIMoveType.MoveRanged);
+        Assert.Equal(9, detour.X);
+        Assert.Equal(8, detour.Y);
     }
 
+    // The melee increment is the first of the eight FHeroMoves sites. The counter starts at the
+    // maximum, so the add stores the wrapped value, the warning names CheckUnit, and the move is
+    // not created.
     [Fact]
     public void HeroMoveIncrementOverflowSkipsTheMove()
     {
