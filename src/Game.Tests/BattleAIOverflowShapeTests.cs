@@ -10,8 +10,10 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.Units;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
+using Aow.Game.World.Terrain;
 using Microsoft.Extensions.Logging;
 
 namespace Aow.Game.Tests;
@@ -162,6 +164,64 @@ public sealed class BattleAIOverflowShapeTests
     // The melee increment is the first of the eight FHeroMoves sites. The counter starts at the
     // maximum, so the add stores the wrapped value, the warning names CheckUnit, and the move is
     // not created.
+    [Fact]
+    public void SecondLoopShotEvaluationIgnoresWallsLikeTheOriginal()
+    {
+        using Arena arena = new();
+        using StrategicMap strategicMap = new(null, holder: EngineFixture.Engine);
+        using IDisposable mapScope = EngineFixture.UseMap(strategicMap);
+        RangedAttackAbility boulder = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.HurlBoulder)
+        {
+            RangeRangedAttack = RangedAttackAbility.CombatRange.Long,
+            AttackRangedAttack = 10_000,
+            DamageRangedAttack = 70_000,
+            AttackRepeatRangedAttack = 1,
+            DamageTypesRangedAttack = DamageTypes.Physical | DamageTypes.Wall,
+            BattleView = new()
+            {
+                BattleEffect = BattleEffectType.Rock,
+                RangedPathKind = RangedPathKind.Arc100,
+                ShotHitsWalls = true,
+                CombatTargetEvaluation = CombatTargetEvaluation.WallPath,
+                RangedImpactKind = RangedImpactKind.HurlBoulder,
+                StrikeReach = StrikeTargets.AllWalls | StrikeTargets.Structures | StrikeTargets.Terrain,
+            },
+        };
+        EngineFixture.Engine.GamePack.AbilityControl.RegisterAbility(boulder);
+        TacticalBattleUnit mover = arena.PlaceUnit(new BoulderTroop { Holder = EngineFixture.Engine }, strength: 10);
+        mover.Troop.AddOwnAbility(boulder);
+        mover.MovePoints = 30;
+        arena.PlaceOnMap(mover, x: 8, y: 8);
+        using ScriptedTroop enemyTroop = new(attack: 1, damage: 1, hitPoints: 10) { Holder = EngineFixture.Engine };
+        TacticalBattleUnit enemy = arena.PlaceUnit(enemyTroop, strength: 100);
+        enemy.SetCombatPlayer(new CombatPlayerId(1));
+        arena.PlaceOnMap(enemy, x: 8, y: 10);
+
+        CityWall wall = new(null) { Holder = EngineFixture.Engine };
+        wall.SetResource(new CityWall.Resource(null!) { Holder = EngineFixture.Engine });
+        MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexX")!.SetValue(wall, value: 8);
+        MemberNames.Field(typeof(MultiHexMapObject), name: "StoredHexY")!.SetValue(wall, value: 9);
+        MapField wallField = arena.CombatMap.MapContainer.MapLevels[0].Field[8, 9];
+        wall.SetOwnerWithoutNotify(wallField);
+        _ = wallField.AddHexSprite(wall, hexNumber: 0);
+        wallField.UpdateMapField();
+        MemberNames.Field(typeof(CityWall), name: "WallType")!.SetValue(wall, value: 2);
+        wall.SetHitPoints(TacticalTables.WallMaxHitPoints[1]);
+        CombatWall combatWall = new(arena.Combat.CombatData.CombatObjects) { Combat = arena.Combat };
+        CombatObject wallAnchor = new(null) { Holder = EngineFixture.Engine };
+        combatWall.AddTarget(wallAnchor, combatValue: 0, wallCombatValue: 0, damageValue: 1_000_000);
+        combatWall.Setup(3, wallType: 2, combatPlayerIndex: new CombatPlayerId(1));
+        combatWall.Activate(arena.Combat);
+        arena.Combat.CombatData.WallType = 2;
+        arena.Combat.CombatData.WallBreached = false;
+
+        Assert.NotNull(wallField.FindOwnedChild<CityWall>(CityWall.ClassId));
+        Assert.True(boulder.TacticalBattleGetDamageValues(mover, defender: arena.Combat.CombatData.Wall!, damageValues: default).SourceDamage > 0);
+        int evaluation = arena.BattleAI.EvalHex(ignore: enemy, ability: AbilityId.HurlBoulder, spell: null, x: 8, y: 9, moveValue: 0, hitWalls: false, friendly: true, unit: mover, ignoreWall: wall);
+
+        Assert.Equal(0, evaluation);
+    }
+
     [Fact]
     public void HeroMoveIncrementOverflowSkipsTheMove()
     {
@@ -890,6 +950,23 @@ public sealed class BattleAIOverflowShapeTests
         public override bool GetAbilityEnabled(AbilityId abilityId) => abilityId == AbilityId.Strike;
     }
 
+    private sealed class BoulderTroop() : Troop(null)
+    {
+        public override int GetAttack() => 5;
+
+        public override int GetDamage() => 7;
+
+        public override int GetHitPoints() => 100;
+
+        public override int Hits => 100;
+
+        public override int Moves => 30;
+
+        public override MoveTypes MoveTypes => MoveTypes.Walking;
+
+        public override bool GetAbilityEnabled(AbilityId abilityId) => abilityId == AbilityId.HurlBoulder;
+    }
+
     private sealed class ScriptedHero(int hitPoints) : Hero(null)
     {
         public override int GetHitPoints() => hitPoints;
@@ -927,6 +1004,7 @@ public sealed class BattleAIOverflowShapeTests
                 pack.AbilityControl.RegisterAbility(new Ability(null, holder: EngineFixture.Engine, abilityId: AbilityId.FromInt32(22)));
             }
             CombatMap map = new(null, holder: EngineFixture.Engine);
+            CombatMap = map;
             _combatScope = EngineFixture.UseCombatMap(map);
             _container = new MapContainer(null) { Holder = EngineFixture.Engine };
             MapLevel level = new(_container);
@@ -958,6 +1036,8 @@ public sealed class BattleAIOverflowShapeTests
             table.Fill(3);
             Settings = new CombatMoveControlSettings(null) { Holder = EngineFixture.Engine, MovePointTable = table };
         }
+
+        public CombatMap CombatMap { get; }
 
         public TacticalBattle Combat { get; }
 

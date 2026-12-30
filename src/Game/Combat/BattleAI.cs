@@ -1346,7 +1346,7 @@ public sealed class BattleAI(EngineObject creator)
                                                             {
                                                                 PathStep shotStepForX = movePath[i];
                                                                 PathStep shotStepForY = movePath[i];
-                                                                (v, _) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: combatKind.CanTargetWalls, unit: unit, ignoreWall: wall);
+                                                                (v, _) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: combatKind.ShotHitsWalls, unit: unit, ignoreWall: wall);
                                                                 cost = moveValue;
                                                                 if (v < pathValue)
                                                                 {
@@ -1388,7 +1388,7 @@ public sealed class BattleAI(EngineObject creator)
                                                         cost = 1_000;
                                                         PathStep shotStepForX = movePath[i];
                                                         PathStep shotStepForY = movePath[i];
-                                                        (v, cost) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: combatKind.CanTargetWalls, unit: unit, ignoreWall: wall);
+                                                        (v, cost) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: combatKind.ShotHitsWalls, unit: unit, ignoreWall: wall);
                                                         if (v == 0 && cost == 1_000)
                                                         {
                                                             bestIndex = i;
@@ -1565,7 +1565,7 @@ public sealed class BattleAI(EngineObject creator)
                                         value = combatKind.ScaleCombatDamage
                                             ? ScaleDamageEvaluation(TacticalBattleDamageValueToDamageEvaluation(values.SourceDamage, targetDamageValue: 0, source: unit, target), multiplier: hitPoints, divider: hits)
                                             : TacticalBattleDamageValueToDamageEvaluation(values.SourceDamage, targetDamageValue: 0, source: unit, target);
-                                        int aiValueWithoutMelee = combatKind.AIValueWithoutMelee;
+                                        int aiValueWithoutMelee = combatKind.AIValueFactorWithoutMelee;
                                         if (aiValueWithoutMelee != 1 && CombatObject.MeleeDamageTypes(unit) == DamageTypes.None)
                                         {
                                             value = ScaleDamageEvaluation(value, multiplier: aiValueWithoutMelee, divider: 1);
@@ -1810,7 +1810,7 @@ public sealed class BattleAI(EngineObject creator)
                                                         {
                                                             PathStep shotStepForX = movePath[i];
                                                             PathStep shotStepForY = movePath[i];
-                                                            (v, _) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: combatKind.CanTargetWalls, unit: unit, ignoreWall: wall);
+                                                            (v, _) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: combatKind.ShotHitsWalls, unit: unit, ignoreWall: wall);
                                                             cost = moveValue;
                                                             if (v < pathValue)
                                                             {
@@ -1852,7 +1852,8 @@ public sealed class BattleAI(EngineObject creator)
                                                     cost = 1_000;
                                                     PathStep shotStepForX = movePath[i];
                                                     PathStep shotStepForY = movePath[i];
-                                                    (v, cost) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: combatKind.CanTargetWalls, unit: unit, ignoreWall: wall);
+                                                    // AoWTC.pas:1566 tests Spell = $75 in the ability branch, where Spell is always 0. The original AI never counts walls here (issue 658).
+                                                    (v, cost) = EvalPath(cost, ignore: target, ability, spell, shotStepForX.Location.X, shotStepForY.Location.Y, targetX, targetY, hitWalls: false, unit: unit, ignoreWall: wall);
                                                     if (v == 0 && cost == 1_000)
                                                     {
                                                         bestIndex = i;

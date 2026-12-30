@@ -1371,7 +1371,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
 
                 break;
             case BattleEffectType.ScreenNS:
-                i = combatKind.ScreenTargetHexCount;
+                i = combatKind.ScreenTarget.HexCount;
                 (deltaX, deltaY) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: RandomHex[_strikeIndex % i]);
                 (x2, y2) = HexGeometry.HexToPixel(deltaX, deltaY);
                 Engine.CombatMap.MakeVisible(deltaX, deltaY, 0, radius: 5);
@@ -1380,7 +1380,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 Point3DList screenLinePath = effect.Path;
                 EffectPaths.MakeLinePath(x2 + x1 - 100, y2 + y1 - 300, x2 + x1, y2 + y1, steps: 30, list: screenLinePath);
                 effect.Path = screenLinePath;
-                if (combatKind.ScreenTargetKind == ScreenTargetKind.Terrain)
+                if (combatKind.ScreenTarget.Kind == ScreenTargetKind.Terrain)
                 {
                     effect.Target = null;
                 }

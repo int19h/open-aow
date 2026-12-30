@@ -14,8 +14,7 @@ public class Ooze : CombatSpell
     public override BattleEffectType BattleEffect => BattleEffectType.ScreenNS;
     public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
     public override int ScreenStrikeCount => 19;
-    public override int ScreenTargetHexCount => 19;
-    public override ScreenTargetKind ScreenTargetKind => ScreenTargetKind.Terrain;
+    public override ScreenTarget ScreenTarget => new(HexCount: 19, Kind: ScreenTargetKind.Terrain);
     public override RangedTargetMarker RangedTargetMarker => RangedTargetMarker.Ring19;
     public override RangedImpactKind RangedImpactKind => RangedImpactKind.Ooze;
 

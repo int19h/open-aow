@@ -11,7 +11,7 @@ namespace Aow.Game.Magic.Spells;
 public class FireBall : CombatSpell
 {
     public override BattleEffectType BattleEffect => BattleEffectType.Rock;
-    public override bool CanTargetWalls => true;
+    public override bool ShotHitsWalls => true;
     public override RangedTargetMarker RangedTargetMarker => RangedTargetMarker.Ring7;
     public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.Fireball;
     public override RangedEventKind RangedEventKind => RangedEventKind.Fireball;

@@ -1438,7 +1438,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                         break;
                     case BattleEffectType.Touch:
                     case BattleEffectType.Effect:
-                        if (Frame == 0 && engine.CombatMap.PlaySounds && CombatKind.Resolve(AbilityIndex, spell: SpellId.FromRawOrNull(SpellIndex), engine: engine).PlayEffectStartSound)
+                        if (Frame == 0 && engine.CombatMap.PlaySounds && AbilityIndex != AbilityId.SpellCasting && CombatKind.Resolve(AbilityIndex, spell: SpellId.FromRawOrNull(SpellIndex), engine: engine).PlayEffectStartSound)
                         {
                             _ = engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary.Play(0);
                         }

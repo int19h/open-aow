@@ -40,18 +40,7 @@
         "EngineObject._owner": "$owner",
         "RangedAttackAbility.AttackRangedAttack": 0,
         "RangedAttackAbility.AttackRepeatRangedAttack": 1,
-        "RangedAttackAbility.BattleView": {
-          "$type": "Aow.Game.Magic.Abilities.AbilityBattleView",
-          "AbilityBattleView.BattleEffect": 0,
-          "AbilityBattleView.CanTargetWalls": false,
-          "AbilityBattleView.CombatTargetEvaluation": 0,
-          "AbilityBattleView.PreventsFlee": false,
-          "AbilityBattleView.RangedFrameStep": 1,
-          "AbilityBattleView.RangedImpactKind": 0,
-          "AbilityBattleView.RangedPathKind": 0,
-          "AbilityBattleView.RangedTargetMode": 0,
-          "AbilityBattleView.StrikeReach": 0
-        },
+        "RangedAttackAbility.BattleView": null,
         "RangedAttackAbility.DamageRangedAttack": 0,
         "RangedAttackAbility.DamageTypesRangedAttack": 0,
         "RangedAttackAbility.RangeRangedAttack": 2
@@ -73,18 +62,7 @@
         "EngineObject._owner": "$owner",
         "RangedAttackAbility.AttackRangedAttack": 0,
         "RangedAttackAbility.AttackRepeatRangedAttack": 0,
-        "RangedAttackAbility.BattleView": {
-          "$type": "Aow.Game.Magic.Abilities.AbilityBattleView",
-          "AbilityBattleView.BattleEffect": 0,
-          "AbilityBattleView.CanTargetWalls": false,
-          "AbilityBattleView.CombatTargetEvaluation": 0,
-          "AbilityBattleView.PreventsFlee": false,
-          "AbilityBattleView.RangedFrameStep": 1,
-          "AbilityBattleView.RangedImpactKind": 0,
-          "AbilityBattleView.RangedPathKind": 0,
-          "AbilityBattleView.RangedTargetMode": 0,
-          "AbilityBattleView.StrikeReach": 0
-        },
+        "RangedAttackAbility.BattleView": null,
         "RangedAttackAbility.DamageRangedAttack": 0,
         "RangedAttackAbility.DamageTypesRangedAttack": 0,
         "RangedAttackAbility.RangeRangedAttack": 0
@@ -193,7 +171,7 @@
         "MovementAbility.BattleView": {
           "$type": "Aow.Game.Magic.Abilities.AbilityBattleView",
           "AbilityBattleView.BattleEffect": 0,
-          "AbilityBattleView.CanTargetWalls": false,
+          "AbilityBattleView.ShotHitsWalls": false,
           "AbilityBattleView.CombatTargetEvaluation": 0,
           "AbilityBattleView.PreventsFlee": false,
           "AbilityBattleView.RangedFrameStep": 1,
@@ -222,7 +200,7 @@
         "MovementAbility.BattleView": {
           "$type": "Aow.Game.Magic.Abilities.AbilityBattleView",
           "AbilityBattleView.BattleEffect": 0,
-          "AbilityBattleView.CanTargetWalls": false,
+          "AbilityBattleView.ShotHitsWalls": false,
           "AbilityBattleView.CombatTargetEvaluation": 0,
           "AbilityBattleView.PreventsFlee": false,
           "AbilityBattleView.RangedFrameStep": 1,

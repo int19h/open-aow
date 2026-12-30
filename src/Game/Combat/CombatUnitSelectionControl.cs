@@ -809,7 +809,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                     TacticalBattleUnitHexSprite unitHexSprite = TacticalBattleUnitHexSprite;
                     CombatKind combatKind = CombatKind.Resolve(AbilityId.FromInt32(unitHexSprite.SelectedAbility), spell: SpellId.FromRawOrNull(unitHexSprite.SelectedSpell), engine: Creator.Engine);
                     EngineObject? target;
-                    if (!combatKind.CanTargetWalls)
+                    if (combatKind.TouchMoveKind != TouchMoveKind.WallCrushing)
                     {
                         PathStep stepForY = moveSettings.Path[0];
                         PathStep stepForX = moveSettings.Path[0];

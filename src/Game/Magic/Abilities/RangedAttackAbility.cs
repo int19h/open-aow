@@ -25,11 +25,11 @@ public class RangedAttackAbility : AdjustableAbility
 
     public int AttackRepeatRangedAttack { get; init; }
 
-    public AbilityBattleView BattleView { get; init; } = AbilityBattleView.Default;
+    public required AbilityBattleView BattleView { get; init; }
 
     public override BattleEffectType BattleEffect => BattleView.BattleEffect;
     public override RangedPathKind RangedPathKind => BattleView.RangedPathKind;
-    public override bool CanTargetWalls => BattleView.CanTargetWalls;
+    public override bool ShotHitsWalls => BattleView.ShotHitsWalls;
     public override CombatTargetEvaluation CombatTargetEvaluation => BattleView.CombatTargetEvaluation;
     public override RangedImpactKind RangedImpactKind => BattleView.RangedImpactKind;
     public override RangedTargetMode RangedTargetMode => BattleView.RangedTargetMode;

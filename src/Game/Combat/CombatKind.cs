@@ -14,50 +14,36 @@ public readonly record struct CombatKind(AbilityId? AbilityId, SpellId? SpellId,
             : new(AbilityId: ability, SpellId: spell, SpellKind: null, AbilityKind: ability is { Value: >= 0 } abilityId ? pack?.AbilityControl.FindAbility(abilityId) : null);
     }
 
-    public BattleEffectType BattleEffect
-    {
-        get
-        {
-            if (SpellKind is null && AbilityKind is null)
-            {
-                if (AbilityId == Magic.Abilities.AbilityId.SpellCasting && SpellIdExtensions.ToOriginal(SpellId) > Magic.Spells.SpellId.Values.AnimateDead)
-                {
-                    throw new IndexOutOfRangeException();
-                }
-
-                if (AbilityId != Magic.Abilities.AbilityId.SpellCasting && AbilityIdExtensions.ToOriginal(AbilityId) > Magic.Abilities.AbilityId.Values.DarkGift)
-                {
-                    throw new IndexOutOfRangeException();
-                }
-            }
-
-            return SpellKind?.BattleEffect ?? AbilityKind?.BattleEffect ?? BattleEffectType.None;
-        }
-    }
-
-    public RangedPathKind RangedPathKind => AbilityId == Magic.Abilities.AbilityId.SpellCasting && SpellIdExtensions.ToOriginal(SpellId) > Magic.Spells.SpellId.Values.AnimateDead
+    public BattleEffectType BattleEffect => SpellPastOriginalRange || AbilityPastOriginalRange
         ? throw new IndexOutOfRangeException()
-        : SpellKind?.RangedPathKind ?? AbilityKind?.RangedPathKind ?? RangedPathKind.Arc50;
+        : SpellKind?.BattleEffect ?? AbilityKind?.BattleEffect ?? BattleEffectType.None;
 
-    public bool CanTargetWalls => SpellKind?.CanTargetWalls ?? AbilityKind?.CanTargetWalls ?? false;
+    public RangedPathKind RangedPathKind => SpellPastOriginalRange
+        ? throw new IndexOutOfRangeException()
+        : SpellKind?.RangedPathKind ?? AbilityKind?.RangedPathKind ?? CombatKindDefaults.RangedPathKind;
+
+    private bool SpellPastOriginalRange => SpellKind is null && AbilityId == Magic.Abilities.AbilityId.SpellCasting && SpellIdExtensions.ToOriginal(SpellId) > Magic.Spells.SpellId.Values.AnimateDead;
+
+    private bool AbilityPastOriginalRange => AbilityKind is null && AbilityId != Magic.Abilities.AbilityId.SpellCasting && AbilityIdExtensions.ToOriginal(AbilityId) > Magic.Abilities.AbilityId.Values.DarkGift;
+
+    public bool ShotHitsWalls => SpellKind?.ShotHitsWalls ?? AbilityKind?.ShotHitsWalls ?? false;
     public RangedTargetMarker RangedTargetMarker => SpellKind?.RangedTargetMarker ?? RangedTargetMarker.Path;
-    public bool ScaleCombatDamage => SpellKind?.ScaleCombatDamage ?? AbilityKind?.ScaleCombatDamage ?? true;
-    public bool ScaleCombatHexDamage => SpellKind?.ScaleCombatHexDamage ?? true;
+    public bool ScaleCombatDamage => SpellKind?.ScaleCombatDamage ?? AbilityKind?.ScaleCombatDamage ?? CombatKindDefaults.ScaleCombatDamage;
+    public bool ScaleCombatHexDamage => SpellKind?.ScaleCombatHexDamage ?? CombatKindDefaults.ScaleCombatHexDamage;
     public bool ReverseAllTargetDamage => SpellKind?.ReverseAllTargetDamage ?? false;
     public int? AICombatRange => SpellKind?.AICombatRange;
     public CombatTargetEvaluation CombatTargetEvaluation => SpellKind?.CombatTargetEvaluation ?? AbilityKind?.CombatTargetEvaluation ?? CombatTargetEvaluation.None;
-    public int ScreenStrikeCount => SpellKind?.ScreenStrikeCount ?? 35;
-    public int ScreenTargetHexCount => SpellKind?.ScreenTargetHexCount ?? 7;
-    public ScreenTargetKind ScreenTargetKind => SpellKind?.ScreenTargetKind ?? ScreenTargetKind.Units;
+    public int ScreenStrikeCount => SpellKind?.ScreenStrikeCount ?? CombatKindDefaults.ScreenStrikeCount;
+    public ScreenTarget ScreenTarget => SpellKind?.ScreenTarget ?? CombatKindDefaults.ScreenTarget;
     public RangedEventKind RangedEventKind => SpellKind?.RangedEventKind ?? RangedEventKind.Default;
     public RangedImpactKind RangedImpactKind => SpellKind?.RangedImpactKind ?? AbilityKind?.RangedImpactKind ?? RangedImpactKind.None;
     public RangedTargetMode RangedTargetMode => SpellKind?.RangedTargetMode ?? AbilityKind?.RangedTargetMode ?? RangedTargetMode.Keep;
-    public int RangedFrameStep => SpellKind?.RangedFrameStep ?? AbilityKind?.RangedFrameStep ?? 1;
+    public int RangedFrameStep => SpellKind?.RangedFrameStep ?? AbilityKind?.RangedFrameStep ?? CombatKindDefaults.RangedFrameStep;
     public bool PlayEffectStartSound => SpellKind?.PlayEffectStartSound ?? AbilityKind?.PlayEffectStartSound ?? false;
-    public bool PlayActionCastSound => SpellKind?.PlayActionCastSound ?? true;
+    public bool PlayActionCastSound => SpellKind?.PlayActionCastSound ?? CombatKindDefaults.PlayActionCastSound;
     public BattleParticleStyle BattleParticleStyle => SpellKind?.BattleParticleStyle ?? BattleParticleStyle.Default;
     public bool IgnoreOwnDamage => AbilityKind?.IgnoreOwnDamage ?? false;
-    public int AIValueWithoutMelee => AbilityKind?.AIValueWithoutMelee ?? 1;
+    public int AIValueFactorWithoutMelee => AbilityKind?.AIValueFactorWithoutMelee ?? CombatKindDefaults.AIValueFactorWithoutMelee;
     public TouchMoveKind TouchMoveKind => AbilityKind?.TouchMoveKind ?? TouchMoveKind.Default;
     public bool AllowsEmptyTouchTarget => AbilityKind?.AllowsEmptyTouchTarget ?? false;
     public bool PreventsFlee => AbilityKind?.PreventsFlee ?? false;

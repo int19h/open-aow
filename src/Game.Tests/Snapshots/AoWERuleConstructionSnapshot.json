@@ -13749,15 +13749,15 @@
         "RangedAttackAbility.AttackRepeatRangedAttack": 1,
         "RangedAttackAbility.BattleView": {
           "$type": "Aow.Game.Magic.Abilities.AbilityBattleView",
-          "AbilityBattleView.BattleEffect": 0,
-          "AbilityBattleView.CanTargetWalls": false,
-          "AbilityBattleView.CombatTargetEvaluation": 0,
+          "AbilityBattleView.BattleEffect": 5,
+          "AbilityBattleView.CombatTargetEvaluation": 12,
           "AbilityBattleView.PreventsFlee": false,
           "AbilityBattleView.RangedFrameStep": 1,
-          "AbilityBattleView.RangedImpactKind": 0,
-          "AbilityBattleView.RangedPathKind": 0,
+          "AbilityBattleView.RangedImpactKind": 1,
+          "AbilityBattleView.RangedPathKind": 5,
           "AbilityBattleView.RangedTargetMode": 0,
-          "AbilityBattleView.StrikeReach": 0
+          "AbilityBattleView.ShotHitsWalls": false,
+          "AbilityBattleView.StrikeReach": 49
         },
         "RangedAttackAbility.DamageRangedAttack": 3,
         "RangedAttackAbility.DamageTypesRangedAttack": 1,

@@ -5,7 +5,6 @@ using System.Reflection.Emit;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
-using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.World.Map;
@@ -217,17 +216,17 @@ public sealed class BattleAISpellEffectTests
     [Fact]
     public void CheckUnitSpellSwitchMatchesTheOriginalJumpTableForEverySpell()
     {
-        GamePack pack = EngineFixture.CreateGamePack(new ImageLibraryManager(null));
+        using GameEngine engine = Startup.CreateEngine(EngineFixture.PlayerInput);
+        GamePack pack = engine.GamePack;
         using IDisposable packScope = EngineFixture.UsePack(pack);
 
-        ProbeAbility castAbility = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.SpellCasting, battleEffect: CombatKindViewTests.ExpectedAbilityEffect(AbilityId.SpellCasting.Value));
-        pack.AbilityControl.RegisterAbility(castAbility);
+        ProbeAbility castAbility = new(null, holder: EngineFixture.Engine, abilityId: AbilityId.SpellCasting, battleEffect: pack.AbilityControl.FindAbility(AbilityId.SpellCasting)?.BattleEffect ?? BattleEffectType.None);
 
         ProbeSpell[] spells = new ProbeSpell[(SpellId.AnimateDead.Value + 1)];
         for (int spellIndex = 0; spellIndex < spells.Length; spellIndex++)
         {
-            spells[spellIndex] = new ProbeSpell(null, holder: EngineFixture.Engine, spellId: SpellId.FromInt32(spellIndex), battleEffect: CombatKindViewTests.ExpectedSpellEffect(spellIndex));
-            pack.SpellControl.RegisteredSpells.Add(spells[spellIndex]);
+            spells[spellIndex] = new ProbeSpell(null, holder: EngineFixture.Engine, spellId: SpellId.FromInt32(spellIndex), battleEffect: pack.SpellControl.FindSpell(SpellId.FromInt32(spellIndex))?.BattleEffect ?? BattleEffectType.None);
+            pack.SpellControl.RegisteredSpells[spellIndex] = spells[spellIndex];
         }
 
         (TacticalBattleUnit unit, _, CombatMoveControlSettings settings) = CreateUnitPair();
@@ -255,19 +254,21 @@ public sealed class BattleAISpellEffectTests
         Assert.False(spells[SpellId.FrostBeam.Value].CalledGetCombatInfo);
         Assert.False(spells[SpellId.RecallSpirits.Value].CalledGetCombatInfo);
         Assert.False(spells[SpellId.AnimateDead.Value].CalledGetCombatInfo);
+        pack.SpellControl.RegisteredSpells[0] = null;
     }
 
     [Fact]
     public void CheckUnitAbilitySwitchMatchesTheOriginalJumpTableForEveryAbility()
     {
-        GamePack pack = EngineFixture.CreateGamePack(new ImageLibraryManager(null));
+        using GameEngine engine = Startup.CreateEngine(EngineFixture.PlayerInput);
+        GamePack pack = engine.GamePack;
         using IDisposable packScope = EngineFixture.UsePack(pack);
 
         ProbeAbility[] probeAbilities = new ProbeAbility[(AbilityId.DarkGift.Value + 1)];
         for (int abilityIndex = 0; abilityIndex < probeAbilities.Length; abilityIndex++)
         {
-            probeAbilities[abilityIndex] = new ProbeAbility(null, holder: EngineFixture.Engine, abilityId: AbilityId.FromInt32(abilityIndex), battleEffect: CombatKindViewTests.ExpectedAbilityEffect(abilityIndex));
-            pack.AbilityControl.RegisterAbility(probeAbilities[abilityIndex]);
+            probeAbilities[abilityIndex] = new ProbeAbility(null, holder: EngineFixture.Engine, abilityId: AbilityId.FromInt32(abilityIndex), battleEffect: pack.AbilityControl.FindAbility(AbilityId.FromInt32(abilityIndex))?.BattleEffect ?? BattleEffectType.None);
+            pack.AbilityControl.Abilities[abilityIndex] = probeAbilities[abilityIndex];
         }
 
         (TacticalBattleUnit unit, TacticalBattleUnit allyTarget, CombatMoveControlSettings settings) = CreateUnitPair();

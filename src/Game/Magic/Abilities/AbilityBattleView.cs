@@ -8,11 +8,11 @@ public sealed record AbilityBattleView
 
     public BattleEffectType BattleEffect { get; init; } = BattleEffectType.None;
     public RangedPathKind RangedPathKind { get; init; } = RangedPathKind.Arc50;
-    public bool CanTargetWalls { get; init; }
+    public bool ShotHitsWalls { get; init; }
     public CombatTargetEvaluation CombatTargetEvaluation { get; init; } = CombatTargetEvaluation.None;
     public RangedImpactKind RangedImpactKind { get; init; } = RangedImpactKind.None;
     public RangedTargetMode RangedTargetMode { get; init; } = RangedTargetMode.Keep;
-    public int RangedFrameStep { get; init; } = 1;
+    public int RangedFrameStep { get; init; } = CombatKindDefaults.RangedFrameStep;
     public StrikeTargets StrikeReach { get; init; } = StrikeTargets.None;
     public bool PreventsFlee { get; init; }
 

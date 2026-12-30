@@ -1,3 +1,4 @@
+using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
@@ -8,6 +9,11 @@ namespace Aow.Game.Tests;
 [EngineState]
 public sealed class CombatKindViewTests
 {
+    private sealed class ModSpell(CustomNode? owner, EngineObject holder) : Spell(owner, holder: holder, spellId: SpellId.FromInt32(131))
+    {
+        public override RangedPathKind RangedPathKind => RangedPathKind.Arc20;
+    }
+
     [Fact]
     public void EverySpellKeepsItsOldKindAnswers()
     {
@@ -55,6 +61,17 @@ public sealed class CombatKindViewTests
     }
 
     [Fact]
+    public void RegisteredSpellPastTheOriginalTableAnswersItsOwnPath()
+    {
+        using GameEngine engine = Startup.CreateEngine(EngineFixture.PlayerInput);
+        ModSpell spell = new(null, holder: engine);
+        engine.GamePack.SpellControl.RegisterSpell(spell);
+
+        Assert.Equal(RangedPathKind.Arc20, CombatKind.Resolve(AbilityId.SpellCasting, spell: spell.SpellId, engine: engine).RangedPathKind);
+        Assert.Equal(BattleEffectType.None, CombatKind.Resolve(AbilityId.SpellCasting, spell: spell.SpellId, engine: engine).BattleEffect);
+    }
+
+    [Fact]
     public void NullAndUnregisteredIdsKeepTheirPathDefaultsAndFailures()
     {
         using GameEngine engine = Startup.CreateEngine(EngineFixture.PlayerInput);
@@ -67,7 +84,7 @@ public sealed class CombatKindViewTests
         Equal(RangedTargetMarker.Path, actual: CombatKind.Resolve(AbilityId.SpellCasting, spell: null, engine: engine).RangedTargetMarker, id: 0, member: "null spell marker");
         Equal(TouchMoveKind.Default, actual: CombatKind.Resolve(ability: null, spell: null, engine: engine).TouchMoveKind, id: -1, member: "null ability touch move");
         Assert.False(CombatKind.Resolve(AbilityId.FromInt32(-1), spell: null, engine: engine).AllowsEmptyTouchTarget);
-        Assert.False(CombatKind.Resolve(AbilityId.SpellCasting, spell: null, engine: engine).CanTargetWalls);
+        Assert.False(CombatKind.Resolve(AbilityId.SpellCasting, spell: null, engine: engine).ShotHitsWalls);
     }
 
     private static void CheckSpell(Spell spell)
@@ -75,7 +92,7 @@ public sealed class CombatKindViewTests
         int id = spell.SpellId.Value;
         Equal(ExpectedSpellEffect(id), actual: spell.BattleEffect, id: id, member: nameof(Spell.BattleEffect));
         Equal(ExpectedSpellPath(id), actual: spell.RangedPathKind, id: id, member: nameof(Spell.RangedPathKind));
-        Equal(id == SpellId.Values.Fireball, actual: spell.CanTargetWalls, id: id, member: nameof(Spell.CanTargetWalls));
+        Equal(id == SpellId.Values.Fireball, actual: spell.ShotHitsWalls, id: id, member: nameof(Spell.ShotHitsWalls));
         Equal(ExpectedSpellMarker(id), actual: spell.RangedTargetMarker, id: id, member: nameof(Spell.RangedTargetMarker));
         Equal(ExpectedSpellDamageScaling(id), actual: spell.ScaleCombatDamage, id: id, member: nameof(Spell.ScaleCombatDamage));
         Equal(id != SpellId.Values.MindDecay, actual: spell.ScaleCombatHexDamage, id: id, member: nameof(Spell.ScaleCombatHexDamage));
@@ -83,8 +100,7 @@ public sealed class CombatKindViewTests
         Equal(ExpectedSpellRange(id), actual: spell.AICombatRange, id: id, member: nameof(Spell.AICombatRange));
         Equal(ExpectedSpellTargetEvaluation(id), actual: spell.CombatTargetEvaluation, id: id, member: nameof(Spell.CombatTargetEvaluation));
         Equal(ExpectedSpellStrikeCount(id), actual: spell.ScreenStrikeCount, id: id, member: nameof(Spell.ScreenStrikeCount));
-        Equal(id == SpellId.Values.Ooze ? 19 : 7, actual: spell.ScreenTargetHexCount, id: id, member: nameof(Spell.ScreenTargetHexCount));
-        Equal(id == SpellId.Values.Ooze ? ScreenTargetKind.Terrain : ScreenTargetKind.Units, actual: spell.ScreenTargetKind, id: id, member: nameof(Spell.ScreenTargetKind));
+        Equal(id == SpellId.Values.Ooze ? new ScreenTarget(HexCount: 19, Kind: ScreenTargetKind.Terrain) : new ScreenTarget(HexCount: 7, Kind: ScreenTargetKind.Units), actual: spell.ScreenTarget, id: id, member: nameof(Spell.ScreenTarget));
         Equal(ExpectedSpellEvent(id), actual: spell.RangedEventKind, id: id, member: nameof(Spell.RangedEventKind));
         Equal(ExpectedSpellImpact(id), actual: spell.RangedImpactKind, id: id, member: nameof(Spell.RangedImpactKind));
         Equal(ExpectedSpellTargetMode(id), actual: spell.RangedTargetMode, id: id, member: nameof(Spell.RangedTargetMode));
@@ -99,10 +115,10 @@ public sealed class CombatKindViewTests
         int id = ability.AbilityId.Value;
         Equal(ExpectedAbilityEffect(id), actual: ability.BattleEffect, id: id, member: nameof(Ability.BattleEffect));
         Equal(ExpectedAbilityPath(id), actual: ability.RangedPathKind, id: id, member: nameof(Ability.RangedPathKind));
-        Equal(id is AbilityId.Values.HurlBoulder or AbilityId.Values.FireCannon or AbilityId.Values.WallCrushing, actual: ability.CanTargetWalls, id: id, member: nameof(Ability.CanTargetWalls));
+        Equal(id is AbilityId.Values.HurlBoulder or AbilityId.Values.FireCannon, actual: ability.ShotHitsWalls, id: id, member: nameof(Ability.ShotHitsWalls));
         Equal(ExpectedAbilityDamageScaling(id), actual: ability.ScaleCombatDamage, id: id, member: nameof(Ability.ScaleCombatDamage));
         Equal(id == AbilityId.Values.SelfDestruct, actual: ability.IgnoreOwnDamage, id: id, member: nameof(Ability.IgnoreOwnDamage));
-        Equal(id == AbilityId.Values.WallCrushing ? 100 : 1, actual: ability.AIValueWithoutMelee, id: id, member: nameof(Ability.AIValueWithoutMelee));
+        Equal(id == AbilityId.Values.WallCrushing ? 100 : 1, actual: ability.AIValueFactorWithoutMelee, id: id, member: nameof(Ability.AIValueFactorWithoutMelee));
         Equal(ExpectedAbilityTargetEvaluation(id), actual: ability.CombatTargetEvaluation, id: id, member: nameof(Ability.CombatTargetEvaluation));
         Equal(ExpectedAbilityImpact(id), actual: ability.RangedImpactKind, id: id, member: nameof(Ability.RangedImpactKind));
         Equal(id == AbilityId.Values.CallFlames ? RangedTargetMode.Clear : RangedTargetMode.Keep, actual: ability.RangedTargetMode, id: id, member: nameof(Ability.RangedTargetMode));
