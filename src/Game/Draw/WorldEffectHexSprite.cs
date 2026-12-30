@@ -5,6 +5,7 @@ using Aow.Engine.Nodes;
 using Aow.Game.Draw.Images;
 using Aow.Game.Host;
 using Aow.Game.Magic.Spells;
+using Aow.Game.World;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiRounding;
 using static Aow.Rtl.RtlHost;
@@ -26,8 +27,23 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
 
     public WorldEffectType EffectType { get; set; }
 
-    // Army.PAS:5353
-    public override int GetShowPriority() => 1_811_939_328;
+    // The global spells stop on these frames and the sprite marks itself done. Army.PAS NewFrame.
+    private const int HatredEndFrame = 90;
+    private const int TranquilityEndFrame = 90;
+    private const int CrusadeEndFrame = 75;
+    private const int WaterMasteryEndFrame = 200;
+    private const int EarthMasterySpawnLastFrame = 49;
+    private const int EarthMasteryEndFrame = 200;
+    private const int SpellWardRingLastFrame = 14;
+    private const int SpellWardBeamFirstFrame = SpellWardRingLastFrame + 1;
+    private const int SpellWardBeamLastFrame = 44;
+    private const int SpellWardEndFrame = 120;
+
+    // Show steps the shimmer by this many frames. Both particle draws use it.
+    private const int ShimmerPhase = 3;
+
+    // Army.PAS:5355. $6C000000 is the foreground band above the pixel fields.
+    public override int GetShowPriority() => MapObject.ForegroundSpriteLevel << MapObject.ShowPriorityLevelShift;
 
     // Army.PAS:5524
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -57,7 +73,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
             while (sequence is not null)
             {
                 // { Original uses the instance address as the animation phase. }
-                frame = sequence.GetUnloopedFrameIndex(FrameFixtureInputs.PhaseModulo(this, divisor: 3));
+                frame = sequence.GetUnloopedFrameIndex(FrameFixtureInputs.PhaseModulo(this, divisor: ShimmerPhase));
                 if (frame != -1)
                 {
                     if (shadow)
@@ -120,7 +136,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
 
             while (sequence is not null)
             {
-                frame = sequence.GetUnloopedFrameIndex(FrameFixtureInputs.PhaseModulo(this, divisor: 3));
+                frame = sequence.GetUnloopedFrameIndex(FrameFixtureInputs.PhaseModulo(this, divisor: ShimmerPhase));
                 if (frame != -1)
                 {
                     if (shadow)
@@ -244,7 +260,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 case WorldEffectType.Hatred:
                     switch (Frame)
                     {
-                        case >= 0 and <= 89:
+                        case >= 0 and <= HatredEndFrame - 1:
                             if (Frame % 3 == 0)
                             {
                                 radiusX = 200;
@@ -267,7 +283,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                             }
 
                             break;
-                        case 90:
+                        case HatredEndFrame:
                             Frame = -1;
                             break;
                         default:
@@ -278,7 +294,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 case WorldEffectType.Tranquility:
                     switch (Frame)
                     {
-                        case >= 0 and <= 89:
+                        case >= 0 and <= TranquilityEndFrame - 1:
                             if (Frame % 3 == 0)
                             {
                                 radiusX = 200;
@@ -301,7 +317,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                             }
 
                             break;
-                        case 90:
+                        case TranquilityEndFrame:
                             Frame = -1;
                             break;
                         default:
@@ -312,7 +328,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 case WorldEffectType.Crusade:
                     switch (Frame)
                     {
-                        case >= 0 and <= 74:
+                        case >= 0 and <= CrusadeEndFrame - 1:
                             if (Frame % 3 == 0)
                             {
                                 radiusX = 150;
@@ -335,7 +351,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                             }
 
                             break;
-                        case 75:
+                        case CrusadeEndFrame:
                             Frame = -1;
                             break;
                         default:
@@ -346,7 +362,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 case WorldEffectType.WaterMastery:
                     switch (Frame)
                     {
-                        case >= 0 and <= 199:
+                        case >= 0 and <= WaterMasteryEndFrame - 1:
                             if (Frame % 5 == 0)
                             {
                                 _ = engine.GamePack.SpellControl[SpellId.WaterMastery].CastSounds.Play(1);
@@ -395,7 +411,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                             }
 
                             break;
-                        case 200:
+                        case WaterMasteryEndFrame:
                             Frame = -1;
                             break;
                         default:
@@ -406,7 +422,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 case WorldEffectType.SpellWard:
                     switch (Frame)
                     {
-                        case >= 0 and <= 14:
+                        case >= 0 and <= SpellWardRingLastFrame:
                             radiusX = 200;
                             radiusY = 200;
                             {
@@ -440,7 +456,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
 
                     switch (Frame)
                     {
-                        case >= 15 and <= 44:
+                        case >= SpellWardBeamFirstFrame and <= SpellWardBeamLastFrame:
                             if (Frame % 5 == 0)
                             {
                                 count2 = PresentationRandom.Draw(10) + 100;
@@ -460,7 +476,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                             }
 
                             break;
-                        case 120:
+                        case SpellWardEndFrame:
                             Frame = -1;
                             break;
                         default:
@@ -471,7 +487,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 case WorldEffectType.EarthMastery:
                     switch (Frame)
                     {
-                        case >= 0 and <= 49:
+                        case >= 0 and <= EarthMasterySpawnLastFrame:
                             {
                                 for (int i = 0; i <= 29; i++)
                                 {
@@ -488,7 +504,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                             }
 
                             break;
-                        case 200:
+                        case EarthMasteryEndFrame:
                             Frame = -1;
                             break;
                         default:

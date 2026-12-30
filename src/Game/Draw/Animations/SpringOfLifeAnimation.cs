@@ -9,11 +9,14 @@ public sealed class SpringOfLifeAnimation(CustomNode? owner, ShowAnimationEvent?
     {
     }
 
+    // Spring.pas line 61. The blessing ends after this frame.
+    private const int LastFrame = 20;
+
     // Spring.pas:64
     public override void NewFrame()
     {
         base.NewFrame();
-        if (FrameCounter > 20)
+        if (FrameCounter > LastFrame)
         {
             Dispose();
         }

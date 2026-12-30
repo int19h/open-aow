@@ -14,6 +14,9 @@ namespace Aow.Game.Draw.Images;
 // smRndFrameTable), _offsetX, _offsetY, _lastFrame, _speedCount, _frameCounter
 public sealed class ImageSequence(ImageSequenceList? owner)
 {
+    // ImageLib.pas lines 8685, 8707 and 8723. The frame counter keeps 24 bits.
+    private const int FrameCounterMask = 0xFF_FF_FF;
+
     private byte _layer;
     private string _imageLibraryName = "";
     private byte _sequenceSpeed;
@@ -180,7 +183,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
                         {
                             if (SpeedCount == 0)
                             {
-                                _frameCounter = (_frameCounter + 1) & 0xFF_FF_FF;
+                                _frameCounter = (_frameCounter + 1) & FrameCounterMask;
                                 SpeedCount = _sequenceSpeed;
                             }
                             else
@@ -206,7 +209,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
                         {
                             if (SpeedCount == 0)
                             {
-                                _frameCounter = (_frameCounter + 1) & 0xFF_FF_FF;
+                                _frameCounter = (_frameCounter + 1) & FrameCounterMask;
                                 SpeedCount = _sequenceSpeed;
                             }
                             else
@@ -225,7 +228,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
                         {
                             if (SpeedCount == 0)
                             {
-                                _frameCounter = (_frameCounter + 1) & 0xFF_FF_FF;
+                                _frameCounter = (_frameCounter + 1) & FrameCounterMask;
                                 SpeedCount = _sequenceSpeed;
                             }
                             else

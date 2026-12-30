@@ -10,8 +10,11 @@ public sealed class CombatObstacleOverlay(CustomNode? owner) : HexSprite(owner)
     // The obstacle that makes the overlay sets it.
     public CombatObstacle Obstacle { get; init; } = null!;
 
-    // CombatObstacle.pas:84
-    public override int GetShowPriority() => (Obstacle.GetShowPriority() & 0b0011_1111_1111_1111_1111_1111_1111) + 393_216;
+    // The overlay keeps the masked field and draws this many rows higher. CombatObstacle.pas:86 adds $60000.
+    private const int OverlayRowRaise = 48;
+
+    // CombatObstacle.pas:86
+    public override int GetShowPriority() => (Obstacle.GetShowPriority() & MapObject.ShowPriorityPixelMask) + (OverlayRowRaise << MapObject.ShowPriorityRowShift);
 
     // CombatObstacle.pas:89
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface) => Obstacle.ShowOverlay(pixelXSurface, pixelYSurface, lockedSurface);

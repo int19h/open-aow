@@ -17,6 +17,9 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
 {
     public new const int ClassId = 135_745;
 
+    // The hexes the pestilence reaches. The target highlight draws one ring wider. Storms.pas lines 689, 690, 732 and 737.
+    private const int Reach = 2;
+
     // InitializeStorm sets it before the storm is on the map.
     private PoisonCloud.Resource _cloudResource = null!;
 
@@ -35,7 +38,9 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
             if (frame != -1 && ImageDraw.Optional(sequence.ImageLibrary, index: frame) is { } drawnImage)
             {
                 int blend = sequence.TotalSequenceFrames;
-                blend = blend != 0 ? FrameCounter * 100 / blend : 100;
+                // Storms.pas lines 669 to 670. The shadow table is one entry per percentage, so the full blend is its last entry.
+                int fullBlend = GraphicsState.ShadowBlendTable.Lookup.Length - 1;
+                blend = blend != 0 ? FrameCounter * fullBlend / blend : fullBlend;
                 drawnImage.ShowBlended(x + sequence.OffsetX, y + sequence.OffsetY, lockedSurface, table: GraphicsState.ShadowBlendTable.LookupTables[blend]);
             }
 
@@ -45,7 +50,7 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
 
     // Storms.pas:725
     public override StormDamageInfo GetTargetDamageInfo(PlayerId? player, int x, int y, int mapLevel)
-        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Pestilence, x, y, mapLevel, innerRadius: 0, outerRadius: 2, engine: Engine);
+        => AbilityRules.RetrieveStormDamageInfo(player, storm: StormType.Pestilence, x, y, mapLevel, innerRadius: 0, outerRadius: Reach, engine: Engine);
 
     // Storms.pas:716
     public override void UpdateTargetSelection(TargetSelectionControl selection)
@@ -53,7 +58,7 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
         base.UpdateTargetSelection(selection);
         GameEngine engine = Engine;
         // { Original adds to the map selection without clearing its existing hexes. }
-        for (int i = 0, last = HexGeometry.RadiusToHexNumber(3) - 1; i <= last; i++)
+        for (int i = 0, last = HexGeometry.RadiusToHexNumber(Reach + 1) - 1; i <= last; i++)
         {
             engine.StrategicMap.TargetSelection.HexNumbers.Add(0);
         }
@@ -73,9 +78,9 @@ public class PestilenceStorm(CustomNode? owner) : Storm(owner)
         dimensions.Bottom = 96;
         Dimensions = dimensions;
         StrategicMap strategicMap = engine.StrategicMap;
-        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: 2);
+        _ = strategicMap.ValidateTerrainObservation(strategicMap.CurrentPlayer, x, y, mapLevel: mapLevel, radius: Reach);
         StrategicMap engineStrategicMap = engine.StrategicMap;
-        if (engineStrategicMap.CurrentPlayer == engineStrategicMap.SeatedPlayer || engineStrategicMap.TerrainVisible(x, y, mapLevel: mapLevel, radius: 2))
+        if (engineStrategicMap.CurrentPlayer == engineStrategicMap.SeatedPlayer || engineStrategicMap.TerrainVisible(x, y, mapLevel: mapLevel, radius: Reach))
         {
             _ = engine.GamePack.SpellControl[SpellId.Pestilence].CastSounds.Play(0);
         }

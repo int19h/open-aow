@@ -11,9 +11,11 @@ namespace Aow.Game.Draw.Images;
 // { The header of an .ILB file (24 bytes). Up to version 3 the images follow it; from version 4
 //     on the image index (HeaderSize to IndexEnd) is followed by the discardable image data. }
 [StoredLayout]
-[StructLayout(LayoutKind.Explicit, Size = 24)]
+[StructLayout(LayoutKind.Explicit, Size = ByteCount)]
 public struct ImageLibraryHeader
 {
+    // The stored header. ImageLib.pas writes this many bytes, and the explicit layout is the same size.
+    internal const int ByteCount = 24;
     [FieldOffset(0)]
     public Array5<byte> IdImage;
 

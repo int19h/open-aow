@@ -18,7 +18,7 @@ public class AbstractHexagon(CustomNode? owner) : MapObject(owner)
     {
         int pixelX = (Owner.HexX * HexGeometry.ColumnPixels) + HexGeometry.PixelOrigin;
         int pixelY = ((Owner.HexX & 1) * (HexGeometry.RowPixels / 2)) + (Owner.HexY * HexGeometry.RowPixels);
-        return pixelX + (pixelY << 13);
+        return pixelX + (pixelY << ShowPriorityRowShift);
     }
 
     // MAPOBJ.PAS:704. At MAPOBJ.PAS:709 of the original Keep and an empty notice are

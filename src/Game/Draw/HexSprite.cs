@@ -26,6 +26,27 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
 
     public new const int ClassId = 65_872;
 
+    // Bit 0 of a sprite status byte. HXSPRITE.PAS line 642 and line 772, UnitHS.PAS line 571.
+    internal const int SpriteVisibleFlag = 1;
+
+    // Bit 1 of a sprite status byte. HXSPRITE.PAS line 667, UnitHS.PAS line 580.
+    internal const int SpriteEditModeFlag = 0b0010;
+
+    // Bit 2 of a sprite status byte. HXSPRITE.PAS line 674, UnitHS.PAS line 561.
+    internal const int SpriteSelectedFlag = 0b0100;
+
+    // The status byte with the visible flag cleared. HXSPRITE.PAS line 643.
+    internal const int SpriteVisibleClear = 0b1111_1110;
+
+    // The status byte with the edit-mode flag cleared. HXSPRITE.PAS line 668.
+    internal const int SpriteEditModeClear = 0b1111_1101;
+
+    // The status byte with the selected flag cleared. HXSPRITE.PAS line 680.
+    internal const int SpriteSelectedClear = 0b1111_1011;
+
+    // A selected sprite draws nothing while both of these frame bits are set. UnitHS.PAS line 879.
+    internal const int SelectionBlinkMask = 0b0110;
+
     // HXSPRITE.PAS:6
     // { HXSPRITE.PAS: THexagonSprite, THPBasedHS, TSingleHS, TFixedVisibleHS, TCustomFixedVisibleHS
     //   (include file of HSEngine.pas; the original Asserts name D:\GEngine\HSENGINE\inc\HXSPRITE.PAS) }
@@ -99,8 +120,11 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
         }
     }
 
+    // A sprite that does not compute its own priority sorts at this key. HXSPRITE.PAS:164 returns $7F000000.
+    private const int DefaultShowPriority = 0x7F00_0000;
+
     // HXSPRITE.PAS:162
-    public virtual int GetShowPriority() => 2_130_706_432;
+    public virtual int GetShowPriority() => DefaultShowPriority;
 
     // HXSPRITE.PAS:189
     public virtual void Connect()
@@ -253,8 +277,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     // HXSPRITE.PAS:219
     public bool PlaceOnMap(MapContainer map, int pixelX, int pixelY, int hexLevel, int width, int height)
     {
-        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - 8, vertical: pixelY);
-        (_, int y) = HexGeometry.PixelToHex(pixelX - 8 + 32, vertical: pixelY);
+        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin, vertical: pixelY);
+        (_, int y) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin + HexGeometry.ColumnPixels, vertical: pixelY);
         int minYEven;
         if (!((minX & 1) != 0))
         {
@@ -267,8 +291,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
         }
 
         y = pixelY + height - 1;
-        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + 8 - 1, vertical: y);
-        (_, y) = HexGeometry.PixelToHex(width + pixelX + 8 - 1 + 32, vertical: y);
+        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1, vertical: y);
+        (_, y) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1 + HexGeometry.ColumnPixels, vertical: y);
         int maxYEven;
         if (!((maxX & 1) != 0))
         {
@@ -368,8 +392,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     public void RemoveFromMap(int pixelX, int pixelY, int width, int height)
     {
         MapLevel mapL = Owner.Owner;
-        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - 8, vertical: pixelY);
-        (_, int y) = HexGeometry.PixelToHex(pixelX - 8 + 32, vertical: pixelY);
+        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin, vertical: pixelY);
+        (_, int y) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin + HexGeometry.ColumnPixels, vertical: pixelY);
         int minYEven;
         if (!((minX & 1) != 0))
         {
@@ -382,8 +406,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
         }
 
         y = pixelY + height - 1;
-        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + 8 - 1, vertical: y);
-        (_, y) = HexGeometry.PixelToHex(width + pixelX + 8 - 1 + 32, vertical: y);
+        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1, vertical: y);
+        (_, y) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1 + HexGeometry.ColumnPixels, vertical: y);
         int maxYEven;
         if (!((maxX & 1) != 0))
         {
@@ -473,8 +497,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     // HXSPRITE.PAS:362
     public bool PlaceUserOnMap(MapContainer map, int pixelX, int pixelY, int hexLevel, int width, int height)
     {
-        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - 8, vertical: pixelY);
-        (_, int y) = HexGeometry.PixelToHex(pixelX - 8 + 32, vertical: pixelY);
+        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin, vertical: pixelY);
+        (_, int y) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin + HexGeometry.ColumnPixels, vertical: pixelY);
         int minYEven;
         if (!((minX & 1) != 0))
         {
@@ -487,8 +511,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
         }
 
         y = pixelY + height - 1;
-        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + 8 - 1, vertical: y);
-        (_, y) = HexGeometry.PixelToHex(width + pixelX + 8 - 1 + 32, vertical: y);
+        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1, vertical: y);
+        (_, y) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1 + HexGeometry.ColumnPixels, vertical: y);
         int maxYEven;
         if (!((maxX & 1) != 0))
         {
@@ -583,8 +607,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     public void RemoveUserFromMap(MapContainer map, int pixelX, int pixelY, int hexLevel, int width, int height)
     {
         MapLevel mapL = map[hexLevel];
-        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - 8, vertical: pixelY);
-        (_, int y) = HexGeometry.PixelToHex(pixelX - 8 + 32, vertical: pixelY);
+        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin, vertical: pixelY);
+        (_, int y) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin + HexGeometry.ColumnPixels, vertical: pixelY);
         int minYEven;
         if (!((minX & 1) != 0))
         {
@@ -597,8 +621,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
         }
 
         y = pixelY + height - 1;
-        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + 8 - 1, vertical: y);
-        (_, y) = HexGeometry.PixelToHex(width + pixelX + 8 - 1 + 32, vertical: y);
+        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1, vertical: y);
+        (_, y) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1 + HexGeometry.ColumnPixels, vertical: y);
         int maxYEven;
         if (!((maxX & 1) != 0))
         {
@@ -687,8 +711,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
     public void SortMapField(MapContainer map, int pixelX, int pixelY, int hexLevel, int width, int height)
     {
         MapLevel mapL = map[hexLevel];
-        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - 8, vertical: pixelY);
-        (_, int y) = HexGeometry.PixelToHex(pixelX - 8 + 32, vertical: pixelY);
+        (int minX, int minYOdd) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin, vertical: pixelY);
+        (_, int y) = HexGeometry.PixelToHex(pixelX - HexGeometry.PixelOrigin + HexGeometry.ColumnPixels, vertical: pixelY);
         int minYEven;
         if (!((minX & 1) != 0))
         {
@@ -701,8 +725,8 @@ public class HexSprite(CustomNode? owner) : EngineObject(owner), IOwned<MapField
         }
 
         y = pixelY + height - 1;
-        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + 8 - 1, vertical: y);
-        (_, y) = HexGeometry.PixelToHex(width + pixelX + 8 - 1 + 32, vertical: y);
+        (int maxX, int maxYOdd) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1, vertical: y);
+        (_, y) = HexGeometry.PixelToHex(width + pixelX + HexGeometry.PixelOrigin - 1 + HexGeometry.ColumnPixels, vertical: y);
         int maxYEven;
         if (!((maxX & 1) != 0))
         {

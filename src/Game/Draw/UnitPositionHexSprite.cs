@@ -6,6 +6,7 @@ using Aow.Game.Combat;
 
 using Aow.Game.Draw.Images;
 
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 
@@ -34,7 +35,7 @@ public sealed class UnitPositionHexSprite(CustomNode? owner) : SingleHexSprite(o
     }
 
     // AoWTC.pas:5021
-    public override int Level => 27;
+    public override int Level => MapObject.ForegroundSpriteLevel;
 
     // AoWTC.pas:5074
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)

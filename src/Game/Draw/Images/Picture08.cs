@@ -73,12 +73,14 @@ public sealed class Picture08(CustomImageLibrary? owner) : Image08(owner), ILibr
     // ImageLib.pas:7337
     public void AllocateDiscardableImageData(int width, int height)
     {
-        _pitch = width < 32 ? (width + 3) & ~0b0011 : (width + 7) & ~0b0111;
+        _pitch = width < WideRowPixels
+            ? (width + (ShortRowByteAlign - 1)) & ~(ShortRowByteAlign - 1)
+            : (width + (WideRowByteAlign - 1)) & ~(WideRowByteAlign - 1);
 
         // The original allocates 7 bytes more than the rows and aligns its pixel pointer to 8 for
         // MMX. The alignment has no effect on pixels, so the rows start at the first byte and the
         // 7 bytes stay after the last row (graphics.md 6.8).
-        int byteCount = (_pitch * height) + 7;
+        int byteCount = (_pitch * height) + RowSpareBytes;
         _buffer = MemorySurfaces.Reallocate(_buffer, byteCount);
     }
 

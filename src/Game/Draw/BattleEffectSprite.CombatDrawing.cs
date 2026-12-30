@@ -104,16 +104,16 @@ public sealed partial class BattleEffectSprite
                 for (int n = 0; n <= lastFrame; n++)
                 {
                     int half = n / 2;
-                    int difference26 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                    int difference26 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                     int sum18 = TacticalArithmetic.Add(difference26, right: half, procedure: "Show.ShowTrail");
-                    int sum19 = TacticalArithmetic.Add(sum18, right: 5, procedure: "Show.ShowTrail");
+                    int sum19 = TacticalArithmetic.Add(sum18, right: TrailPathPad, procedure: "Show.ShowTrail");
                     bool condition = sum19 > -1;
                     if (condition)
                     {
                         int count = Path.Count;
-                        int difference27 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                        int difference27 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                         int sum20 = TacticalArithmetic.Add(difference27, right: half, procedure: "Show.ShowTrail");
-                        int sum21 = TacticalArithmetic.Add(sum20, right: 5, procedure: "Show.ShowTrail");
+                        int sum21 = TacticalArithmetic.Add(sum20, right: TrailPathPad, procedure: "Show.ShowTrail");
                         condition = sum21 < count;
                     }
 
@@ -125,53 +125,53 @@ public sealed partial class BattleEffectSprite
                         {
                             int count = Path.Count;
                             int difference30 = TacticalArithmetic.Subtract(count, right: 1, procedure: "Show.ShowTrail");
-                            int difference29 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                            int difference29 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                             int sum22 = TacticalArithmetic.Add(difference29, right: half, procedure: "Show.ShowTrail");
-                            int sum23 = TacticalArithmetic.Add(sum22, right: 5, procedure: "Show.ShowTrail");
+                            int sum23 = TacticalArithmetic.Add(sum22, right: TrailPathPad, procedure: "Show.ShowTrail");
                             int product6 = TacticalArithmetic.Multiply(half, right: 2, procedure: "Show.ShowTrail");
                             if (sum23 == difference30 || product6 == n)
                             {
-                                int difference33 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                                int difference33 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                                 int sum27 = TacticalArithmetic.Add(difference33, right: half, procedure: "Show.ShowTrail");
-                                int sum28 = TacticalArithmetic.Add(sum27, right: 5, procedure: "Show.ShowTrail");
-                                int difference34 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                                int sum28 = TacticalArithmetic.Add(sum27, right: TrailPathPad, procedure: "Show.ShowTrail");
+                                int difference34 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                                 int sum29 = TacticalArithmetic.Add(difference34, right: half, procedure: "Show.ShowTrail");
-                                int sum30 = TacticalArithmetic.Add(sum29, right: 5, procedure: "Show.ShowTrail");
+                                int sum30 = TacticalArithmetic.Add(sum29, right: TrailPathPad, procedure: "Show.ShowTrail");
                                 int difference35 = TacticalArithmetic.Subtract(Path[sum28].Y, right: Path[sum30].Z, procedure: "Show.ShowTrail");
                                 int difference36 = TacticalArithmetic.Subtract(difference35, right: pixelYSurface, procedure: "Show.ShowTrail");
                                 int sum31 = TacticalArithmetic.Add(difference36, right: sequence.OffsetY, procedure: "Show.ShowTrail");
-                                int difference31 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                                int difference31 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                                 int sum24 = TacticalArithmetic.Add(difference31, right: half, procedure: "Show.ShowTrail");
-                                int sum25 = TacticalArithmetic.Add(sum24, right: 5, procedure: "Show.ShowTrail");
+                                int sum25 = TacticalArithmetic.Add(sum24, right: TrailPathPad, procedure: "Show.ShowTrail");
                                 int difference32 = TacticalArithmetic.Subtract(Path[sum25].X, right: pixelXSurface, procedure: "Show.ShowTrail");
                                 int sum26 = TacticalArithmetic.Add(difference32, right: sequence.OffsetX, procedure: "Show.ShowTrail");
                                 drawnImage.ShowClipped(sum26, sum31, lockedSurface: lockedSurfaceValue);
                             }
                             else
                             {
-                                int difference40 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                                int difference40 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                                 int sum38 = TacticalArithmetic.Add(difference40, right: half, procedure: "Show.ShowTrail");
-                                int sum39 = TacticalArithmetic.Add(sum38, right: 5, procedure: "Show.ShowTrail");
-                                int difference41 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                                int sum39 = TacticalArithmetic.Add(sum38, right: TrailPathPad, procedure: "Show.ShowTrail");
+                                int difference41 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                                 int sum40 = TacticalArithmetic.Add(difference41, right: half, procedure: "Show.ShowTrail");
-                                int sum41 = TacticalArithmetic.Add(sum40, right: 5, procedure: "Show.ShowTrail");
+                                int sum41 = TacticalArithmetic.Add(sum40, right: TrailPathPad, procedure: "Show.ShowTrail");
                                 int difference42 = TacticalArithmetic.Subtract(Path[sum39].Y, right: Path[sum41].Z, procedure: "Show.ShowTrail");
-                                int difference43 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                                int difference43 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                                 int sum42 = TacticalArithmetic.Add(difference43, right: half, procedure: "Show.ShowTrail");
-                                int sum43 = TacticalArithmetic.Add(sum42, right: 6, procedure: "Show.ShowTrail");
+                                int sum43 = TacticalArithmetic.Add(sum42, right: TrailPathPad + 1, procedure: "Show.ShowTrail");
                                 int sum44 = TacticalArithmetic.Add(difference42, right: Path[sum43].Y, procedure: "Show.ShowTrail");
-                                int difference44 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                                int difference44 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                                 int sum45 = TacticalArithmetic.Add(difference44, right: half, procedure: "Show.ShowTrail");
-                                int sum46 = TacticalArithmetic.Add(sum45, right: 6, procedure: "Show.ShowTrail");
+                                int sum46 = TacticalArithmetic.Add(sum45, right: TrailPathPad + 1, procedure: "Show.ShowTrail");
                                 int difference45 = TacticalArithmetic.Subtract(sum44, right: Path[sum46].Z, procedure: "Show.ShowTrail");
                                 int difference46 = TacticalArithmetic.Subtract(difference45 / 2, right: pixelYSurface, procedure: "Show.ShowTrail");
                                 int sum47 = TacticalArithmetic.Add(difference46, right: sequence.OffsetY, procedure: "Show.ShowTrail");
-                                int difference37 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                                int difference37 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                                 int sum32 = TacticalArithmetic.Add(difference37, right: half, procedure: "Show.ShowTrail");
-                                int sum33 = TacticalArithmetic.Add(sum32, right: 5, procedure: "Show.ShowTrail");
-                                int difference38 = TacticalArithmetic.Subtract(Frame, right: 9, procedure: "Show.ShowTrail");
+                                int sum33 = TacticalArithmetic.Add(sum32, right: TrailPathPad, procedure: "Show.ShowTrail");
+                                int difference38 = TacticalArithmetic.Subtract(Frame, right: TrailPathLookback, procedure: "Show.ShowTrail");
                                 int sum34 = TacticalArithmetic.Add(difference38, right: half, procedure: "Show.ShowTrail");
-                                int sum35 = TacticalArithmetic.Add(sum34, right: 6, procedure: "Show.ShowTrail");
+                                int sum35 = TacticalArithmetic.Add(sum34, right: TrailPathPad + 1, procedure: "Show.ShowTrail");
                                 int sum36 = TacticalArithmetic.Add(Path[sum33].X, right: Path[sum35].X, procedure: "Show.ShowTrail");
                                 int difference39 = TacticalArithmetic.Subtract(sum36 / 2, right: pixelXSurface, procedure: "Show.ShowTrail");
                                 int sum37 = TacticalArithmetic.Add(difference39, right: sequence.OffsetX, procedure: "Show.ShowTrail");
@@ -210,7 +210,7 @@ public sealed partial class BattleEffectSprite
         {
             switch (Frame)
             {
-                case >= 0 and <= 1_999:
+                case >= 0 and <= (FrostBeamPhaseFrames * 2) - 1:
                     SelectSequence(0);
                     break;
                 default:
@@ -226,19 +226,20 @@ public sealed partial class BattleEffectSprite
                     int alpha;
                     switch (Frame)
                     {
-                        case >= 0 and <= 1_999:
+                        case >= 0 and <= (FrostBeamPhaseFrames * 2) - 1:
                             alpha = 25;
                             // { Original uses the object address as the animation phase. }
                             int totalSequenceFrames = sequence.TotalSequenceFrames;
                             index = sequence.GetUnloopedFrameIndex(FrameFixtureInputs.PhaseModulo(this, divisor: totalSequenceFrames));
                             break;
-                        case >= 2_000 and <= 2_998:
-                            int difference18 = TacticalArithmetic.Subtract(Frame, right: 2_000, procedure: "Show.ShowFrostBeam");
+                        // The rising blend stops on the frame before the linger hold. The hold frame uses full alpha.
+                        case >= FrostBeamPhaseFrames * 2 and <= (FrostBeamPhaseFrames * 3) - 2:
+                            int difference18 = TacticalArithmetic.Subtract(Frame, right: FrostBeamPhaseFrames * 2, procedure: "Show.ShowFrostBeam");
                             if (n <= difference18)
                             {
                                 int count = Path.Count;
                                 int difference20 = TacticalArithmetic.Subtract(count, right: 1, procedure: "Show.ShowFrostBeam");
-                                int difference19 = TacticalArithmetic.Subtract(Frame, right: 2_000, procedure: "Show.ShowFrostBeam");
+                                int difference19 = TacticalArithmetic.Subtract(Frame, right: FrostBeamPhaseFrames * 2, procedure: "Show.ShowFrostBeam");
                                 int product5 = TacticalArithmetic.Multiply(difference19, right: 75, procedure: "Show.ShowFrostBeam");
                                 int sum15 = TacticalArithmetic.Add(product5 / difference20, right: 25, procedure: "Show.ShowFrostBeam");
                                 alpha = sum15;
@@ -246,7 +247,7 @@ public sealed partial class BattleEffectSprite
                             }
                             else
                             {
-                                int difference21 = TacticalArithmetic.Subtract(Frame, right: 1_999, procedure: "Show.ShowFrostBeam");
+                                int difference21 = TacticalArithmetic.Subtract(Frame, right: (FrostBeamPhaseFrames * 2) - 1, procedure: "Show.ShowFrostBeam");
                                 if (n == difference21)
                                 {
                                     SelectSequence(0);

@@ -47,7 +47,7 @@ public static class GraphicsState
         BrightenBlendTable = new LookupBlendTableCollection100();
         ShadowBlendTable = new LookupBlendTableCollection100();
         LinearAlphaBlendTable = new LookupBlendTableCollection100();
-        InitializeBlendTables(5, count: 31);
+        InitializeBlendTables(BlendTable5Bit.ChannelBits, count: BlendTable5Bit.ChannelCount - 1);
         ForcedPixelFormatId = PixelFormat.None;
         ImageFileClassList = new();
         RegisterImageFileClasses([ImageFileClass.Of<BmpImageFile>()]);

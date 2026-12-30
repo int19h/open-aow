@@ -4,6 +4,7 @@ using Aow.Game.Host;
 using Aow.Game.World.Map;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.DelphiRounding;
+using UnitSheet = Aow.Game.Units.UnitGraphicsResource;
 
 namespace Aow.Game.Draw;
 
@@ -21,7 +22,7 @@ public partial class UnitHexSprite
         if (MoveStep is { } step)
         {
             (int deltaX, int deltaY) = HexGeometry.HexNumberToPixel(Direction);
-            if ((Status & 0b0001_0000) == 0)
+            if ((Status & InstantMoveFlag) == 0)
             {
                 int moveSteps = GetMoveSteps();
                 float progress = (float)((double)step / moveSteps);
@@ -29,16 +30,16 @@ public partial class UnitHexSprite
                 pixelYSurface += Round((double)deltaY * progress);
             }
 
-            if ((Status & 0b1000) == 0)
+            if ((Status & PauseMoveFlag) == 0)
             {
-                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + 5);
+                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction + (UnitSheet.MoveSequenceBand - 1));
                 if (sequence is not null && IsSelected)
                 {
                     index = sequence.GetFrameIndex(engine.StrategicMap.Frame, offset: FrameFixtureInputs.AnimationOffset(this));
                     // sound timing gate
                     if (sequence.SpeedCount == sequence.SequenceSpeed)
                     {
-                        _ = UnitGraphicsResource.SfxLibraries[1].Find(index % 100)?.Play();
+                        _ = UnitGraphicsResource.SfxLibraries[UnitSheet.MoveSound].Find(index % 100)?.Play();
                     }
                 }
             }
@@ -52,7 +53,7 @@ public partial class UnitHexSprite
             sequence = UnitGraphicsResource.Sequences[Direction - 1];
         }
 
-        if (!IsSelected || (engine.StrategicMap.Frame & 0b0110) != 0b0110)
+        if (!IsSelected || (engine.StrategicMap.Frame & SelectionBlinkMask) != SelectionBlinkMask)
         {
             while (sequence is not null)
             {
@@ -82,8 +83,8 @@ public partial class UnitHexSprite
         }
 
         ImageSequence? sequence = Direction == 0
-            ? UnitGraphicsResource.Sequences.ItemOrNull(27)
-            : UnitGraphicsResource.Sequences.ItemOrNull(Direction + 23);
+            ? UnitGraphicsResource.Sequences.ItemOrNull(UnitSheet.ShadowSequenceBand + UnitSheet.UnfacedDirection - 1)
+            : UnitGraphicsResource.Sequences.ItemOrNull(Direction + (UnitSheet.ShadowSequenceBand - 1));
 
         GameEngine engine = Engine;
         while (sequence is not null)

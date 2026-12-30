@@ -14,6 +14,12 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
     // Storms.pas:363
     public new const int ClassId = 135_738;
 
+    // Storms.pas lines 395 and 412. The roll covers eleven values and the division maps it onto one day either side of the base.
+    private const int BaseFreezeDays = 3;
+    private const int FreezeRollSpan = 11;
+    private const int FreezeRollCenter = 5;
+    private const int FreezeDayBand = 5;
+
     // Storms.pas:390
     public override TerrainType? ChangeStormTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
     {
@@ -35,7 +41,7 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
                     FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
                     if (ice is not null)
                     {
-                        ice.DaysRemaining = CountDomain.FitSignedDuration(3 + ((Engine.StrategicMap.Random(11) - 5) / 5));
+                        ice.DaysRemaining = CountDomain.FitSignedDuration(BaseFreezeDays + ((Engine.StrategicMap.Random(FreezeRollSpan) - FreezeRollCenter) / FreezeDayBand));
                         ice.CasterPlayer = Player;
                     }
                 }
@@ -58,7 +64,7 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
                 _ = engine.StrategicMap.PlaceHex(ice, mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel);
             }
 
-            ice.DaysRemaining = CountDomain.FitSignedDuration(3 + ((engine.StrategicMap.Random(11) - 5) / 5));
+            ice.DaysRemaining = CountDomain.FitSignedDuration(BaseFreezeDays + ((engine.StrategicMap.Random(FreezeRollSpan) - FreezeRollCenter) / FreezeDayBand));
             ice.CasterPlayer = Player;
         }
     }

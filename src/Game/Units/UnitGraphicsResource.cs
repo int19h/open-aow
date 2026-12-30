@@ -6,6 +6,7 @@ using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
+using Aow.Game.World.Map;
 using Aow.Rtl;
 
 namespace Aow.Game.Units;
@@ -17,19 +18,34 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
 {
     public new const int ClassId = 131_600;
 
+    // The sheet holds one sequence for each facing, band after band. Facing 1 is the first cell of a band.
+    // A stored facing of 0 draws the fourth facing. UnitHS.PAS lines 836, 868 and 876.
+    internal const int MoveSequenceBand = HexGeometry.NeighborCount;
+    internal const int MeleeSequenceBand = HexGeometry.NeighborCount * 2;
+    internal const int HitSequenceBand = HexGeometry.NeighborCount * 3;
+    internal const int ShadowSequenceBand = HexGeometry.NeighborCount * 4;
+    internal const int DeathSequence = HexGeometry.NeighborCount * 5;
+    internal const int UnfacedDirection = 4;
+
+    internal const int SelectSound = 0;
+    internal const int MoveSound = 1;
+    internal const int MeleeSound = 2;
+    internal const int HitSound = 3;
+    internal const int DeathSound = 4;
+
     // UnitHS.PAS:1
     public UnitGraphicsResource(CustomNode? owner) : base(owner)
     {
         SfxLibrary sfxLibrary = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("select sound") };
-        SfxLibraries[0] = sfxLibrary;
+        SfxLibraries[SelectSound] = sfxLibrary;
         SfxLibrary moveSound = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("move sound") };
-        SfxLibraries[1] = moveSound;
+        SfxLibraries[MoveSound] = moveSound;
         SfxLibrary meleeSound = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("melee sound") };
-        SfxLibraries[2] = meleeSound;
+        SfxLibraries[MeleeSound] = meleeSound;
         SfxLibrary hitSound = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("hit sound") };
-        SfxLibraries[3] = hitSound;
+        SfxLibraries[HitSound] = hitSound;
         SfxLibrary deathSound = new(null) { Holder = CreationHolder(), NameSource = () => SoundName("death sound") };
-        SfxLibraries[4] = deathSound;
+        SfxLibraries[DeathSound] = deathSound;
     }
 
     public string Name { get; set; } = "";
@@ -68,11 +84,11 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
 
         _faceIndex = persister.Int32("FaceIndex", value: _faceIndex);
         MoveAnimationSpeed = persister.RawByte("MoveAnimationSpeed", value: MoveAnimationSpeed.TruncateToByte());
-        persister.Object("SelectSfxLibrary", objectValue: SfxLibraries[0]);
-        persister.Object("MoveSfxLibrary", objectValue: SfxLibraries[1]);
-        persister.Object("MeleeSfxLibrary", objectValue: SfxLibraries[2]);
-        persister.Object("HitSfxLibrary", objectValue: SfxLibraries[3]);
-        persister.Object("DeathSfxLibrary", objectValue: SfxLibraries[4]);
+        persister.Object("SelectSfxLibrary", objectValue: SfxLibraries[SelectSound]);
+        persister.Object("MoveSfxLibrary", objectValue: SfxLibraries[MoveSound]);
+        persister.Object("MeleeSfxLibrary", objectValue: SfxLibraries[MeleeSound]);
+        persister.Object("HitSfxLibrary", objectValue: SfxLibraries[HitSound]);
+        persister.Object("DeathSfxLibrary", objectValue: SfxLibraries[DeathSound]);
     }
 
     // UnitHS.PAS:31

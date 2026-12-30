@@ -142,7 +142,7 @@ public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibr
             else
             {
                 NoteGlyph(c, text: s);
-                X += CharacterDistance + 5;
+                X += CharacterDistance + MissingGlyphWidth;
             }
         }
     }

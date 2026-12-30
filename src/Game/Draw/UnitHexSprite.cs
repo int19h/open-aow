@@ -5,8 +5,10 @@ using Aow.Formats.Tree;
 
 using Aow.Game.Units;
 
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
+using Aow.Game.World.Structures;
 using Aow.Rtl;
 
 using static Aow.Rtl.DelphiAssert;
@@ -20,10 +22,25 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
 
     public new const int ClassId = 131_604;
 
+    // A new sprite, and a loaded facing of 0, both face this way. UnitHS.PAS lines 165 and 212.
+    private const int DefaultDirection = 3;
+
+    // UnitHS.PAS line 961. A paused move draws the standing picture. This is not the activated flag of a single-hex sprite.
+    internal const int PauseMoveFlag = 0b1000;
+
+    // UnitHS.PAS line 944 clears the pause and leaves the rest of the status byte.
+    internal const int PauseMoveClear = 0b1111_0111;
+
+    // UnitHS.PAS line 914. An instant move does not slide between hexes.
+    internal const int InstantMoveFlag = 0b0001_0000;
+
+    // UnitHS.PAS line 913 clears the pause and the instant move together.
+    internal const int MoveFlagsClear = 0b1110_0111;
+
     public int Status { get; private set; }
 
     // visible, edit, selected, paused, instant move
-    private int _showPriority = 1_744_830_464;
+    private int _showPriority = MapObject.StructureSpriteLevel << MapObject.ShowPriorityLevelShift;
 
     // The images and the sounds of the unit. An army without units has none yet, and a sprite that is
     // disposed has none any more. A reader that runs for one of these asks UnitGraphicsResourceOrNull.
@@ -32,7 +49,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
 
     public UnitGraphicsResource? UnitGraphicsResourceOrNull => UnitGraphicsResource;
 
-    public int Direction { get; set; } = 3;
+    public int Direction { get; set; } = DefaultDirection;
 
     /// <summary>The frame of a move in progress. Null when the sprite is not moving.</summary>
     public int? MoveStep { get; set; }
@@ -70,23 +87,23 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
         Direction = persister.Byte("Direction", value: Direction.TruncateToByte());
         if (Direction == 0)
         {
-            Direction = 3;
+            Direction = DefaultDirection;
         }
     }
 
     // UnitHS.PAS:655
-    public override int Level => 26;
+    public override int Level => MapObject.StructureSpriteLevel;
 
     // UnitHS.PAS:574
     public override bool Visible
     {
-        get => (Status & 1) != 0;
+        get => (Status & SpriteVisibleFlag) != 0;
         // UnitHS.PAS:569
-        set => Status = value ? Status | 1 : Status & 0b1111_1110;
+        set => Status = value ? Status | SpriteVisibleFlag : Status & SpriteVisibleClear;
     }
 
     // UnitHS.PAS:567
-    public override bool IsSelected => (Status & 0b0100) != 0;
+    public override bool IsSelected => (Status & SpriteSelectedFlag) != 0;
 
     // UnitHS.PAS:228
     public override sbyte HexX => (sbyte)Owner.HexX;
@@ -107,9 +124,9 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     // UnitHS.PAS:576
     public override bool EditMode
     {
-        get => (Status & 0b0010) != 0;
+        get => (Status & SpriteEditModeFlag) != 0;
         // UnitHS.PAS:578
-        set => Status = value ? Status | 0b0010 : Status & 0b1111_1101;
+        set => Status = value ? Status | SpriteEditModeFlag : Status & SpriteEditModeClear;
     }
 
     // UnitHS.PAS:651
@@ -274,12 +291,12 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     }
 
     // UnitHS.PAS:560
-    public override void Select() => Status |= 0b0100;
+    public override void Select() => Status |= SpriteSelectedFlag;
 
     // UnitHS.PAS:562
     public override void Unselect()
     {
-        Status &= 0b1111_1011;
+        Status &= SpriteSelectedClear;
         base.Unselect();
     }
 
@@ -301,14 +318,14 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
         }
 
         HexSprite? hexSprite = field.FindMaxLevelNoneTransparentHexSprite();
-        _showPriority = 1_744_830_464 + ((y + 34 + 6) << 13) + x + 16;
+        _showPriority = MapObject.PackShowPriority(MapObject.StructureSpriteLevel, row: y + 34 + 6, column: x) + MapObject.ShowPriorityColumnInset;
         if (hexSprite != this && hexSprite is not null && hexSprite.GetShowPriority() >= _showPriority)
         {
             _showPriority = hexSprite.GetShowPriority() + 2;
         }
 
         (x, y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        SortMapField(Owner.Owner.Map.MapContainer, x - 18, y - 32, Owner.HexLevel, 64, 64);
+        SortMapField(Owner.Owner.Map.MapContainer, x - 18, y - HexGeometry.RowPixels, Owner.HexLevel, 64, 64);
     }
 
     // UnitHS.PAS:766
@@ -342,7 +359,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     }
 
     // UnitHS.PAS:659
-    public virtual void UpdateFlagId() => FlagId = 32;
+    public virtual void UpdateFlagId() => FlagId = PlayerStructure.IndependentFlag;
 
     // UnitHS.PAS:910
     public virtual int MoveFirst(int direction, bool instant)
@@ -352,10 +369,10 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
             CancelMove();
         }
 
-        Status &= 0b1110_0111;
+        Status &= MoveFlagsClear;
         if (instant)
         {
-            Status |= 0b0001_0000;
+            Status |= InstantMoveFlag;
         }
 
         Direction = direction.TruncateToByte();
@@ -490,7 +507,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     {
         if (MoveStep is { } step)
         {
-            Status &= 0b1111_0111;
+            Status &= PauseMoveClear;
             int moveSteps = GetMoveSteps();
             if (step < moveSteps)
             {
@@ -514,7 +531,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
     public bool Moving() => MoveStep is not null;
 
     // UnitHS.PAS:960
-    public void PauseMove() => Status |= 0b1000;
+    public void PauseMove() => Status |= PauseMoveFlag;
 
     // UnitHS.PAS:964
     public void CancelMove()
@@ -522,7 +539,7 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
         if (MoveStep is not null)
         {
             MoveStep = null;
-            Status &= 0b1110_0111;
+            Status &= MoveFlagsClear;
         }
     }
 }

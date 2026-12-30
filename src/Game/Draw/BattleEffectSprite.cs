@@ -6,6 +6,7 @@ using Aow.Game.Combat.Actions;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
+using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
@@ -40,8 +41,66 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
     public CombatAction? CombatAction { get; set; }
     public BattleEffectType EffectType { get; set; }
 
-    // AoWTC.pas:5239
-    public override int GetShowPriority() => 1_811_939_328;
+    // A full turn in the degree math these effects use for arcs and swarms.
+    private const int FullCircleDegrees = 360;
+
+    // Shock wave grows and falls in bands of this many frames. The burst plays the second sound.
+    // The last frame stops the shake. AoWTC.pas TfxHS.NewFrame.
+    private const int ShockWavePhaseFrames = 30;
+    private const int ShockWaveBurstFrame = 150;
+    private const int ShockWaveStopFrame = 230;
+
+    // The beam travels for this many frames, sprays on impact, then lingers for the same length.
+    // AoWTC.pas fxFrostBeam in NewFrame and ShowFrostBeam.
+    private const int FrostBeamPhaseFrames = 1_000;
+    private const int FrostBeamImpactFrameCount = 30;
+
+    // A ray walks its path this many frames each tick, then the strike sound plays. AoWTC.pas fxRay.
+    private const int RayFrameStep = 12;
+
+    // The wind carries a unit after this many frames and stops at the last frame. AoWTC.pas fxWinds.
+    private const int WindsCarryDelay = 20;
+    private const int WindsLastFrame = 1_999;
+
+    // Sacred flame spreads, then the rain centers the view, then the effect ends. AoWTC.pas fxSacFlame.
+    private const int SacFlameSpreadLastFrame = 99;
+    private const int SacFlameRainFirstFrame = 125;
+    private const int SacFlameEndFrame = 200;
+
+    // Mind decay swarms, then comets strike, then the effect ends. AoWTC.pas fxMindDecay.
+    private const int MindDecayCometFirstFrame = 50;
+    private const int MindDecayStrikeStopFrame = 85;
+    private const int MindDecayCometLastFrame = 149;
+    private const int MindDecayEndFrame = 200;
+
+    // The chain bolt plays its sound and reveals the hex at this path marker. AoWTC.pas fxChain.
+    private const int ChainStrikeMarker = 15;
+
+    // Tremors shake until this frame, then the view returns. AoWTC.pas fxTremors.
+    private const int TremorsEndFrame = 120;
+
+    // The cloud grows until it is full, holds, shrinks, then ends. AoWTC.pas fxCloud.
+    private const int CloudFullSize = 150;
+    private const int CloudShrinkFirstFrame = 200;
+    private const int CloudEndFrame = 250;
+
+    // High prayer ends by laying the glow. Resurrect ends on its own frame. AoWTC.pas.
+    private const int HighPrayerEndFrame = 100;
+    private const int ResurrectEndFrame = 100;
+
+    // The trail reads the path at the frame minus this lookback, plus half the sequence step, plus the pad.
+    // The in-between picture averages that point with the next one. AoWTC.pas ShowTrail.
+    private const int TrailPathLookback = 9;
+    private const int TrailPathPad = 5;
+
+    // The geyser lifts, settles, then releases the unit and plays the second sound. AoWTC.pas fxGeyser.
+    private const int GeyserLiftLastFrame = 99;
+    private const int GeyserSettleFirstFrame = 125;
+    private const int GeyserEndFrame = 150;
+    private const int GeyserSoundPeriod = 30;
+
+    // AoWTC.pas:5184. $6C000000 is the foreground band above the pixel fields.
+    public override int GetShowPriority() => MapObject.ForegroundSpriteLevel << MapObject.ShowPriorityLevelShift;
 
     // AoWTC.pas:5232
     public override void Activate()
@@ -107,7 +166,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
             }
             else
             {
-                if (combatMap.MapContainer.MapLevels[0].Field[i, j].OverlayType != OverlayType.Obstacle && combatMap.MapContainer.MapLevels[0].Field[i, j].FindOwnedChild(World.Terrain.CityWall.ClassId) is null && combatMap.MapContainer.MapLevels[0].Field[i, j].FindOwnedChild(2_229_510) is null)
+                if (combatMap.MapContainer.MapLevels[0].Field[i, j].OverlayType != OverlayType.Obstacle && combatMap.MapContainer.MapLevels[0].Field[i, j].FindOwnedChild(World.Terrain.CityWall.ClassId) is null && combatMap.MapContainer.MapLevels[0].Field[i, j].FindOwnedChild(World.Terrain.CityWallDoor.ClassId) is null)
                 {
                     effect = combatMap.AddEffect(BattleEffectType.HitGround);
                 }
@@ -368,8 +427,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                     case BattleEffectType.Ray:
                         {
                             int heldFrame = Frame;
-                            Frame = heldFrame + 12;
-                            _ = TacticalArithmetic.Add(heldFrame, right: 12, procedure: "TfxHS.NewFrame");
+                            Frame = heldFrame + RayFrameStep;
+                            _ = TacticalArithmetic.Add(heldFrame, right: RayFrameStep, procedure: "TfxHS.NewFrame");
                         }
                         int count6 = Path.Count;
                         int difference19 = TacticalArithmetic.Subtract(count6, right: 1, procedure: "TfxHS.NewFrame");
@@ -392,7 +451,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                             int pixelY;
                             switch (Frame)
                             {
-                                case >= 0 and <= 999:
+                                case >= 0 and <= FrostBeamPhaseFrames - 1:
                                     {
                                         int heldFrame = Frame;
                                         Frame = heldFrame + 1;
@@ -403,7 +462,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     int difference21 = TacticalArithmetic.Subtract(count7, right: 1, procedure: "TfxHS.NewFrame");
                                     if (Frame >= difference21)
                                     {
-                                        Frame = 999;
+                                        Frame = FrostBeamPhaseFrames - 1;
                                     }
 
                                     int sum3 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
@@ -451,13 +510,13 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             Point3DList path19 = effect.Path;
                                             int difference27 = TacticalArithmetic.Subtract(pixelY, right: 100, procedure: "TfxHS.NewFrame");
                                             int difference26 = TacticalArithmetic.Subtract(pixelX, right: 200, procedure: "TfxHS.NewFrame");
-                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: difference26, y: difference27, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path19);
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(FullCircleDegrees), x: difference26, y: difference27, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path19);
                                             effect.Path = path19;
                                         }
                                     }
 
                                     break;
-                                case >= 1_000 and <= 1_029:
+                                case >= FrostBeamPhaseFrames and <= FrostBeamPhaseFrames + FrostBeamImpactFrameCount - 1:
                                     (pixelX, pixelY) = HexGeometry.HexToPixel(TargetX, TargetY);
                                     int sum9 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
                                     j = sum9;
@@ -503,7 +562,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             Point3DList path21 = effect.Path;
                                             int difference33 = TacticalArithmetic.Subtract(pixelY, right: 100, procedure: "TfxHS.NewFrame");
                                             int difference32 = TacticalArithmetic.Subtract(pixelX, right: 200, procedure: "TfxHS.NewFrame");
-                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: difference32, y: difference33, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path21);
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(FullCircleDegrees), x: difference32, y: difference33, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path21);
                                             effect.Path = path21;
                                         }
                                     }
@@ -533,16 +592,16 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             Point3DList path22 = effect.Path;
                                             int difference37 = TacticalArithmetic.Subtract(path.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
                                             int difference36 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
-                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[difference36].X, y: difference37, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path22);
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(FullCircleDegrees), x: Path[difference36].X, y: difference37, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path22);
                                             effect.Path = path22;
                                         }
                                     }
 
                                     break;
-                                case 1_030:
-                                    Frame = 1_999;
+                                case FrostBeamPhaseFrames + FrostBeamImpactFrameCount:
+                                    Frame = (FrostBeamPhaseFrames * 2) - 1;
                                     break;
-                                case >= 2_000 and <= 2_999:
+                                case >= FrostBeamPhaseFrames * 2 and <= (FrostBeamPhaseFrames * 3) - 1:
                                     {
                                         int heldFrame = Frame;
                                         Frame = heldFrame + 1;
@@ -550,11 +609,11 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     }
 
                                     int count11 = Path.Count;
-                                    int sum18 = TacticalArithmetic.Add(count11, right: 2_000, procedure: "TfxHS.NewFrame");
+                                    int sum18 = TacticalArithmetic.Add(count11, right: FrostBeamPhaseFrames * 2, procedure: "TfxHS.NewFrame");
                                     int difference38 = TacticalArithmetic.Subtract(sum18, right: 1, procedure: "TfxHS.NewFrame");
                                     if (Frame >= difference38)
                                     {
-                                        Frame = 2_999;
+                                        Frame = (FrostBeamPhaseFrames * 3) - 1;
                                     }
 
                                     int sum19 = TacticalArithmetic.Add(engine.Random.Next(5), right: 5, procedure: "TfxHS.NewFrame");
@@ -582,13 +641,13 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             Point3DList path23 = effect.Path;
                                             int difference42 = TacticalArithmetic.Subtract(path.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
                                             int difference41 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
-                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[difference41].X, y: difference42, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path23);
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(FullCircleDegrees), x: Path[difference41].X, y: difference42, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path23);
                                             effect.Path = path23;
                                         }
                                     }
 
                                     break;
-                                case 3_000:
+                                case FrostBeamPhaseFrames * 3:
                                     if (engine.CombatMap.PlaySounds)
                                     {
                                         _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(1);
@@ -613,7 +672,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             Point3D? pathZ = Path[i];
                                             Point3DList path24 = effect.Path;
                                             int difference44 = TacticalArithmetic.Subtract(pathY.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
-                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[i].X, y: difference44, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path24);
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(FullCircleDegrees), x: Path[i].X, y: difference44, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path24);
                                             effect.Path = path24;
                                         }
                                     }
@@ -643,7 +702,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             Point3DList path25 = effect.Path;
                                             int difference48 = TacticalArithmetic.Subtract(path.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
                                             int difference47 = TacticalArithmetic.Subtract(Path.Count, right: 1, procedure: "TfxHS.NewFrame");
-                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: Path[difference47].X, y: difference48, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path25);
+                                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(FullCircleDegrees), x: Path[difference47].X, y: difference48, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path25);
                                             effect.Path = path25;
                                         }
                                     }
@@ -660,7 +719,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                     case BattleEffectType.ShockWave:
                         switch (Frame)
                         {
-                            case >= 0 and <= 29:
+                            case >= 0 and <= ShockWavePhaseFrames - 1:
                                 if (Frame == 0 && engine.CombatMap.PlaySounds)
                                 {
                                     _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(0);
@@ -673,14 +732,14 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                                         effect.AbilityIndex = AbilityIndex;
                                         effect.SpellIndex = SpellIndex;
-                                        int random = PresentationRandom.Draw(360);
+                                        int random = PresentationRandom.Draw(FullCircleDegrees);
                                         Point3D? pathX = Path[0];
                                         Point3D? pathY = Path[0];
                                         int random2 = PresentationRandom.Draw(2);
                                         int random3 = PresentationRandom.Draw(10);
                                         Point3DList path26 = effect.Path;
                                         int sum27 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                        int product = TacticalArithmetic.Multiply(i % 6, right: 60, procedure: "TfxHS.NewFrame");
+                                        int product = TacticalArithmetic.Multiply(i % HexGeometry.NeighborCount, right: FullCircleDegrees / HexGeometry.NeighborCount, procedure: "TfxHS.NewFrame");
                                         int sum29 = TacticalArithmetic.Add(product, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum28 = TacticalArithmetic.Add(random3, right: Frame / 4, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeSwarmPath(sum27, radius: sum28, phase: sum29, angle: random, pathX.X, pathY.Y, direction: (SwarmDirection)random2, list: path26);
@@ -689,7 +748,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case >= 30 and <= 59:
+                            case >= ShockWavePhaseFrames and <= (ShockWavePhaseFrames * 2) - 1:
                                 {
                                     i = 1;
                                     for (; i <= 20; i += 1)
@@ -697,15 +756,15 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                                         effect.AbilityIndex = AbilityIndex;
                                         effect.SpellIndex = SpellIndex;
-                                        int random = PresentationRandom.Draw(360);
+                                        int random = PresentationRandom.Draw(FullCircleDegrees);
                                         Point3D? pathX = Path[0];
                                         Point3D? pathY = Path[0];
                                         int random2 = PresentationRandom.Draw(2);
                                         int random3 = PresentationRandom.Draw(10);
                                         Point3DList path27 = effect.Path;
-                                        int difference49 = TacticalArithmetic.Subtract(60, right: Frame, procedure: "TfxHS.NewFrame");
+                                        int difference49 = TacticalArithmetic.Subtract(ShockWavePhaseFrames * 2, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum30 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                        int product2 = TacticalArithmetic.Multiply(i % 6, right: 60, procedure: "TfxHS.NewFrame");
+                                        int product2 = TacticalArithmetic.Multiply(i % HexGeometry.NeighborCount, right: FullCircleDegrees / HexGeometry.NeighborCount, procedure: "TfxHS.NewFrame");
                                         int sum32 = TacticalArithmetic.Add(product2, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum31 = TacticalArithmetic.Add(random3, right: difference49 / 4, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeSwarmPath(sum30, radius: sum31, phase: sum32, angle: random, pathX.X, pathY.Y, direction: (SwarmDirection)random2, list: path27);
@@ -714,7 +773,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case >= 60 and <= 89:
+                            case >= ShockWavePhaseFrames * 2 and <= (ShockWavePhaseFrames * 3) - 1:
                                 {
                                     i = 1;
                                     for (; i <= 20; i += 1)
@@ -722,15 +781,15 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                                         effect.AbilityIndex = AbilityIndex;
                                         effect.SpellIndex = SpellIndex;
-                                        int random = PresentationRandom.Draw(360);
+                                        int random = PresentationRandom.Draw(FullCircleDegrees);
                                         Point3D? pathX = Path[0];
                                         Point3D? pathY = Path[0];
                                         int random2 = PresentationRandom.Draw(2);
                                         int random3 = PresentationRandom.Draw(10);
                                         Point3DList path28 = effect.Path;
-                                        int difference50 = TacticalArithmetic.Subtract(Frame, right: 60, procedure: "TfxHS.NewFrame");
+                                        int difference50 = TacticalArithmetic.Subtract(Frame, right: ShockWavePhaseFrames * 2, procedure: "TfxHS.NewFrame");
                                         int sum33 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                        int product3 = TacticalArithmetic.Multiply(i % 6, right: 60, procedure: "TfxHS.NewFrame");
+                                        int product3 = TacticalArithmetic.Multiply(i % HexGeometry.NeighborCount, right: FullCircleDegrees / HexGeometry.NeighborCount, procedure: "TfxHS.NewFrame");
                                         int sum35 = TacticalArithmetic.Add(product3, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum34 = TacticalArithmetic.Add(random3, right: difference50 / 2, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeSwarmPath(sum33, radius: sum34, phase: sum35, angle: random, pathX.X, pathY.Y, direction: (SwarmDirection)random2, list: path28);
@@ -739,7 +798,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case >= 90 and <= 119:
+                            case >= ShockWavePhaseFrames * 3 and <= (ShockWavePhaseFrames * 4) - 1:
                                 {
                                     i = 1;
                                     for (; i <= 20; i += 1)
@@ -747,15 +806,15 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                                         effect.AbilityIndex = AbilityIndex;
                                         effect.SpellIndex = SpellIndex;
-                                        int random = PresentationRandom.Draw(360);
+                                        int random = PresentationRandom.Draw(FullCircleDegrees);
                                         Point3D? pathX = Path[0];
                                         Point3D? pathY = Path[0];
                                         int random2 = PresentationRandom.Draw(2);
                                         int random3 = PresentationRandom.Draw(10);
                                         Point3DList path29 = effect.Path;
-                                        int difference51 = TacticalArithmetic.Subtract(120, right: Frame, procedure: "TfxHS.NewFrame");
+                                        int difference51 = TacticalArithmetic.Subtract(ShockWavePhaseFrames * 4, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum36 = TacticalArithmetic.Add(engine.Random.Next(10), right: 10, procedure: "TfxHS.NewFrame");
-                                        int product4 = TacticalArithmetic.Multiply(i % 6, right: 60, procedure: "TfxHS.NewFrame");
+                                        int product4 = TacticalArithmetic.Multiply(i % HexGeometry.NeighborCount, right: FullCircleDegrees / HexGeometry.NeighborCount, procedure: "TfxHS.NewFrame");
                                         int sum38 = TacticalArithmetic.Add(product4, right: Frame, procedure: "TfxHS.NewFrame");
                                         int sum37 = TacticalArithmetic.Add(random3, right: difference51 / 2, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeSwarmPath(sum36, radius: sum37, phase: sum38, angle: random, pathX.X, pathY.Y, direction: (SwarmDirection)random2, list: path29);
@@ -764,7 +823,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case 150:
+                            case ShockWaveBurstFrame:
                                 if (engine.CombatMap.PlaySounds)
                                 {
                                     _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(1);
@@ -775,7 +834,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 j = PresentationRandom.Draw(5);
                                 {
                                     i = 0;
-                                    for (; i <= 359; i += 1)
+                                    for (; i <= FullCircleDegrees - 1; i += 1)
                                     {
                                         effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                                         effect.AbilityIndex = AbilityIndex;
@@ -870,7 +929,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case 230:
+                            case ShockWaveStopFrame:
                                 Point3D? path8 = Path[0];
                                 (x, y) = HexGeometry.PixelToHex(Path[0].X, vertical: path8.Y);
                                 {
@@ -892,9 +951,9 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                     case BattleEffectType.Winds:
                         switch (Frame)
                         {
-                            case >= 0 and <= 1_999:
+                            case >= 0 and <= WindsLastFrame:
                                 int count7 = Path.Count;
-                                int sum46 = TacticalArithmetic.Add(count7, right: 20, procedure: "TfxHS.NewFrame");
+                                int sum46 = TacticalArithmetic.Add(count7, right: WindsCarryDelay, procedure: "TfxHS.NewFrame");
                                 if (Frame >= sum46)
                                 {
                                     if (Target is not null && Target.IsEnabled)
@@ -929,17 +988,17 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     if (Target is not null && Target.IsEnabled)
                                     {
                                         int count8 = Path.Count;
-                                        int difference56 = TacticalArithmetic.Subtract(Frame, right: 20, procedure: "TfxHS.NewFrame");
-                                        if (difference56 < count8 && Frame >= 20)
+                                        int difference56 = TacticalArithmetic.Subtract(Frame, right: WindsCarryDelay, procedure: "TfxHS.NewFrame");
+                                        if (difference56 < count8 && Frame >= WindsCarryDelay)
                                         {
-                                            int difference57 = TacticalArithmetic.Subtract(Frame, right: 20, procedure: "TfxHS.NewFrame");
+                                            int difference57 = TacticalArithmetic.Subtract(Frame, right: WindsCarryDelay, procedure: "TfxHS.NewFrame");
                                             Point3D? pathX = Path[difference57];
                                             Point3D? path = Path[0];
                                             int difference58 = TacticalArithmetic.Subtract(pathX.X, right: path.X, procedure: "TfxHS.NewFrame");
                                             Target.UnitHexSprite.OffsetX = difference58;
-                                            int difference59 = TacticalArithmetic.Subtract(Frame, right: 20, procedure: "TfxHS.NewFrame");
+                                            int difference59 = TacticalArithmetic.Subtract(Frame, right: WindsCarryDelay, procedure: "TfxHS.NewFrame");
                                             Point3D? pathY = Path[difference59];
-                                            int difference60 = TacticalArithmetic.Subtract(Frame, right: 20, procedure: "TfxHS.NewFrame");
+                                            int difference60 = TacticalArithmetic.Subtract(Frame, right: WindsCarryDelay, procedure: "TfxHS.NewFrame");
                                             Point3D? pathZ = Path[difference60];
                                             Point3D? path2 = Path[0];
                                             int difference61 = TacticalArithmetic.Subtract(pathY.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
@@ -947,7 +1006,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             Target.UnitHexSprite.OffsetY = difference62;
                                             int sum47 = TacticalArithmetic.Add(Target.UnitHexSprite.Direction, right: 1, procedure: "TfxHS.NewFrame");
                                             Target.UnitHexSprite.SetDirection(sum47.TruncateToByte());
-                                            if (Target.UnitHexSprite.Direction > 6)
+                                            if (Target.UnitHexSprite.Direction > HexGeometry.NeighborCount)
                                             {
                                                 Target.UnitHexSprite.SetDirection(1);
                                             }
@@ -956,7 +1015,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         }
                                     }
 
-                                    int difference63 = TacticalArithmetic.Subtract(Frame, right: 20, procedure: "TfxHS.NewFrame");
+                                    int difference63 = TacticalArithmetic.Subtract(Frame, right: WindsCarryDelay, procedure: "TfxHS.NewFrame");
                                     i = difference63;
                                     int last = Frame;
                                     for (; i <= last; i += 1)
@@ -973,7 +1032,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                                             effect.AbilityIndex = AbilityIndex;
                                             effect.SpellIndex = SpellIndex;
-                                            int random = PresentationRandom.Draw(360);
+                                            int random = PresentationRandom.Draw(FullCircleDegrees);
                                             Point3D? pathX = Path[i];
                                             int random2 = PresentationRandom.Draw(10);
                                             Point3D? pathY = Path[i];
@@ -1004,7 +1063,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                     case BattleEffectType.SacFlame:
                         switch (Frame)
                         {
-                            case >= 0 and <= 99:
+                            case >= 0 and <= SacFlameSpreadLastFrame:
                                 if (Frame == 0 && engine.CombatMap.PlaySounds)
                                 {
                                     _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(0);
@@ -1031,7 +1090,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         vz = (float)((double)sum53 / 10);
                                         z = 0;
                                         Point3DList path33 = effect.Path;
-                                        int product6 = TacticalArithmetic.Multiply(i, right: 360, procedure: "TfxHS.NewFrame");
+                                        int product6 = TacticalArithmetic.Multiply(i, right: FullCircleDegrees, procedure: "TfxHS.NewFrame");
                                         int sum55 = TacticalArithmetic.Add(pixelY, right: 16, procedure: "TfxHS.NewFrame");
                                         int sum54 = TacticalArithmetic.Add(pixelX, right: 16, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeArcPath(sum54, sum55, angle: product6 / j, z, speed, verticalSpeed: vz, gravity, list: path33);
@@ -1050,7 +1109,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     case 90:
                                     case 94:
                                     case 97:
-                                    case 99:
+                                    case SacFlameSpreadLastFrame:
                                         if (engine.CombatMap.PlaySounds)
                                         {
                                             _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(1);
@@ -1075,7 +1134,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                                 Point3DList path34 = effect.Path;
                                                 int sum60 = TacticalArithmetic.Add(pixelY, right: 16, procedure: "TfxHS.NewFrame");
                                                 int sum59 = TacticalArithmetic.Add(pixelX, right: 16, procedure: "TfxHS.NewFrame");
-                                                EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: sum59, y: sum60, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path34);
+                                                EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(FullCircleDegrees), x: sum59, y: sum60, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path34);
                                                 effect.Path = path34;
                                             }
                                         }
@@ -1086,8 +1145,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case >= 125 and <= 199:
-                                if (Frame == 125)
+                            case >= SacFlameRainFirstFrame and <= SacFlameEndFrame - 1:
+                                if (Frame == SacFlameRainFirstFrame)
                                 {
                                     Point3D? path = Path[0];
                                     (i, j) = HexGeometry.PixelToHex(Path[0].X, vertical: path.Y);
@@ -1128,7 +1187,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         vz = (float)((double)sum65 / 10);
                                         z = 0;
                                         Point3DList path35 = effect.Path;
-                                        int product7 = TacticalArithmetic.Multiply(i, right: 360, procedure: "TfxHS.NewFrame");
+                                        int product7 = TacticalArithmetic.Multiply(i, right: FullCircleDegrees, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeArcPath(arcStartX, arcStartY, angle: product7 / j, z, speed, verticalSpeed: vz, gravity, list: path35);
                                         effect.Path = path35;
                                     }
@@ -1151,13 +1210,13 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         vz = (float)((double)sum68 / 10);
                                         z = 0;
                                         Point3DList path36 = effect.Path;
-                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: arcStartX, y: arcStartY, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path36);
+                                        EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(FullCircleDegrees), x: arcStartX, y: arcStartY, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path36);
                                         effect.Path = path36;
                                     }
                                 }
 
                                 break;
-                            case 200:
+                            case SacFlameEndFrame:
                                 Frame = -1;
                                 break;
                             default:
@@ -1168,7 +1227,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                     case BattleEffectType.MindDecay:
                         switch (Frame)
                         {
-                            case >= 0 and <= 49:
+                            case >= 0 and <= MindDecayCometFirstFrame - 1:
                                 if (Frame % 2 > 0)
                                 {
                                     i = 0;
@@ -1182,7 +1241,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                                             effect.AbilityIndex = AbilityIndex;
                                             effect.SpellIndex = SpellIndex;
-                                            int random = PresentationRandom.Draw(360);
+                                            int random = PresentationRandom.Draw(FullCircleDegrees);
                                             Point3D? pathX = Path[0];
                                             Point3D? pathY = Path[0];
                                             int random2 = PresentationRandom.Draw(2);
@@ -1200,11 +1259,11 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case >= 50 and <= 149:
+                            case >= MindDecayCometFirstFrame and <= MindDecayCometLastFrame:
                                 if (Frame % 2 > 0)
                                 {
                                     i = 0;
-                                    for (; i <= 50; i += 1)
+                                    for (; i <= MindDecayCometFirstFrame; i += 1)
                                     {
                                         j = 0;
                                         int last = i / 25;
@@ -1213,7 +1272,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             effect = engine.CombatMap.AddEffect(BattleEffectType.GeyserWater);
                                             effect.AbilityIndex = AbilityIndex;
                                             effect.SpellIndex = SpellIndex;
-                                            int random = PresentationRandom.Draw(360);
+                                            int random = PresentationRandom.Draw(FullCircleDegrees);
                                             Point3D? pathX = Path[0];
                                             Point3D? pathY = Path[0];
                                             int random2 = PresentationRandom.Draw(2);
@@ -1230,7 +1289,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     }
                                 }
 
-                                if (Frame % 5 == 0 && Frame < 85)
+                                if (Frame % 5 == 0 && Frame < MindDecayStrikeStopFrame)
                                 {
                                     if (!GateSwitches.EmulateOriginalBugs)
                                     {
@@ -1285,11 +1344,11 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         Point3D? path4 = effect.Path[difference84];
                                         Point3DList path40 = effect.Path;
                                         int difference85 = TacticalArithmetic.Subtract(path3.Y, right: pathZ.Z, procedure: "TfxHS.NewFrame");
-                                        EffectPaths.MakeArcPath(angle: engine.Random.Next(360), x: path4.X, y: difference85, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path40);
+                                        EffectPaths.MakeArcPath(angle: engine.Random.Next(FullCircleDegrees), x: path4.X, y: difference85, z: z, speed: speed, verticalSpeed: vz, gravity: gravity, list: path40);
                                         effect.Path = path40;
                                     }
 
-                                    int difference86 = TacticalArithmetic.Subtract(Frame, right: 50, procedure: "TfxHS.NewFrame");
+                                    int difference86 = TacticalArithmetic.Subtract(Frame, right: MindDecayCometFirstFrame, procedure: "TfxHS.NewFrame");
                                     (j, k) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: difference86 / 5);
                                     // { Original swaps the converted hex coordinates. }
                                     (x, y) = HexGeometry.HexToPixel(j, k);
@@ -1346,7 +1405,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case 200:
+                            case MindDecayEndFrame:
                                 Frame = -1;
                                 Target = null;
                                 break;
@@ -1421,7 +1480,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                             }
                         }
 
-                        if (Path[Frame].Z == 15)
+                        if (Path[Frame].Z == ChainStrikeMarker)
                         {
                             if (engine.CombatMap.PlaySounds)
                             {
@@ -1681,22 +1740,22 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 int difference130 = TacticalArithmetic.Subtract(sum90, right: 5, procedure: "TfxHS.NewFrame");
                                 engine.CombatMap.ChangeViewTo(difference130, difference131, mapLevel: engine.CombatMap.ViewMapLevel);
                                 break;
-                            case >= 90 and <= 119:
+                            case >= 90 and <= TremorsEndFrame - 1:
                                 Point3D? path3 = Path[0];
-                                int difference132 = TacticalArithmetic.Subtract(119, right: Frame, procedure: "TfxHS.NewFrame");
+                                int difference132 = TacticalArithmetic.Subtract(TremorsEndFrame - 1, right: Frame, procedure: "TfxHS.NewFrame");
                                 int random5 = PresentationRandom.Draw(difference132 / 3);
                                 Point3D? path4 = Path[0];
-                                int difference133 = TacticalArithmetic.Subtract(119, right: Frame, procedure: "TfxHS.NewFrame");
+                                int difference133 = TacticalArithmetic.Subtract(TremorsEndFrame - 1, right: Frame, procedure: "TfxHS.NewFrame");
                                 int random6 = PresentationRandom.Draw(difference133 / 3);
                                 int sum93 = TacticalArithmetic.Add(path3.Y, right: random5, procedure: "TfxHS.NewFrame");
-                                int difference136 = TacticalArithmetic.Subtract(119, right: Frame, procedure: "TfxHS.NewFrame");
+                                int difference136 = TacticalArithmetic.Subtract(TremorsEndFrame - 1, right: Frame, procedure: "TfxHS.NewFrame");
                                 int difference137 = TacticalArithmetic.Subtract(sum93, right: difference136 / 6, procedure: "TfxHS.NewFrame");
                                 int sum92 = TacticalArithmetic.Add(path4.X, right: random6, procedure: "TfxHS.NewFrame");
-                                int difference134 = TacticalArithmetic.Subtract(119, right: Frame, procedure: "TfxHS.NewFrame");
+                                int difference134 = TacticalArithmetic.Subtract(TremorsEndFrame - 1, right: Frame, procedure: "TfxHS.NewFrame");
                                 int difference135 = TacticalArithmetic.Subtract(sum92, right: difference134 / 6, procedure: "TfxHS.NewFrame");
                                 engine.CombatMap.ChangeViewTo(difference135, difference137, mapLevel: engine.CombatMap.ViewMapLevel);
                                 break;
-                            case 120:
+                            case TremorsEndFrame:
                                 Frame = -1;
                                 break;
                             default:
@@ -1707,19 +1766,19 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                     case BattleEffectType.Cloud:
                         switch (Frame)
                         {
-                            case 250:
+                            case CloudEndFrame:
                                 Frame = -1;
                                 break;
-                            case >= 1 and <= 149:
+                            case >= 1 and <= CloudFullSize - 1:
                                 MakeCloud(Frame, radius: Frame);
                                 break;
-                            case >= 150 and <= 199:
-                                MakeCloud(150, radius: 150);
+                            case >= CloudFullSize and <= CloudShrinkFirstFrame - 1:
+                                MakeCloud(CloudFullSize, radius: CloudFullSize);
                                 break;
-                            case >= 200 and <= 249:
-                                int difference138 = TacticalArithmetic.Subtract(250, right: Frame, procedure: "TfxHS.NewFrame");
+                            case >= CloudShrinkFirstFrame and <= CloudEndFrame - 1:
+                                int difference138 = TacticalArithmetic.Subtract(CloudEndFrame, right: Frame, procedure: "TfxHS.NewFrame");
                                 int product8 = TacticalArithmetic.Multiply(difference138, right: 3, procedure: "TfxHS.NewFrame");
-                                MakeCloud(product8, radius: 150);
+                                MakeCloud(product8, radius: CloudFullSize);
                                 break;
                             default:
                                 break;
@@ -1801,7 +1860,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case 100:
+                            case HighPrayerEndFrame:
                                 {
                                     i = 0;
                                     CombatMap subtractCombatMap = engine.CombatMap;
@@ -1841,7 +1900,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
 
                         break;
                     case BattleEffectType.Resurrect:
-                        if (Frame is 100)
+                        if (Frame is ResurrectEndFrame)
                         {
                             Frame = -1;
                         }
@@ -1858,7 +1917,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                     case BattleEffectType.Geyser:
                         switch (Frame)
                         {
-                            case 150:
+                            case GeyserEndFrame:
                                 Frame = -1;
                                 if (Target is not null && Target.IsEnabled)
                                 {
@@ -1877,8 +1936,8 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 }
 
                                 break;
-                            case >= 0 and <= 99:
-                                if (engine.CombatMap.PlaySounds && Frame % 30 == 29)
+                            case >= 0 and <= GeyserLiftLastFrame:
+                                if (engine.CombatMap.PlaySounds && Frame % GeyserSoundPeriod == GeyserSoundPeriod - 1)
                                 {
                                     _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(0);
                                 }
@@ -1913,20 +1972,20 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                         z = 0;
                                         Point3D? path = Path[0];
                                         Point3DList path53 = effect.Path;
-                                        int product11 = TacticalArithmetic.Multiply(i, right: 360, procedure: "TfxHS.NewFrame");
+                                        int product11 = TacticalArithmetic.Multiply(i, right: FullCircleDegrees, procedure: "TfxHS.NewFrame");
                                         EffectPaths.MakeArcPath(Path[0].X, path.Y, angle: product11 / j, z, speed, verticalSpeed: vz, gravity, list: path53);
                                         effect.Path = path53;
                                     }
                                 }
 
                                 break;
-                            case >= 125 and <= 149:
+                            case >= GeyserSettleFirstFrame and <= GeyserEndFrame - 1:
                                 if (Target is not null && Target.IsEnabled)
                                 {
-                                    int difference147 = TacticalArithmetic.Subtract(Frame, right: 150, procedure: "TfxHS.NewFrame");
+                                    int difference147 = TacticalArithmetic.Subtract(Frame, right: GeyserEndFrame, procedure: "TfxHS.NewFrame");
                                     int product12 = TacticalArithmetic.Multiply(difference147, right: 6, procedure: "TfxHS.NewFrame");
                                     Target.UnitHexSprite.OffsetY = product12;
-                                    int sum103 = TacticalArithmetic.Add(Frame % 6, right: 1, procedure: "TfxHS.NewFrame");
+                                    int sum103 = TacticalArithmetic.Add(Frame % HexGeometry.NeighborCount, right: 1, procedure: "TfxHS.NewFrame");
                                     Target.UnitHexSprite.SetDirection(sum103.TruncateToByte());
                                 }
 

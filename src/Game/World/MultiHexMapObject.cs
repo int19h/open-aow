@@ -36,7 +36,7 @@ public class MultiHexMapObject(CustomNode? owner) : MapObject(owner)
     public override int GetShowPriority()
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(StoredHexX, StoredHexY);
-        return Resource.ShowPriorityOffset + (pixelY << 13) + pixelX;
+        return Resource.ShowPriorityOffset + (pixelY << ShowPriorityRowShift) + pixelX;
     }
 
     // MAPOBJ.PAS:944
