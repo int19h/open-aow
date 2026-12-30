@@ -229,7 +229,7 @@ public abstract class CustomNode : EngineObject, IOwner
         {
             for (int index = 0; index < Count; index++)
             {
-                yield return GetChildOrNull(index);
+                yield return GetChild(index);
             }
         }
     }

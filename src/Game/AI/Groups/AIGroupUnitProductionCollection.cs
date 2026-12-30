@@ -24,7 +24,7 @@ public readonly struct AIGroupUnitProductionCollection : IReadOnlyList<AIGroupUn
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return (AIGroupUnitProduction)Holder.GetChildOrNull(index)!;
+            yield return this[index];
         }
     }
 

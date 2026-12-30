@@ -32,7 +32,7 @@ public readonly struct AIGroupCollection : IReadOnlyList<AIGroup>
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return (AIGroup)Holder.GetChildOrNull(index)!;
+            yield return this[index];
         }
     }
 

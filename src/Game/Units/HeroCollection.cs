@@ -33,7 +33,7 @@ public readonly struct HeroCollection : IReadOnlyList<Hero>
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return (Hero)Holder.GetChildOrNull(index)!;
+            yield return this[index];
         }
     }
 

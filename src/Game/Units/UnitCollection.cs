@@ -68,7 +68,7 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return (Troop)Holder.GetChildOrNull(index)!;
+            yield return this[index];
         }
     }
 

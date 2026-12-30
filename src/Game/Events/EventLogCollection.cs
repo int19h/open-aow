@@ -26,7 +26,7 @@ public readonly struct EventLogCollection : IReadOnlyList<EventLog>
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return (EventLog)Holder.GetChildOrNull(index)!;
+            yield return this[index];
         }
     }
 

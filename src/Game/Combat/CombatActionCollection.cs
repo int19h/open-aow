@@ -25,7 +25,7 @@ public readonly struct CombatActionCollection : IReadOnlyList<CombatAction>
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return (CombatAction)Holder.GetChildOrNull(index)!;
+            yield return this[index];
         }
     }
 

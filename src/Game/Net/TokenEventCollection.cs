@@ -25,7 +25,7 @@ public readonly struct TokenEventCollection : IReadOnlyList<TokenEvent>
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return (TokenEvent)Holder.GetChildOrNull(index)!;
+            yield return this[index];
         }
     }
 
