@@ -27,7 +27,7 @@ namespace Aow.Game.World.Structures;
 /// How a production place fills its guard. PrdPlace.pas line 12 stores these values.
 /// Random rolls one of the three strengths on the first generation.
 /// </summary>
-public enum ProductionPlaceDefendersMode : byte
+internal enum ProductionPlaceDefendersMode : byte
 {
     None = 0,
     Weak = 1,
@@ -350,8 +350,8 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         return income;
     }
 
-    // Gold of a generated guard for each step from weak up to the stored level. PrdPlace.pas line 643.
-    internal const int DefenderBudgetStep = 25;
+    // PrdPlace.pas:643. Weak gives nothing. Each level above it gives 25 gold more.
+    private const int DefenderBudgetStep = 25;
 
     // The power of a place with a magic sphere (GetPower).
     private const int BaseNodePower = 10;

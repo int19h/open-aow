@@ -327,6 +327,9 @@ public class HexSpriteMapMouse
     /// <summary>The pointer is over an enemy the unit can attack. UpdateCursor animates it. AoWHSMap.PAS line 2487.</summary>
     public const int AttackCursor = 0x102;
 
+    /// <summary>The pointer is over an independent party the unit can talk to. UpdateCursor animates it. Army.PAS line 3984.</summary>
+    public const int NegotiateCursor = 0x103;
+
     public int CursorMode { get; set; }
     public bool IgnoreDown { get; private set; }
     public bool CursorVisible { get; set; }

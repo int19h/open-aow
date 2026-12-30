@@ -2154,7 +2154,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             case HexSpriteMapMouse.AttackCursor:
                 Mouse.Cursor = ((Frame >>> 2) & 1) + 49;
                 break;
-            case 259:
+            case HexSpriteMapMouse.NegotiateCursor:
                 Mouse.Cursor = ((Frame >>> 2) % 3) + 58;
                 break;
             default:

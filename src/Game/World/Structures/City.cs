@@ -71,9 +71,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // Flag images of one upgrade. A race number fits in the band, and the next level starts this many images later.
     private const int FlagImagesPerUpgrade = 64;
 
-    // The city scanner word stores the race code at bit 16 and the city size at bit 22.
-    // A structure uses bit 8 for the same code, so this hides that constant on purpose.
-    private new const int ScannerRaceBit = 16;
+    // The city scanner word stores the race code at bit 16. A structure stores the same code at bit 8.
+    private const int CityScannerRaceBit = 16;
 
     private const int ScannerSizeBit = 22;
 
@@ -250,17 +249,17 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 {
                     if (Player == PlayerId.Independent)
                     {
-                        query.Value += ScannerIconQuery.IndependentCode << ScannerRaceBit;
+                        query.Value += ScannerIconQuery.IndependentCode << CityScannerRaceBit;
                     }
                     else
                     {
                         Player? player = strategicMap.Players[Player];
-                        query.Value += (RaceNumber.ToOriginal(player.PlayerRace) + 1) << ScannerRaceBit;
+                        query.Value += (RaceNumber.ToOriginal(player.PlayerRace) + 1) << CityScannerRaceBit;
                     }
                 }
                 else
                 {
-                    query.Value += ScannerIconQuery.NoRaceCode << ScannerRaceBit;
+                    query.Value += ScannerIconQuery.NoRaceCode << CityScannerRaceBit;
                 }
 
                 query.Value += (GetResource<Resource>().Size - 1) << ScannerSizeBit;
@@ -1759,6 +1758,9 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
     }
 
+    // City.pas:1672. Weak is one step of gold. Each level above weak adds the same step.
+    private const int DefenderBudgetStep = 25;
+
     // City.pas:1681
     public void GenerateDefenders()
     {
@@ -1774,8 +1776,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 _defendersMode = (DefendersGenerateMode)(Engine.Random.Next(3) + (int)DefendersGenerateMode.Weak);
             }
 
-            // City.pas:1672. Ord(mode) - Ord(dgWeak) steps the budget, and weak itself is one step.
-            int defenderValue = (((int)_defendersMode - (int)DefendersGenerateMode.Weak) * ProductionPlace.DefenderBudgetStep) + ProductionPlace.DefenderBudgetStep;
+            int defenderValue = (((int)_defendersMode - (int)DefendersGenerateMode.Weak) * DefenderBudgetStep) + DefenderBudgetStep;
             defenderValue += (Size - 1) * defenderValue / 2;
             for (int i = 0, last = armies.Count - 1; i <= last; i++)
             {

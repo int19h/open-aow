@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
 using Aow.Game.Draw.Images;
+using Aow.Game.World.Map;
 using Xunit.Sdk;
 
 namespace Aow.Game.Tests;
@@ -97,7 +98,7 @@ public sealed class CombatMapConstructionTests
                         {
                             Assert.Same(value, published);
                             CombatMapMouse mouse = Assert.IsType<CombatMapMouse>(value!.Mouse);
-                            Assert.Equal(256, mouse.CursorMode);
+                            Assert.Equal(HexSpriteMapMouse.OwnedCursor, mouse.CursorMode);
                             Assert.All(Enumerable.Range(0, count: 8), i => Assert.Equal(2, value.PositionStatus[i]));
                             Assert.Contains("RectangleSelectEvent", record["FieldGraph"]!.ToJsonString());
                             value.SetOwner(null!);

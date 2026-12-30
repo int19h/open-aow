@@ -28,6 +28,9 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // The flag image of an independent owner. That bit stays set on an independent city's later upgrade bands.
     internal const byte IndependentFlag = 32;
 
+    // The race number sits in the bits below the independent bit. PlayerC.PAS:1935.
+    internal const byte FlagRaceMask = IndependentFlag - 1;
+
     // Structur.PAS:2383. The scanner marks a location that the capture-locations victory counts.
     private const int CaptureLocationBit = 24;
 

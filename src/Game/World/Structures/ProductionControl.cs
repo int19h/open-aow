@@ -25,7 +25,7 @@ using static Aow.Rtl.DelphiRounding;
 namespace Aow.Game.World.Structures;
 
 // The stored command of a production token. The field on the token stays an int.
-public enum ProductionCommand
+internal enum ProductionCommand
 {
     Add = 0,
     DeleteOne = 1,

@@ -17,7 +17,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
 
     /// <summary>
     /// A hex sprite below this level does not block placement. A road is a separate exception where a method says so.
-    /// MAPOBJ.PAS line 354, Crops.pas line 235.
+    /// MAPOBJ.PAS line 674, Crops.pas line 235.
     /// </summary>
     internal const int PlaceableSpriteLevel = 10;
 
