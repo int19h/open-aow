@@ -106,7 +106,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
                     _ = CancelTargeting();
                 }
 
-                _runningStorm.InitializeStorm(Player, (tokenEvent.Param & 0xFF).TruncateToSByte(), ((tokenEvent.Param >>> 8) & 0xFF).TruncateToSByte(), mapLevel: ((tokenEvent.Param >>> 16) & 0xFF).TruncateToSByte());
+                _runningStorm.InitializeStorm(Player, tokenEvent.Param.TruncateToSByte(), (tokenEvent.Param >>> 8).TruncateToSByte(), mapLevel: (tokenEvent.Param >>> 16).TruncateToSByte());
             }
 
             if (_runningStorm is not null)
@@ -159,7 +159,7 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     // Altar.pas:259
     public override bool ExecuteAI(PlayerId? player, int phase)
     {
-        if (player == Player && (phase is 1 or 2))
+        if (player == Player && phase is (int)AIPlayerProcessPhase.Main or (int)AIPlayerProcessPhase.Loop)
         {
             Storm storm = CreateStorm();
             int hexLevel = HexLevel;
@@ -303,7 +303,10 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     }
 
     // Altar.pas:215
-    public virtual int TargetMana() => (RechargeDaysMax - RechargeDays) * 50;
+    // Altar.pas:217. One day of charge still to go costs this much mana.
+    private const int ManaPerRechargeDay = 50;
+
+    public virtual int TargetMana() => (RechargeDaysMax - RechargeDays) * ManaPerRechargeDay;
 
     // Altar.pas:128
     public void TargetSelection_Changed(object? sender, TargetSelectionChangedEventArgs e)

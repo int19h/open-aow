@@ -23,7 +23,7 @@ public class Road(CustomNode? owner) : AbstractRoad(owner)
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        GetResource<Resource>().Show(pixelX - pixelXSurface - 8 - 6, pixelY - pixelYSurface - 9, lockedSurface, road: this);
+        GetResource<Resource>().Show(pixelX - pixelXSurface - HexGeometry.PixelOrigin - 6, pixelY - pixelYSurface - 9, lockedSurface, road: this);
     }
 
     // Road.pas:60
@@ -44,7 +44,7 @@ public class Road(CustomNode? owner) : AbstractRoad(owner)
     public void UpdateNeighbourTransitions()
     {
         MapLevel level = Owner.Owner;
-        for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
+        for (int hexNumber = 1; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
         {
             (int hexX, int hexY) = HexGeometry.HexNumberToHex(hexNumber);
             (hexX, hexY) = HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, hexX, hexY);
@@ -136,7 +136,7 @@ public class Road(CustomNode? owner) : AbstractRoad(owner)
         int oldTransitions = Transitions;
         MapLevel level = Owner.Owner;
         Transitions = 0;
-        for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
+        for (int hexNumber = 1; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
         {
             (int hexX, int hexY) = HexGeometry.HexNumberToHex(hexNumber);
             (hexX, hexY) = HexGeometry.TranslateHex(0, 0, Owner.HexX, Owner.HexY, hexX, hexY);

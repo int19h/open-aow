@@ -15,6 +15,24 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
 {
     public new const int ClassId = 65_878;
 
+    /// <summary>
+    /// A hex sprite below this level does not block placement. A road is a separate exception where a method says so.
+    /// MAPOBJ.PAS line 354, Crops.pas line 235.
+    /// </summary>
+    internal const int PlaceableSpriteLevel = 10;
+
+    /// <summary>
+    /// Hex sprites at this level and above block a crop. Map objects and structures draw here.
+    /// MAPOBJ.PAS sets the resource level to 26, and Crops.pas line 450 rejects a sprite at that level.
+    /// </summary>
+    internal const int StructureSpriteLevel = 26;
+
+    /// <summary>
+    /// Flag events, the center view marker, and the animations that must draw in front of a structure use this level.
+    /// FlagEvents.pas line 173, CenterViewLoc.pas line 88, and the same level on the structure animations.
+    /// </summary>
+    internal const int ForegroundSpriteLevel = 27;
+
     // The creator of the object sets its resource next, and a load links it or fails. A reader that runs
     // before that asks ResourceOrNull.
     private MapObjectResource _resource = null!;
@@ -128,6 +146,13 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
         set => Status |= MapObjectStatuses.EditMode;
     }
 
+    // Level sits above the pixel row, and the row sits above the pixel column.
+    internal static int PackShowPriority(int level, int row, int column)
+        => (level << 26) + (row << 13) + column;
+
+    // PoisonC.pas:68. A cloud draws this many sprite levels above the priority it inherits.
+    internal const int CloudLevelRaise = 3;
+
     // MAPOBJ.PAS:214
     public override int GetShowPriority()
     {
@@ -151,11 +176,11 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
         if (_resource.ImageSequenceList is null)
         {
-            ImageDraw.Required(_resource.ImageLibrary, index: 0).Show(pixelX - pixelXSurface - 8, pixelY - pixelYSurface, lockedSurface);
+            ImageDraw.Required(_resource.ImageLibrary, index: 0).Show(pixelX - pixelXSurface - HexGeometry.PixelOrigin, pixelY - pixelYSurface, lockedSurface);
         }
         else
         {
-            _resource.ShowComplexImage(pixelX - pixelXSurface - 8, pixelY - pixelYSurface, lockedSurface, index: 0, offset: (uint)(Owner.HexX + (Owner.HexY * 16)));
+            _resource.ShowComplexImage(pixelX - pixelXSurface - HexGeometry.PixelOrigin, pixelY - pixelYSurface, lockedSurface, index: 0, offset: (uint)(Owner.HexX + (Owner.HexY * 16)));
         }
     }
 
@@ -168,7 +193,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
             Owner.UpdateTerrain();
         }
 
-        if (Level <= 15)
+        if (Level <= MapField.StaticSpriteLevel)
         {
             MapField? mapField = Owner;
             mapField.Owner.Map.InvalidateStaticScene(mapField.HexX, mapField.HexY, mapField.HexLevel);
@@ -199,7 +224,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
                         mapField.UpdateTerrain();
                     }
 
-                    if (Level <= 15 && Visible)
+                    if (Level <= MapField.StaticSpriteLevel && Visible)
                     {
                         mapField.Owner.Map.StaticSceneInvalid = true;
                     }
@@ -280,7 +305,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
         RemoveFromMap();
         if (Visible)
         {
-            _ = (Level <= 15 ? mapField.Owner.MapContainer.Map.StaticVisibleHexSprite : mapField.Owner.MapContainer.Map.DynamicVisibleHexSprite).RemoveChild(this);
+            _ = (Level <= MapField.StaticSpriteLevel ? mapField.Owner.MapContainer.Map.StaticVisibleHexSprite : mapField.Owner.MapContainer.Map.DynamicVisibleHexSprite).RemoveChild(this);
 
             Visible = false;
         }
@@ -351,7 +376,7 @@ public partial class MapObject(CustomNode? owner) : HexSprite(owner), IClearable
         {
             MapField mapField = mapContainer.GetField(hexX, hexY, hexLevel);
             HexSprite? hexSprite = mapField.FindMaxLevelNoneTransparentHexSprite();
-            bool isPlaceable = hexSprite is null || hexSprite.Level < 10;
+            bool isPlaceable = hexSprite is null || hexSprite.Level < PlaceableSpriteLevel;
             if (isPlaceable)
             {
                 isPlaceable = mapField.CanChangeTerrain(overlay: GetOverlay(0), sender: this, terrain: GetTerrain(0));

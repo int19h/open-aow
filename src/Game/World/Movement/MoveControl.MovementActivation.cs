@@ -15,9 +15,9 @@ public partial class MoveControl
         }
 
         MapLevel = level;
-        for (int parity = 0; parity < 2; parity++)
+        for (int parity = 0; parity < _fieldOffsets.Length; parity++)
         {
-            for (int direction = 0; direction < 8; direction++)
+            for (int direction = 0; direction < _fieldOffsets[parity].Length; direction++)
             {
                 _fieldOffsets[parity][direction] = MapLevel.HexNumberOffsets[parity][direction];
             }

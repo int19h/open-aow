@@ -25,6 +25,9 @@ public class ItemExplorationSite : ExplorationSite
     // ItemExpS.pas:102
     public new const int ClassId = 132_083;
 
+    // A stored count of this value rolls one, two or three items. A lower count is the count itself.
+    private const int RandomItemCount = 4;
+
     private int _itemCount;
     // 0 user-defined, 4 random. The constructor creates the list. Dispose nulls it, and the test
     // there skips a second Dispose of the list. A reader of a live site uses ! because the
@@ -113,7 +116,7 @@ public class ItemExplorationSite : ExplorationSite
         if (_itemCount != 0)
         {
             Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
-            if (_itemCount == 4)
+            if (_itemCount == RandomItemCount)
             {
                 _itemCount = (Engine.StrategicMap.Random(3) + 1).TruncateToByte();
             }
@@ -121,7 +124,7 @@ public class ItemExplorationSite : ExplorationSite
             _items!.Clear();
             for (int itemOrdinal = 1, last = _itemCount; itemOrdinal <= last; itemOrdinal++)
             {
-                Item? item = Engine.StrategicMap.ItemControl.GenerateItem(s_itAll, 0, 65535);
+                Item? item = Engine.StrategicMap.ItemControl.GenerateItem(s_itAll, minValue: 0, maxValue: ushort.MaxValue);
                 item?.Owner = _items!;
             }
         }

@@ -21,9 +21,12 @@ namespace Aow.Game.World.Structures;
 // selection Sfx, description, scanner icon. . other recovered resource fields below
 public class StructureResource : FixedImageLibraryTerrainMapObjectResource
 {
+    // The animation phase steps by the hex column, and one row is this many steps later. Sign.pas line 170 uses the same stride.
+    internal const int FramePhasePerRow = 16;
+
     public StructureResource(CustomNode? owner) : base(owner)
     {
-        SetLevel(26);
+        SetLevel(MapObject.StructureSpriteLevel);
         ConnectRoads = true;
         TerrainBound = true;
         Description = new DelphiStringList();
@@ -89,7 +92,7 @@ public class StructureResource : FixedImageLibraryTerrainMapObjectResource
         if (structure.IsSelected && (Engine.StrategicMap.Frame & 0b0110) == 0b0110)
         {
             int index = structure.ImageIndex;
-            int offset = structure.Owner.HexX + (structure.Owner.HexY * 16);
+            int offset = structure.Owner.HexX + (structure.Owner.HexY * FramePhasePerRow);
             if (ImageSequenceList is not null)
             {
                 ImageSequence? sequence = ImageSequenceList.ItemOrNull(index);
@@ -125,7 +128,7 @@ public class StructureResource : FixedImageLibraryTerrainMapObjectResource
             }
             else
             {
-                ShowComplexImage(x, y, lockedSurface, index: structure.ImageIndex, offset: (uint)(structure.Owner.HexX + (structure.Owner.HexY * 16)));
+                ShowComplexImage(x, y, lockedSurface, index: structure.ImageIndex, offset: (uint)(structure.Owner.HexX + (structure.Owner.HexY * FramePhasePerRow)));
             }
         }
     }

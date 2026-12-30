@@ -25,17 +25,17 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     // HxBridge.pas:100
     public override FootprintCell<TerrainType> GetTerrain(int index) => index == 0 ? FootprintCell<TerrainType>.FromOriginal(_terrain) : FootprintCell<TerrainType>.Outside;
 
-    // HxBridge.pas:89
-    public override int Level => 26;
+    // HxBridge.pas:89. A bridge draws in the structure band, above a road.
+    public override int Level => StructureSpriteLevel;
 
-    // HxBridge.pas:105
+    // HxBridge.pas:105. The extra 8 is the sort point of this picture. The hex pixel already holds the origin.
     public override int GetShowPriority()
     {
         MapField mapField = Owner;
-        int pixelX = (mapField.HexX * 32) + 8;
-        int pixelY = ((mapField.HexX & 1) * 16) + (mapField.HexY * 32);
+        int pixelX = (mapField.HexX * HexGeometry.ColumnPixels) + HexGeometry.PixelOrigin;
+        int pixelY = ((mapField.HexX & 1) * (HexGeometry.RowPixels / 2)) + (mapField.HexY * HexGeometry.RowPixels);
 
-        return 1_744_830_464 + (pixelY << 13) + pixelX + 8;
+        return PackShowPriority(StructureSpriteLevel, row: pixelY, column: pixelX) + 8;
     }
 
     // HxBridge.pas:117
@@ -245,7 +245,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
         {
             if (Land(level.GetField(hexX, hexY)))
             {
-                (hexX, hexY) = HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: direction + 4);
+                (hexX, hexY) = HexGeometry.CenterHexNumberToHex(mapField.HexX, mapField.HexY, hexNumber: direction + 1 + (HexGeometry.NeighborCount / 2));
                 if (hexX >= 0 && hexY >= 0 && hexX < level.Width && hexY < level.Height)
                 {
                     return Land(level.GetField(hexX, hexY));
@@ -356,7 +356,8 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
     private static bool IsExclusiveSide(MapLevel level, int x, int y)
         => x >= 0 && y >= 0 && x < level.Width && y < level.Height && !Land(level.GetField(x, y));
 
-    private static bool Land(int terrain) => (byte)terrain is not (0 or 6 or 9 or 10 or 13);
+    private static bool Land(int terrain)
+        => (byte)terrain is not ((byte)TerrainType.Water or (byte)TerrainType.Ice or (byte)TerrainType.Lava or (byte)TerrainType.UndergroundWater or (byte)TerrainType.UndergroundIce);
 
     // The land test of a field. A field without a terrain yet reads -1, which counts as land, as in the
     // original (HxBridge.pas:229): a bridge beside such a field in play stays valid.
@@ -364,7 +365,7 @@ public class HexBridge(CustomNode? owner) : AbstractRoad(owner)
 
     public new class Resource : AbstractRoadResource
     {
-        public Resource(CustomNode? owner) : base(owner) => Level = 10;
+        public Resource(CustomNode? owner) : base(owner) => Level = PlaceableSpriteLevel;
 
         // HxBridge.pas:348
         public new const int ClassId = 133_243;

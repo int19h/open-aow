@@ -15,12 +15,21 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
     // FleeLoc.pas:76
     public new const int ClassId = 2_229_544;
 
+    // FleeLoc.pas:110. The exit highlight fades to this alpha.
+    private const int HighlightAlpha = 50;
+
+    // FleeLoc.pas:145. Each frame steps the highlight by this much.
+    private const int HighlightAlphaStep = 5;
+
+    // FleeLoc.pas:125. An attacker pays this to step onto the exit.
+    private const int ExitMoveCost = 25;
+
     private bool _highlighted;
     private int _alpha;
     private int _alphaStep;
 
-    // FleeLoc.pas:82
-    public override int GetShowPriority() => 1_744_830_464 + (HexY << 13) + HexX;
+    // FleeLoc.pas:76. $68000000 packs the structure band above the hex coordinates.
+    public override int GetShowPriority() => PackShowPriority(StructureSpriteLevel, row: HexY, column: HexX);
 
     // FleeLoc.pas:151
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
@@ -30,7 +39,7 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
             (int x, int y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
             int surfaceY = TacticalArithmetic.Subtract(y, right: pixelYSurface, procedure: "TFleeLocation.Show");
             int surfaceX = TacticalArithmetic.Subtract(x, right: pixelXSurface, procedure: "TFleeLocation.Show");
-            int imageX = TacticalArithmetic.Subtract(surfaceX, right: 8, procedure: "TFleeLocation.Show");
+            int imageX = TacticalArithmetic.Subtract(surfaceX, right: HexGeometry.PixelOrigin, procedure: "TFleeLocation.Show");
             ImageDraw.Required(base.Resource.ImageLibrary, index: 0).ShowBlended(imageX, surfaceY, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[_alpha]);
         }
     }
@@ -47,7 +56,7 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
         if (info.HexNumber == 0)
         {
             int cost = ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.Side == CombatSideIndex.Attacker
-                ? 25
+                ? ExitMoveCost
                 : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: info.MapField.OverlayType.ToOriginal() - MovementTables.FirstOverlay);
 
             return new HexSpriteMoveOnResult(cost, Done: true);
@@ -63,7 +72,7 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
         CombatMap combatMap = Engine.CombatMap;
         combatMap.FrameStarted += NewFrame;
         _highlighted = combatMap.Status.Contains(HexSpriteMapStatuses.Editting);
-        _alpha = _highlighted ? 50 : 0;
+        _alpha = _highlighted ? HighlightAlpha : 0;
 
         combatMap.FleeLocations.Add(this);
     }
@@ -121,11 +130,11 @@ public class FleeLocation(CustomNode? owner) : MapObject(owner)
         if (isHighlighted != _highlighted)
         {
             _highlighted = isHighlighted;
-            _alphaStep = _highlighted ? 5 : -5;
+            _alphaStep = _highlighted ? HighlightAlphaStep : -HighlightAlphaStep;
         }
         else
         {
-            if ((_alpha > 0 && _alphaStep < 0) || (_alpha < 50 && _alphaStep > 0))
+            if ((_alpha > 0 && _alphaStep < 0) || (_alpha < HighlightAlpha && _alphaStep > 0))
             {
                 TacticalArithmetic.AddTo(ref _alpha, amount: _alphaStep, procedure: "TFleeLocation.NewFrame");
             }

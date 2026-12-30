@@ -57,8 +57,8 @@ public partial class MoveControl(GameMap owner)
 
     internal void SetMovePointHandler(Func<MapField, int, int> handler) => _movePoint = handler;
 
-    private readonly int[][] _fieldOffsets = [new int[8], new int[8]];
-    private readonly int[][] _pointOffsets = [new int[8], new int[8]];
+    private readonly int[][] _fieldOffsets = [new int[HexGeometry.HexNumberToXYTable[0].Length], new int[HexGeometry.HexNumberToXYTable[0].Length]];
+    private readonly int[][] _pointOffsets = [new int[HexGeometry.HexNumberToXYTable[0].Length], new int[HexGeometry.HexNumberToXYTable[0].Length]];
 
     public MapCoordinateList GapStarts { get; init; } = [];
     public MapCoordinateList GapEnds { get; init; } = [];
@@ -318,7 +318,7 @@ public partial class MoveControl(GameMap owner)
 
             int count;
             int hexDirection;
-            for (int i = 0; i <= 2; i++)
+            for (int i = 0; i < s_oddDirections[direction - 1].Length; i++)
             {
                 hexDirection = s_oddDirections[direction - 1][i];
                 count = CalculateMovePointLine(mapField, direction: hexDirection, moveOverCode: overCode);
@@ -328,7 +328,7 @@ public partial class MoveControl(GameMap owner)
                 }
             }
 
-            for (int i = 0; i <= 2; i++)
+            for (int i = 0; i < s_evenDirections[direction - 1].Length; i++)
             {
                 hexDirection = s_evenDirections[direction - 1][i];
                 count = CalculateMovePointLine(mapField, direction: hexDirection, moveOverCode: overCode);

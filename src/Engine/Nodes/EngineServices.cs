@@ -24,7 +24,7 @@ public static class EngineServices
         int crc = -1;
         foreach (int bufferByte in buffer[..size])
         {
-            crc = s_crc32Table[(bufferByte ^ crc) & 0xFF] ^ (crc >>> 8);
+            crc = s_crc32Table[(bufferByte ^ crc).TruncateToByte()] ^ (crc >>> 8);
         }
 
         return crc ^ -1;
@@ -42,8 +42,8 @@ public static class EngineServices
     private static ImmutableArray<int> BuildCrc32Table()
     {
         const int polynomial = -306_674_912;
-        int[] table = new int[256];
-        for (int byteValue = 0; byteValue <= 255; byteValue++)
+        int[] table = new int[byte.MaxValue + 1];
+        for (int byteValue = 0; byteValue < table.Length; byteValue++)
         {
             int crc = byteValue;
             for (int j = 7; j >= 0; j--)

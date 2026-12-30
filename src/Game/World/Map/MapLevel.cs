@@ -27,7 +27,7 @@ public partial class MapLevel(CustomNode? owner) : CustomNode(owner), IOwned<Map
 
     // The index offset in the field array of each hex direction, per row parity. HSEngine.pas
     // stores byte offsets into its raw allocation, the managed array counts fields.
-    public int[][] HexNumberOffsets { get; } = [new int[8], new int[8]];
+    public int[][] HexNumberOffsets { get; } = [new int[HexGeometry.HexNumberToXYTable[0].Length], new int[HexGeometry.HexNumberToXYTable[0].Length]];
 
     // HSEngine.pas:2925. Before the activation message the level reaches the engine as any node does.
     public override GameEngine Engine => EngineOrNull ?? base.Engine;

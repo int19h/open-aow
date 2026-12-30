@@ -28,6 +28,11 @@ namespace Aow.Game.World.Structures;
 // ID, update count, building player, days left, shadow, fogged
 public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapObject(owner), IAITarget, IArmyPresenceObserver, ICombatTerrainSource, IScannerIconSource, ITurnCycle, ISeatedPlayerView, IMapValidation
 {
+    // A structure scanner word stores its race code at this bit.
+    protected const int ScannerRaceBit = 8;
+
+    // Structur.PAS:1750. The raze party stops above this many units.
+    private const int MaximumRazeDefenders = 8;
 
     public new const int ClassId = 131_914;
 
@@ -205,7 +210,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         if (Resource.TerrainList.Terrain[visit.HexNumber].Value is not null && visit.HexNumber == 0 && (!Engine.StrategicMap.FogEnabled || !Fogged))
         {
-            query.Value += 3_584;
+            query.Value += ScannerIconQuery.NoRaceCode << ScannerRaceBit;
         }
     }
 
@@ -659,7 +664,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             }
 
             _ = RandomUnits.FillWithRandomUnits(indexes, units.Units, level: 4, budget: Resource.RazeDefenderBudget, types: UnitTypes.Humanoid | UnitTypes.Creature | UnitTypes.Machine);
-            while (units.Count > 8)
+            while (units.Count > MaximumRazeDefenders)
             {
                 Troop extra = units[units.Count - 1];
                 extra.MarkScopeTemporary();
@@ -1165,7 +1170,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
         if (((ImageSequenceAnimation)animation).ImageSequence!.GetUnloopedFrameIndex(animation.FrameCounter) == 0 && Engine.AnimationDetail != (byte)DetailLevel.Low)
         {
             // The sample is presentation: it comes from the sound generator (issue 417).
-            int random = SoundRandom.Pick(2);
+            int random = SoundRandom.Pick(AbilityRules.ExplosionSfx.Length);
             _ = AudioPlayback.PlaySample(AbilityRules.ExplosionSfx[random]);
         }
     }

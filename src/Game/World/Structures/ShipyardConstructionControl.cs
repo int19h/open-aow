@@ -36,7 +36,7 @@ public class ShipyardConstructionControl(CustomNode? owner) : StructureConstruct
         int mapLevel = location.MapLevel;
         MapLevel level = Engine.StrategicMap.MapContainer[mapLevel];
         HexNumberWalkData walk = new(x, y, radius: 0);
-        while (walk.HexNumber < 7 && !isNextToWater)
+        while (walk.HexNumber < HexGeometry.RadiusToHexNumber(2) && !isNextToWater)
         {
             if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
             {

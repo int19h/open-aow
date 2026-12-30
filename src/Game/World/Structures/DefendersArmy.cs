@@ -4,6 +4,7 @@ using Aow.Engine.Nodes;
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.Units;
+using Aow.Game.World.Map;
 
 namespace Aow.Game.World.Structures;
 
@@ -15,6 +16,6 @@ public sealed class DefendersArmy(CustomNode? owner) : Army(owner)
     public override bool CanAddUnit(Troop troop)
     {
         bool result = base.CanAddUnit(troop);
-        return result && !troop.IsTransporter() && troop.ValidTerrain(1, overlayType: 4);
+        return result && !troop.IsTransporter() && troop.ValidTerrain(terrainType: TerrainType.Grass.ToOriginal(), overlayType: (int)OverlayType.Road);
     }
 }

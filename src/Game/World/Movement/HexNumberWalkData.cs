@@ -23,11 +23,11 @@ public struct HexNumberWalkData
         if (radius == 0)
         {
             HexNumber = 0;
-            Side = 5;
+            Side = HexGeometry.NeighborCount - 1;
         }
         else
         {
-            HexNumber = ((radius - 1) * radius * 3) + 1;
+            HexNumber = HexGeometry.RadiusToHexNumber(radius);
             Side = 0;
         }
 
@@ -47,7 +47,7 @@ public struct HexNumberWalkData
         int parity = X & 1;
         int side = Side;
         Step++;
-        if (Step < Radius || side != 5)
+        if (Step < Radius || side != HexGeometry.NeighborCount - 1)
         {
             X += HexGeometry.HexNumberWalkTable[parity][side].X;
             Y += HexGeometry.HexNumberWalkTable[parity][side].Y;

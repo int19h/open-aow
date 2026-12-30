@@ -80,10 +80,10 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
         if (((MapObject)this).Resource.TerrainList.GetUsed(info.HexNumber))
         {
             int cost = HitPoints == 0
-                ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 6 - MovementTables.FirstOverlay)
+                ? ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: (int)OverlayType.Rubble - MovementTables.FirstOverlay)
                 : ((CombatMoveControl)info.Sender).UnitHexSprite.Unit.GetAbilityEnabled(AbilityId.Floating)
                     ? -1
-                    : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: 8 - MovementTables.FirstOverlay);
+                    : ((MoveControl)info.Sender).MovePointTable.CostOf(info.MapField.TerrainNumber, overlayIndex: (int)OverlayType.Obstacle - MovementTables.FirstOverlay);
 
             return new HexSpriteMoveOnResult(cost, Done: true);
         }
@@ -167,8 +167,8 @@ public class CombatStructure : CombatFixedImageLibraryTerrain, ICombatStrikeTarg
                 Point3D point = new();
                 effect.Path.Add(point);
                 (point.X, point.Y) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-                point.X = PresentationRandom.Draw(20) + point.X + 6;
-                point.Y = PresentationRandom.Draw(20) + point.Y - 20;
+                point.X = PresentationRandom.Draw(CityWall.SmokeScatter) + point.X + 6;
+                point.Y = PresentationRandom.Draw(CityWall.SmokeScatter) + point.Y - 20;
             }
             else
             {

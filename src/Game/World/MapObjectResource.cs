@@ -24,7 +24,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     {
         TerrainList = new TerrainList();
         ImageLibrary = new ImageLibrary(null);
-        SetLevel(26);
+        SetLevel(MapObject.StructureSpriteLevel);
     }
 
     private int _level;
@@ -185,7 +185,8 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
     public virtual void SetLevel(int level)
     {
         _level = level;
-        CalculateShowPriorityOffset(16, 32, _level);
+        // MAPOBJ.PAS:503. The anchor is half a column and one row, in the show-priority pixel fields.
+        CalculateShowPriorityOffset(HexGeometry.ColumnPixels / 2, dY: HexGeometry.RowPixels, level: _level);
     }
 
     // MAPOBJ.PAS:556
@@ -199,8 +200,9 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
         // A resource that is placed has a user class.
         MapObject result = CreateResourceUser()!;
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(hexX, hexY);
-        pixelX += 16;
-        pixelY += 16;
+        // MAPOBJ.PAS:511. The place point is the hex pixel plus half a cell on each axis.
+        pixelX += HexGeometry.ColumnPixels / 2;
+        pixelY += HexGeometry.RowPixels / 2;
         if (!hexSpriteMap.Place(result, pixelX, pixelY, mapLevel: hexLevel))
         {
             result.Dispose();
@@ -221,7 +223,7 @@ public class MapObjectResource : EngineResource, IEngineAttachment, IEditorDropT
         => (T?)PlaceResourceUser(hexSpriteMap, hexX, hexY, hexLevel);
 
     // MAPOBJ.PAS:545
-    public virtual void CalculateShowPriorityOffset(int dX, int dY, int level) => ShowPriorityOffset = dX + (level << 26) + (dY << 13);
+    public virtual void CalculateShowPriorityOffset(int dX, int dY, int level) => ShowPriorityOffset = MapObject.PackShowPriority(level, row: dY, column: dX);
 
     // The control of this resource kind, null for a resource with none. Hexagon resources answer
     // the hexagon control, road resources the road control.

@@ -16,9 +16,15 @@ public partial class IsometricHex(CustomNode? owner) : AbstractHexagon(owner)
     // IsoHex.pas:214
     public new const int ClassId = 131_437;
 
+    // Four texture pictures sit in the bits above the six neighbour bits. IsoHex.pas, FSides bits 6 and 7.
+    protected const int TextureVariantCount = 4;
+
+    // The variant starts above the one bit per neighbour. Its distance is the neighbour count.
+    protected const int TextureShift = HexGeometry.NeighborCount;
+
     protected internal DynamicIsometricHex? Dynamic { get; set; }
     protected internal int OpenSides { get; private set; }
-    protected internal int Sides { get; protected set; } = (PresentationRandom.Draw(4) << 6).TruncateToByte();
+    protected internal int Sides { get; protected set; } = (PresentationRandom.Draw(TextureVariantCount) << TextureShift).TruncateToByte();
 
     // IsoHex.pas:204
     public override void Dispose()
@@ -61,11 +67,11 @@ public partial class IsometricHex(CustomNode? owner) : AbstractHexagon(owner)
     public override void Show(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        pixelX = pixelX - pixelXSurface - 8;
+        pixelX = pixelX - pixelXSurface - HexGeometry.PixelOrigin;
         pixelY -= pixelYSurface;
         // The hexagon resources of the game set all have image sequences.
         CustomImageLibrary? imageLibrary = Resource.ImageSequenceList!.ImageSequences[0].ImageLibrary;
-        ImageDraw.Required(imageLibrary, index: (Sides >>> 6) + 40).Show(pixelX, pixelY, lockedSurface);
+        ImageDraw.Required(imageLibrary, index: (Sides >>> TextureShift) + 40).Show(pixelX, pixelY, lockedSurface);
         pixelX -= 6;
         pixelY -= 9;
         if ((Sides & 1) != 0)

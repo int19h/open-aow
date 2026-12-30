@@ -9,6 +9,11 @@ namespace Aow.Game.World.Map;
 
 public sealed partial class StrategicMap
 {
+    // AoWHSMap.PAS:2100. The dialog answers are the VCL results mrYes, mrNo and mrAll.
+    private const int DialogYes = 6;
+    private const int DialogNo = 7;
+    private const int DialogAll = 8;
+
     private Stream? _tokenLog;
 
     // Delphi I- suppresses file errors on these diagnostic writes.
@@ -124,8 +129,8 @@ public sealed partial class StrategicMap
             return null;
         }
 
-        int answer = (RtlHost.Dialogs ?? throw new InvalidOperationException(message)).Show(new($"{message} Ignore failure?", Caption: "Error", Flags: 0, DefaultResult: 7));
-        IgnoreStreamErrors = answer == 8;
-        return answer is 6 or 8;
+        int answer = (RtlHost.Dialogs ?? throw new InvalidOperationException(message)).Show(new($"{message} Ignore failure?", Caption: "Error", Flags: 0, DefaultResult: DialogNo));
+        IgnoreStreamErrors = answer == DialogAll;
+        return answer is DialogYes or DialogAll;
     }
 }

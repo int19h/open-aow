@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 
 using Aow.Engine.Buffers;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.World.Map;
 
 namespace Aow.Game.World.Movement;
@@ -36,7 +37,7 @@ public struct MovePointTable
     // entry.
     public void Maximize(in MovePointTable other)
     {
-        for (int overlayNumber = 0; overlayNumber <= 12; overlayNumber++)
+        for (int overlayNumber = 0; overlayNumber <= OverlayType.StoredMaximum - MovementTables.FirstOverlay; overlayNumber++)
         {
             for (int terrainNumber = 0; terrainNumber < TerrainCount; terrainNumber++)
             {

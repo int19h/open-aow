@@ -20,6 +20,8 @@ namespace Aow.Game.World.Structures;
 // Entrance
 public partial class Cave(CustomNode? owner) : Structure(owner)
 {
+    // The up entrance draws the down entrance's terrain image plus this block.
+    private const int UpEntranceImageOffset = 30;
 
     // Cave.pas:160
     public new const int ClassId = 131_966;
@@ -90,7 +92,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             // ExecuteExternalMove treats a cost of -1 as the source points, so the call is skipped instead.
             if (field.TryGetTerrain() is not null)
             {
-                ((MoveControl)info.Sender).ExecuteExternalMove(info.MapField, target: field, movePoints: ((MoveControl)info.Sender).MovePointTable.AtOffset(1 + (16 * field.TerrainNumber) + field.OverlayType.ToOriginal()));
+                ((MoveControl)info.Sender).ExecuteExternalMove(info.MapField, target: field, movePoints: ((MoveControl)info.Sender).MovePointTable.AtOffset(1 + (MovePointTable.OverlayCount * field.TerrainNumber) + field.OverlayType.ToOriginal()));
             }
         }
     }
@@ -202,7 +204,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
     }
 
     // Cave.pas:199
-    public override int GetTerrainTypeImage(TerrainType? terrainType) => Entrance == CaveEntrance.Down ? terrainType.ToOriginal() : terrainType.ToOriginal() + 30;
+    public override int GetTerrainTypeImage(TerrainType? terrainType) => Entrance == CaveEntrance.Down ? terrainType.ToOriginal() : terrainType.ToOriginal() + UpEntranceImageOffset;
 
     // Cave.pas:163
     public override LibraryImage? GetTopBorderImage()

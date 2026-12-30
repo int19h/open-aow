@@ -11,12 +11,12 @@ public partial class LowerIsometricHex
     public override void ShowDynamic(int pixelXSurface, int pixelYSurface, in LockedSurface lockedSurface)
     {
         (int pixelX, int pixelY) = HexGeometry.HexToPixel(Owner.HexX, Owner.HexY);
-        pixelX = pixelX - pixelXSurface - 8;
+        pixelX = pixelX - pixelXSurface - HexGeometry.PixelOrigin;
         pixelY -= pixelYSurface;
         // The hexagon resources of the game set all have image sequences.
         CustomImageLibrary? imageLibrary = base.Resource.ImageSequenceList!.ImageSequences[0].ImageLibrary;
         int variant = FrameFixtureInputs.TextureVariant(this);
-        if (variant == 3)
+        if (variant == TextureVariantCount - 1)
         {
             variant = 0;
         }

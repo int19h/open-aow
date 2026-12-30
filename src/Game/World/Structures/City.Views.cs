@@ -1,6 +1,7 @@
 using System.Globalization;
 using Aow.Game.Combat;
 using Aow.Game.Session;
+using Aow.Game.World.Map;
 
 namespace Aow.Game.World.Structures;
 
@@ -23,7 +24,7 @@ public partial class City
     public override string CombatMapName(CombatMapSite site)
     {
         string stem = "0";
-        for (int direction = 1; direction <= 6; direction += 1)
+        for (int direction = 1; direction <= HexGeometry.NeighborCount; direction += 1)
         {
             if (site.NeighborHolds(direction, kind: typeof(City)))
             {

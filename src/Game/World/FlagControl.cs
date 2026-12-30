@@ -20,6 +20,9 @@ public class FlagControl : ControlStyleObject
 
     private readonly RaceResourceList _raceResources;
 
+    // PlayerC.PAS:1931
+    private const int FlagAnimationFrameCount = 12;
+
     public CustomImageLibrary? Flags { get; set; }
 
     // PlayerC.PAS:1909
@@ -37,7 +40,7 @@ public class FlagControl : ControlStyleObject
     public void ShowFlag(int x, int y, int frameOffset, byte flagId, in LockedSurface lockedSurface)
     {
         ImageDraw.Required(Flags, index: 4).Show(x, y, lockedSurface);
-        frameOffset = (frameOffset >>> 2) % 12;
+        frameOffset = (frameOffset >>> 2) % FlagAnimationFrameCount;
         if ((flagId & 0b0010_0000) != 0)
         {
             ImageDraw.Required(Flags, index: frameOffset + 22).Show(x - 21, y - 16, lockedSurface);
@@ -56,7 +59,7 @@ public class FlagControl : ControlStyleObject
             ImageDraw.Required(Flags, index: 4).Show(x, y, lockedSurface);
         }
 
-        frameOffset = (frameOffset >>> 2) % 12;
+        frameOffset = (frameOffset >>> 2) % FlagAnimationFrameCount;
         if ((flagId & 0b0010_0000) != 0)
         {
             ImageDraw.Required(Flags, index: frameOffset + 22).Show(x - 21, y - 16, lockedSurface);
@@ -71,7 +74,7 @@ public class FlagControl : ControlStyleObject
     public void ShowStructureFlag(int x, int y, int frameOffset, byte flagId, in LockedSurface lockedSurface)
     {
         ImageDraw.Required(Flags, index: flagId >>> 6).Show(x, y, lockedSurface);
-        frameOffset = (frameOffset >>> 1) % 12;
+        frameOffset = (frameOffset >>> 1) % FlagAnimationFrameCount;
         if ((flagId & 0b0010_0000) != 0)
         {
             ImageDraw.Required(Flags, index: frameOffset + 10).Show(x - 21, y - 16, lockedSurface);
@@ -90,7 +93,7 @@ public class FlagControl : ControlStyleObject
             ImageDraw.Required(Flags, index: flagId >>> 6).Show(x, y, lockedSurface);
         }
 
-        frameOffset = (frameOffset >>> 1) % 12;
+        frameOffset = (frameOffset >>> 1) % FlagAnimationFrameCount;
         if ((flagId & 0b0010_0000) != 0)
         {
             ImageDraw.Required(Flags, index: frameOffset + 10).Show(x - 21, y - 16, lockedSurface);

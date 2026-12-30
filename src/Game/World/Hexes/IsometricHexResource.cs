@@ -18,7 +18,8 @@ public class IsometricHexResource(CustomNode? owner) : AbstractHexagonResource(o
     // IsoHex.pas:268
     public new const int ClassId = 131_438;
 
-    protected internal int DynamicLevel { get; protected init; } = 26;
+    // IsoHex.pas:261. The default picture draws in the structure band. Water sets its own level.
+    protected internal int DynamicLevel { get; protected init; } = MapObject.StructureSpriteLevel;
 
     // IsoHex.pas:273
     public override MapObject? PlaceResourceUser(GameMap map, int hexX, int hexY, int hexLevel)

@@ -82,8 +82,8 @@ public static class OverlayCellConversions
         public static FootprintCell<OverlayType> FromOriginal(int value) => value switch
         {
             -1 => FootprintCell<OverlayType>.Keep,
-            >= 0 and <= 11 => (OverlayType)value,
-            > 11 => throw new ArgumentOutOfRangeException(paramName: nameof(value), actualValue: value, message: "An overlay number above -1 is 0 to 11."),
+            >= 0 and <= (int)OverlayType.Ooze => (OverlayType)value,
+            > (int)OverlayType.Ooze => throw new ArgumentOutOfRangeException(paramName: nameof(value), actualValue: value, message: "An overlay number above -1 is 0 to 11."),
             _ => FootprintCell<OverlayType>.Outside,
         };
     }

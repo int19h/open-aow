@@ -45,9 +45,9 @@ public partial class MapLevel
             Array.Clear(offsets);
         }
 
-        for (int hexNumber = 1; hexNumber <= 6; hexNumber++)
+        for (int hexNumber = 1; hexNumber <= HexGeometry.NeighborCount; hexNumber++)
         {
-            for (int parity = 0; parity <= 1; parity++)
+            for (int parity = 0; parity < HexGeometry.HexNumberToXYTable.Length; parity++)
             {
                 HexNumberOffsets[parity][hexNumber] = HexGeometry.HexNumberToXYTable[parity][hexNumber].X
                     + (HexGeometry.HexNumberToXYTable[parity][hexNumber].Y * width);

@@ -24,6 +24,16 @@ using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.World.Structures;
 
+// The stored command of a production token. The field on the token stays an int.
+public enum ProductionCommand
+{
+    Add = 0,
+    DeleteOne = 1,
+    DeleteAll = 2,
+    Retry = 3,
+    SetLoop = 4,
+}
+
 // change event, update count, queue, loop queue, unit productions, status, settings
 public partial class ProductionControl : EngineObject
 {
@@ -222,7 +232,7 @@ public partial class ProductionControl : EngineObject
     {
         switch (tokenEvent.Command)
         {
-            case 0:
+            case (int)ProductionCommand.Add:
                 using (BeginUpdate())
                 {
                     if (!tokenEvent.Queue)
@@ -235,20 +245,20 @@ public partial class ProductionControl : EngineObject
                 }
 
                 break;
-            case 1:
+            case (int)ProductionCommand.DeleteOne:
                 ExecuteDeleteProduction(tokenEvent.Index);
                 return ExecuteResult.Done;
-            case 2:
+            case (int)ProductionCommand.DeleteAll:
                 ExecuteDeleteProductions();
                 return ExecuteResult.Done;
-            case 3:
+            case (int)ProductionCommand.Retry:
                 if (Queue.Count != 0 && Status == ProductionControlStatus.Waiting)
                 {
                     _ = ExecuteProduction(Queue[0]);
                 }
 
                 return ExecuteResult.Done;
-            case 4:
+            case (int)ProductionCommand.SetLoop:
                 LoopQueue = tokenEvent.Index == 1;
                 Update();
                 return ExecuteResult.Done;
@@ -402,7 +412,7 @@ public partial class ProductionControl : EngineObject
         if (canDelete)
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
-            tokenEvent.Command = 1;
+            tokenEvent.Command = (int)ProductionCommand.DeleteOne;
             tokenEvent.Index = index;
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
             Engine.StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(playerNumber)).AddEvent(tokenEvent);
@@ -426,7 +436,7 @@ public partial class ProductionControl : EngineObject
         if (canDelete)
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
-            tokenEvent.Command = 2;
+            tokenEvent.Command = (int)ProductionCommand.DeleteAll;
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
             Engine.StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(playerNumber)).AddEvent(tokenEvent);
             return true;
@@ -485,7 +495,7 @@ public partial class ProductionControl : EngineObject
         if (canProduce)
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
-            tokenEvent.Command = 0;
+            tokenEvent.Command = (int)ProductionCommand.Add;
             tokenEvent.Queue = isQueued;
             tokenEvent.Item = new ProductionItem(null)
             {
@@ -541,7 +551,7 @@ public partial class ProductionControl : EngineObject
         if (canResearch)
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
-            tokenEvent.Command = 0;
+            tokenEvent.Command = (int)ProductionCommand.Add;
             tokenEvent.Queue = isQueued;
             tokenEvent.Item = new ProductionItem(null)
             {
@@ -616,7 +626,7 @@ public partial class ProductionControl : EngineObject
         if (!Engine.StrategicMap.Players[playerNumber].IsBusy)
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
-            tokenEvent.Command = 0;
+            tokenEvent.Command = (int)ProductionCommand.Add;
             tokenEvent.Queue = isQueued;
             tokenEvent.Item = item.Copy<ProductionItem>(Engine);
             sbyte playerNumberForEvent = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
@@ -645,7 +655,7 @@ public partial class ProductionControl : EngineObject
             if (verdict.IsAllowed)
             {
                 ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
-                tokenEvent.Command = 3;
+                tokenEvent.Command = (int)ProductionCommand.Retry;
                 sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());
                 Engine.StrategicMap.TokenManager.GetTokenControl(PlayerId.FromOriginal(playerNumber)).AddEvent(tokenEvent);
             }
@@ -670,7 +680,7 @@ public partial class ProductionControl : EngineObject
         if (canChange)
         {
             ProductionTokenEvent tokenEvent = CreateProductionTokenEvent();
-            tokenEvent.Command = 4;
+            tokenEvent.Command = (int)ProductionCommand.SetLoop;
             tokenEvent.Index = isLooped ? 1 : 0;
 
             sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(GetPlayer());

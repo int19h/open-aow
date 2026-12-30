@@ -23,6 +23,19 @@ using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.World.Structures;
 
+/// <summary>
+/// How a production place fills its guard. PrdPlace.pas line 12 stores these values.
+/// Random rolls one of the three strengths on the first generation.
+/// </summary>
+public enum ProductionPlaceDefendersMode : byte
+{
+    None = 0,
+    Weak = 1,
+    Average = 2,
+    Strong = 3,
+    Random = 4,
+}
+
 // power source, income source, production control, razed state, defender level
 public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
 {
@@ -34,13 +47,13 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         {
             _incomeSource = new PlayerStructureIncomeSource(null) { Holder = CreationHolder() };
             _incomeSource.Setup(this);
-            _defenderLevel = 2;
+            _defenderLevel = ProductionPlaceDefendersMode.Average;
         }
         else
         {
             _powerSource = new PlayerStructurePowerSource(null) { Holder = CreationHolder() };
             _powerSource.Setup(this);
-            _defenderLevel = 3;
+            _defenderLevel = ProductionPlaceDefendersMode.Strong;
         }
     }
 
@@ -55,7 +68,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
 
     public int RazedState { get; set; }
 
-    private int _defenderLevel;
+    private ProductionPlaceDefendersMode _defenderLevel;
 
     // PrdPlace.pas:283
     public override void Dispose()
@@ -71,7 +84,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     {
         base.PersistFields(persister);
         persister.Object("ProductionControl", objectValue: ProductionControl);
-        _defenderLevel = persister.RawByte("DefenderLevel", value: _defenderLevel.TruncateToByte());
+        _defenderLevel = (ProductionPlaceDefendersMode)persister.RawByte("DefenderLevel", value: (byte)_defenderLevel);
         RazedState = persister.RawByte("RazedState", value: RazedState.TruncateToByte());
     }
 
@@ -230,7 +243,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                 case AITargetMode.Produce:
                     if (info.Player == Player)
                     {
-                        data = data with { Priority = data.Priority | 0b0010 };
+                        data = data with { Priority = data.Priority | AITargetData.OwnProduce };
                     }
 
                     break;
@@ -337,6 +350,9 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         return income;
     }
 
+    // Gold of a generated guard for each step from weak up to the stored level. PrdPlace.pas line 643.
+    internal const int DefenderBudgetStep = 25;
+
     // The power of a place with a magic sphere (GetPower).
     private const int BaseNodePower = 10;
     private const int PowerPerSpherePick = 5;
@@ -377,14 +393,20 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     // PrdPlace.pas:625
     public virtual void GenerateDefenders()
     {
-        if (_defenderLevel != 0)
+        if (_defenderLevel != ProductionPlaceDefendersMode.None)
         {
-            if (_defenderLevel == 4)
+            if (_defenderLevel == ProductionPlaceDefendersMode.Random)
             {
-                _defenderLevel = (Engine.StrategicMap.Random(3) + 1).TruncateToByte();
+                _defenderLevel = Engine.StrategicMap.Random(3) switch
+                {
+                    0 => ProductionPlaceDefendersMode.Weak,
+                    1 => ProductionPlaceDefendersMode.Average,
+                    _ => ProductionPlaceDefendersMode.Strong,
+                };
             }
 
-            int budget = ((_defenderLevel - 2) * 25) + 25;
+            int level = (int)_defenderLevel;
+            int budget = ((level - (int)ProductionPlaceDefendersMode.Average) * DefenderBudgetStep) + DefenderBudgetStep;
             ArmyHexSprite? armyHexSprite = Owner.FindArmyHexSprite();
             if (armyHexSprite is not null)
             {

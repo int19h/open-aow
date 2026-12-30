@@ -23,6 +23,7 @@ using static Aow.Rtl.DelphiFormat;
 using static Aow.Rtl.DelphiRounding;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
+using CombatWall = Aow.Game.Combat.WallType;
 
 namespace Aow.Game.World.Structures;
 
@@ -63,6 +64,21 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // The race number of a city that takes the first race in the history of the campaign. Lower numbers name the
     // later places.
     private const int FirstHistoryRace = -3;
+
+    // A stored wall of this code is not a kind yet. The new day rolls one of the kinds below it.
+    private const int UndecidedWall = (int)CombatWall.Stone + 1;
+
+    // Flag images of one upgrade. A race number fits in the band, and the next level starts this many images later.
+    private const int FlagImagesPerUpgrade = 64;
+
+    // The city scanner word stores the race code at bit 16 and the city size at bit 22.
+    // A structure uses bit 8 for the same code, so this hides that constant on purpose.
+    private new const int ScannerRaceBit = 16;
+
+    private const int ScannerSizeBit = 22;
+
+    // The relation a race loses when someone razes its city.
+    private const int RazeRelationChange = -30;
 
     // The number of a race, or one of the codes above until the first day.
     public int Race { get; private set; }
@@ -172,7 +188,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         if (!Mode.Contains(Modes.Razed) || Building)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            if ((strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) || !Fogged || !strategicMap.FogEnabled) && _flagId != 63 && (base.Resource.Claimed || (_flagId & 0b0010_0000) == 0))
+            if ((strategicMap.Status.Contains(HexSpriteMapStatuses.Editting) || !Fogged || !strategicMap.FogEnabled) && _flagId != NoFlag && (base.Resource.Claimed || (_flagId & IndependentFlag) == 0))
             {
                 // The engine holds the map that draws the city.
                 PlayerStructureResource cityResource = base.Resource;
@@ -234,20 +250,20 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 {
                     if (Player == PlayerId.Independent)
                     {
-                        query.Value += 851_968;
+                        query.Value += ScannerIconQuery.IndependentCode << ScannerRaceBit;
                     }
                     else
                     {
                         Player? player = strategicMap.Players[Player];
-                        query.Value += (RaceNumber.ToOriginal(player.PlayerRace) + 1) * 65_536;
+                        query.Value += (RaceNumber.ToOriginal(player.PlayerRace) + 1) << ScannerRaceBit;
                     }
                 }
                 else
                 {
-                    query.Value += 917_504;
+                    query.Value += ScannerIconQuery.NoRaceCode << ScannerRaceBit;
                 }
 
-                query.Value += (GetResource<Resource>().Size - 1) * 4_194_304;
+                query.Value += (GetResource<Resource>().Size - 1) << ScannerSizeBit;
             }
         }
         else
@@ -281,7 +297,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
     public override int? GetWallType(MapField field, MapFieldVisit visit)
             => Resource.TerrainList.Terrain[visit.HexNumber].Value is not null
-                && WallType != 0
+                && WallType != (int)CombatWall.None
                 && !Mode.Contains(Modes.WarMode)
                 && !IsRazed
                 && this == field.FindNoneTransparentHexSprite(typeof(City))
@@ -554,9 +570,9 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             Production.UnitProductions.Clear();
             SetUpgradeLevel(UpgradeLevel);
             GenerateDefenders();
-            if (WallType == 3)
+            if (WallType == UndecidedWall)
             {
-                WallType = Engine.StrategicMap.Random(3).TruncateToByte();
+                WallType = Engine.StrategicMap.Random(UndecidedWall).TruncateToByte();
                 UpdateImages();
             }
         }
@@ -632,7 +648,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             StrategicMap strategicMap = Engine.StrategicMap;
             int playerRelationValue = strategicMap.Races.GetRace(Race).GetPlayerRelationValue(player);
-            strategicMap.Races.GetRace(Race).SetPlayerRelationValue(player, relationValue: playerRelationValue + -30);
+            strategicMap.Races.GetRace(Race).SetPlayerRelationValue(player, relationValue: playerRelationValue + RazeRelationChange);
         }
 
         return result;
@@ -725,7 +741,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 case AITargetMode.Produce:
                     if (info.Player == Player)
                     {
-                        data = data with { Priority = data.Priority | 0b0010 };
+                        data = data with { Priority = data.Priority | AITargetData.OwnProduce };
                     }
 
                     break;
@@ -834,9 +850,9 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         _flagId = !Status.Contains(MapObjectStatuses.EditMode) && (!Mode.Contains(Modes.Razed) || Building) && !Mode.Contains(Modes.WarMode)
             ? PlayerIdExtensions.ToOriginal(Player) > 0
-                ? (byte)(RaceNumber.ToOriginal(Engine.StrategicMap.Players[Player].PlayerRace) + ((UpgradeLevel - 1) * 64))
-                : (byte)(32 + ((UpgradeLevel - 1) * 64))
-            : (byte)63;
+                ? (byte)(RaceNumber.ToOriginal(Engine.StrategicMap.Players[Player].PlayerRace) + ((UpgradeLevel - 1) * FlagImagesPerUpgrade))
+                : (byte)(IndependentFlag + ((UpgradeLevel - 1) * FlagImagesPerUpgrade))
+            : NoFlag;
     }
 
     // City.pas:1792
@@ -1169,12 +1185,12 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     public void ListEnhancementsInfo(DelphiStringCollection list)
     {
         _ = list.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_upgradeLevelFormat), args: [UpgradeLevel.ToString(CultureInfo.InvariantCulture)]));
-        if (WallType == 1)
+        if (WallType == (int)CombatWall.Wood)
         {
             _ = list.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.WoodenWallText));
         }
 
-        if (WallType == 2)
+        if (WallType == (int)CombatWall.Stone)
         {
             _ = list.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.StoneWallText));
         }
@@ -1242,7 +1258,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 {
                     ImageSequenceAnimation animation = new(null) { Holder = CreationHolder() };
                     animation.SetImageSequence(Engine.GamePack.AbilityControl[AbilityId.Healing].ImageSequences.ImageSequences[0]);
-                    animation.AnimationLevel = 27;
+                    animation.AnimationLevel = ForegroundSpriteLevel;
                     int hexLevel2 = armies[i].HexLevel;
                     int hexY2 = armies[i].HexY;
                     int hexX2 = armies[i].HexX;
@@ -1472,10 +1488,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         switch (WallType)
         {
-            case (byte)Combat.WallType.None:
+            case (byte)CombatWall.None:
                 int sizeForWood = Size;
                 return WoodWallPrices[sizeForWood - 1];
-            case (byte)Combat.WallType.Wood:
+            case (byte)CombatWall.Wood:
                 int sizeForStone = Size;
                 return StoneWallPrices[sizeForStone - 1];
             default:
@@ -1494,7 +1510,8 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             level += Production.Queue.Count(item => item.Order is Fortify);
         }
-        return level != 2
+        // City.pas:1387. Stone is the last wall, so a queued fortify that reaches it stops.
+        return level != (int)CombatWall.Stone
             ? Verdict.Allow
             : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_maxFortifyLevelReachedText));
     }
@@ -1754,10 +1771,11 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             _ = ListArmies(armies);
             if (_defendersMode == DefendersGenerateMode.Random)
             {
-                _defendersMode = (DefendersGenerateMode)(Engine.Random.Next(3) + 2);
+                _defendersMode = (DefendersGenerateMode)(Engine.Random.Next(3) + (int)DefendersGenerateMode.Weak);
             }
 
-            int defenderValue = (((int)_defendersMode - 2) * 25) + 25;
+            // City.pas:1672. Ord(mode) - Ord(dgWeak) steps the budget, and weak itself is one step.
+            int defenderValue = (((int)_defendersMode - (int)DefendersGenerateMode.Weak) * ProductionPlace.DefenderBudgetStep) + ProductionPlace.DefenderBudgetStep;
             defenderValue += (Size - 1) * defenderValue / 2;
             for (int i = 0, last = armies.Count - 1; i <= last; i++)
             {
@@ -2098,13 +2116,13 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             int sizeForUpgrade = Size;
             int result = UpgradePrices[sizeForUpgrade - 1] * UpgradeLevel;
-            if (WallType == 1)
+            if (WallType == (int)CombatWall.Wood)
             {
                 int sizeForWood = Size;
                 result += WoodWallPrices[sizeForWood - 1];
             }
 
-            if (WallType == 2)
+            if (WallType == (int)CombatWall.Stone)
             {
                 int sizeForWood = Size;
                 int sizeForStone = Size;

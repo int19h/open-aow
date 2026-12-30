@@ -899,7 +899,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 (_, y) = HexGeometry.HexToPixel(0, MapContainer.Height - 1);
             }
 
-            y += 32;
+            y += HexGeometry.RowPixels;
             return y;
         }
     }
@@ -958,8 +958,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
             ViewWidth = width;
             ViewPixelY = pixelY;
             ViewHeight = height;
-            (int firstHexX, int firstHexY) = HexGeometry.PixelToHex(ViewPixelX - 8, vertical: ViewPixelY - 16);
-            (int lastHexX, int lastHexY) = HexGeometry.PixelToHex(ViewPixelX + width - 1 + 8, vertical: ViewPixelY + height - 1 + 16);
+            (int firstHexX, int firstHexY) = HexGeometry.PixelToHex(ViewPixelX - HexGeometry.PixelOrigin, vertical: ViewPixelY - (HexGeometry.RowPixels / 2));
+            (int lastHexX, int lastHexY) = HexGeometry.PixelToHex(ViewPixelX + width - 1 + HexGeometry.PixelOrigin, vertical: ViewPixelY + height - 1 + (HexGeometry.RowPixels / 2));
             if (lastHexX >= MapContainer.Width)
             {
                 lastHexX = MapContainer.Width - 1;
@@ -1122,6 +1122,28 @@ public partial class GameMap : OwningNode, IEngineAttachment
 
     public bool ShowGrid { get; set; }
 
+    // The show priority of a structure-level sprite with no pixel offset. The 26-bit shift is the
+    // pixel fields under the level. AoWHSMap.PAS line 800 stores the same value as $68000000.
+    private const int GroundShowPriority = MapObject.StructureSpriteLevel << 26;
+
+    // ShowMessage counts down from here. Bit 4 is clear, so the blink is gray. AoWHSMap.PAS:588.
+    private const int MessageFrameStart = 0x80;
+
+    // ShowWarning counts down from here. Bit 4 is set, so the blink is white. AoWHSMap.PAS:576.
+    private const int WarningFrameStart = 0xA0;
+
+    // A gray message blinks while the low nibble is under this. AoWHSMap.PAS:549.
+    private const int GrayBlinkBelow = 7;
+
+    // A warning blinks while the low nibble is under this. AoWHSMap.PAS:550.
+    private const int WhiteBlinkBelow = 11;
+
+    // How far the front selector draws in front of a sprite that is already above the ground band.
+    private const int SelectorLead = 100;
+
+    // FogArea and UnFogArea reject a wider radius. AoWHSMap.PAS lines 600 and 607.
+    private const int MaximumFogRadius = 15;
+
     private readonly CustomFixedVisibleHexSprite _backHexSelector;
     private readonly CustomFixedVisibleHexSprite _frontHexSelector;
     // The place of the selector. Null when it is on no hexagon.
@@ -1134,8 +1156,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
         if (_selector is (int selectorX, int selectorY) && Engine.StrategicMap.Mouse.Capture == Engine.StrategicMap.SelectedArmy)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(selectorX, selectorY);
-            pixelX = pixelX - pixelXSurface - 8;
-            pixelY = pixelY - pixelYSurface - 32 + 2;
+            pixelX = pixelX - pixelXSurface - HexGeometry.PixelOrigin;
+            pixelY = pixelY - pixelYSurface - HexGeometry.RowPixels + 2;
             ImageDraw.Required(Engine.GamePack.GeneralImages, index: 7).Show(pixelX, pixelY, lockedSurface);
         }
     }
@@ -1146,8 +1168,8 @@ public partial class GameMap : OwningNode, IEngineAttachment
         if (_selector is (int selectorX, int selectorY) && Engine.StrategicMap.Mouse.Capture == Engine.StrategicMap.SelectedArmy)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(selectorX, selectorY);
-            pixelX = pixelX - pixelXSurface - 8;
-            pixelY = pixelY - pixelYSurface - 32 + 2;
+            pixelX = pixelX - pixelXSurface - HexGeometry.PixelOrigin;
+            pixelY = pixelY - pixelYSurface - HexGeometry.RowPixels + 2;
             ImageDraw.Required(Engine.GamePack.GeneralImages, index: 6).Show(pixelX, pixelY, lockedSurface);
         }
     }
@@ -1164,22 +1186,22 @@ public partial class GameMap : OwningNode, IEngineAttachment
                 HexSprite? hexSprite = MapContainer.GetField(selectorX, selectorY, ViewMapLevel).FindMaxLevelNoneTransparentHexSprite();
                 if (hexSprite is not null)
                 {
-                    if (hexSprite.GetShowPriority() > 1_744_830_464)
+                    if (hexSprite.GetShowPriority() > GroundShowPriority)
                     {
                         int showPriority = hexSprite.GetShowPriority();
-                        _frontHexSelector.ShowPriority = showPriority + 100;
+                        _frontHexSelector.ShowPriority = showPriority + SelectorLead;
                     }
                     else
                     {
-                        _frontHexSelector.ShowPriority = 1_744_830_464 + ((pixelY + 32 + 32) << 13) + pixelX;
+                        _frontHexSelector.ShowPriority = MapObject.PackShowPriority(MapObject.StructureSpriteLevel, row: pixelY + HexGeometry.RowPixels + HexGeometry.RowPixels, column: pixelX);
                     }
                 }
                 else
                 {
-                    _frontHexSelector.ShowPriority = 1_744_830_464 + ((pixelY + 32 + 32) << 13) + pixelX;
+                    _frontHexSelector.ShowPriority = MapObject.PackShowPriority(MapObject.StructureSpriteLevel, row: pixelY + HexGeometry.RowPixels + HexGeometry.RowPixels, column: pixelX);
                 }
 
-                _backHexSelector.ShowPriority = 1_744_830_464 + ((pixelY + 32 - 8) << 13) + pixelX;
+                _backHexSelector.ShowPriority = MapObject.PackShowPriority(MapObject.StructureSpriteLevel, row: pixelY + HexGeometry.RowPixels - 8, column: pixelX);
             }
         }
         else
@@ -1256,7 +1278,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ShowingMessage));
         handlers?.Invoke(this, e: new ShowMessageEventArgs(info));
         _messageText = text;
-        _messageFrame = 128;
+        _messageFrame = MessageFrameStart;
     }
 
     // AoWHSMap.PAS:566
@@ -1274,7 +1296,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ShowingMessage));
         handlers?.Invoke(this, e: new ShowMessageEventArgs(info));
         _messageText = text;
-        _messageFrame = 160;
+        _messageFrame = WarningFrameStart;
     }
 
     /// <summary>
@@ -1454,11 +1476,11 @@ public partial class GameMap : OwningNode, IEngineAttachment
         if (_messageFrame != 0)
         {
             _messageFrame = (_messageFrame - 1).TruncateToByte();
-            if (((_messageFrame & 0b0001_0000) == 0 && (_messageFrame & 0xF) < 7) || ((_messageFrame & 0b0001_0000) == 0b0001_0000 && (_messageFrame & 0xF) < 11))
+            if (((_messageFrame & 0b0001_0000) == 0 && (_messageFrame & 0xF) < GrayBlinkBelow) || ((_messageFrame & 0b0001_0000) == 0b0001_0000 && (_messageFrame & 0xF) < WhiteBlinkBelow))
             {
                 info.Text = _messageText;
                 _messageFrame &= 0xF0;
-                info.Color = (_messageFrame & 0b0001_0000) == 0 ? new Color(53, 53, 53) : Color.White;
+                info.Color = (_messageFrame & 0b0001_0000) == 0 ? new Color(0x35, 0x35, 0x35) : Color.White;
 
                 EventHandler<ShowMessageEventArgs>? handlers = ShowingMessage;
                 EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ShowingMessage));
@@ -1479,7 +1501,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:598
     public bool FogArea(int x, int y, int mapLevel, int range)
     {
-        Assert(range <= 15, message: "Invalid Unfog Range", file: "AoWHSMap.PAS", line: 600);
+        Assert(range <= MaximumFogRadius, message: "Invalid Unfog Range", file: "AoWHSMap.PAS", line: 600);
         bool result = MapContainer[mapLevel].FogArea(x, y, radius: range);
         if (result && MapChangedLockCount == 0 && FogEnabled)
         {
@@ -1492,7 +1514,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:605
     public bool UnFogArea(int x, int y, int mapLevel, int range)
     {
-        Assert(range <= 15, message: "Invalid Unfog Range", file: "AoWHSMap.PAS", line: 607);
+        Assert(range <= MaximumFogRadius, message: "Invalid Unfog Range", file: "AoWHSMap.PAS", line: 607);
         bool result = MapContainer[mapLevel].UnFogArea(x, y, radius: range);
         if (result && MapChangedLockCount == 0 && FogEnabled)
         {
@@ -1555,7 +1577,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
     {
         if (selectionRectangle.Left > 0 && selectionRectangle.Top > 0 && pixelXSurface < selectionRectangle.Right && pixelYSurface < selectionRectangle.Bottom && selectionRectangle.Right < ViewWidth + pixelXSurface && selectionRectangle.Bottom < ViewHeight + pixelYSurface)
         {
-            Color color = new(255, 143, 32);
+            Color color = new(0xFF, 0x8F, 0x20);
             DrawLine(selectionRectangle.Left - pixelXSurface, selectionRectangle.Top - pixelYSurface, selectionRectangle.Right - pixelXSurface, selectionRectangle.Top - pixelYSurface, color, lockedSurface);
             DrawLine(selectionRectangle.Right - pixelXSurface, selectionRectangle.Top - pixelYSurface, selectionRectangle.Right - pixelXSurface, selectionRectangle.Bottom - pixelYSurface, color, lockedSurface);
             DrawLine(selectionRectangle.Right - pixelXSurface, selectionRectangle.Bottom - pixelYSurface, selectionRectangle.Left - pixelXSurface, selectionRectangle.Bottom - pixelYSurface, color, lockedSurface);
@@ -1576,9 +1598,9 @@ public partial class GameMap : OwningNode, IEngineAttachment
         for (int x = ViewHexX; x < ViewHexX + ViewWidthHex; x++)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, ViewHexY);
-            pixelX -= ViewPixelX + 8;
+            pixelX -= ViewPixelX + HexGeometry.PixelOrigin;
             pixelY -= ViewPixelY + 4;
-            for (int y = ViewHexY; y < ViewHexY + ViewHeightHex; y++, pixelY += 32)
+            for (int y = ViewHexY; y < ViewHexY + ViewHeightHex; y++, pixelY += HexGeometry.RowPixels)
             {
                 MapField field = level.GetField(x, y);
                 bool unexplored = exploration && (SeatedPlayer is null || !field.GetExplored(SeatedPlayer));
@@ -1601,9 +1623,9 @@ public partial class GameMap : OwningNode, IEngineAttachment
         for (int x = ViewHexX; x <= maxX; x++)
         {
             (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, ViewHexY);
-            pixelX = pixelX - ViewPixelX - 8;
+            pixelX = pixelX - ViewPixelX - HexGeometry.PixelOrigin;
             pixelY = pixelY - ViewPixelY - 4 + 4;
-            for (int y = ViewHexY; y <= maxY; y++, pixelY += 32)
+            for (int y = ViewHexY; y <= maxY; y++, pixelY += HexGeometry.RowPixels)
             {
                 // AoWHSMap.PAS:659. The border test reads the stored terrain number, and -1 is not the border.
                 if (level.GetField(x, y).TerrainNumber != TerrainType.Border.ToOriginal())
