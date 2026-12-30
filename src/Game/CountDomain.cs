@@ -95,8 +95,6 @@ internal static class CountDomain
     internal static int PresentOrCurrent(IPersister persister, string field, int stored, int current)
         => persister.Loading && !persister.Has(field) ? current : stored;
 
-    internal static int FitTurn(int value) => FitSigned(value, minimum: TurnMinimum, maximum: TurnMaximum);
-
     internal static int FitSignedDuration(int value)
         => FitSigned(value, minimum: SignedDurationMinimum, maximum: SignedDurationMaximum);
 
@@ -107,34 +105,13 @@ internal static class CountDomain
 
     internal static int FitByte(int value) => FitUnsigned(value, minimum: ByteMinimum, maximum: ByteMaximum);
 
-    internal static int FitByte(long value)
-        => GateSwitches.EmulateOriginalBugs
-            ? unchecked((byte)value)
-            : value < ByteMinimum ? ByteMinimum : value > ByteMaximum ? ByteMaximum : (int)value;
-
     internal static int WholeOrByte(int value)
         => GateSwitches.EmulateOriginalBugs ? unchecked((byte)value) : value;
-
-    internal static int StepDownSigned(int value)
-        => GateSwitches.EmulateOriginalBugs ? unchecked((sbyte)(value - 1)) : checked(value - 1);
 
     internal static int StepDownByte(int value)
         => GateSwitches.EmulateOriginalBugs ? unchecked((byte)(value - 1)) : checked(value - 1);
 
-    internal static int StepUpByte(int value)
-        => GateSwitches.EmulateOriginalBugs ? unchecked((byte)(value + 1)) : checked(value + 1);
-
-    /// <summary>
-    /// Steps a countdown up by one. With the emulation switch off, a step past
-    /// <paramref name="ceiling"/> lands on that ceiling so the countdown ends.
-    /// </summary>
-    internal static int StepUpToCeiling(int value, int ceiling)
-    {
-        int stepped = StepUpByte(value);
-        return GateSwitches.EmulateOriginalBugs || stepped <= ceiling ? stepped : ceiling;
-    }
-
-    internal static int AddByte(int value, int other) => FitByte((long)value + other);
+    internal static int AddByte(int value, int other) => FitByte(value + other);
 
     internal static string Range(int minimum, int maximum)
         => minimum.ToString(CultureInfo.InvariantCulture) + " to " + maximum.ToString(CultureInfo.InvariantCulture);

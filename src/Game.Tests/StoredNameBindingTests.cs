@@ -57,6 +57,7 @@ public sealed class StoredNameBindingTests(ITestOutputHelper output)
         [("Player", "HeroesOrder")] = "the unit ids of Heroes, a local list copied into _pendingHeroesOrder",
         [("Player", "GroupOrder")] = "the group ids of AIGroups, a local list copied into _pendingGroupOrder",
         [("Player", "ArmyOrder")] = "the army keys of Armies, a local list copied into _pendingArmyOrder",
+        [("Player", "BaseHeroJoinDay")] = "LastChosenArmyIndex, the place in Armies that the next-army keys chose last. The saved word stays",
         [("PlayerMagicControl", "EnchantmentOrder")] = "the enchantment ids of Enchantments, a local list copied into _pendingEnchantmentOrder",
         [("UnitControl", "UnitOrder")] = "the unit ids of Units, a local list copied into _pendingUnitOrder",
         [("ProductionTokenEvent", "UnknownValue")] = "Delphi TProductionTE.FReserved (id 27), always 0 (omitted) and never read",

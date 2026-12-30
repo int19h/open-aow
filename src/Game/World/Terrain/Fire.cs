@@ -346,7 +346,7 @@ public class Fire(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IArm
 
         if (TurnsLeft != 0)
         {
-            TurnsLeft = CountDomain.StepDownSigned(TurnsLeft);
+            TurnsLeft = CountDomain.StepDownByte(TurnsLeft);
             if (TurnsLeft != 0)
             {
                 TriggerDamage();
