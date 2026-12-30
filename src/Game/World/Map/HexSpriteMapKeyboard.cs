@@ -206,7 +206,20 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                     {
                         Holder = CreationHolder(),
                         Player = strategicMap.SeatedPlayer,
-                        CheatId = cheatIndex,
+                        CheatId = cheatIndex switch
+                        {
+                            0 => CheatCode.AddGems,
+                            1 => CheatCode.AddMana,
+                            2 => CheatCode.ToggleExploration,
+                            3 => CheatCode.ToggleFog,
+                            4 => CheatCode.ToggleSpellCheat,
+                            5 => CheatCode.Win,
+                            6 => CheatCode.ToggleFreeMovement,
+                            7 => CheatCode.CaptureNeutralCities,
+                            8 => CheatCode.Lose,
+                            9 => CheatCode.GrantAllSpells,
+                            _ => throw new ArgumentOutOfRangeException(nameof(cheatIndex)),
+                        },
                     };
                     TokenControl cheatControl = strategicMap.TokenManager.GetTokenControl(strategicMap.SeatedPlayer);
                     cheatControl.AddEvent(cheat);

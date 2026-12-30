@@ -20,7 +20,7 @@ public partial class MoveControl
         SetMapL(Map.MapContainer[mapLevel]);
         MapField? currentField = MapLevel.GetField(x, y);
         int points = Settings.GetMovePoints(currentField.HexX, currentField.HexY, currentField.HexLevel);
-        bool hasFailed = points == 0xffffff;
+        bool hasFailed = points == MovePoints.Unreached;
         MapField? neighbor = null;
         while (currentField is not null && (currentField.HexX != Source.X || currentField.HexY != Source.Y || currentField.HexLevel != Source.MapLevel) && !hasFailed)
         {
@@ -108,7 +108,7 @@ public partial class MoveControl
                 break;
             }
 
-            if (Mode.Contains(MoveModes.LogProcessedMapFields) && oldPoints == 0xff_ff_ff)
+            if (Mode.Contains(MoveModes.LogProcessedMapFields) && oldPoints == MovePoints.Unreached)
             {
                 _ = _processedMapFields.Add(currentField);
             }
@@ -138,7 +138,7 @@ public partial class MoveControl
         int left = s_sideDirections[direction][0], right = s_sideDirections[direction][1];
         int leftCount = CalculateMovePointLine(field, direction: left, moveOverCode: over);
         int rightCount = CalculateMovePointLine(field, direction: right, moveOverCode: over);
-        if ((count & 0xFF) != 0)
+        if (count.GetByte(0) != 0)
         {
             ProcessHex(NeighborField(field, direction), direction, count: over == 2 ? count + 0xff : count - 1);
         }

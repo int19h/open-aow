@@ -1,6 +1,7 @@
 
 using System.Runtime.InteropServices;
 using Aow.Graphics;
+using Aow.Rtl;
 
 namespace Aow.Game.Draw;
 
@@ -138,22 +139,22 @@ internal static class PixelRemap
                 alpha = (pixelInfo >>> 8) & 1;
                 break;
             case PixelFormat.Rgb24:
-                red = (byte)((pixelInfo >>> 16) & 0xFF);
-                green = (byte)((pixelInfo >>> 8) & 0xFF);
-                blue = (byte)(pixelInfo & 0xFF);
+                red = (byte)pixelInfo.GetByte(2);
+                green = (byte)pixelInfo.GetByte(1);
+                blue = (byte)pixelInfo.GetByte(0);
                 alpha = 0;
                 break;
             case PixelFormat.Bgr24:
-                red = (byte)(pixelInfo & 0xFF);
-                green = (byte)((pixelInfo >>> 8) & 0xFF);
-                blue = (byte)((pixelInfo >>> 16) & 0xFF);
+                red = (byte)pixelInfo.GetByte(0);
+                green = (byte)pixelInfo.GetByte(1);
+                blue = (byte)pixelInfo.GetByte(2);
                 alpha = 0;
                 break;
             case PixelFormat.Rgb32:
-                alpha = (pixelInfo >>> 24) & 0xFF;
-                red = (byte)((pixelInfo >>> 16) & 0xFF);
-                green = (byte)((pixelInfo >>> 8) & 0xFF);
-                blue = (byte)(pixelInfo & 0xFF);
+                alpha = pixelInfo.GetByte(3);
+                red = (byte)pixelInfo.GetByte(2);
+                green = (byte)pixelInfo.GetByte(1);
+                blue = (byte)pixelInfo.GetByte(0);
                 break;
             case PixelFormat.None:
             case PixelFormat.Xrgb32:

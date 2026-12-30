@@ -12,6 +12,7 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
+using Aow.Rtl;
 using static Aow.Rtl.DelphiFormat;
 using static Aow.Rtl.DelphiRounding;
 
@@ -68,7 +69,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
                 AnimationLevel = 27
 ,
                 AnimationMap = engineStrategicMap,
-                Tag = (engineStrategicMap.ViewWidth & 0xFFFF) | (engineStrategicMap.ViewHeight << 16)
+                Tag = engineStrategicMap.ViewWidth.LowWord() | (engineStrategicMap.ViewHeight << 16)
             };
             _animation!.Activate();
         }

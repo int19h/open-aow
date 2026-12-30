@@ -72,7 +72,7 @@ public class CombatWall : CombatObject
     }
 
     // Combat.pas:1740
-    public override int Hits => _wallType == 2 ? 10 : 5;
+    public override int Hits => _wallType == (int)WallType.Stone ? 10 : 5;
 
     // Combat.pas:1743
     public override int HitPoints => _hitPoints.TruncateToSByte();
@@ -105,7 +105,7 @@ public class CombatWall : CombatObject
             case 1:
                 ImageDraw.Required(Engine.GamePack.CombatImages, index: 21).Show(x + 15, y + 5, lockedSurface: surface);
                 break;
-            case 2:
+            case (int)WallType.Stone:
                 ImageDraw.Required(Engine.GamePack.CombatImages, index: 22).Show(x + 15, y + 5, lockedSurface: surface);
                 break;
             default:

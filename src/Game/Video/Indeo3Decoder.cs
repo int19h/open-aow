@@ -23,6 +23,7 @@
 // Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
 
 using System.Buffers.Binary;
+using Aow.Rtl;
 
 namespace Aow.Game.Video;
 
@@ -636,7 +637,7 @@ internal sealed class Indeo3Decoder
         private static uint ReadPair(ReadOnlySpan<byte> pixels, int offset, Indeo3Tables.DeltaTable deltas, int left, int right)
         {
             uint four = Read(pixels, offset);
-            uint low = unchecked(four + (uint)deltas.Pairs[left]) & 0xFFFF;
+            uint low = unchecked(four + (uint)deltas.Pairs[left]).LowWord();
             uint high = unchecked((four >> 16) + (uint)deltas.Pairs[right]) << 16;
             return (low | high) & PixelMask;
         }

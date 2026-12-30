@@ -219,7 +219,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         {
             Holder = CreationHolder(),
             Action = this,
-            Operation = 0,
+            Operation = (int)DiplomaticOperation.Send,
         };
         TokenControl tokenEventControl = Engine.StrategicMap.TokenManager.TokenControls[Source];
         tokenEventControl.AddEvent(tokenEvent);
@@ -247,7 +247,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         {
             Holder = CreationHolder(),
             Action = this,
-            Operation = 1,
+            Operation = (int)DiplomaticOperation.Accept,
         };
         TokenControl tokenEventControl = Engine.StrategicMap.TokenManager.TokenControls[Target];
         tokenEventControl.AddEvent(tokenEvent);
@@ -275,7 +275,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         {
             Holder = CreationHolder(),
             Action = this,
-            Operation = 2,
+            Operation = (int)DiplomaticOperation.Reject,
         };
         TokenControl tokenEventControl = Engine.StrategicMap.TokenManager.TokenControls[Target];
         tokenEventControl.AddEvent(tokenEvent);

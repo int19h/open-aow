@@ -22,6 +22,6 @@ public static class PlayerTypeConversions
     extension(PlayerType playerType)
     {
         /// <summary>The flag of the player type. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public PlayerTypes ToFlag() => (int)playerType is >= 0 and <= 7 ? (PlayerTypes)(1U << (int)playerType) : PlayerTypes.None;
+        public PlayerTypes ToFlag() => (int)playerType is >= 0 and <= (int)PlayerType.Cpu5 ? (PlayerTypes)(1U << (int)playerType) : PlayerTypes.None;
     }
 }

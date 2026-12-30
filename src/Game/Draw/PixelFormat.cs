@@ -1,3 +1,5 @@
+using Aow.Rtl;
+
 namespace Aow.Game.Draw;
 
 public enum PixelFormat
@@ -15,5 +17,5 @@ public enum PixelFormat
 
 public static class PixelFormatExtensions
 {
-    public static int BitCount(this PixelFormat format) => (int)format & 0xFF;
+    public static int BitCount(this PixelFormat format) => ((int)format).GetByte(0);
 }

@@ -152,7 +152,7 @@ public partial class Battle : EngineObject
 
         switch ((int)CombatResult)
         {
-            case >= 4 and <= 5:
+            case >= (int)CombatResult.Defeat and <= (int)CombatResult.BothDefeated:
                 {
                     for (int i = CombatData.Count - 1; i >= 0; i--)
                     {

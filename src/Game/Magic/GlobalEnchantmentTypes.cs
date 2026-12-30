@@ -20,6 +20,6 @@ public static class GlobalEnchantmentTypeConversions
     extension(GlobalEnchantmentType value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public GlobalEnchantmentTypes ToFlag() => (int)value is >= 0 and <= 6 ? (GlobalEnchantmentTypes)(1U << (int)value) : GlobalEnchantmentTypes.None;
+        public GlobalEnchantmentTypes ToFlag() => (int)value is >= 0 and <= (int)GlobalEnchantmentType.SpellWard ? (GlobalEnchantmentTypes)(1U << (int)value) : GlobalEnchantmentTypes.None;
     }
 }

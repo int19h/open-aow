@@ -645,7 +645,7 @@ public sealed partial class GameSettings : DelphiRegistry
         string text = "";
         for (int characterNumber = 1; characterNumber <= password.Length; characterNumber++)
         {
-            text += Cp1252.Text((byte)(((password.Length + characterNumber + 5) & 0xFF) ^ Cp1252.Byte(password[characterNumber - 1])));
+            text += Cp1252.Text((byte)((password.Length + characterNumber + 5).GetByte(0) ^ Cp1252.Byte(password[characterNumber - 1])));
         }
         return text;
     }

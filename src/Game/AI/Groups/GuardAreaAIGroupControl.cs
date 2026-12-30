@@ -116,7 +116,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                         Engine.StrategicMap.MoveControl.ProcessMove(settings);
                         for (int i = Targets.Count - 1; i >= 0; i--)
                         {
-                            if (settings.GetMovePointsMapCoordinate(Targets[i].Location) == 16777215)
+                            if (settings.GetMovePointsMapCoordinate(Targets[i].Location) == MovePoints.Unreached)
                             {
                                 Targets.Delete(i);
                             }

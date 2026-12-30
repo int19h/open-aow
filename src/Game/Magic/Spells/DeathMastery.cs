@@ -8,6 +8,7 @@ using Aow.Game.Draw.Animations;
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.World.Map;
+using Aow.Rtl;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -43,7 +44,7 @@ public class DeathMastery : GlobalEnchantmentSpell
             AnimationLevel = 28
 ,
             AnimationMap = strategicMap,
-            Tag = (strategicMap.ViewWidth & 0xFFFF) | (strategicMap.ViewHeight << 16)
+            Tag = strategicMap.ViewWidth.LowWord() | (strategicMap.ViewHeight << 16)
         };
         animation.Activate();
 
@@ -67,7 +68,7 @@ public class DeathMastery : GlobalEnchantmentSpell
         };
         for (int i = 0; i <= count - 1; i++)
         {
-            int x = PresentationRandom.Draw(animation.Tag & 0xFFFF);
+            int x = PresentationRandom.Draw(animation.Tag.LowWord());
             int y = PresentationRandom.Draw((int)(uint)animation.Tag >>> 16);
             int speed = PresentationRandom.Draw(15) + 5;
             int image = PresentationRandom.Draw(3);

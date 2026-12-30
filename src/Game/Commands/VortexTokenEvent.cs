@@ -70,7 +70,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
             animation.AnimationLevel = 27;
             StrategicMap engineStrategicMap = Engine.StrategicMap;
             animation.AnimationMap = engineStrategicMap;
-            animation.Tag = (engineStrategicMap.ViewWidth & 0xFFFF) | (engineStrategicMap.ViewHeight << 16);
+            animation.Tag = engineStrategicMap.ViewWidth.LowWord() | (engineStrategicMap.ViewHeight << 16);
             animation.Activate();
         }
         if (executeCount == 80)

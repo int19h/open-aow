@@ -9,6 +9,7 @@ using Aow.Game.Draw.Animations;
 using Aow.Game.Magic.Abilities;
 
 using Aow.Game.World.Map;
+using Aow.Rtl;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -44,7 +45,7 @@ public class FireMastery : GlobalEnchantmentSpell
                 AnimationLevel = 27
 ,
                 AnimationMap = strategicMap,
-                Tag = (strategicMap.ViewWidth & 0xFFFF) | (strategicMap.ViewHeight << 16)
+                Tag = strategicMap.ViewWidth.LowWord() | (strategicMap.ViewHeight << 16)
             };
             animation.Activate();
 

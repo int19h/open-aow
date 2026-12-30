@@ -21,6 +21,6 @@ public static class AIMoveExecutorUnitStatusConversions
     extension(AIMoveExecutorUnitStatus status)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public AIMoveExecutorUnitStatuses ToFlag() => (int)status is >= 0 and <= 6 ? (AIMoveExecutorUnitStatuses)(1U << (int)status) : AIMoveExecutorUnitStatuses.None;
+        public AIMoveExecutorUnitStatuses ToFlag() => (int)status is >= 0 and <= (int)AIMoveExecutorUnitStatus.Failed ? (AIMoveExecutorUnitStatuses)(1U << (int)status) : AIMoveExecutorUnitStatuses.None;
     }
 }

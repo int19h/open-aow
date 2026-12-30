@@ -19,6 +19,6 @@ public static class CombatModeConversions
     extension(CombatMode mode)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public CombatModes ToFlag() => (int)mode is >= 0 and <= 5 ? (CombatModes)(1U << (int)mode) : CombatModes.None;
+        public CombatModes ToFlag() => (int)mode is >= 0 and <= (int)CombatMode.LongRange ? (CombatModes)(1U << (int)mode) : CombatModes.None;
     }
 }

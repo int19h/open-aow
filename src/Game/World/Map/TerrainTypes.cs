@@ -30,7 +30,7 @@ public static class TerrainTypeConversions
     extension(TerrainType value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
-        public TerrainTypes ToFlag() => (int)value is >= 0 and <= 15 ? (TerrainTypes)(1U << (int)value) : TerrainTypes.None;
+        public TerrainTypes ToFlag() => (int)value is >= 0 and <= (int)TerrainType.Border ? (TerrainTypes)(1U << (int)value) : TerrainTypes.None;
 
         /// <summary>The original terrain number of a terrain.</summary>
         public sbyte ToOriginal() => (sbyte)value;
@@ -42,7 +42,7 @@ public static class TerrainTypeConversions
         public static TerrainType? FromOriginal(int value) => value switch
         {
             -1 => null,
-            >= 0 and <= 15 => (TerrainType)value,
+            >= 0 and <= (int)TerrainType.Border => (TerrainType)value,
             _ => throw new ArgumentOutOfRangeException(paramName: nameof(value), actualValue: value, message: "A terrain number is -1 or 0 to 15."),
         };
     }

@@ -36,7 +36,7 @@ public partial class Surface
                         return Color.FromPacked(pixelView[2] + (pixelView[1] << 8) + (pixelView[0] << 16));
                     case PixelFormat.Rgb32:
                         int widePixel = (int)lockedSurface.View().Dword((x << 2) + (y * lockedSurface.Pitch));
-                        return Color.FromPacked(((widePixel & 0xFF_00_00) >>> 16) + (widePixel & 0xFF00) + ((widePixel & 0xFF) << 16));
+                        return Color.FromPacked(((widePixel & 0xFF_00_00) >>> 16) + (widePixel & 0xFF00) + (widePixel.GetByte(0) << 16));
                     case PixelFormat.None:
                     case PixelFormat.Argb1555:
                     case PixelFormat.Bgr24:
