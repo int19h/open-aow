@@ -44,12 +44,12 @@ public partial class UnitHexSprite
             }
             else
             {
-                sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction - 1);
+                sequence = UnitGraphicsResource.Sequences[Direction - 1];
             }
         }
         else
         {
-            sequence = UnitGraphicsResource.Sequences.ItemOrNull(Direction - 1);
+            sequence = UnitGraphicsResource.Sequences[Direction - 1];
         }
 
         if (!IsSelected || (engine.StrategicMap.Frame & 0b0110) != 0b0110)

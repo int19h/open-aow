@@ -26,7 +26,7 @@ public readonly struct MoveTargetCollection : IReadOnlyList<MoveTarget>
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return this[index];
+            yield return (MoveTarget)Holder.GetChildOrNull(index)!;
         }
     }
 

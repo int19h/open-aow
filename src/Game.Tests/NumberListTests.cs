@@ -139,9 +139,9 @@ public sealed class NumberListTests
         try
         {
             Assert.Same(players[0], players[0]);
-            Assert.Null(players[-1]);
-            Assert.Null(players[players.Count]);
-            Assert.Null(players[int.MaxValue]);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => players[-1]);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => players[players.Count]);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => players[int.MaxValue]);
             Assert.Null(players.ItemOrNull(-1));
             Assert.Null(players.ItemOrNull(players.Count));
             Assert.Null(players.ItemOrNull(int.MaxValue));

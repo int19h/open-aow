@@ -26,7 +26,7 @@ public readonly struct AIGroupControlTargetCollection : IReadOnlyList<AIGroupCon
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return this[index];
+            yield return (AIGroupControlTarget)Holder.GetChildOrNull(index)!;
         }
     }
 

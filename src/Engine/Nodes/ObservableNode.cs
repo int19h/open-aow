@@ -75,7 +75,7 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
     }
 
     // Engine.pas:7251
-    public override EngineObject? GetChild(int index) => _children!.ItemOrNull(index);
+    public override EngineObject? GetChild(int index) => _children![index];
 
     // Engine.pas:7256
     public override void SetChild(int index, EngineObject? child)
@@ -210,8 +210,6 @@ public class ObservableNode(CustomNode? owner) : CustomNode(owner)
 
     // Engine.pas:7978
     public override int Count => _children!.Count;
-
-    public override T GetChildInRange<T>(int index) => (T)_children![index]!;
 
     // Engine.pas:7983. Reads _children[i] (non-owned) and _children[i] (owned), skipping null
     // slots only under KeepIndex and throwing NullReferenceException otherwise. A visit can take more than

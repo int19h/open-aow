@@ -76,7 +76,7 @@ public sealed class ItemLibraryManager : EngineObject
     }
 
     // Army.PAS:5002
-    public ItemLibrary this[int index] => Libraries.GetChildInRange<ItemLibrary>(index);
+    public ItemLibrary this[int index] => Libraries.GetChild<ItemLibrary>(index);
 
     // Army.PAS:5007
     public int Count => Libraries.Count;

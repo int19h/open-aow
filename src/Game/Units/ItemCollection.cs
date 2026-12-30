@@ -36,7 +36,7 @@ public readonly struct ItemCollection : IReadOnlyList<Item>
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return this[index];
+            yield return (Item)Holder.GetChildOrNull(index)!;
         }
     }
 

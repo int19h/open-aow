@@ -25,7 +25,7 @@ public readonly struct DiplomaticActionCollection : IReadOnlyList<DiplomaticActi
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return this[index];
+            yield return (DiplomaticAction)Holder.GetChildOrNull(index)!;
         }
     }
 

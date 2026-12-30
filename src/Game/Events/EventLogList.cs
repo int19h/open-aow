@@ -44,7 +44,7 @@ public class EventLogList(CustomNode? owner) : OwningNode(owner), IChildList<Eve
         using HeldLock update = BeginUpdate();
         for (int i = Count - 1; i >= 0; i--)
         {
-            _ = RemoveChild(this[i]);
+            _ = RemoveChild(GetChildOrNull(i));
         }
     }
 

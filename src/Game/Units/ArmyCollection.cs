@@ -28,7 +28,7 @@ public readonly struct ArmyCollection : IReadOnlyList<Army>
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return this[index];
+            yield return (Army)Holder.GetChildOrNull(index)!;
         }
     }
 

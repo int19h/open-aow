@@ -437,6 +437,29 @@ public sealed class HeldLock623Tests
         node.Dispose();
     }
 
+    [Fact]
+    public void AReplacementThatDropsTwoChildrenKeepsTheNamedSlot()
+    {
+        ProbeChild sibling = new();
+        ProbeChild previous = new();
+        ProbeChild tail = new();
+        ProbeChild next = new();
+        ProbeOwner node = new() { Holder = EngineFixture.Engine };
+        node.SetChild(0, child: sibling);
+        node.SetChild(1, child: tail);
+        node.SetChild(2, child: previous);
+        previous.SetOwnerWithoutNotify(node);
+        previous.Disposing = () => _ = node.RemoveChild(sibling);
+
+        node.SetChild(2, child: next);
+
+        Assert.Equal(3, node.Count);
+        Assert.Same(tail, node.GetChild(0));
+        Assert.Null(node.GetChild(1));
+        Assert.Same(next, node.GetChild(2));
+        node.Dispose();
+    }
+
     private static void Fail(object? sender, EventArgs arguments) => throw new InvalidOperationException(Failure);
 
     private static int Count(StrategicMap map, string name) => (int)MemberNames.Field(typeof(StrategicMap), name: name)!.GetValue(map)!;
@@ -607,9 +630,12 @@ public sealed class HeldLock623Tests
     {
         public bool IsFailing { get; init; }
 
+        public Action? Disposing { get; set; }
+
         public override void Dispose()
         {
             base.Dispose();
+            Disposing?.Invoke();
             if (IsFailing)
             {
                 throw new InvalidOperationException(Failure);

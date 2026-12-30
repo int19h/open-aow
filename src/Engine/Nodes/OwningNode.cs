@@ -67,17 +67,13 @@ public class OwningNode : CustomNode
     }
 
     // Engine.pas:2866
-    public override EngineObject? GetChild(int index) => _children.ItemOrNull(index);
+    public override EngineObject? GetChild(int index) => _children[index];
 
     // Engine.pas:2871
     public override void SetChild(int index, EngineObject? child)
     {
         CheckChild(child);
-        while (index >= Count)
-        {
-            _children.Add(null);
-        }
-
+        FillThrough(index);
         if (_children[index] is { } previous && previous.Owner == this)
         {
             // The slot takes the new child even when the disposal of the old one throws (deviations.md section 274).
@@ -87,14 +83,8 @@ public class OwningNode : CustomNode
             }
             finally
             {
-                if (index >= _children.Count)
-                {
-                    _children.Add(child);
-                }
-                else
-                {
-                    _children[index] = child;
-                }
+                FillThrough(index);
+                _children[index] = child;
             }
         }
         else
@@ -103,6 +93,14 @@ public class OwningNode : CustomNode
         }
 
         ChildrenChanged();
+
+        void FillThrough(int slot)
+        {
+            while (slot >= _children.Count)
+            {
+                _children.Add(null);
+            }
+        }
     }
 
     // Engine.pas:2879. The base constructor and the disposal of a half-built node ask for the count before the list exists.
@@ -245,10 +243,6 @@ public class OwningNode : CustomNode
 
     // The child in slot index, with the range check of TList.Get. GetChild reads the slot without it.
     public EngineObject? this[int index] => _children[index];
-
-    // The index selects the child. A child of another class throws, the same way the call site did.
-    // The slot is a filled one. A reader of a list with empty slots reads the untyped form and tests it.
-    public override T GetChildInRange<T>(int index) => (T)this[index]!;
 
     // The first slot that holds the child, or -1. FindChildIndex searches from the last slot.
     public int IndexOfChild(EngineObject? child) => _children.IndexOf(child);

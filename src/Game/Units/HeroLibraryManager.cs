@@ -75,7 +75,7 @@ public sealed class HeroLibraryManager : EngineObject
     }
 
     // Hero.PAS:2677
-    public HeroLibrary this[int index] => _libraries.GetChildInRange<HeroLibrary>(index);
+    public HeroLibrary this[int index] => _libraries.GetChild<HeroLibrary>(index);
 
     // Hero.PAS:2680
     public int Count => _libraries.Count;

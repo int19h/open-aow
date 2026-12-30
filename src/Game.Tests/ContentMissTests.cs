@@ -120,7 +120,7 @@ public sealed class ContentMissTests
         TextControl control = new(null);
         try
         {
-            Assert.Null(control[4]);
+            _ = Assert.Throws<ArgumentOutOfRangeException>(() => _ = control[4]);
             Assert.Empty(Warnings(logs));
         }
         finally

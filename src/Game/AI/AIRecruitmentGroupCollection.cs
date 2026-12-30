@@ -24,7 +24,7 @@ public readonly struct AIRecruitmentGroupCollection : IReadOnlyList<AIRecruitmen
     {
         for (int index = 0; index < Count; index++)
         {
-            yield return this[index];
+            yield return (AIRecruitmentGroup)Holder.GetChildOrNull(index)!;
         }
     }
 

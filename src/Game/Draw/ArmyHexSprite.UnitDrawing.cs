@@ -39,11 +39,11 @@ public partial class ArmyHexSprite
 
                 sequence = (Status & 0b1000) == 0
                     ? Direction == 0 ? UnitGraphicsResource.Sequences.ItemOrNull(9) : UnitGraphicsResource.Sequences.ItemOrNull(Direction + 5)
-                    : Direction == 0 ? UnitGraphicsResource.Sequences.ItemOrNull(3) : UnitGraphicsResource.Sequences.ItemOrNull(Direction - 1);
+                    : Direction == 0 ? UnitGraphicsResource.Sequences[3] : UnitGraphicsResource.Sequences[Direction - 1];
             }
             else
             {
-                sequence = Direction == 0 ? UnitGraphicsResource.Sequences.ItemOrNull(3) : UnitGraphicsResource.Sequences.ItemOrNull(Direction - 1);
+                sequence = Direction == 0 ? UnitGraphicsResource.Sequences[3] : UnitGraphicsResource.Sequences[Direction - 1];
             }
 
             int frame;

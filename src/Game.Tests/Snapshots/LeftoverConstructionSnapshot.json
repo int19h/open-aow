@@ -11918,7 +11918,7 @@
               "AIPlayerActionManager._registeredClasses": [
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 1000,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 1000,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -11931,7 +11931,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 999,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 999,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -11944,7 +11944,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 25,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 25,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -11957,7 +11957,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 23,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 23,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -11970,7 +11970,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 22,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 22,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -11983,7 +11983,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 21,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 21,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -11996,7 +11996,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 20,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 20,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -12009,7 +12009,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 20,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 20,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -12022,7 +12022,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 15,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 15,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -12035,7 +12035,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 14,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 14,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -12048,7 +12048,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 12,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 12,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -12061,7 +12061,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 10,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 10,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -14948,7 +14948,7 @@
               "AIPlayerActionManager._registeredClasses": [
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 1000,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 1000,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -14961,7 +14961,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 999,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 999,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -14974,7 +14974,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 25,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 25,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -14987,7 +14987,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 23,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 23,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -15000,7 +15000,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 22,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 22,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -15013,7 +15013,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 21,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 21,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -15026,7 +15026,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 20,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 20,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -15039,7 +15039,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 20,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 20,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -15052,7 +15052,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 15,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 15,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -15065,7 +15065,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 14,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 14,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -15078,7 +15078,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 12,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 12,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
@@ -15091,7 +15091,7 @@
                 },
                 {
                   "$type": "Aow.Game.AI.AIPlayerActionClass",
-                  "AIPlayerActionClass.<Priority>k__BackingField": 10,
+                  "AIPlayerActionClass.\u003CPriority\u003Ek__BackingField": 10,
                   "AIPlayerActionClass.Class": {
                     "$type": "Aow.Engine.EngineClass",
                     "EngineClass.ClassId": 80,
