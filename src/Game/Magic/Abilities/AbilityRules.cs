@@ -67,11 +67,8 @@ public static class AbilityRules
     // AoWAb.PAS:2574. Round attack and breath count at most this many extra targets, and divide that share by the same limit.
     internal const int SplashTargetLimit = 3;
 
-    // AoWAb.PAS:3183. Touch abilities scale offensive strength by this tenth.
-    internal const double OffensiveStrengthTenth = 0.1;
-
-    // AoWAb.PAS:3183. Command, entangle and invoke death weigh the attack by this many of those tenths.
-    internal const int ControlStrengthTenths = 5;
+    // Scales the product of the attack and the strength factor into the offensive strength.
+    internal const double OffensiveStrengthScale = 0.1;
 
     // AoWAb.PAS:5393. Damage value of one hit point when command or possess takes the defender, before the chance.
     internal const int TakenHitValue = 200;

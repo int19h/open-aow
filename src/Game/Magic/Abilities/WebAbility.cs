@@ -13,8 +13,8 @@ public class WebAbility : TouchAbility
     // AoWAb.PAS:3008. The touch attack. The strength weight beside it is a different four.
     private const int WebTouchAttack = 4;
 
-    // AoWAb.PAS:3026. Tenths of the attack in the offensive strength, after the touch attack.
-    private const int WebStrengthTenths = 4;
+    // AoWAb.PAS:3026. The attack is multiplied by this factor in the offensive strength, after the touch attack.
+    private const int WebStrengthFactor = 4;
 
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
     public override bool ScaleCombatDamage => false;
@@ -87,7 +87,7 @@ public class WebAbility : TouchAbility
 
     // AoWAb.PAS:2833
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * WebTouchAttack * WebStrengthTenths * AbilityRules.OffensiveStrengthTenth), DamageTypes: DamageTypes.NonSpecific) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * WebTouchAttack * WebStrengthFactor * AbilityRules.OffensiveStrengthScale), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:2878
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)

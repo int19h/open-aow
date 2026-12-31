@@ -14,8 +14,8 @@ namespace Aow.Game.Magic.Abilities;
 
 public class HealingAbility : TouchAbility
 {
-    // AoWAb.PAS:3707. One healing touch restores at most this many hits. Dispel, High Prayer and Remedy use the same amount.
-    internal const int HealHitsPerCast = 5;
+    // AoWAb.PAS:3707. One healing touch restores at most this many hits.
+    private const int HealHitsPerCast = 5;
 
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
 

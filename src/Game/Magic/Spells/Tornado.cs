@@ -130,7 +130,7 @@ public class Tornado : GlobalTargetSpell
             return MovePoints.Impassable;
         }
 
-        int offset = 1 + (MovePointTable.TerrainCount * terrainType) + overlayType;
+        int offset = 1 + (MovePointTable.OverlayCount * terrainType) + overlayType;
         return offset < MovePointTable.EntryCount ? table.AtOffset(offset) : 0;
     }
 }

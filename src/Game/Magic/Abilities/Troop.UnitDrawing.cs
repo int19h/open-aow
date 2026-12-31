@@ -19,7 +19,7 @@ public partial class Troop
         if (info.Animation != UnitAnimation.None)
         {
             GamePack gamePack = Engine.GamePack;
-            ImageSequence? sequence = gamePack.UnitGraphicsResources[resourceIndex].Sequences.ItemOrNull(((int)info.Animation * HexGeometry.NeighborCount) + info.Direction - 1);
+            ImageSequence? sequence = gamePack.UnitGraphicsResources[resourceIndex].Sequences.ItemOrNull(((int)info.Animation * UnitGraphicsResource.DirectionsPerAnimation) + info.Direction - 1);
             if (sequence is not null)
             {
                 int frame;

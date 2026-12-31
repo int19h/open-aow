@@ -34,6 +34,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 {
     public new const int ClassId = 131_632;
 
+    // Hero.PAS GetLevelMax. The highest level a hero reaches. LevelMax starts here.
+    internal const int LevelMaximum = 30;
+
     // Hero.PAS:931. Gold for each level, plus a base.
     private const int UpkeepPerLevel = 2;
     private const int UpkeepBase = 5;
@@ -1168,7 +1171,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     {
         get
         {
-            int result = CountDomain.HeroLevelMaximum;
+            int result = LevelMaximum;
             StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
             if (strategicMap is not null && strategicMap.CampaignSettings?.HeroLevelMax is { } maximum and > 0)
             {
