@@ -197,6 +197,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
 
         UI.Graphics.PyreFrames.LoadDiscardableImageData();
         UI.TitleWindow.TitlePanel.Visible = false;
+        PlacePicture();
         UI.PyreScreen.DeadPanel.Visible = true;
         UI.VideoDialog.SetSceneSize(640, height: 480);
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Title);
@@ -250,13 +251,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
     public void PyreAnimationDraw(LockedSurface lockedSurface)
     {
         int x = PyreAnimationView.WinWidth / 2;
-        int y = PyreAnimationView.WinHeight + 20 - (_animationFrame / 2);
-        if (y < 400)
-        {
-            y = 400;
-        }
-
-        y += DeadPanel.AbsoluteTop;
+        int y = Math.Max(TextTop, val2: TextStartTop - (_animationFrame / 2)) + DeadPanel.AbsoluteTop - PictureRise;
         x += DeadPanel.AbsoluteLeft;
         string text;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -269,12 +264,12 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
                 {
                     frame = 0;
                 }
-                ImageDraw.Required(UI.Graphics.PyreFrames, index: frame).Show(DeadPanel.AbsoluteLeft + PyreAnimationView.WinLeft, DeadPanel.AbsoluteTop + PyreAnimationView.WinTop, lockedSurface);
+                ImageDraw.Required(UI.Graphics.PyreFrames, index: frame).Show(DeadPanel.AbsoluteLeft + PyreAnimationView.WinLeft, DeadPanel.AbsoluteTop + FireTop - PictureRise, lockedSurface);
                 text = $"{strategicMap.Players[GameOverEvent.Player].GetNameWithRace()}, {UI.Engine.TranslateResourceString(s_yourReignHasEndedText)}";
                 UI.Fonts.Age15BlackOnBrown.SetTextCentered(x, y, text, lockedSurface);
                 break;
             case GameOverStatus.Won:
-                ImageDraw.Required(UI.Graphics.VictoryFrames, index: 0).Show(DeadPanel.AbsoluteLeft + PyreAnimationView.WinLeft, DeadPanel.AbsoluteTop, lockedSurface);
+                ImageDraw.Required(UI.Graphics.VictoryFrames, index: 0).Show(DeadPanel.AbsoluteLeft + PyreAnimationView.WinLeft, DeadPanel.AbsoluteTop - PictureRise, lockedSurface);
                 text = $"{UI.Engine.StrategicMap.Players[GameOverEvent.Player].GetNameWithRace()}, {UI.Engine.TranslateResourceString(s_youWereVictoriousText)}";
                 UI.Fonts.Age15WhiteOnGrey.SetTextCentered(x, y, text, lockedSurface);
                 break;

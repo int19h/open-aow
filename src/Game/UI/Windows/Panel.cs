@@ -20,6 +20,12 @@ public sealed partial class Panel : BaseWindow
     [AllowNull]
     private BaseWindow _window;
 
+    /// <summary>
+    /// The part that the texture of a panel without a frame fills, relative to the panel. Without a value it is the
+    /// whole panel. A panel that is lower than its picture shows another part of the picture with it (issue 778).
+    /// </summary>
+    public SizedRectangle? TextureArea { get; set; }
+
     // AoWPanel.pas:63
     public Panel(Component? owner) : base(owner) => CaptureInput = true;
 
@@ -399,7 +405,8 @@ public sealed partial class Panel : BaseWindow
                         ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
                         break;
                     case Style.Borderless:
-                        SizedRectangle borderlessRectangle = new(absoluteLeft, absoluteTop, WinWidth, WinHeight);
+                        SizedRectangle texture = TextureArea ?? new SizedRectangle(0, 0, WinWidth, WinHeight);
+                        SizedRectangle borderlessRectangle = new(absoluteLeft + texture.Left, absoluteTop + texture.Top, texture.Width, texture.Height);
                         ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: borderlessRectangle, ref lockedSurface);
                         break;
                     case Style.Blank:

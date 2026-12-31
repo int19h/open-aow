@@ -3627,3 +3627,25 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | product tests | `SmallLayoutTests` checks the rules with real windows at four sizes. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press. `SmallWindowTests` checks the windows of the table and the lists. `SmallWindowSurveyTests` lays out every window and keeps the list of the controls that a small image still cuts off or covers |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
+
+## 352. The pages of a campaign and the end of a game on a low image, and the campaign map for a finger (issue 778)
+
+**Original.** The pages have 480 rows. On the campaign map (`AoWWorldMap.pas`) the description of a destination shows while the pointer is on the marker, and one click goes there.
+
+**Port.** On an image lower than 480 rows (section 347) each page has the height of the image.
+
+| page | on an image lower than 480 rows |
+|---|---|
+| Choice of the faction | the name, the text and the buttons move up. The two halves go up to 36 columns to the outside, as far as the image has room beside the picture |
+| Campaign intro | the picture stays bound to the lower edge, so the text scrolls over the same part of it |
+| Campaign map | the upper rows of the map are above the image, 56 at most. The map, the places and the pawns follow one number (`WorldMap.ImageCut`). The buttons stand in one row, the portraits are smaller, and the description takes the place of "Select a Destination" |
+| Defeat, victory | the picture goes up together with the text. The victory goes up only as far as its text needs, so that the portrait stays above the rider |
+| Results | the portraits and the button stay at the lower edge |
+
+When the presses come from a finger (`General.IsTouch`), the campaign map works in two steps on an image of any size. The first tap on a place shows its description and puts a red ring on it, and the second tap goes there. A tap on another place marks that one, and a tap beside the places removes the mark. A tap on the pawn of the other faction shows its description. A place that lies partly under the pawn of the player gets the tap. The description stands at the top, where the hand does not cover it. The mouse works as in the original on every image. Nothing else changes from 480 rows on, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallCampaignPagesTests` checks each page at three low sizes and at 640 by 480, a tap on all 84 places of both campaigns, and the two steps of a finger at five sizes |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their presses come from a mouse |
+| persistence | unaffected |
