@@ -18,7 +18,7 @@ namespace Aow.Game.UI.Controls;
 // (draw the foreground texture over the windows below the overlay priority)
 public sealed partial class WindowManager : UIComponent
 {
-    /// <summary>The overlay of a dialog that takes the screen. Every such dialog sets this value.</summary>
+    /// <summary>Call sites assign this to OverlayPriority when a modal dialog opens.</summary>
     internal const int ModalOverlayPriority = 49;
 
     /// <summary>The overlay of the load and save progress, above the title scene.</summary>

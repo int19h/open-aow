@@ -23,7 +23,7 @@ namespace Aow.Game.Session;
 public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 {
     internal const int DefaultResearchPercentage = 50;
-    private const int UnavailableResearchTurns = 999;
+    internal const int UnavailableResearchTurns = 999;
     private const int SpellLevelCount = 4;
     private const double Cpu2ManaConversionFactor = 1.25;
     private const double Cpu3ManaConversionFactor = 1.5;

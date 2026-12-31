@@ -229,7 +229,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         if (argument.Length != 0 && RtlHost.Files.FileExists(argument) && IsSaveName(argument))
         {
             UI.TitleScene.ShowScene(false);
-            GameHost.DeferredSetupAction = 2;
+            GameHost.DeferredSetupAction = DeferredSetupAction.OpenSelectedGame;
             UI.FileDialogWindow.LastFileName = argument;
             return;
         }
@@ -293,8 +293,16 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         switch (GameHost.DeferredSetupAction)
         {
             // The setup screen asks for this action, and it has its control while it is open.
-            case 1: GameHost.DeferredSetupAction = 0; _ = UI.ScenarioSetup.SetupControl.PlayerSetupDone(); break;
-            case 2: GameHost.DeferredSetupAction = 0; FileDialogWindow.OpenSelectedGame(UI.FileDialogWindow); break;
+            case DeferredSetupAction.PlayerSetupDone:
+                GameHost.DeferredSetupAction = DeferredSetupAction.None;
+                _ = UI.ScenarioSetup.SetupControl.PlayerSetupDone();
+                break;
+            case DeferredSetupAction.OpenSelectedGame:
+                GameHost.DeferredSetupAction = DeferredSetupAction.None;
+                FileDialogWindow.OpenSelectedGame(UI.FileDialogWindow);
+                break;
+            case DeferredSetupAction.None:
+                break;
             default:
                 break;
         }

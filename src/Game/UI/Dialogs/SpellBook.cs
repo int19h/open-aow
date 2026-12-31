@@ -429,7 +429,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     string castingCost = UI.Engine.TranslateResourceString(GameText.CastingCostText);
                     string mana = UI.Engine.TranslateResourceString(GameText.ManaText);
                     ResearchCostLabel.Text = $"{castingCost}: {castingMana.ToString(CultureInfo.InvariantCulture)} {mana}";
-                    if (control.GetResearchTurnsLeft() < 999)
+                    if (control.GetResearchTurnsLeft() < PlayerMagicControl.UnavailableResearchTurns)
                     {
                         string formatTurnsLeftString = DurationText.FormatTurnsLeftString(UI.Engine, turns: control.GetResearchTurnsLeft());
                         ResearchStatusLabel.Text = formatTurnsLeftString;
@@ -632,7 +632,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     StrategicMap strategicMap = UI.Engine.StrategicMap;
                     PlayerMagicControl control = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl;
                     turns = control.ResearchTurns(control.GetNetPowerToResearch(), points: spell.ResearchCost);
-                    if (turns < 999)
+                    if (turns < PlayerMagicControl.UnavailableResearchTurns)
                     {
                         string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_turnsFormat), arguments: [turns.ToString(CultureInfo.InvariantCulture)]);
                         cost.Text = $"{cost.Text} {format}";

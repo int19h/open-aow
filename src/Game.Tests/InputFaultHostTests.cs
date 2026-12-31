@@ -60,10 +60,10 @@ public sealed class InputFaultHostTests(ITestOutputHelper output)
 
     private static void CommandLine()
     {
-        Play(argument: "ab:c", body: static _ => Assert.NotEqual(2, GameHost.DeferredSetupAction));
+        Play(argument: "ab:c", body: static _ => Assert.NotEqual(DeferredSetupAction.OpenSelectedGame, GameHost.DeferredSetupAction));
         LayeredFileSystem files = (LayeredFileSystem)RtlHost.Files;
         char letter = files.VirtualDrive[0] == 'E' ? 'F' : 'E';
-        Play(argument: $"{letter}:\\missing.asg", body: static _ => Assert.NotEqual(2, GameHost.DeferredSetupAction));
+        Play(argument: $"{letter}:\\missing.asg", body: static _ => Assert.NotEqual(DeferredSetupAction.OpenSelectedGame, GameHost.DeferredSetupAction));
     }
 
     private static void NewFrame()

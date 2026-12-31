@@ -62,7 +62,7 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             }
 
             info = default;
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = unit.Show(x - 8, y - 5, lockedSurface, info);
             if (!Event.TrainableUnits.Contains(unit))

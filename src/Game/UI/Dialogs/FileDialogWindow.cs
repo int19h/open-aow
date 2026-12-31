@@ -117,7 +117,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     {
         if (success)
         {
-            GameHost.DeferredSetupAction = 2;
+            GameHost.DeferredSetupAction = DeferredSetupAction.OpenSelectedGame;
         }
         else
         {
@@ -812,7 +812,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                         LoadSelectedGame(chosenFileName);
                         // This click already opened the file. Clearing the deferred open keeps the
                         // next frame from loading it again.
-                        GameHost.DeferredSetupAction = 0;
+                        GameHost.DeferredSetupAction = DeferredSetupAction.None;
                     }
 
                     LastFileName = chosenFileName;

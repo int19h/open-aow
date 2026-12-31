@@ -1136,7 +1136,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         if (p is not null)
         {
             Unit? u = City.Production.CreateUnitProduction(slot);
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.None;
             info.Animation = 0;
             info.Frame = 0;
@@ -1299,7 +1299,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 Unit? u = City.Production.CreateUnitProduction(index);
                 if (u is not null)
                 {
-                    info.Direction = 3;
+                    info.Direction = UnitHexSprite.DefaultDirection;
                     info.Overlays = UnitOverlayModes.None;
                     info.Animation = 0;
                     info.Frame = 0;

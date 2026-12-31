@@ -44,19 +44,37 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public VerticalScrollBar GlobalEnchantmentScrollBar { get; private set; } = null!;
     public VerticalScrollBar PowerScrollBar { get; private set; } = null!;
 
-    private enum ListColumnSort : byte
+    private enum EnchantmentListSort : byte
     {
-        FirstAscending = 0,
-        FirstDescending = 1,
-        SecondAscending = 2,
-        SecondDescending = 3,
-        ThirdAscending = 4,
-        ThirdDescending = 5,
+        EnchantmentAscending = 0,
+        EnchantmentDescending = 1,
+        BindingAscending = 2,
+        BindingDescending = 3,
+        UpkeepAscending = 4,
+        UpkeepDescending = 5,
     }
 
-    private ListColumnSort _enchantmentSort;
-    private ListColumnSort _globalEnchantmentSort;
-    private ListColumnSort _powerSort;
+    private enum GlobalListSort : byte
+    {
+        EnchantmentAscending = 0,
+        EnchantmentDescending = 1,
+        NameAscending = 2,
+        NameDescending = 3,
+        UpkeepAscending = 4,
+        UpkeepDescending = 5,
+    }
+
+    private enum PowerListSort : byte
+    {
+        SourceAscending = 0,
+        SourceDescending = 1,
+        ValueAscending = 2,
+        ValueDescending = 3,
+    }
+
+    private EnchantmentListSort _enchantmentSort;
+    private GlobalListSort _globalEnchantmentSort;
+    private PowerListSort _powerSort;
 
     // AoWMagic.pas:133
     public void SelectEnchantment(int index)
@@ -114,22 +132,22 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         switch (_enchantmentSort)
         {
-            case ListColumnSort.FirstAscending:
+            case EnchantmentListSort.EnchantmentAscending:
                 EnchantmentList.Items.SortStringsAscending(linkedStrings: [BindingList.Items, UpkeepList.Items]);
                 break;
-            case ListColumnSort.FirstDescending:
+            case EnchantmentListSort.EnchantmentDescending:
                 EnchantmentList.Items.SortStringsDescending(linkedStrings: [BindingList.Items, UpkeepList.Items]);
                 break;
-            case ListColumnSort.SecondAscending:
+            case EnchantmentListSort.BindingAscending:
                 BindingList.Items.SortStringsAscending(linkedStrings: [EnchantmentList.Items, UpkeepList.Items]);
                 break;
-            case ListColumnSort.SecondDescending:
+            case EnchantmentListSort.BindingDescending:
                 BindingList.Items.SortStringsDescending(linkedStrings: [EnchantmentList.Items, UpkeepList.Items]);
                 break;
-            case ListColumnSort.ThirdAscending:
+            case EnchantmentListSort.UpkeepAscending:
                 UpkeepList.Items.SortStringsNumericalAscending(linkedStrings: [EnchantmentList.Items, BindingList.Items]);
                 break;
-            case ListColumnSort.ThirdDescending:
+            case EnchantmentListSort.UpkeepDescending:
                 UpkeepList.Items.SortStringsNumericalDescending(linkedStrings: [EnchantmentList.Items, BindingList.Items]);
                 break;
             default:
@@ -142,22 +160,22 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         switch (_globalEnchantmentSort)
         {
-            case ListColumnSort.FirstAscending:
+            case GlobalListSort.EnchantmentAscending:
                 GlobalEnchantmentList.Items.SortStringsAscending(linkedStrings: [GlobalNameList.Items, GlobalUpkeepList.Items]);
                 break;
-            case ListColumnSort.FirstDescending:
+            case GlobalListSort.EnchantmentDescending:
                 GlobalEnchantmentList.Items.SortStringsDescending(linkedStrings: [GlobalNameList.Items, GlobalUpkeepList.Items]);
                 break;
-            case ListColumnSort.SecondAscending:
+            case GlobalListSort.NameAscending:
                 GlobalNameList.Items.SortStringsAscending(linkedStrings: [GlobalEnchantmentList.Items, GlobalUpkeepList.Items]);
                 break;
-            case ListColumnSort.SecondDescending:
+            case GlobalListSort.NameDescending:
                 GlobalNameList.Items.SortStringsDescending(linkedStrings: [GlobalEnchantmentList.Items, GlobalUpkeepList.Items]);
                 break;
-            case ListColumnSort.ThirdAscending:
+            case GlobalListSort.UpkeepAscending:
                 GlobalUpkeepList.Items.SortStringsNumericalAscending(linkedStrings: [GlobalEnchantmentList.Items, GlobalNameList.Items]);
                 break;
-            case ListColumnSort.ThirdDescending:
+            case GlobalListSort.UpkeepDescending:
                 GlobalUpkeepList.Items.SortStringsNumericalDescending(linkedStrings: [GlobalEnchantmentList.Items, GlobalNameList.Items]);
                 break;
             default:
@@ -170,20 +188,17 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         switch (_powerSort)
         {
-            case ListColumnSort.FirstAscending:
+            case PowerListSort.SourceAscending:
                 PowerSourceList.Items.SortStringsAscending(linkedStrings: [PowerValueList.Items]);
                 break;
-            case ListColumnSort.FirstDescending:
+            case PowerListSort.SourceDescending:
                 PowerSourceList.Items.SortStringsDescending(linkedStrings: [PowerValueList.Items]);
                 break;
-            case ListColumnSort.SecondAscending:
+            case PowerListSort.ValueAscending:
                 PowerValueList.Items.SortStringsNumericalAscending(linkedStrings: [PowerSourceList.Items]);
                 break;
-            case ListColumnSort.SecondDescending:
+            case PowerListSort.ValueDescending:
                 PowerValueList.Items.SortStringsNumericalDescending(linkedStrings: [PowerSourceList.Items]);
-                break;
-            case ListColumnSort.ThirdAscending:
-            case ListColumnSort.ThirdDescending:
                 break;
             default:
                 break;
@@ -476,7 +491,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void EnchantmentSortBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        _enchantmentSort = _enchantmentSort == ListColumnSort.FirstAscending ? ListColumnSort.FirstDescending : ListColumnSort.FirstAscending;
+        _enchantmentSort = _enchantmentSort == EnchantmentListSort.EnchantmentAscending ? EnchantmentListSort.EnchantmentDescending : EnchantmentListSort.EnchantmentAscending;
 
         FinishEnchantmentSort();
     }
@@ -485,7 +500,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void BindingSortBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        _enchantmentSort = _enchantmentSort == ListColumnSort.SecondAscending ? ListColumnSort.SecondDescending : ListColumnSort.SecondAscending;
+        _enchantmentSort = _enchantmentSort == EnchantmentListSort.BindingAscending ? EnchantmentListSort.BindingDescending : EnchantmentListSort.BindingAscending;
 
         FinishEnchantmentSort();
     }
@@ -494,7 +509,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void UpkeepSortBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        _enchantmentSort = _enchantmentSort == ListColumnSort.ThirdAscending ? ListColumnSort.ThirdDescending : ListColumnSort.ThirdAscending;
+        _enchantmentSort = _enchantmentSort == EnchantmentListSort.UpkeepAscending ? EnchantmentListSort.UpkeepDescending : EnchantmentListSort.UpkeepAscending;
 
         FinishEnchantmentSort();
     }
@@ -503,7 +518,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void GlobalEnchantmentSortBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        _globalEnchantmentSort = _globalEnchantmentSort == ListColumnSort.FirstAscending ? ListColumnSort.FirstDescending : ListColumnSort.FirstAscending;
+        _globalEnchantmentSort = _globalEnchantmentSort == GlobalListSort.EnchantmentAscending ? GlobalListSort.EnchantmentDescending : GlobalListSort.EnchantmentAscending;
 
         FinishGlobalSort();
     }
@@ -512,7 +527,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void GlobalNameSortBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        _globalEnchantmentSort = _globalEnchantmentSort == ListColumnSort.SecondAscending ? ListColumnSort.SecondDescending : ListColumnSort.SecondAscending;
+        _globalEnchantmentSort = _globalEnchantmentSort == GlobalListSort.NameAscending ? GlobalListSort.NameDescending : GlobalListSort.NameAscending;
 
         FinishGlobalSort();
     }
@@ -521,7 +536,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void GlobalUpkeepSortBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        _globalEnchantmentSort = _globalEnchantmentSort == ListColumnSort.ThirdAscending ? ListColumnSort.ThirdDescending : ListColumnSort.ThirdAscending;
+        _globalEnchantmentSort = _globalEnchantmentSort == GlobalListSort.UpkeepAscending ? GlobalListSort.UpkeepDescending : GlobalListSort.UpkeepAscending;
 
         FinishGlobalSort();
     }
@@ -530,7 +545,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void PowerSourceSortBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        _powerSort = _powerSort == ListColumnSort.FirstAscending ? ListColumnSort.FirstDescending : ListColumnSort.FirstAscending;
+        _powerSort = _powerSort == PowerListSort.SourceAscending ? PowerListSort.SourceDescending : PowerListSort.SourceAscending;
 
         FinishPowerSort();
     }
@@ -539,7 +554,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void PowerValueSortBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        _powerSort = _powerSort == ListColumnSort.SecondAscending ? ListColumnSort.SecondDescending : ListColumnSort.SecondAscending;
+        _powerSort = _powerSort == PowerListSort.ValueAscending ? PowerListSort.ValueDescending : PowerListSort.ValueAscending;
 
         FinishPowerSort();
     }
@@ -670,7 +685,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
                 window.SpellCostLabel.Text = $"{castingCost}: {spell.CastingManaWithOriginalSlip.ToString(CultureInfo.InvariantCulture)} {mana}";
                 StrategicMap engineStrategicMap = window.UI.Engine.StrategicMap;
                 int turns = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].MagicControl.GetResearchTurnsLeft();
-                if (turns < 999)
+                if (turns < PlayerMagicControl.UnavailableResearchTurns)
                 {
                     string formatTurnsLeftString = DurationText.FormatTurnsLeftString(window.UI.Engine, turns: turns);
                     window.ResearchTurnsLeftLabel.Text = formatTurnsLeftString;

@@ -326,7 +326,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         }
         else
         {
-            GameHost.DeferredSetupAction = 1;
+            GameHost.DeferredSetupAction = DeferredSetupAction.PlayerSetupDone;
         }
     }
 

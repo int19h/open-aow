@@ -70,7 +70,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
             }
 
             info = default;
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = Caster.TargetUnits[index].Show(x - 8, y - 4, lockedSurface: surface, info);
             if (!Caster.ValidUnits.Contains(Caster.TargetUnits[index]))

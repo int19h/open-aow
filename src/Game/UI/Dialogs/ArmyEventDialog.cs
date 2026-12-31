@@ -68,7 +68,7 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
             int frame = _frame - FrameFixtureInputs.ArmyStagger(fArmyViewUnit);
             info = default;
             info.Frame = (frame >>> 1) - 1;
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Animation = UnitAnimation.Hit;
             _ = eventValue.ArmyView.Units[unit].Show(x, y, lockedSurface, info);
             if (frame == HitSoundFrame)

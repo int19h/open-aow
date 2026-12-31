@@ -73,7 +73,7 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
                 }
 
                 _setupControl.Settings.EmailGameName = EmailGameNameEdit.Text;
-                GameHost.DeferredSetupAction = 1;
+                GameHost.DeferredSetupAction = DeferredSetupAction.PlayerSetupDone;
                 Window.Visible = false;
             }
         }
@@ -185,7 +185,7 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
         SetupControl setupControl = _setupControl;
         for (int i = 0, last = setupControl.Settings.Count - 1; i <= last; i++)
         {
-            if (setupControl.Settings[i].Behavior.PlayerType == 0)
+            if (setupControl.Settings[i].Behavior.PlayerType == (byte)PlayerType.Human)
             {
                 PlayerSetupSettings? setting = setupControl.Settings[i];
                 string localEmailAddress = UI.Engine.Registry.ReadLocalEmailAddress();
