@@ -579,7 +579,9 @@ window as it was. This holds until `networking.md` puts a socket transport behin
 component.
 
 The desktop. The original's one `ShellExecute` of the game (Help, third item) opens
-`http://www.ageofwonders.com`. It goes to the host's `IShellService.OpenUrl`, which the desktop
+`http://www.ageofwonders.com`. The port names that item "Website" and opens
+`https://github.com/int19h/open-aow`, the constant `PopupWindows.ProjectWebsiteUrl`
+(`deviations.md` section 346). It goes to the host's `IShellService.OpenUrl`, which the desktop
 host implements with `SDL_OpenURL`. The port skips the original's switch to windowed mode before
 it. The headless host and the frame fixture host record the address and open nothing, and a host
 that supplies no shell service refuses the request.

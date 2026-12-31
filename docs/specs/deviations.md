@@ -3584,3 +3584,16 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | product tests | `SidePanelWidth776Tests` checks each column and the rectangles at eight image sizes, and a click on the last column of the map |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
+
+## 346. The Help menu opens the page of the project (issue 777)
+
+**Original.** The third item of the Help menu, on the world map and in a battle, reads "www.ageofwonders.com" and opens `http://www.ageofwonders.com` (`AoWPWindows.pas` 115). That address leads to the page of a newer game now.
+
+**Port.** The item reads "Website" and opens `https://github.com/int19h/open-aow`. The address is `PopupWindows.ProjectWebsiteUrl`. The text is English in every language until issue 536 decides where the port keeps translations of its own texts. No rule of the game reads the item, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `HelpMenuWebsite777Tests` reads the item of both menus in English and in the four other languages and clicks it. `OfflineStubTests.HelpMenuShowsTheTwoHelpTopics` covers the handler |
+| forms | the original form keeps its text. The changed item is a row of the generator's list of changed texts, and the generator puts it into the layout |
+| oracle, scenarios, frames | unaffected. No compared frame shows a Help menu |
+| persistence | unaffected |
