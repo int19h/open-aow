@@ -41,12 +41,19 @@ public sealed partial class BookWindow
         LockedSurface destination = surface!.Lock().SurfaceOrDefault;
         LockedSurface source = BackSurface!.Lock().SurfaceOrDefault;
         LockedSurface oldPage = _pageSurface.Lock().SurfaceOrDefault;
-        area = PageTurn.RenderScene(WinLeft + BorderWidth, WinTop + BorderHeight, destination,
-            firstSourceX: BorderWidth, firstSourceY: BorderHeight, firstSource: oldPage,
-            secondSourceX: BorderWidth, secondSourceY: BorderHeight, secondSource: source);
-        _ = _pageSurface.Unlock();
-        _ = BackSurface.Unlock();
-        _ = surface.Unlock();
+        try
+        {
+            area = PageTurn.RenderScene(WinLeft + BorderWidth, WinTop + BorderHeight, destination,
+                firstSourceX: BorderWidth, firstSourceY: BorderHeight, firstSource: oldPage,
+                secondSourceX: BorderWidth, secondSourceY: BorderHeight, secondSource: source);
+        }
+        finally
+        {
+            _ = _pageSurface.Unlock();
+            _ = BackSurface.Unlock();
+            _ = surface.Unlock();
+        }
+
         int top = area.Top;
         // AOWTools keeps the area above the window intact
         if (top >= WinTop && top <= WinTop + FrameTop)

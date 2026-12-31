@@ -51,6 +51,7 @@ public sealed class PageTurnControl
 
     private PageTurnMode _mode;
     private int _width;
+    private int _pageHeight;
     private int _height;
     private LockedSurface _source1;
     private int _sourceX1;
@@ -76,7 +77,7 @@ public sealed class PageTurnControl
     public void SetPageDimensions(int width, int height)
     {
         _width = width;
-        _height = height;
+        _pageHeight = height;
         _halfWidth = _width >>> 1;
     }
 
@@ -120,7 +121,15 @@ public sealed class PageTurnControl
     // PageTurnCtrl.pas:119
     public void BlitVerticalScanLine(int sourceX, int destinationX, int destinationY, in LockedSurface destination, int top, int bottom)
     {
-        if (destination.ClipRectangle.Left <= destinationX && destinationX < destination.ClipRectangle.Right)
+        bool isFirstSource = sourceX < _width * SpreadPageCount;
+        LockedSurface source = isFirstSource ? _source1 : _source2;
+        int sourceColumn = isFirstSource ? _sourceX1 + sourceX : _sourceX2 + sourceX - (_width * SpreadPageCount);
+        int sourceTop = isFirstSource ? _sourceY1 : _sourceY2;
+        // Only what the source holds is copied, as in BlitSurfaceDescriptionRectangleClipped (issue 774).
+        top = Math.Max(top, source.ClipRectangle.Top - sourceTop);
+        bottom = Math.Min(bottom, source.ClipRectangle.Bottom - sourceTop);
+        if (destination.ClipRectangle.Left <= destinationX && destinationX < destination.ClipRectangle.Right
+            && source.ClipRectangle.Left <= sourceColumn && sourceColumn < source.ClipRectangle.Right)
         {
             int sourceY = top;
             int y = destinationY + top;
@@ -140,25 +149,10 @@ public sealed class PageTurnControl
             if (height > 0)
             {
                 // The pointers of the original are byte indexes into the surfaces' memory.
-                Span<byte> source;
-                int sourceP;
-                int sourcePitch;
-                if (sourceX < _width * SpreadPageCount)
-                {
-                    source = _source1.Data;
-                    sourceP = _source1.DataIndex + ((_sourceX1 + sourceX) * sizeof(ushort)) + ((_sourceY1 + sourceY) * _source1.Pitch);
-                    sourcePitch = _source1.Pitch;
-                }
-                else
-                {
-                    source = _source2.Data;
-                    sourceP = _source2.DataIndex + ((sourceX - (_width * SpreadPageCount) + _sourceX2) * sizeof(ushort)) + ((_sourceY2 + sourceY) * _source2.Pitch);
-                    sourcePitch = _source2.Pitch;
-                }
-
+                int sourceP = source.DataIndex + (sourceColumn * sizeof(ushort)) + ((sourceTop + sourceY) * source.Pitch);
                 byte[]? destinationLocal = destination.Data;
                 int destinationP = destination.DataIndex + (destinationX * sizeof(ushort)) + (destination.Pitch * y);
-                BlitColumn(source, source: sourceP, sourcePitch, destinationMemory: destinationLocal, destination: destinationP, destinationPitch: destination.Pitch, height);
+                BlitColumn(source.Data, source: sourceP, sourcePitch: source.Pitch, destinationMemory: destinationLocal, destination: destinationP, destinationPitch: destination.Pitch, height);
             }
         }
     }
@@ -450,6 +444,9 @@ public sealed class PageTurnControl
     public Rect RenderScene(int x, int y, in LockedSurface destination, int firstSourceX, int firstSourceY, in LockedSurface firstSource, int secondSourceX, int secondSourceY, in LockedSurface secondSource)
     {
         Rect area = default;
+        // An image lower than the book cuts the window and its surfaces off, and the page ends there
+        // (issue 774). The size can change while the page turns, so each picture takes it again.
+        _height = Math.Min(_pageHeight, Math.Min(firstSource.ClipRectangle.Bottom - firstSourceY, secondSource.ClipRectangle.Bottom - secondSourceY));
         switch (_mode)
         {
             case PageTurnMode.Left:
