@@ -157,8 +157,8 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     // aowSetupEvents.pas:195
     public void LoadMap(string fileName)
     {
-        string fileNameLocal = ExtractFileName(fileName);
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_loadingFormat), arguments: [fileNameLocal]);
+        string shownFileName = ExtractFileName(fileName);
+        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_loadingFormat), arguments: [shownFileName]);
         UI.ProgressDialog.TitleLabel.Text = format;
         UI.ProgressDialog.StatusLabel.Text = "";
         UI.ProgressDialog.ProgressBar.Position = 0;
@@ -189,7 +189,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
                 UI.Engine.InstallReadMap(beside.Map);
                 if (fromStream)
                 {
-                    UI.Engine.StrategicMap.FileName = Combine(Combine(UI.Engine.StartupDirectory, name: "Save"), name: fileNameLocal);
+                    UI.Engine.StrategicMap.FileName = Combine(Combine(UI.Engine.StartupDirectory, name: "Save"), name: shownFileName);
                 }
             }
         }

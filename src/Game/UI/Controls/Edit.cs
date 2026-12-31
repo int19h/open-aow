@@ -155,13 +155,13 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     }
 
     // AoWEdit.pas:197
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
         IsMouseDown = false;
         bool oldRedraw = Redraw;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
             if (Valid && Visible)
@@ -174,7 +174,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                     }
 
                     int textWidth = Font.GetTextWidth(Copy(base.Text, index: FirstChar, count: base.Text.Length));
-                    if (X > Window.AbsoluteLeft + WinLeft + BorderWidth + textWidth)
+                    if (x > Window.AbsoluteLeft + WinLeft + BorderWidth + textWidth)
                     {
                         FirstChar = 1;
                         if (Font.GetTextWidth(Copy(base.Text, index: FirstChar, count: base.Text.Length - FirstChar)) > WinWidth - (2 * BorderWidth) - 1)
@@ -191,7 +191,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                     {
                         int characterIndex = 0;
                         int prefixWidth = Font.GetTextWidth(Copy(base.Text, index: FirstChar, count: characterIndex + 1));
-                        while (X > Window.AbsoluteLeft + WinLeft + BorderWidth + prefixWidth && base.Text.Length > characterIndex + FirstChar - 1)
+                        while (x > Window.AbsoluteLeft + WinLeft + BorderWidth + prefixWidth && base.Text.Length > characterIndex + FirstChar - 1)
                         {
                             characterIndex += 1;
                             prefixWidth = Font.GetTextWidth(Copy(base.Text, index: FirstChar, count: characterIndex + 1));
@@ -205,7 +205,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                     IsDrawn = false;
                 }
 
-                RaiseMouseDown(button, shift, X, Y);
+                RaiseMouseDown(button, shift, x, y);
             }
         }
         else
@@ -304,14 +304,14 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     }
 
     // AoWEdit.pas:113
-    public void SetGText(string value)
+    public void SetText(string text)
     {
-        base.Text = value;
+        base.Text = text;
         Sized = false;
     }
 
     [Published]
-    public override string Text { get => base.Text; set => SetGText(value); }
+    public override string Text { get => base.Text; set => SetText(value); }
 
     [Published]
     public int MaxChars { get; set; }

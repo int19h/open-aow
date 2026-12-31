@@ -9,7 +9,7 @@ namespace Aow.Game.UI.Dialogs;
 // any size (issue 778).
 public sealed partial class WorldMap
 {
-    private const int MapWidth = 640;
+    private const int MapWidth = WindowManager.FullImageWidth;
     private const int MapHeight = WindowManager.FullImageHeight;
 
     // The rows of the map picture above a small image. The label "Select a Destination" is the first thing below them.

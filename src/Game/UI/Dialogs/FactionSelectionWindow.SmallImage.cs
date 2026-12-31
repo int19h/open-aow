@@ -7,7 +7,7 @@ namespace Aow.Game.UI.Dialogs;
 // and they move to the outside, because the dark part of the picture is narrow at the new row of the name.
 public sealed partial class FactionSelectionWindow
 {
-    private const int PictureWidth = 640;
+    private const int PictureWidth = WindowManager.FullImageWidth;
     private const int PictureHeight = WindowManager.FullImageHeight;
 
     // The texts and the buttons go this far to the outside, as far as the image has room beside the picture.

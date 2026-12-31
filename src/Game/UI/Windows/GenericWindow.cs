@@ -10,31 +10,31 @@ namespace Aow.Game.UI.Windows;
 public class GenericWindow(Component? owner) : BaseWindow(owner)
 {
     // AoWWinGeneric.pas:45
-    public override void SetOwner(UIComponent? value)
+    public override void SetOwner(UIComponent? newOwner)
     {
-        base.SetOwner(value);
+        base.SetOwner(newOwner);
         // The owner is a UIComponent. This window sits in a window manager, and the cast stays.
         base.WindowManager = (WindowManager?)OwnerComponent;
     }
 
     // AoWWinGeneric.pas:51
-    public void SetCursor(int value)
+    public void SetCursor(int cursor)
     {
-        if (value != base.Cursor)
+        if (cursor != base.Cursor)
         {
-            base.Cursor = value;
-            WindowCursor = value;
+            base.Cursor = cursor;
+            WindowCursor = cursor;
             RaiseChangeCursor();
         }
     }
 
     // AoWWinGeneric.pas:62
-    public void SetBuffer(bool value)
+    public void SetDoubleBuffered(bool isDoubleBuffered)
     {
-        if (value != base.DoubleBuffered)
+        if (isDoubleBuffered != base.DoubleBuffered)
         {
             IsDrawn = false;
-            base.DoubleBuffered = value;
+            base.DoubleBuffered = isDoubleBuffered;
             if (!base.DoubleBuffered)
             {
                 if (BackSurface is not null)
@@ -53,5 +53,5 @@ public class GenericWindow(Component? owner) : BaseWindow(owner)
     public override int Cursor { get => base.Cursor; set => SetCursor(value); }
 
     [Published]
-    public override bool DoubleBuffered { get => base.DoubleBuffered; set => SetBuffer(value); }
+    public override bool DoubleBuffered { get => base.DoubleBuffered; set => SetDoubleBuffered(value); }
 }

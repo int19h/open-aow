@@ -28,7 +28,7 @@ public partial class ListBox
             return true;
         }
 
-        int limit = _items.Count - VisibleRows;
+        int limit = Items.Count - VisibleRows;
         if (limit < 0)
         {
             limit = 0;
@@ -62,5 +62,5 @@ public partial class ListBox
     public override int WheelStepHeight(int x, int y)
         => !ContainsPoint(x, y) ? 0
             : (WheelScrollBar ?? _verticalScrollBar) is { } bar ? (bar.HasWheelRange() ? ItemHeight * bar.SmallChange : 0)
-            : _items.Count > VisibleRows ? ItemHeight : 0;
+            : Items.Count > VisibleRows ? ItemHeight : 0;
 }

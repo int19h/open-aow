@@ -60,8 +60,8 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
         {
             string smtpServer = UI.Engine.Registry.ReadSmtpServer();
             AutomatedCheckBox.Checked = !IsEmpty(smtpServer);
-            string fRegistrySmtpServer = UI.Engine.Registry.ReadSmtpServer();
-            ManualCheckBox.Checked = IsEmpty(fRegistrySmtpServer);
+            string manualSmtpServer = UI.Engine.Registry.ReadSmtpServer();
+            ManualCheckBox.Checked = IsEmpty(manualSmtpServer);
         }
         else
         {

@@ -76,7 +76,7 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
             info = default;
             info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = ArmyInfo.ArmyView.Units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
+            _ = ArmyInfo.ArmyView.Units[index].Show(x - UnitSlot.UnitCenterX, y - UnitSlot.UnitCenterY, lockedSurface: surface, info);
             if (!ArmyInfo.SelectedUnits.Contains(ArmyInfo.ArmyView.Units[index]))
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);

@@ -140,6 +140,9 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     /// <summary>The player row and the race row have this many slots each.</summary>
     private const int RowSlotCount = 12;
 
+    // The portraits of the leaders stand side by side. The first one starts 14 columns from the edge.
+    private const int LeaderColumnWidth = 51;
+
     /// <summary>The slot argument of the first race control. The player slots start at 0, and 12 to 19 stand for nothing.</summary>
     private const int RaceSlotBase = 20;
 
@@ -196,7 +199,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         int indexOf = IndexOf(UI.Engine.StrategicMap.SeatedPlayer);
-        PlayerGlow.Alignment.LeftOffset = (indexOf * 51) - 37 + 51;
+        PlayerGlow.Alignment.LeftOffset = (indexOf * LeaderColumnWidth) - 37 + LeaderColumnWidth;
         PlayerGlow.Aligned = false;
     }
 
@@ -229,8 +232,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 check.Visible = true;
                 check.ToolTipText.Clear();
                 int race = Races[checkIndex];
-                Race? fRacesRace = UI.Engine.StrategicMap.Races.GetRace(race);
-                string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[fRacesRace.RaceIndex]);
+                Race? shownRace = UI.Engine.StrategicMap.Races.GetRace(race);
+                string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[shownRace.RaceIndex]);
                 _ = check.ToolTipText.Add(raceNamesPlural);
             }
             else
@@ -265,12 +268,12 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         SelectedIndex = -1;
         RelationPanel.Aligned = false;
         MainWindow.IsDrawn = false;
-        PlayerGlow.Alignment.TopOffset = 10;
+        PlayerGlow.Alignment.TopOffset = LeaderRowTop;
         for (int i = 0; i < RowSlotCount; i++)
         {
             CheckBox check = SlotCheckBoxes[i];
             check.Checked = false;
-            check.Alignment.TopOffset = 10;
+            check.Alignment.TopOffset = LeaderRowTop;
         }
 
         for (int i = RowSlotCount; i < SlotCheckBoxes.Count; i++)
@@ -352,8 +355,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         string name = UI.Engine.StrategicMap.Players[player].GetName();
         PlayerNameLabel.Text = name;
         OfTheLabel.Text = UI.PlayerInfoWindow.OfTheLabel.Text;
-        Player? playerLocal = UI.Engine.StrategicMap.Players[player];
-        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[playerLocal.RequiredRace]);
+        Player? shownPlayer = UI.Engine.StrategicMap.Players[player];
+        string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[shownPlayer.RequiredRace]);
         PlayerRaceLabel.Text = raceNamesPlural;
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
         Player? playerPlayerType = getPlayersStrategicMap.Players[player];
@@ -409,12 +412,12 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                         StrategicMap strategicMap = UI.Engine.StrategicMap;
                         if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null)
                         {
-                            PlayerId playerLocal = Players[playerSlot];
-                            if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(playerLocal) is not null)
+                            PlayerId slotPlayer = Players[playerSlot];
+                            if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(slotPlayer) is not null)
                             {
-                                if (strategicMap.Players[SelectedPlayer].GetFirstDaySeen(playerLocal) is not null)
+                                if (strategicMap.Players[SelectedPlayer].GetFirstDaySeen(slotPlayer) is not null)
                                 {
-                                    DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: playerLocal);
+                                    DiplomaticRelation diplomaticRelation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: slotPlayer);
                                     _ = image.ToolTipText.Add(UI.Engine.TranslateResourceString(GameTables.DiplomaticRelationTexts[(int)diplomaticRelation]));
                                 }
                             }

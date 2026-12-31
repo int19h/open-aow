@@ -142,6 +142,10 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
         }
     }
 
+    // The opening of the frame for the face, in the window.
+    private const int FaceLeft = 188;
+    private const int FaceTop = 40;
+
     // AoWNewTurnDialog.pas:116
     public void FaceFramePreDraw(LockedSurface surface)
     {
@@ -152,7 +156,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
             StrategicMap strategicMap = UI.Engine.StrategicMap;
             if (strategicMap.Players[combatMap.SeatedPlayer].Leader is not null)
             {
-                faceRectangle = new Rect(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
+                faceRectangle = new Rect(Window.WinLeft + FaceLeft, Window.WinTop + FaceTop, Window.WinLeft + FaceLeft + UIGraphics.FaceWidth, Window.WinTop + FaceTop + UIGraphics.FaceHeight);
                 // The test above read the leader.
                 strategicMap.Players[combatMap.SeatedPlayer].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
             }
@@ -163,7 +167,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
             // The window is open only while it holds its event.
             if (engineStrategicMap.Players[NewTurn.TurnPlayer].Leader is not null)
             {
-                faceRectangle = new Rect(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
+                faceRectangle = new Rect(Window.WinLeft + FaceLeft, Window.WinTop + FaceTop, Window.WinLeft + FaceLeft + UIGraphics.FaceWidth, Window.WinTop + FaceTop + UIGraphics.FaceHeight);
                 // The test above read the leader.
                 engineStrategicMap.Players[NewTurn.TurnPlayer].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
             }

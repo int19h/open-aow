@@ -23,12 +23,12 @@ public sealed class ArnoLine : Control
         if (_imageTop is not null && _imageMiddle is not null && _imageBottom is not null)
         {
             _lineLibrary.Clear();
-            LibraryImage copy = _imageTop.Copy();
-            _lineLibrary.Add(copy);
-            LibraryImage fImageMiddleCopy = _imageMiddle.Copy();
-            _lineLibrary.Add(fImageMiddleCopy);
-            LibraryImage fImageBottomCopy = _imageBottom.Copy();
-            _lineLibrary.Add(fImageBottomCopy);
+            LibraryImage topCopy = _imageTop.Copy();
+            _lineLibrary.Add(topCopy);
+            LibraryImage middleCopy = _imageMiddle.Copy();
+            _lineLibrary.Add(middleCopy);
+            LibraryImage bottomCopy = _imageBottom.Copy();
+            _lineLibrary.Add(bottomCopy);
             Valid = true;
         }
 
@@ -77,41 +77,41 @@ public sealed class ArnoLine : Control
     }
 
     // AoWArnoLine.pas:66
-    public void SetITop(LibraryImage? value)
+    public void SetImageTop(LibraryImage? image)
     {
-        if (value != _imageTop)
+        if (image != _imageTop)
         {
-            _imageTop = value;
+            _imageTop = image;
             Valid = false;
         }
     }
 
     // AoWArnoLine.pas:75
-    public void SetIMiddle(LibraryImage? value)
+    public void SetImageMiddle(LibraryImage? image)
     {
-        if (value != _imageMiddle)
+        if (image != _imageMiddle)
         {
-            _imageMiddle = value;
+            _imageMiddle = image;
             Valid = false;
         }
     }
 
     // AoWArnoLine.pas:84
-    public void SetIBottom(LibraryImage? value)
+    public void SetImageBottom(LibraryImage? image)
     {
-        if (value != _imageBottom)
+        if (image != _imageBottom)
         {
-            _imageBottom = value;
+            _imageBottom = image;
             Valid = false;
         }
     }
 
     [Published]
-    public LibraryImage? ImageTop { get => _imageTop; set => SetITop(value); }
+    public LibraryImage? ImageTop { get => _imageTop; set => SetImageTop(value); }
 
     [Published]
-    public LibraryImage? ImageMiddle { get => _imageMiddle; set => SetIMiddle(value); }
+    public LibraryImage? ImageMiddle { get => _imageMiddle; set => SetImageMiddle(value); }
 
     [Published]
-    public LibraryImage? ImageBottom { get => _imageBottom; set => SetIBottom(value); }
+    public LibraryImage? ImageBottom { get => _imageBottom; set => SetImageBottom(value); }
 }
