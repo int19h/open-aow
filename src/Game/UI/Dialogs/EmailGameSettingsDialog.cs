@@ -14,6 +14,9 @@ namespace Aow.Game.UI.Dialogs;
 // editable email address list. setup control
 public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
 {
+    /// <summary>The player rows the settings list shows at once.</summary>
+    private const int VisiblePlayerRowCount = 6;
+
     // InitializeComponent sets every layout member before the module runs.
     public Window Window { get; private set; } = null!;
     public Edit LocalEmailAddressEdit { get; private set; } = null!;
@@ -70,7 +73,7 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
                 }
 
                 _setupControl.Settings.EmailGameName = EmailGameNameEdit.Text;
-                GameHost.DeferredSetupAction = 1;
+                GameHost.DeferredSetupAction = DeferredSetupAction.PlayerSetupDone;
                 Window.Visible = false;
             }
         }
@@ -115,9 +118,9 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWEmailGameSettingsDlg.pas:167
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }
@@ -147,7 +150,7 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
         PlayerScrollBar.Min = 0;
         int count = EmailAddresses.Count;
         PlayerScrollBar.Max = count - 1;
-        PlayerScrollBar.NumberVisible = 6;
+        PlayerScrollBar.NumberVisible = VisiblePlayerRowCount;
         PlayerPanel.IsDrawn = false;
         UpdatePlayer(PlayerScrollBar.Position, nameLabel: PlayerLabel1, emailEdit: EmailAddressEdit1);
         UpdatePlayer(PlayerScrollBar.Position + 1, nameLabel: PlayerLabel2, emailEdit: EmailAddressEdit2);
@@ -182,7 +185,7 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
         SetupControl setupControl = _setupControl;
         for (int i = 0, last = setupControl.Settings.Count - 1; i <= last; i++)
         {
-            if (setupControl.Settings[i].Behavior.PlayerType == 0)
+            if (setupControl.Settings[i].Behavior.PlayerType == (byte)PlayerType.Human)
             {
                 PlayerSetupSettings? setting = setupControl.Settings[i];
                 string localEmailAddress = UI.Engine.Registry.ReadLocalEmailAddress();

@@ -35,7 +35,15 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
 
     private DisjunctionSpellCaster? CasterOrNull => Caster;
 
-    private int _sortOrder;
+    private enum EnchantmentColumnSort : byte
+    {
+        EnchantmentAscending = 0,
+        EnchantmentDescending = 1,
+        OwnerAscending = 2,
+        OwnerDescending = 3,
+    }
+
+    private EnchantmentColumnSort _sortOrder;
 
     private MapCoordinate Location { get; set; }
 
@@ -81,16 +89,16 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     {
         switch (_sortOrder)
         {
-            case 0:
+            case EnchantmentColumnSort.EnchantmentAscending:
                 EnchantmentList.Items.SortStringsAscending(linkedStrings: [OwnerList.Items]);
                 break;
-            case 1:
+            case EnchantmentColumnSort.EnchantmentDescending:
                 EnchantmentList.Items.SortStringsDescending(linkedStrings: [OwnerList.Items]);
                 break;
-            case 2:
+            case EnchantmentColumnSort.OwnerAscending:
                 OwnerList.Items.SortStringsAscending(linkedStrings: [EnchantmentList.Items]);
                 break;
-            case 3:
+            case EnchantmentColumnSort.OwnerDescending:
                 OwnerList.Items.SortStringsDescending(linkedStrings: [EnchantmentList.Items]);
                 break;
             default:
@@ -159,7 +167,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         Caster = caster;
         UpdateEnchantments();
         SelectEnchantment(0);
-        UI.General.Manager.OverlayPriority = 49;
+        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         Window.HasSubject = () => CasterOrNull is null || Caster.Valid();
         Window.Visible = true;
     }
@@ -212,8 +220,10 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:120
     public void SortEnchantmentClick()
     {
-        UI.General.PlayButtonSound(0);
-        _sortOrder = _sortOrder == 0 ? 1 : 0;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _sortOrder = _sortOrder == EnchantmentColumnSort.EnchantmentAscending
+            ? EnchantmentColumnSort.EnchantmentDescending
+            : EnchantmentColumnSort.EnchantmentAscending;
 
         SortEnchantments();
         KeepHeldEnchantment(intoView: true);
@@ -222,8 +232,10 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:128
     public void SortClick()
     {
-        UI.General.PlayButtonSound(0);
-        _sortOrder = _sortOrder == 2 ? 3 : 2;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _sortOrder = _sortOrder == EnchantmentColumnSort.OwnerAscending
+            ? EnchantmentColumnSort.OwnerDescending
+            : EnchantmentColumnSort.OwnerAscending;
 
         SortEnchantments();
         KeepHeldEnchantment(intoView: true);
@@ -270,9 +282,9 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     public void DlgHide() => ClearCaster();
 
     // AoWDisjunctionDlg.pas:142
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }
@@ -308,7 +320,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
     // AoWDisjunctionDlg.pas:170
     public void MapViewUpdate()
     {
-        UI.General.Manager.OverlayPriority = 49;
+        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         MapView.IsDrawn = MapView.IsDrawn && (UI.Engine.StrategicMap.Frame & 1) != 0;
     }
 }

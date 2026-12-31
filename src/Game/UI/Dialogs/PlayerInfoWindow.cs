@@ -47,7 +47,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
             UI.PlayerInfoWindow.TurnLabel.Text = $"{day} {toStringStrategicMap.Day.ToString(CultureInfo.InvariantCulture)}";
             int raceIndex = toStringStrategicMap.Players[toStringStrategicMap.SeatedPlayer].PlayerRace ?? RaceNumber.Independents;
 
-            UI.PlayerInfoWindow.RaceShield.CurrentImage = raceIndex + 13;
+            UI.PlayerInfoWindow.RaceShield.CurrentImage = raceIndex + UIGraphics.RaceShieldPictureBase;
             UI.PlayerInfoWindow.MainWindow.Visible = true;
         }
     }
@@ -69,7 +69,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     // AoWPInfoWin.pas:67
     public void MinClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 
@@ -148,7 +148,7 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
     // AoWPInfoWin.pas:116
     public void CenterButtonClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players[strategicMap.SeatedPlayer].Leader is not null)
         {

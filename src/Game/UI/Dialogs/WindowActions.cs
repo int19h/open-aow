@@ -9,7 +9,7 @@ public static class WindowActions
 {
     internal static void RestoreWindowLayout(General controller)
     {
-        Rect scannerRectangle = controller.UI.Engine.Registry.ReadRectangle(6);
+        Rect scannerRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.Scanner);
         Window scanner = controller.UI.ScannerWindow.MainWindow;
         if (scannerRectangle.Right != 0)
         {
@@ -26,7 +26,7 @@ public static class WindowActions
             scanner.WinHeight = scanner.MinHeight;
         }
 
-        Rect playerInfoRectangle = controller.UI.Engine.Registry.ReadRectangle(0);
+        Rect playerInfoRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.PlayerInfo);
         Window playerInfo = controller.UI.PlayerInfoWindow.MainWindow;
         if (playerInfoRectangle.Right != 0)
         {
@@ -43,7 +43,7 @@ public static class WindowActions
             playerInfo.WinHeight = playerInfo.MinHeight;
         }
 
-        Rect unitRectangle = controller.UI.Engine.Registry.ReadRectangle(2);
+        Rect unitRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.Unit);
         Window unitWindow = controller.UI.UnitWindow.MainWindow;
         if (unitRectangle.Right != 0)
         {
@@ -66,9 +66,9 @@ public static class WindowActions
             unitWindow.WinHeight = unitWindow.MinHeight;
         }
 
-        _ = controller.UI.Engine.Registry.ReadRectangle(3);
-        _ = controller.UI.Engine.Registry.ReadRectangle(4);
-        Rect realmRectangle = controller.UI.Engine.Registry.ReadRectangle(5);
+        _ = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.Unapplied);
+        _ = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.UnappliedNext);
+        Rect realmRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.Realm);
         Window realm = controller.UI.RealmWindow.Window;
         if (realmRectangle.Right != 0)
         {
@@ -94,7 +94,7 @@ public static class WindowActions
             realm.WinHeight = realm.MinHeight;
         }
 
-        Rect magicRectangle = controller.UI.Engine.Registry.ReadRectangle(13);
+        Rect magicRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.Magic);
         Window magic = controller.UI.MagicWindow.Window;
         if (magicRectangle.Right != 0)
         {
@@ -120,7 +120,7 @@ public static class WindowActions
             magic.WinHeight = magic.MinHeight;
         }
 
-        Rect controlsRectangle = controller.UI.Engine.Registry.ReadRectangle(1);
+        Rect controlsRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.Control);
         Window controls = controller.UI.ControlWindow.MainWindow;
         if (controlsRectangle.Right != 0)
         {
@@ -137,7 +137,7 @@ public static class WindowActions
             controls.WinHeight = controls.MinHeight;
         }
 
-        Rect infoRectangle = controller.UI.Engine.Registry.ReadRectangle(7);
+        Rect infoRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.Info);
         Window info = controller.UI.InfoWindow.MainWindow;
         if (infoRectangle.Right != 0)
         {
@@ -154,7 +154,7 @@ public static class WindowActions
             info.WinHeight = info.MinHeight;
         }
 
-        Rect chatRectangle = controller.UI.Engine.Registry.ReadRectangle(8);
+        Rect chatRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.Chat);
         Window chat = controller.UI.ChatWindow.MainWindow;
         if (chatRectangle.Right != 0)
         {
@@ -178,7 +178,7 @@ public static class WindowActions
             chat.WinHeight = chat.MinHeight;
         }
 
-        Rect combatScannerRectangle = controller.UI.Engine.Registry.ReadRectangle(12);
+        Rect combatScannerRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.CombatScanner);
         Window tacticalBattleScanner = controller.UI.CombatScanner.CombatScannerWindow;
         if (combatScannerRectangle.Right != 0)
         {
@@ -195,7 +195,7 @@ public static class WindowActions
             tacticalBattleScanner.WinHeight = tacticalBattleScanner.MinHeight;
         }
 
-        Rect combatUnitRectangle = controller.UI.Engine.Registry.ReadRectangle(10);
+        Rect combatUnitRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.CombatUnit);
         Window tacticalBattleUnit = controller.UI.CombatUnitInfo.MainWindow;
         if (combatUnitRectangle.Right != 0)
         {
@@ -212,7 +212,7 @@ public static class WindowActions
             tacticalBattleUnit.WinHeight = tacticalBattleUnit.MinHeight;
         }
 
-        Rect mapViewRectangle = controller.UI.Engine.Registry.ReadRectangle(11);
+        Rect mapViewRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.BattleMap);
         if (mapViewRectangle.Right != 0)
         {
             controller.UI.MapWindow.MapRectangle = mapViewRectangle;
@@ -227,7 +227,7 @@ public static class WindowActions
             controller.UI.MapWindow.MapRectangle = rectangle;
         }
 
-        Rect mapWindowRectangle = controller.UI.Engine.Registry.ReadRectangle(9);
+        Rect mapWindowRectangle = controller.UI.Engine.Registry.ReadRectangle((int)WindowLayoutSlot.WorldMap);
         Window map = controller.UI.MapWindow.MainWindow;
         if (mapWindowRectangle.Right != 0)
         {

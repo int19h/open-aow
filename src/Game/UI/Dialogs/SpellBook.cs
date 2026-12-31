@@ -429,14 +429,14 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     string castingCost = UI.Engine.TranslateResourceString(GameText.CastingCostText);
                     string mana = UI.Engine.TranslateResourceString(GameText.ManaText);
                     ResearchCostLabel.Text = $"{castingCost}: {castingMana.ToString(CultureInfo.InvariantCulture)} {mana}";
-                    if (control.GetResearchTurnsLeft() < 999)
+                    if (control.GetResearchTurnsLeft() < PlayerMagicControl.UnavailableResearchTurns)
                     {
                         string formatTurnsLeftString = DurationText.FormatTurnsLeftString(UI.Engine, turns: control.GetResearchTurnsLeft());
                         ResearchStatusLabel.Text = formatTurnsLeftString;
                     }
                     else
                     {
-                        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [(byte)63]);
+                        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
                         ResearchStatusLabel.Text = format;
                     }
 
@@ -632,14 +632,14 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     StrategicMap strategicMap = UI.Engine.StrategicMap;
                     PlayerMagicControl control = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl;
                     turns = control.ResearchTurns(control.GetNetPowerToResearch(), points: spell.ResearchCost);
-                    if (turns < 999)
+                    if (turns < PlayerMagicControl.UnavailableResearchTurns)
                     {
                         string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_turnsFormat), arguments: [turns.ToString(CultureInfo.InvariantCulture)]);
                         cost.Text = $"{cost.Text} {format}";
                     }
                     else
                     {
-                        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [(byte)63]);
+                        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
                         cost.Text = $"{cost.Text} {format}";
                     }
                 }
@@ -926,7 +926,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             _ = UI.General.CombatUnit.SelectAbility(-1);
         }
 
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Book.Visible = false;
     }
 
@@ -957,12 +957,12 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         if (index >= 0 && index < _spells.Count)
         {
             // The test above keeps the index below the count.
-            if (_spells[index]!.CastImages.ItemOrNull(10) is not null)
+            if (_spells[index]!.CastImages.ItemOrNull(UIGraphics.SpellCastIcon) is not null)
             {
                 Image image = sender;
                 int x = image.Window.AbsoluteLeft;
                 int y = image.Window.AbsoluteTop;
-                _ = _spells[index]!.CastImages.Show(10, image.WinLeft + x, image.WinTop + y, frame: 0, lockedSurface);
+                _ = _spells[index]!.CastImages.Show(UIGraphics.SpellCastIcon, image.WinLeft + x, image.WinTop + y, frame: 0, lockedSurface);
             }
         }
     }
@@ -1042,7 +1042,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:295
     public void CastingBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (ValidateHero())
         {
             switch (Mode)
@@ -1066,7 +1066,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:309
     public void CancelCastingBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (ValidateHero())
         {
             _ = Hero.CancelCasting();
@@ -1098,7 +1098,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         if (spell is not null)
         {
             int x = sender.Window.AbsoluteLeft;
-            _ = spell.CastImages.Show(10, sender.WinLeft + x, sender.Window.AbsoluteTop + sender.WinTop, frame: 0, lockedSurface);
+            _ = spell.CastImages.Show(UIGraphics.SpellCastIcon, sender.WinLeft + x, sender.Window.AbsoluteTop + sender.WinTop, frame: 0, lockedSurface);
         }
     }
 
@@ -1113,7 +1113,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 if (spell is not null)
                 {
                     int x = sender.Window.AbsoluteLeft;
-                    _ = spell.CastImages.Show(10, sender.WinLeft + x, sender.Window.AbsoluteTop + sender.WinTop, frame: 0, lockedSurface);
+                    _ = spell.CastImages.Show(UIGraphics.SpellCastIcon, sender.WinLeft + x, sender.Window.AbsoluteTop + sender.WinTop, frame: 0, lockedSurface);
                 }
             }
         }
@@ -1122,7 +1122,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:352
     public void CancelResearchBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (ValidateHero())
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -1139,7 +1139,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     }
 
     // AoWSpellBook.pas:363
-    public void Sel1Click() => UI.General.PlayButtonSound(0);
+    public void Sel1Click() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWSpellBook.pas:366
     public void DlgHide() => FinishDialog();
@@ -1157,9 +1157,9 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     }
 
     // AoWSpellBook.pas:375
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             if (UI.Engine.StrategicMap.CombatMap is not null && UI.General.CombatUnit is not null)
             {
@@ -1173,7 +1173,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:385. The host surfaces reside in system memory.
     public void ShowBook()
     {
-        UI.General.Manager.OverlayPriority = 49;
+        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         Book.Visible = true;
     }
 

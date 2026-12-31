@@ -415,7 +415,7 @@ public sealed class FileDialogPreviewErrorTests
         run.List("gone2.oasg");
         run.Dialog.FileLBChange(run.Dialog.FileList);
         File.Delete(Path.Combine(run.User, "Save", "gone2.oasg"));
-        run.Dialog.Mode = 2;
+        run.Dialog.Mode = FileDialogMode.SelectMap;
         int shownMode2 = run.Shown.Count;
         run.Dialog.OpenbutClick();
         Assert.True(run.Shown.Count > shownMode2);
@@ -438,7 +438,7 @@ public sealed class FileDialogPreviewErrorTests
         OpenTypedName(run, name: "ab:c", expected: "no such file");
         OpenTypedName(run, name: $"{letter}:\\x.asg", expected: "no such file");
         OpenTypedName(run, name: "a?b", expected: OperatingSystem.IsWindows() ? "no such file" : "cannot be read");
-        run.Dialog.Mode = 2;
+        run.Dialog.Mode = FileDialogMode.SelectMap;
         run.Dialog.FileNameEdit.Text = "ab:c";
         int shown = run.Shown.Count;
         run.Dialog.OpenbutClick();
@@ -651,7 +651,7 @@ public sealed class FileDialogPreviewErrorTests
         SetMember(run.Dialog, nameof(FileDialogWindow.DriveComboBox), new ComboBox(run.Owner));
         run.Dialog.Directory = RtlHost.Files.CurrentDirectory;
         run.Dialog.LastFileName = "bad\u0000.asg";
-        run.Dialog.Mode = 1;
+        run.Dialog.Mode = FileDialogMode.Save;
         int shown = run.Shown.Count;
         Exception? error = Record.Exception(run.Dialog.FileDialogShow);
         Assert.Null(error);
@@ -824,7 +824,7 @@ public sealed class FileDialogPreviewErrorTests
 
     private static void SaveTypedName(DialogRun run, string name, bool saveEvent)
     {
-        run.Dialog.Mode = 1;
+        run.Dialog.Mode = FileDialogMode.Save;
         run.Dialog.LastFileName = "kept.asg";
         run.Dialog.Directory = "kept\\";
         run.Dialog.Window.Visible = true;
@@ -859,7 +859,7 @@ public sealed class FileDialogPreviewErrorTests
     {
         StrategicMap map = EngineFixture.Engine.StrategicMap!;
         WorldMapCampaign campaign = EngineFixture.Engine.Campaign!;
-        run.Dialog.Mode = 0;
+        run.Dialog.Mode = FileDialogMode.Load;
         run.Dialog.SaveFileNameEdit.Text = name;
         int shown = run.Shown.Count;
         run.Dialog.OpenbutClick();
@@ -1011,7 +1011,7 @@ public sealed class FileDialogPreviewErrorTests
         run.InstallScenarioPick();
         run.Write("bad.asg", contents: "{ \"x\": 1 }\n");
         run.List("bad.asg");
-        run.Dialog.Mode = 2;
+        run.Dialog.Mode = FileDialogMode.SelectMap;
         run.Dialog.FileNameEdit.Text = "bad.asg";
         bool visibleAtMessage = false;
         run.ReplaceMessages(text => visibleAtMessage = run.Dialog.Window.Visible);
@@ -1234,7 +1234,7 @@ public sealed class FileDialogPreviewErrorTests
             run.Dialog.FileNameEdit.WinHeight = 14;
             run.Write("bad.oacg", contents: "{ \"x\": 1 }\n");
             run.List("bad.oacg");
-            run.Dialog.Mode = 2;
+            run.Dialog.Mode = FileDialogMode.SelectMap;
             run.Dialog.FileLBChange(run.Dialog.FileList);
             AssertReadableRows(font, rows: run.Dialog.InlineRows(scenario: true), fileName: "bad.oacg");
             WriteInlineFrame(font, rows: run.Dialog.InlineRows(scenario: true), fileName: "inline-error-new.png", top: 294 + 14);
@@ -1286,7 +1286,7 @@ public sealed class FileDialogPreviewErrorTests
 
     private static void AssertInline(DialogRun run, string fileName, string code)
     {
-        bool scenario = run.Dialog.Mode == 2;
+        bool scenario = run.Dialog.Mode == FileDialogMode.SelectMap;
         string[] rows = run.Dialog.InlineRows(scenario);
         string text = run.Dialog.InlineText(scenario);
         Assert.NotEmpty(rows);
@@ -1297,7 +1297,7 @@ public sealed class FileDialogPreviewErrorTests
         Assert.False(scenario ? run.Dialog.ScenarioPlayersLabel.Visible : run.Dialog.SavedPlayersLabel.Visible);
     }
 
-    private static string Inline(DialogRun run) => run.Dialog.InlineText(scenario: run.Dialog.Mode == 2);
+    private static string Inline(DialogRun run) => run.Dialog.InlineText(scenario: run.Dialog.Mode == FileDialogMode.SelectMap);
 
     [Fact]
     public void ANullRetrieveThroughLoadCampaignKeepsTheInstalledCampaign()
@@ -1481,7 +1481,7 @@ public sealed class FileDialogPreviewErrorTests
 
         run.Write("bad.oacg", contents: "{ \"x\": 1 }\n");
         run.List("bad.oacg");
-        run.Dialog.Mode = 2;
+        run.Dialog.Mode = FileDialogMode.SelectMap;
         run.Dialog.FileLBChange(run.Dialog.FileList);
         Assert.False(run.Dialog.ScenarioPlayersLabel.Visible);
         Assert.False(run.Dialog.ScenarioSizeLabel.Visible);
@@ -1535,7 +1535,7 @@ public sealed class FileDialogPreviewErrorTests
             SetupControl control = run.Ui.SetupEvents.SetupControl;
             control.Settings.HostRemoteId = 4;
             Assert.False(control.IsHost);
-            run.Dialog.Mode = 2;
+            run.Dialog.Mode = FileDialogMode.SelectMap;
             run.Dialog.FileNameEdit.Text = "drop.oasg";
             int shownBefore = run.Shown.Count;
             run.Dialog.OpenbutClick();
@@ -1561,7 +1561,7 @@ public sealed class FileDialogPreviewErrorTests
         {
             previousStartup = PointStartupAtTheSaveParent();
             EngineFixture.Engine.FailPreviewRead = _ => throw new IOException("preview stopped");
-            run.Dialog.Mode = 2;
+            run.Dialog.Mode = FileDialogMode.SelectMap;
             run.Dialog.FileNameEdit.Text = "drop.oasg";
             int shownBefore = run.Shown.Count;
             run.Dialog.OpenbutClick();
@@ -1596,7 +1596,7 @@ public sealed class FileDialogPreviewErrorTests
             RtlHost.Files = new SecondOpenFails(previousFiles, name: "crc.oasg", failAfter: 1);
             SetupControl control = run.Ui.SetupEvents.SetupControl;
             Assert.True(control.IsHost);
-            run.Dialog.Mode = 2;
+            run.Dialog.Mode = FileDialogMode.SelectMap;
             run.Dialog.FileNameEdit.Text = "crc.oasg";
             int shownBefore = run.Shown.Count;
             run.Dialog.OpenbutClick();
@@ -1635,7 +1635,7 @@ public sealed class FileDialogPreviewErrorTests
             }
             else
             {
-                run.Dialog.Mode = 2;
+                run.Dialog.Mode = FileDialogMode.SelectMap;
                 run.Dialog.FileNameEdit.Text = "set.oasg";
                 error = Record.Exception(run.Dialog.OpenbutClick);
             }
@@ -1877,7 +1877,7 @@ public sealed class FileDialogPreviewErrorTests
             Assert.Same(campaign, EngineFixture.Engine.Campaign);
             Assert.Same(map, EngineFixture.Engine.StrategicMap);
             Assert.Same(map, EngineFixture.Engine.HexSpriteMap);
-            Assert.Equal(0, dialog.Stage);
+            Assert.Equal(CampaignJoinStage.Introduction, dialog.Stage);
         }
         finally
         {
@@ -1929,7 +1929,7 @@ public sealed class FileDialogPreviewErrorTests
             Assert.True(run.Shown.Count > shownBefore, userMessage: shown);
             Assert.Contains("nohuman.ohsm", shown, comparisonType: StringComparison.OrdinalIgnoreCase);
             Assert.Contains("no human player", shown, comparisonType: StringComparison.OrdinalIgnoreCase);
-            Assert.Equal(0, dialog.Stage);
+            Assert.Equal(CampaignJoinStage.Introduction, dialog.Stage);
             Assert.Equal("", dialog.Leader.HeroName);
             Assert.Equal(1, previewDisposals);
         }
@@ -1988,7 +1988,7 @@ public sealed class FileDialogPreviewErrorTests
                 Assert.True(shown.Contains(scenarioFile, comparisonType: StringComparison.OrdinalIgnoreCase), userMessage: shown);
                 Assert.Same(map, EngineFixture.Engine.StrategicMap);
                 Assert.Same(map, EngineFixture.Engine.HexSpriteMap);
-                Assert.Equal(0, dialog.Stage);
+                Assert.Equal(CampaignJoinStage.Introduction, dialog.Stage);
             }
             finally
             {
@@ -2719,7 +2719,7 @@ public sealed class FileDialogPreviewErrorTests
                 Dialog.Directories = [];
                 Dialog.Files = [];
                 Dialog.Drives = [];
-                Dialog.Mode = 0;
+                Dialog.Mode = FileDialogMode.Load;
                 Dialog.FileList = new ListBox<FileTime>(Owner);
                 Dialog.SaveList = new ListBox<FileTime>(Owner);
                 Dialog.DateList = new ListBox<FileTime>(Owner);

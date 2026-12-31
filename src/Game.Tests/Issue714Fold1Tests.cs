@@ -68,7 +68,7 @@ public sealed class Issue714Fold1Tests
         game.FileDialog.OpenbutClick();
 
         Assert.True(
-            closed && GameHost.DeferredSetupAction == 0,
+            closed && GameHost.DeferredSetupAction == DeferredSetupAction.None,
             userMessage: $"closed={closed} deferred={GameHost.DeferredSetupAction} last={game.FileDialog.LastFileName} day={game.Engine.StrategicMap?.Day}");
         Assert.True(File.Exists(Path.Combine(game.SaveDirectory, "other.oasg")));
         Assert.Equal(expected: 4, actual: game.Engine.StrategicMap?.Day);
@@ -85,7 +85,7 @@ public sealed class Issue714Fold1Tests
         game.FileDialog.SaveFileNameEdit.Text = "kept";
         game.FileDialog.OpenbutClick();
 
-        Assert.Equal(expected: 2, actual: GameHost.DeferredSetupAction);
+        Assert.Equal(expected: DeferredSetupAction.OpenSelectedGame, actual: GameHost.DeferredSetupAction);
         Assert.True(EmailFileExists(game, name: "kept.asg"), userMessage: "the e-mail save was not written");
         game.OpenDeferredGame();
 
@@ -176,7 +176,7 @@ public sealed class Issue714Fold1WindowTests
         map.SetModified();
         Assert.True(RtlHost.Files.SetCurrentDirectory(saveDirectory));
         FileDialogWindow dialog = form.UI.FileDialogWindow;
-        dialog.Mode = 0;
+        dialog.Mode = FileDialogMode.Load;
         dialog.SaveFileNameEdit.Text = "chosen.oasg";
         dialog.OpenbutClick();
 
@@ -191,7 +191,7 @@ public sealed class Issue714Fold1WindowTests
         dialog.OpenbutClick();
 
         Assert.True(
-            form.IsClosed && GameHost.DeferredSetupAction == 0 && map.MapName == "CHANGED",
+            form.IsClosed && GameHost.DeferredSetupAction == DeferredSetupAction.None && map.MapName == "CHANGED",
             userMessage: $"closed={form.IsClosed} deferred={GameHost.DeferredSetupAction} name={form.UI.Engine.StrategicMapOrNull?.MapName} saved={savedName} last={dialog.LastFileName}");
         Assert.True(File.Exists(Path.Combine(saveDirectory, "other.oasg")));
     }

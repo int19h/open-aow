@@ -17,6 +17,9 @@ public sealed class SongPlayer
     private SongStatus? _backup;
     private int _pauseCount;
 
+    // Sound.pas:952. Play fades the current song out by this amount and fades the next one in by none.
+    internal const int PlayFadeOut = 2;
+
     // Sound.pas:875
     internal void SongsChanged(object sender)
     {
@@ -86,7 +89,7 @@ public sealed class SongPlayer
     public bool Play(int index, int fadeOut, int fadeIn) => PlayRound(index, fadeOut: fadeOut, fadeIn: fadeIn);
 
     // Sound.pas:947
-    public bool Play(int index) => PlayRound(index, fadeOut: 2, fadeIn: 0);
+    public bool Play(int index) => PlayRound(index, fadeOut: PlayFadeOut, fadeIn: 0);
 
     // deviations.md section 114. Each list entry gets one attempt before a failed round stops.
     private bool PlayRound(int index, int fadeOut, int fadeIn)

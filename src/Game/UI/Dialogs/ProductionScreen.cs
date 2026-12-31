@@ -444,7 +444,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {name2}");
         }
 
-        for (int i = Place.ProductionControl.Queue.Count; i <= 4; i++)
+        for (int i = Place.ProductionControl.Queue.Count; i < UIGraphics.MinimumShownQueueLines; i++)
         {
             string emptyQueue = UI.Engine.TranslateResourceString(GameText.EmptyQueueText);
             _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {emptyQueue}");
@@ -587,14 +587,14 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             _viewY = 800;
         }
 
-        UI.General.Manager.OverlayPriority = 49;
+        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         Window.Visible = true;
     }
 
     // AoWProdScreen.pas:231
     public void ActivityChange(CheckBox sender, int slot)
     {
-        UI.General.PlayButtonSound(1);
+        UI.General.PlayButtonSound(ButtonSound.Check);
         if (sender.Checked)
         {
             ResetChecks();
@@ -630,16 +630,16 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                     info.Looped = false;
                     if (!Place.ProductionControl.UnitProductions[slot].Researched)
                     {
-                        ImageDraw.Required(UI.Graphics.CityWindow, index: 5).Show(r.Left + 2, r.Top + 2, lockedSurface);
+                        ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
                         info.Direction = 5;
                         _ = u.Show(r.Left - 4, r.Top, lockedSurface, info);
 
-                        BlendTable lookupTable = GraphicsState.AlphaBlendTable.GetLookupTables(45);
-                        ImageDraw.Required(UI.Graphics.CityWindow, index: 5).ShowBlended(r.Left + 2, r.Top + 2, lockedSurface, table: lookupTable);
+                        BlendTable lookupTable = GraphicsState.AlphaBlendTable.GetLookupTables(UIGraphics.UnresearchedProductionOpacity);
+                        ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).ShowBlended(r.Left + 2, r.Top + 2, lockedSurface, table: lookupTable);
                     }
                     else
                     {
-                        ImageDraw.Required(UI.Graphics.CityWindow, index: 4).Show(r.Left + 2, r.Top + 2, lockedSurface);
+                        ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotPicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
                         _ = u.Show(r.Left - 4, r.Top, lockedSurface, info);
                     }
 
@@ -647,7 +647,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    ImageDraw.Required(UI.Graphics.CityWindow, index: 62).Show(r.Left + 2, r.Top + 2, lockedSurface);
+                    ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.EmptyProductionPicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
                 }
 
                 break;
@@ -659,7 +659,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    ImageDraw.Required(UI.Graphics.CityWindow, index: 62).Show(r.Left + 2, r.Top + 2, lockedSurface);
+                    ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.EmptyProductionPicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
                 }
 
                 break;
@@ -790,7 +790,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     // AoWProdScreen.pas:383
     public void MainBtn3Click()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (_mode == 0)
         {
             Window.Visible = false;
@@ -946,27 +946,28 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     }
 
     // AoWProdScreen.pas:510
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
         switch (key)
         {
-            case 37:
+            case VirtualKey.Left:
                 _viewX -= 16;
                 MapView.IsDrawn = false;
                 break;
-            case 39:
+            case VirtualKey.Right:
                 _viewX += 16;
                 MapView.IsDrawn = false;
                 break;
-            case 38:
+            case VirtualKey.Up:
                 _viewY -= 16;
                 MapView.IsDrawn = false;
                 break;
-            case 40:
+            case VirtualKey.Down:
                 _viewY += 16;
                 MapView.IsDrawn = false;
                 break;
-            case 27:
+            case VirtualKey.Escape:
                 Window.Visible = false;
                 break;
             default:

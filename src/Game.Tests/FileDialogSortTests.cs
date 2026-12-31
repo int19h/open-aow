@@ -112,7 +112,7 @@ public sealed class FileDialogSortTests
         WithDialog((dialog, _) =>
         {
             EngineFixture.Engine.Registry.WriteFileDialogSortByDate(true);
-            dialog.Mode = 2;
+            dialog.Mode = FileDialogMode.SelectMap;
             dialog.FileNameEdit.Text = "valley.map";
             dialog.SaveFileNameEdit.Text = "stale.asg";
             Assert.True(RtlHost.Files.SetCurrentDirectory("one"));
@@ -204,7 +204,7 @@ public sealed class FileDialogSortTests
     {
         UIContext ui = new(EngineFixture.Engine);
         FileDialogWindow dialog = ui.Add(new FileDialogWindow(ui));
-        dialog.Mode = 0;
+        dialog.Mode = FileDialogMode.Load;
         // The controls stand alone, without an owner.
         dialog.FileList = new ListBox<FileTime>(null!);
         dialog.SaveList = new ListBox<FileTime>(null!);

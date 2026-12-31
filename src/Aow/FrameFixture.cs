@@ -340,7 +340,7 @@ internal sealed class FrameFixture
                         {
                             for (int i = 0; i < click.Repeat; i++)
                             {
-                                form.KeyDown((ushort)keyDown, shift: default);
+                                form.KeyDown((VirtualKey)keyDown, shift: default);
                             }
                         }
                         else if (click.Key is int key)

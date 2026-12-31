@@ -10,6 +10,7 @@ using Aow.Game.Net;
 
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 
 using Aow.Game.World.Map;
 
@@ -161,10 +162,10 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         UI.ProgressDialog.TitleLabel.Text = format;
         UI.ProgressDialog.StatusLabel.Text = "";
         UI.ProgressDialog.ProgressBar.Position = 0;
-        UI.ProgressDialog.ProgressBar.Max = 100;
+        UI.ProgressDialog.ProgressBar.Max = General.ProgressBarScale;
         UI.ProgressDialog.Window.Visible = true;
         int previousOverlay = UI.General.Manager.PendingOverlayPriority;
-        UI.General.Manager.OverlayPriority = 5_000;
+        UI.General.Manager.OverlayPriority = WindowManager.LoadOverlayPriority;
 
         bool loaded = false;
         bool fromStream = SetupControl.Stream.Length != 0;
@@ -261,7 +262,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     // aowSetupEvents.pas:282
     public void SetupControlSendingMaps()
     {
-        UI.General.Manager.OverlayPriority = 5_000;
+        UI.General.Manager.OverlayPriority = WindowManager.LoadOverlayPriority;
         UI.ProgressDialog.Window.Visible = true;
         UI.ProgressDialog.TitleLabel.Text = "Transferring Files...";
         UI.ProgressDialog.StatusLabel.Text = "Please Wait";

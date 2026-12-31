@@ -681,7 +681,7 @@ public partial class Menu : GenericWindow
                 RaiseMouseMove(shift, x, y);
             }
 
-            if (itemIndex > -2 && itemIndex < Items.Count)
+            if (itemIndex >= -1 && itemIndex < Items.Count)
             {
                 Highlighted = itemIndex;
             }
@@ -733,7 +733,7 @@ public partial class Menu : GenericWindow
     }
 
     // AOWMenu.pas:731
-    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
+    public override VirtualKey CheckKeyDown(VirtualKey key, ShiftStates shift)
     {
         Handled = false;
         for (int i = 0, last = Children.Count - 1; i <= last; i++)

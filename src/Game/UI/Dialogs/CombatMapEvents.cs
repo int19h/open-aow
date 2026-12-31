@@ -224,7 +224,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
 
         UI.TaskBar.CombatTurnButton.LastPlayer = -1;
 
-        UI.General.Manager.OverlayPriority = 49;
+        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         UI.TaskBar.CombatPlayerIndicatorFrame.IsDrawn = false;
     }
 

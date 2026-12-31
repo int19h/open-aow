@@ -1,5 +1,6 @@
 using System.Reflection;
 using Aow.Game.Host;
+using Aow.Game.UI.Controls;
 using Aow.Platform;
 
 namespace Aow.Game.Tests;
@@ -60,9 +61,9 @@ public sealed class InputRegressionTests
     {
         internal int Downs { get; private set; }
 
-        public void KeyDown(ushort key, ShiftStates shift)
+        public void KeyDown(VirtualKey key, ShiftStates shift)
         {
-            Assert.Equal(13, key);
+            Assert.Equal(VirtualKey.Enter, key);
             Assert.True(shift.Contains(ShiftStates.Alt));
             Downs++;
         }

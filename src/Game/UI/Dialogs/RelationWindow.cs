@@ -187,7 +187,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
 
         ClearActions();
         ResetChecks();
-        UI.General.Manager.OverlayPriority = 49;
+        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         Races.Clear();
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         for (int raceIndex = 0, last = strategicMap.Races.Count - 1; raceIndex <= last; raceIndex++)
@@ -292,7 +292,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         PlayerInfoPanel.Visible = true;
         RaceInfoPanel.Visible = false;
         Player? playerPlayerRace = UI.Engine.StrategicMap.Players[player];
-        LeftShield.CurrentImage = RaceNumber.ToOriginal(playerPlayerRace.PlayerRace) + 26;
+        LeftShield.CurrentImage = RaceNumber.ToOriginal(playerPlayerRace.PlayerRace) + UIGraphics.ShieldListRaceBase;
         LeftShield.Visible = true;
         RightShield.CurrentImage = LeftShield.CurrentImage;
         RightShield.Visible = true;
@@ -458,7 +458,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         RaceInfoPanel.Visible = true;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         Status playerRelation = strategicMap.Races.GetRace((sbyte)race).GetPlayerRelation(strategicMap.SeatedPlayer);
-        RaceRelationIcon.CurrentImage = (int)playerRelation + 11;
+        RaceRelationIcon.CurrentImage = (int)playerRelation + UIGraphics.RelationIconBase;
         string status = UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)playerRelation]);
         RaceRelationValueLabel.Text = status;
         string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[(sbyte)race]);
@@ -597,7 +597,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     // AoWRelations.pas:604
     public void ExitClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 
@@ -607,11 +607,11 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         // The original SetChecked call on an image is undefined, so skipped. An image has FChecked and no SetChecked. The action branch runs only for a check box.
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
 
         RelationPanel.Aligned = false;
@@ -635,11 +635,11 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         CheckBox check = sender;
         if (check.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
 
         RelationPanel.Aligned = false;
@@ -735,7 +735,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 if (engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].GetFirstDaySeen(player) is not null)
                 {
                     Status playerRelation = engineStrategicMap.Races.GetRace(SelectedRace).GetPlayerRelation(player);
-                    ImageDraw.Required(UI.Graphics.RelationWindow, index: (int)playerRelation + 11).ShowClipped(component.WinLeft, component.WinTop + 8, lockedSurface: surface);
+                    ImageDraw.Required(UI.Graphics.RelationWindow, index: (int)playerRelation + UIGraphics.RelationIconBase).ShowClipped(component.WinLeft, component.WinTop + 8, lockedSurface: surface);
                 }
             }
         }
@@ -752,7 +752,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             {
                 int raceIndex = Races[slot - 20];
                 Status playerRelation = strategicMap.Races.GetRace(raceIndex).GetPlayerRelation(SelectedPlayer);
-                ImageDraw.Required(UI.Graphics.RelationWindow, index: (int)playerRelation + 11).ShowClipped(senderComponent.WinLeft, senderComponent.WinTop + 15, lockedSurface: surface);
+                ImageDraw.Required(UI.Graphics.RelationWindow, index: (int)playerRelation + UIGraphics.RelationIconBase).ShowClipped(senderComponent.WinLeft, senderComponent.WinTop + 15, lockedSurface: surface);
             }
         }
     }
@@ -760,7 +760,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     // AoWRelations.pas:723
     public void MAcceptBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         DiplomaticAction? action = _action;
         if (action is not null)
         {
@@ -781,7 +781,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     // AoWRelations.pas:739
     public void MRejectBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         DiplomaticAction? action = _action;
         if (action is not null)
         {
@@ -1073,9 +1073,9 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWRelations.pas:925
-    public void RelWinKeyDown(in int key, ShiftStates shift)
+    public void RelWinKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             MainWindow.Visible = false;
         }

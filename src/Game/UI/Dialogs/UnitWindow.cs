@@ -206,7 +206,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitWindow.pas:502
-    public void HelpClick() => UI.General.PlayButtonSound(0);
+    public void HelpClick() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWUnitWindow.pas:507
     public void T1AbilityLBChange(ListBox sender)
@@ -371,36 +371,36 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     // AoWUnitWindow.pas:620
     public void T1SortNameClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(AbilityAbilityList);
         lists.Add(AbilityTypeList);
         lists.Add(AbilitySourceList);
-        UI.General.SortLists(lists, order: 0);
+        UI.General.SortLists(lists, order: ListSortOrder.NameAscending);
         AbilityUseButton.Visible = false;
     }
 
     // AoWUnitWindow.pas:631
     public void T1SortTypeClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(AbilityTypeList);
         lists.Add(AbilityAbilityList);
         lists.Add(AbilitySourceList);
-        UI.General.SortLists(lists, order: 0);
+        UI.General.SortLists(lists, order: ListSortOrder.NameAscending);
         AbilityUseButton.Visible = false;
     }
 
     // AoWUnitWindow.pas:642
     public void T1SortSourceClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(AbilitySourceList);
         lists.Add(AbilityAbilityList);
         lists.Add(AbilityTypeList);
-        UI.General.SortLists(lists, order: 0);
+        UI.General.SortLists(lists, order: ListSortOrder.NameAscending);
         AbilityUseButton.Visible = false;
     }
 
@@ -413,7 +413,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             return;
         }
 
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
         Ability? ability = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
         // ValidateSubject tested the unit.
@@ -451,7 +451,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     // AoWUnitWindow.pas:676
     public void UseItemClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (_selectedItem is not null && UI.General.SelectedUnit is Hero hero)
         {
             if (UI.Engine.StrategicMap.WarnUnlessAllowed(hero.CanUseItem(_selectedItem.Tag)))
@@ -462,7 +462,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitWindow.pas:688
-    public void UnitTabChange() => UI.General.PlayButtonSound(0);
+    public void UnitTabChange() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWUnitWindow.pas:693
     public void UnitWinMouseDown(MouseButton button, ShiftStates shift, int x, int y)
@@ -482,7 +482,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     // AoWUnitWindow.pas:724
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 
@@ -659,9 +659,9 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitWindow.pas:937
-    public void UnitWinKeyDown(in int key, ShiftStates shift)
+    public void UnitWinKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is 27)
+        if (key is VirtualKey.Escape)
         {
             MainWindow.Visible = false;
         }
@@ -670,7 +670,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     // AoWUnitWindow.pas:944
     public void PPrevClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (UI.General.UnitList is not null)
         {
             int slotIndex = UI.General.IndexOfUnit(UI.General.SelectedUnit);
@@ -692,7 +692,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     // AoWUnitWindow.pas:966
     public void PNextClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (UI.General.UnitList is not null)
         {
             int slotIndex = UI.General.IndexOfUnit(UI.General.SelectedUnit);

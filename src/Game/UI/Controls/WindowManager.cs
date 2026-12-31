@@ -18,6 +18,12 @@ namespace Aow.Game.UI.Controls;
 // (draw the foreground texture over the windows below the overlay priority)
 public sealed partial class WindowManager : UIComponent
 {
+    /// <summary>Call sites assign this to OverlayPriority when a modal dialog opens.</summary>
+    internal const int ModalOverlayPriority = 49;
+
+    /// <summary>The overlay of the load and save progress, above the title scene.</summary>
+    internal const int LoadOverlayPriority = 5_000;
+
     private InterfaceImageLibrary? _foregroundTexture;
     private InterfaceImageLibrary? _backgroundTexture;
     private int _overlayPriority;
@@ -671,7 +677,7 @@ public sealed partial class WindowManager : UIComponent
     }
 
     // AOWWinManager.pas:578
-    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
+    public override VirtualKey CheckKeyDown(VirtualKey key, ShiftStates shift)
     {
         Handled = false;
         for (int i = Children.Count - 1; i >= 0; i--)

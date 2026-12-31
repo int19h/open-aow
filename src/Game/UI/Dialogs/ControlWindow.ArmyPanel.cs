@@ -1,4 +1,5 @@
 using System.Globalization;
+using Aow.Game.AI.Groups;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
@@ -8,6 +9,10 @@ namespace Aow.Game.UI.Dialogs;
 
 public sealed partial class ControlWindow
 {
+    // The clear frame and the checked frame of a unit slot. AOWControlWin.pas:375.
+    private const int UnitFrameClear = 12;
+    private const int UnitFrameChecked = 26;
+
     // Original AoW.exe loads the three-space string. The recovered UpdateArmy source has one space
     // at all eight labels
     public static string UnitMoveText(int points) => $"   {points.ToString(CultureInfo.InvariantCulture)}";
@@ -20,11 +25,11 @@ public sealed partial class ControlWindow
         Frame[] frames = [Unit1Frame, Unit2Frame, Unit3Frame, Unit4Frame, Unit5Frame, Unit6Frame, Unit7Frame, Unit8Frame];
         Image[] icons = [Unit1MovesIcon, Unit2MovesIcon, Unit3MovesIcon, Unit4MovesIcon, Unit5MovesIcon, Unit6MovesIcon, Unit7MovesIcon, Unit8MovesIcon];
         Gauge[] gauges = [Unit1Gauge, Unit2Gauge, Unit3Gauge, Unit4Gauge, Unit5Gauge, Unit6Gauge, Unit7Gauge, Unit8Gauge];
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < checks.Length; i++)
         {
             checks[i].Checked = false;
             emptyFrames[i].Visible = emptyChecks[i].Visible = true;
-            frames[i].ImageLibraryIndexFrame = 12;
+            frames[i].ImageLibraryIndexFrame = UnitFrameClear;
         }
         PartyActionLabel1.Visible = PartyActionLabel2.Visible = false;
         // TheMapArmySelected sets the army before this call.
@@ -40,15 +45,17 @@ public sealed partial class ControlWindow
             PartyActionLabel1.Text = UI.Engine.TranslateResourceString(s_partyActionText);
             PartyActionLabel2.Text = UI.Engine.TranslateResourceString(((int)army.GetBehavior(TroopSelection.All(army)) & 0b0111_1111) switch
             {
-                1 => s_patrollingText,
-                2 or 3 => s_guardingText,
-                4 => s_scoutingText,
-                5 => s_seekingRefugeText,
-                6 => s_raidingText,
-                7 => s_huntingText,
-                8 => s_protectingText,
-                9 => s_fortifiedText,
-                10 => s_berserkText,
+                (int)GroupBehavior.Patrol => s_patrollingText,
+                (int)GroupBehavior.Guard or (int)GroupBehavior.GuardArea => s_guardingText,
+                (int)GroupBehavior.Scout => s_scoutingText,
+                (int)GroupBehavior.Refuge => s_seekingRefugeText,
+                (int)GroupBehavior.Raid => s_raidingText,
+                // Aggressive is the stored value. The label is the hunting line. Hunt is a different behavior.
+                (int)GroupBehavior.Aggressive => s_huntingText,
+                (int)GroupBehavior.Defensive => s_protectingText,
+                (int)GroupBehavior.Fortify => s_fortifiedText,
+                // Suicidal is the stored value. The label is the berserk line.
+                (int)GroupBehavior.Suicidal => s_berserkText,
                 _ => s_wanderingText
             });
         }
@@ -70,7 +77,7 @@ public sealed partial class ControlWindow
             PartyControlPanel.Visible = true;
             PartyGuardCheckBox.Checked = army.UserMode.Contains(ArmyUserModes.Guard);
         }
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < UI.General.SelectedUnits.Length; i++)
         {
             int index = UI.General.SelectedUnits[i];
             if (index == -1)

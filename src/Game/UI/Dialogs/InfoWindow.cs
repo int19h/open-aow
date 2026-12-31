@@ -18,6 +18,12 @@ namespace Aow.Game.UI.Dialogs;
 // item bag
 public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
 {
+    /// <summary>The income-kind picture of gold. A mine and a gold production use it.</summary>
+    private const int GoldIncomePicture = 31;
+
+    /// <summary>The income-kind picture of power. A node and a sphere production use it.</summary>
+    private const int PowerIncomePicture = 33;
+
     // InitializeComponent sets every layout member before the module runs.
     public Window MainWindow { get; private set; } = null!;
     public Label TitleLabel { get; private set; } = null!;
@@ -102,14 +108,14 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
     // AoWInfoWin.pas:146
     public void MinClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 
     // AoWInfoWin.pas:152
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
         UI.TaskBar.StructureButton.Visible = false;
     }
@@ -122,7 +128,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
     // AoWInfoWin.pas:165
     public void CenterClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (ItemBag is not null)
         {
             ItemHexSprite itemHexSprite = ItemBag;
@@ -149,7 +155,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
     // AoWInfoWin.pas:180
     public void RazeBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (UI.General.Structure is not null)
         {
             if (UI.Engine.StrategicMap.WarnUnlessAllowed(UI.General.Structure.CanRaze(UI.Engine.StrategicMap.SeatedPlayer)))
@@ -162,7 +168,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
     // AoWInfoWin.pas:190
     public void MainBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (UI.General.Structure is not null)
         {
             Structure structure = UI.General.Structure;
@@ -238,7 +244,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.IncomePanel.Visible = true;
         DelphiStringCollection description = structure.Description;
         dialog.IncomeMemo.Items.Assign(description);
-        dialog.IncomeTypeImage.CurrentImage = 31;
+        dialog.IncomeTypeImage.CurrentImage = GoldIncomePicture;
         int income = structure.GetIncome();
         dialog.IncomeAmountLabel.Text = income.ToString(CultureInfo.InvariantCulture);
         dialog.RazePanel.Visible = true;
@@ -251,7 +257,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.IncomePanel.Visible = true;
         DelphiStringCollection description = structure.Description;
         dialog.IncomeMemo.Items.Assign(description);
-        dialog.IncomeTypeImage.CurrentImage = 33;
+        dialog.IncomeTypeImage.CurrentImage = PowerIncomePicture;
         int power = structure.GetPower();
         dialog.IncomeAmountLabel.Text = power.ToString(CultureInfo.InvariantCulture);
         dialog.RazePanel.Visible = true;
@@ -264,7 +270,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.IncomePanel.Visible = true;
         DelphiStringCollection description = structure.Description;
         dialog.IncomeMemo.Items.Assign(description);
-        dialog.IncomeTypeImage.CurrentImage = 33;
+        dialog.IncomeTypeImage.CurrentImage = PowerIncomePicture;
         int power = structure.GetPower();
         dialog.IncomeAmountLabel.Text = power.ToString(CultureInfo.InvariantCulture);
         dialog.RazePanel.Visible = true;
@@ -417,7 +423,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.AltarChargeBar.Max = rechargeDays;
         dialog.AltarChargeBar.Position = structure.RechargeDays;
         int structureRechargeDays = structure.RechargeDaysMax;
-        dialog.ChargePercentLabel.Text = $"{Round((double)(structure.RechargeDays * 100) / structureRechargeDays).ToString(CultureInfo.InvariantCulture)}%";
+        dialog.ChargePercentLabel.Text = $"{Round((double)(structure.RechargeDays * Percent.Whole) / structureRechargeDays).ToString(CultureInfo.InvariantCulture)}%";
         int rechargeDays2 = structure.RechargeDaysMax;
         dialog.DayLabel.Text = (rechargeDays2 - structure.RechargeDays).ToString(CultureInfo.InvariantCulture);
         int targetMana = structure.TargetMana();
@@ -497,7 +503,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         }
 
         Status playerRelation = dialog.UI.Engine.StrategicMap.Races.GetRace(structure.Race).GetPlayerRelation(structure.Player);
-        dialog.RaceRelationIcon.CurrentImage = (int)playerRelation + 11;
+        dialog.RaceRelationIcon.CurrentImage = (int)playerRelation + UIGraphics.RelationIconBase;
         dialog.RazePanel.Visible = true;
     }
 
@@ -519,7 +525,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.IncomeValueLabel.Visible = true;
         if (structure.MagicSphere != MagicSphere.None)
         {
-            dialog.IncomeTypeIcon.CurrentImage = 33;
+            dialog.IncomeTypeIcon.CurrentImage = PowerIncomePicture;
             int power = structure.GetPower();
             dialog.IncomeValueLabel.Text = power.ToString(CultureInfo.InvariantCulture);
         }
@@ -527,7 +533,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         {
             if (structure.BaseIncome != 0)
             {
-                dialog.IncomeTypeIcon.CurrentImage = 31;
+                dialog.IncomeTypeIcon.CurrentImage = GoldIncomePicture;
                 int income = structure.GetIncome();
                 dialog.IncomeValueLabel.Text = income.ToString(CultureInfo.InvariantCulture);
             }
@@ -655,7 +661,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
             string raceNamesPlural = dialog.UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[raceIndex]);
             dialog.OwnerRaceLabel.Text = raceNamesPlural;
             dialog.OwnerRaceLabel.Visible = true;
-            dialog.OwnerShield.CurrentImage = raceIndex + 26;
+            dialog.OwnerShield.CurrentImage = raceIndex + UIGraphics.ShieldListRaceBase;
             dialog.OwnerShield.Visible = true;
         }
         else

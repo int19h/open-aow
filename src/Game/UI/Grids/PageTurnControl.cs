@@ -9,6 +9,40 @@ namespace Aow.Game.UI.Grids;
 
 public sealed class PageTurnControl
 {
+    // Delphi stores the inverse cosine as array[0..(InverseCosineCount - 1)].
+    private const int InverseCosineCount = 512;
+
+    // PageTurnCtrl.pas names this step. The table walks the angle by it.
+    private const double AngleStep = 1E-05;
+
+    // The constructor and a right turn use this shade. A left turn uses the other.
+    private const float DefaultShade = 2;
+    private const float LeftPageShade = 3.5f;
+
+    // The shadow is this part of the curl radius.
+    private const float ShadowToRadius = 0.5f;
+
+    // A left curl and a right curl change the radius at different speeds.
+    private const double LeftRadiusSpeed = 1.25;
+    private const double RightRadiusSpeed = 1.5;
+
+    // An open or a close runs through a half turn, and the sine takes degrees.
+    private const int HalfTurnDegrees = 180;
+
+    // The curled arc is this fraction of the circle.
+    private const double ArcFraction = 0.25;
+
+    // The curl at 45 degrees. The original stores the truncated values.
+    private const double CosineOf45Degrees = 0.707;
+    private const double ShadowHeightFactor = 3.4142;
+
+    // A spread is two pages. The source strip holds three page widths.
+    private const int SpreadPageCount = 2;
+    private const int SourceStripPageCount = 3;
+
+    // Four quadrants. The curl divides and multiplies by pi over this count.
+    private const double Quadrants = 4;
+
     private readonly float _scale;
     private float _shade;
     private float _halfWidth;
@@ -24,7 +58,7 @@ public sealed class PageTurnControl
     private LockedSurface _source2;
     private int _sourceX2;
     private int _sourceY2;
-    private readonly float[] _inverseCosine = new float[512];
+    private readonly float[] _inverseCosine = new float[InverseCosineCount];
     private float _radius;
     private float _shadow;
     private int _position;
@@ -34,7 +68,7 @@ public sealed class PageTurnControl
     {
         _scale = (float)0.5;
         Speed = 2;
-        _shade = 2;
+        _shade = DefaultShade;
         GenerateInverseCosineTable();
     }
 
@@ -52,12 +86,12 @@ public sealed class PageTurnControl
         Assert((double)value is >= -1 and <= 1, message: "", file: "PageTurnCtrl.pas", line: 85);
         if ((double)value >= 0)
         {
-            return _inverseCosine[Round((double)value * 511)];
+            return _inverseCosine[Round((double)value * (InverseCosineCount - 1))];
         }
         else
         {
             double pi = Math.PI;
-            return (float)((double)pi - _inverseCosine[Round((double)-value * 511)]);
+            return (float)((double)pi - _inverseCosine[Round((double)-value * (InverseCosineCount - 1))]);
         }
     }
 
@@ -65,11 +99,11 @@ public sealed class PageTurnControl
     public void GenerateInverseCosineTable()
     {
         float angle = 0;
-        int tableIndex = 511;
+        int tableIndex = InverseCosineCount - 1;
         while ((double)angle < Math.PI / 2)
         {
             float cosine = (float)Math.Cos(angle);
-            float target = (float)((double)tableIndex / 511);
+            float target = (float)((double)tableIndex / (InverseCosineCount - 1));
             if ((double)((double)cosine - target) > 0)
             {
                 _inverseCosine[tableIndex] = angle;
@@ -79,7 +113,7 @@ public sealed class PageTurnControl
                 tableIndex -= 1;
             }
 
-            angle = (float)((double)angle + 1E-05);
+            angle = (float)((double)angle + AngleStep);
         }
     }
 
@@ -109,21 +143,21 @@ public sealed class PageTurnControl
                 Span<byte> source;
                 int sourceP;
                 int sourcePitch;
-                if (sourceX < _width * 2)
+                if (sourceX < _width * SpreadPageCount)
                 {
                     source = _source1.Data;
-                    sourceP = _source1.DataIndex + ((_sourceX1 + sourceX) * 2) + ((_sourceY1 + sourceY) * _source1.Pitch);
+                    sourceP = _source1.DataIndex + ((_sourceX1 + sourceX) * sizeof(ushort)) + ((_sourceY1 + sourceY) * _source1.Pitch);
                     sourcePitch = _source1.Pitch;
                 }
                 else
                 {
                     source = _source2.Data;
-                    sourceP = _source2.DataIndex + ((sourceX - (_width * 2) + _sourceX2) * 2) + ((_sourceY2 + sourceY) * _source2.Pitch);
+                    sourceP = _source2.DataIndex + ((sourceX - (_width * SpreadPageCount) + _sourceX2) * sizeof(ushort)) + ((_sourceY2 + sourceY) * _source2.Pitch);
                     sourcePitch = _source2.Pitch;
                 }
 
                 byte[]? destinationLocal = destination.Data;
-                int destinationP = destination.DataIndex + (destinationX * 2) + (destination.Pitch * y);
+                int destinationP = destination.DataIndex + (destinationX * sizeof(ushort)) + (destination.Pitch * y);
                 BlitColumn(source, source: sourceP, sourcePitch, destinationMemory: destinationLocal, destination: destinationP, destinationPitch: destination.Pitch, height);
             }
         }
@@ -137,19 +171,19 @@ public sealed class PageTurnControl
         {
             case PageTurnMode.Left:
                 _radius = _halfWidth;
-                _shadow = (float)(_radius * 0.5);
+                _shadow = _radius * ShadowToRadius;
                 _position = _width;
                 break;
             case PageTurnMode.Right:
                 _radius = 1;
-                _shadow = (float)(_radius * 0.5);
+                _shadow = _radius * ShadowToRadius;
                 _position = 0;
                 break;
             case PageTurnMode.Open:
                 _position = 0;
                 break;
             case PageTurnMode.Close:
-                _position = 180;
+                _position = HalfTurnDegrees;
                 break;
             default:
                 break;
@@ -162,7 +196,7 @@ public sealed class PageTurnControl
         switch (_mode)
         {
             case PageTurnMode.Left:
-                _shade = (float)3.5;
+                _shade = LeftPageShade;
                 if (_position > 0)
                 {
                     _position -= Speed;
@@ -176,29 +210,29 @@ public sealed class PageTurnControl
                     if ((double)_radius > 0)
                     {
                         double pi = Math.PI;
-                        _radius = (float)(_radius - ((double)((double)(Speed * 1.25) * 2) / pi));
+                        _radius = (float)(_radius - ((double)((double)(Speed * LeftRadiusSpeed) * 2) / pi));
                         if ((double)_radius < 1)
                         {
                             _radius = 0;
                         }
 
-                        _shadow = (float)(_radius * 0.5);
+                        _shadow = _radius * ShadowToRadius;
                     }
                 }
 
                 return (double)_radius >= 1;
             case PageTurnMode.Right:
-                _shade = 2;
+                _shade = DefaultShade;
                 if ((double)_radius < _halfWidth)
                 {
                     double pi = Math.PI;
-                    _radius = (float)(_radius + ((double)((double)(Speed * 1.5) * 2) / pi));
+                    _radius = (float)(_radius + ((double)((double)(Speed * RightRadiusSpeed) * 2) / pi));
                     if ((double)_radius > _halfWidth)
                     {
                         _radius = _halfWidth;
                     }
 
-                    _shadow = (float)(_radius * 0.5);
+                    _shadow = _radius * ShadowToRadius;
                 }
                 else
                 {
@@ -212,12 +246,12 @@ public sealed class PageTurnControl
                 return _position < _width;
             case PageTurnMode.Open:
                 _position += Speed;
-                if (_position > 180)
+                if (_position > HalfTurnDegrees)
                 {
-                    _position = 180;
+                    _position = HalfTurnDegrees;
                 }
 
-                return _position < 180;
+                return _position < HalfTurnDegrees;
             case PageTurnMode.Close:
                 _position -= Speed;
                 if (_position < 0)
@@ -246,12 +280,12 @@ public sealed class PageTurnControl
             _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source1, sourceRectangle: sourceRectangle, destination, x, y);
             sourceRectangle.Left = _sourceX2 + _width + _position;
             sourceRectangle.Top = _sourceY2;
-            sourceRectangle.Right = (_width * 2) + _sourceX2;
+            sourceRectangle.Right = (_width * SpreadPageCount) + _sourceX2;
             sourceRectangle.Bottom = _sourceY2 + _height;
             _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source2, sourceRectangle: sourceRectangle, destination, x + _width + _position, y);
             double pi = Math.PI;
-            int originalLength = Round((double)((double)pi * _radius) * 0.25);
-            int arcLength = Round((double)((double)pi * _radius) * 0.25);
+            int originalLength = Round((double)((double)pi * _radius) * ArcFraction);
+            int arcLength = Round((double)((double)pi * _radius) * ArcFraction);
             int sourceBase = _width + _position;
             float radiusFactor = (float)((double)(2 / Math.PI) * arcLength);
             int baseX = x + _width + _position;
@@ -284,14 +318,14 @@ public sealed class PageTurnControl
                 column += 1;
             }
 
-            arcLength = Round((double)((double)pi * _radius) * 0.25);
-            sourceBase = (_width * 3) - _position - arcLength;
+            arcLength = Round((double)((double)pi * _radius) * ArcFraction);
+            sourceBase = (_width * SourceStripPageCount) - _position - arcLength;
             radiusFactor = (float)((double)(2 / Math.PI) * arcLength);
             baseX = x + _width + _position;
             span = Round(_shadow);
             column = span;
             cosine = 1;
-            limit = (_width * 2) - sourceBase;
+            limit = (_width * SpreadPageCount) - sourceBase;
             while (sourceOffset >= limit && column >= 0)
             {
                 angle = GetInverseCosine(cosine);
@@ -306,17 +340,17 @@ public sealed class PageTurnControl
                 column -= 1;
             }
 
-            arcLength = Round((double)((double)((double)pi * _radius) * 0.25) * _shade);
-            sourceBase = (_width * 3) - _position - (originalLength * 2) - arcLength;
+            arcLength = Round((double)((double)((double)pi * _radius) * ArcFraction) * _shade);
+            sourceBase = (_width * SourceStripPageCount) - _position - (originalLength * 2) - arcLength;
             span = Round((double)_shadow * _shade);
             baseX = x + _width + _position - span;
-            height = (float)((double)((double)_shadow * _scale) * 3.4142);
-            width = (float)((double)((double)_radius * _scale) * 0.707);
-            limit = (_width * 2) - sourceBase;
+            height = (float)((double)((double)_shadow * _scale) * ShadowHeightFactor);
+            width = (float)((double)((double)_radius * _scale) * CosineOf45Degrees);
+            limit = (_width * SpreadPageCount) - sourceBase;
             sourceOffset = Round(arcLength);
             column = span;
             cosine = 0;
-            step = (float)((double)0.707 / ((double)_shadow * _shade));
+            step = (float)(CosineOf45Degrees / ((double)_shadow * _shade));
             if ((double)step > 1)
             {
                 step = 1;
@@ -325,7 +359,7 @@ public sealed class PageTurnControl
             while (sourceOffset >= limit && column >= 0)
             {
                 angle = GetInverseCosine(cosine);
-                sourceOffset = Round((double)(arcLength * ((double)angle - ((double)pi / 4))) * (4 / pi));
+                sourceOffset = Round((double)(arcLength * ((double)angle - ((double)pi / Quadrants))) * (Quadrants / pi));
                 offset = Round((double)((double)Math.Sin(angle) * height) - width);
                 if (sourceOffset >= limit)
                 {
@@ -343,7 +377,7 @@ public sealed class PageTurnControl
             {
                 cosine = (float)((double)cosine - step);
                 angle = GetInverseCosine(cosine);
-                sourceOffset = -Round((double)(arcLength * (4 / pi)) * ((double)angle - ((double)pi / 4)));
+                sourceOffset = -Round((double)(arcLength * (Quadrants / pi)) * ((double)angle - ((double)pi / Quadrants)));
                 offset = Round((double)(1 - Math.Sin(angle)) * height);
                 if (sourceOffset >= limit)
                 {
@@ -370,13 +404,13 @@ public sealed class PageTurnControl
         Rect sourceRectangle = default;
         sourceRectangle.Left = _sourceX2 + _width;
         sourceRectangle.Top = _sourceY2;
-        sourceRectangle.Right = _sourceX2 + (_width * 2);
+        sourceRectangle.Right = _sourceX2 + (_width * SpreadPageCount);
         sourceRectangle.Bottom = _sourceY2 + _height;
         _ = LockedSurface.BlitSurfaceDescriptionRectangleClipped(_source2, sourceRectangle: sourceRectangle, destination, x + _width, y);
         double pi = Math.PI;
-        int height = Round((double)Math.Sin((double)(_position * pi) / 180) * _width);
+        int height = Round((double)Math.Sin((double)(_position * pi) / HalfTurnDegrees) * _width);
         double mathPI = Math.PI;
-        int width = Round((double)Math.Cos((double)(_position * mathPI) / 180) * _width);
+        int width = Round((double)Math.Cos((double)(_position * mathPI) / HalfTurnDegrees) * _width);
         int baseX;
         float step;
         float sourceX;
@@ -401,7 +435,7 @@ public sealed class PageTurnControl
                 width = -width;
                 step = (float)((double)_width / width);
                 baseX = x + _width;
-                sourceX = _width * 3;
+                sourceX = _width * SourceStripPageCount;
                 for (int column = 0; column <= width - 1; column++)
                 {
                     offset = Round((double)((double)((double)column / width) * height) * _scale);
@@ -427,7 +461,7 @@ public sealed class PageTurnControl
                 _sourceY2 = secondSourceY;
                 RenderLeftRightScene(x, y, destination);
                 area.Left = x;
-                area.Right = x + (_width * 2);
+                area.Right = x + (_width * SpreadPageCount);
                 area.Top = y - (Round((double)_scale * _radius) + 1);
                 area.Bottom = y + _height;
                 break;
@@ -440,7 +474,7 @@ public sealed class PageTurnControl
                 _sourceY2 = firstSourceY;
                 RenderLeftRightScene(x, y, destination);
                 area.Left = x;
-                area.Right = x + (_width * 2);
+                area.Right = x + (_width * SpreadPageCount);
                 area.Top = y - (Round((double)_scale * _radius) + 1);
                 area.Bottom = y + _height;
                 break;
@@ -453,9 +487,9 @@ public sealed class PageTurnControl
                 _sourceY2 = secondSourceY;
                 RenderOpenCloseScene(x, y, destination);
                 area.Left = x;
-                area.Right = x + (_width * 2);
+                area.Right = x + (_width * SpreadPageCount);
                 double pi = Math.PI;
-                double openPageSine = Math.Sin((double)(_position * pi) / 180);
+                double openPageSine = Math.Sin((double)(_position * pi) / HalfTurnDegrees);
                 area.Top = y - Round((double)((double)((double)openPageSine * _scale) * _width) + 1);
                 area.Bottom = y + _height;
                 break;
@@ -468,9 +502,9 @@ public sealed class PageTurnControl
                 _sourceY2 = firstSourceY;
                 RenderOpenCloseScene(x, y, destination);
                 area.Left = x;
-                area.Right = x + (_width * 2);
+                area.Right = x + (_width * SpreadPageCount);
                 double mathPI = Math.PI;
-                double closePageSine = Math.Sin((double)(_position * mathPI) / 180);
+                double closePageSine = Math.Sin((double)(_position * mathPI) / HalfTurnDegrees);
                 area.Top = y - Round((double)((double)((double)closePageSine * _scale) * _width) + 1);
                 area.Bottom = y + _height;
                 break;
@@ -495,8 +529,8 @@ public sealed class PageTurnControl
 
         do
         {
-            ushort pixel = MemoryMarshal.Read<ushort>(sourceMemory.Slice(source, length: 2));
-            MemoryMarshal.Write(destinationMemory.Slice(destination, length: 2), value: in pixel);
+            ushort pixel = MemoryMarshal.Read<ushort>(sourceMemory.Slice(source, length: sizeof(ushort)));
+            MemoryMarshal.Write(destinationMemory.Slice(destination, length: sizeof(ushort)), value: in pixel);
             source += sourcePitch;
             destination += destinationPitch;
             count--;

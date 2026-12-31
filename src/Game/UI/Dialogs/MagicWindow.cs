@@ -44,9 +44,37 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public VerticalScrollBar GlobalEnchantmentScrollBar { get; private set; } = null!;
     public VerticalScrollBar PowerScrollBar { get; private set; } = null!;
 
-    private int _enchantmentSort;
-    private int _globalEnchantmentSort;
-    private int _powerSort;
+    private enum EnchantmentListSort : byte
+    {
+        EnchantmentAscending = 0,
+        EnchantmentDescending = 1,
+        BindingAscending = 2,
+        BindingDescending = 3,
+        UpkeepAscending = 4,
+        UpkeepDescending = 5,
+    }
+
+    private enum GlobalListSort : byte
+    {
+        EnchantmentAscending = 0,
+        EnchantmentDescending = 1,
+        NameAscending = 2,
+        NameDescending = 3,
+        UpkeepAscending = 4,
+        UpkeepDescending = 5,
+    }
+
+    private enum PowerListSort : byte
+    {
+        SourceAscending = 0,
+        SourceDescending = 1,
+        ValueAscending = 2,
+        ValueDescending = 3,
+    }
+
+    private EnchantmentListSort _enchantmentSort;
+    private GlobalListSort _globalEnchantmentSort;
+    private PowerListSort _powerSort;
 
     // AoWMagic.pas:133
     public void SelectEnchantment(int index)
@@ -104,22 +132,22 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         switch (_enchantmentSort)
         {
-            case 0:
+            case EnchantmentListSort.EnchantmentAscending:
                 EnchantmentList.Items.SortStringsAscending(linkedStrings: [BindingList.Items, UpkeepList.Items]);
                 break;
-            case 1:
+            case EnchantmentListSort.EnchantmentDescending:
                 EnchantmentList.Items.SortStringsDescending(linkedStrings: [BindingList.Items, UpkeepList.Items]);
                 break;
-            case 2:
+            case EnchantmentListSort.BindingAscending:
                 BindingList.Items.SortStringsAscending(linkedStrings: [EnchantmentList.Items, UpkeepList.Items]);
                 break;
-            case 3:
+            case EnchantmentListSort.BindingDescending:
                 BindingList.Items.SortStringsDescending(linkedStrings: [EnchantmentList.Items, UpkeepList.Items]);
                 break;
-            case 4:
+            case EnchantmentListSort.UpkeepAscending:
                 UpkeepList.Items.SortStringsNumericalAscending(linkedStrings: [EnchantmentList.Items, BindingList.Items]);
                 break;
-            case 5:
+            case EnchantmentListSort.UpkeepDescending:
                 UpkeepList.Items.SortStringsNumericalDescending(linkedStrings: [EnchantmentList.Items, BindingList.Items]);
                 break;
             default:
@@ -132,22 +160,22 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         switch (_globalEnchantmentSort)
         {
-            case 0:
+            case GlobalListSort.EnchantmentAscending:
                 GlobalEnchantmentList.Items.SortStringsAscending(linkedStrings: [GlobalNameList.Items, GlobalUpkeepList.Items]);
                 break;
-            case 1:
+            case GlobalListSort.EnchantmentDescending:
                 GlobalEnchantmentList.Items.SortStringsDescending(linkedStrings: [GlobalNameList.Items, GlobalUpkeepList.Items]);
                 break;
-            case 2:
+            case GlobalListSort.NameAscending:
                 GlobalNameList.Items.SortStringsAscending(linkedStrings: [GlobalEnchantmentList.Items, GlobalUpkeepList.Items]);
                 break;
-            case 3:
+            case GlobalListSort.NameDescending:
                 GlobalNameList.Items.SortStringsDescending(linkedStrings: [GlobalEnchantmentList.Items, GlobalUpkeepList.Items]);
                 break;
-            case 4:
+            case GlobalListSort.UpkeepAscending:
                 GlobalUpkeepList.Items.SortStringsNumericalAscending(linkedStrings: [GlobalEnchantmentList.Items, GlobalNameList.Items]);
                 break;
-            case 5:
+            case GlobalListSort.UpkeepDescending:
                 GlobalUpkeepList.Items.SortStringsNumericalDescending(linkedStrings: [GlobalEnchantmentList.Items, GlobalNameList.Items]);
                 break;
             default:
@@ -160,16 +188,16 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         switch (_powerSort)
         {
-            case 0:
+            case PowerListSort.SourceAscending:
                 PowerSourceList.Items.SortStringsAscending(linkedStrings: [PowerValueList.Items]);
                 break;
-            case 1:
+            case PowerListSort.SourceDescending:
                 PowerSourceList.Items.SortStringsDescending(linkedStrings: [PowerValueList.Items]);
                 break;
-            case 2:
+            case PowerListSort.ValueAscending:
                 PowerValueList.Items.SortStringsNumericalAscending(linkedStrings: [PowerSourceList.Items]);
                 break;
-            case 3:
+            case PowerListSort.ValueDescending:
                 PowerValueList.Items.SortStringsNumericalDescending(linkedStrings: [PowerSourceList.Items]);
                 break;
             default:
@@ -303,7 +331,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:218
     public void DispelBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         bool condition = EnchantmentList.Selected >= 0;
         if (condition)
         {
@@ -331,7 +359,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:245
     public void GlobalDispelBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         bool condition = GlobalEnchantmentList.Selected >= 0;
         if (condition)
         {
@@ -366,14 +394,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:284
     public void ResearchBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.SpellBook.ShowResearch();
     }
 
     // AoWMagic.pas:290
     public void ChangePowerButClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.PowerDialog.Execute();
     }
 
@@ -392,11 +420,11 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
             Spell? spell = UI.Engine.GamePack.SpellControl.FindSpell(SpellId.FromInt32(SpellIdExtensions.ToOriginal(magic.ResearchSpellId)));
             if (spell is not null)
             {
-                if (spell.CastImages.ItemOrNull(10) is not null)
+                if (spell.CastImages.ItemOrNull(UIGraphics.SpellCastIcon) is not null)
                 {
                     int x = sender.Window.AbsoluteLeft;
                     int y = sender.Window.AbsoluteTop + sender.WinTop;
-                    _ = spell.CastImages.Show(10, sender.WinLeft + x, y, frame: 0, lockedSurface: surface);
+                    _ = spell.CastImages.Show(UIGraphics.SpellCastIcon, sender.WinLeft + x, y, frame: 0, lockedSurface: surface);
                 }
             }
         }
@@ -462,8 +490,8 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:354
     public void EnchantmentSortBtnClick()
     {
-        UI.General.PlayButtonSound(0);
-        _enchantmentSort = _enchantmentSort == 0 ? 1 : 0;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _enchantmentSort = _enchantmentSort == EnchantmentListSort.EnchantmentAscending ? EnchantmentListSort.EnchantmentDescending : EnchantmentListSort.EnchantmentAscending;
 
         FinishEnchantmentSort();
     }
@@ -471,8 +499,8 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:363
     public void BindingSortBtnClick()
     {
-        UI.General.PlayButtonSound(0);
-        _enchantmentSort = _enchantmentSort == 2 ? 3 : 2;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _enchantmentSort = _enchantmentSort == EnchantmentListSort.BindingAscending ? EnchantmentListSort.BindingDescending : EnchantmentListSort.BindingAscending;
 
         FinishEnchantmentSort();
     }
@@ -480,8 +508,8 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:372
     public void UpkeepSortBtnClick()
     {
-        UI.General.PlayButtonSound(0);
-        _enchantmentSort = _enchantmentSort == 4 ? 5 : 4;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _enchantmentSort = _enchantmentSort == EnchantmentListSort.UpkeepAscending ? EnchantmentListSort.UpkeepDescending : EnchantmentListSort.UpkeepAscending;
 
         FinishEnchantmentSort();
     }
@@ -489,8 +517,8 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:381
     public void GlobalEnchantmentSortBtnClick()
     {
-        UI.General.PlayButtonSound(0);
-        _globalEnchantmentSort = _globalEnchantmentSort == 0 ? 1 : 0;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _globalEnchantmentSort = _globalEnchantmentSort == GlobalListSort.EnchantmentAscending ? GlobalListSort.EnchantmentDescending : GlobalListSort.EnchantmentAscending;
 
         FinishGlobalSort();
     }
@@ -498,8 +526,8 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:390
     public void GlobalNameSortBtnClick()
     {
-        UI.General.PlayButtonSound(0);
-        _globalEnchantmentSort = _globalEnchantmentSort == 2 ? 3 : 2;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _globalEnchantmentSort = _globalEnchantmentSort == GlobalListSort.NameAscending ? GlobalListSort.NameDescending : GlobalListSort.NameAscending;
 
         FinishGlobalSort();
     }
@@ -507,8 +535,8 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:400
     public void GlobalUpkeepSortBtnClick()
     {
-        UI.General.PlayButtonSound(0);
-        _globalEnchantmentSort = _globalEnchantmentSort == 4 ? 5 : 4;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _globalEnchantmentSort = _globalEnchantmentSort == GlobalListSort.UpkeepAscending ? GlobalListSort.UpkeepDescending : GlobalListSort.UpkeepAscending;
 
         FinishGlobalSort();
     }
@@ -516,8 +544,8 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:410
     public void PowerSourceSortBtnClick()
     {
-        UI.General.PlayButtonSound(0);
-        _powerSort = _powerSort == 0 ? 1 : 0;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _powerSort = _powerSort == PowerListSort.SourceAscending ? PowerListSort.SourceDescending : PowerListSort.SourceAscending;
 
         FinishPowerSort();
     }
@@ -525,14 +553,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:419
     public void PowerValueSortBtnClick()
     {
-        UI.General.PlayButtonSound(0);
-        _powerSort = _powerSort == 2 ? 3 : 2;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _powerSort = _powerSort == PowerListSort.ValueAscending ? PowerListSort.ValueDescending : PowerListSort.ValueAscending;
 
         FinishPowerSort();
     }
 
     // AoWMagic.pas:428
-    public void HeaderTabChange() => UI.General.PlayButtonSound(0);
+    public void HeaderTabChange() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWMagic.pas:434
     public void DlgResize()
@@ -555,7 +583,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:470
     public void MinimizeClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         HideMagic(this);
     }
 
@@ -657,14 +685,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
                 window.SpellCostLabel.Text = $"{castingCost}: {spell.CastingManaWithOriginalSlip.ToString(CultureInfo.InvariantCulture)} {mana}";
                 StrategicMap engineStrategicMap = window.UI.Engine.StrategicMap;
                 int turns = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].MagicControl.GetResearchTurnsLeft();
-                if (turns < 999)
+                if (turns < PlayerMagicControl.UnavailableResearchTurns)
                 {
                     string formatTurnsLeftString = DurationText.FormatTurnsLeftString(window.UI.Engine, turns: turns);
                     window.ResearchTurnsLeftLabel.Text = formatTurnsLeftString;
                 }
                 else
                 {
-                    string format = AbilityRules.Format(window.UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [(byte)63]);
+                    string format = AbilityRules.Format(window.UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
                     window.ResearchTurnsLeftLabel.Text = format;
                 }
 

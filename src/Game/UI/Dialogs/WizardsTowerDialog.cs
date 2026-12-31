@@ -50,14 +50,14 @@ public sealed partial class WizardsTowerDialog(UIContext ui) : UIModule(ui)
     // AoWWizardsTowerDlg.pas:67
     public void CancelBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
     // AoWWizardsTowerDlg.pas:73
     public void BuyBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (UI.Engine.StrategicMap.WarnUnlessAllowed(Event.Tower.Buy(UI.Engine.StrategicMap.SeatedPlayer)))
         {
             Window.Visible = false;
@@ -76,20 +76,20 @@ public sealed partial class WizardsTowerDialog(UIContext ui) : UIModule(ui)
             Spell? spell = UI.Engine.GamePack.SpellControl.FindSpell(SpellId.FromInt32(SpellIdExtensions.ToOriginal(wizardsTower.SpellId)));
             if (spell is not null)
             {
-                if (spell.CastImages.ItemOrNull(10) is not null)
+                if (spell.CastImages.ItemOrNull(UIGraphics.SpellCastIcon) is not null)
                 {
                     int x = sender.Window.AbsoluteLeft;
                     int y = sender.Window.AbsoluteTop;
-                    _ = spell.CastImages.Show(10, sender.WinLeft + x, sender.WinTop + y, frame: 0, lockedSurface);
+                    _ = spell.CastImages.Show(UIGraphics.SpellCastIcon, sender.WinLeft + x, sender.WinTop + y, frame: 0, lockedSurface);
                 }
             }
         }
     }
 
     // AoWWizardsTowerDlg.pas:101
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

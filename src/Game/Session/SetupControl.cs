@@ -1549,16 +1549,16 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:1236
-    public bool BeginHosting(string name, int mode, int remoteId)
+    public bool BeginHosting(string name, PlayerConnectionType mode, int remoteId)
     {
         Reset();
         _phase = SetupPhase.SetupPlayers;
         Settings.HostRemoteId = remoteId;
-        Settings.ConnectionType = mode.TruncateToByte();
+        Settings.ConnectionType = (int)mode;
         Settings.PlayMode = mode switch
         {
-            (int)PlayerConnectionType.Email => (int)PlayMode.Turn,
-            _ => (int)PlayMode.Simultaneous,
+            PlayerConnectionType.Email => (int)PlayMode.Turn,
+            PlayerConnectionType.Local or PlayerConnectionType.Network or _ => (int)PlayMode.Simultaneous,
         };
         string validatePlayerName = ValidatePlayerName(name);
         RemotePlayer.Name = validatePlayerName;
