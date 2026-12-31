@@ -3659,6 +3659,25 @@ From 480 rows on nothing changes, so there is no emulation switch.
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
 
+## 350. The title, the player setup, the leader setup and the level-up window fit a small image, and a finger selects a value (issue 778)
+
+**Original.** The title scene (`TTitleScene.DrawScene`), the player setup and the leader setup have 480 rows, and the level-up window has 432. The values of a leader and of a hero change with arrows of a few pixels (`AttUpClick`, `AttDnClick`). In step 3 of the leader setup the six spheres stand in one ring, and a leader never has picks in two opposing spheres (`TLeader.CanAddSphere`).
+
+**Port.** These changes apply on an image lower than 480 rows (section 347):
+
+- Title: the scene still stands in the middle of the image. The spheres go up until their names are on the image, and a press there counts where they stand. The title starts at row 2. The intro stands between the title and the spheres.
+- Player setup: the page has the height of the image. The pane with the network players and the chat is hidden. The options end above the three buttons.
+- Leader setup: the page has the height of the image. The race of a campaign leader stands beside the name. Step 2 has three columns: the values, the abilities of the leader and the available abilities. It takes the room of the pane with the portrait. Step 3 has the spheres in two rows, with each opposing pair one above the other. The pairs come from `MagicSphere.Opposite`, which `Leader.CanAddSphere` uses too.
+- Level-up: the window covers the bottom bar, and its two lists are shorter.
+
+On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A tap on a value selects it with the colors of a list. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two texts are English in every language.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallSetupWindowTests` checks the places at four sizes, the return to the full layout, the presses, and each value from its lowest to its highest number with a finger |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more and their presses come from a mouse |
+| persistence | unaffected |
+
 ## 351. The windows of the places and of a unit on an image lower than 480 rows (issue 778)
 
 **Original.** The screens of a city and of the other production places have 432 rows, and the unit window has 417. The unit window has the tabs Abilities, Info and Items. Info shows the type, the alignment and the race relation above the description of a unit or the spheres of a hero. Items shows the body between two columns of the backpack above one row of five items on the ground.

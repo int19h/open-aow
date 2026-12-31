@@ -23,5 +23,17 @@ public static class MagicSphereConversions
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public MagicSpheres ToFlag() => value is >= MagicSphere.Cosmos and <= MagicSphere.None ? (MagicSpheres)(1U << (int)value) : MagicSpheres.None;
+
+        /// <summary>The opposing sphere. A leader never has picks in both. The other spheres have none.</summary>
+        public MagicSphere? Opposite => value switch
+        {
+            MagicSphere.Life => MagicSphere.Death,
+            MagicSphere.Death => MagicSphere.Life,
+            MagicSphere.Earth => MagicSphere.Air,
+            MagicSphere.Air => MagicSphere.Earth,
+            MagicSphere.Fire => MagicSphere.Water,
+            MagicSphere.Water => MagicSphere.Fire,
+            MagicSphere.Cosmos or MagicSphere.Secret or MagicSphere.None or _ => null,
+        };
     }
 }
