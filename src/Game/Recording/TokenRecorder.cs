@@ -494,7 +494,7 @@ public sealed class TokenRecorder : IDisposable
             return;
         }
 
-        if (e.Result is ExecuteResult.Done or ExecuteResult.DoneHalt)
+        if (e.Result.IsFinished)
         {
             int index = _running.FindIndex(running => ReferenceEquals(running, execution));
             _running.RemoveAt(index);

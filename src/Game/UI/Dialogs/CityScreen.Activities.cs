@@ -52,10 +52,7 @@ public sealed partial class CityScreen
     /// <summary>The city sells goods.</summary>
     private sealed class TradeActivity(CityScreen screen) : SlotActivity(screen)
     {
-        // The order that names the picture of the slot.
-        private static readonly Trade s_order = new(0);
-
-        public override int Picture => s_order.ActivityImage(Screen.City);
+        public override int Picture => s_merchandise.ActivityImage(Screen.City);
 
         // AoWCityScreen.pas:972
         public override void Show(bool rebuilding)

@@ -330,7 +330,10 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         }
     }
 
-    /// <summary>The place makes goods for its income. A place without an order does it too.</summary>
+    /// <summary>
+    /// The place makes goods for its income. A place without an order does it too. An order that names no action does
+    /// not count here, and it counts in a city (<see cref="City.ProducesMerchandise"/>).
+    /// </summary>
     private bool ProducesMerchandise => ProductionControl.Status != ProductionControlStatus.Producing || ProductionControl.Queue[0].Order is Trade;
 
     // PrdPlace.pas:375. A place with a magic sphere has no income source, so it pays no gold. The

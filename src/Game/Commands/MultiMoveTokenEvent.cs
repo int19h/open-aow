@@ -64,7 +64,7 @@ public class MultiMoveTokenEvent : TokenEvent
                 for (; index >= 0; index -= 1)
                 {
                     moveResult = events[index].Execute(executor);
-                    if (moveResult is ExecuteResult.Done or ExecuteResult.DoneHalt)
+                    if (moveResult.IsFinished)
                     {
                         events.Delete(index);
                     }
@@ -73,10 +73,10 @@ public class MultiMoveTokenEvent : TokenEvent
             else
             {
                 moveResult = ExecuteResult.Done;
-                while (moveResult is ExecuteResult.Done or ExecuteResult.DoneHalt && Events.Count > 0)
+                while (moveResult.IsFinished && Events.Count > 0)
                 {
                     moveResult = events[0].Execute(executor);
-                    if (moveResult is ExecuteResult.Done or ExecuteResult.DoneHalt)
+                    if (moveResult.IsFinished)
                     {
                         events.Delete(0);
                     }

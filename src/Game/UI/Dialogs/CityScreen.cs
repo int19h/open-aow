@@ -117,6 +117,9 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
 
     private City? CityOrNull => City;
 
+    // A city without an order makes goods, so its picture is the one of this order.
+    private static readonly Trade s_merchandise = new(0);
+
     private CombatMap? _preview;
     private int _viewX;
     private int _viewY;
@@ -568,8 +571,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 ActiveActionTurnsLabel.Text = $"({LowerCase(defaultText)})";
                 ActiveActionTurnsLabel.TextColor = new Color(118, 131, 103);
                 ActiveActionTurnsBar.Visible = false;
-                int activityImage = new TradeActivity(this).Picture;
-                CurrentActionImage.CurrentImage = activityImage;
+                CurrentActionImage.CurrentImage = s_merchandise.ActivityImage(City);
             }
             else
             {

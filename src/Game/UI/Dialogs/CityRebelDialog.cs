@@ -55,7 +55,7 @@ public sealed partial class CityRebelDialog(UIContext ui) : UIModule(ui)
     // AoWCityRebelDlg.pas:77
     public void RebelWinKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is VirtualKey.Escape or VirtualKey.Space)
+        if (key.DismissesReport)
         {
             RebelWindow.Visible = false;
         }

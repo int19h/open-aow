@@ -150,7 +150,7 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
     // AoWHeroInfoDlg.pas:208
     public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is VirtualKey.Escape or VirtualKey.Space)
+        if (key.DismissesReport)
         {
             Window.Visible = false;
         }

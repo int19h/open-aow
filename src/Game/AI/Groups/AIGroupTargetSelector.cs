@@ -258,7 +258,7 @@ public class AIGroupTargetSelector : AIGroupTask
                         {
                             GroupControl.SetupCP(_target);
                             _ = GroupControl.CombatPredictor.Execute();
-                            busy = busy || GroupControl.CombatPredictor.Result is CombatResult.CannotInflictDamage or CombatResult.Defeat or CombatResult.CannotBreachWall;
+                            busy = busy || GroupControl.CombatPredictor.Result.IsRepelled;
                             busy = busy || GroupControl.CombatPredictor.GetSuperiority() < superiority;
                         }
 

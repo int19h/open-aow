@@ -57,3 +57,16 @@ public enum VirtualKey : ushort
     Oemcomma = 0xBC,
     OemPeriod = 0xBE,
 }
+
+/// <summary>What a key asks of a window.</summary>
+internal static class VirtualKeyMeanings
+{
+    extension(VirtualKey key)
+    {
+        /// <summary>
+        /// The key ends something that the player only looks at: a report of an event, or the intro. The other windows
+        /// take Escape without Space.
+        /// </summary>
+        public bool DismissesReport => key is VirtualKey.Escape or VirtualKey.Space;
+    }
+}
