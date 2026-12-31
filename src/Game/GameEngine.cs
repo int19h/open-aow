@@ -225,8 +225,9 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         }
     }
 
-    // Army.PAS:5741
-    public string TranslateResourceString(string text) => Dictionary.Language > 0 ? Dictionary.Translate(text) : CompareText(text, GameText.UndeadPluralText) == 0 ? GameText.UndeadText : text;
+    // Army.PAS:5741. An empty text is empty with a dictionary and without one.
+    public string TranslateResourceString(string text)
+        => text.Length == 0 ? text : Dictionary.Language > 0 ? Dictionary.Translate(text) : CompareText(text, GameText.UndeadPluralText) == 0 ? GameText.UndeadText : text;
 
     // Army.PAS:5915
     public int MajorVersion => (Version >>> 24).TruncateToByte();

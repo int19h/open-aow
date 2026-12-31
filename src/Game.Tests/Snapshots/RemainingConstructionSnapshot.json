@@ -33806,8 +33806,7 @@
             "TacticalBattlePlayer.Auto": false,
             "TacticalBattlePlayer.LastUnit": null,
             "TacticalBattlePlayer.LastX": 0,
-            "TacticalBattlePlayer.LastY": 0,
-            "TacticalBattlePlayer._index": 0
+            "TacticalBattlePlayer.LastY": 0
           }
         }
       },
@@ -33839,8 +33838,7 @@
             "TacticalBattlePlayer.Auto": false,
             "TacticalBattlePlayer.LastUnit": null,
             "TacticalBattlePlayer.LastX": 0,
-            "TacticalBattlePlayer.LastY": 0,
-            "TacticalBattlePlayer._index": 0
+            "TacticalBattlePlayer.LastY": 0
           }
         }
       },
@@ -33859,8 +33857,7 @@
               "TacticalBattlePlayer.Auto": false,
               "TacticalBattlePlayer.LastUnit": null,
               "TacticalBattlePlayer.LastX": 0,
-              "TacticalBattlePlayer.LastY": 0,
-              "TacticalBattlePlayer._index": 0
+              "TacticalBattlePlayer.LastY": 0
             }
           }
         ]
@@ -39131,6 +39128,7 @@
               0
             ],
             "PageTurnControl._mode": 0,
+            "PageTurnControl._pageHeight": 0,
             "PageTurnControl._position": 0,
             "PageTurnControl._radius": 0,
             "PageTurnControl._scale": 0.5,

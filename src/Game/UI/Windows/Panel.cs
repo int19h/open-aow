@@ -64,29 +64,29 @@ public sealed partial class Panel : BaseWindow
 
                 if (_window.WinWidth < WinLeft + WinWidth)
                 {
-                    SetWinLeftWithoutInvalidate(_window.WinWidth - WinWidth);
+                    FitLeft(_window.WinWidth - WinWidth);
                 }
 
                 if (WinLeft < 0)
                 {
-                    SetWinLeftWithoutInvalidate(0);
+                    FitLeft(0);
                     if (_window.WinWidth < WinLeft + WinWidth)
                     {
-                        SetWinWidthWithoutInvalidate(_window.WinWidth - WinLeft);
+                        FitWidth(_window.WinWidth - WinLeft);
                     }
                 }
 
                 if (_window.WinHeight < WinTop + WinHeight)
                 {
-                    SetWinTopWithoutInvalidate(_window.WinHeight - WinHeight);
+                    FitTop(_window.WinHeight - WinHeight);
                 }
 
                 if (WinTop < 0)
                 {
-                    SetWinTopWithoutInvalidate(0);
+                    FitTop(0);
                     if (_window.WinHeight < WinTop + WinHeight)
                     {
-                        SetWinHeightWithoutInvalidate(_window.WinHeight - WinTop);
+                        FitHeight(_window.WinHeight - WinTop);
                     }
                 }
 
@@ -95,29 +95,29 @@ public sealed partial class Panel : BaseWindow
             case Style.Blank:
                 if (_window.WinWidth < WinLeft + WinWidth)
                 {
-                    SetWinLeftWithoutInvalidate(_window.WinWidth - WinWidth);
+                    FitLeft(_window.WinWidth - WinWidth);
                 }
 
                 if (WinLeft < 0)
                 {
-                    SetWinLeftWithoutInvalidate(0);
+                    FitLeft(0);
                     if (_window.WinWidth < WinLeft + WinWidth)
                     {
-                        SetWinWidthWithoutInvalidate(_window.WinWidth - WinLeft);
+                        FitWidth(_window.WinWidth - WinLeft);
                     }
                 }
 
                 if (_window.WinHeight < WinTop + WinHeight)
                 {
-                    SetWinTopWithoutInvalidate(_window.WinHeight - WinHeight);
+                    FitTop(_window.WinHeight - WinHeight);
                 }
 
                 if (WinTop < 0)
                 {
-                    SetWinTopWithoutInvalidate(0);
+                    FitTop(0);
                     if (_window.WinHeight < WinTop + WinHeight)
                     {
-                        SetWinHeightWithoutInvalidate(_window.WinHeight - WinTop);
+                        FitHeight(_window.WinHeight - WinTop);
                     }
                 }
 
@@ -165,6 +165,7 @@ public sealed partial class Panel : BaseWindow
 
             if (Valid)
             {
+                bool switched = FollowImage(_window.WindowManagerOrNull);
                 if (!Sized)
                 {
                     SetSize();
@@ -188,6 +189,10 @@ public sealed partial class Panel : BaseWindow
 
                 BlitCount = 0;
                 DrawCount = 0;
+                if (switched)
+                {
+                    RaiseLayoutSwitched();
+                }
             }
         }
         catch (Exception error)

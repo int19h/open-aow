@@ -170,10 +170,10 @@ public sealed class HeroLibraryManager : EngineObject
     public HeroLibrary? CreateLibrary(string name)
     {
         string libraryName = name;
-        // { Original retains the period when stripping the extension. }
+        // The original keeps the period of the extension (deviations.md section 340).
         if (Pos(".", haystack: libraryName) != 0)
         {
-            libraryName = DelphiStrings.Copy(libraryName, index: 1, count: Pos(".", haystack: libraryName));
+            libraryName = DelphiStrings.Copy(libraryName, index: 1, count: Pos(".", haystack: libraryName) - 1);
         }
 
         HeroLibrary result;
@@ -183,7 +183,8 @@ public sealed class HeroLibraryManager : EngineObject
             {
                 LibraryName = libraryName
             };
-            result.SaveToFile($"{Engine.StartupDirectory}Release\\{libraryName}{FileBoundary.WriteExtension(DocumentKind.HeroList)}");
+            // The original creates the file in Release, where no load looks for it.
+            result.SaveToFile($"{Engine.StartupDirectory}User\\{libraryName}{FileBoundary.WriteExtension(DocumentKind.HeroList)}");
         }
         else
         {

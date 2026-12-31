@@ -10,7 +10,7 @@ internal static class ApplicationIdentity
 
     public const string Name = "OpenAoW";
 
-    public const string ExecutableName = "Aow";
+    public const string ExecutableName = "OpenAoW";
 
     public const string MacIconFile = "OpenAoW.icns";
 

@@ -136,7 +136,8 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
             _lastId += 1;
             if (_lastId > ItemId.MaxValue)
             {
-                _lastId = 0;
+                // 0 is no id (deviations.md section 339).
+                _lastId = 1;
             }
         }
         while (_items.FindIndex(item => item.ItemId == _lastId) >= 0);

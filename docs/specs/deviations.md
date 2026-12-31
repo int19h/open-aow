@@ -3499,6 +3499,80 @@ The search is for a step in a window that needs a living player and fails when t
 | oracle, scenarios, frames | unaffected. A compared run does not reuse one selector for two lists |
 | persistence | unaffected. Selector choices are runtime state |
 
+## 335. Trampled crops of a farm lower the relation (issue 762)
+
+**Original.** An army that ends its turn on the crops of an enemy destroys them. `TCity.CropTrampled` adds -5 to the relation of the race with the player of the army. `TPlayerCropStructure.CropTrampled` (`Crops.pas` 294), which a farm uses, subtracts -5, so the relation rises by 5.
+
+**Port.** The relation falls by 5 for a farm too. With `EmulateOriginalBugs` it rises, because a compared run can read the relation.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.TrampledCropsLowerTheRelation` ends the turn of an army on the crops of a farm and of a city, in both modes |
+| oracle, scenarios, frames | unaffected. They run with `EmulateOriginalBugs` |
+| persistence | unaffected. The relation keeps its form |
+
+## 336. Wall Crushing strikes the wall under a unit (issue 515)
+
+**Original.** The start step of `TCombatAbilityTouchMoveTE` stores the unit on the target hex. It then takes the wall as the target when the ability is Wall Crushing, but the strike looks at the stored unit first. The wall takes no damage, the unit takes no damage and can strike back, and the move points of the attacker are gone. `TWallCrushing.CanTouch` refuses a unit as its target, so the unit is never what the ability means. The move onto a hex with a unit is impassable for this ability, and a click on an enemy there does nothing, so neither a player nor the battle AI starts the event there.
+
+**Port.** The event stores no unit for Wall Crushing. The wall takes the damage of an empty wall hex. The unit on it keeps its hit points, does not strike back, and stands in the rubble when the wall falls, as after other damage to its wall.
+
+The owner of the project decided on 2026-12-31 that a unit with Wall Crushing can choose a wall that an enemy stands on. This is a rule of the port. With the ability selected, a standing wall or gate with an enemy on it is an empty wall hex for the pointer, the path, the cost, the click and the search of the battle AI (`TacticalBattleUnitHexSprite.CanCrushWallUnder`). Only the target of the path is allowed, and no path leads through a held hex. Everything else is as in the original. Without the ability a click there is an attack on the unit. A unit of the own side or of an ally on the wall keeps the wall from being chosen. Rubble under an enemy cannot be chosen. Self Destruct strikes the unit on the wall. The battle AI has no new plan. It planned Wall Crushing on held walls before, and the search for the way then failed. With `EmulateOriginalBugs` the event and the choice are the ones of the original.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.WallCrushingStrikesTheWallUnderAUnit` runs the event twenty times against an empty and a held wall hex in both modes. `HeldWall515Tests` clicks twice on a wall and on a gate, empty and held, and compares the pointer, the path, the cost and the damage. It searches the way to a wall that is empty, under an enemy, under a friend and rubble, with Wall Crushing, with Self Destruct and without an ability. It runs turns of the battle AI at an empty and a held wall. All of it in both modes |
+| oracle, scenarios, frames | unaffected. They run with `EmulateOriginalBugs` |
+| persistence | unaffected |
+
+## 337. The auto combat box works for every player of a battle (issue 515)
+
+**Original.** `TTCPlayer.SetAuto` starts the plan of the battle AI again when the seated player has the turn and its place equals `FIndex`. Nothing writes `FIndex`, so it is 0. The first player of the battle gets a new plan, and for the others the plan of an earlier use goes on.
+
+**Port.** The place of the player in the list of the battle is compared. With `EmulateOriginalBugs` it is place 0.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.AutoCombatStartsThePlanAgain` seats the first and the second player in both modes |
+| oracle, scenarios, frames | unaffected. They run with `EmulateOriginalBugs` |
+| persistence | unaffected. The field was not stored |
+
+## 338. A unit that flees a tactical battle keeps its other states (issue 515)
+
+**Original.** `TCombatMoveTE` (`CombatTE.pas` 319) sets the status of a unit that flees to `[csFled]`. The fast battle adds the flag to the status. The lost flags are the damaged mark, the end of the turn and `csActivated`. The end of the battle does not read them, so the unit goes home with its experience and its hit points. A change of its side reads `csActivated`. When a dominated unit flees and its commander then dies, the unit gets its own player back and stays in the list of the other side.
+
+**Port.** The flag is added, as in the fast battle. The unit joins the list of its own side again. The old form runs with `EmulateOriginalBugs`.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.AUnitThatFledFollowsAChangeOfItsSide` lets a dominated unit flee and kills its commander, in both modes |
+| oracle, scenarios, frames | unaffected. They run with `EmulateOriginalBugs` |
+| persistence | unaffected. The status keeps its form |
+
+## 339. The heroes of a library have different library ids (issue 515)
+
+**Original.** `THeroLibrary.AddChild` looks for the library id of a new hero among the unit ids of the library. Two heroes can share a library id, and a hero whose id matches a unit id gets another one. After `$0FFFFFFF` the counters of the hero and the item library start again at 0, and 0 means no id. The counters of the items (`TItemControl`, `Army.PAS` 4761) and of the structures (`TStructureControl`, `Structur.PAS` 3252) of a map do the same.
+
+**Port.** The library id is looked for among the library ids, as in section 3 for items. A hero without a library id gets one. All four counters start again at 1, as the ones of the units, the events and the AI groups do. No compared run comes near the end of a counter or adds a second hero with the same id, and the 50 heroes of the shipped library have different ids, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.AHeroLibraryNumbersALaterHeroWithTheSameLibraryId`, `AHeroLibraryKeepsALibraryIdThatOnlyMatchesAUnitId`, `TheIdsOfALibraryStartAgainAtOne`, `TheIdsOfItemsAndStructuresOfAMapStartAgainAtOne`, and `ALibraryFileWithTwoEqualIdsLoadsWithDifferentOnes`, which writes and loads a file of each kind |
+| oracle, scenarios, frames | unaffected |
+| persistence | the form is unaffected. A library file with two equal ids gives the second hero or item a new id at the load |
+
+## 340. A new library is written where the game reads it (issue 515)
+
+**Original.** `CreateLibrary` of the hero and of the item libraries writes the new file to `Release`. `ReadUserLibraries` reads `User`, so the library is gone at the next start. A name with an extension keeps its period, and `Mine.ahl` becomes the library `Mine.`.
+
+**Port.** Both methods write to `User`, and the name ends before the period. Only the editor of the original calls them, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.ANewLibraryIsReadAtTheNextStart` creates both libraries and reads them with new managers |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
 ## 342. A refusal without a text opens no window, and the refusals a player can learn from have a text (issue 733)
 
 **Original.** A refusal of an order carries a text or none. Where it carries none, the window calls `ShowWarning` or `ShowMessage` with an empty string. That plays no sound and clears the line of the task bar, so an earlier message vanishes and the click looks dead. The census of the item counts 23 places where a player reaches this: 20 empty lines and 3 empty labels under a waiting order. Examples are Select in the arena window with a unit that left the game, Buy at a tower that holds no spell, Disband of a transporter that carries units, Accept of an offer that has its answer, Produce Merchandise at a shipyard, Warp Party where no hex takes the party, a prepared Concealment in the spell book of a battle, and an order while the player is busy.
@@ -3530,3 +3604,58 @@ With `GateSwitches.EmulateOriginalBugs` the eleven texts are null and a silent r
 | product tests | `RefusalText733Tests` clicks the window or reads the label for each text and reads the line of the task bar, with and without the switch. It checks that a busy order opens no window, that a Warp Party without a hex takes no mana and sends no order, and that the spell book of a battle shows the text for both kinds of prepared spell. `RefusalTextWidth733Tests` measures the widths. `ADisbandOfATransporterWithUnitsOnBoardTellsThePlayerWhy` in `FiveSiteTroopDisposalTests` clicks the unit window. `Issue666WindowTests` reads the text of the disjunction. `RefusalRegister733Tests` reads the sources for every refusal without a text, for every read of a verdict text and for every member that hands on a silent answer |
 | oracle, scenarios, frames | emulated. The texts are null and the empty line stays. No compared run clicks a refused order that has no text |
 | persistence | unaffected. A verdict is not stored |
+
+## 343. A missing typographic glyph draws its plain form (issue 773)
+
+**Original.** `TImageLibraryFont` measures and draws the glyph of `Cp1252.Byte` of each character. A character with no image is a gap of 5 pixels, and the font warns once. A space stays quiet. The shipped fonts have no glyph for byte 146, so the curly apostrophe in the map name Oracle's Eye draws that gap and warns. They also have no glyph for byte 0. The title stores zeros in the published-by line, the North America line and the Europe line, and those zeros draw the gap and warn.
+
+**Port.** With `GateSwitches.EmulateOriginalBugs` off, a missing byte 145 or 146 draws and measures the apostrophe, 147 or 148 the straight quote, 150 or 151 the hyphen, and 133 three periods, when the font holds that plain glyph. Measure and draw use one lookup. The stored text stays as it is. A font that holds the byte uses its own glyph. Every other missing character keeps the 5 pixel gap and the warning. With the switch on, a missing glyph has no plain form, so it keeps the 5 pixel gap and the warning. The three title lines are empty strings, so they draw nothing and raise no warning. An empty text stays empty with a dictionary and without one. A player sees the German title Speichern unter with its three dots, and the story of Oracle's Eye.
+
+| layer | handling |
+|---|---|
+| product tests | `ContentMissTests` builds its own fonts. With the switch off, the width and the pixels of Oracle's Eye with byte 146 equal the straight apostrophe, and the same holds for bytes 145, 147, 148, 150, 151 and 133, including the German save title. With the switch on, those bytes keep the gap and one warning. A font that holds 146 uses that glyph. A character with no plain form keeps the gap and one warning. The title sequence runs its three pages with no glyph warning. `GlyphIndexTests` checks the same rule on every installed font |
+| oracle, scenarios, frames | emulated. The comparisons with the original run with the switch on and are equal |
+| persistence | unaffected. The text in the map and the dictionary stays byte for byte |
+
+## 345. The windows beside the side panels keep the minimum width of the panels free (issue 776)
+
+**Original.** `TGeneral.ResetLayout` (`AoWWinMan.pas` 231) computes the width of the side panels from the height of the image, 200 by 216 for the world map and 150 by 170 for a battle. The map, the realm, the magic and the chat window keep that width free. The panels have the minimum widths 200 and 150, and they enforce them later, when they take their size. The two widths agree from 480 rows on, and the original has no lower image. The port has (issue 663), and there the map ran under the panels: 50 columns at 734 by 372, and 38 columns in a battle.
+
+**Port.** `General.SidePanelWidth` takes the larger one of the computed width and the minimum widths of the panels, once for the world map and once for the battle. The panels and every window beside them use that value. From 480 rows on nothing changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SidePanelWidth776Tests` checks each column and the rectangles at eight image sizes, and a click on the last column of the map |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
+
+## 346. The Help menu opens the page of the project (issue 777)
+
+**Original.** The third item of the Help menu, on the world map and in a battle, reads "www.ageofwonders.com" and opens `http://www.ageofwonders.com` (`AoWPWindows.pas` 115). That address leads to the page of a newer game now.
+
+**Port.** The item reads "Website" and opens `https://github.com/int19h/open-aow`. The address is `PopupWindows.ProjectWebsiteUrl`. The text is English in every language until issue 536 decides where the port keeps translations of its own texts. No rule of the game reads the item, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `HelpMenuWebsite777Tests` reads the item of both menus in English and in the four other languages and clicks it. `OfflineStubTests.HelpMenuShowsTheTwoHelpTopics` covers the handler |
+| forms | the original form keeps its text. The changed item is a row of the generator's list of changed texts, and the generator puts it into the layout |
+| oracle, scenarios, frames | unaffected. No compared frame shows a Help menu |
+| persistence | unaffected |
+
+## 347. Windows have a second layout on an image lower than 480 rows (issue 778)
+
+**Original.** The lowest image has 480 rows. Most windows (`UseManagerBorders`) keep the 48 rows of the bottom bar free (`TAOWWindow.SetSize`, `TGeneral.Manager.BorderBottom`), and a window that is too high loses rows for good.
+
+**Port.** `WindowManager.IsSmallImage` tells whether the image is lower than 480 rows. On such an image a modal window covers the bottom bar (`WindowManager.BottomBorderOf`), because it is above the bar and takes every press. The other windows keep the 48 rows free. A window or a panel can have a `SmallLayout`, which moves, shortens or hides its controls. The window makes these changes when the image becomes small and takes them back when it does not stay small, also while it is open. A window or a panel that a small image moves or shortens gets its place and its height back too. `General.IsTouch` tells whether the presses come from a finger. A page of the title window takes the height of the image in place of its 480 rows with `BaseWindow.TakeImageHeight`. A modal window with rows at its lower edge that show nothing (`Window.EmptyBottomRows`) keeps its height and hangs those rows off the image. A drop-down list opens above its field when it does not fit below and there is more room above. From 480 rows on nothing changes, so there is no emulation switch.
+
+| window | on an image lower than 480 rows |
+|---|---|
+| Game type (`MultiWindow`) | the page has the height of the image, and the pane with "Back to Title" lies directly below the upper pane |
+| Hero info, a hero joins | the window keeps its 376 rows, and its 34 empty rows hang off the image |
+| Open file, turn start, combat selection | the window covers the bottom bar, so it keeps its height. Open file loses 3 rows on an image of 360 |
+
+| layer | handling |
+|---|---|
+| product tests | `SmallLayoutTests` checks the rules with real windows at four sizes. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press. `SmallWindowTests` checks the windows of the table and the lists. `SmallWindowSurveyTests` lays out every window and keeps the list of the controls that a small image still cuts off or covers |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |

@@ -8,6 +8,7 @@ using Aow.Game.World.Map;
 
 using Aow.Game.World.Terrain;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Game.World.Structures;
 
@@ -27,7 +28,7 @@ public class PlayerCropStructure : PlayerStructure
 
     public override PlayerCropStructureResource Resource => GetResource<PlayerCropStructureResource>();
 
-    // Crops.pas:294. Trampling adds this much, written there as a subtraction of the negative.
+    // Crops.pas:294. The original subtracts this negative number and so raises the relation (deviations.md section 335).
     private const int TrampleRelationChange = -5;
 
     public int Income { get; private set; }
@@ -253,7 +254,8 @@ public class PlayerCropStructure : PlayerStructure
             StrategicMap strategicMap = Engine.StrategicMap;
             int? raceIndex = strategicMap.Players[Player].PlayerRace;
             int playerRelationValue = strategicMap.Races.GetRace(raceIndex).GetPlayerRelationValue(player);
-            strategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(player, relationValue: playerRelationValue - TrampleRelationChange);
+            int relationChange = GateSwitches.EmulateOriginalBugs ? -TrampleRelationChange : TrampleRelationChange;
+            strategicMap.Races.GetRace(raceIndex).SetPlayerRelationValue(player, relationValue: playerRelationValue + relationChange);
         }
     }
 

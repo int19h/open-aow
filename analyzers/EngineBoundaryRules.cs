@@ -165,7 +165,7 @@ public static class EngineBoundaryRules
     /// <summary>
     /// Whether engine code may refer to a type: an engine type (declared only in engine files),
     /// a type of an assembly the option names, and a type of an assembly outside the product
-    /// (any assembly whose name is not <c>Aow</c> and does not start with <c>Aow.</c>).
+    /// (any assembly whose name is not <c>OpenAoW</c> and does not start with <c>Aow.</c>).
     /// </summary>
     public static bool IsAllowed(INamedTypeSymbol type, Compilation compilation, AnalyzerOptions options, ImmutableHashSet<string> assemblies)
     {
@@ -185,7 +185,7 @@ public static class EngineBoundaryRules
             return declarations.Length > 0 && declarations.All(declaration => BoundaryAssemblies(options, tree: declaration.SyntaxTree) is not null);
         }
         string name = assembly.Name;
-        return assemblies.Contains(name) || !(name == "Aow" || name.StartsWith("Aow.", comparisonType: StringComparison.Ordinal));
+        return assemblies.Contains(name) || !(name == "OpenAoW" || name.StartsWith("Aow.", comparisonType: StringComparison.Ordinal));
     }
 
     /// <summary>The documentation id of a symbol, or its display string when it has none.</summary>
