@@ -192,7 +192,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
                         Hero? hero = army.Army.Hero(TroopSelection.All(army.Army), types: RosterTables.AllHeroTypes);
                         UI.General.SelectedUnit = hero;
                         UI.UnitWindow.ShowUnit();
-                        UI.UnitWindow.UnitTabs.Selected = 2;
+                        UI.UnitWindow.SelectTab(UnitWindow.UnitTab.Items);
                     }
                 }
             }

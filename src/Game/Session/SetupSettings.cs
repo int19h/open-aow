@@ -4,7 +4,6 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.World.Map;
 using Aow.Rtl;
-using PlayModeEnum = Aow.Game.Session.PlayMode;
 
 namespace Aow.Game.Session;
 
@@ -29,7 +28,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
     public int MapCrc { get; set; }
     public int SetCrc { get; set; }
     public int MapDay { get; set; }
-    public int PlayMode { get; set; }
+    public PlayMode PlayMode { get; set; }
     public bool ExplorationEnabled { get; set; }
     public bool LeadersOnMap { get; set; }
     public bool AlliedVictory { get; set; }
@@ -42,7 +41,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
 
     public RemotePlayerList RemotePlayers { get; }
 
-    public int ConnectionType { get; set; }
+    public PlayerConnectionType ConnectionType { get; set; }
     public TacticalCombatAvailability TacticalBattleAvailability { get; set; }
     public bool AlwaysViewTacticalBattle { get; set; }
 
@@ -60,7 +59,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
     {
         base.PersistFields(persister);
         FileName = persister.String("FileName", value: FileName);
-        PlayMode = persister.RawByte("PlayMode", value: PlayMode.TruncateToByte());
+        PlayMode = (PlayMode)persister.RawByte("PlayMode", value: (byte)PlayMode);
         ExplorationEnabled = persister.Boolean("ExplorationEnabled", value: ExplorationEnabled);
         MapName = persister.String("MapName", value: MapName);
         VictoryCondition = persister.RawByte("VictoryCondition", value: VictoryCondition.TruncateToByte());
@@ -74,7 +73,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
         HostRemoteId = persister.Int32("HostRemoteId", value: HostRemoteId);
         MapDay = persister.Int32("MapDay", value: MapDay);
         AlliedVictory = persister.Boolean("AlliedVictory", value: AlliedVictory);
-        ConnectionType = persister.RawByte("ConnectionType", value: ConnectionType.TruncateToByte());
+        ConnectionType = (PlayerConnectionType)persister.RawByte("ConnectionType", value: (byte)ConnectionType);
         MapCrc = persister.Int32("MapCrc", value: MapCrc);
         SetCrc = persister.Int32("SetCrc", value: SetCrc);
         TacticalBattleAvailability = (TacticalCombatAvailability)persister.RawByte("TacticalBattleAvailability", value: (byte)TacticalBattleAvailability);
@@ -96,7 +95,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
         CustomizeLeaders = false;
         TurnTime = 0;
         DayLimit = 0;
-        PlayMode = (int)PlayModeEnum.Simultaneous;
+        PlayMode = PlayMode.Simultaneous;
         ExplorationEnabled = true;
         LeadersOnMap = true;
         RemotePlayers.Clear();

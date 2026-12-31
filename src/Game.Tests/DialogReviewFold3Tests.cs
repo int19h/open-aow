@@ -161,7 +161,7 @@ public sealed class DialogReviewFold3Tests
         SetFileName(next, value: "next.hsm");
         campaign.CurrentScenarioId = 0;
         campaign.SelectNextScenario(1);
-        campaign.State = 7;
+        campaign.State = WorldMapCampaignState.LoadScenario;
         // Scenario setup reads the human leader. A leader stored on the player is registered
         // during the read, and the hero list clear that follows retires it. The installed map
         // receives one before that setup runs.
@@ -198,7 +198,7 @@ public sealed class DialogReviewFold3Tests
             game.Closing == 1,
             userMessage: $"state={campaign.State} next={campaign.NextScenarioId}");
         AssertClosed(game, playStarted: true);
-        Assert.Equal(8, campaign.State);
+        Assert.Equal(WorldMapCampaignState.Playing, campaign.State);
         Assert.True(campaign.ScenarioStarted);
         Assert.Null(campaign.NextScenarioId);
         Assert.Same(campaign, game.Engine.Campaign);

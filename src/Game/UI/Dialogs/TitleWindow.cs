@@ -27,6 +27,10 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
         MainWindow.Visible = false;
     }
 
+    /// <summary>The demo shows its splash pictures this many updates.</summary>
+    private const int SplashFrames = 450;
+    private const int ExitSplashFrames = 300;
+
     // AOWTitleWindow.pas:73
     public void InitializeSplash()
     {
@@ -38,7 +42,7 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
         SplashPanel.ImageLibraryTexture = DemoImages;
         SplashPanel.ImageLibraryIndexTexture = 0;
         SplashPanel.Visible = true;
-        _splashTimer = 450;
+        _splashTimer = SplashFrames;
     }
 
     // AOWTitleWindow.pas:97
@@ -46,7 +50,7 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     {
         InitializeSplash();
         SplashPanel.ImageLibraryIndexTexture = 2;
-        _splashTimer = 300;
+        _splashTimer = ExitSplashFrames;
     }
 
     // AOWTitleWindow.pas:105
@@ -62,7 +66,7 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
         _ = AudioHost.SongPlayer.Songs.Add("SONGS\\TITLE.IT");
         _ = AudioHost.SongPlayer.Play(0);
         SplashPanel.ImageLibraryIndexTexture = 0;
-        _splashTimer = 450;
+        _splashTimer = SplashFrames;
     }
 
     // AOWTitleWindow.pas:42
@@ -74,7 +78,7 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
             LockedSurface lockedSurface = surface!.Lock().SurfaceOrDefault;
             if (UI.FactionSelectionWindow.FadeDirection == 0)
             {
-                ImageDraw.Required(UI.Graphics.FactionWindow, index: UI.FactionSelectionWindow.FadeImage).ShowBlended(UI.FactionSelectionWindow.FactionPanel.AbsoluteLeft, UI.FactionSelectionWindow.FactionPanel.AbsoluteTop, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[100 - UI.FactionSelectionWindow.Fade]);
+                ImageDraw.Required(UI.Graphics.FactionWindow, index: UI.FactionSelectionWindow.FadeImage).ShowBlended(UI.FactionSelectionWindow.FactionPanel.AbsoluteLeft, UI.FactionSelectionWindow.FactionPanel.AbsoluteTop, lockedSurface, table: GraphicsState.AlphaBlendTable.LookupTables[Percent.Whole - UI.FactionSelectionWindow.Fade]);
             }
             else
             {

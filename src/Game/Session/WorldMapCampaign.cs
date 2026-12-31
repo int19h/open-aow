@@ -17,7 +17,7 @@ public sealed class WorldMapCampaign(CustomNode? owner) : Campaign(owner)
 
     public int Faction { get; private set; }
 
-    public int State { get; set; }
+    public WorldMapCampaignState State { get; set; }
     public int Page { get; set; }
 
     // AoWVideoDlg.pas:337

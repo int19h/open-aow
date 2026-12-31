@@ -95,7 +95,12 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
 
     private int _productionIndex;
     private int _queueIndex;
-    private int _mode;
+    /// <summary>Slots 0 to 3 are the four units of the place. The trade slot and the raze slot follow them.</summary>
+    private const int LastUnitSlot = 3;
+    private const int TradeSlot = 4;
+    private const int RazeSlot = 5;
+
+    private PlacePage _mode;
     private CombatMap? _preview;
 
     // AoWProdScreen.pas:590
@@ -128,7 +133,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     // AoWProdScreen.pas:627
     public void Reset()
     {
-        _mode = 0;
+        _mode = PlacePage.Info;
         InfoPanel.Visible = true;
         InfoPanel2.Visible = true;
         ActivityPanel.Visible = false;
@@ -162,12 +167,12 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     }
 
     // AoWProdScreen.pas:659
-    public void SetMode(int mode)
+    private void SetMode(PlacePage mode)
     {
         _mode = mode;
         switch (_mode)
         {
-            case 0:
+            case PlacePage.Info:
                 InfoPanel.Visible = true;
                 InfoPanel2.Visible = true;
                 ActivityPanel.Visible = false;
@@ -181,7 +186,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 MainButton3.Text = exit;
                 QueueList.Selected = -1;
                 break;
-            case 1:
+            case PlacePage.Activity:
                 ResetChecks();
                 QueueList.Selected = -1;
                 InfoPanel.Visible = false;
@@ -193,7 +198,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 string done = UI.Engine.TranslateResourceString(GameText.DoneText);
                 MainButton3.Text = done;
                 break;
-            case 2:
+            case PlacePage.Queue:
                 ResetChecks();
                 QueueList.Selected = -1;
                 InfoPanel.Visible = false;
@@ -223,7 +228,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     {
         // The log opens the screen in the call that tested its place.
         ShowPlace(eventValue.GetProductionPlace()!);
-        SetMode(1);
+        SetMode(PlacePage.Activity);
         SelectDefaultAction();
     }
 
@@ -246,9 +251,9 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     // AoWProdScreen.pas:729
     public void SelectProduction(int index)
     {
-        if (_mode != 1)
+        if (_mode != PlacePage.Activity)
         {
-            SetMode(1);
+            SetMode(PlacePage.Activity);
         }
 
         UpgradePanel.Visible = false;
@@ -263,7 +268,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         NextButton.Visible = !MainButton2.Visible;
         switch (_productionIndex)
         {
-            case >= 0 and <= 3:
+            case >= 0 and <= LastUnitSlot:
                 Unit? u = Place.ProductionControl.CreateUnitProduction(_productionIndex);
                 if (u is not null)
                 {
@@ -339,7 +344,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 4:
+            case TradeSlot:
                 MainButton1.Visible = true;
                 string productionName = new Trade(0).Name(Place.ProductionControl);
                 MainButton1.Text = productionName;
@@ -365,7 +370,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
 
                 UpgradeLabel.Text = MainButton1.Text;
                 break;
-            case 5:
+            case RazeSlot:
                 MainButton1.Visible = true;
                 string raze = UI.Engine.TranslateResourceString(GameText.RazeText);
                 MainButton1.Text = $"{raze}!";
@@ -502,7 +507,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 else
                 {
                     ActiveActionTurnsLabel.Visible = false;
-                    CurrentActionImage.CurrentImage = 62;
+                    CurrentActionImage.CurrentImage = UIGraphics.EmptyProductionPicture;
                 }
 
                 ActiveActionTurnsBar.Visible = false;
@@ -526,16 +531,17 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
 
         switch (_mode)
         {
-            case 1:
+            case PlacePage.Activity:
                 if (_productionIndex != -1)
                 {
                     SelectProduction(_productionIndex);
                 }
 
                 break;
-            case 2:
+            case PlacePage.Queue:
                 QueueLBChange();
                 break;
+            case PlacePage.Info:
             default:
                 break;
         }
@@ -550,7 +556,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         Place = place;
         BindPlaceSubject();
         UpdateInfo();
-        SetMode(0);
+        SetMode(PlacePage.Info);
         string text = place.Description.Text;
         PlaceInfoMemo.Items.Text = text;
         FreePreview();
@@ -619,7 +625,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         Rect r = new(ActivityPanel2.AbsoluteLeft + sender.WinLeft, ActivityPanel2.AbsoluteTop + sender.WinTop, ActivityPanel2.AbsoluteLeft + sender.WinLeft + sender.WinWidth, ActivityPanel2.AbsoluteTop + sender.WinTop + sender.WinHeight);
         switch (slot)
         {
-            case >= 0 and <= 3:
+            case >= 0 and <= LastUnitSlot:
                 Unit? u = Place.ProductionControl.CreateUnitProduction(slot);
                 if (u is not null)
                 {
@@ -651,7 +657,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 4:
+            case TradeSlot:
                 if (Place.BaseIncome != 0)
                 {
                     int activityImage = new Trade(0).ActivityImage(Place);
@@ -663,7 +669,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 5:
+            case RazeSlot:
                 ImageDraw.Required(UI.Graphics.CityWindow, index: 46).Show(r.Left + 2, r.Top + 2, lockedSurface);
                 break;
             default:
@@ -676,20 +682,20 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     {
         switch (_mode)
         {
-            case 0:
-                SetMode(1);
+            case PlacePage.Info:
+                SetMode(PlacePage.Activity);
                 SelectDefaultAction();
                 break;
-            case 1:
+            case PlacePage.Activity:
                 switch (_productionIndex)
                 {
-                    case >= 0 and <= 3:
+                    case >= 0 and <= LastUnitSlot:
                         if (Place.ProductionControl.UnitProductions[_productionIndex].Researched)
                         {
                             if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, isQueued: false)))
                             {
                                 _ = Place.Produce(_productionIndex, isQueued: false);
-                                SetMode(0);
+                                SetMode(PlacePage.Info);
                             }
                         }
                         else
@@ -697,20 +703,20 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                             if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanResearch(_productionIndex, isQueued: false)))
                             {
                                 _ = Place.Research(_productionIndex, isQueued: false);
-                                SetMode(0);
+                                SetMode(PlacePage.Info);
                             }
                         }
 
                         break;
-                    case 4:
+                    case TradeSlot:
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanTrade(false)))
                         {
                             _ = Place.Trade(false);
-                            SetMode(0);
+                            SetMode(PlacePage.Info);
                         }
 
                         break;
-                    case 5:
+                    case RazeSlot:
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanRaze(UI.Engine.StrategicMap.SeatedPlayer)))
                         {
                             _ = Place.Raze(UI.Engine.StrategicMap.SeatedPlayer);
@@ -723,7 +729,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 2:
+            case PlacePage.Queue:
                 if (QueueList.Selected != -1)
                 {
                     _ = Place.ProductionControl.DeleteProduction(QueueList.Selected);
@@ -740,10 +746,10 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     {
         switch (_mode)
         {
-            case 1:
+            case PlacePage.Activity:
                 switch (_productionIndex)
                 {
-                    case >= 0 and <= 3:
+                    case >= 0 and <= LastUnitSlot:
                         if (Place.ProductionControl.UnitProductions[_productionIndex].Researched)
                         {
                             if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, isQueued: true)))
@@ -760,7 +766,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                         }
 
                         break;
-                    case 4:
+                    case TradeSlot:
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanTrade(true)))
                         {
                             _ = Place.Trade(true);
@@ -772,16 +778,17 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 2:
+            case PlacePage.Queue:
                 if (_queueIndex == 0)
                 {
                     if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.ProductionControl.RetryProductionExecution()))
                     {
-                        SetMode(0);
+                        SetMode(PlacePage.Info);
                     }
                 }
 
                 break;
+            case PlacePage.Info:
             default:
                 break;
         }
@@ -791,13 +798,13 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     public void MainBtn3Click()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        if (_mode == 0)
+        if (_mode == PlacePage.Info)
         {
             Window.Visible = false;
         }
         else
         {
-            SetMode(0);
+            SetMode(PlacePage.Info);
         }
     }
 
@@ -817,7 +824,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     public void QueueLBChange()
     {
         int count = Place.ProductionControl.Queue.Count;
-        if (QueueList.Selected < count && _mode != 0)
+        if (QueueList.Selected < count && _mode != PlacePage.Info)
         {
             if (QueueList.Selected != -1)
             {
@@ -828,10 +835,10 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    SelectProduction(4);
+                    SelectProduction(TradeSlot);
                 }
 
-                SetMode(2);
+                SetMode(PlacePage.Queue);
                 QueueList.Selected = _queueIndex;
                 MainButton1.Visible = true;
                 string delete = UI.Engine.TranslateResourceString(GameText.DeleteText);
@@ -852,20 +859,20 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             }
             else
             {
-                SetMode(1);
+                SetMode(PlacePage.Activity);
                 SelectDefaultAction();
             }
         }
         else
         {
-            QueueList.Selected = _mode == 2 ? _queueIndex : -1;
+            QueueList.Selected = _mode == PlacePage.Queue ? _queueIndex : -1;
         }
     }
 
     // AoWProdScreen.pas:439
     public void B4CBUpdate(CheckBox sender, int slot)
     {
-        if (slot <= 3)
+        if (slot <= LastUnitSlot)
         {
             UnitProduction? unitProduction = Place.ProductionControl.UnitProductions.GetItemOrNull(slot);
             sender.CaptureInput = unitProduction is not null;
@@ -1107,13 +1114,21 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     {
         return sphere switch
         {
-            MagicSphere.Life => 27,
-            MagicSphere.Fire => 42,
-            MagicSphere.Earth => 33,
-            MagicSphere.Air => 36,
-            MagicSphere.Water => 39,
-            MagicSphere.Death => 30,
+            MagicSphere.Life => UIGraphics.LifeSphereButton,
+            MagicSphere.Fire => UIGraphics.FireSphereButton,
+            MagicSphere.Earth => UIGraphics.EarthSphereButton,
+            MagicSphere.Air => UIGraphics.AirSphereButton,
+            MagicSphere.Water => UIGraphics.WaterSphereButton,
+            MagicSphere.Death => UIGraphics.DeathSphereButton,
             MagicSphere.Cosmos or MagicSphere.Secret or MagicSphere.None or _ => -1,
         };
+    }
+
+    /// <summary>What the lower half of the window shows: the place, the six activities, or one entry of the queue.</summary>
+    private enum PlacePage
+    {
+        Info,
+        Activity,
+        Queue,
     }
 }

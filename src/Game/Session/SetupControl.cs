@@ -462,7 +462,7 @@ public sealed class SetupControl : Component
     {
         int settingsIndex = Settings.FindLastIndex(setting =>
         {
-            if (setting.Behavior.PlayerType != 0 || !IsRemote || setting.Behavior.Flags == RemotePlayer.RemoteId)
+            if (setting.Behavior.PlayerType != PlayerType.Human || !IsRemote || setting.Behavior.Flags == RemotePlayer.RemoteId)
             {
                 return false;
             }
@@ -571,7 +571,7 @@ public sealed class SetupControl : Component
         {
             foreach (PlayerSetupSettings? setupSettings in Settings)
             {
-                if (setupSettings.Behavior.PlayerType == 0)
+                if (setupSettings.Behavior.PlayerType == PlayerType.Human)
                 {
                     PlayerSetupSettings? setting = setupSettings;
                     setupSettings.Status = setting.Status | PlayerSetupStatuses.Loaded;
@@ -610,7 +610,7 @@ public sealed class SetupControl : Component
     {
         _phase = SetupPhase.CustomizeLeaders;
         int settingsIndex = Settings.FindIndex(setting =>
-            setting.Behavior.PlayerType == 0
+            setting.Behavior.PlayerType == PlayerType.Human
             && (!IsRemote || setting.Behavior.Flags == RemotePlayer.RemoteId)
             && !setting.Status.Contains(PlayerSetupStatuses.LeaderCustomized));
         bool found = settingsIndex >= 0;
@@ -731,9 +731,9 @@ public sealed class SetupControl : Component
         {
             PlayerSetupSettings settingForPlayerId = Settings[i];
             Player? mapPlayer = _engine.StrategicMap.Players[(sbyte)PlayerIdExtensions.ToOriginal(settingForPlayerId.PlayerId)];
-            mapPlayer.PlayerType = (PlayerType)Settings[i].Behavior.PlayerType;
+            mapPlayer.PlayerType = Settings[i].Behavior.PlayerType;
             mapPlayer.Behavior = (PlayerBehavior)Settings[i].BehaviorMode;
-            if (Settings.ConnectionType == (int)PlayerConnectionType.Email)
+            if (Settings.ConnectionType == PlayerConnectionType.Email)
             {
                 if (CompareText(b: _engine.Registry.ReadLocalEmailAddress(), a: Settings[i].EmailAddress) != 0)
                 {
@@ -767,7 +767,7 @@ public sealed class SetupControl : Component
 
             if (IsRemote)
             {
-                if (Settings[i].Behavior.PlayerType == 0 && (Settings.MapDay != 0 || !Settings.CustomizeLeaders))
+                if (Settings[i].Behavior.PlayerType == PlayerType.Human && (Settings.MapDay != 0 || !Settings.CustomizeLeaders))
                 {
                     PlayerSetupSettings setting = Settings[i];
                     int index = Settings.RemotePlayers.IndexOfRemoteId(setting.Behavior.Flags);
@@ -782,7 +782,7 @@ public sealed class SetupControl : Component
         }
 
         StrategicMap strategicMap = _engine.StrategicMap;
-        strategicMap.ConnectionType = (PlayerConnectionType)Settings.ConnectionType;
+        strategicMap.ConnectionType = Settings.ConnectionType;
         if (IsRemote)
         {
             RemotePlayerCommunicationControl remotePlayerCommunicationControl = new(_engine,
@@ -792,7 +792,7 @@ public sealed class SetupControl : Component
             remotePlayerCommunicationControl.SetSystemId(0, systemId: RemotePlayer.RemoteId);
             for (int i = 0, last = Settings.Count - 1; i <= last; i++)
             {
-                if (Settings[i].Behavior.PlayerType != 0)
+                if (Settings[i].Behavior.PlayerType != PlayerType.Human)
                 {
                     remotePlayerCommunicationControl.SetConnectionMode((sbyte)PlayerIdExtensions.ToOriginal(Settings[i].PlayerId), mode: ConnectionMode.Global);
                     remotePlayerCommunicationControl.SetSystemId((sbyte)PlayerIdExtensions.ToOriginal(Settings[i].PlayerId), systemId: RemotePlayer.RemoteId);
@@ -823,7 +823,7 @@ public sealed class SetupControl : Component
             localPlayerCommunicationControl.SetConnectionMode(PlayerId.Independent, mode: ConnectionMode.Global);
             for (int i = 0, last = Settings.Count - 1; i <= last; i++)
             {
-                if (Settings[i].Behavior.PlayerType == 0)
+                if (Settings[i].Behavior.PlayerType == PlayerType.Human)
                 {
                     localPlayerCommunicationControl.SetConnectionMode(PlayerId.FromInt32((sbyte)PlayerIdExtensions.ToOriginal(Settings[i].PlayerId)), mode: ConnectionMode.Local);
                 }
@@ -854,7 +854,7 @@ public sealed class SetupControl : Component
         dayLimitStrategicMap.LeadersFixed = Settings.CustomizeLeaders;
         dayLimitStrategicMap.StartingGame = Settings.AlwaysViewTacticalBattle;
         RemoveIndependentPlayers();
-        _engine.StrategicMap.SetupPlayerControl((PlayMode)Settings.PlayMode, connection: (PlayerConnectionType)Settings.ConnectionType);
+        _engine.StrategicMap.SetupPlayerControl(Settings.PlayMode, connection: Settings.ConnectionType);
         if (MapSetUp is not null)
         {
             try
@@ -889,7 +889,7 @@ public sealed class SetupControl : Component
             while (result && index != 0)
             {
                 index -= 1;
-                if (Settings[index].Behavior.PlayerType == 0)
+                if (Settings[index].Behavior.PlayerType == PlayerType.Human)
                 {
                     result = Settings[index].Status.Contains(PlayerSetupStatuses.Loaded) && (!Settings.CustomizeLeaders || Settings[index].Status.Contains(PlayerSetupStatuses.LeaderCustomized));
                 }
@@ -973,7 +973,7 @@ public sealed class SetupControl : Component
         Assert(IsHost, message: "", file: "AoWSetup.pas", line: 1278);
         if (!IsRemote)
         {
-            if (Settings[index.Value].OriginalBehavior.PlayerType != 0)
+            if (Settings[index.Value].OriginalBehavior.PlayerType != PlayerType.Human)
             {
                 PlayerSetupSettings setting = Settings[index.Value];
                 Settings[index.Value].Behavior = setting.OriginalBehavior;
@@ -1022,7 +1022,7 @@ public sealed class SetupControl : Component
 
                             PlayerSetupSettings targetSettings = Settings[targetIndex];
                             RemotePlayer player = Settings.RemotePlayers[i];
-                            targetSettings.Behavior = targetSettings.Behavior with { PlayerType = 0, Flags = player.RemoteId };
+                            targetSettings.Behavior = targetSettings.Behavior with { PlayerType = PlayerType.Human, Flags = player.RemoteId };
                             result = true;
                         }
                     }
@@ -1114,13 +1114,13 @@ public sealed class SetupControl : Component
             RemotePlayer player = Settings.RemotePlayers[index];
             if (CompareText(player.Name, name) == 0)
             {
-                return new SetupPlayerBehavior(PlayerType: 0, Flags: player.RemoteId);
+                return new SetupPlayerBehavior(PlayerType: PlayerType.Human, Flags: player.RemoteId);
             }
         }
 
-        for (byte playerType = 0; playerType <= (byte)PlayerType.Cpu5; playerType++)
+        for (PlayerType playerType = PlayerType.Human; playerType <= PlayerType.Cpu5; playerType++)
         {
-            if (CompareText(name, _engine.TranslateResourceString(GameTables.PlayerTypeTexts[playerType])) == 0)
+            if (CompareText(name, _engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)playerType])) == 0)
             {
                 return new SetupPlayerBehavior(playerType, Flags: 0);
             }
@@ -1139,15 +1139,15 @@ public sealed class SetupControl : Component
         while (result && settingsIndex != 0)
         {
             settingsIndex -= 1;
-            result = Settings[settingsIndex].Behavior.PlayerType != (byte)PlayerType.Free;
+            result = Settings[settingsIndex].Behavior.PlayerType != PlayerType.Free;
             PlayerSetupSettings settingForBehavior = Settings[settingsIndex];
-            if (settingForBehavior.Behavior.PlayerType is (>= (byte)PlayerType.Human and <= (byte)PlayerType.Cpu3) or (byte)PlayerType.Cpu4 or (byte)PlayerType.Cpu5)
+            if (settingForBehavior.Behavior.PlayerType is (>= PlayerType.Human and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5)
             {
                 playerCount += 1;
             }
 
-            hasHuman = hasHuman || Settings[settingsIndex].Behavior.PlayerType == 0;
-            if (result && Settings[settingsIndex].Behavior.PlayerType == 0 && IsRemote)
+            hasHuman = hasHuman || Settings[settingsIndex].Behavior.PlayerType == PlayerType.Human;
+            if (result && Settings[settingsIndex].Behavior.PlayerType == PlayerType.Human && IsRemote)
             {
                 PlayerSetupSettings setting = Settings[settingsIndex];
                 int remotePlayerIndex = Settings.RemotePlayers.IndexOfRemoteId(setting.Behavior.Flags);
@@ -1174,7 +1174,7 @@ public sealed class SetupControl : Component
         {
             settingsIndex -= 1;
             result = true;
-            if (result && Settings[settingsIndex].Behavior.PlayerType == 0 && IsRemote)
+            if (result && Settings[settingsIndex].Behavior.PlayerType == PlayerType.Human && IsRemote)
             {
                 PlayerSetupSettings setting = Settings[settingsIndex];
                 int remotePlayerIndex = Settings.RemotePlayers.IndexOfRemoteId(setting.Behavior.Flags);
@@ -1337,20 +1337,20 @@ public sealed class SetupControl : Component
             }
 
             int settingsIndex;
-            if (!IsRemote && Settings.PlayMode == (int)PlayMode.Simultaneous && behavior.PlayerType == 0)
+            if (!IsRemote && Settings.PlayMode == PlayMode.Simultaneous && behavior.PlayerType == PlayerType.Human)
             {
                 settingsIndex = 0;
                 int last = Settings.Count - 1;
                 for (; settingsIndex <= last; settingsIndex += 1)
                 {
-                    if (Settings[settingsIndex].Behavior.PlayerType == 0)
+                    if (Settings[settingsIndex].Behavior.PlayerType == PlayerType.Human)
                     {
                         ResetPlayerSettings(PlayerId.FromInt32(settingsIndex));
                     }
                 }
             }
 
-            if (IsRemote && behavior.PlayerType == 0 && behavior.Flags != 0)
+            if (IsRemote && behavior.PlayerType == PlayerType.Human && behavior.Flags != 0)
             {
                 settingsIndex = Settings.IndexOfRemoteId(behavior.Flags);
                 if (settingsIndex != -1)
@@ -1361,7 +1361,7 @@ public sealed class SetupControl : Component
 
             ResetPlayerSettings(PlayerId.FromInt32(playerIndex));
             Settings[playerIndex].Behavior = behavior;
-            if (isForced && behavior.PlayerType != (byte)PlayerType.Free)
+            if (isForced && behavior.PlayerType != PlayerType.Free)
             {
                 PlayerSetupSettings setting = Settings[playerIndex];
                 Settings[playerIndex].Status = setting.Status | PlayerSetupStatuses.Forced;
@@ -1378,17 +1378,17 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:1182
-    public void SetPlayMode(int playMode)
+    public void SetPlayMode(PlayMode playMode)
     {
         if (IsHost && playMode != Settings.PlayMode)
         {
             Settings.PlayMode = playMode;
-            if (!IsRemote && playMode == (int)PlayMode.Simultaneous)
+            if (!IsRemote && playMode == PlayMode.Simultaneous)
             {
                 bool isFirst = true;
                 for (int index = 0, last = Settings.Count - 1; index <= last; index++)
                 {
-                    if (Settings[index].Behavior.PlayerType == 0)
+                    if (Settings[index].Behavior.PlayerType == PlayerType.Human)
                     {
                         if (!isFirst)
                         {
@@ -1492,18 +1492,18 @@ public sealed class SetupControl : Component
 
                         if (IsRemote && !player.Participating)
                         {
-                            settings.Behavior = settings.Behavior with { PlayerType = (byte)PlayerType.Free };
-                            settings.OriginalBehavior = settings.OriginalBehavior with { PlayerType = (byte)PlayerType.Free };
+                            settings.Behavior = settings.Behavior with { PlayerType = PlayerType.Free };
+                            settings.OriginalBehavior = settings.OriginalBehavior with { PlayerType = PlayerType.Free };
                         }
                         else
                         {
-                            settings.Behavior = settings.Behavior with { PlayerType = (byte)(int)player.PlayerType };
-                            settings.OriginalBehavior = settings.OriginalBehavior with { PlayerType = (byte)(int)player.PlayerType };
+                            settings.Behavior = settings.Behavior with { PlayerType = player.PlayerType };
+                            settings.OriginalBehavior = settings.OriginalBehavior with { PlayerType = player.PlayerType };
                             if (player.PlayerType == PlayerType.Human)
                             {
                                 if (!isFirstHuman)
                                 {
-                                    settings.Behavior = settings.Behavior with { PlayerType = 1 };
+                                    settings.Behavior = settings.Behavior with { PlayerType = PlayerType.Cpu1 };
                                 }
 
                                 isFirstHuman = false;
@@ -1549,16 +1549,16 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:1236
-    public bool BeginHosting(string name, int mode, int remoteId)
+    public bool BeginHosting(string name, PlayerConnectionType mode, int remoteId)
     {
         Reset();
         _phase = SetupPhase.SetupPlayers;
         Settings.HostRemoteId = remoteId;
-        Settings.ConnectionType = mode.TruncateToByte();
+        Settings.ConnectionType = mode;
         Settings.PlayMode = mode switch
         {
-            (int)PlayerConnectionType.Email => (int)PlayMode.Turn,
-            _ => (int)PlayMode.Simultaneous,
+            PlayerConnectionType.Email => PlayMode.Turn,
+            PlayerConnectionType.Local or PlayerConnectionType.Network or _ => PlayMode.Simultaneous,
         };
         string validatePlayerName = ValidatePlayerName(name);
         RemotePlayer.Name = validatePlayerName;
@@ -1590,9 +1590,9 @@ public sealed class SetupControl : Component
         return true;
     }
 
-    private static readonly SetupPlayerBehavior s_cpuBehavior = new(PlayerType: 1, Flags: 0);
+    private static readonly SetupPlayerBehavior s_cpuBehavior = new(PlayerType: PlayerType.Cpu1, Flags: 0);
 
-    private static readonly SetupPlayerBehavior s_freeBehavior = new(PlayerType: (byte)PlayerType.Free, Flags: 0);
+    private static readonly SetupPlayerBehavior s_freeBehavior = new(PlayerType: PlayerType.Free, Flags: 0);
 
     public enum SetupPhase : byte
     {

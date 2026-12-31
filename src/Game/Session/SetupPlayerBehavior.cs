@@ -7,4 +7,4 @@ namespace Aow.Game.Session;
 /// player, the remote id in <see cref="Flags"/>. <see cref="SetupPlayerBehaviorImage"/> is the
 /// stored record, whose bytes 1 to 3 are padding.
 /// </summary>
-public readonly record struct SetupPlayerBehavior(byte PlayerType, int Flags);
+public readonly record struct SetupPlayerBehavior(PlayerType PlayerType, int Flags);

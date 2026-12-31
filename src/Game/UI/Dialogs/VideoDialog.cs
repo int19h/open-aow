@@ -100,10 +100,13 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         }
     }
 
+    /// <summary>Asks for every mode with 16 bits a pixel. The other numbers are one <see cref="PixelFormat"/> each.</summary>
+    private const int AnyHighColorFormat = 16;
+
     private void RebuildDisplayModes()
     {
         _displayModes = new DisplayModeList();
-        ListDisplayModes(_displayModes, 0, 0, pixelFormatId: 16);
+        ListDisplayModes(_displayModes, 0, 0, pixelFormatId: AnyHighColorFormat);
     }
 
     // AoWVideoDlg.pas:172
@@ -232,7 +235,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         foreach ((int sizeWidth, int sizeHeight) in sizes)
         {
             if ((width == 0 || width == sizeWidth) && (height == 0 || height == sizeHeight) &&
-                (pixelFormatId is 0 or 16 or (int)PixelFormat.Rgb555))
+                (pixelFormatId is 0 or AnyHighColorFormat or (int)PixelFormat.Rgb555))
             {
                 list.Add(sizeWidth, sizeHeight, pixelFormatId: PixelFormat.Rgb555);
             }

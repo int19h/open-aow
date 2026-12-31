@@ -889,7 +889,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         int x = origin + (120 * 2) + (buttonImage.Width / 2);
         int y = sceneTop + 400;
         form.UI.TitleScene.WindowMouseMove(shift: default, x: x, y: y);
-        Assert.True(form.UI.TitleScene.HitTest() == 2, userMessage: $"hit {form.UI.TitleScene.HitTest()} at {x},{y} on {sceneWidth}");
+        Assert.True(form.UI.TitleScene.HitTest() == TitleScene.TitleButton.Tutorial, userMessage: $"hit {form.UI.TitleScene.HitTest()} at {x},{y} on {sceneWidth}");
     }
 
     private static void AssertScrollCovers(MainForm form)
@@ -967,7 +967,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
     private static void AssertLitButton(MainForm form)
     {
         TitleScene scene = form.UI.TitleScene;
-        Assert.Equal(2, scene.HitTest());
+        Assert.Equal(TitleScene.TitleButton.Tutorial, scene.HitTest());
         LibraryImage face = scene.TitleSceneImages[10] ?? throw new InvalidOperationException("The title button image is missing.");
         LibraryImage plain = scene.TitleSceneImages[16] ?? throw new InvalidOperationException("The plain title button is missing.");
         LibraryImage lit = scene.TitleSceneImages[17] ?? throw new InvalidOperationException("The lit title button is missing.");

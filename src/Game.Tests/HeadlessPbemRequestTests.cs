@@ -1,3 +1,4 @@
+using Aow.Game.Events;
 using Aow.Game.Session;
 using Aow.Headless;
 
@@ -54,9 +55,9 @@ public sealed class HeadlessPbemRequestTests
     [Fact]
     public void ThePbemSendModesAreTheDialogsModes()
     {
-        Assert.Equal(0, (int)PbemSendChoice.Automated);
-        Assert.Equal(1, (int)PbemSendChoice.Manual);
-        Assert.Equal(2, (int)PbemSendChoice.Exit);
+        Assert.Equal(SendEmailGameMode.Automated, PbemSendChoice.Automated.Mode());
+        Assert.Equal(SendEmailGameMode.Manual, PbemSendChoice.Manual.Mode());
+        Assert.Equal(SendEmailGameMode.None, PbemSendChoice.Exit.Mode());
     }
 
     [Fact]

@@ -47,8 +47,8 @@ public sealed partial class UnitWindow
             else if (check.Tag != -1)
             {
                 _selectedItem = check;
-                _highlight = 50;
-                _highlightStep = 10;
+                _highlight = LowestHighlightIntensity;
+                _highlightStep = HighlightChangePerUpdate;
                 Item? item = hero.Inventory.Items.FindItem(check.Tag) ?? hero.HeroItems.Items.FindItem(check.Tag) ?? hero.GetItemsOnGround()?.FindItem(check.Tag);
                 if (item is not null)
                 {

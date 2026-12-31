@@ -162,11 +162,10 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             TacticalCombatComboBox.Visible = true;
             TacticalCombatLabel.Visible = true;
             TacticalCombatComboBox.Items.Clear();
-            for (int availabilityOrdinal = 0; availabilityOrdinal <= 2; availabilityOrdinal++)
+            for (TacticalCombatAvailability availability = TacticalCombatAvailability.Never; availability <= TacticalCombatAvailability.Always; availability++)
             {
-                byte availability = (byte)availabilityOrdinal;
-                string tacticalBattleAvailability = UI.Engine.TranslateResourceString(TacticalCombatAvailabilityTexts[availability]);
-                _ = TacticalCombatComboBox.Items.AddObject(tacticalBattleAvailability, item: IntToObject(availability));
+                string tacticalBattleAvailability = UI.Engine.TranslateResourceString(TacticalCombatAvailabilityTexts[(int)availability]);
+                _ = TacticalCombatComboBox.Items.AddObject(tacticalBattleAvailability, item: IntToObject((int)availability));
             }
         }
         else
@@ -175,13 +174,13 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             TacticalCombatLabel.Visible = false;
         }
 
-        if (SetupControl.Settings.ConnectionType == 2)
+        if (SetupControl.Settings.ConnectionType == PlayerConnectionType.Email)
         {
             CustomizeLeadersLabel.TextColor = Color.Gray;
             CustomizeLeadersCheckBox.CaptureInput = false;
             PlayModeComboBox.Items.Clear();
             string classic = UI.Engine.TranslateResourceString(GameText.ClassicText);
-            _ = PlayModeComboBox.Items.AddObject(classic, item: IntToObject(1));
+            _ = PlayModeComboBox.Items.AddObject(classic, item: IntToObject((int)PlayMode.Turn));
         }
         else
         {
@@ -189,9 +188,9 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             CustomizeLeadersCheckBox.CaptureInput = true;
             PlayModeComboBox.Items.Clear();
             string simultaneous = UI.Engine.TranslateResourceString(GameText.SimultaneousText);
-            _ = PlayModeComboBox.Items.AddObject(simultaneous, item: IntToObject(2));
+            _ = PlayModeComboBox.Items.AddObject(simultaneous, item: IntToObject((int)PlayMode.Simultaneous));
             string classic = UI.Engine.TranslateResourceString(GameText.ClassicText);
-            _ = PlayModeComboBox.Items.AddObject(classic, item: IntToObject(1));
+            _ = PlayModeComboBox.Items.AddObject(classic, item: IntToObject((int)PlayMode.Turn));
         }
 
         bool condition = AudioHost.SongPlayer.CurrentIndex == -1;
@@ -320,7 +319,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     public void StartBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        if (SetupControl.Settings.ConnectionType == 2)
+        if (SetupControl.Settings.ConnectionType == PlayerConnectionType.Email)
         {
             UI.EmailGameSettingsDialog.Execute(SetupControl);
         }
@@ -379,7 +378,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         }
         else
         {
-            SetupControl.SetTurnLimitation(TurnsSlider.Position * 10);
+            SetupControl.SetTurnLimitation(TurnsSlider.Position * TurnsPerLimitStep);
         }
 
         UpdateTurnLimit();
@@ -389,7 +388,13 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     public void PlayModeCBChange()
     {
         object? objectValue = PlayModeComboBox.Items.Objects[PlayModeComboBox.Selected];
-        SetupControl.SetPlayMode(ObjectToInt(objectValue).TruncateToByte());
+        // Execute puts these two modes and no other into the box.
+        SetupControl.SetPlayMode(ObjectToInt(objectValue) switch
+        {
+            (int)PlayMode.Turn => PlayMode.Turn,
+            (int)PlayMode.Simultaneous => PlayMode.Simultaneous,
+            _ => throw new InvalidOperationException("The box holds an unknown play mode"),
+        });
         UI.TitleWindow.MainWindow.IsDrawn = false;
     }
 
@@ -513,6 +518,9 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         }
     }
 
+    /// <summary>One step of the turn slider.</summary>
+    private const int TurnsPerLimitStep = 10;
+
     // AoWScenSetup.pas:504
     public void UpdateTurnLimit()
     {
@@ -523,7 +531,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         }
         else
         {
-            string format = AbilityRules.Format(LowerCase(UI.Engine.TranslateResourceString(GameText.TurnsFormat)), arguments: [(TurnsSlider.Position * 10).ToString(CultureInfo.InvariantCulture)]);
+            string format = AbilityRules.Format(LowerCase(UI.Engine.TranslateResourceString(GameText.TurnsFormat)), arguments: [(TurnsSlider.Position * TurnsPerLimitStep).ToString(CultureInfo.InvariantCulture)]);
             TurnsValueLabel.Text = format;
         }
     }
@@ -591,11 +599,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             setup.PlayerListScrollBar.Max = count - 1;
             setup.SelectPlayer(setup.PlayerList.Selected);
             setup.CustomizeLeadersCheckBox.Checked = setup.SetupControl.Settings.CustomizeLeaders;
-            int indexOfObject = setup.PlayModeComboBox.Items.IndexOfObject(IntToObject(setup.SetupControl.Settings.PlayMode));
+            int indexOfObject = setup.PlayModeComboBox.Items.IndexOfObject(IntToObject((int)setup.SetupControl.Settings.PlayMode));
             setup.PlayModeComboBox.Selected = indexOfObject;
             setup.ExplorationCheckBox.Checked = setup.SetupControl.Settings.ExplorationEnabled;
             setup.TurnTimeSlider.Position = setup.SetupControl.Settings.TurnTime;
-            setup.TurnsSlider.Position = setup.SetupControl.Settings.DayLimit != 0 ? setup.SetupControl.Settings.DayLimit / 10 : 0;
+            setup.TurnsSlider.Position = setup.SetupControl.Settings.DayLimit != 0 ? setup.SetupControl.Settings.DayLimit / TurnsPerLimitStep : 0;
 
             setup.UpdateTurnLimit();
             setup.UpdateTurnTime();
@@ -741,7 +749,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             else
             {
                 playerName.Visible = true;
-                if (settings.Behavior.PlayerType == 0 && settings.Behavior.Flags != 0)
+                if (settings.Behavior.PlayerType == PlayerType.Human && settings.Behavior.Flags != 0)
                 {
                     int namePlayerIndex = setup.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(settings.Behavior.Flags);
                     playerName.Text = namePlayerIndex != -1
@@ -750,7 +758,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    playerName.Text = setup.UI.Engine.TranslateResourceString(GameTables.PlayerTypeTexts[settings.Behavior.PlayerType]);
+                    playerName.Text = setup.UI.Engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)settings.Behavior.PlayerType]);
                 }
             }
 
@@ -764,7 +772,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    if (setup.SetupControl.IsRemote && settings.Status.Contains(PlayerSetupStatuses.Forced) && settings.Behavior.PlayerType == 0)
+                    if (setup.SetupControl.IsRemote && settings.Status.Contains(PlayerSetupStatuses.Forced) && settings.Behavior.PlayerType == PlayerType.Human)
                     {
                         int takenPlayerIndex = setup.SetupControl.Settings.RemotePlayers.IndexOfRemoteId(settings.Behavior.Flags);
                         if (takenPlayerIndex != -1)
@@ -783,7 +791,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                         }
                         else
                         {
-                            if (settings.Behavior.PlayerType is (>= (byte)PlayerType.Cpu1 and <= (byte)PlayerType.Cpu3) or (byte)PlayerType.Cpu4 or (byte)PlayerType.Cpu5)
+                            if (settings.Behavior.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5)
                             {
                                 info.Text = setup.UI.Engine.TranslateResourceString(GameTables.PlayerBehaviorTexts[(int)(PlayerBehavior)settings.BehaviorMode]);
                             }
@@ -792,18 +800,17 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 }
             }
 
-            behaviorBox.Visible = setup.SetupControl.IsHost && settings.Behavior.PlayerType is (>= (byte)PlayerType.Cpu1 and <= (byte)PlayerType.Cpu3) or (byte)PlayerType.Cpu4 or (byte)PlayerType.Cpu5;
+            behaviorBox.Visible = setup.SetupControl.IsHost && settings.Behavior.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5;
             if (behaviorBox.Visible)
             {
                 behaviorBox.Items.BeginUpdate();
                 try
                 {
                     behaviorBox.Items.Clear();
-                    for (int bOrdinal = 0; bOrdinal <= 5; bOrdinal++)
+                    for (PlayerBehavior behavior = PlayerBehavior.Normal; behavior <= PlayerBehavior.Random; behavior++)
                     {
-                        byte behaviorMode = (byte)bOrdinal;
-                        string playerBehavior = setup.UI.Engine.TranslateResourceString(GameTables.PlayerBehaviorTexts[(int)(PlayerBehavior)behaviorMode]);
-                        _ = behaviorBox.Items.AddObject(playerBehavior, item: IntToObject(behaviorMode));
+                        string playerBehavior = setup.UI.Engine.TranslateResourceString(GameTables.PlayerBehaviorTexts[(int)behavior]);
+                        _ = behaviorBox.Items.AddObject(playerBehavior, item: IntToObject((int)behavior));
                     }
                 }
                 finally
@@ -813,17 +820,17 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 behaviorBox.Selected = settings.BehaviorMode;
             }
 
-            icon.Visible = settings.Behavior.PlayerType is (>= (byte)PlayerType.Human and <= (byte)PlayerType.Cpu3) or (byte)PlayerType.Cpu4 or (byte)PlayerType.Cpu5;
+            icon.Visible = settings.Behavior.PlayerType is (>= PlayerType.Human and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5;
             if (icon.Visible)
             {
                 icon.CurrentImage = settings.Behavior.PlayerType switch
                 {
-                    1 => 1,
-                    2 => 2,
-                    3 => 3,
-                    6 => 4,
-                    7 => 5,
-                    _ => 0,
+                    PlayerType.Cpu1 => 1,
+                    PlayerType.Cpu2 => 2,
+                    PlayerType.Cpu3 => 3,
+                    PlayerType.Cpu4 => 4,
+                    PlayerType.Cpu5 => 5,
+                    PlayerType.Human or PlayerType.Independent or PlayerType.Free or _ => 0,
                 };
             }
 

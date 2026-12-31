@@ -52,12 +52,12 @@ public sealed partial class TitleScene
             _selectedButton = pressed;
             switch (_selectedButton)
             {
-                case 0:
+                case TitleButton.Scenario:
                     Window.Visible = false;
                     UI.General.PlayButtonSound(ButtonSound.Click);
                     UI.MultiWindow.Execute("");
                     break;
-                case 1:
+                case TitleButton.Campaign:
                     if (!UI.Engine.Demo)
                     {
                         Window.Visible = false;
@@ -70,7 +70,7 @@ public sealed partial class TitleScene
                     }
 
                     break;
-                case 2:
+                case TitleButton.Tutorial:
                     {
                         string tutorial = FileBoundary.ReadName($"{UI.Engine.StartupDirectory}Scenario\\Custom\\TUTORIAL.HSM");
                         (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(UI.General, name: tutorial);
@@ -87,12 +87,12 @@ public sealed partial class TitleScene
                     }
 
                     break;
-                case 3:
+                case TitleButton.LoadGame:
                     UI.General.PlayButtonSound(ButtonSound.Click);
                     UI.FileDialogWindow.Mode = FileDialogMode.Load;
                     UI.FileDialogWindow.Window.Visible = true;
                     break;
-                case 4:
+                case TitleButton.Exit:
                     Window.Visible = false;
                     UI.General.PlayButtonSound(ButtonSound.Click);
                     if (UI.Engine.Demo)

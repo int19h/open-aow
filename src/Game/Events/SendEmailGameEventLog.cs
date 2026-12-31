@@ -7,6 +7,6 @@ namespace Aow.Game.Events;
 // mode, player
 public partial class SendEmailGameEventLog(CustomNode? owner, EngineObject holder) : EventLog(owner, holder: holder)
 {
-    public int Mode { get; set; }
+    public SendEmailGameMode Mode { get; set; }
     public PlayerId? SendPlayer { get; set; } = PlayerId.Independent;
 }

@@ -58,7 +58,7 @@ public sealed class DoubledManaTests(ITestOutputHelper output)
                 try
                 {
                     MemberNames.Field(typeof(SpellBook), name: "Hero")!.SetValue(book, value: caster);
-                    book.Mode = 1;
+                    book.Mode = SpellBook.BookMode.CombatCasting;
                     book.ShowSpellEntry(spell, panel: book.Spell1Panel, button: book.Spell1Button, name: book.Spell1SpellLabel, spellClass: book.Spell1ClassLabel, cost: book.Spell1CostLabel, memo: book.Spell1Memo, icon: book.Spell1Icon);
                     isActive = book.Spell1Button.Visible;
                     cost = book.Spell1CostLabel.Text;

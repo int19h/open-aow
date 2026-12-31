@@ -23,6 +23,15 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     public Label AttachmentDirectoryLabel { get; private set; } = null!;
 
     private int _checkDelay;
+
+    /// <summary>The window updates 30 times a second. The check delays count updates.</summary>
+    private const int UpdatesPerSecond = 30;
+
+    /// <summary>The delay after a check. It replaces the interval of the settings.</summary>
+    private const int CheckDelay = 150;
+
+    /// <summary>The delay at which the attachments are searched, well before the next round starts.</summary>
+    private const int AttachmentCheckDelay = 25;
     private readonly HashSet<string> _reportedStaged = [with(HostNameComparer.OrdinalIgnoreCase)];
     private readonly HashSet<string> _reportedFailures = [with(HostNameComparer.OrdinalIgnoreCase)];
     private readonly Dictionary<string, FileStamp> _refusedMoves = [with(HostNameComparer.OrdinalIgnoreCase)];
@@ -39,7 +48,7 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     // AoWPOP3Dlg.pas:64
     public void ResetSearch()
     {
-        _checkDelay = 30;
+        _checkDelay = UpdatesPerSecond;
         _reportedStaged.Clear();
         _reportedFailures.Clear();
         _refusedMoves.Clear();
@@ -431,19 +440,19 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         _checkDelay -= 1;
         if (_checkDelay < 0)
         {
-            _checkDelay = UI.Engine.Registry.ReadCheckEmailFrequency() * 30 * 60;
-            if (_checkDelay < 30)
+            _checkDelay = UI.Engine.Registry.ReadCheckEmailFrequency() * UpdatesPerSecond * 60;
+            if (_checkDelay < UpdatesPerSecond)
             {
-                _checkDelay = 30;
+                _checkDelay = UpdatesPerSecond;
             }
 
             // { Original overrides the configured interval. }
-            _checkDelay = 150;
+            _checkDelay = CheckDelay;
         }
 
         switch (_checkDelay)
         {
-            case 25:
+            case AttachmentCheckDelay:
                 _ = CheckAttachments();
                 break;
             default:

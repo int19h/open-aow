@@ -92,6 +92,28 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public Button PreviousUnitButton { get; private set; } = null!;
 
     private int _highlight;
+
+    /// <summary>The slots that can take the selected item pulse between these two intensities.</summary>
+    private const int LowestHighlightIntensity = 50;
+    private const int HighestHighlightIntensity = 100;
+    private const int HighlightChangePerUpdate = 10;
+
+    /// <summary>The UnitWindow cell of the frame that pulses on a slot.</summary>
+    private const int SlotHighlightPicture = 24;
+
+    /// <summary>The ground panel shows this many items.</summary>
+    private const int GroundSlotCount = 5;
+
+    /// <summary>The tabs in the order in which ShowUnit adds them. Only a hero that the player leads has the items.</summary>
+    internal enum UnitTab
+    {
+        Abilities,
+        Information,
+        Items,
+    }
+
+    internal void SelectTab(UnitTab tab) => UnitTabs.Selected = (int)tab;
+
     private ItemType _itemType;
     private int _highlightStep;
     private bool _itemVisible;
@@ -125,9 +147,9 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                     _groundCount = hero.GetItemsOnGround()!.Count;
                     _groundOffset = offset;
                     // { Original last-page clamp leaves only four items visible. }
-                    if (_groundCount < offset + 5)
+                    if (_groundCount < offset + GroundSlotCount)
                     {
-                        _groundOffset = _groundCount - 4;
+                        _groundOffset = _groundCount - (GroundSlotCount - 1);
                     }
 
                     if (_groundOffset < 0)
@@ -136,7 +158,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                     }
 
                     GroundPreviousButton.Visible = _groundOffset > 0;
-                    GroundNextButton.Visible = _groundOffset + 5 <= _groundCount;
+                    GroundNextButton.Visible = _groundOffset + GroundSlotCount <= _groundCount;
                     int count = hero.GetItemsOnGround()!.Count;
                     if (_groundOffset < count)
                     {
@@ -196,7 +218,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             if (test)
             {
                 CombatMode combatMode = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.CombatUnit!.Unit.Troop);
-                test = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || ObjectToInt(objectValue) == 52) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
+                test = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || AbilityId.FromInt32(ObjectToInt(objectValue)) == AbilityId.SpellCasting) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
             }
 
             enabled = test;
@@ -279,7 +301,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             {
                 object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
                 CombatMode combatMode = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.CombatUnit!.Unit.Troop);
-                test = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || ObjectToInt(AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected]) == 52) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
+                test = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || AbilityId.FromInt32(ObjectToInt(AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected])) == AbilityId.SpellCasting) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
             }
 
             if (test)
@@ -326,7 +348,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         if (MainWindow.Visible)
         {
             _highlight += _highlightStep;
-            if (_highlight is > 100 or < 50)
+            if (_highlight is > HighestHighlightIntensity or < LowestHighlightIntensity)
             {
                 _highlightStep = -_highlightStep;
                 _highlight += _highlightStep;
@@ -570,10 +592,10 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void HeadDraw(UIComponent sender, LockedSurface lockedSurface)
     {
         Gnd1Draw(sender, lockedSurface);
-        if (_selectedItem is not null && sender != _selectedItem && _itemType == 0)
+        if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Head)
         {
             UIComponent checkBox = sender;
-            ImageDraw.Required(UI.Graphics.UnitWindow, index: 24).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
+            ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
         }
     }
 
@@ -584,7 +606,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Torso)
         {
             UIComponent checkBox = sender;
-            ImageDraw.Required(UI.Graphics.UnitWindow, index: 24).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
+            ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
         }
     }
 
@@ -595,7 +617,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Attack)
         {
             UIComponent checkBox = sender;
-            ImageDraw.Required(UI.Graphics.UnitWindow, index: 24).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
+            ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
         }
     }
 
@@ -606,7 +628,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Defense)
         {
             UIComponent checkBox = sender;
-            ImageDraw.Required(UI.Graphics.UnitWindow, index: 24).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
+            ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
         }
     }
 
@@ -617,7 +639,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Ring)
         {
             UIComponent checkBox = sender;
-            ImageDraw.Required(UI.Graphics.UnitWindow, index: 24).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
+            ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
         }
     }
 
@@ -699,7 +721,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             if (slotIndex > -1)
             {
                 slotIndex += 1;
-                if (slotIndex > 7)
+                if (slotIndex >= UI.General.SelectedUnits.Length)
                 {
                     slotIndex = 0;
                 }

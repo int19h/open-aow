@@ -103,7 +103,7 @@ public sealed class SpellBookResearchIconTests
 
             spellBook.ShowResearchedEvent(researchedLog, done: static _ => { });
 
-            Assert.Equal(3, spellBook.Mode);
+            Assert.Equal(SpellBook.BookMode.Researched, spellBook.Mode);
             Assert.True(spellBook.ResearchPanel.Visible);
             Assert.Equal(researchedSpell.SpellName, spellBook.ResearchNameLabel.Text);
 

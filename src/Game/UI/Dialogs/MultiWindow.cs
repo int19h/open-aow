@@ -1,6 +1,7 @@
 // Translated from AOWMultiWin.pas.
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Saves;
+using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Rtl;
@@ -173,7 +174,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
             if (UI.SetupEvents.DirectPlay.CreateSession() == 0)
             {
                 MultiPanel.Visible = false;
-                _ = UI.SetupEvents.SetupControl.BeginHosting(UI.SetupEvents.DirectPlay.PlayerName, mode: 1, remoteId: UI.SetupEvents.DirectPlay.PlayerID);
+                _ = UI.SetupEvents.SetupControl.BeginHosting(UI.SetupEvents.DirectPlay.PlayerName, mode: PlayerConnectionType.Network, remoteId: UI.SetupEvents.DirectPlay.PlayerID);
                 PickPendingMap();
                 UI.ScenarioSetup.Execute(UI.SetupEvents.SetupControl);
             }
@@ -201,7 +202,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
         MultiPanel.Visible = false;
-        _ = UI.SetupEvents.SetupControl.BeginHosting("", mode: 0, remoteId: 0);
+        _ = UI.SetupEvents.SetupControl.BeginHosting("", mode: PlayerConnectionType.Local, remoteId: 0);
         PickPendingMap();
         UI.ScenarioSetup.Execute(UI.SetupEvents.SetupControl);
     }
@@ -239,7 +240,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
         if (ValidateEmail())
         {
             MultiPanel.Visible = false;
-            _ = UI.SetupEvents.SetupControl.BeginHosting("", mode: 2, remoteId: 0);
+            _ = UI.SetupEvents.SetupControl.BeginHosting("", mode: PlayerConnectionType.Email, remoteId: 0);
             PickPendingMap();
             UI.ScenarioSetup.Execute(UI.SetupEvents.SetupControl);
         }

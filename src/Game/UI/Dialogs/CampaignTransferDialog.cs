@@ -208,7 +208,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
         // The world map opens this dialog, and it shows a campaign.
         UI.Engine.Campaign!.ResetNextScenario();
         _ = AudioPlayback.PlaySample("Sfx\\Int\\BookClse.wav");
-        UI.WorldMap.Campaign.State = 1;
+        UI.WorldMap.Campaign.State = WorldMapCampaignState.ChoosePath;
         UI.WorldMap.UpdateCampaignState();
     }
 

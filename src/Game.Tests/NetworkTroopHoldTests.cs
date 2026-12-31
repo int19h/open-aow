@@ -752,7 +752,7 @@ public sealed class NetworkTroopHoldTests
         {
             SetupEvents events = new(new UIContext(EngineFixture.Engine));
             using SetupControl host = new(events, host: new NullSetupHost(), transport: new NullSetupTransport());
-            _ = host.BeginHosting(name: "Host", mode: 1, remoteId: 10);
+            _ = host.BeginHosting(name: "Host", mode: PlayerConnectionType.Network, remoteId: 10);
             _ = new PlayerSetupSettings(host.Settings) { PlayerId = PlayerId.Player1 };
 
             // Serialize a message 8 SetupPackage carrying a customized Leader over the wire.
@@ -814,8 +814,8 @@ public sealed class NetworkTroopHoldTests
                 Holder = EngineFixture.Engine,
                 HostRemoteId = 10,
                 MapDay = 0,
-                ConnectionType = (byte)PlayerConnectionType.Network,
-                PlayMode = (byte)PlayMode.Turn,
+                ConnectionType = PlayerConnectionType.Network,
+                PlayMode = PlayMode.Turn,
                 CustomizeLeaders = true,
                 LeadersOnMap = true,
                 TacticalBattleAvailability = TacticalCombatAvailability.Always,
@@ -825,7 +825,7 @@ public sealed class NetworkTroopHoldTests
             PlayerSetupSettings player1Setting = new(hostSettings)
             {
                 PlayerId = PlayerId.Player1,
-                Behavior = new SetupPlayerBehavior(PlayerType: (byte)PlayerType.Human, Flags: 20),
+                Behavior = new SetupPlayerBehavior(PlayerType: PlayerType.Human, Flags: 20),
             };
             player1Setting.Leader.SetHeroResourceIndex(world.HeroResourceIndex);
             player1Setting.Leader.HeroName = "CustomNetLeader";
@@ -836,7 +836,7 @@ public sealed class NetworkTroopHoldTests
             PlayerSetupSettings player2Setting = new(hostSettings)
             {
                 PlayerId = PlayerId.Player2,
-                Behavior = new SetupPlayerBehavior(PlayerType: (byte)PlayerType.Independent, Flags: 0),
+                Behavior = new SetupPlayerBehavior(PlayerType: PlayerType.Independent, Flags: 0),
             };
             player2Setting.Leader.SetHeroResourceIndex(world.HeroResourceIndex);
             player2Setting.Leader.HeroName = "IndepCustomLeader";

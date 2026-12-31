@@ -6,6 +6,7 @@ using Aow.Game.Audio;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Events;
+using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
@@ -131,11 +132,16 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     public Label ResearchBookLabel { get; private set; } = null!;
     public Button CancelResearchButton { get; private set; } = null!;
 
-    public int Mode { get; set; }
-    // world casting, combat casting, research, researched
-    public int PageKind { get; set; }
+    public BookMode Mode { get; set; }
+    public BookPageKind PageKind { get; set; }
 
-    // information or spell list
+    /// <summary>The two open pages show four spells each.</summary>
+    private const int ShownSpellCount = 8;
+
+    /// <summary>The up cells of the button that leads to the spells of the world, and to the research while the book shows it.</summary>
+    private const int GlobalSpellsButtonPicture = 16;
+    private const int ResearchButtonPicture = 13;
+
     private SpellType _spellType;
     // SpellBookCreate sets it.
     private SpellList _spells = null!;
@@ -196,9 +202,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         ResearchPage.Visible = true;
         CastingPage.Visible = true;
         GlobalButton.Visible = true;
-        GlobalButton.ImageLibraryIndexDown = 17;
-        GlobalButton.ImageLibraryIndexLit = 18;
-        GlobalButton.ImageLibraryIndexUp = 16;
+        ShowUpPicture(GlobalButton, up: GlobalSpellsButtonPicture);
         CombatButton.Visible = true;
         UnitButton.Visible = true;
         InfoButton.Visible = true;
@@ -208,21 +212,21 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     }
 
     // AoWSpellBook.pas:439
-    public void SetPageKind(int kind)
+    public void SetPageKind(BookPageKind kind)
     {
         PageKind = kind;
-        LeftSpellPage.Visible = kind == 1;
-        RightSpellPage.Visible = kind == 1;
-        LeftInfoPage.Visible = kind == 0;
-        RightInfoPage.Visible = kind == 0;
+        LeftSpellPage.Visible = kind == BookPageKind.SpellList;
+        RightSpellPage.Visible = kind == BookPageKind.SpellList;
+        LeftInfoPage.Visible = kind == BookPageKind.Information;
+        RightInfoPage.Visible = kind == BookPageKind.Information;
         switch (kind)
         {
-            case 1:
+            case BookPageKind.SpellList:
                 int count = _spells.Count;
-                NextButton.Visible = count - ((Page + 1) * 8) > 0;
+                NextButton.Visible = count - ((Page + 1) * ShownSpellCount) > 0;
                 PreviousButton.Visible = Page != 0;
                 break;
-            case 0:
+            case BookPageKind.Information:
                 NextButton.Visible = false;
                 PreviousButton.Visible = false;
                 break;
@@ -238,8 +242,8 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         {
             switch (Mode)
             {
-                case 2:
-                case 3:
+                case BookMode.Research:
+                case BookMode.Researched:
                     _spells.Clear();
                     UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].MagicControl.ListResearchSpells(_spells, spellTypes: SpellTypes.Combat | SpellTypes.Unit | SpellTypes.Global);
                     _spells.SortOnLevel();
@@ -247,7 +251,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     LeftHeaderLabel.Text = researchSpell;
                     RightHeaderLabel.Text = researchSpell;
                     break;
-                case 0:
+                case BookMode.WorldCasting:
                     {
                         _spells.Clear();
                         UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
@@ -258,7 +262,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                         RightHeaderLabel.Text = header;
                         break;
                     }
-                case 1:
+                case BookMode.CombatCasting:
                     {
                         _spells.Clear();
                         UI.Engine.StrategicMap.Players[UI.Engine.CombatMap.SeatedPlayer].MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
@@ -289,32 +293,32 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 }
             }
 
-            Spell? spellSpell = _spells[Page * 8];
+            Spell? spellSpell = _spells[Page * ShownSpellCount];
             ShowSpellEntry(spellSpell, panel: Spell1Panel, button: Spell1Button, name: Spell1SpellLabel, spellClass: Spell1ClassLabel, cost: Spell1CostLabel, memo: Spell1Memo, icon: Spell1Icon);
-            spellSpell = _spells[(Page * 8) + 1];
+            spellSpell = _spells[(Page * ShownSpellCount) + 1];
             ShowSpellEntry(spellSpell, panel: Spell2Panel, button: Spell2Button, name: Spell2SpellLabel, spellClass: Spell2ClassLabel, cost: Spell2CostLabel, memo: Spell2Memo, icon: Spell2Icon);
-            spellSpell = _spells[(Page * 8) + 2];
+            spellSpell = _spells[(Page * ShownSpellCount) + 2];
             ShowSpellEntry(spellSpell, panel: Spell3Panel, button: Spell3Button, name: Spell3SpellLabel, spellClass: Spell3ClassLabel, cost: Spell3CostLabel, memo: Spell3Memo, icon: Spell3Icon);
-            spellSpell = _spells[(Page * 8) + 3];
+            spellSpell = _spells[(Page * ShownSpellCount) + 3];
             ShowSpellEntry(spellSpell, panel: Spell4Panel, button: Spell4Button, name: Spell4SpellLabel, spellClass: Spell4ClassLabel, cost: Spell4CostLabel, memo: Spell4Memo, icon: Spell4Icon);
-            spellSpell = _spells[(Page * 8) + 4];
+            spellSpell = _spells[(Page * ShownSpellCount) + 4];
             ShowSpellEntry(spellSpell, panel: Spell5Panel, button: Spell5Button, name: Spell5SpellLabel, spellClass: Spell5ClassLabel, cost: Spell5CostLabel, memo: Spell5Memo, icon: Spell5Icon);
-            spellSpell = _spells[(Page * 8) + 5];
+            spellSpell = _spells[(Page * ShownSpellCount) + 5];
             ShowSpellEntry(spellSpell, panel: Spell6Panel, button: Spell6Button, name: Spell6SpellLabel, spellClass: Spell6ClassLabel, cost: Spell6CostLabel, memo: Spell6Memo, icon: Spell6Icon);
-            spellSpell = _spells[(Page * 8) + 6];
+            spellSpell = _spells[(Page * ShownSpellCount) + 6];
             ShowSpellEntry(spellSpell, panel: Spell7Panel, button: Spell7Button, name: Spell7SpellLabel, spellClass: Spell7ClassLabel, cost: Spell7CostLabel, memo: Spell7Memo, icon: Spell7Icon);
-            spellSpell = _spells[(Page * 8) + 7];
+            spellSpell = _spells[(Page * ShownSpellCount) + 7];
             ShowSpellEntry(spellSpell, panel: Spell8Panel, button: Spell8Button, name: Spell8SpellLabel, spellClass: Spell8ClassLabel, cost: Spell8CostLabel, memo: Spell8Memo, icon: Spell8Icon);
-            if (Mode == 0)
+            if (Mode == BookMode.WorldCasting)
             {
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
                 _playerPages.Remember(PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer), spellType: _spellType, page: Page);
             }
 
-            if (PageKind == 1)
+            if (PageKind == BookPageKind.SpellList)
             {
                 int count = _spells.Count;
-                NextButton.Visible = count - ((Page + 1) * 8) > 0;
+                NextButton.Visible = count - ((Page + 1) * ShownSpellCount) > 0;
                 PreviousButton.Visible = Page != 0;
             }
         }
@@ -329,7 +333,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     {
         if (ValidateHero())
         {
-            sbyte playerNumber = Mode == 1 ? (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.CombatMap.SeatedPlayer) : (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.StrategicMap.SeatedPlayer);
+            sbyte playerNumber = Mode == BookMode.CombatCasting ? (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.CombatMap.SeatedPlayer) : (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.StrategicMap.SeatedPlayer);
 
             // Every player above the independents has a leader, and a leader that fell stays with his player.
             Leader leader = UI.Engine.StrategicMap.Players[playerNumber].Leader!;
@@ -351,35 +355,23 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     button.Visible = true;
                     switch ((int)leader.GetSpheres(sphereIndex) & 0b0111_1111)
                     {
-                        case 1:
-                            button.ImageLibraryIndexDown = 28;
-                            button.ImageLibraryIndexLit = 29;
-                            button.ImageLibraryIndexUp = 27;
+                        case (int)MagicSphere.Life:
+                            ShowUpPicture(button, up: UIGraphics.LifeSphereButton);
                             break;
-                        case 5:
-                            button.ImageLibraryIndexDown = 43;
-                            button.ImageLibraryIndexLit = 44;
-                            button.ImageLibraryIndexUp = 42;
+                        case (int)MagicSphere.Fire:
+                            ShowUpPicture(button, up: UIGraphics.FireSphereButton);
                             break;
-                        case 3:
-                            button.ImageLibraryIndexDown = 34;
-                            button.ImageLibraryIndexLit = 35;
-                            button.ImageLibraryIndexUp = 33;
+                        case (int)MagicSphere.Earth:
+                            ShowUpPicture(button, up: UIGraphics.EarthSphereButton);
                             break;
-                        case 4:
-                            button.ImageLibraryIndexDown = 37;
-                            button.ImageLibraryIndexLit = 38;
-                            button.ImageLibraryIndexUp = 36;
+                        case (int)MagicSphere.Air:
+                            ShowUpPicture(button, up: UIGraphics.AirSphereButton);
                             break;
-                        case 6:
-                            button.ImageLibraryIndexDown = 40;
-                            button.ImageLibraryIndexLit = 41;
-                            button.ImageLibraryIndexUp = 39;
+                        case (int)MagicSphere.Water:
+                            ShowUpPicture(button, up: UIGraphics.WaterSphereButton);
                             break;
-                        case 2:
-                            button.ImageLibraryIndexDown = 31;
-                            button.ImageLibraryIndexLit = 32;
-                            button.ImageLibraryIndexUp = 30;
+                        case (int)MagicSphere.Death:
+                            ShowUpPicture(button, up: UIGraphics.DeathSphereButton);
                             break;
                         default:
                             break;
@@ -405,7 +397,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             string researchPoints = UI.Engine.TranslateResourceString(s_researchPointsText);
             ResearchPointsLabel.Text = $"{researchPoints}: {netPowerToResearch.ToString(CultureInfo.InvariantCulture)}";
             Spell? spell;
-            if (Mode is 2 or 3)
+            if (Mode is BookMode.Research or BookMode.Researched)
             {
                 CurrentPointsLabel.Text = "";
                 CastingPointsMaxLabel.Text = "";
@@ -446,7 +438,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    if (Mode == 3)
+                    if (Mode == BookMode.Researched)
                     {
                         ResearchPanel.Visible = true;
                         ResearchNoneLabel.Visible = false;
@@ -480,7 +472,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             }
             else
             {
-                if (Mode is 0 or 1)
+                if (Mode is BookMode.WorldCasting or BookMode.CombatCasting)
                 {
                     int fHeroCastingPoints = Hero.CastingPoints;
                     CurrentPointsLabel.Text = fHeroCastingPoints.ToString(CultureInfo.InvariantCulture);
@@ -540,7 +532,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             panel.Visible = true;
             name.Text = spell.SpellName;
             spellClass.Text = $"{UI.Engine.TranslateResourceString(GameTables.MagicSphereTexts[(int)spell.MagicSphere])}, {UI.Engine.TranslateResourceString(GameText.LevelText)} {spell.SpellLevel.ToString(CultureInfo.InvariantCulture)}";
-            if (Mode == 2)
+            if (Mode == BookMode.Research)
             {
                 if (spell.SpellControlTypes == SpellControlTypes.Global)
                 {
@@ -578,10 +570,10 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             }
 
             // Only the battle book asks, and only for a combat spell while the hero prepares no other cast.
-            Verdict? castVerdict = Mode == 1 && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && !Hero.Casting()
+            Verdict? castVerdict = Mode == BookMode.CombatCasting && spell.SpellControlTypes.Contains(SpellControlTypes.Combat) && !Hero.Casting()
                 ? Hero.CanCastSpellInstantly(spell.SpellId, mana: spell.CastingManaWithOriginalSlip)
                 : null;
-            if ((Mode == 0 && (!spell.SpellControlTypes.Contains(SpellControlTypes.Global) || Hero.Casting())) || (Mode == 1 && castVerdict is not { IsAllowed: true }) || (Mode == 2 && UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].MagicControl.ResearchSpellId is not null))
+            if ((Mode == BookMode.WorldCasting && (!spell.SpellControlTypes.Contains(SpellControlTypes.Global) || Hero.Casting())) || (Mode == BookMode.CombatCasting && castVerdict is not { IsAllowed: true }) || (Mode == BookMode.Research && UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].MagicControl.ResearchSpellId is not null))
             {
                 memo.TextColor = new Color(76, 76, 76);
                 name.TextColor = new Color(76, 76, 76);
@@ -600,7 +592,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 icon.Tag &= 0xF;
             }
 
-            if (Mode == 1 && !button.Visible && castVerdict?.Text is { Length: > 0 } reason && !GateSwitches.EmulateOriginalBugs)
+            if (Mode == BookMode.CombatCasting && !button.Visible && castVerdict?.Text is { Length: > 0 } reason && !GateSwitches.EmulateOriginalBugs)
             {
                 // A battle has no later turn for a cast in preparation. After the price, the line of the grey entry
                 // says why the hero cannot cast the spell, in the words of a refused cast. The line has no room for
@@ -616,7 +608,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             }
 
             int turns;
-            if (Mode is 0 or 1)
+            if (Mode is BookMode.WorldCasting or BookMode.CombatCasting)
             {
                 turns = Hero.CastingTurns(spell);
                 string duration = turns == 0
@@ -627,7 +619,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             }
             else
             {
-                if (Mode is 2 or 3)
+                if (Mode is BookMode.Research or BookMode.Researched)
                 {
                     StrategicMap strategicMap = UI.Engine.StrategicMap;
                     PlayerMagicControl control = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl;
@@ -659,13 +651,13 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             // Only an entry with a spell shows its button.
             switch (Mode)
             {
-                case 2:
-                case 3:
+                case BookMode.Research:
+                case BookMode.Researched:
                     if (UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].MagicControl.ResearchSpell(spell!.SpellId))
                     {
                         if (_event is null || _event.Mode != PlayerMagicEventLog.EventMode.StartResearch)
                         {
-                            Mode = 2;
+                            Mode = BookMode.Research;
                             InfoBtnClick();
                         }
                         else
@@ -675,7 +667,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     }
 
                     break;
-                case 0:
+                case BookMode.WorldCasting:
                     if (Hero.CastingPoints >= spell!.CastingManaWithOriginalSlip || UI.Engine.StrategicMap.Players[Hero.Player].MagicControl.CanCheat)
                     {
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(Hero.CastSpell(spell.SpellId)))
@@ -692,7 +684,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     }
 
                     break;
-                case 1:
+                case BookMode.CombatCasting:
                     if (UI.Engine.CombatMap.WarnUnlessAllowed(Hero.CastCombatSpell(spell!.SpellId)))
                     {
                         Book.Visible = false;
@@ -722,7 +714,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:421
     public void UnitChanged(Troop unit)
     {
-        if (Book.Visible && (unit is null || (Mode is 0 or 1 && unit == Hero)))
+        if (Book.Visible && (unit is null || (Mode is BookMode.WorldCasting or BookMode.CombatCasting && unit == Hero)))
         {
             UpdateSpellPages();
             UpdateInfoPages();
@@ -736,22 +728,20 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         CastingPointsMaxLabel.Visible = false;
         CurrentPointsLabel.Visible = false;
         SlashLabel.Visible = false;
-        GlobalButton.ImageLibraryIndexDown = 14;
-        GlobalButton.ImageLibraryIndexLit = 15;
-        GlobalButton.ImageLibraryIndexUp = 13;
+        ShowUpPicture(GlobalButton, up: ResearchButtonPicture);
         CombatButton.Visible = false;
         UnitButton.Visible = false;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ResearchSpellId is not null)
         {
-            SetPageKind(0);
+            SetPageKind(BookPageKind.Information);
         }
         else
         {
-            SetPageKind(1);
+            SetPageKind(BookPageKind.SpellList);
         }
 
-        Mode = 2;
+        Mode = BookMode.Research;
         _spellType = SpellType.Global;
         Page = 0;
         StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
@@ -771,14 +761,12 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         if (strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ResearchSpellId is null)
         {
             Reset();
-            GlobalButton.ImageLibraryIndexDown = 14;
-            GlobalButton.ImageLibraryIndexLit = 15;
-            GlobalButton.ImageLibraryIndexUp = 13;
+            ShowUpPicture(GlobalButton, up: ResearchButtonPicture);
             CombatButton.Visible = false;
             UnitButton.Visible = false;
             _researchedSpell = null;
-            SetPageKind(1);
-            Mode = 2;
+            SetPageKind(BookPageKind.SpellList);
+            Mode = BookMode.Research;
             _spellType = SpellType.Global;
             Page = 0;
             StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
@@ -805,8 +793,8 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         {
             Reset();
             _researchedSpell = eventValue.SpellId;
-            SetPageKind(0);
-            Mode = 3;
+            SetPageKind(BookPageKind.Information);
+            Mode = BookMode.Researched;
             _spellType = SpellType.Global;
             Page = 0;
             StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
@@ -827,7 +815,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         Reset();
         _activation = activation;
         Book.HasSubject = ValidateHero;
-        Mode = 0;
+        Mode = BookMode.WorldCasting;
         if (ValidateHero())
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -836,26 +824,26 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             Page = stored.Page;
             if (Hero.Casting())
             {
-                SetPageKind(0);
+                SetPageKind(BookPageKind.Information);
             }
             else
             {
                 _spells.Clear();
                 StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
                 engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
-                if (_spells.Count == 0 || _spells.Count <= Page * 8)
+                if (_spells.Count == 0 || _spells.Count <= Page * ShownSpellCount)
                 {
                     Page = 0;
                     _spells.Clear();
-                    _spellType = (SpellType)3;
-                    while (_spells.Count == 0 && (int)_spellType != 0)
+                    _spellType = SpellType.Global + 1;
+                    while (_spells.Count == 0 && _spellType != SpellType.Combat)
                     {
-                        _spellType = (SpellType)((int)_spellType - 1);
+                        _spellType -= 1;
                         engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
                     }
                 }
 
-                SetPageKind(1);
+                SetPageKind(BookPageKind.SpellList);
             }
 
             UpdateSpellPages();
@@ -875,25 +863,25 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         Reset();
         _activation = activation;
         Book.HasSubject = ValidateHero;
-        Mode = 1;
+        Mode = BookMode.CombatCasting;
         if (ValidateHero())
         {
             GlobalButton.Visible = true;
             if (Hero.Casting())
             {
-                SetPageKind(0);
+                SetPageKind(BookPageKind.Information);
             }
             else
             {
                 _spells.Clear();
-                _spellType = (SpellType)3;
-                while (_spells.Count == 0 && (int)_spellType != 0)
+                _spellType = SpellType.Global + 1;
+                while (_spells.Count == 0 && _spellType != SpellType.Combat)
                 {
-                    _spellType = (SpellType)((int)_spellType - 1);
+                    _spellType -= 1;
                     UI.Engine.StrategicMap.Players[UI.Engine.CombatMap.SeatedPlayer].MagicControl.ListSpells(_spells, spellTypes: _spellType.ToFlag());
                 }
 
-                SetPageKind(1);
+                SetPageKind(BookPageKind.SpellList);
             }
 
             _spellType = SpellType.Combat;
@@ -953,7 +941,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:236
     public void SpellIconDraw(Image sender, LockedSurface lockedSurface, int slot)
     {
-        int index = (Page * 8) + slot;
+        int index = (Page * ShownSpellCount) + slot;
         if (index >= 0 && index < _spells.Count)
         {
             // The test above keeps the index below the count.
@@ -968,14 +956,14 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     }
 
     // AoWSpellBook.pas:249
-    public void SpellButtonClick(int slot) => SelectSpell(_spells[(Page * 8) + slot]);
+    public void SpellButtonClick(int slot) => SelectSpell(_spells[(Page * ShownSpellCount) + slot]);
 
     // AoWSpellBook.pas:254
     public void GlobalBtnClick()
     {
-        if (_spellType != SpellType.Global || Page != 0 || PageKind != 1)
+        if (_spellType != SpellType.Global || Page != 0 || PageKind != BookPageKind.SpellList)
         {
-            if (PageKind == 0)
+            if (PageKind == BookPageKind.Information)
             {
                 Book.StartAnimation(PageTurnMode.Left);
             }
@@ -988,16 +976,16 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             _spellType = SpellType.Global;
             Page = 0;
             UpdateSpellPages();
-            SetPageKind(1);
+            SetPageKind(BookPageKind.SpellList);
         }
     }
 
     // AoWSpellBook.pas:264
     public void UnitBtnClick()
     {
-        if (_spellType != SpellType.Unit || Page != 0 || PageKind != 1)
+        if (_spellType != SpellType.Unit || Page != 0 || PageKind != BookPageKind.SpellList)
         {
-            if (PageKind == 0 || _spellType == SpellType.Global)
+            if (PageKind == BookPageKind.Information || _spellType == SpellType.Global)
             {
                 Book.StartAnimation(PageTurnMode.Left);
             }
@@ -1010,32 +998,32 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             _spellType = SpellType.Unit;
             Page = 0;
             UpdateSpellPages();
-            SetPageKind(1);
+            SetPageKind(BookPageKind.SpellList);
         }
     }
 
     // AoWSpellBook.pas:275
     public void CombatBtnClick()
     {
-        if (_spellType != SpellType.Combat || Page != 0 || PageKind != 1)
+        if (_spellType != SpellType.Combat || Page != 0 || PageKind != BookPageKind.SpellList)
         {
             Book.StartAnimation(PageTurnMode.Left);
             _ = AudioPlayback.PlaySample("Sfx\\Int\\Pagef1.wav");
             _spellType = SpellType.Combat;
             Page = 0;
             UpdateSpellPages();
-            SetPageKind(1);
+            SetPageKind(BookPageKind.SpellList);
         }
     }
 
     // AoWSpellBook.pas:285
     public void InfoBtnClick()
     {
-        if (PageKind != 0)
+        if (PageKind != BookPageKind.Information)
         {
             Book.StartAnimation(PageTurnMode.Right);
             _ = AudioPlayback.PlaySample("Sfx\\Int\\Pagef1.wav");
-            SetPageKind(0);
+            SetPageKind(BookPageKind.Information);
         }
     }
 
@@ -1047,16 +1035,18 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         {
             switch (Mode)
             {
-                case 0:
+                case BookMode.WorldCasting:
                     if (UI.Engine.StrategicMap.WarnUnlessAllowed(Hero.CastSpell(SpellId.FromInt32(SpellIdExtensions.ToOriginal(Hero.CastingSpellId)))))
                     {
                         Book.Visible = false;
                     }
 
                     break;
-                case 1:
+                case BookMode.CombatCasting:
                     SelectSpell(UI.Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(Hero.CastingSpellId))]);
                     break;
+                case BookMode.Research:
+                case BookMode.Researched:
                 default:
                     break;
             }
@@ -1090,7 +1080,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         Spell? spell = player.MagicControl.ResearchSpellId is SpellId researchSpellId
             ? gamePack.SpellControl[researchSpellId]
             : null;
-        if (spell is null && Mode == 3 && _researchedSpell is SpellId researchedSpellId)
+        if (spell is null && Mode == BookMode.Researched && _researchedSpell is SpellId researchedSpellId)
         {
             spell = gamePack.SpellControl[researchedSpellId];
         }
@@ -1190,4 +1180,30 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     private static readonly string s_researchSpellText = "Research Spell";
     private static readonly string s_researchedText = "Researched";
     private static readonly string s_turnsFormat = "Turns: %s";
+
+    // The down cell is the next index, and the lit cell follows it.
+    private static void ShowUpPicture(Button button, int up)
+    {
+        button.ImageLibraryIndexDown = up + 1;
+        button.ImageLibraryIndexLit = up + UIGraphics.SphereButtonLitOffset;
+        button.ImageLibraryIndexUp = up;
+    }
+
+    /// <summary>What the book is open for.</summary>
+    public enum BookMode
+    {
+        WorldCasting = 0,
+        CombatCasting = 1,
+        Research = 2,
+
+        /// <summary>The research has found a spell, and no new one is chosen.</summary>
+        Researched = 3,
+    }
+
+    /// <summary>What the open pages show.</summary>
+    public enum BookPageKind
+    {
+        Information = 0,
+        SpellList = 1,
+    }
 }

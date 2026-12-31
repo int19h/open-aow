@@ -140,18 +140,18 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         sampleVoiceSettings.SampleVoices = 16;
         UI.SoundDialog.Settings = sampleVoiceSettings;
         SoundSettings sampleRateSettings = UI.SoundDialog.Settings;
-        sampleRateSettings.SampleRate = UI.SoundDialog.SoundQuality == 1 ? 22_050 : 44_100;
+        sampleRateSettings.SampleRate = UI.SoundDialog.SoundQuality == SoundDialog.LowSoundQuality ? 22_050 : 44_100;
         UI.SoundDialog.Settings = sampleRateSettings;
         SoundSettings outputModeSettings = UI.SoundDialog.Settings;
         outputModeSettings.OutputMode = UI.SoundDialog.SoundQuality switch
         {
-            1 => SoundOutputModes.Mono | SoundOutputModes.Bits8,
-            2 => SoundOutputModes.Mono | SoundOutputModes.Bits16,
-            3 => SoundOutputModes.Stereo | SoundOutputModes.Bits16,
+            SoundDialog.LowSoundQuality => SoundOutputModes.Mono | SoundOutputModes.Bits8,
+            SoundDialog.MediumSoundQuality => SoundOutputModes.Mono | SoundOutputModes.Bits16,
+            SoundDialog.HighSoundQuality => SoundOutputModes.Stereo | SoundOutputModes.Bits16,
             _ => SoundOutputModes.Stereo | SoundOutputModes.Bits16 | SoundOutputModes.HighQuality
         };
         UI.SoundDialog.Settings = outputModeSettings;
-        if (UI.SoundDialog.SoundQuality != 0)
+        if (UI.SoundDialog.SoundQuality != SoundDialog.NoSound)
         {
             _ = AudioPlayback.InitializeSoundSystem("SDL", UI.SoundDialog.Settings);
             AudioPlayback.SetMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position);

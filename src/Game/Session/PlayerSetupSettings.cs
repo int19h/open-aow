@@ -62,8 +62,8 @@ public sealed class PlayerSetupSettings : EngineObject
         Leader = new Leader(null) { Holder = CreationHolder() };
     }
 
-    private static readonly SetupPlayerBehavior s_defaultBehavior = new(PlayerType: 0, Flags: 0);
+    private static readonly SetupPlayerBehavior s_defaultBehavior = new(PlayerType: PlayerType.Human, Flags: 0);
 
-    private static readonly SetupPlayerBehavior s_defaultOriginalBehavior = new(PlayerType: (byte)PlayerType.Free, Flags: 0);
+    private static readonly SetupPlayerBehavior s_defaultOriginalBehavior = new(PlayerType: PlayerType.Free, Flags: 0);
 
 }
