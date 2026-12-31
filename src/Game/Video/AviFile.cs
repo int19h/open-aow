@@ -18,8 +18,9 @@ internal sealed class AviFile : IDisposable
     private const int IndexEntryLength = 16;
     private const int IndexEntriesPerRead = 1_024;
 
-    // The stream header without the rectangle at its end, which nothing here reads.
-    private const int StreamHeaderLength = 48;
+    // The shortest stream header that is accepted. The structure has 56 bytes, and nothing here reads the
+    // rectangle in its last eight.
+    private const int MinimumStreamHeaderLength = 48;
 
     // The shortest format of a video stream (BITMAPINFOHEADER) and of a sound stream (WaveFormat).
     private const int VideoFormatLength = 40;
@@ -224,7 +225,7 @@ internal sealed class AviFile : IDisposable
                 }
             }
 
-            if (header.Length < StreamHeaderLength)
+            if (header.Length < MinimumStreamHeaderLength)
             {
                 continue;
             }

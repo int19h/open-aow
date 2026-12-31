@@ -32,7 +32,8 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
 
     /// <summary>The title fades in and the background scrolls from this frame on.</summary>
     private const int TitleFadeInStart = 25;
-    private const int TitleFadeInEnd = 75;
+    private const int TitleFadeInPerFrame = 2;
+    private const int TitleFadeInEnd = TitleFadeInStart + (Percent.Whole / TitleFadeInPerFrame);
 
     /// <summary>The title and a page of the credits fade out over 20 frames, 5 percent a frame.</summary>
     private const int FadeOutFrames = 20;
@@ -40,13 +41,19 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
 
     /// <summary>The credits fade in, and the intro fades in and out, by this many percent a frame.</summary>
     private const int QuickFadePerFrame = 10;
+    private const int QuickFadeFrames = Percent.Whole / QuickFadePerFrame;
 
     /// <summary>The lines of a credit page appear one after the other. The page holds after the last one.</summary>
     private const int CreditLineDelay = 30;
     private const int CreditFirstLineDelay = 20;
     private const int CreditHoldFrames = 50;
 
+    /// <summary>A page of the intro shows its text first, and its pictures after the text has faded out.
+    /// The last page has the copyright line in place of the pictures, and the line fades out at the end of the page.</summary>
     private const int IntroPageFrames = 130;
+    private const int IntroTextFadeOutStart = 30;
+    private const int IntroPicturesStart = 45;
+    private const int CopyrightFadeOutStart = IntroPageFrames - QuickFadeFrames;
     private const int IntroPageCount = 3;
 
     /// <summary>The title sheet has a plain, a lit and a pressed picture for each button, from this cell on.</summary>
@@ -164,9 +171,9 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         int frame = _introFrame % IntroPageFrames;
         int opacity = frame switch
         {
-            >= 0 and <= 10 => frame * QuickFadePerFrame,
-            >= 11 and <= 30 => Percent.Whole,
-            >= 31 and <= 40 => Percent.Whole - ((frame - 30) * QuickFadePerFrame),
+            >= 0 and <= QuickFadeFrames => frame * QuickFadePerFrame,
+            > QuickFadeFrames and <= IntroTextFadeOutStart => Percent.Whole,
+            > IntroTextFadeOutStart and <= IntroTextFadeOutStart + QuickFadeFrames => Percent.Whole - ((frame - IntroTextFadeOutStart) * QuickFadePerFrame),
             _ => 0,
         };
         if (opacity != 0)
@@ -200,7 +207,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
             }
         }
 
-        if (frame is > 45 and < IntroPageFrames)
+        if (frame is > IntroPicturesStart and < IntroPageFrames)
         {
             switch (page)
             {
@@ -233,8 +240,8 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
                 case 2:
                     opacity = frame switch
                     {
-                        >= 45 and <= 55 => (frame - 45) * QuickFadePerFrame,
-                        >= 121 and <= IntroPageFrames => Percent.Whole - ((frame - 120) * QuickFadePerFrame),
+                        >= IntroPicturesStart and <= IntroPicturesStart + QuickFadeFrames => (frame - IntroPicturesStart) * QuickFadePerFrame,
+                        > CopyrightFadeOutStart and <= IntroPageFrames => Percent.Whole - ((frame - CopyrightFadeOutStart) * QuickFadePerFrame),
                         _ => Percent.Whole + 1,
                     };
                     if (opacity <= Percent.Whole)
@@ -296,7 +303,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         int x;
         if (!_showCredits && _frame > TitleFadeInStart)
         {
-            frame = _frame < TitleFadeInEnd ? (_frame - TitleFadeInStart) * 2 : _totalFrame <= CreditsStartFrame - FadeOutFrames ? Percent.Whole : (CreditsStartFrame - _totalFrame) * FadeOutPerFrame;
+            frame = _frame < TitleFadeInEnd ? (_frame - TitleFadeInStart) * TitleFadeInPerFrame : _totalFrame <= CreditsStartFrame - FadeOutFrames ? Percent.Whole : (CreditsStartFrame - _totalFrame) * FadeOutPerFrame;
 
             LibraryImage titleImage = ImageDraw.Required(TitleSceneImages, index: 1);
             x = (_sceneRectangle.Right - _sceneRectangle.Left - titleImage.Width) / 2;
@@ -380,31 +387,21 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     // AoWTitleScene.pas:293
     public TitleButton? HitTest()
     {
-        TitleButton button;
         if (_sceneRectangle.Bottom - 125 < _mouseY && _mouseY < _sceneRectangle.Bottom)
         {
             int spacing = 120;
             LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: ButtonPictureBase);
             int x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - 320;
-            button = TitleButton.Exit + 1;
-            bool found = false;
-            while (button != TitleButton.Scenario && !found)
+            for (TitleButton button = TitleButton.Exit; button >= TitleButton.Scenario; button--)
             {
-                button -= 1;
-                found = (spacing * (int)button) + x < _mouseX && buttonFace.Width + x + (spacing * (int)button) > _mouseX;
-            }
-
-            if (!found)
-            {
-                return null;
+                if ((spacing * (int)button) + x < _mouseX && buttonFace.Width + x + (spacing * (int)button) > _mouseX)
+                {
+                    return button;
+                }
             }
         }
-        else
-        {
-            return null;
-        }
 
-        return button;
+        return null;
     }
 
     // AoWTitleScene.pas:315

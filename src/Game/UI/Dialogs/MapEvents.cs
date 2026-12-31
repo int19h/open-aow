@@ -599,7 +599,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             UI.ProductionScreen.PlaceChanged(structure);
         }
 
-        if (UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab < RealmWindow.OverviewTab.Heroes)
+        if (UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab is RealmWindow.OverviewTab.Income or RealmWindow.OverviewTab.Cities or RealmWindow.OverviewTab.Places)
         {
             UI.RealmWindow.UpdateOverview();
         }

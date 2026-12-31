@@ -39,10 +39,10 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
 
     /// <summary>The settings of the sound quality. The registry holds this number, and a number that is not
     /// one of these stays as it is, so the quality is no enum.</summary>
-    public const int NoSound = 0;
-    public const int LowSoundQuality = 1;
-    public const int MediumSoundQuality = 2;
-    public const int HighSoundQuality = 3;
+    internal const int NoSound = 0;
+    internal const int LowSoundQuality = 1;
+    internal const int MediumSoundQuality = 2;
+    internal const int HighSoundQuality = 3;
 
     public SoundSettings Settings { get; internal set; }
 

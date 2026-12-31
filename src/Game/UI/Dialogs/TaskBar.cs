@@ -61,8 +61,9 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
 
     public int ChatFlash { get; set; }
 
-    /// <summary>The chat button flashes this many updates after a message. It changes its picture at the start and every 15 updates.</summary>
-    internal const int ChatFlashFrames = 136;
+    /// <summary>The chat button flashes after a message. It changes its picture ten times, the last time at the last update.</summary>
+    internal const int ChatFlashFrames = (9 * UpdatesPerChatFlashChange) + 1;
+    private const int UpdatesPerChatFlashChange = 15;
 
     /// <summary>The TaskBar cell with the flag of race 0. The other races and the independents are the next cells.</summary>
     private const int RaceFlagBase = 32;
@@ -433,26 +434,12 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     {
         if (ChatFlash > 0)
         {
-            switch (ChatFlash)
+            // The original lists the counts 1, 16, 31 and so on to 136. The button is lit at every second one, from 16 on.
+            (int changesLeft, int updatesLeft) = Math.DivRem(ChatFlash - 1, UpdatesPerChatFlashChange);
+            if (updatesLeft == 0)
             {
-                case 1:
-                case 31:
-                case 61:
-                case 91:
-                case 121:
-                    sender.IsDrawn = false;
-                    sender.ImageLibraryIndexUp = 14;
-                    break;
-                case 16:
-                case 46:
-                case 76:
-                case 106:
-                case ChatFlashFrames:
-                    sender.IsDrawn = false;
-                    sender.ImageLibraryIndexUp = 20;
-                    break;
-                default:
-                    break;
+                sender.IsDrawn = false;
+                sender.ImageLibraryIndexUp = changesLeft % 2 == 0 ? 14 : 20;
             }
 
             ChatFlash = (ChatFlash - 1).TruncateToInt16();
