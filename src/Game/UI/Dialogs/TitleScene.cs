@@ -583,11 +583,13 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
 
     private static readonly string s_coDevelopedByText = "Co-developed by:";
 
-    private static readonly string s_coPublishedByText = "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00";
+    // The shipped build stores zeros here. An empty string draws no glyphs and raises no warning.
+    private static readonly string s_coPublishedByText = "";
 
     private static readonly string s_designerAndDirectorText = "Designer & Director";
 
-    private static readonly string s_europeText = "\x00\x00\x00\x00\x00\x00";
+    // The shipped build stores zeros here. An empty string draws no glyphs and raises no warning.
+    private static readonly string s_europeText = "";
 
     private static readonly string s_galaxySoundSystemText = "Galaxy Sound System";
 
@@ -601,7 +603,8 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
 
     private static readonly string s_musicText = "Music";
 
-    private static readonly string s_northAmericaText = "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00";
+    // The shipped build stores zeros here. An empty string draws no glyphs and raises no warning.
+    private static readonly string s_northAmericaText = "";
 
     private static readonly string s_programmerText = "Programmer";
 

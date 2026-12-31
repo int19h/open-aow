@@ -60,11 +60,15 @@ public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibr
         for (int i = 1; i <= s.Length; i++)
         {
             int c = Cp1252.Byte(s[i - 1]);
-            if (c < Count && this[c] is { } glyph && glyph.Height > h)
+            GlyphChoice choice = ChooseGlyph(c);
+            if (choice.Image is { } glyph)
             {
-                h = glyph.Height;
+                if (glyph.Height > h)
+                {
+                    h = glyph.Height;
+                }
             }
-            else if (c >= Count || this[c] is null)
+            else
             {
                 NoteGlyph(c, text: s);
             }
@@ -134,16 +138,13 @@ public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibr
         for (int i = 1; i <= s.Length; i++)
         {
             int c = Cp1252.Byte(s[i - 1]);
-            if (c < Count && this[c] is { } glyph)
-            {
-                glyph.Show(X, Y, lockedSurface, showInfo);
-                X += glyph.Width + CharacterDistance;
-            }
-            else
+            GlyphChoice choice = ChooseGlyph(c);
+            if (choice.Image is null)
             {
                 NoteGlyph(c, text: s);
-                X += CharacterDistance + MissingGlyphWidth;
             }
+
+            X = PlaceGlyph(choice, X, Y, lockedSurface, showInfo);
         }
     }
 
