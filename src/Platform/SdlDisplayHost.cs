@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Aow.Game.Draw;
@@ -153,9 +154,11 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
             if (!IsMobile)
             {
-                Check(SDL_SetWindowSize(_window, w: ToPoints(checked(width * Scale)), h: ToPoints(checked(height * Scale))));
+                int pointWidth = ToPoints(checked(width * Scale));
+                int pointHeight = ToPoints(checked(height * Scale));
+                Check(SDL_SetWindowSize(_window, w: pointWidth, h: pointHeight));
                 SetMinimumWindowSize();
-                PlaceWindow();
+                PlaceWindow(pointWidth, pointHeight);
             }
 
             if (OperatingSystem.IsAndroid())
@@ -274,28 +277,122 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         return scale;
     }
 
-    // A resize keeps the window's top left corner, so the start centers the framed window in the
-    // usable area of the display the scale was fitted to, after it took its size.
-    private void PlaceWindow()
+    // Only the start centers the framed window. A resize keeps the top left.
+    // The size counts as applied when SDL_GetWindowSize returns the requested size, whatever the sync says.
+    // The size wait calls sync once. While the size differs, its events are pumped and it is read again, for at most half a second.
+    // A size that still differs uses the requested size, and that start does not wait for the place.
+    // Only the answer that the compositor owns the place is accepted. Every other refusal is an error.
+    private void PlaceWindow(int requestedWidth, int requestedHeight)
     {
         if (IsMobile)
         {
             return;
         }
 
-        SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
-        SDL_Rect usable;
-        int width, height;
-        Check(SDL_GetWindowSize(_window, w: &width, h: &height));
-        if (!SDL_GetDisplayUsableBounds(display, rect: &usable))
+        _ = SDL_SyncWindow(_window);
+        (int width, int height, bool sizeApplied) = SizeForPlace(requestedWidth, requestedHeight, readSize: ReadSize, pump: SDL_PumpEvents);
+        if (!sizeApplied)
         {
-            Check(SDL_SetWindowPosition(_window, x: SDL_WINDOWPOS_CENTERED_DISPLAY(display), y: SDL_WINDOWPOS_CENTERED_DISPLAY(display)));
-            return;
+            HostLog.Information(RtlHost.Logger, text: $"SDL: the window is {width} by {height}, the place uses {requestedWidth} by {requestedHeight}");
+            width = requestedWidth;
+            height = requestedHeight;
         }
 
-        (int top, int left, int bottom, int right, _) = WindowFrame();
-        int x = usable.x + left + ((usable.w - left - right - width) / 2), y = usable.y + top + ((usable.h - top - bottom - height) / 2);
-        Check(SDL_SetWindowPosition(_window, x, y));
+        SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
+        SDL_Rect usable;
+        bool placed;
+        if (!SDL_GetDisplayUsableBounds(display, rect: &usable))
+        {
+            HostLog.Information(RtlHost.Logger, text: $"SDL: desktop usable area unknown ({SDL_GetError()}), the window is centered on display {display}");
+            placed = TryPlace(x: SDL_WINDOWPOS_CENTERED_DISPLAY(display), y: SDL_WINDOWPOS_CENTERED_DISPLAY(display));
+        }
+        else
+        {
+            (int top, int left, int bottom, int right, _) = WindowFrame();
+            int x = usable.x + left + ((usable.w - left - right - width) / 2), y = usable.y + top + ((usable.h - top - bottom - height) / 2);
+            placed = TryPlace(x, y);
+        }
+
+        if (placed && sizeApplied && !SDL_SyncWindow(_window))
+        {
+            HostLog.Information(RtlHost.Logger, text: $"SDL: the window place was not applied ({SyncDetail()})");
+        }
+
+        (int Width, int Height) ReadSize()
+        {
+            int readWidth, readHeight;
+            Check(SDL_GetWindowSize(_window, w: &readWidth, h: &readHeight));
+            return (readWidth, readHeight);
+        }
+    }
+
+    /// <summary>The size a place uses. Applied is true when a read returns the requested size.
+    /// The first read does not wait. While the size differs, the pump runs and one step is waited,
+    /// for at most the budget. A size that is already right does not wait. A test that advances
+    /// time passes the clock and the wait. The product passes neither.</summary>
+    internal static (int Width, int Height, bool Applied) SizeForPlace(
+        int requestedWidth,
+        int requestedHeight,
+        Func<(int Width, int Height)> readSize,
+        Action pump,
+        Func<long>? milliseconds = null,
+        Action<int>? wait = null,
+        int budgetMilliseconds = 500,
+        int stepMilliseconds = 20)
+    {
+        long started = Stopwatch.GetTimestamp();
+        Func<long> clock = milliseconds ?? (() => (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        Action<int> pause = wait ?? Thread.Sleep;
+        (int width, int height) = readSize();
+        while (width != requestedWidth || height != requestedHeight)
+        {
+            if (clock() >= budgetMilliseconds)
+            {
+                break;
+            }
+
+            pump();
+            long elapsed = clock();
+            if (elapsed >= budgetMilliseconds)
+            {
+                (width, height) = readSize();
+                break;
+            }
+
+            pause(Math.Min(stepMilliseconds, budgetMilliseconds - (int)elapsed));
+            (width, height) = readSize();
+        }
+
+        return (width, height, width == requestedWidth && height == requestedHeight);
+    }
+
+    // A false sync often sets no SDL error. The log then names the wait instead of an empty cause.
+    private static string SyncDetail()
+    {
+        string error = SDL_GetError() ?? "";
+        return error.Length == 0 ? "the wait ended before the window matched" : error;
+    }
+
+    /// <summary>True when SDL refused a place because the compositor owns it.</summary>
+    internal static bool CompositorDeclinedPlace(string error)
+        => error.Contains("cannot position non-popup windows", comparisonType: StringComparison.Ordinal);
+
+    // A false place with that refusal keeps the compositor's place. Any other false result is an error.
+    private bool TryPlace(int x, int y)
+    {
+        if (SDL_SetWindowPosition(_window, x, y))
+        {
+            return true;
+        }
+
+        string error = SDL_GetError() ?? "";
+        if (CompositorDeclinedPlace(error))
+        {
+            HostLog.Information(RtlHost.Logger, text: $"SDL: the compositor keeps the window place ({error})");
+            return false;
+        }
+
+        throw Error();
     }
 
     /// <summary>The frame SDL allows for top, sides and bottom when it cannot measure the window's
