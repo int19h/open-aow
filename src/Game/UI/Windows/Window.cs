@@ -17,6 +17,19 @@ public partial class Window : GenericWindow
     // AoWWindow.pas:54
     public Window(Component? owner) : base(owner) => UseManagerBorders = true;
 
+    // The rows that this window leaves free at the lower edge of the image.
+    private int BottomBorder => WindowManager.BottomBorderOf(this);
+
+    public override void Setup()
+    {
+        bool switched = Visible && FollowImage(WindowManagerOrNull);
+        base.Setup();
+        if (switched)
+        {
+            RaiseLayoutSwitched();
+        }
+    }
+
     // AoWWindow.pas:63
     // { SetSize: at least as large as the frame corners, between the minimum and maximum size, and
     //   inside the window manager's screen (and borders); the frame rectangle is set for masked
@@ -68,29 +81,29 @@ public partial class Window : GenericWindow
                         {
                             if (WindowManager.WinWidth - WindowManager.BorderRight < WinLeft + WinWidth)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.WinWidth - WindowManager.BorderRight - WinWidth);
+                                FitLeft(WindowManager.WinWidth - WindowManager.BorderRight - WinWidth);
                             }
 
                             if (WindowManager.BorderLeft > WinLeft)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.BorderLeft);
+                                FitLeft(WindowManager.BorderLeft);
                                 if (WindowManager.WinWidth - WindowManager.BorderRight < WinLeft + WinWidth)
                                 {
-                                    SetWinWidthWithoutInvalidate(WindowManager.WinWidth - WindowManager.BorderRight - WinLeft);
+                                    FitWidth(WindowManager.WinWidth - WindowManager.BorderRight - WinLeft);
                                 }
                             }
 
-                            if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                            if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinHeight);
+                                FitTop(WindowManager.WinHeight - BottomBorder - WinHeight);
                             }
 
                             if (WindowManager.BorderTop > WinTop)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.BorderTop);
-                                if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                                FitTop(WindowManager.BorderTop);
+                                if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinTop);
+                                    FitHeight(WindowManager.WinHeight - BottomBorder - WinTop);
                                 }
                             }
                         }
@@ -98,29 +111,29 @@ public partial class Window : GenericWindow
                         {
                             if (WindowManager.WinWidth < WinLeft + WinWidth)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.WinWidth - WinWidth);
+                                FitLeft(WindowManager.WinWidth - WinWidth);
                             }
 
                             if (WinLeft < 0)
                             {
-                                SetWinLeftWithoutInvalidate(0);
+                                FitLeft(0);
                                 if (WindowManager.WinWidth < WinLeft + WinWidth)
                                 {
-                                    SetWinWidthWithoutInvalidate(WindowManager.WinWidth - WinLeft);
+                                    FitWidth(WindowManager.WinWidth - WinLeft);
                                 }
                             }
 
                             if (WindowManager.WinHeight < WinTop + WinHeight)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.WinHeight - WinHeight);
+                                FitTop(WindowManager.WinHeight - WinHeight);
                             }
 
                             if (WinTop < 0)
                             {
-                                SetWinTopWithoutInvalidate(0);
+                                FitTop(0);
                                 if (WindowManager.WinHeight < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WinTop);
+                                    FitHeight(WindowManager.WinHeight - WinTop);
                                 }
                             }
                         }
@@ -180,29 +193,29 @@ public partial class Window : GenericWindow
                         {
                             if (WindowManager.WinWidth - WindowManager.BorderRight < WinLeft + WinWidth)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.WinWidth - WindowManager.BorderRight - WinWidth);
+                                FitLeft(WindowManager.WinWidth - WindowManager.BorderRight - WinWidth);
                             }
 
                             if (WindowManager.BorderLeft > WinLeft)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.BorderLeft);
+                                FitLeft(WindowManager.BorderLeft);
                                 if (WindowManager.WinWidth - WindowManager.BorderRight < WinLeft + WinWidth)
                                 {
-                                    SetWinWidthWithoutInvalidate(WindowManager.WinWidth - WindowManager.BorderRight - WinLeft);
+                                    FitWidth(WindowManager.WinWidth - WindowManager.BorderRight - WinLeft);
                                 }
                             }
 
-                            if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                            if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinHeight);
+                                FitTop(WindowManager.WinHeight - BottomBorder - WinHeight);
                             }
 
                             if (WindowManager.BorderTop > WinTop)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.BorderTop);
-                                if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                                FitTop(WindowManager.BorderTop);
+                                if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinTop);
+                                    FitHeight(WindowManager.WinHeight - BottomBorder - WinTop);
                                 }
                             }
                         }
@@ -210,29 +223,29 @@ public partial class Window : GenericWindow
                         {
                             if (WindowManager.WinWidth < WinLeft + WinWidth)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.WinWidth - WinWidth);
+                                FitLeft(WindowManager.WinWidth - WinWidth);
                             }
 
                             if (WinLeft < 0)
                             {
-                                SetWinLeftWithoutInvalidate(0);
+                                FitLeft(0);
                                 if (WindowManager.WinWidth < WinLeft + WinWidth)
                                 {
-                                    SetWinWidthWithoutInvalidate(WindowManager.WinWidth - WinLeft);
+                                    FitWidth(WindowManager.WinWidth - WinLeft);
                                 }
                             }
 
                             if (WindowManager.WinHeight < WinTop + WinHeight)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.WinHeight - WinHeight);
+                                FitTop(WindowManager.WinHeight - WinHeight);
                             }
 
                             if (WinTop < 0)
                             {
-                                SetWinTopWithoutInvalidate(0);
+                                FitTop(0);
                                 if (WindowManager.WinHeight < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WinTop);
+                                    FitHeight(WindowManager.WinHeight - WinTop);
                                 }
                             }
                         }
@@ -283,7 +296,7 @@ public partial class Window : GenericWindow
             if (Alignment.AlignHeight == AlignHeight.Center)
             {
                 // The owner is the window manager.
-                SetWinTopWithoutInvalidate(((OwnerComponent!.WinHeight - WindowManager.BorderTop - WindowManager.BorderBottom) / 2) + WindowManager.BorderTop - (WinHeight / 2));
+                SetWinTopWithoutInvalidate(((OwnerComponent!.WinHeight - WindowManager.BorderTop - BottomBorder) / 2) + WindowManager.BorderTop - (WinHeight / 2));
             }
         }
     }
@@ -563,9 +576,9 @@ public partial class Window : GenericWindow
                             SetWinTopWithoutInvalidate(WindowManager.BorderTop);
                         }
 
-                        if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                        if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                         {
-                            SetWinTopWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinHeight);
+                            SetWinTopWithoutInvalidate(WindowManager.WinHeight - BottomBorder - WinHeight);
                         }
                     }
 
@@ -668,9 +681,9 @@ public partial class Window : GenericWindow
                             SetWinHeightWithoutInvalidate(y + DragY - WinTop);
                             if (WindowManagerOrNull is not null && UseManagerBorders)
                             {
-                                if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                                if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinTop);
+                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - BottomBorder - WinTop);
                                 }
                             }
 

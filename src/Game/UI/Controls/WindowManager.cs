@@ -808,6 +808,18 @@ public sealed partial class WindowManager : UIComponent
     [Published]
     public int BorderBottom { get; set; }
 
+    // The windows were made for this height. The layout of a lower image is the small one.
+    private const int FullImageHeight = 480;
+
+    /// <summary>True when the image is lower than the windows of the original need, so each window takes its small layout.</summary>
+    public bool IsSmallImage => WinHeight < FullImageHeight;
+
+    /// <summary>
+    /// The rows at the lower edge that this window leaves free for the bottom bar. A modal window is above the bar and
+    /// takes every press, so on a small image it covers the bar.
+    /// </summary>
+    public int BottomBorderOf(WindowControl window) => IsSmallImage && window.Modal ? 0 : BorderBottom;
+
     [Published]
     public bool DrawOverlay { get; set; }
 }

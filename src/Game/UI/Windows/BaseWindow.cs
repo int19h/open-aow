@@ -14,7 +14,7 @@ namespace Aow.Game.UI.Windows;
 //   windows above it and to its owner. }
 // Fields: FBuffer (freed by TAOWGenericWindow.Destroy), FFreeSurfaceOnHide, FWinManager,
 // OnShow, OnHide
-public class BaseWindow(Component? owner) : WindowControl(owner)
+public partial class BaseWindow(Component? owner) : WindowControl(owner)
 {
     // Nothing sets it. The original freed it with the window.
     public object? Buffer { get; }

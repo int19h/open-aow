@@ -7,6 +7,12 @@ namespace Aow.Game.UI.Dialogs;
 
 public sealed partial class General
 {
+    /// <summary>
+    /// True while the presses come from a finger, on an image of any size. A mouse makes it false, also one that is
+    /// connected to a phone or a tablet, so it can change while a window is open.
+    /// </summary>
+    public static bool IsTouch => GameHost.MainFormOrNull?.Display.HostOrNull is { CursorShown: false };
+
     public void ManagerChangeCursor()
     {
         if (GameHost.MainFormOrNull is { } form)

@@ -3584,3 +3584,15 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | product tests | `SidePanelWidth776Tests` checks each column and the rectangles at eight image sizes, and a click on the last column of the map |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
+
+## 347. Windows have a second layout on an image lower than 480 rows (issue 778)
+
+**Original.** The lowest image has 480 rows. Most windows (`UseManagerBorders`) keep the 48 rows of the bottom bar free (`TAOWWindow.SetSize`, `TGeneral.Manager.BorderBottom`), and a window that is too high loses rows for good.
+
+**Port.** `WindowManager.IsSmallImage` tells whether the image is lower than 480 rows. On such an image a modal window covers the bottom bar (`WindowManager.BottomBorderOf`), because it is above the bar and takes every press. The other windows keep the 48 rows free. A window or a panel can have a `SmallLayout`, which moves, shortens or hides its controls. The window makes these changes when the image becomes small and takes them back when it does not stay small, also while it is open. A window or a panel that a small image moves or shortens gets its place and its height back too. `General.IsTouch` tells whether the presses come from a finger. From 480 rows on nothing changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallLayoutTests` checks the rules with real windows at four sizes. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
