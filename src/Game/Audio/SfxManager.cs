@@ -46,7 +46,7 @@ public sealed class SfxManager(Component? owner) : Component(owner)
 
         Sfx.Clear();
         SearchPath = UpperCase(path);
-        if (SearchPath[^1] != 92)
+        if (SearchPath[^1] != '\\')
         {
             SearchPath += "\\";
         }

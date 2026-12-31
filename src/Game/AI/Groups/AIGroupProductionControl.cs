@@ -21,6 +21,9 @@ namespace Aow.Game.AI.Groups;
 // minimum moves, path-strength factor
 public class AIGroupProductionControl : AIGroupTask
 {
+    private const int ProductionMoraleThreshold = 50;
+    private const int UsefulUnitPriorityBonus = 50;
+
     // AIGroup.pas:2440
     public AIGroupProductionControl(CustomNode? owner) : base(owner)
     {
@@ -99,7 +102,7 @@ public class AIGroupProductionControl : AIGroupTask
             case Step.Produce:
                 if (_control.Group.Productions.Count == 0)
                 {
-                    Engine.StrategicMap.AIExecutor.UseProcessTime(500);
+                    Engine.StrategicMap.AIExecutor.UseProcessTime(AIGroupControl.GroupProcessCost);
                     bool finished = false;
                     _ = _control.ProductionLocations.Validate(_control);
                     while (!Complete && !finished)
@@ -206,7 +209,7 @@ public class AIGroupProductionControl : AIGroupTask
         const int seed = -1;
         int result = seed;
         bool isUseful = unit.Moves > _movesMin && (unit.MoveTypes & _moveTypes) != MoveTypes.None;
-        isUseful = isUseful && unit.GetUnitMoraleValue(_control.Group.Player, _control.Group.IndependentRelation) >= 50;
+        isUseful = isUseful && unit.GetUnitMoraleValue(_control.Group.Player, _control.Group.IndependentRelation) >= ProductionMoraleThreshold;
         if (isUseful && _control.Group.Player == PlayerId.Independent)
         {
             isUseful = _control.Group.IndependentRelation < 0 || unit.GetIndependentRelation() < 0 || unit.GetIndependentRelation() == _control.Group.IndependentRelation;
@@ -237,7 +240,7 @@ public class AIGroupProductionControl : AIGroupTask
                     isUseful = (_control.CombatPredictor.Usefullness(unit) & 0b1000_0000_0000_0000_0000_0000) != 0;
                     if (isUseful)
                     {
-                        result += 50;
+                        result += UsefulUnitPriorityBonus;
                     }
                 }
             }

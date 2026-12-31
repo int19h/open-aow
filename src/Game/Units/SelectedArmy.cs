@@ -965,7 +965,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         {
             unitCount = 0;
             transporters = 0;
-            capacity = Army.BaseUnitCapacity;
+            capacity = Army.MaximumUnitsPerArmy;
             MoveSettings settingsAtIndex = moves[index];
             AddArmy((ArmyHexSprite)moves[index].MoveObject!, units: settingsAtIndex.SelectedUnits);
             MapCoordinate moveLocation = moves[index].MoveLocation;

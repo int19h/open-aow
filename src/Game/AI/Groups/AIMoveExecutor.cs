@@ -18,6 +18,8 @@ namespace Aow.Game.AI.Groups;
 // status, player, process cycles, completion event
 public sealed class AIMoveExecutor : EngineObject
 {
+    private const int TransportCapacityReserve = 4;
+
     // AIGroup.pas:5976
     public AIMoveExecutor(CustomNode? owner) : base(owner)
     {
@@ -373,7 +375,7 @@ public sealed class AIMoveExecutor : EngineObject
     // AIGroup.pas:6232
     public void ProcessMoveExecutorControls()
     {
-        int timeLeft = 5;
+        int timeLeft = AIGroupControl.ProcessTimeBudget;
         while (timeLeft > 0 && (Control is not null || ControlQueue.Count != 0) && Status == AIMoveExecutorStatus.Busy && IsRunningControls)
         {
             if (Control is not null)
@@ -469,7 +471,7 @@ public sealed class AIMoveExecutor : EngineObject
         ControlQueue.Add(AIMoveExecutorControlKind.Transport);
         // The caller tested the transporter, and it stands with an army on the field that its entry names.
         int capacity = Transporter!.Troop.GetTransportCapacity();
-        capacity = capacity > 4 ? capacity - 4 : 1;
+        capacity = capacity > TransportCapacityReserve ? capacity - TransportCapacityReserve : 1;
 
         ArmyHexSprite? army = Engine.StrategicMap.MapContainer.GetField(Transporter.Location.X, Transporter.Location.Y, Transporter.Location.MapLevel).FindArmyHexSprite();
 

@@ -20,6 +20,9 @@ namespace Aow.Game.AI.Groups;
 // priority settings
 public class AIGroupTargetSelector : AIGroupTask
 {
+    private const int ProductionLocationMovePointLimit = 31;
+    private const int StrengthEvaluationProcessCost = 250;
+
     // AIGroup.pas:3041
     public AIGroupTargetSelector(CustomNode? owner) : base(owner)
     {
@@ -138,7 +141,7 @@ public class AIGroupTargetSelector : AIGroupTask
     {
         GroupControl = control;
         _ = GroupControl.Targets.Validate();
-        _movesMin = Army.MovementMinimumSeed;
+        _movesMin = Army.MaximumUnitMovePoints;
         foreach (Troop? troop in GroupControl.Group.Units.Reverse())
         {
             if (troop.Moves < _movesMin)
@@ -249,13 +252,13 @@ public class AIGroupTargetSelector : AIGroupTask
                         _priority = _target.DataA;
                         int strength = GetRequiredStrength(_target);
                         int superiority = GetRequiredCombatPredictorSuperiority(_target);
-                        Engine.StrategicMap.AIExecutor.UseProcessTime(100);
+                        Engine.StrategicMap.AIExecutor.UseProcessTime(AIGroupControl.TargetSelectionProcessCost);
                         busy = GroupControl.StrengthMax < strength;
                         if (!busy)
                         {
                             GroupControl.SetupCP(_target);
                             _ = GroupControl.CombatPredictor.Execute();
-                            busy = busy || GroupControl.CombatPredictor.Result is (int)CombatResult.CannotInflictDamage or (int)CombatResult.Defeat or (int)CombatResult.CannotBreachWall;
+                            busy = busy || GroupControl.CombatPredictor.Result is CombatResult.CannotInflictDamage or CombatResult.Defeat or CombatResult.CannotBreachWall;
                             busy = busy || GroupControl.CombatPredictor.GetSuperiority() < superiority;
                         }
 
@@ -589,7 +592,7 @@ public class AIGroupTargetSelector : AIGroupTask
                         else
                         {
                             GroupControl.ProductionLocations.SortOnMovePoints();
-                            if (GroupControl.ProductionLocations.Count == 0 || GroupControl.ProductionLocations[0].MovePoints > 31)
+                            if (GroupControl.ProductionLocations.Count == 0 || GroupControl.ProductionLocations[0].MovePoints > ProductionLocationMovePointLimit)
                             {
                                 GroupControl.SetupME();
                                 GroupControl.ExecuteME(GroupControl.Location.X, GroupControl.Location.Y, mapLevel: GroupControl.Location.MapLevel);
@@ -991,7 +994,7 @@ public class AIGroupTargetSelector : AIGroupTask
             result = battleFieldStrength;
         }
 
-        Engine.StrategicMap.AIExecutor.UseProcessTime(250);
+        Engine.StrategicMap.AIExecutor.UseProcessTime(StrengthEvaluationProcessCost);
         return result;
     }
 

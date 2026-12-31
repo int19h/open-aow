@@ -38,17 +38,11 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
     }
 
     // PlayerC.PAS:1671
-    public void Setup(PlayerId? player, int reason)
+    public void Setup(PlayerId? player, PlayerConnectionReason reason)
     {
         // The game ends, so the question does not wait for the end of a battle.
         ShowsDuringBattle = true;
-        _reason = reason switch
-        {
-            1 => PlayerConnectionReason.TimedOut,
-            2 => PlayerConnectionReason.Lost,
-            3 => PlayerConnectionReason.OutOfSync,
-            _ => default
-        };
+        _reason = reason;
         _disconnectedPlayer = player;
         switch (_reason)
         {
@@ -120,7 +114,7 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
         Engine.StrategicMap.ExecuteExitGame();
     }
 
-    internal enum PlayerConnectionReason
+    public enum PlayerConnectionReason
     {
         TimedOut = 1,
         Lost = 2,

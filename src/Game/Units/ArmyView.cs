@@ -20,7 +20,7 @@ public sealed class ArmyView(CustomNode? owner) : Army(owner)
 
     public SortedSet<PlayerId> ConcealedForPlayers { get; } = [];
 
-    public int[] MoraleValues { get; } = new int[BaseUnitCapacity];
+    public int[] MoraleValues { get; } = new int[MaximumUnitsPerArmy];
 
     // Army.PAS:122
     public override void PersistFields(IPersister persister)

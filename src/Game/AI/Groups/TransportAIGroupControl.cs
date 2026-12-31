@@ -11,6 +11,7 @@ namespace Aow.Game.AI.Groups;
 
 public class TransportAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 {
+    private const int EfficiencyThreshold = 75;
 
     // MainAG.pas:822
     public override void MoveExecutorDone(object sender)
@@ -56,10 +57,10 @@ public class TransportAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
         CombatResult execute = CombatPredictor.Execute();
         if (execute is CombatResult.Victory or CombatResult.Defeat or CombatResult.NoDefenders)
         {
-            if (CombatPredictor.GetEfficiency() > 75)
+            if (CombatPredictor.GetEfficiency() > EfficiencyThreshold)
             {
                 int efficiency = CombatPredictor.GetEfficiency();
-                target.Data = target.Data with { Priority = efficiency + ((target.Data.Priority * 100) - (target.MovePoints * 5)) };
+                target.Data = target.Data with { Priority = efficiency + ((target.Data.Priority * 100) - (target.MovePoints * MovePointTargetPenaltyFactor)) };
                 base.TargetFoundEvent(sender, target);
             }
         }

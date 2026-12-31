@@ -17,6 +17,9 @@ namespace Aow.Game.AI;
 // time, start, token cycles, token cycle, lock count
 public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
 {
+    private const int DefaultProcessTimeMicroseconds = 5_000;
+    private const int MicrosecondsPerMillisecond = 1_000;
+
     public int ProcessCycles { get; set; }
 
     private readonly List<PlayerId> _players = [];
@@ -29,7 +32,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
 
     private bool _tokenControlDone;
     private readonly AIExecutorProcessTimeMode _processTimeMode = AIExecutorProcessTimeMode.Static;
-    private readonly int _processTime = 5_000;
+    private readonly int _processTime = DefaultProcessTimeMicroseconds;
     private int _processTimeUsed;
     private int _processStarted;
     private int _tokenCycles = 5;
@@ -49,7 +52,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
                 case AIExecutorProcessTimeMode.Dynamic:
                     // { Original behavior: the millisecond delta is multiplied by 1000. }
                     int elapsedMilliseconds = PixelFormats.ElapsedMilliseconds;
-                    return _processTime - ((elapsedMilliseconds - _processStarted) * 1_000);
+                    return _processTime - ((elapsedMilliseconds - _processStarted) * MicrosecondsPerMillisecond);
                 default:
                     return -1;
             }
@@ -60,7 +63,7 @@ public sealed partial class AIExecutor(CustomNode? owner) : EngineObject(owner)
     public int ProcessTimeElapsed => _processTimeMode switch
     {
         AIExecutorProcessTimeMode.Static => _processTimeUsed,
-        AIExecutorProcessTimeMode.Dynamic => (PixelFormats.ElapsedMilliseconds - _processStarted) * 1_000,
+        AIExecutorProcessTimeMode.Dynamic => (PixelFormats.ElapsedMilliseconds - _processStarted) * MicrosecondsPerMillisecond,
         _ => -1,
     };
 

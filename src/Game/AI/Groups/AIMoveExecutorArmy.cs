@@ -61,7 +61,7 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
         ArmyHexSprite? sprite = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindArmyHexSprite();
         if (sprite is not null)
         {
-            for (int i = 0, last = Math.Min(Count, Army.BaseUnitCapacity) - 1; i <= last; i++)
+            for (int i = 0, last = Math.Min(Count, Army.MaximumUnitsPerArmy) - 1; i <= last; i++)
             {
                 AIMoveExecutorUnit unit = this[i];
                 if (units.Contains(unit.Troop))
@@ -88,7 +88,7 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
     public int MovePoints(TroopSelection units)
     {
         int result = NoTroopMovePoints;
-        for (int i = 0, last = Math.Min(Count, Army.BaseUnitCapacity) - 1; i <= last; i++)
+        for (int i = 0, last = Math.Min(Count, Army.MaximumUnitsPerArmy) - 1; i <= last; i++)
         {
             AIMoveExecutorUnit unit = this[i];
             if (units.Contains(unit.Troop) && result > unit.Troop.MovePoints)

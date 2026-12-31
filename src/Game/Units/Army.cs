@@ -34,14 +34,20 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
     private const MoveTypes ForestryThroughLavaCrossing = World.Movement.MoveTypes.Forestry | World.Movement.MoveTypes.CaveCrawling | World.Movement.MoveTypes.Mountaineering | World.Movement.MoveTypes.LavaCrossing;
 
-    internal const int BaseUnitCapacity = 8;
-    internal const int MovementMinimumSeed = 50;
+    internal const int MaximumUnitsPerArmy = 8;
+    internal const int MaximumUnitMovePoints = 50;
     internal const int IncarnateUnitResourceIndex = 152;
     private const int ConcealmentSightRadiusLimit = 8;
     private const int DesertionMoraleThreshold = 40;
     private const int UnrulySuperiorityThreshold = 50;
     private const int ContentMoraleThreshold = 60;
     private const int CheerfulMoraleThreshold = 80;
+    private const int UnrestDesertionPercent = 10;
+    private const int UnrulyDesertionPercent = 50;
+    private const int LeaderTargetPriority = 300;
+    private const int HeroTargetPriority = 100;
+    private const int StandardTargetPriority = 50;
+    private const int HuntTargetPriority = 10;
 
     public new const int ClassId = 131_606;
 
@@ -631,7 +637,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         }
 
         // Old 255 leaves bits outside a short army after every real unit is excluded.
-        if (!selection.IsEmpty || Units.Count < BaseUnitCapacity)
+        if (!selection.IsEmpty || Units.Count < MaximumUnitsPerArmy)
         {
             GroupBehavior behavior = OldAIBehavior;
             if (behavior == GroupBehavior.None)
@@ -1263,7 +1269,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             return 0;
         }
 
-        int result = MovementMinimumSeed;
+        int result = MaximumUnitMovePoints;
         foreach (Troop troop in units)
         {
             if (troop.MovePoints < result)
@@ -1289,7 +1295,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             return 0;
         }
 
-        int result = MovementMinimumSeed;
+        int result = MaximumUnitMovePoints;
         foreach (Troop troop in units)
         {
             if (troop.Moves < result)
@@ -1528,7 +1534,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         => Units.Select(static troop => troop.GetTransportCapacity())
             .Where(static capacity => capacity != 0)
             .Select(static capacity => capacity + 1)
-            .Prepend(BaseUnitCapacity)
+            .Prepend(MaximumUnitsPerArmy)
             .Min();
 
     // Army.PAS:1576
@@ -1726,7 +1732,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
             else
             {
-                if (units.Count + Units.Count <= BaseUnitCapacity)
+                if (units.Count + Units.Count <= MaximumUnitsPerArmy)
                 {
                     // { Original repeats the list count test before testing each candidate. }
                     return units.FindIndex(troop => !CanAddUnit(troop)) >= 0 ? AddUnitsResult.InvalidMoveType : AddUnitsResult.Ok;
@@ -1779,7 +1785,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             else
             {
                 int count = Units.Count;
-                result = list.Count + count <= BaseUnitCapacity
+                result = list.Count + count <= MaximumUnitsPerArmy
                     ? list.FindIndex(troop => !CanAddUnit(troop)) >= 0 ? AddUnitsResult.InvalidMoveType : AddUnitsResult.Ok
                     : AddUnitsResult.TooManyUnits;
             }
@@ -2312,9 +2318,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             PartyStatus status = GetPartyStatus(TroopSelection.All(this));
             if (status is PartyStatus.Unruly or PartyStatus.Unrest)
             {
-                int chance = status == PartyStatus.Unrest ? 10 : 50;
+                int chance = status == PartyStatus.Unrest ? UnrestDesertionPercent : UnrulyDesertionPercent;
 
-                if (chance > Engine.StrategicMap.Random(100))
+                if (chance > Engine.StrategicMap.Random(Percent.Whole))
                 {
                     TroopSelection selection = TroopSelection.Of(Units, selected: Units.Where(troop => troop.MoraleValue <= DesertionMoraleThreshold));
                     if (!selection.IsEmpty)
@@ -2789,8 +2795,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     {
                         int priority = AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: IndependentRelation, engine: Engine) || info.Mode == AITargetMode.Raid
                             ? info.Player != PlayerId.Independent && Leader(TroopSelection.All(this)) is not null
-                                ? 300
-                                : info.Player != PlayerId.Independent && Hero(TroopSelection.All(this), types: HeroTypes.Hero) is not null ? 100 : 50
+                                ? LeaderTargetPriority
+                                : info.Player != PlayerId.Independent && Hero(TroopSelection.All(this), types: HeroTypes.Hero) is not null ? HeroTargetPriority : StandardTargetPriority
                             : 0;
                         data = data with { Priority = priority };
                     }
@@ -2808,7 +2814,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                             {
                                 if (AbilityRules.ValidAttackRelation(info.Player, info.IndependentRelation, targetPlayer: Player, targetIndependentRelation: IndependentRelation, engine: Engine))
                                 {
-                                    data = data with { Priority = 50 };
+                                    data = data with { Priority = StandardTargetPriority };
                                 }
                             }
                         }
@@ -2817,11 +2823,11 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
                 break;
             case AITargetMode.GuardArea:
-                data = data with { Priority = !GetUnitsConcealedForPlayer(TroopSelection.All(this), info.Player) && info.Player != Player ? 50 : 0 };
+                data = data with { Priority = !GetUnitsConcealedForPlayer(TroopSelection.All(this), info.Player) && info.Player != Player ? StandardTargetPriority : 0 };
 
                 break;
             case AITargetMode.Hunt:
-                data = data with { Priority = 10 };
+                data = data with { Priority = HuntTargetPriority };
                 break;
             case AITargetMode.Recruit:
                 if (info.Player == Player && (Player != PlayerId.Independent || AbilityRules.DiplomaticRelation(info.Player, info.IndependentRelation, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: Engine) != DiplomaticRelation.War))
@@ -2846,7 +2852,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         TroopSelection validUnits = army.ValidateSelection(units);
         int unitCount = validUnits.Count + Units.Count;
         Troop? ownTransporter = Transporter(TroopSelection.All(this));
-        int maxCount = ownTransporter is not null ? ownTransporter.GetTransportCapacity() + 1 : BaseUnitCapacity;
+        int maxCount = ownTransporter is not null ? ownTransporter.GetTransportCapacity() + 1 : MaximumUnitsPerArmy;
 
         if (unitCount <= maxCount)
         {

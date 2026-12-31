@@ -19,6 +19,11 @@ namespace Aow.Game.AI.Groups;
 public class AIGroupControl : EngineObject
 {
     private const int TransporterSearchDistance = 30;
+    internal const int TargetSelectionProcessCost = 100;
+    internal const int TargetValidationProcessCost = 20;
+    internal const int GroupProcessCost = 500;
+    protected const int MovePointTargetPenaltyFactor = 5;
+    internal const int ProcessTimeBudget = 5;
 
     // AIGroup.pas:973
     public AIGroupControl(CustomNode? owner) : base(owner)
@@ -279,7 +284,7 @@ public class AIGroupControl : EngineObject
         Restart();
         StrategicMap strategicMap = Engine.StrategicMap;
         MoveExecutor = strategicMap.Players[Group.Player].AIControl.MoveExecutor;
-        strategicMap.AIExecutor.UseProcessTime(100);
+        strategicMap.AIExecutor.UseProcessTime(TargetSelectionProcessCost);
         _status |= Statuses.Activated;
     }
 

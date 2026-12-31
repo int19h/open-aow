@@ -10,6 +10,19 @@ namespace Aow.Game.AI;
 // CityCount, ProductionLevelCounts, MaxProductionLevel, ProductionRatio
 public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIPlayerActionClass
 {
+    private const int ResearchUpgradeBudgetMinimum = 125;
+    private const int BudgetDayLimit = 7;
+    private const int ResearchBudgetBase = 7;
+    private const int ResearchBudgetCountDivisor = 3;
+    private const int ResearchBudgetMinimumPriority = 3;
+    private const int WallPriorityMultiplier = 3;
+    private const int UpgradeBudgetBase = 8;
+    private const int UpgradeBudgetMinimumPriority = 5;
+    private const int FortifyCityMinimumSize = 2;
+    private const int FortifyStartDay = 30;
+    private const int FortifyBudgetBase = 8;
+    private const int FortifyBudgetMinimumPriority = 4;
+
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
     private readonly record struct CityPriority(City City, int Priority)
     {
@@ -44,7 +57,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             AIBudget? researchBudget = manager.Budgets.FindChild<AIBudget>(AICityResearchBudget.ClassId);
             if (researchBudget is not null)
             {
-                if (researchBudget.Gold + upgradeBudget.Gold > 125)
+                if (researchBudget.Gold + upgradeBudget.Gold > ResearchUpgradeBudgetMinimum)
                 {
                     if (ResearchProduction(researchBudget, upgradeBudget))
                     {
@@ -89,7 +102,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             }
             else
             {
-                if (Engine.StrategicMap.Day > 5)
+                if (Engine.StrategicMap.Day > AutoProduceAIPlayerAction.ProductionStartDay)
                 {
                     fortifyBudget = new AICityFortifyBudget(null)
                     {
@@ -149,15 +162,15 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             budget.Mana = 0;
             budget.RequiredGold = 0;
             // { Original limits days, not priority. }
-            budget.Days = 7;
+            budget.Days = BudgetDayLimit;
         }
         else
         {
-            budget.RequiredGold = 125;
-            int priority = 7 - (count * total / 3);
-            if (priority < 3)
+            budget.RequiredGold = ResearchUpgradeBudgetMinimum;
+            int priority = ResearchBudgetBase - (count * total / ResearchBudgetCountDivisor);
+            if (priority < ResearchBudgetMinimumPriority)
             {
-                priority = 3;
+                priority = ResearchBudgetMinimumPriority;
             }
 
             if (priority < budget.Days)
@@ -192,7 +205,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
 
                 if (isValid)
                 {
-                    int priority = (city.Size * 2) + city.ProductionPriority + (city.WallType * 3);
+                    int priority = (city.Size * 2) + city.ProductionPriority + (city.WallType * WallPriorityMultiplier);
                     cities.Add(new CityPriority(city, Priority: priority));
                 }
             }
@@ -202,7 +215,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
         if (cities.Count != 0)
         {
             int index = 0;
-            int minimumPriority = Round(cities[0].Priority * 0.75);
+            int minimumPriority = Round(cities[0].Priority * AIPriorities.BestActionPriorityFactor);
             while (index + 1 < cities.Count && minimumPriority <= cities[index + 1].Priority)
             {
                 index += 1;
@@ -290,7 +303,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             if (structure is City found && ValidUpgradeCity(found))
             {
                 city = found;
-                int priority = (city.Size * 2) + city.ProductionPriority + (city.WallType * 3);
+                int priority = (city.Size * 2) + city.ProductionPriority + (city.WallType * WallPriorityMultiplier);
                 cities.Add(new CityPriority(city, Priority: priority));
             }
         }
@@ -332,15 +345,15 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             budget.Mana = 0;
             budget.RequiredGold = 0;
             // { Original limits days, not priority. }
-            budget.Days = 7;
+            budget.Days = BudgetDayLimit;
         }
         else
         {
             budget.RequiredGold = 250;
-            int priority = 8 - (count / 2);
-            if (priority < 5)
+            int priority = UpgradeBudgetBase - (count / 2);
+            if (priority < UpgradeBudgetMinimumPriority)
             {
-                priority = 5;
+                priority = UpgradeBudgetMinimumPriority;
             }
 
             if (priority < budget.Days)
@@ -354,7 +367,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
     public bool ValidFortifyCity(City city)
     {
         bool canFortify = city.CanFortify(false).IsAllowed;
-        canFortify = (canFortify && city.WallType == 0) || (city.WallType == 1 && city.Size > 2 && city.UpgradeLevel > 1 && Engine.StrategicMap.Day >= 30);
+        canFortify = (canFortify && city.WallType == 0) || (city.WallType == 1 && city.Size > FortifyCityMinimumSize && city.UpgradeLevel > 1 && Engine.StrategicMap.Day >= FortifyStartDay);
         bool result = canFortify;
         if (result)
         {
@@ -373,7 +386,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
     }
 
     // City.pas:3009
-    public bool ValidFortifyBudgetCity(City city) => city.WallType == 0 || (city.WallType == 1 && city.Size > 2 && city.UpgradeLevel > 1 && Engine.StrategicMap.Day >= 30);
+    public bool ValidFortifyBudgetCity(City city) => city.WallType == 0 || (city.WallType == 1 && city.Size > FortifyCityMinimumSize && city.UpgradeLevel > 1 && Engine.StrategicMap.Day >= FortifyStartDay);
 
     // City.pas:3015
     public bool FortifyCity(AIBudget budget)
@@ -438,15 +451,15 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             budget.Mana = 0;
             budget.RequiredGold = 0;
             // { Original limits days, not priority. }
-            budget.Days = 7;
+            budget.Days = BudgetDayLimit;
         }
         else
         {
             budget.RequiredGold = 80;
-            int priority = 8 - (count / 2);
-            if (priority < 4)
+            int priority = FortifyBudgetBase - (count / 2);
+            if (priority < FortifyBudgetMinimumPriority)
             {
-                priority = 4;
+                priority = FortifyBudgetMinimumPriority;
             }
 
             if (priority < budget.Days)

@@ -12,6 +12,9 @@ namespace Aow.Game.AI.Groups;
 
 public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 {
+    private const int SuperiorityThreshold = 80;
+    private const int EfficiencyThreshold = 50;
+
     // Heading 0 is the centre, 1 to 6 the hex sides.
     public const int HexDirectionSlotCount = 7;
 
@@ -55,9 +58,9 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             CombatResult execute = CombatPredictor.Execute();
             if (execute is CombatResult.Victory or CombatResult.Defeat or CombatResult.NoDefenders)
             {
-                if (CombatPredictor.GetSuperiority() > 80)
+                if (CombatPredictor.GetSuperiority() > SuperiorityThreshold)
                 {
-                    if (CombatPredictor.GetEfficiency() > 50)
+                    if (CombatPredictor.GetEfficiency() > EfficiencyThreshold)
                     {
                         int efficiency = CombatPredictor.GetEfficiency();
                         target.Data = target.Data with { Priority = efficiency + (target.Data.Priority * 100) };

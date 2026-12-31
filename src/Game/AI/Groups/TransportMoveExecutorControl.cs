@@ -14,6 +14,8 @@ namespace Aow.Game.AI.Groups;
 // their entries name. So the readers of the transporter and of the army on such a field read on.
 public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorControl(owner)
 {
+    private const int TransportProcessTimeThreshold = 2;
+    private const int MeetingPathMinimumLength = 4;
 
     // A path step with its cost, copied to the units' arrival points (see AIMoveExecutorUnit).
     private PathStep _meetingPoint;
@@ -32,8 +34,8 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
             case Step.PlanIdlePaths:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready | AIMoveExecutorUnitStatuses.Done);
                 armyIndex = 0;
-                timeLeft = 5;
-                while (armyIndex < aiMoveExecutorArmyList.Count && MoveControl.Status != AIMoveControlStatus.Processing && timeLeft > 2)
+                timeLeft = AIGroupControl.ProcessTimeBudget;
+                while (armyIndex < aiMoveExecutorArmyList.Count && MoveControl.Status != AIMoveControlStatus.Processing && timeLeft > TransportProcessTimeThreshold)
                 {
                     if (aiMoveExecutorArmyList[armyIndex].TransportStatus == AIMoveExecutorTransportStatus.Idle)
                     {
@@ -103,8 +105,8 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                     // AIGroup.pas TTransportMEC.CalculateMoves, Delphi state 2, this DumpBeforeBoarding step. TimeLeft starts at 5 and the loop keeps TimeLeft > 2.
                     // The loop does not lower TimeLeft, so the guard stays true.
                     armyIndex = 0;
-                    timeLeft = 5;
-                    while (armyIndex < aiMoveExecutorArmyList.Count && MoveControl.Status != AIMoveControlStatus.Processing && timeLeft > 2)
+                    timeLeft = AIGroupControl.ProcessTimeBudget;
+                    while (armyIndex < aiMoveExecutorArmyList.Count && MoveControl.Status != AIMoveControlStatus.Processing && timeLeft > TransportProcessTimeThreshold)
                     {
                         if (aiMoveExecutorArmyList[armyIndex].TransportStatus == AIMoveExecutorTransportStatus.Dumping)
                         {
@@ -218,8 +220,8 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
             case Step.MoveBoardersToPoint:
                 aiMoveExecutorArmyList = Executor.CreateArmies(AIMoveExecutorUnitStatuses.Ready);
                 armyIndex = 0;
-                timeLeft = 5;
-                while (timeLeft > 2 && armyIndex != aiMoveExecutorArmyList.Count)
+                timeLeft = AIGroupControl.ProcessTimeBudget;
+                while (timeLeft > TransportProcessTimeThreshold && armyIndex != aiMoveExecutorArmyList.Count)
                 {
                     if (aiMoveExecutorArmyList[armyIndex].TransportStatus == AIMoveExecutorTransportStatus.Boarding)
                     {
@@ -587,7 +589,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                 settings.SetSourcePosition(_meetingPoint.Location);
                 settings.SetDestinationPosition(Executor.Destination);
                 Engine.StrategicMap.MoveControl.ProcessMove(settings);
-                if (settings.Path.Count > 4)
+                if (settings.Path.Count > MeetingPathMinimumLength)
                 {
                     _meetingPoint = settings.Path[^2];
                 }

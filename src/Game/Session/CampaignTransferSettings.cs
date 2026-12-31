@@ -30,7 +30,7 @@ public sealed class CampaignTransferSettings : EngineObject
         Items = new ItemList(null) { Holder = CreationHolder() };
         Units = new UnitList(null) { Holder = CreationHolder() };
         _spells = [];
-        _researchPercentage = 50;
+        _researchPercentage = PlayerMagicControl.DefaultResearchPercentage;
         SelectedHeroes = [];
         SelectedItems = [];
         SelectedUnits = [];

@@ -188,7 +188,7 @@ public partial class AIMoveExecutorControl : EngineObject
     {
         int unitCount = 0;
         int transporterCount = 0;
-        int capacity = Army.BaseUnitCapacity;
+        int capacity = Army.MaximumUnitsPerArmy;
         bool isAllowed = true;
         MapField mapField = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         ArmyHexSprite? armyHexSprite = mapField.FindArmyHexSprite();
@@ -311,7 +311,7 @@ public partial class AIMoveExecutorControl : EngineObject
     // AIGroup.pas:4962
     public virtual bool Process()
     {
-        int timeLeft = 5;
+        int timeLeft = AIGroupControl.ProcessTimeBudget;
         if (MoveControl.Status == AIMoveControlStatus.Processing)
         {
             _ = MoveControl.Process();

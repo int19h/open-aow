@@ -19,6 +19,14 @@ namespace Aow.Game.AI.Groups;
 public class FortifyAIGroupControl : AIGroupControl
 {
     private const int RequiredStrengthLimit = 50_000;
+    private const int TargetPriorityFactor = 10;
+    private const int MovePointPenaltyFactor = -2;
+    private const int LateStartDay = 29;
+    private const int StrengthStartDay = 5;
+    private const int StrengthDayStep = 5;
+    private const int StrengthPerDayStep = 5_000;
+    private const int EarlyStrengthDays = 10;
+    private const double StrengthFactor = 0.1;
 
     private MapCoordinate _fortifyLocation;
     private int _enemyStrength;
@@ -109,7 +117,7 @@ public class FortifyAIGroupControl : AIGroupControl
                     {
                         AIGroupControlTarget targetData = Targets[targetIndex];
                         AIGroupControlTarget targetMovePoints = Targets[targetIndex];
-                        Targets[targetIndex].DataB = (targetData.Data.Priority * 10) + (targetMovePoints.MovePoints * -2);
+                        Targets[targetIndex].DataB = (targetData.Data.Priority * TargetPriorityFactor) + (targetMovePoints.MovePoints * MovePointPenaltyFactor);
                         int excess = Targets[targetIndex].DataA - StrengthMax;
                         if (excess > 0)
                         {
@@ -404,7 +412,7 @@ public class FortifyAIGroupControl : AIGroupControl
                     }
                     else
                     {
-                        if (city.WallType == 1 && Engine.StrategicMap.Day > 29)
+                        if (city.WallType == 1 && Engine.StrategicMap.Day > LateStartDay)
                         {
                             if (city.FortifyCost() is { } fortifyCost && Engine.StrategicMap.Players[Group.Player].AIBudget.RequestExpense(fortifyCost, mana: 0))
                             {
@@ -517,9 +525,9 @@ public class FortifyAIGroupControl : AIGroupControl
         _requiredStrength = _enemyStrength;
         int strength;
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (strategicMap.Day > 5)
+        if (strategicMap.Day > StrengthStartDay)
         {
-            strength = strategicMap.Day / 5 * 5_000;
+            strength = strategicMap.Day / StrengthDayStep * StrengthPerDayStep;
             if (strength > RequiredStrengthLimit)
             {
                 strength = RequiredStrengthLimit;
@@ -531,9 +539,9 @@ public class FortifyAIGroupControl : AIGroupControl
             }
         }
 
-        if (_requiredStrength > 0 && strategicMap.Day < 10)
+        if (_requiredStrength > 0 && strategicMap.Day < EarlyStrengthDays)
         {
-            _requiredStrength = Round(_requiredStrength * strategicMap.Day * 0.1);
+            _requiredStrength = Round(_requiredStrength * strategicMap.Day * StrengthFactor);
         }
 
         PlayerStatistics statistics = Engine.StrategicMap.Players[Group.Player].Statistics;
@@ -547,16 +555,16 @@ public class FortifyAIGroupControl : AIGroupControl
             }
 
             int turnInfoCount = statistics.TurnInfo.Count;
-            strength = Round(statistics.TurnInfo[turnInfoCount - 1].ArmyStrength * 0.1);
+            strength = Round(statistics.TurnInfo[turnInfoCount - 1].ArmyStrength * StrengthFactor);
             if (strength > RequiredStrengthLimit)
             {
                 strength = RequiredStrengthLimit;
             }
 
             StrategicMap engineStrategicMap = Engine.StrategicMap;
-            if (engineStrategicMap.Day < 10)
+            if (engineStrategicMap.Day < EarlyStrengthDays)
             {
-                strength = Round(strength * engineStrategicMap.Day * 0.1);
+                strength = Round(strength * engineStrategicMap.Day * StrengthFactor);
             }
 
             if (strength > _requiredStrength)

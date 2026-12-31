@@ -69,7 +69,7 @@ public class AIGroupCooperationControl : AIGroupTask
         switch (_step)
         {
             case Step.Cooperate:
-                Engine.StrategicMap.AIExecutor.UseProcessTime(500);
+                Engine.StrategicMap.AIExecutor.UseProcessTime(AIGroupControl.GroupProcessCost);
                 _ = _control.RecruitmentGroups.Validate(_control);
                 int index = 0;
                 while (!Complete && index != _control.RecruitmentGroups.Count)

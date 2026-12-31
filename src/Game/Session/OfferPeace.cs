@@ -8,6 +8,11 @@ namespace Aow.Game.Session;
 // Kind 1: the source offers the target peace.
 public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold, Mana)
 {
+    private const int RejectionCooldownDays = 8;
+    private const int AcceptanceGateRolls = 3;
+    private const int AcceptanceRollRange = 250;
+    private const int AcceptanceRollBase = 100;
+
     public const byte Kind = 1;
 
     public override (byte Kind, int Gold, int Mana) ToFields() => (Kind, Gold, Mana);
@@ -61,11 +66,11 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
                 if (strategicMap.Players.GetDiplomaticRelationCount(PlayerId.FromOriginal((sbyte)(byte)sourcePlayerNumber), relations: DiplomaticRelations.Peace | DiplomaticRelations.Alliance) + 1 < strategicMap.Players.GetDiplomaticRelationCount(PlayerId.FromOriginal((sbyte)(byte)sourcePlayerNumber), relations: DiplomaticRelations.War))
                 {
                     lastAction = strategicMap.Players[targetPlayerNumber].DiplomaticActions.FindLastAction(Kind, reaction: DiplomaticActionReaction.Reject, source: PlayerId.FromOriginal(sourcePlayerNumber), target: PlayerId.FromOriginal(targetPlayerNumber), otherPlayerNumber: -1);
-                    if (lastAction is null || action.Engine.StrategicMap.Day - lastAction.Day > 8)
+                    if (lastAction is null || action.Engine.StrategicMap.Day - lastAction.Day > RejectionCooldownDays)
                     {
                         // Port mode counts gold and mana. The original counts gold twice
                         // (deviations.md section 98).
-                        _ = action.Engine.StrategicMap.Random(3) == 1 && action.Engine.StrategicMap.Random(250) + 100 < action.EscrowGold + (GateSwitches.EmulateOriginalBugs ? action.EscrowGold : action.EscrowMana)
+                        _ = action.Engine.StrategicMap.Random(AcceptanceGateRolls) == 1 && action.Engine.StrategicMap.Random(AcceptanceRollRange) + AcceptanceRollBase < action.EscrowGold + (GateSwitches.EmulateOriginalBugs ? action.EscrowGold : action.EscrowMana)
                             ? action.Accept()
                             : action.Reject();
                     }
@@ -105,12 +110,12 @@ public sealed record OfferPeace(int Gold = 0, int Mana = 0) : OfferProposal(Gold
         {
             if (player == action.Source)
             {
-                return RaceModifier(action.Target, raceIndex: raceIndex, modifier: 10, engine: action.Engine);
+                return RaceModifier(action.Target, raceIndex: raceIndex, modifier: PeaceOfferModifier, engine: action.Engine);
             }
 
             if (player == action.Target)
             {
-                return RaceModifier(action.Source, raceIndex: raceIndex, modifier: 10, engine: action.Engine);
+                return RaceModifier(action.Source, raceIndex: raceIndex, modifier: PeaceOfferModifier, engine: action.Engine);
             }
         }
 

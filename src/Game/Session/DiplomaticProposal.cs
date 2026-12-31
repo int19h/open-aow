@@ -9,6 +9,13 @@ namespace Aow.Game.Session;
 
 public abstract record DiplomaticProposal
 {
+    internal const int AllianceBreakToWarModifier = -60;
+    internal const int WarDeclarationModifier = -20;
+    internal const int AllianceBreakModifier = -40;
+    internal const int PeaceOfferModifier = 10;
+    internal const int AllianceFromWarModifier = 30;
+    internal const int AllianceOfferModifier = 20;
+
     private static readonly Catalog<byte, Func<int, int, DiplomaticProposal>> s_kinds = new("diplomatic proposal");
 
     // The message lines (property 27): the default text of the kind, the sender's text, or the
@@ -135,7 +142,7 @@ public abstract record DiplomaticProposal
         if (strategicMap.Players[other].PlayerRace != raceIndex)
         {
             Player? otherPlayer = strategicMap.Players[other];
-            return Round((strategicMap.Races.GetRace(raceIndex).GetRelationValue(otherPlayer.PlayerRace) - Race.NeutralRelationValue) * modifier * 0.01);
+            return Round((strategicMap.Races.GetRace(raceIndex).GetRelationValue(otherPlayer.PlayerRace) - Race.NeutralRelationValue) * modifier * Percent.Factor);
         }
 
         return modifier;

@@ -42,7 +42,7 @@ public sealed class CombatPredictor : IDisposable
 
     public CombatPredictorSide[] Sides { get; } = new CombatPredictorSide[2];
 
-    public int Result { get; private set; }
+    public CombatResult Result { get; private set; }
 
     private int _superiority;
     private int _efficiency;
@@ -269,20 +269,20 @@ public sealed class CombatPredictor : IDisposable
 
         if (surviving[1] == 0 && surviving[0] == 0)
         {
-            Result = hits[0] >= hits[1] ? (int)CombatResult.Victory : (int)CombatResult.Defeat;
+            Result = hits[0] >= hits[1] ? CombatResult.Victory : CombatResult.Defeat;
         }
         else
         {
             if (surviving[1] == 0)
             {
-                Result = (int)CombatResult.Victory;
+                Result = CombatResult.Victory;
             }
             else
             {
                 CombatPredictorUnit? wall = _wall;
                 Result = wall is not null && wall.HitPoints > 0
-                    ? surviving[1] == 1 && CanPassWall() ? (int)CombatResult.Victory : (int)CombatResult.CannotBreachWall
-                    : surviving[0] == 0 ? (int)CombatResult.Defeat : (int)CombatResult.CannotInflictDamage;
+                    ? surviving[1] == 1 && CanPassWall() ? CombatResult.Victory : CombatResult.CannotBreachWall
+                    : surviving[0] == 0 ? CombatResult.Defeat : CombatResult.CannotInflictDamage;
             }
         }
 
@@ -331,7 +331,7 @@ public sealed class CombatPredictor : IDisposable
         }
 
         Creator.Engine.StrategicMap.AIExecutor.UseProcessTime(work * 58);
-        CombatResult result = (CombatResult)Result;
+        CombatResult result = Result;
         Invalid = 0;
         return result;
     }
@@ -578,7 +578,7 @@ public sealed class CombatPredictor : IDisposable
             int totalValue;
             int remainingValue;
             int combatValue;
-            if (Result == (int)CombatResult.Victory)
+            if (Result == CombatResult.Victory)
             {
                 totalValue = 0;
                 remainingValue = 0;
@@ -597,7 +597,7 @@ public sealed class CombatPredictor : IDisposable
             }
             else
             {
-                if (Result is (int)CombatResult.CannotInflictDamage or (int)CombatResult.Defeat or (int)CombatResult.CannotBreachWall)
+                if (Result is CombatResult.CannotInflictDamage or CombatResult.Defeat or CombatResult.CannotBreachWall)
                 {
                     totalValue = 0;
                     remainingValue = 0;
@@ -616,7 +616,7 @@ public sealed class CombatPredictor : IDisposable
                 }
                 else
                 {
-                    _superiority = Result == (int)CombatResult.NoDefenders ? 200 : 0;
+                    _superiority = Result == CombatResult.NoDefenders ? 200 : 0;
                 }
             }
         }
@@ -889,8 +889,8 @@ public sealed class CombatPredictor : IDisposable
                 areAllDead = Sides[0][index]!.Status.Contains(CombatPredictorUnitStatuses.Destroyed);
             }
 
-            (CombatPredictorUnit? soughtWall, int resultCode, bool dead) state = (_wall, Result, areAllDead);
-            isUseful = unit.Targets!.FindLastIndex(state, match: static (sought, target) => target.CombatValue > 0 && target.Unit != sought.soughtWall && (target.Unit.HitPoints > 0 || sought.resultCode == (int)CombatResult.Victory || sought.dead)) != -1;
+            (CombatPredictorUnit? soughtWall, CombatResult resultCode, bool dead) state = (_wall, Result, areAllDead);
+            isUseful = unit.Targets!.FindLastIndex(state, match: static (sought, target) => target.CombatValue > 0 && target.Unit != sought.soughtWall && (target.Unit.HitPoints > 0 || sought.resultCode == CombatResult.Victory || sought.dead)) != -1;
 
             if (isUseful)
             {

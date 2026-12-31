@@ -790,7 +790,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     }
 
     // Structur.PAS:1046
-    public virtual bool ExecuteAI(PlayerId? player, int phase) => false;
+    public virtual bool ExecuteAI(PlayerId? player, AIPlayerProcessPhase phase) => false;
 
     // Structur.PAS:1049
     // The target data so far come in. A structure returns them with its own priority and cost, or as they came.
@@ -994,7 +994,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             }
 
             _ = predictor.Execute();
-            bool isEnough = predictor.Result is 3 or 4 or 6 && predictor.GetSuperiority() > 50;
+            bool isEnough = predictor.Result is CombatResult.Victory or CombatResult.Defeat or CombatResult.NoDefenders && predictor.GetSuperiority() > 50;
 
             // The predictor borrows the scope defenders, so it lets go before the list discards them.
             predictor.Dispose();

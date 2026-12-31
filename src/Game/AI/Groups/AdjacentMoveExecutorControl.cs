@@ -13,6 +13,10 @@ namespace Aow.Game.AI.Groups;
 // meeting point, adjacent armies
 public class AdjacentMoveExecutorControl : AIMoveExecutorControl
 {
+    private const double MeetingTimeFactor = 1.25;
+    private const int ReadyArmyLimit = 4;
+    private const double MeetingPointMovePointFactor = 0.75;
+
     // AIGroup.pas:5117
     public AdjacentMoveExecutorControl(CustomNode? owner) : base(owner) => _adjacentArmies = new AdjacentArmyList(null) { Holder = CreationHolder() };
 
@@ -120,7 +124,7 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     {
                         Executor.EndOnFailure();
                     }
-                    else if ((double)slowestArmy.GetMovementDays() <= 1.25 && Executor.Mode.Contains(AIMoveExecutorModes.Attack))
+                    else if ((double)slowestArmy.GetMovementDays() <= MeetingTimeFactor && Executor.Mode.Contains(AIMoveExecutorModes.Attack))
                     {
                         if (ExecuteSurroundMove())
                         {
@@ -321,7 +325,7 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     armyIndex += 1;
                 }
 
-                if (ready > 4 || failed == 0)
+                if (ready > ReadyArmyLimit || failed == 0)
                 {
                     armyIndex = 0;
                     move = null;
@@ -405,7 +409,7 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                 int movePoints = slowestArmy.MovePoints;
                 if (Executor.Mode.Contains(AIMoveExecutorModes.Attack))
                 {
-                    int reserve = Round(movePoints * 0.75);
+                    int reserve = Round(movePoints * MeetingPointMovePointFactor);
                     if (reserve > slowestArmy.Path.GetMovePoints() - movePoints)
                     {
                         movePoints = slowestArmy.Path.GetMovePoints() - reserve;

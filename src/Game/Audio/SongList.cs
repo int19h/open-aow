@@ -90,7 +90,7 @@ public class SongList : EngineObject
     // Sound.pas:832
     public void Search(string path, string ext)
     {
-        if (path[^1] != 92)
+        if (path[^1] != '\\')
         {
             path += "\\";
         }

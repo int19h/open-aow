@@ -47,7 +47,7 @@ public class StructureAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner)
             Structure structure = _structures[^1];
             if (Engine.StrategicMap.StructureControl.Contains(structure))
             {
-                waiting = structure.ExecuteAI(Control.Player.PlayerIndex, phase: (int)Phase);
+                waiting = structure.ExecuteAI(Control.Player.PlayerIndex, Phase);
             }
 
             if (!waiting)

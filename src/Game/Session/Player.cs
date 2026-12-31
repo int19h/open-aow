@@ -33,6 +33,35 @@ namespace Aow.Game.Session;
 // emerge day, highest hero level, settings/description
 public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<PlayerCollection>, IEngineAttachment, ITurnCycle, IMapValidation, IPlayerListObserver
 {
+    private const double Cpu4IncomeMultiplier = 2.5;
+    private const int Cpu4IncomeBonus = 50;
+    private const int Cpu5IncomeMultiplier = 3;
+    private const int Cpu5IncomeBonus = 100;
+    private const int OneHeroStrengthLimit = 10;
+    private const int TwoHeroesStrengthLimit = 40;
+    private const int ThreeHeroesStrengthLimit = 80;
+    private const int FourHeroesStrengthLimit = 120;
+    private const int LastHeroCountBandStrength = 200;
+    private const int HeroCountStrengthStep = 100;
+    private const int HeroCountAtLastBand = 5;
+    private const int HeroJoinRosterLeaderWaitDays = 15;
+    private const int HeroJoinCrowdedWaitDays = 10;
+    private const int HeroJoinBaseWaitDays = 5;
+    private const int HeroEmergeRosterLeaderWaitDays = 15;
+    private const int HeroEmergeCrowdedWaitDays = 10;
+    private const int HeroEmergeBaseWaitDays = 5;
+    private const int HeroEmergeEarliestWaitDays = 5;
+    private const int EmergingHeroMinimumLevel = 2;
+    private const int EmergingHeroMaximumLevel = 3;
+    private const int EmergingHeroWeightPerLevel = 1_000;
+    private const int HeroJoinChanceLevelFactor = 20;
+    private const int HeroJoinChanceLimit = 40;
+    private const int HeroJoinLevelDaysPerStep = 5;
+    private const double HeroJoinLevelRoundingOffset = 2.5;
+    private const int HeroJoinFirstDayLevel = 3;
+    private const int LogbookRetentionDays = 3;
+    private const int MaximumRecordedArmyStrength = 1_073_741_823;
+
     // The list that holds the player. AcceptsOwner admits only that list, so the cast never fails.
     public new PlayerCollection Owner => GetOwner<PlayerCollection>();
 
@@ -1119,13 +1148,13 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             {
                 if (PlayerType == PlayerType.Cpu4)
                 {
-                    Income = Round(Income * 2.5) + 50;
+                    Income = Round(Income * Cpu4IncomeMultiplier) + Cpu4IncomeBonus;
                 }
                 else
                 {
                     if (PlayerType == PlayerType.Cpu5)
                     {
-                        Income = Round(Income * 3) + 100;
+                        Income = Round(Income * Cpu5IncomeMultiplier) + Cpu5IncomeBonus;
                     }
                 }
             }
@@ -1269,9 +1298,9 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         {
             int count = Statistics.TurnInfo.Count;
             int strength = Statistics.TurnInfo[count - 1].ArmyStrength;
-            int result = strength < 10
+            int result = strength < OneHeroStrengthLimit
                 ? 1
-                : strength < 40 ? 2 : strength < 80 ? 3 : strength < 120 ? 4 : strength < 200 ? 5 : ((strength - 200) / 100) + 5;
+                : strength < TwoHeroesStrengthLimit ? 2 : strength < ThreeHeroesStrengthLimit ? 3 : strength < FourHeroesStrengthLimit ? 4 : strength < LastHeroCountBandStrength ? HeroCountAtLastBand : ((strength - LastHeroCountBandStrength) / HeroCountStrengthStep) + HeroCountAtLastBand;
 
             int maximum = Engine.StrategicMap.HeroCountMax;
             return maximum < result ? maximum : result;
@@ -1287,17 +1316,17 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         int maximum = strategicMap.Players.GetMaxHeroCount();
         if (maximum > average && Heroes.Count == maximum)
         {
-            result += 15;
+            result += HeroJoinRosterLeaderWaitDays;
         }
         else
         {
-            if (average <= Heroes.Count && Heroes.Count != 0 && strategicMap.Day > 15)
+            if (average <= Heroes.Count && Heroes.Count != 0 && strategicMap.Day > HeroJoinRosterLeaderWaitDays)
             {
-                result += 10;
+                result += HeroJoinCrowdedWaitDays;
             }
             else
             {
-                result += 5;
+                result += HeroJoinBaseWaitDays;
             }
         }
 
@@ -1313,21 +1342,21 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         int maximum = strategicMap.Players.GetMaxHeroCount();
         if (maximum > average && Heroes.Count == maximum)
         {
-            result += 15;
+            result += HeroEmergeRosterLeaderWaitDays;
         }
         else
         {
-            if (average < Heroes.Count && Heroes.Count != 0 && strategicMap.Day > 10)
+            if (average < Heroes.Count && Heroes.Count != 0 && strategicMap.Day > HeroEmergeCrowdedWaitDays)
             {
-                result += 10;
+                result += HeroEmergeCrowdedWaitDays;
             }
             else
             {
-                result += 5;
+                result += HeroEmergeBaseWaitDays;
             }
         }
 
-        int earliest = _lastHeroEmergeDay + 5;
+        int earliest = _lastHeroEmergeDay + HeroEmergeEarliestWaitDays;
         return earliest > result ? earliest : result;
     }
 
@@ -1375,13 +1404,13 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 {
                     StrategicMap strategicMap = Engine.StrategicMap;
                     hero = strategicMap.HeroControl[index];
-                    if (!hero.HeroStatus.Contains(HeroStatuses.Died) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0 && hero.Owner is null && hero.GetAbilityEnabled(AbilityId.SpellCasting) && hero.GetLevel() >= 2 && hero.GetLevel() <= 3)
+                    if (!hero.HeroStatus.Contains(HeroStatuses.Died) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0 && hero.Owner is null && hero.GetAbilityEnabled(AbilityId.SpellCasting) && hero.GetLevel() >= EmergingHeroMinimumLevel && hero.GetLevel() <= EmergingHeroMaximumLevel)
                     {
                         Status playerRelation = strategicMap.Races.GetRace(hero.Race).GetPlayerRelation(PlayerIndex);
                         if (playerRelation is Session.Status.Polite or Session.Status.Friendly && hero.JoinAmount(PlayerIndex) < Gems)
                         {
                             int level = hero.GetLevel();
-                            heroes.Add(new EmergingHero(hero, Weight: ((level - 2) * 1_000) + 1));
+                            heroes.Add(new EmergingHero(hero, Weight: ((level - EmergingHeroMinimumLevel) * EmergingHeroWeightPerLevel) + 1));
                         }
                     }
                 }
@@ -1501,10 +1530,10 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         int result;
         if (level <= maximum)
         {
-            result = Round((double)((double)(maximum + 2) / (level + 2)) * 20);
-            if (result > 40)
+            result = Round((double)((double)(maximum + 2) / (level + 2)) * HeroJoinChanceLevelFactor);
+            if (result > HeroJoinChanceLimit)
             {
-                return 40;
+                return HeroJoinChanceLimit;
             }
         }
         else
@@ -1523,19 +1552,19 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         int days = Engine.StrategicMap.Day - idealHeroJoinDay;
         if (days > 0)
         {
-            result += days / 5;
+            result += days / HeroJoinLevelDaysPerStep;
         }
 
         if (days < 0)
         {
-            result += Round((double)((result * days) + 2.5) / 5);
+            result += Round((double)((result * days) + HeroJoinLevelRoundingOffset) / HeroJoinLevelDaysPerStep);
             if (result < 0)
             {
                 result = 0;
             }
         }
 
-        return result < 3 && !Engine.StrategicMap.FixedLeaders && Engine.StrategicMap.Day == 1 ? 3 : result;
+        return result < HeroJoinFirstDayLevel && !Engine.StrategicMap.FixedLeaders && Engine.StrategicMap.Day == 1 ? HeroJoinFirstDayLevel : result;
     }
 
     // Player.PAS:865
@@ -1602,7 +1631,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             if (isExpired)
             {
                 EventLog oldestLog = EventLogbook[0];
-                isExpired = Engine.StrategicMap.Day - oldestLog.Day >= 3;
+                isExpired = Engine.StrategicMap.Day - oldestLog.Day >= LogbookRetentionDays;
             }
 
             if (!isExpired)
@@ -1631,7 +1660,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 for (int j = army.Units.Count - 1; j >= 0; j--)
                 {
                     Troop? troop = army.Units[j];
-                    if (info.ArmyStrength < 1_073_741_823)
+                    if (info.ArmyStrength < MaximumRecordedArmyStrength)
                     {
                         int strengthMax = troop.GetStrengthMax(AbilityRules.AllDamageTypes & ~DamageTypes.Wall);
                         info.ArmyStrength += strengthMax;

@@ -15,7 +15,6 @@ namespace Aow.Game.Units;
 
 public class Unit(CustomNode? owner) : Troop(owner)
 {
-    private const int MaximumCombatStat = 10;
     private const int SilverRankExperienceMultiplier = 2;
     private const int GoldRankExperienceMultiplier = 6;
 
@@ -150,7 +149,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
             result = 1;
         }
 
-        return result > MaximumCombatStat ? MaximumCombatStat : result;
+        return result > 10 ? 10 : result;
     }
 
     // Unit.PAS:2035
@@ -164,7 +163,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
             result = 1;
         }
 
-        return result > MaximumCombatStat ? MaximumCombatStat : result;
+        return result > 10 ? 10 : result;
     }
 
     // Unit.PAS:2043
@@ -177,7 +176,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
             result = 1;
         }
 
-        return result > MaximumCombatStat ? MaximumCombatStat : result;
+        return result > 10 ? 10 : result;
     }
 
     // Unit.PAS:2051
@@ -191,7 +190,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
             result = 1;
         }
 
-        return result > MaximumCombatStat ? MaximumCombatStat : result;
+        return result > 10 ? 10 : result;
     }
 
     // Unit.PAS:2075
