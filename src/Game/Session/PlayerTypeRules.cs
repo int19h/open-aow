@@ -12,7 +12,8 @@ internal sealed record PlayerTypeRules
 
     /// <summary>
     /// The lord, the king and the emperor. Their groups split off a defense or search again when a plan ends
-    /// (BehaviorAG.pas:256), and their diplomacy takes the races into account (AI.pas:347 and 408).
+    /// (BehaviorAG.pas:256). They prefer peace with a computer player to peace with a human (AI.pas:347), and an offer
+    /// of peace depends on the races (AI.pas:408).
     /// </summary>
     public required bool IsAdvanced { get; init; }
 
