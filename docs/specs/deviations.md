@@ -3498,3 +3498,75 @@ The search is for a step in a window that needs a living player and fails when t
 | product tests | `UnitSelectorTests.ASecondSetupDropsTheUnitsAcceptedByTheFirst` accepts a wounded hero, sets up the selector with a healthy hero, and finds both selections empty |
 | oracle, scenarios, frames | unaffected. A compared run does not reuse one selector for two lists |
 | persistence | unaffected. Selector choices are runtime state |
+
+## 335. Trampled crops of a farm lower the relation (issue 762)
+
+**Original.** An army that ends its turn on the crops of an enemy destroys them. `TCity.CropTrampled` adds -5 to the relation of the race with the player of the army. `TPlayerCropStructure.CropTrampled` (`Crops.pas` 294), which a farm uses, subtracts -5, so the relation rises by 5.
+
+**Port.** The relation falls by 5 for a farm too. With `EmulateOriginalBugs` it rises, because a compared run can read the relation.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.TrampledCropsLowerTheRelation` ends the turn of an army on the crops of a farm and of a city, in both modes |
+| oracle, scenarios, frames | unaffected. They run with `EmulateOriginalBugs` |
+| persistence | unaffected. The relation keeps its form |
+
+## 336. Wall Crushing strikes the wall under a unit (issue 515)
+
+**Original.** The start step of `TCombatAbilityTouchMoveTE` stores the unit on the target hex. It then takes the wall as the target when the ability is Wall Crushing, but the strike looks at the stored unit first. The wall takes no damage, the unit takes no damage and can strike back, and the move points of the attacker are gone. `TWallCrushing.CanTouch` refuses a unit as its target, so the unit is never what the ability means. The move onto a hex with a unit is impassable for this ability, and a click on an enemy there does nothing, so neither a player nor the battle AI starts the event today.
+
+**Port.** The event stores no unit for Wall Crushing. The wall takes the damage of an empty wall hex. The unit on it keeps its hit points, does not strike back, and stands in the rubble when the wall falls, as after other damage to its wall. The choice of the target is as in the original: a wall under a unit cannot be chosen.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.WallCrushingStrikesTheWallUnderAUnit` runs the event twenty times against an empty and a held wall hex in both modes, and checks that the original search finds no path to the held one |
+| oracle, scenarios, frames | unaffected. They run with `EmulateOriginalBugs` |
+| persistence | unaffected |
+
+## 337. The auto combat box works for every player of a battle (issue 515)
+
+**Original.** `TTCPlayer.SetAuto` starts the plan of the battle AI again when the seated player has the turn and its place equals `FIndex`. Nothing writes `FIndex`, so it is 0. The first player of the battle gets a new plan, and for the others the plan of an earlier use goes on.
+
+**Port.** The place of the player in the list of the battle is compared. With `EmulateOriginalBugs` it is place 0.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.AutoCombatStartsThePlanAgain` seats the first and the second player in both modes |
+| oracle, scenarios, frames | unaffected. They run with `EmulateOriginalBugs` |
+| persistence | unaffected. The field was not stored |
+
+## 338. A unit that flees a tactical battle keeps its other states (issue 515)
+
+**Original.** `TCombatMoveTE` (`CombatTE.pas` 319) sets the status of a unit that flees to `[csFled]`. The fast battle adds the flag to the status. The lost flags are the damaged mark, the end of the turn and `csActivated`. The end of the battle does not read them, so the unit goes home with its experience and its hit points. A change of its side reads `csActivated`. When a dominated unit flees and its commander then dies, the unit gets its own player back and stays in the list of the other side.
+
+**Port.** The flag is added, as in the fast battle. The unit joins the list of its own side again. The old form runs with `EmulateOriginalBugs`.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.AUnitThatFledFollowsAChangeOfItsSide` lets a dominated unit flee and kills its commander, in both modes |
+| oracle, scenarios, frames | unaffected. They run with `EmulateOriginalBugs` |
+| persistence | unaffected. The status keeps its form |
+
+## 339. The heroes of a library have different library ids (issue 515)
+
+**Original.** `THeroLibrary.AddChild` looks for the library id of a new hero among the unit ids of the library. Two heroes can share a library id, and a hero whose id matches a unit id gets another one. After `$0FFFFFFF` the counters of the hero and the item library start again at 0, and 0 means no id.
+
+**Port.** The library id is looked for among the library ids, as in section 3 for items. A hero without a library id gets one. Both counters start again at 1. No compared run adds a second hero with the same id, and the 50 heroes of the shipped library have different ids, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.AHeroLibraryNumbersALaterHeroWithTheSameLibraryId`, `AHeroLibraryKeepsALibraryIdThatOnlyMatchesAUnitId` and `TheIdsOfALibraryStartAgainAtOne` |
+| oracle, scenarios, frames | unaffected |
+| persistence | the form is unaffected. A library file with two equal ids gets a new id for the second hero |
+
+## 340. A new library is written where the game reads it (issue 515)
+
+**Original.** `CreateLibrary` of the hero and of the item libraries writes the new file to `Release`. `ReadUserLibraries` reads `User`, so the library is gone at the next start. A name with an extension keeps its period, and `Mine.ahl` becomes the library `Mine.`.
+
+**Port.** Both methods write to `User`, and the name ends before the period. Only the editor of the original calls them, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `OriginalBugs515Tests.ANewLibraryIsReadAtTheNextStart` creates both libraries and reads them with new managers |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |

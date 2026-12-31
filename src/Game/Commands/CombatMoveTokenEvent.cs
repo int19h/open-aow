@@ -452,7 +452,9 @@ public class CombatMoveTokenEvent(CustomNode? owner) : MoveTokenEvent(owner)
             Engine.CombatMap.TriggerMapChangedEvent(oldFieldRectangle, mapLevel: 0);
             if (MoveIndex == 0 && newField.FindChild(World.FleeLocation.ClassId) is not null && World.FleeLocation.IsExitOf(Unit))
             {
-                Unit.SetStatus(CombatObjectStatuses.Fled);
+                // The original replaces every other status, and the unit then does not follow a change of its side
+                // (deviations.md section 338).
+                Unit.SetStatus(GateSwitches.EmulateOriginalBugs ? CombatObjectStatuses.Fled : Unit.Status | CombatObjectStatuses.Fled);
                 int hexY = Unit.UnitHexSprite.HexY;
                 int hexX = Unit.UnitHexSprite.HexX;
                 int unitHexY = Unit.UnitHexSprite.HexY;

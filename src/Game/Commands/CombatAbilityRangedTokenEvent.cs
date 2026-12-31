@@ -972,6 +972,38 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
         }
     }
 
+    // CombatTE.pas:1464. How far a strike of the breath aims beside the middle of the cone, in pixels. The offset picks
+    // the hexes that the path crosses, so it is the same on every platform (BreathOffsetTests).
+    internal static (int X, int Y) BreathOffset(int x1, int y1, int x2, int y2, int strikeIndex)
+    {
+        float sweep = strikeIndex;
+        if ((double)sweep > 9)
+        {
+            sweep = (float)((double)19 - sweep);
+        }
+
+        float baseAngle = y2 == y1 ? 0 : x2 == x1 ? (float)(Math.PI / 2) : (float)Math.Atan((double)Math.Abs(x2 - x1) / Math.Abs(y2 - y1));
+
+        float angle;
+        if (y2 == y1 || x2 == x1)
+        {
+            double pi = Math.PI;
+            double mathPI = Math.PI;
+            angle = (float)((double)((double)((double)pi / 2) - baseAngle) + ((double)((double)((double)((double)sweep * 6) - 30) * mathPI) / 180));
+        }
+        else
+        {
+            angle = (float)((double)baseAngle + ((double)((double)((double)((double)sweep * 6) - 30) * Math.PI) / 180));
+        }
+
+        float radius = (float)Math.Sqrt(((x2 - x1) * (x2 - x1)) + ((y2 - y1) * (y2 - y1)));
+        int deltaX = x2 >= x1 ? Round((double)Math.Sin(angle) * radius) - x2 + x1 : x1 - x2 - Round((double)Math.Sin(angle) * radius);
+
+        int deltaY = y2 >= y1 ? Round((double)Math.Cos(angle) * radius) - y2 + y1 : y1 - y2 - Round((double)Math.Cos(angle) * radius);
+
+        return (deltaX, deltaY);
+    }
+
     // CombatTE.pas:1373
     public void NextStrike(List<BattleEffectSprite>? created = null)
     {
@@ -1104,31 +1136,7 @@ public class CombatAbilityRangedTokenEvent(CustomNode? owner) : TokenEvent(owner
                 int hexY2 = _unit!.UnitHexSprite.HexY;
                 (x1, y1) = HexGeometry.HexToPixel(_unit!.UnitHexSprite.HexX, hexY2);
                 (x2, y2) = HexGeometry.HexToPixel(j, k);
-                float sweep = _strikeIndex;
-                if ((double)sweep > 9)
-                {
-                    sweep = (float)((double)19 - sweep);
-                }
-
-                float baseAngle = y2 == y1 ? 0 : x2 == x1 ? (float)(Math.PI / 2) : (float)Math.Atan((double)Math.Abs(x2 - x1) / Math.Abs(y2 - y1));
-
-                float angle;
-                if (y2 == y1 || x2 == x1)
-                {
-                    double pi = Math.PI;
-                    double mathPI = Math.PI;
-                    angle = (float)((double)((double)((double)pi / 2) - baseAngle) + ((double)((double)((double)((double)sweep * 6) - 30) * mathPI) / 180));
-                }
-                else
-                {
-                    angle = (float)((double)baseAngle + ((double)((double)((double)((double)sweep * 6) - 30) * Math.PI) / 180));
-                }
-
-                float radius = (float)Math.Sqrt(((x2 - x1) * (x2 - x1)) + ((y2 - y1) * (y2 - y1)));
-                deltaX = x2 >= x1 ? Round((double)Math.Sin(angle) * radius) - x2 + x1 : x1 - x2 - Round((double)Math.Sin(angle) * radius);
-
-                deltaY = y2 >= y1 ? Round((double)Math.Cos(angle) * radius) - y2 + y1 : y1 - y2 - Round((double)Math.Cos(angle) * radius);
-
+                (deltaX, deltaY) = BreathOffset(x1, y1, x2, y2, strikeIndex: _strikeIndex);
                 int hexX = _unit!.UnitHexSprite.HexX;
                 int hexY3 = _unit!.UnitHexSprite.HexY;
                 Point3DList breathPath = effect.Path;
