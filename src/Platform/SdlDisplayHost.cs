@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Aow.Game.Draw;
@@ -277,10 +278,10 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     }
 
     // Only the start centers the framed window. A resize keeps the top left.
-    // On X11 a size request stays pending, so SDL_GetWindowSize still returns the applied size.
-    // The size wait runs up to three times, and the place uses the applied size when one succeeds.
-    // A wait that still ends uses the requested size and does not wait for the place.
-    // When SDL_SetWindowPosition refuses, the compositor's place stands.
+    // The size counts as applied when SDL_GetWindowSize returns the requested size, whatever the sync says.
+    // The size wait calls sync once. While the size differs, its events are pumped and it is read again, for at most half a second.
+    // A size that still differs uses the requested size, and that start does not wait for the place.
+    // Only the answer that the compositor owns the place is accepted. Every other refusal is an error.
     private void PlaceWindow(int requestedWidth, int requestedHeight)
     {
         if (IsMobile)
@@ -288,16 +289,13 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             return;
         }
 
-        int width = requestedWidth;
-        int height = requestedHeight;
-        bool sizeApplied = WaitForWindow();
-        if (sizeApplied)
+        _ = SDL_SyncWindow(_window);
+        (int width, int height, bool sizeApplied) = SizeForPlace(requestedWidth, requestedHeight, readSize: ReadSize, pump: SDL_PumpEvents);
+        if (!sizeApplied)
         {
-            Check(SDL_GetWindowSize(_window, w: &width, h: &height));
-        }
-        else
-        {
-            HostLog.Information(RtlHost.Logger, text: $"SDL: the window did not match before placement ({SyncDetail()}), the place uses {requestedWidth} by {requestedHeight}");
+            HostLog.Information(RtlHost.Logger, text: $"SDL: the window is {width} by {height}, the place uses {requestedWidth} by {requestedHeight}");
+            width = requestedWidth;
+            height = requestedHeight;
         }
 
         SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
@@ -315,24 +313,57 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
             placed = TryPlace(x, y);
         }
 
-        if (placed && sizeApplied && !WaitForWindow())
+        if (placed && sizeApplied && !SDL_SyncWindow(_window))
         {
             HostLog.Information(RtlHost.Logger, text: $"SDL: the window place was not applied ({SyncDetail()})");
         }
+
+        (int Width, int Height) ReadSize()
+        {
+            int readWidth, readHeight;
+            Check(SDL_GetWindowSize(_window, w: &readWidth, h: &readHeight));
+            return (readWidth, readHeight);
+        }
     }
 
-    // Up to three waits. The caller decides what a false result means.
-    private bool WaitForWindow()
+    /// <summary>The size a place uses. Applied is true when a read returns the requested size.
+    /// The first read does not wait. While the size differs, the pump runs and one step is waited,
+    /// for at most the budget. A size that is already right does not wait. A test that advances
+    /// time passes the clock and the wait. The product passes neither.</summary>
+    internal static (int Width, int Height, bool Applied) SizeForPlace(
+        int requestedWidth,
+        int requestedHeight,
+        Func<(int Width, int Height)> readSize,
+        Action pump,
+        Func<long>? milliseconds = null,
+        Action<int>? wait = null,
+        int budgetMilliseconds = 500,
+        int stepMilliseconds = 20)
     {
-        for (int attempt = 0; attempt < 3; attempt++)
+        long started = Stopwatch.GetTimestamp();
+        Func<long> clock = milliseconds ?? (() => (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        Action<int> pause = wait ?? Thread.Sleep;
+        (int width, int height) = readSize();
+        while (width != requestedWidth || height != requestedHeight)
         {
-            if (SDL_SyncWindow(_window))
+            if (clock() >= budgetMilliseconds)
             {
-                return true;
+                break;
             }
+
+            pump();
+            long elapsed = clock();
+            if (elapsed >= budgetMilliseconds)
+            {
+                (width, height) = readSize();
+                break;
+            }
+
+            pause(Math.Min(stepMilliseconds, budgetMilliseconds - (int)elapsed));
+            (width, height) = readSize();
         }
 
-        return false;
+        return (width, height, width == requestedWidth && height == requestedHeight);
     }
 
     // A false sync often sets no SDL error. The log then names the wait instead of an empty cause.

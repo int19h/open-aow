@@ -453,6 +453,67 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
     public void TheStartScaleIsTheLargestWholeScaleThatFits(int requested, int usableWidth, int usableHeight, int top, int left, int bottom, int right, float density, int expected)
         => Assert.Equal(expected, SdlDisplayHost.FittingScale(requested, usableWidth, usableHeight, top, left, bottom, right, density, minimumWidth: 640, minimumHeight: 480));
 
+    // The size wait reads a size the test supplies. A match on the first read does not pump or wait.
+    [Fact]
+    public void ASizeThatAlreadyMatchesDoesNotWait()
+    {
+        int pumps = 0;
+        (int width, int height, bool applied) = SdlDisplayHost.SizeForPlace(1_280, requestedHeight: 960, readSize: () => (1_280, 960), pump: () => pumps++);
+        Assert.True(applied);
+        Assert.Equal((1_280, 960), (width, height));
+        Assert.Equal(0, pumps);
+    }
+
+    // Two old reads, then the requested size. The wait is two steps of 20 ms and the size counts as applied.
+    [Fact]
+    public void ASizeReadWithinTheBudgetIsApplied()
+    {
+        int reads = 0;
+        long now = 0;
+        List<int> waits = [];
+        (int width, int height, bool applied) = SdlDisplayHost.SizeForPlace(
+            1_280,
+            requestedHeight: 960,
+            readSize: () => ++reads < 3 ? (640, 480) : (1_280, 960),
+            pump: () => { },
+            milliseconds: () => now,
+            wait: milliseconds =>
+            {
+                waits.Add(milliseconds);
+                now += milliseconds;
+            });
+        Assert.True(applied);
+        Assert.Equal((1_280, 960), (width, height));
+        Assert.Equal([20, 20], waits);
+        Assert.Equal(40, now);
+    }
+
+    // A read that stays at another size uses up the half second. Applied stays false and the read size comes back.
+    [Fact]
+    public void ASizeThatStillDiffersAfterHalfASecondIsNotApplied()
+    {
+        long now = 0;
+        int pumps = 0;
+        List<int> waits = [];
+        (int width, int height, bool applied) = SdlDisplayHost.SizeForPlace(
+            1_280,
+            requestedHeight: 960,
+            readSize: () => (800, 600),
+            pump: () => pumps++,
+            milliseconds: () => now,
+            wait: milliseconds =>
+            {
+                waits.Add(milliseconds);
+                now += milliseconds;
+            });
+        Assert.False(applied);
+        Assert.Equal((800, 600), (width, height));
+        Assert.Equal(25, pumps);
+        Assert.Equal(25, waits.Count);
+        Assert.All(waits, milliseconds => Assert.Equal(20, milliseconds));
+        Assert.Equal(500, now);
+    }
+
     [SdlWindowFact]
     public void FullScreenKeepsItsResolutionAndTheWindowComesBackAtItsSize()
     {
