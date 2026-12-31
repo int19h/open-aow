@@ -43,9 +43,10 @@ public sealed class StructureControl : EngineObject
         while (true)
         {
             _nextId += 1;
-            if (_nextId > 268435455)
+            if (_nextId > StructureId.MaxValue)
             {
-                _nextId = 0;
+                // 0 is no id (deviations.md section 339).
+                _nextId = 1;
             }
 
             if (IndexOfId(_nextId) == -1)

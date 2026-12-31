@@ -597,7 +597,7 @@ public sealed class CombatPredictor : IDisposable
             }
             else
             {
-                if (Result is CombatResult.CannotInflictDamage or CombatResult.Defeat or CombatResult.CannotBreachWall)
+                if (Result.IsRepelled)
                 {
                     totalValue = 0;
                     remainingValue = 0;

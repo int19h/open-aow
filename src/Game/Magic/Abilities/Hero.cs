@@ -854,7 +854,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         {
             StrategicMap strategicMap = Engine.StrategicMap;
             Status playerRelation = strategicMap.Races.GetRace(Race).GetPlayerRelation(player);
-            result = playerRelation is Status.Polite or Status.Friendly;
+            result = playerRelation.IsWellDisposed;
             if (result)
             {
                 bool condition = Group is null || Group.GroupClass.Behavior != GroupBehavior.Refuge;

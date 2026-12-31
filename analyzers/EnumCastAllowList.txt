@@ -82,9 +82,6 @@ M:Aow.Game.Session.SetupControl.SetupMap
 M:Aow.Game.UI.Dialogs.ArmyEventDialog.DrawUnit(System.Int32,System.Int32,System.Int32,Aow.Game.Draw.LockedSurface)
 M:Aow.Game.UI.Dialogs.CampaignSettingsDialog.DlgShow
 M:Aow.Game.UI.Dialogs.CampaignSettingsDialog.OKBtnClick
-M:Aow.Game.UI.Dialogs.CityScreen.ActivityChange(Aow.Game.UI.Controls.CheckBox,System.Int32)
-M:Aow.Game.UI.Dialogs.CityScreen.ActivityDoubleClick(Aow.Game.UI.Controls.CheckBox,System.Int32)
-M:Aow.Game.UI.Dialogs.CityScreen.ActivityPreDraw(Aow.Game.UI.Controls.CheckBox,Aow.Game.Draw.LockedSurface,System.Int32)
 M:Aow.Game.UI.Dialogs.GamePlayDialog.OKBtnClick
 M:Aow.Game.UI.Dialogs.GamePlayDialog.WindowShow
 M:Aow.Game.UI.Dialogs.General.ManagerKeyDown(Aow.Game.UI.Controls.VirtualKey@,Aow.Rtl.ShiftStates)

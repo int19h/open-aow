@@ -155,7 +155,7 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     // AoWArmyEventDlg.pas:203
     public void ArmyEventWinKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is VirtualKey.Escape or VirtualKey.Space)
+        if (key.DismissesReport)
         {
             ArmyEventWindow.Visible = false;
         }

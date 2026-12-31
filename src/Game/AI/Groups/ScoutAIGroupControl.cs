@@ -53,7 +53,7 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     {
         SetupCP(target);
         CombatResult execute = CombatPredictor.Execute();
-        if (execute is CombatResult.Victory or CombatResult.NoDefenders)
+        if (execute.IsWonByAttacker)
         {
             if (CombatPredictor.GetEfficiency() > EfficiencyThreshold)
             {

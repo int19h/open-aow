@@ -46,7 +46,7 @@ public partial class PrisonersJoinEventLog(CustomNode? owner, EngineObject holde
             for (int i = 0, last = dungeon.Prisoners.Units.Count - 1; i <= last; i++)
             {
                 UnitType unitType = dungeon.Prisoners.Units[i].UnitType;
-                if (unitType is UnitType.Humanoid or UnitType.Creature)
+                if (unitType.IsBeing)
                 {
                     int index = dungeon.Prisoners.Units[i].UnitGraphicsResourceIndex;
                     if (Engine.GamePack.UnitGraphicsResources.GetUnitGraphicsResourceOrNull(index) is not null)

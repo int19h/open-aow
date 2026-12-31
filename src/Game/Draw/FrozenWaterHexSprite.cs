@@ -15,6 +15,13 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
 {
     public new const int ClassId = 131_436;
 
+    // Storms.pas:395 and GlobalTargetSpells.pas:547. The roll covers eleven values, and the division makes one day less
+    // or one day more of the two ends.
+    private const int SpellFreezeDays = 3;
+    private const int FreezeRollSpan = 11;
+    private const int FreezeRollCenter = 5;
+    private const int FreezeDayBand = 5;
+
     public int DaysRemaining { get; set; }
     public PlayerId? CasterPlayer { get; set; } = PlayerId.Independent;
 
@@ -42,7 +49,7 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
     public override void TerrainChanged(in HexSpriteTerrainInfo info)
     {
         base.TerrainChanged(info);
-        if (info.HexNumber == 0 && info.TryGetTerrain() is not (TerrainType.Ice or TerrainType.UndergroundIce))
+        if (info.HexNumber == 0 && !info.TryGetTerrain().IsFrozenWater)
         {
             Dispose();
         }
@@ -60,6 +67,38 @@ public class FrozenWaterHexSprite(CustomNode? owner) : SingleHexSprite(owner), I
         int hexY3 = HexY;
         GameEngine engine = Engine;
         engine.GamePack.ImageSequences.ShowLooped(70, x, y, engine.StrategicMap.Frame, offset: hexX + hexY2 + (hexY3 * 2), lockedSurface);
+    }
+
+    /// <summary>
+    /// The timer of a field that has just frozen: the one that the field still has, or a new one. Null when the field
+    /// is no ice, or was ice before. The path of frost, the spell and the storm all ask here.
+    /// </summary>
+    internal static FrozenWaterHexSprite? OfNewIce(MapField field, TerrainType? originalTerrain, EngineObject creator)
+    {
+        if (!field.TryGetTerrain().IsFrozenWater || originalTerrain.IsFrozenWater)
+        {
+            return null;
+        }
+
+        if (field.FindOwnedHexSprite<FrozenWaterHexSprite>() is { } left)
+        {
+            return left;
+        }
+
+        FrozenWaterHexSprite ice = new(null) { Holder = creator.CreationHolder() };
+        _ = creator.Engine.StrategicMap.PlaceHex(ice, field.HexX, field.HexY, mapLevel: field.HexLevel);
+        return ice;
+    }
+
+    /// <summary>The days that the ice of a spell or of a storm lasts. It takes one random number.</summary>
+    internal static int RollSpellDays(StrategicMap map)
+        => CountDomain.FitSignedDuration(SpellFreezeDays + ((map.Random(FreezeRollSpan) - FreezeRollCenter) / FreezeDayBand));
+
+    /// <summary>The ice lasts the days from now on, and the turns of the player count them.</summary>
+    internal void Renew(int days, PlayerId? caster)
+    {
+        DaysRemaining = days;
+        CasterPlayer = caster;
     }
 
     // Structur.PAS:4494

@@ -60,8 +60,9 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
         // CheckChild refuses a non-hero. The cast names the child the library id is written on.
         // The library takes a hero, never an empty slot.
         Hero hero = (Hero)child!;
-        // { Original checks unit IDs rather than library IDs for a collision. }
-        if (hero.LibraryId?.Value is 0 || Heroes.FindHero(hero.LibraryId?.Value ?? LibraryId.NoneValue) is not null)
+        // The original looks for the library id among the unit ids. The port looks among the library ids, so no two
+        // heroes of a library share one (deviations.md section 339).
+        if (hero.LibraryId is not { Value: > 0 } || FindLibraryId(hero.LibraryId) is not null)
         {
             hero.LibraryId = CreateUniqueLibraryId();
         }
@@ -79,7 +80,8 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
             _nextLibraryId += 1;
             if (_nextLibraryId > LibraryId.MaxValue)
             {
-                _nextLibraryId = 0;
+                // 0 is no id (deviations.md section 339).
+                _nextLibraryId = 1;
             }
         }
         while (Heroes.FindIndex(_nextLibraryId, match: static (sought, hero) => hero.LibraryId?.Value == sought) >= 0);

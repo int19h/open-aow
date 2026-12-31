@@ -222,7 +222,7 @@ public class HealingAbility : TouchAbility
     {
         bool result = base.CanTouch(source, target);
         return result
-            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (target.Hits != target.HitPoints || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Panicked))
+            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.UnitType.IsBeing && (target.Hits != target.HitPoints || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Panicked))
             : result;
     }
 
@@ -233,7 +233,7 @@ public class HealingAbility : TouchAbility
         if (result)
         {
             UnitType unitType = target.UnitType;
-            return unitType is UnitType.Humanoid or UnitType.Creature && (target.Hits != target.GetHitPoints() || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Panicked));
+            return unitType.IsBeing && (target.Hits != target.GetHitPoints() || target.GetAbilityEnabled(AbilityId.Poisoned) || target.GetAbilityEnabled(AbilityId.HolyFear) || target.GetAbilityEnabled(AbilityId.Panicked));
         }
 
         return result;

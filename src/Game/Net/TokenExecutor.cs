@@ -333,7 +333,7 @@ public sealed class TokenExecutor : IDisposable
             }
 
             ExecuteResult executeResult = ExecuteTokenEvent(SystemEvents[0]);
-            if (executeResult is ExecuteResult.Done or ExecuteResult.DoneHalt)
+            if (executeResult.IsFinished)
             {
                 EndFirst(SystemEvents);
                 TokenCounter += 1;
@@ -404,7 +404,7 @@ public sealed class TokenExecutor : IDisposable
                     while (executeResult == ExecuteResult.Done && Events.Count != 0)
                     {
                         executeResult = ExecuteTokenEvent(Events[0]);
-                        if (executeResult is ExecuteResult.Done or ExecuteResult.DoneHalt)
+                        if (executeResult.IsFinished)
                         {
                             EndFirst(Events);
                             TokenCounter += 1;

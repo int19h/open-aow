@@ -42,6 +42,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
 
     // Unit.PAS:329. A bard in the army, and the drop for a hostile or wary companion.
     private const int BardMoraleBonus = 30;
+
+    // Unit.PAS:1071. The ice of the path of frost lasts two days, and no random number is taken.
+    private const int PathOfFrostDays = 2;
     private const int HostileCompanyPenalty = 10;
 
     // Unit.PAS:334. The stored morale stays inside these bounds. The relation morale above is a different cap.
@@ -1323,7 +1326,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                         while (!result && raceNumber != 0)
                         {
                             raceNumber -= 1;
-                            bool test = Engine.StrategicMap.Races.GetRace(raceNumber).GetPlayerRelation(player) >= Status.Polite;
+                            bool test = Engine.StrategicMap.Races.GetRace(raceNumber).GetPlayerRelation(player).IsWellDisposed;
                             if (test)
                             {
                                 int unitResourceIndex = unit.UnitResource.UnitResourceIndex();
@@ -1353,7 +1356,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             }
             else
             {
-                result = Engine.StrategicMap.Races.GetRace(GetRace()).GetPlayerRelation(player) >= Status.Polite;
+                result = Engine.StrategicMap.Races.GetRace(GetRace()).GetPlayerRelation(player).IsWellDisposed;
             }
 
             if (result && Group is not null && Group.HuntingPlayer(player))
@@ -1383,7 +1386,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         {
             if (GetRace() is { } race)
             {
-                return Engine.StrategicMap.Races.GetRace(race).GetPlayerRelation(player) >= Status.Polite;
+                return Engine.StrategicMap.Races.GetRace(race).GetPlayerRelation(player).IsWellDisposed;
             }
             else
             {
@@ -1563,7 +1566,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 }
                 else
                 {
-                    if (UnitRelation(troop) is Status.Hostile or Status.Wary)
+                    if (UnitRelation(troop).IsIllDisposed)
                     {
                         value -= HostileCompanyPenalty;
                     }
@@ -1988,49 +1991,30 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     // Unit.PAS:1048
     public TerrainType? PathOfFrostTerrainChange(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
     {
-        if (terrainType is TerrainType.Water or TerrainType.UndergroundWater)
+        if (terrainType == TerrainType.Water)
         {
-            terrainType = terrainType == TerrainType.Water ? TerrainType.Ice : TerrainType.UndergroundIce;
-        }
-        else
-        {
-            if (terrainType is TerrainType.Ice or TerrainType.UndergroundIce)
-            {
-                FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
-                if (ice is not null)
-                {
-                    ice.DaysRemaining = 2;
-                    ice.CasterPlayer = Player;
-                }
-            }
-            else
-            {
-                if (terrainType is TerrainType.Grass or TerrainType.Desert or TerrainType.Steppe or TerrainType.Wasteland && mapField.HexLevel == 0)
-                {
-                    terrainType = TerrainType.Snow;
-                }
-            }
+            return TerrainType.Ice;
         }
 
-        return terrainType;
+        if (terrainType == TerrainType.UndergroundWater)
+        {
+            return TerrainType.UndergroundIce;
+        }
+
+        if (terrainType.IsFrozenWater)
+        {
+            mapField.FindOwnedHexSprite<FrozenWaterHexSprite>()?.Renew(days: PathOfFrostDays, caster: Player);
+            return terrainType;
+        }
+
+        return terrainType is TerrainType.Grass or TerrainType.Desert or TerrainType.Steppe or TerrainType.Wasteland && mapField.HexLevel == 0
+            ? TerrainType.Snow
+            : terrainType;
     }
 
     // Unit.PAS:1066
     public void PathOfFrostTerrainChanged(MapField mapField, TerrainType? originalTerrainType, OverlayType? originalOverlayType)
-    {
-        if (mapField.TryGetTerrain() is TerrainType.Ice or TerrainType.UndergroundIce && originalTerrainType is not (TerrainType.Ice or TerrainType.UndergroundIce))
-        {
-            FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
-            if (ice is null)
-            {
-                ice = new FrozenWaterHexSprite(null) { Holder = CreationHolder() };
-                _ = Engine.StrategicMap.PlaceHex(ice, mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel);
-            }
-
-            ice.DaysRemaining = 2;
-            ice.CasterPlayer = Player;
-        }
-    }
+        => FrozenWaterHexSprite.OfNewIce(mapField, originalTerrain: originalTerrainType, creator: this)?.Renew(days: PathOfFrostDays, caster: Player);
 
     // Unit.PAS:1082
     public void UpdatePathOfFrost()
@@ -2042,14 +2026,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (location.IsPlaced)
         {
             MapField field = Engine.StrategicMap.MapContainer.GetField(hexX, hexY, hexLevel);
-            if (field.TerrainNumber is (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundIce)
+            if (field.TryGetTerrain().IsFrozenWater)
             {
-                FrozenWaterHexSprite? ice = field.FindOwnedHexSprite<FrozenWaterHexSprite>();
-                if (ice is not null)
-                {
-                    ice.DaysRemaining = 2;
-                    ice.CasterPlayer = Player;
-                }
+                field.FindOwnedHexSprite<FrozenWaterHexSprite>()?.Renew(days: PathOfFrostDays, caster: Player);
             }
         }
     }

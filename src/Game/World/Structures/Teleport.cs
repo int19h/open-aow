@@ -174,7 +174,7 @@ public partial class Teleport(CustomNode? owner) : Structure(owner)
                 {
                     sbyte fieldPlayerNumber = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                     DiplomaticRelation diplomaticRelation = Engine.StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: PlayerId.FromOriginal(fieldPlayerNumber));
-                    canEnter = diplomaticRelation is DiplomaticRelation.War or DiplomaticRelation.Unknown;
+                    canEnter = diplomaticRelation.AllowsAttack;
                 }
 
                 if (canEnter)

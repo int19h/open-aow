@@ -190,10 +190,10 @@ public sealed class ItemLibraryManager : EngineObject
     public ItemLibrary? CreateLibrary(string name)
     {
         string libraryName = name;
-        // { Original retains the period when stripping the extension. }
+        // The original keeps the period of the extension (deviations.md section 340).
         if (Pos(".", haystack: libraryName) != 0)
         {
-            libraryName = DelphiStrings.Copy(libraryName, index: 1, count: Pos(".", haystack: libraryName));
+            libraryName = DelphiStrings.Copy(libraryName, index: 1, count: Pos(".", haystack: libraryName) - 1);
         }
 
         ItemLibrary result;
@@ -203,8 +203,8 @@ public sealed class ItemLibraryManager : EngineObject
             {
                 Name = libraryName
             };
-            // The shipped game creates and deletes a library in Release. This method creates in Release. DeleteLibrary still deletes under User. Nothing calls it, and the port does not delete a file of the installed game.
-            result.SaveToFile($"{Engine.StartupDirectory}Release\\{libraryName}{FileBoundary.WriteExtension(DocumentKind.ItemList)}");
+            // The original creates and deletes the file in Release, where no load looks for it. The port keeps the libraries of the player in User.
+            result.SaveToFile($"{Engine.StartupDirectory}User\\{libraryName}{FileBoundary.WriteExtension(DocumentKind.ItemList)}");
         }
         else
         {

@@ -1380,7 +1380,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                     if (!hero.HeroStatus.Contains(HeroStatuses.Died) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0 && hero.Owner is null && hero.GetAbilityEnabled(AbilityId.SpellCasting) && hero.GetLevel() >= EmergingHeroMinimumLevel && hero.GetLevel() <= EmergingHeroMaximumLevel)
                     {
                         Status playerRelation = strategicMap.Races.GetRace(hero.Race).GetPlayerRelation(PlayerIndex);
-                        if (playerRelation is Session.Status.Polite or Session.Status.Friendly && hero.JoinAmount(PlayerIndex) < Gems)
+                        if (playerRelation.IsWellDisposed && hero.JoinAmount(PlayerIndex) < Gems)
                         {
                             int level = hero.GetLevel();
                             heroes.Add(new EmergingHero(hero, Weight: ((level - EmergingHeroMinimumLevel) * EmergingHeroWeightPerLevel) + 1));
@@ -1951,7 +1951,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         else
         {
             DiplomaticRelation diplomaticRelation = AbilityRules.DiplomaticRelation(PlayerIndex, independentRelation: 0, otherPlayer: player, otherIndependentRelation: independentRelation, engine: Engine);
-            return diplomaticRelation is DiplomaticRelation.War or DiplomaticRelation.Unknown;
+            return diplomaticRelation.AllowsAttack;
         }
     }
 

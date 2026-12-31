@@ -324,7 +324,7 @@ public partial class Cave(CustomNode? owner) : Structure(owner)
             {
                 sbyte player = (sbyte)PlayerIdExtensions.ToOriginal(field.GetPlayer());
                 DiplomaticRelation diplomaticRelation = Engine.StrategicMap.Players.GetDiplomaticRelation(armyHexSprite.Army.Player, otherPlayer: PlayerId.FromOriginal(player));
-                condition = diplomaticRelation is DiplomaticRelation.War or DiplomaticRelation.Unknown;
+                condition = diplomaticRelation.AllowsAttack;
             }
 
             if (condition)

@@ -14,7 +14,7 @@ public sealed class HealingUnitSelector(EngineObject creator) : UnitSelector(cre
     public override bool CanSelectUnit(Troop troop)
     {
         UnitType unitType = troop.UnitType;
-        return unitType is UnitType.Humanoid or UnitType.Creature && troop.Hits != troop.GetHitPoints();
+        return unitType.IsBeing && troop.Hits != troop.GetHitPoints();
     }
 
     // AoWAb.PAS:3904

@@ -124,25 +124,16 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
         return false;
     }
 
+    // An order that costs nothing to drop gives way: goods, or a unit whose first turn has not passed. The original has
+    // this test in each of the three methods.
+    private static bool CanChangeOrder(City city)
+        => city.ProducesMerchandise || (city.ActiveAction == CityAction.Produce && city.Production.Settings.TurnsLeft == city.Production.Settings.TurnsTotal);
+
     // City.pas:2795
     public bool ValidResearchCity(City city)
     {
         bool canResearch = city.Production.GetProduceUnitLevelMax() < city.UpgradeLevel;
-        bool result = canResearch;
-        if (result)
-        {
-            CityAction activeAction = city.ActiveAction;
-            bool isFree = activeAction is CityAction.None or CityAction.Trade;
-            if (!isFree)
-            {
-                CityAction cityActiveAction = city.ActiveAction;
-                isFree = cityActiveAction == CityAction.Produce && city.Production.Settings.TurnsLeft == city.Production.Settings.TurnsTotal;
-            }
-
-            return isFree;
-        }
-
-        return result;
+        return canResearch && CanChangeOrder(city);
     }
 
     // City.pas:2802
@@ -267,21 +258,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
 
         bool canUpgrade = city.CanUpgrade(false).IsAllowed;
         canUpgrade = canUpgrade && city.Size > city.UpgradeLevel && !(level == _maxProductionLevel && _productionLevelCounts[level - 1] == 1) && level == city.UpgradeLevel;
-        bool result = canUpgrade;
-        if (result)
-        {
-            CityAction activeAction = city.ActiveAction;
-            bool isFree = activeAction is CityAction.None or CityAction.Trade;
-            if (!isFree)
-            {
-                CityAction cityActiveAction = city.ActiveAction;
-                isFree = cityActiveAction == CityAction.Produce && city.Production.Settings.TurnsLeft == city.Production.Settings.TurnsTotal;
-            }
-
-            return isFree;
-        }
-
-        return result;
+        return canUpgrade && CanChangeOrder(city);
     }
 
     // City.pas:2921
@@ -369,21 +346,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
     {
         bool canFortify = city.CanFortify(false).IsAllowed;
         canFortify = (canFortify && city.WallType == 0) || (city.WallType == 1 && city.Size > FortifyCitySizeLimit && city.UpgradeLevel > 1 && Engine.StrategicMap.Day >= FortifyStartDay);
-        bool result = canFortify;
-        if (result)
-        {
-            CityAction activeAction = city.ActiveAction;
-            bool isFree = activeAction is CityAction.None or CityAction.Trade;
-            if (!isFree)
-            {
-                CityAction cityActiveAction = city.ActiveAction;
-                isFree = cityActiveAction == CityAction.Produce && city.Production.Settings.TurnsLeft == city.Production.Settings.TurnsTotal;
-            }
-
-            return isFree;
-        }
-
-        return result;
+        return canFortify && CanChangeOrder(city);
     }
 
     // City.pas:3009
@@ -484,7 +447,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
             {
                 _cityCount += 1;
                 City city = found;
-                if (city.ActiveAction is CityAction.None or CityAction.Trade or CityAction.Produce)
+                if (city.ProducesMerchandise || city.ActiveAction == CityAction.Produce)
                 {
                     available += (city.Size + 1) / 2;
                     int level = city.Production.GetProduceUnitLevelMax();

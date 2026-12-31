@@ -5,6 +5,7 @@ using Aow.Game.Combat;
 
 using Aow.Game.Magic.Abilities;
 
+using Aow.Game.Session;
 using Aow.Game.World.Map;
 
 using Aow.Game.World.Structures;
@@ -85,28 +86,14 @@ public class AIGroupRazeControl(CustomNode? owner) : AIGroupTask(owner)
     // AGCPlugins.pas:111
     public bool ValidateRazeCity(City city, in BattleFieldInfo info)
     {
-        bool result;
-        switch (Engine.StrategicMap.Races.GetRace(city.Race).GetPlayerRelation(_control.Group.Player))
+        bool result = Mode.Contains(AIGroupRazeControlModes.Always);
+        if (Engine.StrategicMap.Races.GetRace(city.Race).GetPlayerRelation(_control.Group.Player).IsIllDisposed)
         {
-            case Session.Status.Hostile:
-            case Session.Status.Wary:
-                result = Mode.Contains(AIGroupRazeControlModes.Always);
-                if (Mode.Contains(AIGroupRazeControlModes.OnMigrate))
-                {
-                    result = true;
-                }
-
-                if (Mode.Contains(AIGroupRazeControlModes.CannotDefend))
-                {
-                    return result || Round((double)info.FriendlyStrength * CityStrengthFactor) < info.Strength;
-                }
-
-                break;
-            case Session.Status.Neutral:
-            case Session.Status.Polite:
-            case Session.Status.Friendly:
-            default:
-                return Mode.Contains(AIGroupRazeControlModes.Always);
+            result = result || Mode.Contains(AIGroupRazeControlModes.OnMigrate);
+            if (Mode.Contains(AIGroupRazeControlModes.CannotDefend))
+            {
+                return result || Round((double)info.FriendlyStrength * CityStrengthFactor) < info.Strength;
+            }
         }
 
         return result;

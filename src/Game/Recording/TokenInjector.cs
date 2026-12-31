@@ -547,7 +547,7 @@ public sealed class TokenInjector : IDisposable
 
     private void OnExecuted(object? sender, TokenEventExecutedEventArgs e)
     {
-        if (ReferenceEquals(sender, _executor) && e.Result is ExecuteResult.Done or ExecuteResult.DoneHalt)
+        if (ReferenceEquals(sender, _executor) && e.Result.IsFinished)
         {
             _completedExecutions += 1;
         }

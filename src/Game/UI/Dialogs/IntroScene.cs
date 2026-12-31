@@ -23,7 +23,7 @@ public sealed partial class IntroScene(UIContext ui) : UIModule(ui)
     // AoWIntroScene.pas:197
     public void WindowKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is VirtualKey.Escape or VirtualKey.Space)
+        if (key.DismissesReport)
         {
             Finish();
         }

@@ -442,7 +442,7 @@ public sealed class StructCopyGuardTests
     // "dimensions = dimensions.Union(...)". The
     // compiler builds the copy in a temporary local and stores it back or returns it in the same statement. A second such
     // statement uses the same temporary again. No copy lives past its statement, so none is stale.
-    private const string RuledCanMoveOnFinding = "Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOn: struct HexSpriteMoveOnResult copy local 10 from local 19 is read after local 19 is passed by reference";
+    private const string RuledCanMoveOnFinding = "Aow.Game.Draw.TacticalBattleUnitHexSprite.CanMoveOnUnit: struct HexSpriteMoveOnResult copy local 10 from local 19 is read after local 19 is passed by reference";
     private const string RuledEvalHexFinding1 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 5 from local 1 is read after local 1 is passed by reference";
     private const string RuledEvalHexFinding2 = "Aow.Game.Combat.BattleAI.EvalHex: struct AbilityDamageValues copy local 1 from local 5 is read after local 5 is passed by reference";
     // CheckUnit still builds the copy with "values = values with". The declarations moved

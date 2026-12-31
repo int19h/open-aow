@@ -160,7 +160,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
                 this[PlayerIdExtensions.ToOriginal(otherPlayer)].SetValidAttackPlayer(player, attacks: true);
             }
 
-            if (relation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance)
+            if (relation.HasTreaty)
             {
                 this[PlayerIdExtensions.ToOriginal(player)].SetValidAttackPlayer(otherPlayer, attacks: false);
                 this[PlayerIdExtensions.ToOriginal(otherPlayer)].SetValidAttackPlayer(player, attacks: false);

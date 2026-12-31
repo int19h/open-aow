@@ -421,7 +421,7 @@ public static class AbilityRules
             if (targetPlayer != PlayerId.Independent)
             {
                 DiplomaticRelation relation = DiplomaticRelation(player, independentRelation, otherPlayer: targetPlayer, otherIndependentRelation: targetIndependentRelation, engine: engine);
-                return relation is Session.DiplomaticRelation.War or Session.DiplomaticRelation.Unknown;
+                return relation.AllowsAttack;
             }
             else
             {

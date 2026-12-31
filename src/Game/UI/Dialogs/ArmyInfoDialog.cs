@@ -148,7 +148,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
     // AoWArmyInfoDlg.pas:166
     public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is VirtualKey.Escape or VirtualKey.Space)
+        if (key.DismissesReport)
         {
             Window.Visible = false;
         }

@@ -270,8 +270,9 @@ for it.
 1. Two layers: the game root (read only) and the user data directory (read and write). A read looks
    in the user layer first, then the root, so a user file shadows a shipped one of the same
    case-insensitive relative path. A write goes to the user layer, creating directories, and a
-   shipped file is never written. Directory listings merge both layers. Reading, listing and
-   previewing copy nothing into the user layer. On Windows the user layer defaults to
+   shipped file is never written. A delete of a shipped file leaves a marker in the user layer
+   (point 9). Directory listings merge both layers and leave out a shipped file that a marker
+   hides. Reading, listing and previewing copy nothing into the user layer. On Windows the user layer defaults to
    `%LOCALAPPDATA%\OpenAoW`, on Linux `$XDG_DATA_HOME/openaow` (`~/.local/share/openaow` when the
    variable is unset or not absolute), on macOS `~/Library/Application Support/OpenAoW`
    (`SdlHost.DefaultUserDirectory`). `--user-data <dir>` picks another user directory, and
@@ -321,7 +322,8 @@ for it.
    game root, on every platform, and `ExtractFileDrive` returns its letter.
 4. The directory search `IFileSystem.FindEntries` (Delphi `FindFirst` and `FindNext`, replaced by
    issue 193) returns entries in upper-cased name order (`rtl-shim.md` 3.5), merged over both
-   layers, with `FileAttributeDirectory` honored.
+   layers, with `FileAttributeDirectory` honored. It never lists the reserved folder of point 9
+   and never lists a shipped file that a marker hides.
 5. The directories the game uses: `Release\` (`RELEASE.HSS`, `GENERAL.PFS`), `Scenario\Custom\`,
    `Scenario\Campaign\`, `TCMaps`, `Save\` (saves and autosaves, user layer), `User\` (`.ahl` hero
    and `.ail` item lists, user layer), `EmailIn\` and `EmailOut\` (play by e-mail, user layer),
@@ -411,8 +413,69 @@ for it.
    skips a leading `\\?\` prefix before it walks invalid characters, so an extended path to a real
    file is found. A bad character after that prefix is still refused. A stored file name on the exit prompt and on the save dialog, when expansion refuses it, stays the unexpanded name, with no postmortem and no fault mark. A stored map or campaign name on the load dialog, when expansion refuses it, stays the unexpanded name. The compare reads it as a different file and the load goes on, with no postmortem and no fault mark.
 
-`FastLoadFileStream` (Delphi `TFastLoadFileStream`) and `TFileStream` open through the service. `DeleteFile` (4 sites: user lists,
-e-mail attachments) acts on the user layer only.
+9. Deleted files. The game never writes the game root, so the delete of a shipped file leaves a
+   marker. A marker is an empty file in the reserved folder `.openaow-deleted` of the user
+   directory, at the relative path of the shipped file and in the spelling the install stores. The
+   marker `<user>/.openaow-deleted/User/Heroes.ahl` hides `User\Heroes.ahl`
+   (`LayeredFileSystem.DeletedFolderName` holds the folder name).
+   - Lookup. A user file of the name always wins. Without one, a marker hides the shipped file for
+     `Open` (a read, and a write that copies the shipped file first), `FileExists`,
+     `GetAttributes`, `LastWriteTime`, `Layer` (`none`), `HostPath` (the place a write puts it),
+     `Enumerate` and `FindEntries`. A marker hides a file only: a marker with the name of a shipped
+     folder has no effect. A marker that is a folder or a link counts as no marker. A marker file is
+     tested by its name only and never opened, so its content and its permissions do not matter, and
+     a marker folder that cannot be entered or listed counts as no marker. The marker folder is read live and never cached, like the user layer, so a marker
+     made or removed by another program is seen on the next lookup.
+   - Case. A marker is found part by part like a user file, so `user/HEROES.AHL` hides `User\Heroes.ahl`.
+     Names that differ only in case have one winner, the ordinal-first entry, in the marker folder
+     as in a listing. A lookup and a listing pick the same marker, and a winner that is a folder means
+     no marker.
+   - `DeleteFile` makes the marker first and then deletes the user file if there is one, so a crash
+     between the steps leaves the user file visible. A marker that exists already is success. A name
+     that no layer shows is missing, so a delete of a hidden name fails like a delete of any missing
+     file, and the second of two deletes returns false and changes nothing. A file that only the
+     user folder holds gets no marker, because there is no shipped file to hide. A delete never
+     writes, renames or deletes anything in the game root.
+   - `RenameFile` fails and changes nothing when the new name is shown by any layer, a file or a
+     folder, in the game root or in the user layer. A name that a marker hides is free, and a rename
+     that changes only the case of a name is allowed. A file of the user folder is moved, never
+     copied. When a shipped file has the old name too, the marker is made first and the user file is
+     moved second, so a crash between the steps leaves the old name visible through the user file
+     and loses no name. If the move fails, the marker stays and has no effect, the user file stays
+     at the old name, and nothing exists at the new name. A Unix host moves by a hard link to the
+     new name and then removes the old name, so the service removes the new name again when the
+     second step fails. A file of the game root only is copied to
+     a temporary `<new name>.openaow-tmp` beside the new name (the suffix of the replacement of a
+     save), the temporary is moved to the new name, and the marker is made last. A copy that fails
+     leaves no file at the new name and no temporary, and a crash between the steps leaves both
+     names and never none. A crash during the copy can leave one stale temporary, which the next
+     rename of that name overwrites. A rename that changes only the case of a shipped name copies the
+     file and makes no marker, because the copy is the user file of that name. Every case keeps the
+     time of last change of the file, which the save list sorts by.
+   - `ReplaceFile`, `Open` for create, `CreateDirectory`, `RemoveDirectory` and `SetAttributes` work
+     in the user layer only and read no marker. A write of a hidden name makes a user file, which
+     wins, and the marker stays beside it with no effect. A later delete of that name finds the
+     marker made already and deletes the user file.
+   - Undo. The player removes a marker file, or the whole folder, and the shipped file shows again
+     at the next lookup.
+   - One folder for both layers (`--single-directory`) has no markers. A delete is a delete, a
+     rename is a move, and a marker folder in that directory hides nothing.
+   - The reserved folder is the first part of a user-layer path only. It is in no listing, in the
+     game root or the user layer, with one folder for both layers too. No game path enters it.
+     The check runs on the parts with the case fold of point 2, and on Windows a part with trailing
+     dots or spaces is the same name, because Windows drops them. A path that enters the folder
+     and leaves it again with dot-dot is refused as well. A refused name is a missing
+     file for every query (point 8), a write or a create of it throws `IOException`, and `UserFolder`
+     returns null for it. The same name below the first part is an ordinary name.
+   - A temporary, a staged copy and an e-mail attachment are files of the user layer. A delete of
+     such a file makes no marker unless a shipped file has the same relative path.
+
+`FastLoadFileStream` (Delphi `TFastLoadFileStream`) and `TFileStream` open through the service. `DeleteFile` has six production
+sites. They delete the item lists of the player (`ItemLibraryManager.DeleteLibrary`, two names), the temporary of a replacement
+(`FileBoundary.Replace`), the staged copy and the source attachment of a check of e-mail (`Pop3Dialog`, two sites) and the
+outgoing turn file after it is sent (`PbemPlayerControl`). The item lists live in `User\`, which the install can hold, so that delete
+makes a marker for a shipped list. The temporary and the staged copy carry suffixes of the port that the install never holds.
+`RenameFile` has one production site, the move of a staged attachment to a kept name in `Pop3Dialog`.
 
 Saves, maps, campaigns, the scenario set and the user lists pass through the game's file boundary
 (`own-formats.md` 4.1 and 4.2), which layers two services on this one:

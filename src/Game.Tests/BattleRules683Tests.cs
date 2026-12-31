@@ -722,7 +722,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         return token;
     }
 
-    private static CombatAbilityTouchMoveTokenEvent Touch(TacticalBattleUnit source, TacticalBattleUnit target, AbilityId ability)
+    internal static CombatAbilityTouchMoveTokenEvent Touch(TacticalBattleUnit source, TacticalBattleUnit target, AbilityId ability)
     {
         CombatAbilityTouchMoveTokenEvent token = new(null) { Holder = source.Engine };
         _ = token.Setup(source, path: PathTo(source, to: target.UnitHexSprite.Owner));
@@ -740,9 +740,9 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         return path;
     }
 
-    private static List<TacticalBattleUnit> Units(CombatMap map) => [.. Enumerable.Range(0, count: map.Combat.CombatData.Count).Select(index => map.Combat.CombatData[index]).OfType<TacticalBattleUnit>().Where(static unit => unit.UnitHexSpriteOrNull is not null)];
+    internal static List<TacticalBattleUnit> Units(CombatMap map) => [.. Enumerable.Range(0, count: map.Combat.CombatData.Count).Select(index => map.Combat.CombatData[index]).OfType<TacticalBattleUnit>().Where(static unit => unit.UnitHexSpriteOrNull is not null)];
 
-    private static TacticalBattleUnit Find(CombatMap map, string name) => Units(map).Single(unit => unit.IsEnabled && unit.Troop.GetName() == name);
+    internal static TacticalBattleUnit Find(CombatMap map, string name) => Units(map).Single(unit => unit.IsEnabled && unit.Troop.GetName() == name);
 
     // Open ground inside the battle map: grass with nothing on it, two hexes around.
     private static MapField Arena(CombatMap map)
@@ -769,13 +769,13 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         throw new InvalidOperationException("The battle map has no open ground.");
     }
 
-    private static MapField Neighbour(CombatMap map, MapField field, int direction)
+    internal static MapField Neighbour(CombatMap map, MapField field, int direction)
     {
         (int x, int y) = HexGeometry.CenterHexNumberToHex(field.HexX, field.HexY, hexNumber: direction);
         return map.MapContainer.GetField(x, y, 0);
     }
 
-    private static void PlaceAt(TacticalBattleUnit unit, MapField field)
+    internal static void PlaceAt(TacticalBattleUnit unit, MapField field)
     {
         if (unit.UnitHexSprite.Owner != field)
         {
@@ -783,13 +783,13 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         }
     }
 
-    private static void EndTurn(CombatMap map)
+    internal static void EndTurn(CombatMap map)
     {
         TacticalBattleEndTurnTokenEvent token = new(null) { Holder = map.Engine };
         Assert.Equal(ExecuteResult.Done, actual: token.Execute(map.Engine.StrategicMap.TokenManager.TokenExecutor));
     }
 
-    private static void EndTurnUntil(CombatMap map, CombatPlayerId? player)
+    internal static void EndTurnUntil(CombatMap map, CombatPlayerId? player)
     {
         for (int i = 0; map.CurrentCombatPlayer != player; i++)
         {
@@ -812,7 +812,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         }
     }
 
-    private static void Kill(TacticalBattleUnit unit) => Assert.Equal(unit.HitPoints, actual: unit.ExecuteDamage(unit.HitPoints));
+    internal static void Kill(TacticalBattleUnit unit) => Assert.Equal(unit.HitPoints, actual: unit.ExecuteDamage(unit.HitPoints));
 
     private static void Execute(CombatMap map, CombatAction action) => map.Combat.ExecuteCombatAction(action);
 
@@ -834,7 +834,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         Assert.True(target.IsLocked());
     }
 
-    private static void Command(CombatMap map, AbilityId ability, TacticalBattleUnit source, TacticalBattleUnit target)
+    internal static void Command(CombatMap map, AbilityId ability, TacticalBattleUnit source, TacticalBattleUnit target)
     {
         CommandCombatAction command = new(null) { Holder = map.Engine };
         command.Initialize(source.Id, targetId: target.Id, successful: true);
@@ -856,7 +856,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
 
     // Opens a tactical battle, runs the body before its first frame, and ends it. The ally is an army of a
     // third player on the side of the defender.
-    private static void InBattle(IReadOnlyList<string> attackers, IReadOnlyList<string> defenders, Action<CombatMap> body, string? ally = null)
+    internal static void InBattle(IReadOnlyList<string> attackers, IReadOnlyList<string> defenders, Action<CombatMap> body, string? ally = null)
     {
         bool isDone = false;
         ExceptionDispatchInfo? failure = null;

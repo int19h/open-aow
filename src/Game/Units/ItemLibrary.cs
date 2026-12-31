@@ -122,7 +122,8 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
             _lastId += 1;
             if (_lastId > LibraryId.MaxValue)
             {
-                _lastId = 0;
+                // 0 is no id (deviations.md section 339).
+                _lastId = 1;
             }
         }
         while (Items.FindIndex(_lastId, match: static (sought, item) => item.LibraryId?.Value == sought) >= 0);
