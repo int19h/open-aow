@@ -335,7 +335,7 @@ public sealed partial class PopupWindows : ILayoutModule
         [
             "General Interface",
             "Map Interface",
-            "www.ageofwonders.com"
+            "Website"
         ];
         helpMenu.TextColor = Color.Black;
         helpMenu.TextSelectedColor = Color.Black;
@@ -469,7 +469,7 @@ public sealed partial class PopupWindows : ILayoutModule
         [
             "General Interface",
             "Map Interface",
-            "www.ageofwonders.com"
+            "Website"
         ];
         tcHelpMenu.TextColor = Color.Black;
         tcHelpMenu.TextSelectedColor = Color.Black;
