@@ -3572,3 +3572,15 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | product tests | `OriginalBugs515Tests.ANewLibraryIsReadAtTheNextStart` creates both libraries and reads them with new managers |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected |
+
+## 345. The windows beside the side panels keep the minimum width of the panels free (issue 776)
+
+**Original.** `TGeneral.ResetLayout` (`AoWWinMan.pas` 231) computes the width of the side panels from the height of the image, 200 by 216 for the world map and 150 by 170 for a battle. The map, the realm, the magic and the chat window keep that width free. The panels have the minimum widths 200 and 150, and they enforce them later, when they take their size. The two widths agree from 480 rows on, and the original has no lower image. The port has (issue 663), and there the map ran under the panels: 50 columns at 734 by 372, and 38 columns in a battle.
+
+**Port.** `General.SidePanelWidth` takes the larger one of the computed width and the minimum widths of the panels, once for the world map and once for the battle. The panels and every window beside them use that value. From 480 rows on nothing changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SidePanelWidth776Tests` checks each column and the rectangles at eight image sizes, and a click on the last column of the map |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
