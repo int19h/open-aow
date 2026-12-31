@@ -709,13 +709,13 @@ the generator once instead of every layout. Issue 161 (2026-11-10) named the pro
 namespace in its own folder and put each top-level type in its own file. The library project is
 `src/Game/Aow.Game.csproj` (assembly `Aow.Game`). It compiles `src/Game` and `src/Engine`. A layout
 partial sits beside its type and keeps the `.Layout.cs` suffix. The executable is
-`src/Aow/Aow.csproj` (assembly `Aow`, namespace `Aow`). The external transpiler and forms generator
+`src/Aow/Aow.csproj` (assembly `OpenAoW`, namespace `Aow`). The external transpiler and forms generator
 are reference emitters only and never write directly into `src`. Issue 365 requires each checked-in
 layout file to equal the reference generator output byte for byte.
 
 ```
 docs/                 this file, process.md, milestones.md, specs/
-src/Aow/              the game executable, assembly Aow, namespace Aow                platform.md 2
+src/Aow/              the game executable, assembly OpenAoW, namespace Aow            platform.md 2
 src/Game/             the game library, assembly Aow.Game, namespace Aow.Game
 src/Engine/           namespace Aow.Engine, compiled by the game library
 src/Game.Tests/       tests of the game library, namespace Aow.Game.Tests

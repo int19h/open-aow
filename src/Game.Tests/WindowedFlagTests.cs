@@ -103,7 +103,7 @@ public sealed class WindowedFlagTests
     {
         DirectoryInfo configuration = new(AppContext.BaseDirectory);
         DirectoryInfo? bin = configuration.Parent?.Parent;
-        string game = bin is null ? "" : Path.Combine(bin.FullName, "Aow", configuration.Name, "Aow.dll");
+        string game = bin is null ? "" : Path.Combine(bin.FullName, "Aow", configuration.Name, "OpenAoW.dll");
         Assert.True(File.Exists(game), userMessage: game);
         return game;
     }

@@ -2,6 +2,8 @@
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <OutputType>Exe</OutputType>
+    <!-- The project, the folder and the namespace stay Aow. The program file is OpenAoW. -->
+    <AssemblyName>OpenAoW</AssemblyName>
     <!-- Built from assets/icon/openaow.webp. -->
     <ApplicationIcon>$(MSBuildThisFileDirectory)../../assets/icon/openaow.ico</ApplicationIcon>
   </PropertyGroup>

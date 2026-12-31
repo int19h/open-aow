@@ -17,7 +17,7 @@ internal static class SoundDrawScan
 {
     /// <summary>The assemblies built from the product source folders.</summary>
     public static readonly IReadOnlyList<string> ProductAssemblies =
-        ["Aow.Rtl", "Aow.Formats", "Aow.Graphics", "Aow.Platform", "Aow.Game", "Aow.Headless", "Aow", "aowconv"];
+        ["Aow.Rtl", "Aow.Formats", "Aow.Graphics", "Aow.Platform", "Aow.Game", "Aow.Headless", "OpenAoW", "aowconv"];
 
     private const string AudioNamespace = "Aow.Game.Audio";
 

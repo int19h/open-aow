@@ -103,7 +103,7 @@ public sealed class DelegatingFileSystemTests
     }
 
     // The scan loads these assemblies and no others: this test assembly, Rtl, Platform,
-    // Game (the engine sources compile into Game), Headless, and the desktop assembly Aow
+    // Game (the engine sources compile into Game), Headless, and the desktop assembly OpenAoW
     // by Assembly.Load. A wrapper in Graphics, Formats, Analyzers, Convert, AppIcon,
     // IconTool, Rtl.Tests, Formats.Tests, or any other assembly is outside this scan.
     // A wrapper is a non-abstract class that implements IFileSystem and stores an
@@ -118,7 +118,7 @@ public sealed class DelegatingFileSystemTests
             typeof(LayeredFileSystem).Assembly,
             typeof(GameEngine).Assembly,
             typeof(Headless.HeadlessHost).Assembly,
-            Assembly.Load(new AssemblyName("Aow")),
+            Assembly.Load(new AssemblyName("OpenAoW")),
         ];
     }
 
