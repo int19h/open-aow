@@ -3572,3 +3572,27 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | product tests | `OriginalBugs515Tests.ANewLibraryIsReadAtTheNextStart` creates both libraries and reads them with new managers |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected |
+
+## 343. A missing typographic glyph draws its plain form (issue 773)
+
+**Original.** `TImageLibraryFont` measures and draws the glyph of `Cp1252.Byte` of each character. A character with no image is a gap of 5 pixels, and the font warns once. A space stays quiet. The shipped fonts have no glyph for byte 146, so the curly apostrophe in the map name Oracle's Eye draws that gap and warns. They also have no glyph for byte 0. The title stores zeros in the published-by line, the North America line and the Europe line, and those zeros draw the gap and warn.
+
+**Port.** With `GateSwitches.EmulateOriginalBugs` off, a missing byte 145 or 146 draws and measures the apostrophe, 147 or 148 the straight quote, 150 or 151 the hyphen, and 133 three periods, when the font holds that plain glyph. Measure and draw use one lookup. The stored text stays as it is. A font that holds the byte uses its own glyph. Every other missing character keeps the 5 pixel gap and the warning. With the switch on, a missing glyph has no plain form, so it keeps the 5 pixel gap and the warning. The three title lines are empty strings, so they draw nothing and raise no warning. An empty text stays empty with a dictionary and without one. A player sees the German title Speichern unter with its three dots, and the story of Oracle's Eye.
+
+| layer | handling |
+|---|---|
+| product tests | `ContentMissTests` builds its own fonts. With the switch off, the width and the pixels of Oracle's Eye with byte 146 equal the straight apostrophe, and the same holds for bytes 145, 147, 148, 150, 151 and 133, including the German save title. With the switch on, those bytes keep the gap and one warning. A font that holds 146 uses that glyph. A character with no plain form keeps the gap and one warning. The title sequence runs its three pages with no glyph warning. `GlyphIndexTests` checks the same rule on every installed font |
+| oracle, scenarios, frames | emulated. The comparisons with the original run with the switch on and are equal |
+| persistence | unaffected. The text in the map and the dictionary stays byte for byte |
+
+## 345. The windows beside the side panels keep the minimum width of the panels free (issue 776)
+
+**Original.** `TGeneral.ResetLayout` (`AoWWinMan.pas` 231) computes the width of the side panels from the height of the image, 200 by 216 for the world map and 150 by 170 for a battle. The map, the realm, the magic and the chat window keep that width free. The panels have the minimum widths 200 and 150, and they enforce them later, when they take their size. The two widths agree from 480 rows on, and the original has no lower image. The port has (issue 663), and there the map ran under the panels: 50 columns at 734 by 372, and 38 columns in a battle.
+
+**Port.** `General.SidePanelWidth` takes the larger one of the computed width and the minimum widths of the panels, once for the world map and once for the battle. The panels and every window beside them use that value. From 480 rows on nothing changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SidePanelWidth776Tests` checks each column and the rectangles at eight image sizes, and a click on the last column of the map |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |

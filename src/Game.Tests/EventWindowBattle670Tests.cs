@@ -646,7 +646,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
     }
 
     // A computer player attacks a new army of the seated player.
-    private static void StartBattle(MainForm form, StringBuilder report)
+    internal static void StartBattle(MainForm form, StringBuilder report)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         form.UI.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
@@ -676,7 +676,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         Assert.NotNull(map.CombatMap);
     }
 
-    private static void EndBattle(MainForm form, StringBuilder report)
+    internal static void EndBattle(MainForm form, StringBuilder report)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         map.CombatMap!.EndCombat();

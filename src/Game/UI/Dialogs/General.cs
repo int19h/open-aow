@@ -525,7 +525,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             ? (UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight) / 3
             : (UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight) / 2;
 
-        scanner.WinWidth = scanner.WinHeight * 200 / 216;
+        // Every other panel, and every window that keeps space free for the panels, takes this width.
+        scanner.WinWidth = SidePanelWidth(scanner.WinHeight * 200 / 216,
+            panels: [scanner, UI.PlayerInfoWindow.MainWindow, UI.ControlWindow.MainWindow, UI.InfoWindow.MainWindow, UI.TargetSelectionDialog.Window]);
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
@@ -622,7 +624,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         tacticalBattleScannerAlignment.RightOffset = 0;
 
         tacticalBattleScanner.WinHeight = (UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight) * 170 / 432;
-        tacticalBattleScanner.WinWidth = tacticalBattleScanner.WinHeight * 150 / 170;
+        tacticalBattleScanner.WinWidth = SidePanelWidth(tacticalBattleScanner.WinHeight * 150 / 170, panels: [tacticalBattleScanner, UI.CombatUnitInfo.MainWindow]);
         StrategicMap? combatMapStrategicMap = UI.Engine.StrategicMapOrNull;
         if (combatMapStrategicMap is not null)
         {
@@ -667,6 +669,22 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         }
 
         Manager.Aligned = false;
+    }
+
+    /// <summary>
+    /// The width that the side panels really get. A window enforces its minimum width when it takes its
+    /// size, which is after the layout, so a width below the minimum keeps too little space free
+    /// (deviations.md section 345).
+    /// </summary>
+    private static int SidePanelWidth(int proportionalWidth, params ReadOnlySpan<Window> panels)
+    {
+        int width = proportionalWidth;
+        foreach (Window panel in panels)
+        {
+            width = Math.Max(width, panel.MinWidth);
+        }
+
+        return width;
     }
 
     // AoWWinMan.pas:336

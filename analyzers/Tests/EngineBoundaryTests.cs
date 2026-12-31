@@ -293,6 +293,62 @@ public sealed class EngineBoundaryTests
     }
 
     [Fact]
+    public async Task ReferenceToTheProgramAssemblyIsRefused()
+    {
+        const string program = """
+            namespace Aow
+            {
+                public static class ProgramHost
+                {
+                    public static int Marker => 1;
+                }
+            }
+            """;
+        ImmutableArray<Diagnostic> diagnostics = await Harness.BoundaryDiagnosticsAsync(
+            [("Engine/Node.cs", """
+                namespace Aow.Engine
+                {
+                    public class Node
+                    {
+                        public int Read() => Aow.ProgramHost.Marker;
+                    }
+                }
+                """), ("Game/Game.cs", Game)],
+            boundary: Boundary,
+            assemblies: [("Aow.Rtl", RtlLibrary), ("Aow.Graphics", GraphicsLibrary), ("OpenAoW", program)]);
+        Assert.Equal(
+            [("M:Aow.Engine.Node.Read~System.Int32", "T:Aow.ProgramHost"), ("M:Aow.Engine.Node.Read~System.Int32", "P:Aow.ProgramHost.Marker")],
+            diagnostics.Select(Reference));
+    }
+
+    [Fact]
+    public async Task TheOldProgramAssemblyNameIsOutsideTheProduct()
+    {
+        const string program = """
+            namespace Aow
+            {
+                public static class ProgramHost
+                {
+                    public static int Marker => 1;
+                }
+            }
+            """;
+        ImmutableArray<Diagnostic> diagnostics = await Harness.BoundaryDiagnosticsAsync(
+            [("Engine/Node.cs", """
+                namespace Aow.Engine
+                {
+                    public class Node
+                    {
+                        public int Read() => Aow.ProgramHost.Marker;
+                    }
+                }
+                """), ("Game/Game.cs", Game)],
+            boundary: Boundary,
+            assemblies: [("Aow.Rtl", RtlLibrary), ("Aow.Graphics", GraphicsLibrary), ("Aow", program)]);
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
     public async Task GameCodeIsNotChecked()
         => Assert.Empty(await ReportedAsync(
             """
