@@ -1,6 +1,7 @@
 using System.Reflection;
 using Aow.Engine.Nodes;
 using Aow.Game.Combat;
+using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
@@ -34,6 +35,8 @@ public sealed class RefusalText733Tests
         new("OfferAnsweredAlreadyAccept", Text: GameText.OfferAnsweredAlreadyText, Click: AcceptsAnAnsweredOffer),
         new("OfferAnsweredAlreadyReject", Text: GameText.OfferAnsweredAlreadyText, Click: RejectsAnAnsweredOffer),
         new("NoticeSentAlready", Text: GameText.MessageSentAlreadyText, Click: SendsANoticeTwice),
+        new("TradeAtAShipyard", Text: GameText.PlaceProducesNoMerchandiseText, Click: TradesAtAShipyard),
+        new("WarpPartyWithoutAPlaceFromTheBook", Text: GameText.NoPlaceToWarpText, Click: CastsWarpPartyFromTheBook),
         new("RetryOfAMigrationToTheRaceOfTheCity", Text: GameText.CityHasRaceAlreadyText, Click: host => RetriesTheQueueHead(host, order: new Migrate(0))),
         new("RetryOfAMigrationToARaceNoCityHas", Text: GameText.NoCityHasRaceText, Click: host => RetriesTheQueueHead(host, order: new Migrate(1))),
         new("RetryOfAFortifyOfAFinishedWall", Text: City.MaxFortifyLevelReachedText, Click: host => RetriesTheQueueHead(host, order: new Fortify(), wall: WallType.Stone)),
@@ -241,44 +244,85 @@ public sealed class RefusalText733Tests
         window.ASelectClick();
     }
 
-    // A hero prepares a global spell and a battle starts. The book of the battle offers that spell, and a global spell has no
-    // place in a battle. The line of the battle map says so.
+    // A hero prepares a spell of the map and a battle starts. The book of the battle offers that spell, and the spell has no place
+    // in a battle: a global spell at the first check of the hero, a unit spell of the map only (Concealment, Cosmagic Surgery) at
+    // the second check of the spell. The line of the battle map says so for both.
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void TheBookOfABattleShowsWhyAPreparedGlobalSpellStays(bool emulatesOriginalBugs)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void TheBookOfABattleShowsWhyAPreparedSpellOfTheMapStays(bool emulatesOriginalBugs, bool unitSpell)
     {
         using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
         using Host host = new();
-        SpellControl spells = EngineFixture.Engine.GamePack.SpellControl;
-        BirdsView? added = spells[SpellId.BirdsView] is null ? new BirdsView(null, holder: EngineFixture.Engine) : null;
-        if (added is not null)
-        {
-            spells.RegisterSpell(added);
-        }
+        using RegisteredSpell registered = unitSpell
+            ? new RegisteredSpell(SpellId.Concealment, create: () => new Concealment(null, holder: EngineFixture.Engine))
+            : new RegisteredSpell(SpellId.BirdsView, create: () => new BirdsView(null, holder: EngineFixture.Engine));
+        Hero hero = host.UnlistedHero(unitId: 7);
+        typeof(Hero).GetField("_castingSpellId", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(hero, value: registered.Spell.SpellId);
+        using CombatMap combat = new(owner: host.Map);
+        using IDisposable slot = EngineFixture.UseCombatMap(combat);
+        List<string> combatLines = [];
+        combat.ShowingMessage += (_, e) => combatLines.Add(e.Info.Text);
+        SpellBook book = host.Add(new SpellBook(host.Ui));
+        SetPrivate(book, name: "Hero", value: hero);
+        book.Mode = SpellBook.BookMode.CombatCasting;
 
-        try
-        {
-            Spell spell = spells[SpellId.BirdsView]!;
-            Hero hero = host.UnlistedHero(unitId: 7);
-            typeof(Hero).GetField("_castingSpellId", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(hero, value: spell.SpellId);
-            using CombatMap combat = new(owner: host.Map);
-            using IDisposable slot = EngineFixture.UseCombatMap(combat);
-            List<string> combatLines = [];
-            combat.ShowingMessage += (_, e) => combatLines.Add(e.Info.Text);
-            SpellBook book = host.Add(new SpellBook(host.Ui));
-            SetPrivate(book, name: "Hero", value: hero);
-            book.Mode = SpellBook.BookMode.CombatCasting;
+        book.SelectSpell(registered.Spell);
 
-            book.SelectSpell(spell);
+        Assert.Equal([emulatesOriginalBugs ? "" : GameText.CannotCastSpellInCombatText], combatLines);
+    }
 
-            Assert.Equal([emulatesOriginalBugs ? "" : "Cannot cast spell in combat"], combatLines);
-        }
-        finally
+    // A hero prepares Warp Party and the party stands where no hex takes it. The spell says so, the army stays selected, no mana
+    // is taken and no order goes out. The mode that reproduces the original unselects the army and says nothing.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WarpPartyWithoutAPlaceSaysSoAndChangesNothing(bool emulatesOriginalBugs)
+    {
+        using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
+        using Host host = new();
+        using RegisteredSpell registered = new(SpellId.WarpParty, create: () => new WarpParty(null, holder: EngineFixture.Engine));
+        (Hero hero, ArmyHexSprite sprite) = host.HeroOnABlankMap();
+        typeof(Hero).GetField("_castingSpellId", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(hero, value: registered.Spell.SpellId);
+        host.Map.SelectedArmy.Select(sprite);
+        int manaBefore = host.Map.Players[PlayerId.Player1].MagicControl.Mana;
+        int ordersBefore = host.Map.TokenManager.GetTokenControl(PlayerId.Player1).Count;
+
+        Verdict verdict = registered.Spell.ActivateWithVerdict(hero);
+
+        Assert.False(verdict.IsAllowed);
+        Assert.Equal(emulatesOriginalBugs ? null : GameText.NoPlaceToWarpText, verdict.Text);
+        Assert.Equal(!emulatesOriginalBugs, actual: host.Map.Selection.LocationHexSprite.Contains(sprite));
+        Assert.Equal(manaBefore, host.Map.Players[PlayerId.Player1].MagicControl.Mana);
+        Assert.Equal(ordersBefore, host.Map.TokenManager.GetTokenControl(PlayerId.Player1).Count);
+    }
+
+    // Spells of the game that the test registers for its run only.
+    private sealed class RegisteredSpell : IDisposable
+    {
+        private readonly Spell? _added;
+
+        internal RegisteredSpell(SpellId id, Func<Spell> create)
         {
-            if (added is not null)
+            SpellControl spells = EngineFixture.Engine.GamePack.SpellControl;
+            if (spells[id] is null)
             {
-                spells.UnregisterSpell(added);
+                _added = create();
+                spells.RegisterSpell(_added);
+            }
+
+            Spell = spells[id];
+        }
+
+        internal Spell Spell { get; }
+
+        public void Dispose()
+        {
+            if (_added is not null)
+            {
+                EngineFixture.Engine.GamePack.SpellControl.UnregisterSpell(_added);
             }
         }
     }
@@ -302,6 +346,7 @@ public sealed class RefusalText733Tests
         [
             GameText.CannotTrainUnitText, GameText.TowerHasNoSpellText, GameText.TransporterHasUnitsText, GameText.MessageSentAlreadyText,
             GameText.OfferAnsweredAlreadyText, GameText.CityHasRaceAlreadyText, GameText.NoCityHasRaceText,
+            GameText.PlaceProducesNoMerchandiseText, GameText.NoPlaceToWarpText,
         ];
         using (new EmulatedOriginalBugs(isOn: false))
         {
@@ -348,6 +393,37 @@ public sealed class RefusalText733Tests
         screen.CityBtn2Click();
     }
 
+    // The shipyard has no base income, and its production screen offers Produce Merchandise like every place.
+    private static void TradesAtAShipyard(Host host)
+    {
+        Shipyard place = new(null) { Holder = EngineFixture.Engine, Player = PlayerId.Player1 };
+        ProductionScreen screen = host.ProductionScreenOf(place);
+        screen.SelectProduction(4);
+
+        screen.MainBtn1Click();
+    }
+
+    // The readied Warp Party is cast from the casting panel of the world book, where no hex takes the party.
+    private static void CastsWarpPartyFromTheBook(Host host)
+    {
+        // The spell stays registered while the case runs. The theories run one at a time (collection Engine).
+        RegisteredSpell registered = new(SpellId.WarpParty, create: () => new WarpParty(null, holder: EngineFixture.Engine));
+        try
+        {
+            (Hero hero, _) = host.HeroOnABlankMap();
+            typeof(Hero).GetField("_castingSpellId", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(hero, value: registered.Spell.SpellId);
+            SpellBook book = host.Add(new SpellBook(host.Ui));
+            SetPrivate(book, name: "Hero", value: hero);
+            book.Mode = SpellBook.BookMode.WorldCasting;
+
+            book.CastingBtnClick();
+        }
+        finally
+        {
+            registered.Dispose();
+        }
+    }
+
     private static void SetPrivate(object target, string name, object value)
     {
         PropertyInfo property = target.GetType().GetProperty(name, bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
@@ -364,6 +440,7 @@ public sealed class RefusalText733Tests
         private readonly UnitMapScope _scope = new();
         private readonly MapEvents _events;
         private readonly List<(int Index, RaceResource Resource)> _addedRaces = [];
+        private MapField? _armyField;
 
         internal Host()
         {
@@ -434,6 +511,13 @@ public sealed class RefusalText733Tests
         {
             Map.ShowingMessage -= OnShowing;
             Owner.Dispose();
+            // An army needs the map of the test as the map of the engine while it goes, and the scope gives that back first.
+            if (_armyField is not null)
+            {
+                Map.Selection.UnselectLocation();
+                _armyField.DestroyHexSprite();
+            }
+
             _scope.Dispose();
             for (int i = _addedRaces.Count - 1; i >= 0; i--)
             {
@@ -483,24 +567,52 @@ public sealed class RefusalText733Tests
             return city;
         }
 
-        private void AddGrid()
+        private void AddGrid(int size = 4, bool isGrass = true)
         {
             MapContainer container = new(Map) { Holder = EngineFixture.Engine, Map = Map };
             Map.MapContainer = container;
             EngineFixture.Engine.ActivateEngineObject(container);
             MapLevel level = new(container) { Holder = EngineFixture.Engine, HexLevel = 0 };
-            level.CreateMapFieldList(4, 4);
-            container.Width = 4;
-            container.Height = 4;
+            level.CreateMapFieldList(size, size);
+            container.Width = size;
+            container.Height = size;
             container.LevelCount = 1;
             EngineFixture.Engine.ActivateEngineObject(level);
-            for (int x = 0; x < 4; x++)
+            for (int x = 0; x < size && isGrass; x++)
             {
-                for (int y = 0; y < 4; y++)
+                for (int y = 0; y < size; y++)
                 {
                     container.GetField(x, y, level: 0).SetTerrain(TerrainType.Grass);
                 }
             }
+        }
+
+        // A hero in an army on a map whose hexes have no terrain, so that no hex takes a warped party.
+        internal (Hero Hero, ArmyHexSprite Sprite) HeroOnABlankMap()
+        {
+            MakeIdle();
+            AddGrid(size: 30, isGrass: false);
+            MapField field = Map.MapContainer.GetField(15, 15, level: 0);
+            _armyField = field;
+            ArmyHexSprite sprite = new(null) { Holder = EngineFixture.Engine };
+            sprite.SetOwnerWithoutNotify(field);
+            _ = field.AddHexSprite(sprite, hexNumber: 0);
+            sprite.Army.SetPlayer(PlayerId.Player1);
+            Hero hero = UnlistedHero(unitId: 7);
+            Assert.True(sprite.Army.AddUnit(hero));
+            // The spell finds the sprite of its caster by the place of the army, which an army knows once it is activated. The
+            // full activation reads abilities that the fixture does not register.
+            sprite.Army.Location = new MapCoordinate(15, 15, 0);
+            sprite.Army.Status |= ArmyStatuses.Activated;
+            return (hero, sprite);
+        }
+
+        internal ProductionScreen ProductionScreenOf(ProductionPlace place)
+        {
+            ProductionScreen screen = Add(new ProductionScreen(Ui));
+            typeof(ProductionScreen).GetProperty("Place", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(screen, value: place);
+            screen.Window.Visible = true;
+            return screen;
         }
 
         internal CityScreen CityScreenOf(City city)

@@ -57,6 +57,8 @@ internal static class GameText
 
     internal static string CannotCastSpellInUndergroundText { get; } = "Cannot cast spell underground";
 
+    internal static string CannotCastSpellInCombatText { get; } = "Cannot cast spell in combat";
+
     internal static string CastingCostText { get; } = "Casting Cost";
 
     internal static string CastingPointsText { get; } = "Channeling Points";
@@ -484,22 +486,29 @@ internal static class GameText
     // AbilityRules.TranslatePortText, which gives no text while GateSwitches.EmulateOriginalBugs is on.
 
     // The arena window. A selected unit that left the game cannot be trained, and its slot shows no unit to clear.
-    internal static string CannotTrainUnitText { get; } = "A selected unit cannot be trained any more. Close the window and try again.";
+    internal static string CannotTrainUnitText { get; } = "A selected unit is no longer here.";
 
     // The window of a wizard's tower that holds no spell, which shows None for the spell.
     internal static string TowerHasNoSpellText { get; } = "This tower has no spell for sale.";
 
     // The unit window. A transporter with units on board cannot be disbanded.
-    internal static string TransporterHasUnitsText { get; } = "Unload the transporter before you disband it.";
+    internal static string TransporterHasUnitsText { get; } = "Unload the transporter first.";
 
-    // The relation window. A message that waits for its answer, and an offer that has its answer.
+    // The relation window. A message that waits for its answer, and an offer that has its answer or that ran out.
     internal static string MessageSentAlreadyText { get; } = "This message has been sent already.";
 
-    internal static string OfferAnsweredAlreadyText { get; } = "This offer has been answered already.";
+    internal static string OfferAnsweredAlreadyText { get; } = "This offer is no longer open.";
 
     // The queue of a city. A migration order that no longer fits the city.
     internal static string CityHasRaceAlreadyText { get; } = "The city has this race already.";
 
-    internal static string NoCityHasRaceText { get; } = "No city of yours or of an ally has this race.";
+    internal static string NoCityHasRaceText { get; } = "No own or allied city has this race.";
+
+    // The production window. A shipyard and a place that is razed or under construction have no base income, so Trade
+    // produces nothing there.
+    internal static string PlaceProducesNoMerchandiseText { get; } = "This place produces no merchandise.";
+
+    // The spell book. A prepared Warp Party finds no hex to put the party on.
+    internal static string NoPlaceToWarpText { get; } = "There is no place to warp the party to.";
 
 }

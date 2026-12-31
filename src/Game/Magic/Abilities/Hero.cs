@@ -2131,7 +2131,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         return spellId != _castingSpellId
             ? new Verdict.Refused()
             : Engine.GamePack.SpellControl[spellId].SpellType == SpellType.Global && Engine.StrategicMap.CombatMap is not null
-                ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_cannotCastSpellInCombatText))
+                ? new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.CannotCastSpellInCombatText))
                 : Verdict.Allow;
     }
 
@@ -2185,11 +2185,11 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         }
     }
 
-    // The answer of a spell that starts now. A spell that refuses in Activate gives no text.
+    // The answer of a spell that starts now. A spell that refuses in Activate says why through its own verdict.
     private Verdict ActivateSpell(Spell spell)
     {
         Verdict verdict = spell.CanActivate(this);
-        return verdict.IsAllowed && !spell.Activate(this) ? new Verdict.Refused() : verdict;
+        return verdict.IsAllowed && spell.ActivateWithVerdict(this) is { IsAllowed: false } refusal ? refusal : verdict;
     }
 
     // Hero.PAS:2220
@@ -2218,7 +2218,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             spell = Engine.GamePack.SpellControl[spellId];
             return spell.SpellType is SpellType.Combat or SpellType.Unit
                 ? CanCastSpellInstantly(spellId, mana: CastingMana(spell))
-                : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: s_cannotCastSpellInCombatText));
+                : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.CannotCastSpellInCombatText));
         }
     }
 
@@ -2255,7 +2255,6 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     private static readonly string s_castingInProgressFormat = "Casting %s...";
-    private static readonly string s_cannotCastSpellInCombatText = "Cannot cast spell in combat";
     private static readonly string s_notEnoughChannelingPointsText = "Not enough channeling points";
     private static readonly ImmutableArray<HeroLevel> s_heroExperienceTable = [new HeroLevel(DailyExperience: 1, Experience: 15), new HeroLevel(DailyExperience: 1, Experience: 15), new HeroLevel(DailyExperience: 1, Experience: 20), new HeroLevel(DailyExperience: 1, Experience: 20), new HeroLevel(DailyExperience: 1, Experience: 25), new HeroLevel(DailyExperience: 1, Experience: 25)];
 

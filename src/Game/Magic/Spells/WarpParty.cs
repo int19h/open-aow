@@ -8,6 +8,7 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
+using Aow.Rtl.Host;
 
 namespace Aow.Game.Magic.Spells;
 
@@ -31,32 +32,43 @@ public class WarpParty : Spell
     }
 
     // GlobalSpells.pas:719
-    public override bool Activate(Troop source)
+    public override bool Activate(Troop source) => ActivateWithVerdict(source).IsAllowed;
+
+    // GlobalSpells.pas:734. A start that finds no hex for the party says so. The army stays selected then, because the
+    // party did not move. The mode that reproduces the original unselects it as the original does.
+    public override Verdict ActivateWithVerdict(Troop source)
     {
         _ = base.Activate(source);
-        if (CanActivate(source).IsAllowed && !Engine.StrategicMap.Players[source.Player].IsBusy)
+        if (!CanActivate(source).IsAllowed || Engine.StrategicMap.Players[source.Player].IsBusy)
         {
-            // Without an army the source has no party to move.
-            if (source.ArmyOwner is not Army armyOwner)
-            {
-                return false;
-            }
-
-            WarpPartyTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
-            tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
-            tokenEvent.ArmyId = armyOwner.CreateId(TroopSelection.All(armyOwner));
-            // The army of a unit that casts on the map has its sprite there.
-            MapCoordinate warpLocation = CalculateWarpLocation(armyOwner.FindArmyHexSprite()!);
-            tokenEvent.WarpLocation = warpLocation;
-            Engine.StrategicMap.SelectedArmy.Unselect();
-            if (tokenEvent.WarpLocation != MapCoordinate.None)
-            {
-                Engine.StrategicMap.TokenManager.GetTokenControl(source.Player).AddEvent(tokenEvent);
-                return true;
-            }
+            return new Verdict.Refused();
         }
 
-        return false;
+        // Without an army the source has no party to move. A hero who casts stands in an army.
+        if (source.ArmyOwner is not Army armyOwner)
+        {
+            return new Verdict.Refused();
+        }
+
+        WarpPartyTokenEvent tokenEvent = new(null) { Holder = CreationHolder() };
+        tokenEvent.Initialize(SpellId, playerIndex: PlayerId.FromOriginal((byte)PlayerIdExtensions.ToOriginal(source.Player)), sourceId: source.UnitId, mana: CastingManaWithOriginalSlip);
+        tokenEvent.ArmyId = armyOwner.CreateId(TroopSelection.All(armyOwner));
+        // The army of a unit that casts on the map has its sprite there.
+        MapCoordinate warpLocation = CalculateWarpLocation(armyOwner.FindArmyHexSprite()!);
+        tokenEvent.WarpLocation = warpLocation;
+        if (warpLocation == MapCoordinate.None)
+        {
+            if (GateSwitches.EmulateOriginalBugs)
+            {
+                Engine.StrategicMap.SelectedArmy.Unselect();
+            }
+
+            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.NoPlaceToWarpText));
+        }
+
+        Engine.StrategicMap.SelectedArmy.Unselect();
+        Engine.StrategicMap.TokenManager.GetTokenControl(source.Player).AddEvent(tokenEvent);
+        return Verdict.Allow;
     }
 
     // GlobalSpells.pas:643

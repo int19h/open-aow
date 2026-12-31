@@ -9,6 +9,13 @@ namespace Aow.Game.Tests;
 /// text (<c>AbilityRules.TranslatePortText</c>) or puts it on the register and says why. A window turns a refusal without a
 /// text into no window at all (<c>GameMap.ShowRefusalWarning</c>), so a register entry is a decision and not a slip.
 /// The census of the item lists each entry with the window that could show it (docs/specs/deviations.md section 342).
+///
+/// What the guards catch and what they do not. They catch a new <c>new Verdict.Refused(...)</c> with no argument, with null, with
+/// an empty string, or with a computed argument (the scan reads the source and finds each creation, also one that is stored in a
+/// local first). They catch every new read of the text or the reason of a verdict, so a window cannot show an empty line again
+/// through a local or a null-forgiving operator. They catch a new member that hands on the answer of a silent member by a plain
+/// call in one line. They do not catch a forward through a local, a verdict read through a receiver whose name has neither
+/// verdict nor refus in it, and a format string that is empty. Those take a trick, and the review of the change is the guard.
 /// </summary>
 public sealed class RefusalRegister733Tests
 {
@@ -30,7 +37,6 @@ public sealed class RefusalRegister733Tests
         ("src/Game/Magic/Abilities/Hero.cs", "CanUseItem", 1, "The unit window clears the chosen item whenever the hero changes, so an item that left the game is no longer chosen."),
         ("src/Game/Magic/Abilities/Hero.cs", "CanCastSpell", 1, ButtonHidden + " A hero who prepares a spell greys every other entry of the book."),
         ("src/Game/Magic/Abilities/Hero.cs", "CastSpell", 1, Busy),
-        ("src/Game/Magic/Abilities/Hero.cs", "ActivateSpell", 1, Busy + " The spell passed its test, so only a busy player ends its start."),
         ("src/Game/Magic/Abilities/Hero.cs", "CastCombatSpell", 1, "The spell passed its test a line before, so the start cannot fail for a rule of the game."),
         ("src/Game/Magic/Abilities/Leader.cs", "CanDisband", 1, ButtonHidden + " The unit window has no Disband button for a leader."),
         ("src/Game/Magic/Abilities/SpellCastingAbility.cs", "CanActivate", 1, BaseAnswer + " Only a hero casts."),
@@ -39,8 +45,9 @@ public sealed class RefusalRegister733Tests
         ("src/Game/Magic/Abilities/Troop.cs", "CanDisband", 1, ButtonHidden + " The unit window has no Disband button for a unit of another player."),
         ("src/Game/Magic/GlobalEnchantment.cs", "CanRemove", 1, ButtonHidden + " The Dispel button of the magic window shows only for an enchantment of the seated player."),
         ("src/Game/Magic/Spells/Spell.cs", "CanActivateCombat", 1, ButtonHidden + " The book of a battle asks only inside a battle."),
+        ("src/Game/Magic/Spells/Spell.cs", "ActivateWithVerdict", 1, Busy + " Every override of Activate fails through the busy player or through the CanActivate verdict that ActivateSpell passed, except Warp Party, which has its own answer."),
         ("src/Game/Magic/Spells/SpellCaster.cs", "CanCast", 1, WindowCloses),
-        ("src/Game/Magic/Spells/UnitSpell.cs", "CanActivateCombat", 1, ButtonHidden + " The book of a battle greys a spell without a battle effect."),
+        ("src/Game/Magic/Spells/WarpParty.cs", "ActivateWithVerdict", 2, Busy + " The second is a hero outside an army, and a hero who casts stands in one."),
         ("src/Game/Session/DiplomaticAction.cs", "Send", 1, Busy),
         ("src/Game/Session/DiplomaticAction.cs", "Accept", 1, Busy),
         ("src/Game/Session/DiplomaticAction.cs", "Reject", 1, Busy),
@@ -48,7 +55,6 @@ public sealed class RefusalRegister733Tests
         ("src/Game/World/Structures/Arena.cs", "TrainUnits", 1, Busy),
         ("src/Game/World/Structures/City.cs", "CanLoot", 1, ButtonHidden + " A razed city has no city screen. Only the computer player and the production queue ask."),
         ("src/Game/World/Structures/ProductionControl.cs", "RetryProductionExecution", 1, ButtonHidden + " Execute shows only for the first order while the production waits."),
-        ("src/Game/World/Structures/ProductionPlace.cs", "CanTrade", 1, "A place without a base income is razed or under construction. Its production screen does not open, and the Trade slot of a screen that stays open is empty."),
         ("src/Game/World/Structures/Structure.cs", "CanRebuild", 2, AiOnly + " A rebuild starts from the construction list, which has its own text."),
         ("src/Game/World/Structures/Structure.cs", "CanRaze", 1, ButtonHidden + " The info window hides Raze for a razed structure and for one that cannot be razed."),
         ("src/Game/World/Structures/StructureConstructionControl.cs", "CanConstruct", 1, BaseAnswer + " Every construction control that runs names its resource."),
@@ -134,6 +140,85 @@ public sealed class RefusalRegister733Tests
         }
 
         Assert.True(offenders.Count == 0, userMessage: "A refusal goes to the map through ShowRefusalMessage or ShowRefusalWarning, which show nothing for an empty text:" + Environment.NewLine + string.Join(Environment.NewLine, values: offenders));
+    }
+
+    // Every read of the text or the reason of a verdict is on this list, with the file and the number of lines: a window line
+    // that passes through ShowRefusalMessage or ShowRefusalWarning, a label that stays empty for no text, or a line of the
+    // spell book. A new read fails the test, so a window cannot turn a missing text into an empty line again. This also catches
+    // a read through a local first (a verdict text stored and shown on the next line) and a text taken with a null-forgiving
+    // operator, because both read the member of a verdict.
+    private static readonly (string File, int Count, string Why)[] s_readers =
+    [
+        ("src/Game/World/Map/GameMap.cs", 1, "RefusalLine is the one place that decides what a window shows for a refusal."),
+        ("src/Game/UI/Dialogs/UnitWindow.cs", 1, "The ability click shows a warning only for a text that is not empty."),
+        ("src/Game/UI/Dialogs/CityScreen.cs", 1, "A label under the queue head. An empty label is no window."),
+        ("src/Game/UI/Dialogs/ProductionScreen.cs", 1, "A label under the queue head. An empty label is no window."),
+        ("src/Game/UI/Dialogs/InfoWindow.cs", 2, "Two labels of the info window. An empty label is no window."),
+        ("src/Game/UI/Dialogs/SpellBook.cs", 1, "The line of a grey battle entry adds the reason only when there is one."),
+    ];
+
+    [Fact]
+    public void EveryReadOfTheTextOfAVerdictIsOnTheListOfReaders()
+    {
+        Regex reader = new(@"\b\w*(?:[Vv]erdict|[Rr]efus(?:al|ed))\w*\??\.(?:Text|Reason)\b|\bCanExecuteProduction\([^)]*\)\??\.Text\b");
+        Dictionary<string, int> found = [with(StringComparer.Ordinal)];
+        foreach ((string file, string[] lines) in SourceFiles())
+        {
+            foreach (string line in lines)
+            {
+                if (!line.TrimStart().StartsWith("//", comparisonType: StringComparison.Ordinal) && reader.IsMatch(line))
+                {
+                    found[file] = found.GetValueOrDefault(file) + 1;
+                }
+            }
+        }
+
+        string[] problems =
+        [
+            .. found.Where(pair => s_readers.FirstOrDefault(entry => entry.File == pair.Key).Count != pair.Value).Select(static pair => $"{pair.Key}: {pair.Value} read(s) of the text of a verdict, not on the list or a different number."),
+            .. s_readers.Where(entry => !found.ContainsKey(entry.File)).Select(static entry => $"{entry.File}: on the list and no longer reads a text."),
+        ];
+        Assert.True(problems.Length == 0, userMessage: string.Join(Environment.NewLine, values: problems));
+    }
+
+    // A member that returns a Verdict and hands on the answer of a member of the register by a plain call, in a return or in an
+    // expression body. The new member shows the silent refusal to a window of its own, so its author looks at the window. A
+    // forward through a local (Verdict verdict = Silent(); return verdict;) is not seen: the scan reads one line.
+    private static readonly string[] s_forwarders =
+    [
+        "src/Game/Events/EnterArenaEventLog.cs|Train|TrainUnits",
+        "src/Game/Magic/GlobalEnchantment.cs|CanCast|CanActivate",
+        "src/Game/Magic/Spells/AnimateHero.cs|CanActivate|CanActivate",
+        "src/Game/Magic/Spells/CallHero.cs|CanActivate|CanActivate",
+        "src/Game/Magic/Spells/ResurrectHero.cs|CanActivate|CanActivate",
+        "src/Game/World/BuildRoadsControl.cs|CanConstruct|CanConstruct",
+        "src/Game/World/Structures/TowerConstructionControl.cs|CanConstruct|CanConstruct",
+    ];
+
+    [Fact]
+    public void EveryMemberThatHandsOnASilentRefusalIsOnTheListOfForwarders()
+    {
+        HashSet<string> silent = [.. s_silent.Select(static entry => entry.Member)];
+        Regex forward = new(@"(?:return|=>)\s+(?:base\.|this\.|[\w.]+\.)?(\w+)\([^;]*\)\s*;");
+        List<string> found = [];
+        foreach ((string file, string[] lines) in SourceFiles())
+        {
+            string? current = null;
+            foreach (string line in lines)
+            {
+                Match member = Regex.Match(line, pattern: @"^\s*(?:public|internal|private|protected)\s[^=;]*?\bVerdict\s+(\w+)\s*(?:\(|=>|\{|$)");
+                current = member.Success ? member.Groups[1].Value : current;
+                Match call = forward.Match(line);
+                if (current is not null && call.Success && silent.Contains(call.Groups[1].Value) && (call.Groups[1].Value != current || line.Contains("base.", comparisonType: StringComparison.Ordinal)))
+                {
+                    found.Add($"{file}|{current}|{call.Groups[1].Value}");
+                }
+            }
+        }
+
+        string[] expected = [.. s_forwarders.Order(StringComparer.Ordinal)];
+        string[] actual = [.. found.Order(StringComparer.Ordinal)];
+        Assert.True(expected.SequenceEqual(actual), userMessage: $"Forwarders of a silent refusal differ.{Environment.NewLine}Source: {string.Join(", ", value: actual)}{Environment.NewLine}List: {string.Join(", ", value: expected)}");
     }
 
     [Fact]
