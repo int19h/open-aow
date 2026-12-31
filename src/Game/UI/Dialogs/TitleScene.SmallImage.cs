@@ -32,7 +32,7 @@ public sealed partial class TitleScene
 
     // The pictures of the intro show together with the title, so on a small image they stand between it and the spheres.
     private int IntroCenter(int imageHeight)
-        => UI.General.Manager.IsSmallImage
+        => UI.General is { Manager.IsSmallImage: true }
             ? (LogoTop() + ImageDraw.Required(TitleSceneImages, index: 3).Height + ButtonTop) / 2
             : imageHeight / 2;
 }

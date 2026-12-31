@@ -53,6 +53,9 @@ public sealed partial class LeaderSetupWindow
         (MagicSphere.Air, 250),
     ];
 
+    // Without a window manager there is no image, and the layout is the full one.
+    private bool IsSmallImage => UI.General is { Manager.IsSmallImage: true };
+
     private int _fullRaceLabelTop;
     private int _fullRaceTop;
 
@@ -109,7 +112,7 @@ public sealed partial class LeaderSetupWindow
     // is not a part of SmallLayout.
     private void PlaceNameAndRace()
     {
-        bool isBeside = UI.General.Manager.IsSmallImage && RaceComboBox.Visible;
+        bool isBeside = IsSmallImage && RaceComboBox.Visible;
         Label nameLabel = (Label)NamedControl("NameLbl");
         PlaceColumn(NameEdit, title: nameLabel, left: isBeside ? NameLeft : null);
         PlaceColumn(RaceComboBox, title: RaceLabel, left: isBeside ? RaceLeft : null);
@@ -140,7 +143,7 @@ public sealed partial class LeaderSetupWindow
 
     // Step 2 takes the room of the pane with the portrait.
     private void ShowLeaderPane()
-        => LeaderMainPanel.Visible = _phase != Phase.Settings || !UI.General.Manager.IsSmallImage;
+        => LeaderMainPanel.Visible = _phase != Phase.Settings || !IsSmallImage;
 
     private void ArrangeSmallSkills(int paneHeight)
     {

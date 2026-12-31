@@ -9,18 +9,6 @@ namespace Aow.Game.UI.Dialogs;
 /// <summary>One value of a hero that skill points are spent on, with its row in the window (issue 778).</summary>
 internal sealed class PointValue
 {
-    // The six values. The names are those of the layouts: AttPnl is the row, AttUp and AttDn are its arrows. A hero
-    // keeps to its limits and to the points that are left when it gets another number.
-    private static readonly ImmutableArray<(string Name, Func<Hero, int> Read, Action<Hero, int> Write)> s_statistics =
-    [
-        ("Att", static hero => hero.UnitAttack, static (hero, value) => hero.SetUnitAttack(value)),
-        ("Def", static hero => hero.UnitDefense, static (hero, value) => hero.SetUnitDefense(value)),
-        ("Dam", static hero => hero.UnitDamage, static (hero, value) => hero.SetUnitDamage(value)),
-        ("Res", static hero => hero.UnitResistance, static (hero, value) => hero.SetUnitResistance(value)),
-        ("Hit", static hero => hero.UnitHits, static (hero, value) => hero.SetUnitHits(value)),
-        ("Mov", static hero => hero.UnitMoves, static (hero, value) => hero.SetUnitMoves(value)),
-    ];
-
     private readonly Button _up;
     private readonly Button _down;
     private readonly Func<Hero> _hero;
@@ -40,19 +28,35 @@ internal sealed class PointValue
         _labels = [.. row.Children.OfType<Label>().Select(label => (label, label.TextColor))];
     }
 
-    /// <summary>The six values of a window.</summary>
+    /// <summary>
+    /// The six values of a window. A hero keeps to its limits and to the points that are left when it gets another number.
+    /// </summary>
     /// <param name="find">A control of the window by its name in the layout.</param>
     /// <param name="hero">The hero that the window edits.</param>
     /// <param name="lowestHero">The lower arrow stops at the values of this hero, and without one at no points.</param>
     public static ImmutableArray<PointValue> All(Func<string, UIComponent> find, Func<Hero> hero, Func<Hero?> lowestHero)
-        => [.. s_statistics.Select(statistic => new PointValue(
-            (Panel)find($"{statistic.Name}Pnl"),
-            up: (Button)find($"{statistic.Name}Up"),
-            down: (Button)find($"{statistic.Name}Dn"),
-            hero: hero,
-            lowestHero: lowestHero,
-            read: statistic.Read,
-            write: statistic.Write))];
+    {
+        return
+        [
+            Value("Att", read: static hero => hero.UnitAttack, write: static (hero, value) => hero.SetUnitAttack(value)),
+            Value("Def", read: static hero => hero.UnitDefense, write: static (hero, value) => hero.SetUnitDefense(value)),
+            Value("Dam", read: static hero => hero.UnitDamage, write: static (hero, value) => hero.SetUnitDamage(value)),
+            Value("Res", read: static hero => hero.UnitResistance, write: static (hero, value) => hero.SetUnitResistance(value)),
+            Value("Hit", read: static hero => hero.UnitHits, write: static (hero, value) => hero.SetUnitHits(value)),
+            Value("Mov", read: static hero => hero.UnitMoves, write: static (hero, value) => hero.SetUnitMoves(value)),
+        ];
+
+        // The names of the controls in both layouts: AttPnl is the row, AttUp and AttDn are its arrows.
+        PointValue Value(string name, Func<Hero, int> read, Action<Hero, int> write)
+            => new(
+                (Panel)find($"{name}Pnl"),
+                up: (Button)find($"{name}Up"),
+                down: (Button)find($"{name}Dn"),
+                hero: hero,
+                lowestHero: lowestHero,
+                read: read,
+                write: write);
+    }
 
     public Panel Row { get; }
 
