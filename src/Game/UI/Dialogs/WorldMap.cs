@@ -234,14 +234,12 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                         EnemyPawnImage.Visible = true;
                         WorldMapCampaign campaign = Campaign;
                         WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId);
-                        PlayerPawnImage.WinLeft = campaignScenario.MapX - 25;
-                        PlayerPawnImage.WinTop = campaignScenario.MapY - 65;
+                        PlacePawn(PlayerPawnImage, campaignScenario.MapX, campaignScenario.MapY);
                         int? path = campaignScenario.GetPath(EnemyPathIndex);
                         if (IndexOfScenario(Campaign, pathId: path) is { } enemyIndex)
                         {
                             WorldMapCampaignScenario enemyScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: enemyIndex);
-                            EnemyPawnImage.WinLeft = enemyScenario.MapX - 25;
-                            EnemyPawnImage.WinTop = enemyScenario.MapY - 65;
+                            PlacePawn(EnemyPawnImage, enemyScenario.MapX, enemyScenario.MapY);
                         }
 
                         {
@@ -263,8 +261,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                             Path1Image.CurrentImage = (campaign.Faction * PathPicturesPerFaction) + _pathFrame + PathPictureBase;
                             index = Campaign.Scenarios.IndexOfId(firstPathId);
                             WorldMapCampaignScenario pathScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                            Path1Image.WinLeft = pathScenario.MapX;
-                            Path1Image.WinTop = pathScenario.MapY;
+                            PlaceOnMap(Path1Image, pathScenario.MapX, pathScenario.MapY);
                         }
                         else
                         {
@@ -277,8 +274,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                             Path2Image.CurrentImage = (campaign.Faction * PathPicturesPerFaction) + _pathFrame + PathPictureBase;
                             index = Campaign.Scenarios.IndexOfId(secondPathId);
                             WorldMapCampaignScenario pathScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                            Path2Image.WinLeft = pathScenario.MapX;
-                            Path2Image.WinTop = pathScenario.MapY;
+                            PlaceOnMap(Path2Image, pathScenario.MapX, pathScenario.MapY);
                         }
                         else
                         {
@@ -291,8 +287,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                             Path3Image.CurrentImage = (campaign.Faction * PathPicturesPerFaction) + _pathFrame + PathPictureBase;
                             index = Campaign.Scenarios.IndexOfId(thirdPathId);
                             WorldMapCampaignScenario pathScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                            Path3Image.WinLeft = pathScenario.MapX;
-                            Path3Image.WinTop = pathScenario.MapY;
+                            PlaceOnMap(Path3Image, pathScenario.MapX, pathScenario.MapY);
                         }
                         else
                         {
@@ -663,6 +658,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // AoWWorldMap.pas:471
     public void WorldPnlUpdate()
     {
+        PlaceDescription();
         if (WorldPanel.Visible && !Book.Visible)
         {
             Path1Image.IsDrawn = false;
@@ -689,8 +685,9 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     WorldMapCampaign campaign = Campaign;
                     WorldMapCampaignScenario nextScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.NextScenarioId);
                     WorldMapCampaignScenario currentScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId);
-                    PlayerPawnImage.WinLeft = ((nextScenario.MapX - currentScenario.MapX) * (PawnMoveTicks - _pawnTicks) / (PawnMoveTicks - 1)) + currentScenario.MapX - 25;
-                    PlayerPawnImage.WinTop = ((nextScenario.MapY - currentScenario.MapY) * (PawnMoveTicks - _pawnTicks) / (PawnMoveTicks - 1)) + currentScenario.MapY - 65;
+                    int x = ((nextScenario.MapX - currentScenario.MapX) * (PawnMoveTicks - _pawnTicks) / (PawnMoveTicks - 1)) + currentScenario.MapX;
+                    int y = ((nextScenario.MapY - currentScenario.MapY) * (PawnMoveTicks - _pawnTicks) / (PawnMoveTicks - 1)) + currentScenario.MapY;
+                    PlacePawn(PlayerPawnImage, x, y);
                     if (PlayerPawnImage.WinTop > EnemyPawnImage.WinTop)
                     {
                         PlayerPawnImage.Priority = 10;
@@ -711,9 +708,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.NextScenarioId);
                     if (DescriptionLabel.Text != campaignScenario.Description)
                     {
-                        DescriptionLabel.Text = campaignScenario.Description;
-                        DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
-
+                        ShowDescription(campaignScenario.Description);
                         _descriptionHandled = true;
                     }
                 }
@@ -733,8 +728,9 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                     {
                         WorldMapCampaignScenario endScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: endIndex);
                         WorldMapCampaignScenario startScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index: startIndex);
-                        EnemyPawnImage.WinLeft = ((endScenario.MapX - startScenario.MapX) * (PawnMoveTicks - _pawnTicks) / (PawnMoveTicks - 1)) + startScenario.MapX - 25;
-                        EnemyPawnImage.WinTop = ((endScenario.MapY - startScenario.MapY) * (PawnMoveTicks - _pawnTicks) / (PawnMoveTicks - 1)) + startScenario.MapY - 65;
+                        int x = ((endScenario.MapX - startScenario.MapX) * (PawnMoveTicks - _pawnTicks) / (PawnMoveTicks - 1)) + startScenario.MapX;
+                        int y = ((endScenario.MapY - startScenario.MapY) * (PawnMoveTicks - _pawnTicks) / (PawnMoveTicks - 1)) + startScenario.MapY;
+                        PlacePawn(EnemyPawnImage, x, y);
                         if (PlayerPawnImage.WinTop > EnemyPawnImage.WinTop)
                         {
                             PlayerPawnImage.Priority = 10;
@@ -767,46 +763,13 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:566
-    public void Path1MouseDown(MouseButton button, ShiftStates shift, int x, int y)
-    {
-        if (!Book.Visible)
-        {
-            if (Campaign.State == WorldMapCampaignState.ChoosePath)
-            {
-                DescriptionLabel.Text = "";
-                SelectCampaignPath(Campaign, index: 0);
-                UpdateCampaignState();
-            }
-        }
-    }
+    public void Path1MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(0);
 
     // AoWWorldMap.pas:578
-    public void Path2MouseDown(MouseButton button, ShiftStates shift, int x, int y)
-    {
-        if (!Book.Visible)
-        {
-            if (Campaign.State == WorldMapCampaignState.ChoosePath)
-            {
-                DescriptionLabel.Text = "";
-                SelectCampaignPath(Campaign, index: 1);
-                UpdateCampaignState();
-            }
-        }
-    }
+    public void Path2MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(1);
 
     // AoWWorldMap.pas:590
-    public void Path3MouseDown(MouseButton button, ShiftStates shift, int x, int y)
-    {
-        if (!Book.Visible)
-        {
-            if (Campaign.State == WorldMapCampaignState.ChoosePath)
-            {
-                DescriptionLabel.Text = "";
-                SelectCampaignPath(Campaign, index: 2);
-                UpdateCampaignState();
-            }
-        }
-    }
+    public void Path3MouseDown(MouseButton button, ShiftStates shift, int x, int y) => PressPath(2);
 
     // AoWWorldMap.pas:602
     public void CancelClick()
@@ -820,7 +783,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // AoWWorldMap.pas:611. Bound to the player pawn.
     public void PPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (x > 20)
+        if (x > 20 && !(General.IsTouch && IsPlaceAt(sender.WinLeft + x, sender.WinTop + y)))
         {
             if (Campaign.State == WorldMapCampaignState.ChoosePath)
             {
@@ -834,12 +797,27 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         sender.Handled = false;
     }
 
-    // AoWWorldMap.pas:611. Bound to the enemy pawn.
-    public void EPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int x, int y) => sender.Handled = false;
+    // AoWWorldMap.pas:611. Bound to the enemy pawn. A finger has no pointer that rests on the pawn, so its tap
+    // shows the name.
+    public void EPawnMouseDown(Image sender, MouseButton button, ShiftStates shift, int x, int y)
+    {
+        if (General.IsTouch)
+        {
+            TapEnemyPawn(sender, x);
+        }
+
+        sender.Handled = false;
+    }
 
     // AoWWorldMap.pas:624. Bound to the player pawn.
     public void PPawnMouseMove(Image sender, ShiftStates shift, int x, int y)
     {
+        if (General.IsTouch)
+        {
+            sender.Handled = false;
+            return;
+        }
+
         string description = "";
         // { Original hit test uses X. }
         if (x > 20)
@@ -856,6 +834,17 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     // AoWWorldMap.pas:624. Bound to the enemy pawn.
     public void EPawnMouseMove(Image sender, ShiftStates shift, int x, int y)
     {
+        if (General.IsTouch)
+        {
+            sender.Handled = false;
+            return;
+        }
+
+        ShowPawnDescription(sender, description: EnemyPawnDescription(x));
+    }
+
+    private string EnemyPawnDescription(int x)
+    {
         string description = "";
         // { Original hit test uses X. }
         if (x > 20)
@@ -868,7 +857,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
             }
         }
 
-        ShowPawnDescription(sender, description);
+        return description;
     }
 
     // AoWWorldMap.pas:624. The label update both pawn moves share.
@@ -876,8 +865,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     {
         if (DescriptionLabel.Text != description && !IsEmpty(description))
         {
-            DescriptionLabel.Text = description;
-            DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
+            ShowDescription(description);
         }
 
         _descriptionHandled = true;
@@ -885,72 +873,18 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     }
 
     // AoWWorldMap.pas:643
-    public void Path1MouseMove(ShiftStates shift, int x, int y)
-    {
-        if (Campaign.State == WorldMapCampaignState.ChoosePath)
-        {
-            WorldMapCampaign campaign = Campaign;
-            int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).GetPath(0);
-            if (IndexOfScenario(Campaign, pathId: path) is { } index)
-            {
-                WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                if (DescriptionLabel.Text != campaignScenario.PathDescription)
-                {
-                    DescriptionLabel.Text = campaignScenario.PathDescription;
-                    DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
-                }
-            }
-        }
-
-        _descriptionHandled = true;
-    }
+    public void Path1MouseMove(ShiftStates shift, int x, int y) => PointAtPath(0);
 
     // AoWWorldMap.pas:661
-    public void Path2MouseMove(ShiftStates shift, int x, int y)
-    {
-        if (Campaign.State == WorldMapCampaignState.ChoosePath)
-        {
-            WorldMapCampaign campaign = Campaign;
-            int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).GetPath(1);
-            if (IndexOfScenario(Campaign, pathId: path) is { } index)
-            {
-                WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                if (DescriptionLabel.Text != campaignScenario.PathDescription)
-                {
-                    DescriptionLabel.Text = campaignScenario.PathDescription;
-                    DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
-                }
-            }
-        }
-
-        _descriptionHandled = true;
-    }
+    public void Path2MouseMove(ShiftStates shift, int x, int y) => PointAtPath(1);
 
     // AoWWorldMap.pas:679
-    public void Path3MouseMove(ShiftStates shift, int x, int y)
-    {
-        if (Campaign.State == WorldMapCampaignState.ChoosePath)
-        {
-            WorldMapCampaign campaign = Campaign;
-            int? path = WorldMapCampaign.GetCampaignScenario(Campaign, index: campaign.CurrentScenarioId).GetPath(2);
-            if (IndexOfScenario(Campaign, pathId: path) is { } index)
-            {
-                WorldMapCampaignScenario campaignScenario = WorldMapCampaign.GetCampaignScenario(Campaign, index);
-                if (DescriptionLabel.Text != campaignScenario.PathDescription)
-                {
-                    DescriptionLabel.Text = campaignScenario.PathDescription;
-                    DescriptionLabel.WinTop = 460 - DescriptionLabel.WinHeight;
-                }
-            }
-        }
-
-        _descriptionHandled = true;
-    }
+    public void Path3MouseMove(ShiftStates shift, int x, int y) => PointAtPath(2);
 
     // AoWWorldMap.pas:697
     public void WorldPnlMouseMove(ShiftStates shift, int x, int y)
     {
-        if (!_descriptionHandled)
+        if (!_descriptionHandled && !General.IsTouch)
         {
             if (Campaign.State == WorldMapCampaignState.ChoosePath)
             {

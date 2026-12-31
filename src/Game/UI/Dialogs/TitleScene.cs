@@ -166,7 +166,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         ShowInfo info = default;
         _introFrame += 1;
         int x = surface.Width / 2;
-        int y = surface.Height / 2;
+        int y = IntroCenter(surface.Height);
         int page = _introFrame / IntroPageFrames;
         int frame = _introFrame % IntroPageFrames;
         int opacity = frame switch
@@ -310,32 +310,34 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
             if (frame < Percent.Whole)
             {
                 BlendTable lookupTable = GraphicsState.AlphaBlendTable.GetLookupTables(frame);
-                titleImage.ShowBlended(x, y + 10, lockedSurface: surface, table: lookupTable);
+                titleImage.ShowBlended(x, LogoTop(), lockedSurface: surface, table: lookupTable);
             }
             else
             {
-                ImageDraw.Required(TitleSceneImages, index: 3).Show(x, y + 10, lockedSurface: surface);
+                ImageDraw.Required(TitleSceneImages, index: 3).Show(x, LogoTop(), lockedSurface: surface);
             }
         }
 
         int spacing = 120;
+        LiftButtons(surface.Height);
+        int buttonTop = ButtonTop;
         LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: ButtonPictureBase);
         x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - 320;
         for (TitleButton button = TitleButton.Scenario; button <= TitleButton.Exit; button++)
         {
             int buttonIndex = (int)button;
             int image = button == _pressedButton && button == HitTest() ? 2 : _pressedButton is null && button == _hoverButton ? 1 : 0;
-            ImageDraw.Required(TitleSceneImages, index: (buttonIndex * PicturesPerButton) + ButtonPictureBase + image).Show(x + (spacing * buttonIndex), y + 355, lockedSurface: surface);
+            ImageDraw.Required(TitleSceneImages, index: (buttonIndex * PicturesPerButton) + ButtonPictureBase + image).Show(x + (spacing * buttonIndex), buttonTop, lockedSurface: surface);
             if (button == HitTest())
             {
                 _font.Color = Color.White;
                 string translatedText = UI.Engine.TranslateResourceString(TitleCaptions.TitleButtons[buttonIndex]);
-                _font.SetTextCentered(x + (spacing * buttonIndex) + (buttonFace.Width / 2), y + 445, text: translatedText, lockedSurface: surface);
+                _font.SetTextCentered(x + (spacing * buttonIndex) + (buttonFace.Width / 2), buttonTop + ButtonNameTop, text: translatedText, lockedSurface: surface);
             }
 
             if (UI.Engine.AnimationDetail == (int)DetailLevel.High)
             {
-                ImageDraw.Required(TitleSceneImages, index: 25).Show(x + (spacing * buttonIndex), y + 355, lockedSurface: surface);
+                ImageDraw.Required(TitleSceneImages, index: 25).Show(x + (spacing * buttonIndex), buttonTop, lockedSurface: surface);
             }
         }
 
@@ -387,7 +389,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     // AoWTitleScene.pas:293
     public TitleButton? HitTest()
     {
-        if (_sceneRectangle.Bottom - 125 < _mouseY && _mouseY < _sceneRectangle.Bottom)
+        if (ButtonTop < _mouseY && _mouseY < ButtonTop + ButtonAreaHeight)
         {
             int spacing = 120;
             LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: ButtonPictureBase);

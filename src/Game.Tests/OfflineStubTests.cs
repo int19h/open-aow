@@ -276,7 +276,7 @@ public sealed class OfflineStubTests
         RtlHost.Shell = shell;
         menu.SelectedItem = 2;
         popups.HelpMenuSelect(menu);
-        Assert.Equal(["http://www.ageofwonders.com"], shell.Urls);
+        Assert.Equal(["https://github.com/int19h/open-aow"], shell.Urls);
         text.Dispose();
     }
 }

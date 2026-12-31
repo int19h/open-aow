@@ -304,7 +304,7 @@ public class Leader(CustomNode? owner) : Hero(owner)
     }
 
     // Hero.PAS:2824
-    public bool CanAddSphere(MagicSphere sphere) => _spheres.Count < SpherePicksMax && sphere != MagicSphere.Cosmos && (!Engine.Demo || GetSpherePicks(sphere) < DemoPicksPerSphere) && GetSpherePicks(sphere) != FullSpherePicks && (sphere != MagicSphere.Fire || GetSpherePicks(MagicSphere.Water) == 0) && (sphere != MagicSphere.Water || GetSpherePicks(MagicSphere.Fire) == 0) && (sphere != MagicSphere.Life || GetSpherePicks(MagicSphere.Death) == 0) && (sphere != MagicSphere.Death || GetSpherePicks(MagicSphere.Life) == 0) && (sphere != MagicSphere.Earth || GetSpherePicks(MagicSphere.Air) == 0) && (sphere != MagicSphere.Air || GetSpherePicks(MagicSphere.Earth) == 0);
+    public bool CanAddSphere(MagicSphere sphere) => _spheres.Count < SpherePicksMax && sphere != MagicSphere.Cosmos && (!Engine.Demo || GetSpherePicks(sphere) < DemoPicksPerSphere) && GetSpherePicks(sphere) != FullSpherePicks && (sphere.Opposite is not { } opposite || GetSpherePicks(opposite) == 0);
 
     // Hero.PAS:2842
     public bool AddSphere(MagicSphere sphere)

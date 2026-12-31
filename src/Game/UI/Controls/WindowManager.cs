@@ -103,6 +103,9 @@ public sealed partial class WindowManager : UIComponent
         }
     }
 
+    /// <summary>Raised in each frame after the windows are updated and before they are drawn.</summary>
+    public event EventHandler? UpdateFinished;
+
     // AOWWinManager.pas:204
     // { InvalidateRect passes ARect (screen coordinates) on to the windows from Index up that it touches
     //   (a rectangle from a window only when that window is not below the overlay priority): a
@@ -167,6 +170,7 @@ public sealed partial class WindowManager : UIComponent
         {
             Setup();
             Update();
+            UpdateFinished?.Invoke(this, e: EventArgs.Empty);
             WindowControl window;
             if (Valid)
             {
@@ -807,6 +811,22 @@ public sealed partial class WindowManager : UIComponent
 
     [Published]
     public int BorderBottom { get; set; }
+
+    /// <summary>The windows were made for this height. The layout of a lower image is the small one.</summary>
+    public const int FullImageHeight = 480;
+
+    /// <summary>
+    /// True when the image is lower than the windows of the original need, so each window takes its small layout.
+    /// Before the display gives the manager an image, it is false.
+    /// </summary>
+    public bool IsSmallImage => WinHeight is > 0 and < FullImageHeight;
+
+    /// <summary>
+    /// The rows at the lower edge that this window leaves free for the bottom bar. A modal window is above the bar and
+    /// takes every press, so on a small image it covers the bar. The value is negative for a window with empty rows at
+    /// its lower edge, because those hang off a small image.
+    /// </summary>
+    public int BottomBorderOf(Windows.Window window) => IsSmallImage && window.Modal ? -window.EmptyBottomRows : BorderBottom;
 
     [Published]
     public bool DrawOverlay { get; set; }

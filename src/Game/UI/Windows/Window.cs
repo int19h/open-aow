@@ -17,6 +17,25 @@ public partial class Window : GenericWindow
     // AoWWindow.pas:54
     public Window(Component? owner) : base(owner) => UseManagerBorders = true;
 
+    /// <summary>The rows at the lower edge that show nothing. A modal window hangs them off a small image.</summary>
+    public int EmptyBottomRows { get; set; }
+
+    /// <summary>The larger areas for a finger, of a window with controls that are too small for one.</summary>
+    public TouchAreas? TouchAreas { get; set; }
+
+    // The rows that this window leaves free at the lower edge of the image.
+    private int BottomBorder => WindowManager.BottomBorderOf(this);
+
+    public override void Setup()
+    {
+        bool switched = Visible && FollowImage(WindowManagerOrNull);
+        base.Setup();
+        if (switched)
+        {
+            RaiseLayoutSwitched();
+        }
+    }
+
     // AoWWindow.pas:63
     // { SetSize: at least as large as the frame corners, between the minimum and maximum size, and
     //   inside the window manager's screen (and borders); the frame rectangle is set for masked
@@ -37,7 +56,7 @@ public partial class Window : GenericWindow
                     }
 
                     LibraryImage frameBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 5);
-                    if (frameCorner.Height + frameBottom.Height > WinHeight)
+                    if (frameCorner.Height + frameBottom.Height > ContentHeight)
                     {
                         SetWinHeightWithoutInvalidate(frameCorner.Height + frameBottom.Height);
                     }
@@ -47,7 +66,7 @@ public partial class Window : GenericWindow
                         SetWinWidthWithoutInvalidate(MinWidth);
                     }
 
-                    if (MinHeight > 0 && MinHeight > WinHeight)
+                    if (MinHeight > 0 && MinHeight > ContentHeight)
                     {
                         SetWinHeightWithoutInvalidate(MinHeight);
                     }
@@ -68,29 +87,29 @@ public partial class Window : GenericWindow
                         {
                             if (WindowManager.WinWidth - WindowManager.BorderRight < WinLeft + WinWidth)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.WinWidth - WindowManager.BorderRight - WinWidth);
+                                FitLeft(WindowManager.WinWidth - WindowManager.BorderRight - WinWidth);
                             }
 
                             if (WindowManager.BorderLeft > WinLeft)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.BorderLeft);
+                                FitLeft(WindowManager.BorderLeft);
                                 if (WindowManager.WinWidth - WindowManager.BorderRight < WinLeft + WinWidth)
                                 {
-                                    SetWinWidthWithoutInvalidate(WindowManager.WinWidth - WindowManager.BorderRight - WinLeft);
+                                    FitWidth(WindowManager.WinWidth - WindowManager.BorderRight - WinLeft);
                                 }
                             }
 
-                            if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                            if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinHeight);
+                                FitTop(WindowManager.WinHeight - BottomBorder - WinHeight);
                             }
 
                             if (WindowManager.BorderTop > WinTop)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.BorderTop);
-                                if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                                FitTop(WindowManager.BorderTop);
+                                if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinTop);
+                                    FitHeight(WindowManager.WinHeight - BottomBorder - WinTop);
                                 }
                             }
                         }
@@ -98,29 +117,29 @@ public partial class Window : GenericWindow
                         {
                             if (WindowManager.WinWidth < WinLeft + WinWidth)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.WinWidth - WinWidth);
+                                FitLeft(WindowManager.WinWidth - WinWidth);
                             }
 
                             if (WinLeft < 0)
                             {
-                                SetWinLeftWithoutInvalidate(0);
+                                FitLeft(0);
                                 if (WindowManager.WinWidth < WinLeft + WinWidth)
                                 {
-                                    SetWinWidthWithoutInvalidate(WindowManager.WinWidth - WinLeft);
+                                    FitWidth(WindowManager.WinWidth - WinLeft);
                                 }
                             }
 
                             if (WindowManager.WinHeight < WinTop + WinHeight)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.WinHeight - WinHeight);
+                                FitTop(WindowManager.WinHeight - WinHeight);
                             }
 
                             if (WinTop < 0)
                             {
-                                SetWinTopWithoutInvalidate(0);
+                                FitTop(0);
                                 if (WindowManager.WinHeight < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WinTop);
+                                    FitHeight(WindowManager.WinHeight - WinTop);
                                 }
                             }
                         }
@@ -159,7 +178,7 @@ public partial class Window : GenericWindow
                         SetWinWidthWithoutInvalidate(MinWidth);
                     }
 
-                    if (MinHeight > 0 && MinHeight > WinHeight)
+                    if (MinHeight > 0 && MinHeight > ContentHeight)
                     {
                         SetWinHeightWithoutInvalidate(MinHeight);
                     }
@@ -180,29 +199,29 @@ public partial class Window : GenericWindow
                         {
                             if (WindowManager.WinWidth - WindowManager.BorderRight < WinLeft + WinWidth)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.WinWidth - WindowManager.BorderRight - WinWidth);
+                                FitLeft(WindowManager.WinWidth - WindowManager.BorderRight - WinWidth);
                             }
 
                             if (WindowManager.BorderLeft > WinLeft)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.BorderLeft);
+                                FitLeft(WindowManager.BorderLeft);
                                 if (WindowManager.WinWidth - WindowManager.BorderRight < WinLeft + WinWidth)
                                 {
-                                    SetWinWidthWithoutInvalidate(WindowManager.WinWidth - WindowManager.BorderRight - WinLeft);
+                                    FitWidth(WindowManager.WinWidth - WindowManager.BorderRight - WinLeft);
                                 }
                             }
 
-                            if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                            if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinHeight);
+                                FitTop(WindowManager.WinHeight - BottomBorder - WinHeight);
                             }
 
                             if (WindowManager.BorderTop > WinTop)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.BorderTop);
-                                if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                                FitTop(WindowManager.BorderTop);
+                                if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinTop);
+                                    FitHeight(WindowManager.WinHeight - BottomBorder - WinTop);
                                 }
                             }
                         }
@@ -210,29 +229,29 @@ public partial class Window : GenericWindow
                         {
                             if (WindowManager.WinWidth < WinLeft + WinWidth)
                             {
-                                SetWinLeftWithoutInvalidate(WindowManager.WinWidth - WinWidth);
+                                FitLeft(WindowManager.WinWidth - WinWidth);
                             }
 
                             if (WinLeft < 0)
                             {
-                                SetWinLeftWithoutInvalidate(0);
+                                FitLeft(0);
                                 if (WindowManager.WinWidth < WinLeft + WinWidth)
                                 {
-                                    SetWinWidthWithoutInvalidate(WindowManager.WinWidth - WinLeft);
+                                    FitWidth(WindowManager.WinWidth - WinLeft);
                                 }
                             }
 
                             if (WindowManager.WinHeight < WinTop + WinHeight)
                             {
-                                SetWinTopWithoutInvalidate(WindowManager.WinHeight - WinHeight);
+                                FitTop(WindowManager.WinHeight - WinHeight);
                             }
 
                             if (WinTop < 0)
                             {
-                                SetWinTopWithoutInvalidate(0);
+                                FitTop(0);
                                 if (WindowManager.WinHeight < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WinTop);
+                                    FitHeight(WindowManager.WinHeight - WinTop);
                                 }
                             }
                         }
@@ -283,7 +302,7 @@ public partial class Window : GenericWindow
             if (Alignment.AlignHeight == AlignHeight.Center)
             {
                 // The owner is the window manager.
-                SetWinTopWithoutInvalidate(((OwnerComponent!.WinHeight - WindowManager.BorderTop - WindowManager.BorderBottom) / 2) + WindowManager.BorderTop - (WinHeight / 2));
+                SetWinTopWithoutInvalidate(((OwnerComponent!.WinHeight - WindowManager.BorderTop - BottomBorder) / 2) + WindowManager.BorderTop - (WinHeight / 2));
             }
         }
     }
@@ -298,14 +317,14 @@ public partial class Window : GenericWindow
                 switch (WindowStyle)
                 {
                     case Style.Normal:
-                        SizedRectangle rectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
+                        SizedRectangle rectangle = new(WinLeft, WinTop, WinWidth, ContentHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: rectangle, ref lockedSurface);
                         LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
                         LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
                         LibraryImage rightEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 4);
-                        SizedRectangle interiorRectangle = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
+                        SizedRectangle interiorRectangle = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, ContentHeight - topEdge.Height - bottomEdge.Height);
                         ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: interiorRectangle, ref lockedSurface);
                         break;
                     case Style.Hollow:
@@ -345,6 +364,7 @@ public partial class Window : GenericWindow
         Dragging = 0;
         if (WindowManagerOrNull is not null && !WindowManager.Handled && Visible)
         {
+            (X, Y) = TouchAreas?.Press(this, X, Y) ?? (X, Y);
             if (X > WinLeft - 1 && X < WinLeft + WinWidth && Y > WinTop - 1 && Y < WinTop + WinHeight)
             {
                 SetPriority(Priority);
@@ -355,7 +375,7 @@ public partial class Window : GenericWindow
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
+                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput && !IsCut(child))
                 {
                     child.CheckMouseDown(button, shift, X, Y);
                 }
@@ -486,6 +506,7 @@ public partial class Window : GenericWindow
     public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
+        (x, y) = TouchAreas?.Release(x, y) ?? (x, y);
         if (Visible && Valid)
         {
             Dragging = 0;
@@ -494,7 +515,7 @@ public partial class Window : GenericWindow
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
+                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput && !IsCut(child))
                 {
                     child.CheckMouseUp(button, shift, x, y);
                 }
@@ -538,6 +559,7 @@ public partial class Window : GenericWindow
         OldCursor = Cursor;
         Cursor = WindowCursor;
         InResizeArea = true;
+        (x, y) = TouchAreas?.Move(x, y) ?? (x, y);
         if (Visible)
         {
             int i;
@@ -563,9 +585,9 @@ public partial class Window : GenericWindow
                             SetWinTopWithoutInvalidate(WindowManager.BorderTop);
                         }
 
-                        if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                        if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                         {
-                            SetWinTopWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinHeight);
+                            SetWinTopWithoutInvalidate(WindowManager.WinHeight - BottomBorder - WinHeight);
                         }
                     }
 
@@ -668,9 +690,9 @@ public partial class Window : GenericWindow
                             SetWinHeightWithoutInvalidate(y + DragY - WinTop);
                             if (WindowManagerOrNull is not null && UseManagerBorders)
                             {
-                                if (WindowManager.WinHeight - WindowManager.BorderBottom < WinTop + WinHeight)
+                                if (WindowManager.WinHeight - BottomBorder < WinTop + WinHeight)
                                 {
-                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - WindowManager.BorderBottom - WinTop);
+                                    SetWinHeightWithoutInvalidate(WindowManager.WinHeight - BottomBorder - WinTop);
                                 }
                             }
 
@@ -708,7 +730,7 @@ public partial class Window : GenericWindow
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput)
+                if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput && !IsCut(child))
                 {
                     child.CheckMouseMove(shift, x, y);
                 }

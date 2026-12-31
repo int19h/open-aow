@@ -8,5 +8,7 @@ public sealed partial class CityScreen
         MigrationRaceList?.WheelScrollBar = MigrationScrollBar;
 
         MigrationTurnsList?.WheelScrollBar = MigrationScrollBar;
+
+        PrepareSmallLayout();
     }
 }

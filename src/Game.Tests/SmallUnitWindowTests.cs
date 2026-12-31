@@ -1,0 +1,288 @@
+using System.Reflection;
+using Aow.Game.Magic.Abilities;
+using Aow.Game.UI.Controls;
+using Aow.Game.UI.Dialogs;
+using Aow.Game.UI.Windows;
+using Aow.Game.Units;
+using Aow.Game.World.Map;
+using Aow.Platform;
+
+namespace Aow.Game.Tests;
+
+/// <summary>Issue 778. The window of a unit, a hero and a leader on an image lower than 480 rows.</summary>
+public sealed class SmallUnitWindowTests
+{
+    private const int FirstItemId = 900_001;
+    private const int ItemCount = 13;
+    private const int FullWidth = 420;
+    private const int FullHeight = 417;
+    private const int SmallWidth = 680;
+    private static readonly string[] s_smallOnly = ["/DetailsPanel", "/Gnd6", "/Gnd7", "/Gnd8", "/Gnd9"];
+
+    [InstalledFact]
+    public void EveryTabFitsForAUnitAHeroAndALeader()
+        => WindowLayoutCheck.Boot(640, 480, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            (Troop unit, Hero hero, Hero leader) = Subjects(map);
+            _ = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            UnitWindow dialog = form.UI.UnitWindow;
+            HashSet<string> fullFaults = [];
+            (Troop Troop, string Name, bool HasItems)[] subjects = [(unit, "unit", false), (hero, "hero", true), (leader, "leader", true)];
+            foreach ((Troop troop, string name, bool hasItems) in subjects)
+            {
+                WindowLayoutCheck.Resize(form, 640, 480);
+                form.UI.General.SelectedUnit = troop;
+                dialog.ShowUnit();
+                CheckTabs(form, name: name, expectedTabs: hasItems ? ["Abilities", "Info", "Items"] : ["Abilities", "Info"], fullFaults: fullFaults);
+                string[] full = SortedLayout(dialog);
+                Assert.Equal((FullWidth, FullHeight), (dialog.MainWindow.WinWidth, dialog.MainWindow.WinHeight));
+                foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+                {
+                    WindowLayoutCheck.Resize(form, width, height);
+                    dialog.ShowUnit();
+                    string details = troop is Hero ? "Spheres" : "Description";
+                    CheckTabs(form, name: name, expectedTabs: hasItems ? ["Abilities", "Info", details, "Items"] : ["Abilities", "Info", details], fullFaults: fullFaults);
+                    Assert.Equal((SmallWidth, height), (dialog.MainWindow.WinWidth, dialog.MainWindow.WinHeight));
+                }
+
+                WindowLayoutCheck.Resize(form, 640, 480);
+                dialog.ShowUnit();
+                CheckTabs(form, name: name, expectedTabs: hasItems ? ["Abilities", "Info", "Items"] : ["Abilities", "Info"], fullFaults: fullFaults);
+                WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(dialog));
+                Assert.Equal(5, GroundSlots(dialog).Count(static slot => slot.Visible));
+                dialog.MainWindow.Visible = false;
+            }
+        });
+
+    [InstalledFact]
+    public void TheOpenTabStaysOpenWhenTheImageOrTheUnitChanges()
+        => WindowLayoutCheck.Boot(640, 480, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            (Troop unit, Hero hero, _) = Subjects(map);
+            _ = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            UnitWindow dialog = OpenItems(form, hero: hero);
+            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            // A window that was never on a small image has only the parts of the original.
+            Assert.Equal((5, 3), (GroundSlots(dialog).Length, dialog.UnitTabs.Panels.Count));
+            // ShowUnit comes before the window follows the new image.
+            WindowLayoutCheck.Resize(form, 734, 372);
+            _ = OpenItems(form, hero: hero);
+            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            Assert.Equal((9, 4), (GroundSlots(dialog).Count(static slot => slot.Visible && slot.Tag != -1), dialog.UnitTabs.Panels.Count));
+            Resize(form, 640, 480);
+            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            Assert.Equal(5, GroundSlots(dialog).Count(static slot => slot.Visible && slot.Tag != -1));
+            Resize(form, 734, 372);
+            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            // The game opens the items itself after an exchange.
+            dialog.SelectTab(UnitWindow.UnitTab.Abilities);
+            dialog.ShowUnit();
+            dialog.SelectTab(UnitWindow.UnitTab.Items);
+            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            // A unit has no items.
+            form.UI.General.SelectedUnit = unit;
+            dialog.ShowUnit();
+            Assert.Equal("Abilities", dialog.UnitTabs.Items[dialog.UnitTabs.Selected]);
+
+            dialog.SelectTab(UnitWindow.UnitTab.Details);
+            AssertOpen(form, page: (Panel)dialog.InfoTextPanel.OwnerComponent!, tab: "Description");
+            form.UI.General.SelectedUnit = hero;
+            dialog.ShowUnit();
+            AssertOpen(form, page: (Panel)dialog.InfoLeaderPanel.OwnerComponent!, tab: "Spheres");
+            Resize(form, 640, 480);
+            AssertOpen(form, page: (Panel)dialog.InfoLeaderPanel.OwnerComponent!, tab: "Info");
+            Assert.True(dialog.InfoLeaderPanel.Visible);
+        });
+
+    [InstalledFact]
+    public void AnItemMovesBetweenTheBodyTheBackpackAndTheGround()
+        => WindowLayoutCheck.Boot(734, 372, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            (_, Hero hero, _) = Subjects(map);
+            Item[] items = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            UnitWindow dialog = OpenItems(form, hero: hero);
+            CheckBox[] ground = GroundSlots(dialog);
+            Assert.Equal(9, ground.Count(static slot => slot.Visible));
+            Assert.Equal(items[..9].Select(static item => item.ItemId), ground.Select(static slot => slot.Tag));
+            Assert.Equal((false, true), (dialog.GroundPreviousButton.Visible, dialog.GroundNextButton.Visible));
+
+            // One tap moves a column. The end keeps a free slot.
+            SmallWindowTests.Tap(form, control: dialog.GroundNextButton);
+            Assert.Equal(items[3].ItemId, ground[0].Tag);
+            Assert.True(dialog.GroundPreviousButton.Visible);
+            SmallWindowTests.Tap(form, control: dialog.GroundNextButton);
+            Assert.Equal((items[6].ItemId, -1), (ground[0].Tag, ground[8].Tag));
+            Assert.False(dialog.GroundNextButton.Visible);
+
+            // Slot 7 is one that only a small image has. The first item is a helmet, and so is every sixth one.
+            Item helmet = items[12];
+            Assert.Equal((ItemType.Head, helmet.ItemId), (helmet.ItemType, ground[6].Tag));
+            Move(form, from: ground[6], to: dialog.HeadSlotCheckBox);
+            Assert.Same(hero.HeroItems, helmet.Owner);
+            Move(form, from: dialog.HeadSlotCheckBox, to: dialog.Backpack8CheckBox);
+            Assert.Same(hero.Inventory, helmet.Owner);
+            Assert.Equal(helmet.ItemId, dialog.Backpack8CheckBox.Tag);
+            Move(form, from: dialog.Backpack8CheckBox, to: dialog.Backpack3CheckBox);
+            Assert.Equal((helmet.ItemId, -1), (dialog.Backpack3CheckBox.Tag, dialog.Backpack8CheckBox.Tag));
+            Assert.Equal(items[0].ItemId, ground[0].Tag);
+            SmallWindowTests.Tap(form, control: dialog.GroundNextButton);
+            SmallWindowTests.Tap(form, control: dialog.GroundNextButton);
+            CheckBox free = ground.First(static slot => slot.Tag == -1);
+            Move(form, from: dialog.Backpack3CheckBox, to: free);
+            Assert.Equal(ItemCount, hero.GetItemsOnGround()!.Count);
+            Assert.Equal(-1, dialog.Backpack3CheckBox.Tag);
+        });
+
+    [InstalledFact]
+    public void AnItemInTheHandStaysThereWhenTheImageChanges()
+        => WindowLayoutCheck.Boot(734, 372, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            (_, Hero hero, _) = Subjects(map);
+            Item[] items = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            UnitWindow dialog = OpenItems(form, hero: hero);
+            CheckBox[] ground = GroundSlots(dialog);
+            SmallWindowTests.Tap(form, control: ground[7]);
+            Assert.Equal(items[7].ItemId, Held(dialog)!.Tag);
+
+            // A full image has five slots, and the item takes one of them.
+            Resize(form, 640, 480);
+            CheckBox held = Held(dialog)!;
+            Assert.Equal(items[7].ItemId, held.Tag);
+            Assert.Contains(held, collection: ground[..5]);
+            Assert.True(held.Checked);
+            Assert.Equal([held], ground.Where(static slot => slot.Checked));
+            Resize(form, 720, 360);
+            held = Held(dialog)!;
+            Assert.Equal((items[7].ItemId, true), (held.Tag, held.Checked));
+            SmallWindowTests.Tap(form, control: dialog.Backpack5CheckBox);
+            WaitForTheMove(form);
+            Assert.Equal((null, items[7].ItemId), (Held(dialog), dialog.Backpack5CheckBox.Tag));
+
+            // An item from the backpack stays in its slot.
+            SmallWindowTests.Tap(form, control: dialog.Backpack5CheckBox);
+            Resize(form, 640, 480);
+            Assert.Equal((dialog.Backpack5CheckBox, true), (Held(dialog), dialog.Backpack5CheckBox.Checked));
+        });
+
+    // A new size of the image closes the window. The end of a target selection opens it again like this.
+    private static void Resize(MainForm form, int width, int height)
+    {
+        WindowLayoutCheck.Resize(form, width, height);
+        Assert.False(form.UI.UnitWindow.MainWindow.Visible);
+        form.UI.UnitWindow.MainWindow.Visible = true;
+        TitleSceneSizeTests.Step(form);
+    }
+
+    private static void CheckTabs(MainForm form, string name, string[] expectedTabs, HashSet<string> fullFaults)
+    {
+        UnitWindow dialog = form.UI.UnitWindow;
+        TitleSceneSizeTests.Step(form);
+        Assert.Equal(expectedTabs, dialog.UnitTabs.Items);
+        for (int i = 0; i < expectedTabs.Length; i++)
+        {
+            TabPanel tabs = dialog.UnitTabs;
+            SmallWindowTests.Click(form, tabs.AbsoluteLeft + (tabs.WinWidth * ((2 * i) + 1) / (2 * expectedTabs.Length)), tabs.AbsoluteTop + (tabs.WinHeight / 2));
+            Assert.Equal(i, tabs.Selected);
+            Assert.Equal(1, tabs.Panels.Count(static page => page.Visible));
+            WindowLayoutCheck.Draw(form, pictureName: $"unit-window-{name}-{expectedTabs[i]}");
+            string[] faults = [.. WindowLayoutCheck.Faults(form, window: dialog.MainWindow)];
+            if (dialog.MainWindow.WinWidth == FullWidth)
+            {
+                fullFaults.UnionWith(faults.Select(NameOf));
+            }
+
+            string added = string.Join('\n', values: faults.Where(fault => !fullFaults.Contains(NameOf(fault))));
+            Assert.True(added.Length == 0, userMessage: added);
+        }
+
+        SmallWindowTests.Click(form, dialog.UnitTabs.AbsoluteLeft + 5, dialog.UnitTabs.AbsoluteTop + 5);
+        Assert.Equal(0, dialog.UnitTabs.Selected);
+
+        // The module, the window and the name. A panel can lie on another page.
+        static string NameOf(string fault) => fault[..fault.IndexOf(' ', comparisonType: StringComparison.Ordinal)].Split('/')[^1];
+    }
+
+    // A full image shows neither the page of the third tab nor the slots 6 to 9 of the ground.
+    private static string[] SortedLayout(UnitWindow dialog)
+        => [.. WindowLayoutCheck.Layout(dialog.MainWindow).Where(static line => !s_smallOnly.Any(name => line.Contains(name, comparisonType: StringComparison.Ordinal))).Order(comparer: StringComparer.Ordinal)];
+
+    private static void AssertOpen(MainForm form, Panel page, string tab)
+    {
+        TitleSceneSizeTests.Step(form);
+        TabPanel tabs = form.UI.UnitWindow.UnitTabs;
+        Assert.Equal(tab, tabs.Items[tabs.Selected]);
+        Assert.Equal([page], tabs.Panels.Where(static panel => panel.Visible));
+    }
+
+    internal static UnitWindow OpenItems(MainForm form, Hero hero)
+    {
+        UnitWindow dialog = form.UI.UnitWindow;
+        form.UI.General.SelectedUnit = hero;
+        dialog.ShowUnit();
+        dialog.SelectTab(UnitWindow.UnitTab.Items);
+        TitleSceneSizeTests.Step(form);
+        return dialog;
+    }
+
+    private static void Move(MainForm form, CheckBox from, CheckBox to)
+    {
+        SmallWindowTests.Tap(form, control: from);
+        Assert.Same(from, Held(form.UI.UnitWindow));
+        SmallWindowTests.Tap(form, control: to);
+        Assert.Null(Held(form.UI.UnitWindow));
+        WaitForTheMove(form);
+    }
+
+    // The event of a move goes through the token of the player.
+    private static void WaitForTheMove(MainForm form)
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            TitleSceneSizeTests.Step(form);
+        }
+    }
+
+    private static CheckBox? Held(UnitWindow dialog)
+        => (CheckBox?)typeof(UnitWindow).GetField("_selectedItem", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dialog);
+
+    private static CheckBox[] GroundSlots(UnitWindow dialog)
+        => [.. dialog.InventoryPanel.Children.OfType<CheckBox>().Where(static slot => slot.Name.StartsWith("Gnd", comparisonType: StringComparison.Ordinal)).OrderBy(static slot => slot.Name, comparer: StringComparer.Ordinal)];
+
+    // A unit, a hero and the leader of the player, in one army.
+    internal static (Troop Unit, Hero Hero, Hero Leader) Subjects(StrategicMap map)
+    {
+        Hero leader = map.Players[map.SeatedPlayer]!.Leader!;
+        Army army = (Army)leader.Owner!;
+        Troop? unit = Enumerable.Range(0, count: army.Units.Count).Select(index => army.Units[index]).FirstOrDefault(static troop => troop is not Hero);
+        Hero hero = Enumerable.Range(0, count: map.HeroControl.Count).Select(index => map.HeroControl[index]).First(static listed => listed is not Leader && listed.Owner is null);
+        Assert.True(army.AddUnit(hero));
+        Assert.NotNull(unit);
+        return (unit, hero, leader);
+    }
+
+    internal static Item[] PutItemsOnTheGround(StrategicMap map, Hero hero, int count)
+    {
+        ItemType[] types = [ItemType.Head, ItemType.Torso, ItemType.Attack, ItemType.Defense, ItemType.Ring, ItemType.Ring];
+        MapCoordinate location = hero.Location;
+        Item[] items = [.. Enumerable.Range(0, count: count).Select(index => new Item(null)
+        {
+            Holder = map.Engine,
+            ItemId = FirstItemId + index,
+            Name = $"Item {index}",
+            ItemType = types[index % types.Length],
+        })];
+        for (int i = 0; i < items.Length; i++)
+        {
+            Item item = items[i];
+            item.SetItemGraphicsIndex(i + 1);
+            map.ItemControl.RegisterItem(item);
+            Assert.True(item.PlaceOnMap(map, x: (sbyte)location.X, y: (sbyte)location.Y, level: (sbyte)location.MapLevel));
+        }
+
+        return items;
+    }
+}

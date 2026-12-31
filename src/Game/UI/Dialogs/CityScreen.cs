@@ -258,9 +258,9 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 string exit = UI.Engine.TranslateResourceString(LayerText.ExitText);
                 CityButton3.Text = exit;
                 QueueList.Selected = -1;
-                LeftPillar.Visible = true;
-                RightPillar.Visible = true;
-                MapView.WinHeight = InfoPanel.WinTop - MapView.WinTop;
+                LeftPillar.Visible = HasPillars;
+                RightPillar.Visible = HasPillars;
+                EndPictureAbove(InfoPanel);
                 break;
             case CityPage.Activity:
                 QueueList.Selected = -1;
@@ -274,7 +274,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 CityButton3.Text = done;
                 LeftPillar.Visible = false;
                 RightPillar.Visible = false;
-                MapView.WinHeight = ActivityPanel.WinTop - MapView.WinTop;
+                EndPictureAbove(ActivityPanel);
                 MigrationRaceList.CaptureInput = true;
                 MigrationTurnsList.CaptureInput = true;
                 MigrationRelationList.CaptureInput = true;
@@ -662,7 +662,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 int mapObjectHexY = mapObject.HexY;
                 (_viewX, _viewY) = HexGeometry.HexToPixel(mapObject.HexX, mapObjectHexY);
                 _viewX = _viewX + 16 - (MapView.WinWidth / 2);
-                _viewY = _viewY + 16 - (MapView.WinHeight / 2);
+                _viewY = _viewY + 16 - (FullPictureHeight / 2);
             }
             else
             {
@@ -1023,17 +1023,10 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             Rect r = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
             int width = r.Right - r.Left;
             int w = width;
-            int h = r.Bottom - r.Top;
             int maxPixelX = _preview.MaxPixelX;
             if (_viewX + w + 16 > maxPixelX)
             {
                 _viewX = _preview.MaxPixelX - w - 16;
-            }
-
-            int maxPixelY = _preview.MaxPixelY;
-            if (_viewY + h + 16 > maxPixelY)
-            {
-                _viewY = _preview.MaxPixelY - h - 16;
             }
 
             if (_viewX < 16)
@@ -1041,15 +1034,16 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 _viewX = 16;
             }
 
-            if (_viewY < 16)
+            int viewY = FirstPictureRow(_preview);
+            if (MissingRows == 0)
             {
-                _viewY = 16;
+                _viewY = viewY;
             }
 
             LockedSurface viewSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: r);
             _preview.SetExplorationEnabled(false);
             _preview.SetFogEnabled(false);
-            _ = _preview.SetViewPort(_viewX, _viewY, mapLevel: 0, width, r.Bottom - r.Top);
+            _ = _preview.SetViewPort(_viewX, viewY, mapLevel: 0, width, r.Bottom - r.Top);
             _preview.UpdateStaticScene();
             _preview.UpdateDynamicScene();
             _preview.DrawStaticScene(in viewSurfaceDescription);
@@ -1072,11 +1066,11 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Up:
-                _viewY -= 16;
+                ScrollPicture(-16);
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Down:
-                _viewY += 16;
+                ScrollPicture(16);
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Escape:

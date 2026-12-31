@@ -117,7 +117,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
-        UI.TaskBar.StructureButton.Visible = false;
+        UI.TaskBar.HasStructure = false;
     }
 
     // AoWInfoWin.pas:159

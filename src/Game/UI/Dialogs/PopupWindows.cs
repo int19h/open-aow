@@ -33,6 +33,7 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
                 UI.GamePlayDialog.Window.Visible = true;
                 break;
             case 3:
+                UI.General.ForgetSidePanelPlaces();
                 UI.General.ResetLayout();
                 break;
             case 4:
@@ -115,8 +116,9 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
         _ = strategicMap.Players[strategicMap.SeatedPlayer].Surrender();
     }
 
-    // AoWPWindows.pas:115
-    public const string AgeOfWondersUrl = "http://www.ageofwonders.com";
+    // The page of the project. The original opens http://www.ageofwonders.com (AoWPWindows.pas:115,
+    // deviations.md section 346).
+    public const string ProjectWebsiteUrl = "https://github.com/int19h/open-aow";
 
     // AoWPWindows.pas:107
     public void HelpMenuSelect(Menu sender)
@@ -132,7 +134,7 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
             case 2:
                 // The original switches to windowed mode first. The port runs borderless
                 // fullscreen, and the browser opens over it.
-                (RtlHost.Shell ?? throw new InvalidOperationException($"No shell service opens {AgeOfWondersUrl}")).OpenUrl(AgeOfWondersUrl);
+                (RtlHost.Shell ?? throw new InvalidOperationException($"No shell service opens {ProjectWebsiteUrl}")).OpenUrl(ProjectWebsiteUrl);
                 break;
             default:
                 break;

@@ -3596,3 +3596,181 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | product tests | `SidePanelWidth776Tests` checks each column and the rectangles at eight image sizes, and a click on the last column of the map |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
+
+## 346. The Help menu opens the page of the project (issue 777)
+
+**Original.** The third item of the Help menu, on the world map and in a battle, reads "www.ageofwonders.com" and opens `http://www.ageofwonders.com` (`AoWPWindows.pas` 115). That address leads to the page of a newer game now.
+
+**Port.** The item reads "Website" and opens `https://github.com/int19h/open-aow`. The address is `PopupWindows.ProjectWebsiteUrl`. The text is English in every language until issue 536 decides where the port keeps translations of its own texts. No rule of the game reads the item, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `HelpMenuWebsite777Tests` reads the item of both menus in English and in the four other languages and clicks it. `OfflineStubTests.HelpMenuShowsTheTwoHelpTopics` covers the handler |
+| forms | the original form keeps its text. The changed item is a row of the generator's list of changed texts, and the generator puts it into the layout |
+| oracle, scenarios, frames | unaffected. No compared frame shows a Help menu |
+| persistence | unaffected |
+
+## 347. Windows have a second layout on an image lower than 480 rows (issue 778)
+
+**Original.** The lowest image has 480 rows. Most windows (`UseManagerBorders`) keep the 48 rows of the bottom bar free (`TAOWWindow.SetSize`, `TGeneral.Manager.BorderBottom`), and a window that is too high loses rows for good.
+
+**Port.** `WindowManager.IsSmallImage` tells whether the image is lower than 480 rows. On such an image a modal window covers the bottom bar (`WindowManager.BottomBorderOf`), because it is above the bar and takes every press. The other windows keep the 48 rows free. A window or a panel can have a `SmallLayout`, which moves, shortens or hides its controls. The window makes these changes when the image becomes small and takes them back when it does not stay small, also while it is open. A window or a panel that a small image moves or shortens gets its place and its height back too. `General.IsTouch` tells whether the presses come from a finger. A page of the title window takes the height of the image in place of its 480 rows with `BaseWindow.TakeImageHeight`. A modal window with rows at its lower edge that show nothing (`Window.EmptyBottomRows`) keeps its height and hangs those rows off the image. A drop-down list opens above its field when it does not fit below and there is more room above. From 480 rows on nothing changes, so there is no emulation switch.
+
+| window | on an image lower than 480 rows |
+|---|---|
+| Game type (`MultiWindow`) | the page has the height of the image, and the pane with "Back to Title" lies directly below the upper pane |
+| Hero info, a hero joins | the window keeps its 376 rows, and its 34 empty rows hang off the image |
+| Open file, turn start, combat selection | the window covers the bottom bar, so it keeps its height. Open file loses 3 rows on an image of 360 |
+
+| layer | handling |
+|---|---|
+| product tests | `SmallLayoutTests` checks the rules with real windows at four sizes. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press. It also compares the controls before and after a small image: place, size, alignment, limits, text, pictures and whether they take a press. `SmallImageStateTests` opens the relations, the battle, the unit window, a city, event texts and the results with the longest names of the loaded data, with English and with German texts. `SmallWindowTests` checks the windows of the table and the lists. `SmallWindowSurveyTests` lays out every window and keeps the list of the controls that a small image still cuts off or covers |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
+
+## 348. The books fit on an image lower than 480 rows (issue 778)
+
+**Original.** The book of `TAoWBookWindow` is 599 columns wide and 465 rows high: 400 rows for the book and 65 rows for the bookmarks that hang down from it. A spell page shows four spells (`TSpellBook.UpdateSpellPages`), and the book remembers the page of each player (`FPlayerPages`). The gold and the mana slider of the transfer screen have 9 rows, and the arrows beside its slots have 13 columns.
+
+**Port.** On a small image (section 347) the window keeps the 400 rows of the book, or as many as the image has. It takes the first 11 rows from the top, where the pages do not start yet, and the rest from the lower edge. The page corners stay on the image. The bookmarks are at the sides, attached to the pages: `BookmarkPictures` turns the pictures of the game by a quarter. The check mark and the man stay upright on the turned ribbon. The bookmarks of the pages are on the left, the red X and the blue check mark on the right. The casting points move with the bookmark of the title page. A page of the spell book and of the research book shows three spells. The book remembers the first spell of the page and not its number, so the same spell is on the open page at every size. Nothing of this is in a save. A page turn copies 368 rows of the page without a color key. The squeezed book of a small image was shorter than that, so the turn put the mask color and remains of the old page on the image below the book, and they stayed there. Now the page ends above the lower edge of the book. An image of 360 rows moves the text of a campaign page up by 12 rows, so its 16 lines stay.
+
+For a finger, on an image of any size, the two sliders and the arrows of the transfer screen have a larger area (`TouchAreas`, 24 pixels on each side). The nearest control gets the press, and a control under the finger keeps its own. The look does not change, and the mouse has no such area. From 480 rows on nothing else changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `BookSmallLayoutTests` opens the four books at four sizes and at 640 by 350: the places, the bookmarks, the remembered page, the page turn in both directions and with a change of the size, the image after a turn against the same page opened directly, the way back to the full layout, and the areas for a finger. `BookPageTurnTests` turns the pages at the size of each device |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and they have no finger |
+| persistence | unaffected |
+
+## 349. The automatic battle and the relations fit an image lower than 480 rows (issue 778)
+
+**Original.** The window of the automatic battle and of a battle replay has 460 rows (`TFastCombatWindow`), the window of the relations has 432 (`TRelWindow`). Both need an image of 480 rows.
+
+**Port.** On an image lower than 480 rows (section 347) both windows have a second layout.
+
+- The battle has 372 rows, or the height of a lower image. It leaves out the dragons with the circle at the top, which repeats the two units that fight. The curls around the two shields stay. The parties, the walls, the texts and the buttons move up as one block.
+- The relations have 370 rows. The row of icons between the leaders and the races goes away. The same icon is a small badge on the portrait of each leader, and its text is the second line of the tool tip of the portrait. A gold frame marks the selected leader, which stays in its row. A selected race moves up by 10 rows as before. On an image lower than 370 rows the row of icons above the races gives the missing rows.
+
+From 480 rows on nothing changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallBattleWindowTests` watches battles of two, five and seven parties, with and without walls. `SmallRelationWindowTests` opens the relations of two, seven and twelve leaders and goes through an offer. Both press the buttons at four sizes and compare the full layout before and after |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
+
+## 350. The title, the player setup, the leader setup and the level-up window fit a small image, and a finger selects a value (issue 778)
+
+**Original.** The title scene (`TTitleScene.DrawScene`), the player setup and the leader setup have 480 rows, and the level-up window has 432. The values of a leader and of a hero change with arrows of a few pixels (`AttUpClick`, `AttDnClick`). In step 3 of the leader setup the six spheres stand in one ring, and a leader never has picks in two opposing spheres (`TLeader.CanAddSphere`).
+
+**Port.** These changes apply on an image lower than 480 rows (section 347):
+
+- Title: the scene still stands in the middle of the image. The spheres go up until their names are on the image, and a press there counts where they stand. The title starts at row 2. The intro stands between the title and the spheres.
+- Player setup: the page has the height of the image. The pane with the network players and the chat is hidden. The options end above the three buttons. The options that only a network game has (tactical combat, its "always view" and the preferred side) stand in one row below the sides, with white labels. A player who is not the host sees the first two in grey and cannot change them.
+- Leader setup: the page has the height of the image. The race of a campaign leader stands beside the name. Step 2 has three columns: the values, the abilities of the leader and the available abilities. It takes the room of the pane with the portrait. Step 3 has the spheres in two rows, with each opposing pair one above the other. The pairs come from `MagicSphere.Opposite`, which `Leader.CanAddSphere` uses too.
+- Level-up: the window covers the bottom bar, and its two lists are shorter.
+
+On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A tap on a value selects it with the colors of a list. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two texts are English in every language.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallSetupWindowTests` checks the places at four sizes, the return to the full layout, the presses, and each value from its lowest to its highest number with a finger. `SmallImageStateTests` opens the player setup of a network game as host and as guest and of an e-mail game, and the level-up window for a hero with no ability and with every ability |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more and their presses come from a mouse |
+| persistence | unaffected |
+
+## 351. The windows of the places and of a unit on an image lower than 480 rows (issue 778)
+
+**Original.** The screens of a city and of the other production places have 432 rows, and the unit window has 417. The unit window has the tabs Abilities, Info and Items. Info shows the type, the alignment and the race relation above the description of a unit or the spheres of a hero. Items shows the body between two columns of the backpack above one row of five items on the ground.
+
+**Port.** The windows use the small layout of section 347. From 480 rows on nothing changes, so there is no emulation switch.
+
+| window | on an image lower than 480 rows |
+|---|---|
+| City (`CityScreen`), shipyard, builders guild and node (`ProductionScreen`) | the picture of the place loses the rows that the image does not have, and the panels below it move up. The two pillars are hidden. The picture of a city shows a part 66 rows lower than its new middle, so the town and its wall stay in it. Only the drawing adds these rows, and it leaves the scroll position alone. A picture that the player scrolls to its upper or lower edge is at that edge on an image of any size. The other places have no such rows |
+| Unit (`UnitWindow`) | the window is 680 columns wide, or as wide as the image, and as high as the image. The player cannot drag it |
+| Unit, tabs | a fourth tab before Items shows the description of a unit ("Description") or the spheres of a hero ("Spheres"). Info keeps the three facts side by side. The open tab stays open when the unit or the image changes. A tab that the new case does not have gives way to Info (the fourth tab) or to Abilities (Items) |
+| Unit, items | the backpack is a block of three columns at the left of the body, and the ground a block of nine slots at the right. The items on the ground fill the columns from top to bottom. One press of an arrow moves the block by one column of three items, and the last page keeps a free slot. The slots 6 to 9 (`Gnd6` to `Gnd9`) and the page of the fourth tab exist only in the port. The window gets them on the first small image, so the loaded window equals the original form |
+
+The two new texts are English in every language until issue 536 decides where the port keeps translations of its own texts. A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallPlaceScreenTests` checks every page of a city and of each kind of place at four sizes, the scroll position, and both edges of the picture from a small image to a full one and back. `SmallUnitWindowTests` checks every tab for a unit, a hero and a leader at four sizes, the open tab, the moves of an item between body, backpack and ground, and an item in the hand while the image changes |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
+
+## 352. The pages of a campaign and the end of a game on a low image, and the campaign map for a finger (issue 778)
+
+**Original.** The pages have 480 rows. On the campaign map (`AoWWorldMap.pas`) the description of a destination shows while the pointer is on the marker, and one click goes there.
+
+**Port.** On an image lower than 480 rows (section 347) each page has the height of the image.
+
+| page | on an image lower than 480 rows |
+|---|---|
+| Choice of the faction | the name, the text and the buttons move up. The two halves go up to 36 columns to the outside, as far as the image has room beside the picture |
+| Campaign intro | the picture stays bound to the lower edge, so the text scrolls over the same part of it |
+| Campaign map | the upper rows of the map are above the image, 56 at most. The map, the places and the pawns follow one number (`WorldMap.ImageCut`). The buttons stand in one row, the portraits are smaller, and the description takes the place of "Select a Destination" |
+| Defeat, victory | the picture goes up together with the text. The victory goes up only as far as its text needs, so that the portrait stays above the rider |
+| Results | the portraits and the button stay at the lower edge |
+
+When the presses come from a finger (`General.IsTouch`), the campaign map works in two steps on an image of any size. The first tap on a place shows its description and puts a red ring on it, and the second tap goes there. A tap on another place marks that one, and a tap beside the places removes the mark. A tap on the pawn of the other faction shows its description where no place lies under it. A place that lies partly under that pawn gets the tap. A place that lies partly under the pawn of the player gets the tap. The description stands at the top, where the hand does not cover it. The mouse works as in the original on every image. Nothing else changes from 480 rows on, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallCampaignPagesTests` checks each page at three low sizes and at 640 by 480, a tap on all 84 places of both campaigns, a place under the pawn of the other faction, and the two steps of a finger at five sizes |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their presses come from a mouse |
+| persistence | unaffected |
+
+## 353. The side panels are a stack of title bars on an image lower than 480 rows (issue 778)
+
+**Original.** World Map, Party or Structure, and Events are floating panels at the right of the map, and Battle Map and Unit are the ones of a battle. Each has at least 216 rows on the map, and 170 and 262 in a battle. The player moves them, changes their size, minimizes them and closes them. Buttons in the bottom bar bring them back. Two panels need 432 rows, so on a lower image they cover each other.
+
+**Port.** On a small image (section 347) the panels are a `SidePanelStack`. Their title bars are always visible at the right edge, 17 rows each. One panel is open at its place in the stack and fills the height that is left. A press on a title bar opens its panel. A panel without content has no title bar. The Target Selector takes the place of Party or Structure while the player aims. The column keeps the width of section 345, so the map ends where the stack starts and centers beside it.
+
+| event | open panel |
+|---|---|
+| a new game, a loaded one or a new battle | the first one, World Map or Battle Map. When something is selected already, Party, Structure or Unit |
+| the image becomes small | the first of these that has content: Target Selector while the player aims, then Party, Structure or Unit, then the first panel from the top that is visible on the full image |
+| a selection on the map | Party or Structure |
+| a selection in a battle | Unit |
+| the player starts to aim | Target Selector |
+| the aiming ends | the panel that was open when it started. When the image became small during the aiming, the one that opens without it |
+| the selection ends while its panel is open | the panel that was open before it. When the image became small during the selection, the one that opens without it |
+| the selected party, structure or unit changes, or a new day starts | no change |
+| the map comes back after a battle or a story | no change. The start of a battle ends the selection |
+
+The buttons to minimize and close a panel are gone, and the help and center buttons stay. The buttons of the bottom bar that only show and hide a panel are gone too, and the others move together. A closed panel is a window with `Window.CutRows`: only its title bar is there, and its controls keep the places of the open panel. The two small maps keep the proportions that they have on an image of 480 rows (`ScannerField`). They are in the middle of their panel, and paper fills the rows above and below. A place, a size and a minimized or closed state from a full image comes back with the next full image. While the image is small the registry keeps the places of the full image and never one of the stack. From 480 rows on nothing changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SidePanelStackTests` checks the places, the presses on each title bar and in each open panel, the rules of the table, the way to a full image and back during a selection, an aiming and a battle, the registry, and the presses on the small maps, on full images and at three small sizes. `SidePanelWidth776Tests` looks for each panel in the row of its title bar |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
+
+## 354. Disjunction and the sound settings fit an image lower than 480 rows, and small sliders and arrows take a finger (issue 778)
+
+**Original.** The window of Disjunction has 430 rows and the sound settings have 400. A slider or an arrow takes a press only inside its edges. Some of them are 9 to 14 pixels high.
+
+**Port.** Both windows use the small layout of section 347. From 480 rows on they do not change, so there is no emulation switch.
+
+| window | on an image lower than 480 rows |
+|---|---|
+| Disjunction (`DisjunctionDialog`) | the window is as high as the image. The missing rows go from the map, which still centers the place, and then from the list. The list shows 7 enchantments at 393 rows and 6 at 372 and 360 |
+| Sound settings (`SoundDialog`) | the window is as high as the image. The two lists of songs lose the missing rows, and the free rows below the sound options go |
+
+For a finger, on an image of any size, the small sliders and arrows of these windows have the larger area of section 348. The mouse has no such area. The nearest control gets the press, and a control under the finger keeps its own.
+
+| window | controls |
+|---|---|
+| Disjunction, sound settings, power distribution (`PowerDialog`) | the sliders |
+| Relations (`RelationWindow`), automatic battle (`FastBattleWindow`) | the sliders of an offer, the sliders of the position and the speed |
+| Unit (`UnitWindow`) | the arrows of the units and of the items on the ground |
+| Found items (`ItemsFoundDialog`), Cosmagic Surgery (`CosmagicSurgeryDialog`) | the arrows of the items and of the faces |
+
+A scroll bar has no such area, because a finger that moves over the list or the text beside it scrolls too.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallDisjunctionWindowTests` and `SmallSoundWindowTests` check the places, the presses and the scroll position at four sizes. `WindowTouchAreaTests` presses beside each slider and arrow with the mouse and with a finger, on a full and on a small image |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their pointer is a mouse |
+| persistence | unaffected |

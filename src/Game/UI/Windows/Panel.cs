@@ -20,6 +20,12 @@ public sealed partial class Panel : BaseWindow
     [AllowNull]
     private BaseWindow _window;
 
+    /// <summary>
+    /// The part that the texture of a panel without a frame fills, relative to the panel. Without a value it is the
+    /// whole panel. A panel that is lower than its picture shows another part of the picture with it (issue 778).
+    /// </summary>
+    public SizedRectangle? TextureArea { get; set; }
+
     // AoWPanel.pas:63
     public Panel(Component? owner) : base(owner) => CaptureInput = true;
 
@@ -64,29 +70,29 @@ public sealed partial class Panel : BaseWindow
 
                 if (_window.WinWidth < WinLeft + WinWidth)
                 {
-                    SetWinLeftWithoutInvalidate(_window.WinWidth - WinWidth);
+                    FitLeft(_window.WinWidth - WinWidth);
                 }
 
                 if (WinLeft < 0)
                 {
-                    SetWinLeftWithoutInvalidate(0);
+                    FitLeft(0);
                     if (_window.WinWidth < WinLeft + WinWidth)
                     {
-                        SetWinWidthWithoutInvalidate(_window.WinWidth - WinLeft);
+                        FitWidth(_window.WinWidth - WinLeft);
                     }
                 }
 
-                if (_window.WinHeight < WinTop + WinHeight)
+                if (_window.ContentHeight < WinTop + WinHeight)
                 {
-                    SetWinTopWithoutInvalidate(_window.WinHeight - WinHeight);
+                    FitTop(_window.ContentHeight - WinHeight);
                 }
 
                 if (WinTop < 0)
                 {
-                    SetWinTopWithoutInvalidate(0);
-                    if (_window.WinHeight < WinTop + WinHeight)
+                    FitTop(0);
+                    if (_window.ContentHeight < WinTop + WinHeight)
                     {
-                        SetWinHeightWithoutInvalidate(_window.WinHeight - WinTop);
+                        FitHeight(_window.ContentHeight - WinTop);
                     }
                 }
 
@@ -95,29 +101,29 @@ public sealed partial class Panel : BaseWindow
             case Style.Blank:
                 if (_window.WinWidth < WinLeft + WinWidth)
                 {
-                    SetWinLeftWithoutInvalidate(_window.WinWidth - WinWidth);
+                    FitLeft(_window.WinWidth - WinWidth);
                 }
 
                 if (WinLeft < 0)
                 {
-                    SetWinLeftWithoutInvalidate(0);
+                    FitLeft(0);
                     if (_window.WinWidth < WinLeft + WinWidth)
                     {
-                        SetWinWidthWithoutInvalidate(_window.WinWidth - WinLeft);
+                        FitWidth(_window.WinWidth - WinLeft);
                     }
                 }
 
-                if (_window.WinHeight < WinTop + WinHeight)
+                if (_window.ContentHeight < WinTop + WinHeight)
                 {
-                    SetWinTopWithoutInvalidate(_window.WinHeight - WinHeight);
+                    FitTop(_window.ContentHeight - WinHeight);
                 }
 
                 if (WinTop < 0)
                 {
-                    SetWinTopWithoutInvalidate(0);
-                    if (_window.WinHeight < WinTop + WinHeight)
+                    FitTop(0);
+                    if (_window.ContentHeight < WinTop + WinHeight)
                     {
-                        SetWinHeightWithoutInvalidate(_window.WinHeight - WinTop);
+                        FitHeight(_window.ContentHeight - WinTop);
                     }
                 }
 
@@ -165,6 +171,7 @@ public sealed partial class Panel : BaseWindow
 
             if (Valid)
             {
+                bool switched = FollowImage(_window.WindowManagerOrNull);
                 if (!Sized)
                 {
                     SetSize();
@@ -188,6 +195,10 @@ public sealed partial class Panel : BaseWindow
 
                 BlitCount = 0;
                 DrawCount = 0;
+                if (switched)
+                {
+                    RaiseLayoutSwitched();
+                }
             }
         }
         catch (Exception error)
@@ -394,7 +405,8 @@ public sealed partial class Panel : BaseWindow
                         ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
                         break;
                     case Style.Borderless:
-                        SizedRectangle borderlessRectangle = new(absoluteLeft, absoluteTop, WinWidth, WinHeight);
+                        SizedRectangle texture = TextureArea ?? new SizedRectangle(0, 0, WinWidth, WinHeight);
+                        SizedRectangle borderlessRectangle = new(absoluteLeft + texture.Left, absoluteTop + texture.Top, texture.Width, texture.Height);
                         ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: borderlessRectangle, ref lockedSurface);
                         break;
                     case Style.Blank:

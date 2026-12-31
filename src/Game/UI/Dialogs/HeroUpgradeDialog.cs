@@ -50,6 +50,9 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     public Label LevelLabel { get; private set; } = null!;
     public Label SkillPointsLabel { get; private set; } = null!;
 
+    // Loaded sets it.
+    private PointSelection _points = null!;
+
     private ExecuteDoneEvent? _close;
 
     // The log that the open window shows. ShowHeroUpgrade sets it and the hide clears it.
@@ -69,7 +72,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
 
     // The copy that the open window edits. ShowHeroUpgrade sets it and the hide clears it.
     [AllowNull]
-    private Hero EditedHero { get; set; }
+    internal Hero EditedHero { get; set; }
 
     private Hero? EditedHeroOrNull => EditedHero;
 
@@ -220,6 +223,10 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         GamePack gamePack = UI.Engine.GamePack;
         return gamePack.AbilityControl[abilityId].CanExpand(EditedHero) && gamePack.AbilityControl[abilityId].ExpandCost(EditedHero) <= EditedHero.GetSkillPoints();
     }
+
+    // The hero keeps every ability from before the level-up.
+    private bool CanRemoveAbility(AbilityId abilityId)
+        => !Hero.GetInherentAbility(abilityId) || Hero.GetInherentAbilityLevel(abilityId) != EditedHero.GetInherentAbilityLevel(abilityId);
 
     // AoWHeroUpgradeDlg.pas:302
     public void CloseClick()
@@ -389,6 +396,11 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:445
     public void AddAbilityBtnClick()
     {
+        if (_points.Raise())
+        {
+            return;
+        }
+
         UI.General.PlayButtonSound(ButtonSound.Click);
         ListBox list = AvailableAbilitiesList;
         int index = list.Selected;
@@ -407,18 +419,20 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:465
     public void RemoveBtnClick()
     {
+        if (_points.Lower())
+        {
+            return;
+        }
+
         UI.General.PlayButtonSound(ButtonSound.Click);
         ListBox list = SelectedAbilitiesList;
         int index = list.Selected;
         if (index != -1)
         {
             int abilityId = ObjectToInt(list.Items.Objects[index]);
-            if (Hero.GetInherentAbility(AbilityId.FromInt32(abilityId)))
+            if (!CanRemoveAbility(AbilityId.FromInt32(abilityId)))
             {
-                if (Hero.GetInherentAbilityLevel(AbilityId.FromInt32(abilityId)) == EditedHero.GetInherentAbilityLevel(AbilityId.FromInt32(abilityId)))
-                {
-                    return;
-                }
+                return;
             }
 
             _ = EditedHero.RemoveAbility(AbilityId.FromInt32(abilityId));

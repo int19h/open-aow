@@ -563,7 +563,8 @@ comes from `SDL_GetWindowBordersSize`. Where the platform cannot answer it at st
 decorate a window late), the frame is unknown, not zero: the host subtracts an allowance of 64
 points at the top and 16 points at each other edge, and the log line names which path the run took.
 The window is created hidden, takes its size at the scale, and is centered with its frame in the
-usable area of the display the scale was fitted to. The playable host sets full screen while the
+usable area of the display the scale was fitted to. Only the answer that the compositor owns the
+place is accepted, and every other refusal is an error. The playable host sets full screen while the
 window is still hidden, runs `FormCreate` and `FormShow`, shows the window with `Reveal`, and only
 then presents the first frame. SDL drops a present made while a window is hidden. The first
 visible frame is the cleared back surface at the title size, drawn at the whole-number scale with
