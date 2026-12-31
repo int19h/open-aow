@@ -1,4 +1,4 @@
-# Aow
+# OpenAoW
 
 The game starts the 77 layout modules in AoW.dpr order, creates MainForm (Delphi TMainForm), loads
 RELEASE.HSS and draws the title scene through General.Manager and SdlDisplayController (Delphi TSdlDC). The title

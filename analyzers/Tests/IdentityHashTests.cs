@@ -417,4 +417,47 @@ public sealed class IdentityHashTests
         Assert.Contains(diagnostics, diagnostic => diagnostic.Descriptor == IdentityHashAnalyzer.StaleRule && diagnostic.GetMessage().Contains("F:Sample._byName,System.Type,gone", comparisonType: StringComparison.Ordinal));
         Assert.Contains(diagnostics, diagnostic => diagnostic.Descriptor == IdentityHashAnalyzer.MalformedRule);
     }
+
+    [Fact]
+    public async Task ProgramAssemblyReportsAnIdentityHashTable()
+    {
+        ImmutableArray<Diagnostic> diagnostics = await Harness.DiagnosticsAsync(
+            Types + """
+                public static class ProgramHost
+                {
+                    public static object Make() => new Dictionary<Troop, int>();
+                }
+                """,
+            analyzer: new IdentityHashAnalyzer(),
+            allowListFile: IdentityHashRules.AllowListFileName,
+            assemblyName: "OpenAoW");
+        Assert.Equal(["Troop"], Keys(diagnostics));
+    }
+
+    [Fact]
+    public async Task ACallIntoTheProgramAssemblyIsNotAnExternalTable()
+    {
+        MetadataReference program = Harness.CompileLibrary(
+            "OpenAoW",
+            source: """
+            using System.Collections.Generic;
+            public class Troop;
+            public static class ProgramHost
+            {
+                public static Dictionary<Troop, int> Make() => new();
+            }
+            """);
+        ImmutableArray<Diagnostic> diagnostics = await Harness.DiagnosticsAsync(
+            """
+            public static class Sample
+            {
+                public static object Read() => ProgramHost.Make();
+            }
+            """,
+            analyzer: new IdentityHashAnalyzer(),
+            allowListFile: IdentityHashRules.AllowListFileName,
+            assemblyName: "Aow.Game",
+            references: [program]);
+        Assert.Empty(Keys(diagnostics));
+    }
 }

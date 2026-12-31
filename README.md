@@ -164,7 +164,7 @@ Publish the game, then run that build:
 
 ```sh
 dotnet publish src/Aow -c Release
-dotnet artifacts/publish/Aow/release/Aow.dll --game-root <install directory>
+dotnet artifacts/publish/Aow/release/OpenAoW.dll --game-root <install directory>
 ```
 
 ```sh
@@ -373,7 +373,7 @@ dotnet publish src/Aow -c Release -r osx-x64
 `OpenAoW.app/Contents/MacOS` holds the published game.
 `OpenAoW.app/Contents/Resources/OpenAoW.icns` is the icon, built from the PNGs.
 `OpenAoW.app/Contents/Info.plist` sets `CFBundleName` to OpenAoW, `CFBundleIdentifier` to
-`io.github.int19h.OpenAoW`, the version, the executable `Aow`, the icon file and
+`io.github.int19h.OpenAoW`, the version, the executable `OpenAoW`, the icon file and
 `LSMinimumSystemVersion` 15.0. `NSHighResolutionCapable` is true.
 A publish on macOS signs the bundle with an ad-hoc signature as its last step.
 A bundle built on Windows or Linux has no signature. On the Mac, before the first launch, run
@@ -398,13 +398,13 @@ when it is not. A path with a space or an ampersand stays one argument.
 ```sh
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
 install -d "$data/applications" "$data/icons"
-exec_path="$(pwd)/Aow"
+exec_path="$(pwd)/OpenAoW"
 escaped=$(printf '%s' "$exec_path" | sed 's/[\\"$`]/\\&/g')
 dest="$data/applications/io.github.int19h.OpenAoW.desktop"
 : > "$dest"
 while IFS= read -r line
 do
-  if [ "$line" = "Exec=Aow" ]
+  if [ "$line" = "Exec=OpenAoW" ]
   then
     printf 'Exec="%s"\n' "$escaped" >> "$dest"
   else
@@ -418,6 +418,6 @@ then
 fi
 ```
 
-`Exec` then points at the `Aow` binary in that directory. After a move of the directory, run the
+`Exec` then points at the `OpenAoW` binary in that directory. After a move of the directory, run the
 commands again from the new place. X11 also reads the window icon SDL sets at run time. Wayland
 reads the icon from the installed desktop entry.

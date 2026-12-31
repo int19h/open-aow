@@ -302,7 +302,8 @@ public static class IdentityHashRules
     private static bool IsProduct(IMethodSymbol method)
     {
         string? name = method.ContainingAssembly?.Name;
-        return method.DeclaringSyntaxReferences.Length > 0 || name == "Aow" || (name?.StartsWith("Aow.", comparisonType: StringComparison.Ordinal) ?? false);
+        // The program assembly is OpenAoW. A referenced assembly with the Aow prefix and a dot is product too.
+        return method.DeclaringSyntaxReferences.Length > 0 || name == "OpenAoW" || (name?.StartsWith("Aow.", comparisonType: StringComparison.Ordinal) ?? false);
     }
 
     /// <summary>
