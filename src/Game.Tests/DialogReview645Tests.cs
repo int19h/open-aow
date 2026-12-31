@@ -178,7 +178,7 @@ public sealed class DialogReview645Tests
             player.MagicControl.Spells.Add(SpellId.Flood);
             player.MagicControl.Spells.Add(SpellId.Flood);
             PlayerSpellPages pages = BookPages(book);
-            pages.Remember(PlayerIdExtensions.ToOriginal(scope.Map.SeatedPlayer), spellType: SpellType.Global, page: 1);
+            pages.Remember(PlayerIdExtensions.ToOriginal(scope.Map.SeatedPlayer), spellType: SpellType.Global, firstSpell: 8);
 
             book.ShowCasting(activation);
 

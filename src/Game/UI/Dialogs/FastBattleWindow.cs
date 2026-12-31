@@ -161,7 +161,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             return firstHasWall ^ secondHasWall;
         }
 
-        originY -= 19;
+        originY -= 19 + _hiddenRowCount;
         int image = _viewer.Combat.CombatData.WallType == (int)WallType.Stone ? StoneWallPictureBase : WoodWallPictureBase;
 
         if (_viewer.Combat.CombatData.WallBreached)
@@ -263,7 +263,11 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             DrawWalls(originX, originY + 20, surface);
         }
 
-        _viewer.ShowFightingObjects(_animationFrame, originX + 234, originY + 15, surface);
+        if (ShowsCircle)
+        {
+            _viewer.ShowFightingObjects(_animationFrame, originX + 234, originY + 15, surface);
+        }
+
         if (_phase is Phase.GlowOut or Phase.Result)
         {
             for (int partyIndex = 0; partyIndex <= LastPartyIndex; partyIndex++)
@@ -399,7 +403,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                 }
 
                 Rect clipRectangle = lockedSurface.ClipRectangle;
-                clipRectangle.Top = MainWindow.WinTop + 24;
+                clipRectangle.Top = MainWindow.WinTop + (ShowsCircle ? FirstFightRow : 0);
                 lockedSurface.ClipRectangle = clipRectangle;
                 DrawCombat(MainWindow.WinLeft + 10, MainWindow.WinTop + 10, surface: in lockedSurface);
                 _ = surface.Unlock();
@@ -435,7 +439,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                         }
                     }
 
-                    if (!GlowImage.Visible)
+                    if (!GlowImage.Visible && ShowsCircle)
                     {
                         GlowImage.Visible = true;
                     }
@@ -452,7 +456,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                         GlowImage.CurrentImage = GlowPictureBase + GlowFrameLast;
                     }
 
-                    if (!GlowImage.Visible)
+                    if (!GlowImage.Visible && ShowsCircle)
                     {
                         GlowImage.Visible = true;
                     }
@@ -480,7 +484,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                         }
                     }
 
-                    if (!GlowImage.Visible)
+                    if (!GlowImage.Visible && ShowsCircle)
                     {
                         GlowImage.Visible = true;
                     }

@@ -277,7 +277,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         {
             CheckBox check = SlotCheckBoxes[i];
             check.Checked = false;
-            check.Alignment.TopOffset = 185;
+            check.Alignment.TopOffset = RaceRowTop;
         }
     }
 
@@ -379,7 +379,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         if (SelectedIndex != -1)
         {
             CheckBox check = SlotCheckBoxes[SelectedIndex];
-            check.Alignment.TopOffset = 20;
+            check.Alignment.TopOffset = SelectedLeaderTop;
             check.Checked = true;
             if (UI.Engine.StrategicMap.SeatedPlayer == player)
             {
@@ -392,7 +392,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             Image image = SlotImages[playerSlot];
             if (playerSlot < Players.Count)
             {
-                image.Visible = true;
+                image.Visible = !_isSmall;
                 image.CurrentImage = Players[playerSlot] == player ? PlayerSlotCrossing : playerSlot > Races.Count ? 0 : PlayerRelationDisc;
             }
             else
@@ -456,6 +456,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                     break;
             }
         }
+
+        ShowSmallToolTips();
     }
 
     // AoWRelations.pas:427
@@ -502,7 +504,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         int index = Races.IndexOf(race);
         // A missing race yields -1, and check 11 is P12CB, the old slot 35.
         CheckBox check = SlotCheckBoxes[index + RowSlotCount];
-        check.Alignment.TopOffset = 175;
+        check.Alignment.TopOffset = RaceRowTop - SelectionRowCount;
         check.Checked = true;
         SelectedIndex = RaceSlotBase + index;
         for (int playerSlot = 0; playerSlot < RowSlotCount; playerSlot++)
@@ -536,6 +538,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             image.CurrentImage = RaceSlotCrossing;
             image.ToolTipText.Clear();
         }
+
+        ShowSmallToolTips();
     }
 
     // AoWRelations.pas:490
@@ -714,36 +718,38 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     // AoWRelations.pas:689
     public void P1IDraw(Image sender, LockedSurface surface, int slot)
     {
-        Image component = sender;
-        if (Players.Count > slot && slot != SelectedIndex)
+        if (LeaderStatusIcon(slot) is { } icon)
         {
-            PlayerId player = Players[slot];
-            if (SelectedPlayer is not null)
-            {
-                StrategicMap strategicMap = UI.Engine.StrategicMap;
-                if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null)
-                {
-                    if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(player) is not null)
-                    {
-                        if (strategicMap.Players[SelectedPlayer].GetFirstDaySeen(player) is not null)
-                        {
-                            DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: player);
-                            int image = relation != DiplomaticRelation.Unknown ? (int)relation + DiplomaticRelationIconBase : UnknownRelationIcon;
-                            ImageDraw.Required(UI.Graphics.RelationWindow, index: image).Show(component.WinLeft, component.WinTop + 8, lockedSurface: surface);
-                        }
-                    }
-                }
-            }
-            else
-            {
-                StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-                if (engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].GetFirstDaySeen(player) is not null)
-                {
-                    Status playerRelation = engineStrategicMap.Races.GetRace(SelectedRace).GetPlayerRelation(player);
-                    ImageDraw.Required(UI.Graphics.RelationWindow, index: (int)playerRelation + UIGraphics.RelationIconBase).ShowClipped(component.WinLeft, component.WinTop + 8, lockedSurface: surface);
-                }
-            }
+            ImageDraw.Required(UI.Graphics.RelationWindow, index: icon).ShowClipped(sender.WinLeft, sender.WinTop + 8, lockedSurface: surface);
         }
+    }
+
+    // What the selected leader or the selected race has with the leader of this slot, and null when the player does
+    // not know it.
+    private int? LeaderStatusIcon(int slot)
+    {
+        if (slot >= Players.Count || slot == SelectedIndex)
+        {
+            return null;
+        }
+
+        PlayerId player = Players[slot];
+        StrategicMap strategicMap = UI.Engine.StrategicMap;
+        Player seatedPlayer = strategicMap.Players[strategicMap.SeatedPlayer];
+        if (SelectedPlayer is null)
+        {
+            return seatedPlayer.GetFirstDaySeen(player) is not null
+                ? (int)strategicMap.Races.GetRace(SelectedRace).GetPlayerRelation(player) + UIGraphics.RelationIconBase
+                : null;
+        }
+
+        if (seatedPlayer.GetFirstDaySeen(SelectedPlayer) is null || seatedPlayer.GetFirstDaySeen(player) is null || strategicMap.Players[SelectedPlayer].GetFirstDaySeen(player) is null)
+        {
+            return null;
+        }
+
+        DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: player);
+        return relation != DiplomaticRelation.Unknown ? (int)relation + DiplomaticRelationIconBase : UnknownRelationIcon;
     }
 
     // AoWRelations.pas:715
