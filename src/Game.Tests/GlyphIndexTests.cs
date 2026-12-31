@@ -7,8 +7,11 @@ namespace Aow.Game.Tests;
 
 public sealed class GlyphIndexTests
 {
-    // strings.md section 4: for every byte b, TextWidth and the glyph ShowText draws for the one-char
-    // string of b equal glyph b, for every installed font.
+    // strings.md section 4, and the plain form of a missing typographic byte (deviations.md 343).
+    // A byte the font holds is that glyph. While GateSwitches.EmulateOriginalBugs is off, a missing
+    // 145 or 146 is the apostrophe, 147 or 148 the quote, 150 or 151 the hyphen, and 133 is three
+    // periods, when the font holds that plain glyph. With the switch on, and for every other missing
+    // byte, the draw is a 5 pixel gap.
     [InstalledFact(
         "Int/Fonts/Age10.ILB",
         "Int/Fonts/Age10b.ILB",
@@ -23,7 +26,7 @@ public sealed class GlyphIndexTests
         "Int/Fonts/Age16s.ILB",
         "Int/Fonts/Age8.ILB",
         "Int/Fonts/Age8s.ILB")]
-    public void EveryByteDrawsAndMeasuresItsOwnGlyphInEveryInstalledFont()
+    public void EveryByteDrawsAndMeasuresTheGlyphTheFontUses()
     {
         string[] files = NamedFontFiles();
         string previousBase = ImageLibraries.BaseImageLibraryPath;
@@ -62,7 +65,7 @@ public sealed class GlyphIndexTests
     // The body reads the files named on the gate. An extra font in the folder is not part of the test.
     private static string[] NamedFontFiles()
     {
-        MethodInfo method = typeof(GlyphIndexTests).GetMethod(nameof(EveryByteDrawsAndMeasuresItsOwnGlyphInEveryInstalledFont))
+        MethodInfo method = typeof(GlyphIndexTests).GetMethod(nameof(EveryByteDrawsAndMeasuresTheGlyphTheFontUses))
             ?? throw new InvalidOperationException("The glyph test method is missing.");
         InstalledFactAttribute fact = method.GetCustomAttribute<InstalledFactAttribute>()
             ?? throw new InvalidOperationException("The glyph test names its fonts on InstalledFact.");
@@ -93,16 +96,42 @@ public sealed class GlyphIndexTests
             string text = Cp1252.Text((byte)code);
             Assert.True(text.Length == 1 && Cp1252.Byte(text[0]) == code, userMessage: $"{name}: the one-char string of byte {code}");
             LibraryImage? glyph = font.GetSafe(code);
-            Assert.True((glyph?.Width ?? 5) + font.CharacterDistance == font.TextWidth(text), userMessage: $"{name}: TextWidth of byte {code}");
+            string? plain = glyph is null && !GateSwitches.EmulateOriginalBugs ? PlainStandIn(font, code) : null;
             byte[] shown = Draw(width, height, lockedSurface => font.ShowText(24, 24, text, lockedSurface));
-            byte[] expected = Draw(width, height, lockedSurface => glyph?.Show(24, 24, lockedSurface));
-            Assert.True(expected.AsSpan().SequenceEqual(shown), userMessage: $"{name}: ShowText of byte {code} draws another glyph");
-            if (glyph is not null && expected.Any(value => value != 0))
+            if (plain is not null)
             {
-                drawn++;
+                Assert.True(font.TextWidth(plain) == font.TextWidth(text), userMessage: $"{name}: TextWidth of byte {code}");
+                byte[] expected = Draw(width, height, lockedSurface => font.ShowText(24, 24, text: plain, lockedSurface));
+                Assert.True(expected.AsSpan().SequenceEqual(shown), userMessage: $"{name}: ShowText of byte {code} draws another glyph");
+            }
+            else
+            {
+                Assert.True((glyph?.Width ?? 5) + font.CharacterDistance == font.TextWidth(text), userMessage: $"{name}: TextWidth of byte {code}");
+                byte[] expected = Draw(width, height, lockedSurface => glyph?.Show(24, 24, lockedSurface));
+                Assert.True(expected.AsSpan().SequenceEqual(shown), userMessage: $"{name}: ShowText of byte {code} draws another glyph");
+                if (glyph is not null && expected.Any(value => value != 0))
+                {
+                    drawn++;
+                }
             }
         }
         return drawn;
+    }
+
+    // The stand-in is the plain string, measured and drawn by the font itself. 133 is three periods.
+    private static string? PlainStandIn(ImageLibraryFont font, int code)
+    {
+        int plain = code switch
+        {
+            145 or 146 => 39,
+            147 or 148 => 34,
+            150 or 151 => 45,
+            133 => 46,
+            _ => 0,
+        };
+        return plain == 0 || font.GetSafe(plain) is null
+            ? null
+            : code == 133 ? new string(Cp1252.Char(46), count: 3) : Cp1252.Text((byte)plain);
     }
 
     private static byte[] Draw(int width, int height, Action<LockedSurface> draw)
