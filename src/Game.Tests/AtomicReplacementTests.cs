@@ -126,6 +126,35 @@ public sealed class AtomicReplacementTests : IDisposable
         Assert.Equal("user", RtlHost.Files.Layer(Logical));
     }
 
+    // A save over a shipped file makes a user copy that shadows it. Nothing in that flow is a delete of a shipped name.
+    [Fact]
+    public void ASaveOverAShippedFileMakesNoDeleteMarker()
+    {
+        _ = Layers(withOld: false);
+        File.WriteAllBytes(Path.Combine(_directory, "root", "User", "list.ahl"), bytes: HeroListImage());
+        RtlHost.Files = new LayeredFileSystem(Path.Combine(_directory, "root"), userDirectory: Path.Combine(_directory, "user"));
+        FileBoundary.Save(Logical, profile: GameProfile.HeroList, root: HeroList("New"));
+        Assert.False(File.Exists(Temporary));
+        Assert.False(Directory.Exists(Path.Combine(_directory, "user", LayeredFileSystem.DeletedFolderName)));
+    }
+
+    // The failed replace deletes its temporary. The temporary is a file of the user layer, so the delete makes no marker
+    // and the shipped file stays visible.
+    [Fact]
+    public void AFailedReplaceOverAShippedFileDeletesTheTemporaryAndMakesNoMarker()
+    {
+        _ = Layers(withOld: false);
+        string shipped = Path.Combine(_directory, "root", "User", "list.ahl");
+        File.WriteAllBytes(shipped, bytes: HeroListImage());
+        LayeredFileSystem layers = new(Path.Combine(_directory, "root"), userDirectory: Path.Combine(_directory, "user"));
+        RtlHost.Files = new FailingFiles(layers, failReplace: true);
+        _ = Assert.Throws<GameFileErrorException>(() => FileBoundary.Save(Logical, profile: GameProfile.HeroList, root: HeroList("New")));
+        Assert.False(File.Exists(Temporary));
+        Assert.False(Directory.Exists(Path.Combine(_directory, "user", LayeredFileSystem.DeletedFolderName)));
+        Assert.Equal("root", layers.Layer(Logical));
+        Assert.True(layers.FileExists(Logical));
+    }
+
     [Fact]
     public void FileServiceWithoutReplacementRefusesTheSave()
     {

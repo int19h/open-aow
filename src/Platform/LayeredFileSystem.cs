@@ -9,10 +9,17 @@ namespace Aow.Platform;
 /// live. Two names that differ only in case have one winner, the ordinal-first entry, including
 /// an exact spelling of the other name. A lookup and a listing pick that same name. The extra
 /// listing runs only for a directory that can hold both spellings. The user layer's listings
-/// are not cached.
+/// are not cached. A delete of a file of the installed game makes an empty marker file with the
+/// same relative path in the reserved folder <see cref="DeletedFolderName"/> of the user layer.
+/// Without a user file of that name, a marker hides the installed file from every lookup and
+/// listing. A user file always wins over a marker. With one folder for both layers there are no
+/// markers and a delete is a delete. The reserved folder is in no listing and no game path enters it.
 /// </summary>
 public sealed class LayeredFileSystem : IFileSystem
 {
+    /// <summary>The reserved folder of the user layer that holds the markers of deleted installed files.</summary>
+    public const string DeletedFolderName = ".openaow-deleted";
+
     private readonly Dictionary<string, string> _rootTree = [with(HostNameComparer.OrdinalIgnoreCase)];
     private string _current = "";
     private string? _currentExternal;
@@ -170,7 +177,7 @@ public sealed class LayeredFileSystem : IFileSystem
             }
 
             string key = Path.Combine(relative, Path.GetFileName(entry));
-            if (_userOnly.Any(userPath => Same(userPath, key)))
+            if (_userOnly.Any(userPath => Same(userPath, key)) || (relative.Length == 0 && IsReserved(Path.GetFileName(entry))))
             {
                 continue;
             }
@@ -411,6 +418,12 @@ public sealed class LayeredFileSystem : IFileSystem
             if (part == ".")
             {
                 continue;
+            }
+
+            // Entering the reserved folder is refused even when a later dot-dot leaves it again.
+            if (parts.Count == 0 && IsReserved(part))
+            {
+                throw new ArgumentException("The reserved folder is outside the virtual drive.");
             }
 
             if (part == "..")
@@ -675,7 +688,7 @@ public sealed class LayeredFileSystem : IFileSystem
             string? match = ExistingPart(location, part: parts[partIndex]);
             if (match is null)
             {
-                return SameHost(GameRoot, UserDirectory) ? null : _rootTree.GetValueOrDefault(relative);
+                return InstalledLocation(relative);
             }
 
             RejectLink(match);
@@ -703,6 +716,155 @@ public sealed class LayeredFileSystem : IFileSystem
             }
         }
         return location;
+    }
+
+    // Windows drops trailing dots and spaces of a name, so those spellings reach the same folder.
+    private static bool IsReserved(string name)
+        => Same(OperatingSystem.IsWindows() ? name.TrimEnd(' ', '.') : name, DeletedFolderName);
+
+    // With one folder for both layers there is no installed layer to hide, so there are no markers.
+    private bool UsesMarkers => !SameHost(GameRoot, UserDirectory);
+
+    private string MarkerRoot => Path.Combine(UserDirectory, DeletedFolderName);
+
+    // The installed place of a name, or null when it is missing or a marker hides it. A marker hides a
+    // file only. A marker with the name of an installed folder has no effect.
+    private string? InstalledLocation(string relative)
+    {
+        if (!UsesMarkers)
+        {
+            return null;
+        }
+
+        string? installed = _rootTree.GetValueOrDefault(relative);
+        return installed is not null && IsMarked(relative) && !Directory.Exists(installed) ? null : installed;
+    }
+
+    // The installed file of a name whatever a marker says, or null.
+    private string? InstalledFile(string relative)
+    {
+        if (!UsesMarkers || relative.Length == 0)
+        {
+            return null;
+        }
+
+        string? installed = _rootTree.GetValueOrDefault(relative);
+        return installed is not null && File.Exists(installed) ? installed : null;
+    }
+
+    // The marker of a name is found like a user file, part by part, and the ordinal-first entry of
+    // names that differ only in case is the one that counts. A marker that is a folder, a link or
+    // cannot be read counts as no marker.
+    private bool IsMarked(string relative)
+    {
+        if (!UsesMarkers || relative.Length == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            string? location = MarkerDirectory(relative.Split(Path.DirectorySeparatorChar, options: StringSplitOptions.RemoveEmptyEntries));
+            return location is not null && File.Exists(location);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or OverflowException or ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    // The place of the marker path with these parts, or null when a part is missing or is a link.
+    private string? MarkerDirectory(string[] parts)
+    {
+        string location = MarkerRoot;
+        if (!Directory.Exists(location) || IsLink(location))
+        {
+            return null;
+        }
+
+        foreach (string part in parts)
+        {
+            string? match = ExistingPart(location, part: part);
+            if (match is null || IsLink(match))
+            {
+                return null;
+            }
+
+            location = match;
+        }
+
+        return location;
+    }
+
+    // The marker files of one installed directory, by name. A name with two spellings has one entry,
+    // the ordinal-first one, as in a listing of the user layer.
+    private HashSet<string> MarkedNames(string directoryRelative)
+    {
+        HashSet<string> names = [with(HostNameComparer.OrdinalIgnoreCase)];
+        if (!UsesMarkers)
+        {
+            return names;
+        }
+
+        try
+        {
+            string? directory = MarkerDirectory(directoryRelative.Split(Path.DirectorySeparatorChar, options: StringSplitOptions.RemoveEmptyEntries));
+            if (directory is null || !Directory.Exists(directory))
+            {
+                return names;
+            }
+
+            foreach (string entry in OrdinalFirstEntries(Directory.EnumerateFileSystemEntries(directory)))
+            {
+                if (!IsLink(entry) && File.Exists(entry))
+                {
+                    _ = names.Add(Path.GetFileName(entry));
+                }
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or OverflowException or ArgumentException)
+        {
+            names.Clear();
+        }
+
+        return names;
+    }
+
+    // Makes the empty marker file of an installed file, in the spelling the install stores. A marker that
+    // exists already is success. The folders of the marker path are made when they are missing.
+    private void CreateMarker(string installed)
+    {
+        string[] parts = Path.GetRelativePath(GameRoot, path: installed).Split(Path.DirectorySeparatorChar, options: StringSplitOptions.RemoveEmptyEntries);
+        string location = MarkerRoot;
+        EnsureDirectory(location);
+        for (int partIndex = 0; partIndex < parts.Length; partIndex++)
+        {
+            string? match = ExistingPart(location, part: parts[partIndex]);
+            if (match is not null)
+            {
+                RejectLink(match);
+            }
+
+            location = match ?? Path.Combine(location, parts[partIndex]);
+            if (partIndex < parts.Length - 1 && !Directory.Exists(location))
+            {
+                _ = Directory.CreateDirectory(location);
+            }
+        }
+
+        if (File.Exists(location))
+        {
+            return;
+        }
+
+        try
+        {
+            using FileStream marker = new(location, mode: FileMode.CreateNew, access: FileAccess.Write, share: FileShare.None);
+        }
+        catch (IOException) when (File.Exists(location))
+        {
+            // Another process made the same marker first.
+        }
     }
 
     // A write of an unknown virtual drive keeps UnauthorizedAccessException. The host check
@@ -849,25 +1011,65 @@ public sealed class LayeredFileSystem : IFileSystem
         }
     }
 
-    public bool DeleteFile(string path) => Mutate(() =>
+    // The marker comes first and the user file second, so a crash between the two steps leaves the
+    // user file visible and never a half-deleted name. A name that no layer shows is missing, and a
+    // delete of it fails like any delete of a missing file. A file that only the user folder holds
+    // gets no marker, because there is no installed file to hide.
+    private void DeleteVisible(string relative, string path)
     {
-        RefuseExternal(path);
-        string target = WriteLocation(Relative(path));
-        if (!File.Exists(target))
+        string userFile = WriteLocation(relative);
+        bool userExists = File.Exists(userFile);
+        string? installed = InstalledFile(relative);
+        bool marked = installed is not null && IsMarked(relative);
+        if (!userExists && (installed is null || marked))
         {
             throw new FileNotFoundException(path);
         }
 
-        File.Delete(target);
+        if (installed is not null && !marked)
+        {
+            CreateMarker(installed);
+        }
+
+        if (userExists)
+        {
+            File.Delete(userFile);
+        }
+    }
+
+    public bool DeleteFile(string path) => Mutate(() =>
+    {
+        RefuseExternal(path);
+        DeleteVisible(Relative(path), path: path);
     });
 
+    // A file of the installed game is copied to the new name and the old name is then deleted by the
+    // rule of DeleteVisible, so a crash between the steps leaves both names and never none. A file
+    // that only the user folder holds is moved. A rename that changes only the case of an installed
+    // file copies it and makes no marker, because the copy is the user file of that name.
     public bool RenameFile(string source, string target) => Mutate(() =>
     {
         RefuseExternal(source);
         RefuseExternal(target);
-        string destination = WriteLocation(Relative(target));
+        string sourceRelative = Relative(source);
+        string targetRelative = Relative(target);
+        string destination = WriteLocation(targetRelative);
         EnsureDirectory(Path.GetDirectoryName(destination)!);
-        File.Move(WriteLocation(Relative(source)), destFileName: destination);
+        string userFile = WriteLocation(sourceRelative);
+        bool userExists = File.Exists(userFile);
+        string? installed = InstalledFile(sourceRelative);
+        if (installed is null || IsMarked(sourceRelative) || (userExists && Same(sourceRelative, targetRelative)))
+        {
+            File.Move(userFile, destFileName: destination);
+            return;
+        }
+
+        File.Copy(userExists ? userFile : installed, destFileName: destination);
+        File.SetAttributes(destination, fileAttributes: File.GetAttributes(destination) & ~FileAttributes.ReadOnly);
+        if (!Same(sourceRelative, targetRelative))
+        {
+            DeleteVisible(sourceRelative, path: source);
+        }
     });
 
     // Both paths resolve in the user layer, so the move stays on one volume and replaces the
@@ -960,7 +1162,8 @@ public sealed class LayeredFileSystem : IFileSystem
                 return null;
             }
 
-            // A missing folder is still the folder. A refused link throws here.
+            // A missing folder is still the folder. A refused link throws here. The reserved folder is
+            // refused when the path is built below.
             _ = ReadLocation(relative);
             return PublicPath(Relative(adopted));
         }
@@ -1136,12 +1339,17 @@ public sealed class LayeredFileSystem : IFileSystem
             return [];
         }
 
+        HashSet<string> marked = MarkedNames(relative);
         Dictionary<string, string> merged = [with(HostNameComparer.OrdinalIgnoreCase)];
         foreach (KeyValuePair<string, string> pair in SameHost(GameRoot, UserDirectory) ? [] : _rootTree)
         {
             if (pair.Key.Length > 0 && Same(Path.GetDirectoryName(pair.Key) ?? "", relative))
             {
-                merged[Path.GetFileName(pair.Key)] = pair.Value;
+                string name = Path.GetFileName(pair.Key);
+                if (!marked.Contains(name) || Directory.Exists(pair.Value))
+                {
+                    merged[name] = pair.Value;
+                }
             }
         }
 
@@ -1172,7 +1380,7 @@ public sealed class LayeredFileSystem : IFileSystem
             {
                 try
                 {
-                    if (IsLink(entry))
+                    if (IsLink(entry) || (relative.Length == 0 && IsReserved(Path.GetFileName(entry))))
                     {
                         continue;
                     }
