@@ -46,6 +46,7 @@ public partial class RelationWindow
     {
         base.Loaded();
         MainWindow.SmallLayout = ArrangeSmall;
+        MainWindow.TouchAreas = new TouchAreas([BribeGoldSlider, BribeManaSlider]);
         MainWindow.LayoutSwitched += (_, _) => PlacePortraits();
         MainWindow.BackgroundDrawn += (_, e) => DrawSmallBackground(MainWindow.WinLeft, MainWindow.WinTop, right: MainWindow.WinLeft + MainWindow.WinWidth, bottom: MainWindow.WinTop + MainWindow.WinHeight, surface: e.Surface);
         for (int slot = 0; slot < RowSlotCount; slot++)

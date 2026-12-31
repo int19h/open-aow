@@ -210,7 +210,7 @@ public sealed class SmallUnitWindowTests
         Assert.Equal([page], tabs.Panels.Where(static panel => panel.Visible));
     }
 
-    private static UnitWindow OpenItems(MainForm form, Hero hero)
+    internal static UnitWindow OpenItems(MainForm form, Hero hero)
     {
         UnitWindow dialog = form.UI.UnitWindow;
         form.UI.General.SelectedUnit = hero;
@@ -245,7 +245,7 @@ public sealed class SmallUnitWindowTests
         => [.. dialog.InventoryPanel.Children.OfType<CheckBox>().Where(static slot => slot.Name.StartsWith("Gnd", comparisonType: StringComparison.Ordinal)).OrderBy(static slot => slot.Name, comparer: StringComparer.Ordinal)];
 
     // A unit, a hero and the leader of the player, in one army.
-    private static (Troop Unit, Hero Hero, Hero Leader) Subjects(StrategicMap map)
+    internal static (Troop Unit, Hero Hero, Hero Leader) Subjects(StrategicMap map)
     {
         Hero leader = map.Players[map.SeatedPlayer]!.Leader!;
         Army army = (Army)leader.Owner!;
@@ -256,7 +256,7 @@ public sealed class SmallUnitWindowTests
         return (unit, hero, leader);
     }
 
-    private static Item[] PutItemsOnTheGround(StrategicMap map, Hero hero, int count)
+    internal static Item[] PutItemsOnTheGround(StrategicMap map, Hero hero, int count)
     {
         ItemType[] types = [ItemType.Head, ItemType.Torso, ItemType.Attack, ItemType.Defense, ItemType.Ring, ItemType.Ring];
         MapCoordinate location = hero.Location;

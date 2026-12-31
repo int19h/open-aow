@@ -1,6 +1,5 @@
 // Translated from AoWBookWindow.pas.
 using Aow.Game.Draw;
-using Aow.Game.UI.Controls;
 using Aow.Game.UI.Grids;
 using Aow.Rtl;
 
@@ -18,9 +17,6 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
 
     public PageTurnControl PageTurn { get; } = new PageTurnControl();
     public bool Animating { get; set; }
-
-    /// <summary>The controls of the book that take a finger beside their edges, or nothing.</summary>
-    public TouchAreas? TouchAreas { get; set; }
 
     private Surface? _pageSurface;
     private PageTurnMode _pageTurnMode;
@@ -73,7 +69,6 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
         Handled = Animating;
         if (!Animating)
         {
-            (X, Y) = TouchAreas?.Press(this, X, Y) ?? (X, Y);
             base.CheckMouseDown(button, shift, X, Y);
         }
         else
@@ -93,7 +88,6 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
         Handled = Animating;
         if (!Animating)
         {
-            (x, y) = TouchAreas?.Release(x, y) ?? (x, y);
             base.CheckMouseUp(button, shift, x, y);
         }
     }
@@ -104,7 +98,6 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
         Handled = Animating;
         if (!Animating)
         {
-            (x, y) = TouchAreas?.Move(x, y) ?? (x, y);
             base.CheckMouseMove(shift, x, y);
         }
     }

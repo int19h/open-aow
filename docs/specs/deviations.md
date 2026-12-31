@@ -3679,3 +3679,31 @@ The two new texts are English in every language until issue 536 decides where th
 | product tests | `SmallPlaceScreenTests` checks every page of a city and of each kind of place at four sizes, and the scroll position. `SmallUnitWindowTests` checks every tab for a unit, a hero and a leader at four sizes, the open tab, the moves of an item between body, backpack and ground, and an item in the hand while the image changes |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
+
+## 354. Disjunction and the sound settings fit an image lower than 480 rows, and small sliders and arrows take a finger (issue 778)
+
+**Original.** The window of Disjunction has 430 rows and the sound settings have 400. A slider or an arrow takes a press only inside its edges. Some of them are 9 to 14 pixels high.
+
+**Port.** Both windows use the small layout of section 347. From 480 rows on they do not change, so there is no emulation switch.
+
+| window | on an image lower than 480 rows |
+|---|---|
+| Disjunction (`DisjunctionDialog`) | the window is as high as the image. The missing rows go from the map, which still centers the place, and then from the list. The list shows 7 enchantments at 393 rows and 6 at 372 and 360 |
+| Sound settings (`SoundDialog`) | the window is as high as the image. The two lists of songs lose the missing rows, and the free rows below the sound options go |
+
+For a finger, on an image of any size, the small sliders and arrows of these windows have the larger area of section 348. The mouse has no such area. The nearest control gets the press, and a control under the finger keeps its own.
+
+| window | controls |
+|---|---|
+| Disjunction, sound settings, power distribution (`PowerDialog`) | the sliders |
+| Relations (`RelationWindow`), automatic battle (`FastBattleWindow`) | the sliders of an offer, the sliders of the position and the speed |
+| Unit (`UnitWindow`) | the arrows of the units and of the items on the ground |
+| Found items (`ItemsFoundDialog`), Cosmagic Surgery (`CosmagicSurgeryDialog`) | the arrows of the items and of the faces |
+
+A scroll bar has no such area, because a finger that moves over the list or the text beside it scrolls too.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallDisjunctionWindowTests` and `SmallSoundWindowTests` check the places, the presses and the scroll position at four sizes. `WindowTouchAreaTests` presses beside each slider and arrow with the mouse and with a finger, on a full and on a small image |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their pointer is a mouse |
+| persistence | unaffected |

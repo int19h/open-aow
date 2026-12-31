@@ -20,6 +20,9 @@ public partial class Window : GenericWindow
     /// <summary>The rows at the lower edge that show nothing. A modal window hangs them off a small image.</summary>
     public int EmptyBottomRows { get; set; }
 
+    /// <summary>The larger areas for a finger, of a window with controls that are too small for one.</summary>
+    public TouchAreas? TouchAreas { get; set; }
+
     // The rows that this window leaves free at the lower edge of the image.
     private int BottomBorder => WindowManager.BottomBorderOf(this);
 
@@ -361,6 +364,7 @@ public partial class Window : GenericWindow
         Dragging = 0;
         if (WindowManagerOrNull is not null && !WindowManager.Handled && Visible)
         {
+            (X, Y) = TouchAreas?.Press(this, X, Y) ?? (X, Y);
             if (X > WinLeft - 1 && X < WinLeft + WinWidth && Y > WinTop - 1 && Y < WinTop + WinHeight)
             {
                 SetPriority(Priority);
@@ -502,6 +506,7 @@ public partial class Window : GenericWindow
     public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
+        (x, y) = TouchAreas?.Release(x, y) ?? (x, y);
         if (Visible && Valid)
         {
             Dragging = 0;
@@ -554,6 +559,7 @@ public partial class Window : GenericWindow
         OldCursor = Cursor;
         Cursor = WindowCursor;
         InResizeArea = true;
+        (x, y) = TouchAreas?.Move(x, y) ?? (x, y);
         if (Visible)
         {
             int i;

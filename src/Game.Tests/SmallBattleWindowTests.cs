@@ -138,7 +138,7 @@ public sealed class SmallBattleWindowTests
     }
 
     // The seated player attacks an army that has armies on the hexes around it.
-    private static void Fight(MainForm form, int partyCount)
+    internal static void Fight(MainForm form, int partyCount)
     {
         UIContext ui = form.UI;
         for (int i = 0; i < 60 && ui.Engine.StrategicMapOrNull is null; i++)

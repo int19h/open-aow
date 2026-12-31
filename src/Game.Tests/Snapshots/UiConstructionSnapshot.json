@@ -9282,6 +9282,8 @@
             "CityScreen.CurrentRelationLabel": null,
             "CityScreen.EnhancementsHeader": null,
             "CityScreen.EnhancementsMemo": null,
+            "CityScreen.FullPictureHeight": 0,
+            "CityScreen.FullWindowHeight": 0,
             "CityScreen.IncomeGoldMemo": null,
             "CityScreen.IncomeHeader": null,
             "CityScreen.IncomeMemo": null,
@@ -11415,6 +11417,8 @@
             "ProductionScreen.ActivityPanel": null,
             "ProductionScreen.ActivityPanel2": null,
             "ProductionScreen.CurrentActionImage": null,
+            "ProductionScreen.FullPictureHeight": 0,
+            "ProductionScreen.FullWindowHeight": 0,
             "ProductionScreen.IncomeHeader": null,
             "ProductionScreen.IncomeMemo": null,
             "ProductionScreen.IncomePictureFrame": null,
@@ -12938,10 +12942,12 @@
             "UnitWindow.UpkeepLabel": null,
             "UnitWindow._blinkDelay": 0,
             "UnitWindow._cursorImage": null,
-            "UnitWindow._groundCount": 0,
+            "UnitWindow._detailsPanel": null,
             "UnitWindow._groundOffset": 0,
+            "UnitWindow._groundSlots": [],
             "UnitWindow._highlight": 0,
             "UnitWindow._highlightStep": 0,
+            "UnitWindow._isFollowingLayout": false,
             "UnitWindow._itemType": 0,
             "UnitWindow._itemVisible": false,
             "UnitWindow._selectedItem": null,
@@ -12952,7 +12958,8 @@
               "UnitShowInfo.Frame": 0,
               "UnitShowInfo.Looped": false,
               "UnitShowInfo.Overlays": 0
-            }
+            },
+            "UnitWindow._tabs": []
           }
         }
       },
@@ -15332,7 +15339,6 @@
               "PageTurnControl._sourceY2": 0,
               "PageTurnControl._width": 0
             },
-            "BookWindow.TouchAreas": null,
             "BookWindow._bookmarkPictures": null,
             "BookWindow._firstAnimationFrame": false,
             "BookWindow._leftBookmarks": [],
@@ -15429,6 +15435,7 @@
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -16088,7 +16095,6 @@
               "PageTurnControl._sourceY2": 0,
               "PageTurnControl._width": 0
             },
-            "BookWindow.TouchAreas": null,
             "BookWindow._bookmarkPictures": null,
             "BookWindow._firstAnimationFrame": false,
             "BookWindow._leftBookmarks": [],
@@ -16185,6 +16191,7 @@
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -16839,7 +16846,6 @@
                 "PageTurnControl._sourceY2": 0,
                 "PageTurnControl._width": 0
               },
-              "BookWindow.TouchAreas": null,
               "BookWindow._bookmarkPictures": null,
               "BookWindow._firstAnimationFrame": false,
               "BookWindow._leftBookmarks": [],
@@ -16936,6 +16942,7 @@
               "UIComponent._winTop": 0,
               "UIComponent._winWidth": 0,
               "Window.EmptyBottomRows": 0,
+              "Window.TouchAreas": null,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
                 "SizedRectangle.Height": 0,
@@ -20468,6 +20475,7 @@
             "UIComponent._winWidth": 0,
             "UserWindow.SurfaceDrawing": null,
             "Window.EmptyBottomRows": 0,
+            "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -20638,6 +20646,7 @@
             "UIComponent._winWidth": 0,
             "UserWindow.SurfaceDrawing": null,
             "Window.EmptyBottomRows": 0,
+            "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -20803,6 +20812,7 @@
               "UIComponent._winWidth": 0,
               "UserWindow.SurfaceDrawing": null,
               "Window.EmptyBottomRows": 0,
+              "Window.TouchAreas": null,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
                 "SizedRectangle.Height": 0,
@@ -20972,6 +20982,7 @@
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -21141,6 +21152,7 @@
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
             "Window.EmptyBottomRows": 0,
+            "Window.TouchAreas": null,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -21305,6 +21317,7 @@
               "UIComponent._winTop": 0,
               "UIComponent._winWidth": 0,
               "Window.EmptyBottomRows": 0,
+              "Window.TouchAreas": null,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
                 "SizedRectangle.Height": 0,
