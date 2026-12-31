@@ -3628,6 +3628,20 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
 
+## 348. The books fit on an image lower than 480 rows (issue 778)
+
+**Original.** The book of `TAoWBookWindow` is 599 columns wide and 465 rows high: 400 rows for the book and 65 rows for the bookmarks that hang down from it. A spell page shows four spells (`TSpellBook.UpdateSpellPages`), and the book remembers the page of each player (`FPlayerPages`). The gold and the mana slider of the transfer screen have 9 rows, and the arrows beside its slots have 13 columns.
+
+**Port.** On a small image (section 347) the window keeps the 400 rows of the book, or as many as the image has. It takes the first 11 rows from the top, where the pages do not start yet, and the rest from the lower edge. The page corners stay on the image. The bookmarks are at the sides, attached to the pages: `BookmarkPictures` turns the pictures of the game by a quarter. The check mark and the man stay upright on the turned ribbon. The bookmarks of the pages are on the left, the red X and the blue check mark on the right. The casting points move with the bookmark of the title page. A page of the spell book and of the research book shows three spells. The book remembers the first spell of the page and not its number, so the same spell is on the open page at every size. Nothing of this is in a save. A page turn copies 368 rows of the page without a color key. The squeezed book of a small image was shorter than that, so the turn put the mask color and remains of the old page on the image below the book, and they stayed there. Now the page ends above the lower edge of the book. An image of 360 rows moves the text of a campaign page up by 12 rows, so its 16 lines stay.
+
+For a finger, on an image of any size, the two sliders and the arrows of the transfer screen have a larger area (`TouchAreas`, 24 pixels on each side). The nearest control gets the press, and a control under the finger keeps its own. The look does not change, and the mouse has no such area. From 480 rows on nothing else changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `BookSmallLayoutTests` opens the four books at four sizes and at 640 by 350: the places, the bookmarks, the remembered page, the page turn in both directions and with a change of the size, the image after a turn against the same page opened directly, the way back to the full layout, and the areas for a finger. `BookPageTurnTests` turns the pages at the size of each device |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and they have no finger |
+| persistence | unaffected |
+
 ## 349. The automatic battle and the relations fit an image lower than 480 rows (issue 778)
 
 **Original.** The window of the automatic battle and of a battle replay has 460 rows (`TFastCombatWindow`), the window of the relations has 432 (`TRelWindow`). Both need an image of 480 rows.
