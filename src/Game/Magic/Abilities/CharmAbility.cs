@@ -2,6 +2,7 @@
 using Aow.Engine.Nodes;
 
 using Aow.Game.Combat;
+using Aow.Game.Session;
 
 using Aow.Game.Units;
 
@@ -23,10 +24,10 @@ public class CharmAbility : CommandAbility
     public override int GetTouchAttack(int level) => 5;
 
     // AoWAb.PAS:5355
-    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && target is CombatUnit combatUnit && combatUnit.Troop.UnitType == UnitType.Humanoid && combatUnit.Troop.GetRace() != 11 && !combatUnit.Troop.GetAbilityEnabled(AbilityId.Animated);
+    public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && target is CombatUnit combatUnit && combatUnit.Troop.UnitType == UnitType.Humanoid && combatUnit.Troop.GetRace() != RaceNumber.Undead && !combatUnit.Troop.GetAbilityEnabled(AbilityId.Animated);
 
     // AoWAb.PAS:5350
-    public override bool CanTouchUnit(Troop source, Troop target) => base.CanTouchUnit(source, target) && target.UnitType == UnitType.Humanoid && target.GetRace() != 11 && !target.GetAbilityEnabled(AbilityId.Animated);
+    public override bool CanTouchUnit(Troop source, Troop target) => base.CanTouchUnit(source, target) && target.UnitType == UnitType.Humanoid && target.GetRace() != RaceNumber.Undead && !target.GetAbilityEnabled(AbilityId.Animated);
 
     private static readonly string s_charmText = "Charm";
 }

@@ -12,6 +12,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class Terror : CombatSpell
 {
+    // CombatSpells.pas:1854. The attack of the fear roll, before resistance.
+    private const int TerrorAttack = 6;
+
     public override BattleEffectType BattleEffect => BattleEffectType.ScreenNESW;
     public override CombatTargetEvaluation CombatTargetEvaluation => CombatTargetEvaluation.AllEnemies;
     public override RangedEventKind RangedEventKind => RangedEventKind.Terror;
@@ -47,7 +50,7 @@ public class Terror : CombatSpell
     public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject source, CombatObject target)
     {
         int terrorValue = !target.GetAbilityEnabled(AbilityId.Panicked) && target.CombatValue != 0 && target is CombatUnit && !target.ImmunityTypes.Contains(DamageTypes.Death)
-            ? Round((double)HitChance.HitRoleProbability(6 - target.GetResistance()) * 100)
+            ? Round((double)HitChance.HitRoleProbability(TerrorAttack - target.GetResistance()) * 100)
             : 0;
         return terrorValue != 0 ? new AbilityDamageValues(SourceDamage: terrorValue, SourceCost: terrorValue / 100, TargetDamage: 0, TargetCost: 0, DamageTypes: DamageTypes.Death) : default;
     }
@@ -99,7 +102,7 @@ public class Terror : CombatSpell
     {
         CombatSideIndex opponentSide = source.OpponentSide;
         CombatSide side = source.Combat.Sides[(int)opponentSide];
-        int terrorValue = side.Sum(static opponent => !opponent.GetAbilityEnabled(AbilityId.Panicked) && opponent.CombatValue != 0 && opponent is CombatUnit && !opponent.ImmunityTypes.Contains(DamageTypes.Death) ? Round((double)HitChance.HitRoleProbability(6 - opponent.GetResistance()) * 100) : 0);
+        int terrorValue = side.Sum(static opponent => !opponent.GetAbilityEnabled(AbilityId.Panicked) && opponent.CombatValue != 0 && opponent is CombatUnit && !opponent.ImmunityTypes.Contains(DamageTypes.Death) ? Round((double)HitChance.HitRoleProbability(TerrorAttack - opponent.GetResistance()) * 100) : 0);
 
         return terrorValue != 0 ? new AbilityDamageValues(SourceDamage: terrorValue, SourceCost: terrorValue / 100, TargetDamage: 0, TargetCost: 0, DamageTypes: DamageTypes.Death) : default;
     }

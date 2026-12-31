@@ -15,6 +15,10 @@ namespace Aow.Game.Magic.Spells;
 // inherited multiple targets, target range, dispel resistance, AI value
 public class DispelMagic : UnitSpell
 {
+    // UnitSpells.pas:1031. Mana is this base plus this many for each level of spell casting.
+    private const int DispelManaPerSpellcastingLevel = 15;
+    private const int DispelManaBase = 25;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Effect;
     public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
     public override bool ScaleCombatDamage => false;
@@ -111,5 +115,5 @@ public class DispelMagic : UnitSpell
     }
 
     // UnitSpells.pas:1013
-    public int GetDispelMana(Troop source) => (source.GetOwnAbilityLevel(AbilityId.SpellCasting) * 15) + 25;
+    public int GetDispelMana(Troop source) => (source.GetOwnAbilityLevel(AbilityId.SpellCasting) * DispelManaPerSpellcastingLevel) + DispelManaBase;
 }

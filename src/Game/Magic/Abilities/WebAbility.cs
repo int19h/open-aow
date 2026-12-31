@@ -10,6 +10,12 @@ namespace Aow.Game.Magic.Abilities;
 
 public class WebAbility : TouchAbility
 {
+    // AoWAb.PAS:3008. The touch attack. The strength weight beside it is a different four.
+    private const int WebTouchAttack = 4;
+
+    // AoWAb.PAS:3026. The attack is multiplied by this factor in the offensive strength, after the touch attack.
+    private const int WebStrengthFactor = 4;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
     public override bool ScaleCombatDamage => false;
 
@@ -81,7 +87,7 @@ public class WebAbility : TouchAbility
 
     // AoWAb.PAS:2833
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * 4 * 4 * 0.1), DamageTypes: DamageTypes.NonSpecific) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * WebTouchAttack * WebStrengthFactor * AbilityRules.OffensiveStrengthScale), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:2878
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
@@ -105,7 +111,7 @@ public class WebAbility : TouchAbility
     }
 
     // AoWAb.PAS:2814
-    public override int GetTouchAttack(int level) => 4;
+    public override int GetTouchAttack(int level) => WebTouchAttack;
 
     // AoWAb.PAS:2825
     public override bool CanTouch(CombatObject source, CombatObject target) => base.CanTouch(source, target) && source is CombatUnit && target is CombatUnit && !target.GetAbilityEnabled(AbilityId.Webbed);
