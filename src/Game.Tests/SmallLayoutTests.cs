@@ -105,6 +105,33 @@ public sealed class SmallLayoutTests
             Assert.Equal(480, page.MinHeight);
         });
 
+    [Fact]
+    public void AWindowThatIsSetUpKeepsItsDrawingAtItsFirstImage()
+    {
+        using WindowManager manager = new(null);
+        Assert.False(manager.IsSmallImage);
+        using Window window = new(null);
+        window.SetOwner(manager);
+        (manager.WinWidth, manager.WinHeight) = (734, 372);
+        (window.WinWidth, window.WinHeight) = (100, 50);
+        window.Valid = window.Sized = window.Aligned = window.IsDrawn = true;
+        int switchCount = 0;
+        window.LayoutSwitched += (_, _) => switchCount++;
+
+        window.Setup();
+        Assert.True(window.IsDrawn);
+        Assert.Equal(1, switchCount);
+
+        window.Setup();
+        Assert.Equal(1, switchCount);
+
+        manager.WinHeight = 360;
+        window.Sized = window.Aligned = window.IsDrawn = true;
+        window.Setup();
+        Assert.False(window.IsDrawn);
+        Assert.Equal(2, switchCount);
+    }
+
     [InstalledFact]
     public void ThePressesComeFromAFingerWhileTheHostShowsNoCursor()
         => WindowLayoutCheck.Boot(640, 480, body: static (_, displayHost) =>

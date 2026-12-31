@@ -24,6 +24,7 @@ public sealed partial class ComboBox : Control
     private readonly DelphiStringList _items;
     private VerticalScrollBar? _verticalScrollBar;
     private int _openListRows;
+    private bool _opensUpwards;
     private int _firstShownItem;
     private int _selected;
     private int _hoverItem;
@@ -93,7 +94,7 @@ public sealed partial class ComboBox : Control
     //   item short of the open list's, and its top is taken from the first edit image (original) }
     public override void SetSize()
     {
-        _open = false;
+        FoldList();
         LibraryImage editFace = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex);
         LibraryImage editCap = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex + 2);
         if (editFace.Width + editCap.Width > WinWidth)
@@ -149,6 +150,7 @@ public sealed partial class ComboBox : Control
     // { Update keeps the first item shown in step with the scroll bar }
     public override void Update()
     {
+        ReturnToLayoutPriority();
         base.Update();
         if (Visible)
         {
@@ -194,13 +196,14 @@ public sealed partial class ComboBox : Control
 
                 Font.Color = Color;
                 Rect oldClip = lockedSurface.ClipRectangle;
-                SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
+                int fieldTop = AbsoluteFieldTop;
+                SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, fieldTop, WinWidth, Window.AbsoluteTop + WinTop + WinHeight - fieldTop);
                 // Validate accepts the control, and picks its style, by the libraries that it has.
                 _imageLibraryEdit!.DrawHorizontalStrip(ILEIndex, area: rectangle, ref lockedSurface);
                 if (_selected > -1 && _items.Count > _selected)
                 {
                     string item = _items[_selected];
-                    Font.SetText(Window.AbsoluteLeft + WinLeft + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight, text: item, lockedSurface);
+                    Font.SetText(Window.AbsoluteLeft + WinLeft + BorderWidth, fieldTop + BorderHeight, text: item, lockedSurface);
                 }
 
                 lockedSurface.ClipRectangle = oldClip;
@@ -208,16 +211,16 @@ public sealed partial class ComboBox : Control
                 {
                     LibraryImage frameTop = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 1);
                     LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 6);
-                    LibraryImage editFace = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex);
+                    int listTop = AbsoluteListTop;
                     LibraryImage frameLeft = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 3);
                     LibraryImage frameRight = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 4);
-                    SizedRectangle listFrame = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + editFace.Height, WinWidth, frameTop.Height + frameBottom.Height + (ItemHeight * _openListRows) + ListBorderHeight);
+                    SizedRectangle listFrame = new(Window.AbsoluteLeft + WinLeft, listTop, WinWidth, frameTop.Height + frameBottom.Height + (ItemHeight * _openListRows) + ListBorderHeight);
                     _imageLibraryFrame!.DrawFrame(ILFIndex, area: listFrame, ref lockedSurface);
-                    SizedRectangle listInterior = new(Window.AbsoluteLeft + WinLeft + frameLeft.Width, Window.AbsoluteTop + WinTop + editFace.Height + frameTop.Height, WinWidth - frameLeft.Width - frameRight.Width, (ItemHeight * _openListRows) + ListBorderHeight);
+                    SizedRectangle listInterior = new(Window.AbsoluteLeft + WinLeft + frameLeft.Width, listTop + frameTop.Height, WinWidth - frameLeft.Width - frameRight.Width, (ItemHeight * _openListRows) + ListBorderHeight);
                     _imageLibraryTextureNormal!.DrawTiled(_imageLibraryTnIndex, area: listInterior, ref lockedSurface);
                     if (_hoverItem >= _firstShownItem && _hoverItem < _openListRows + _firstShownItem)
                     {
-                        SizedRectangle hoverRow = new(Window.AbsoluteLeft + WinLeft + frameLeft.Width, Window.AbsoluteTop + WinTop + editFace.Height + frameTop.Height + ((_hoverItem - _firstShownItem) * ItemHeight), WinWidth - frameLeft.Width - frameRight.Width, ItemHeight);
+                        SizedRectangle hoverRow = new(Window.AbsoluteLeft + WinLeft + frameLeft.Width, listTop + frameTop.Height + ((_hoverItem - _firstShownItem) * ItemHeight), WinWidth - frameLeft.Width - frameRight.Width, ItemHeight);
                         _imageLibraryTextureSelected!.DrawTiled(_imageLibraryTsIndex, area: hoverRow, ref lockedSurface);
                     }
 
@@ -238,7 +241,7 @@ public sealed partial class ComboBox : Control
                             }
 
                             string item = _items[_firstShownItem + rowIndex];
-                            Font.SetText(Window.AbsoluteLeft + WinLeft + ListBorderWidth, Window.AbsoluteTop + WinTop + editFace.Height + frameTop.Height + ListBorderHeight + (ItemHeight * rowIndex), text: item, lockedSurface);
+                            Font.SetText(Window.AbsoluteLeft + WinLeft + ListBorderWidth, listTop + frameTop.Height + ListBorderHeight + (ItemHeight * rowIndex), text: item, lockedSurface);
                             if (_firstShownItem + rowIndex == _hoverItem)
                             {
                                 Font.Color = Color;
@@ -275,11 +278,11 @@ public sealed partial class ComboBox : Control
     {
         base.CheckMouseDown(button, shift, X, Y);
         Handled = false;
-        bool condition = X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1;
+        bool condition = X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > AbsoluteFieldTop - 1;
         if (condition)
         {
             LibraryImage editFace = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex);
-            condition = Y < Window.AbsoluteTop + WinTop + editFace.Height;
+            condition = Y < AbsoluteFieldTop + editFace.Height;
         }
 
         if (condition)
@@ -297,8 +300,7 @@ public sealed partial class ComboBox : Control
                             Priority = _priorityBeforeOpen;
                         }
 
-                        _open = false;
-                        SetWinHeightWithoutInvalidate(ImageDraw.Required(_imageLibraryEdit, index: ILEIndex).Height);
+                        FoldList();
                         _verticalScrollBar?.Visible = false;
 
                         Closed?.Invoke(this, e: EventArgs.Empty);
@@ -320,7 +322,7 @@ public sealed partial class ComboBox : Control
                         LibraryImage editFace = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex);
                         LibraryImage frameTop = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 1);
                         LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 6);
-                        SetWinHeightWithoutInvalidate(editFace.Height + ListBorderHeight + (ItemHeight * _openListRows) + frameTop.Height + frameBottom.Height);
+                        UnfoldList(editFace.Height, listHeight: ListBorderHeight + (ItemHeight * _openListRows) + frameTop.Height + frameBottom.Height);
                         if (_items.Count < _firstShownItem + _openListRows)
                         {
                             _firstShownItem = _items.Count - _openListRows;
@@ -352,7 +354,7 @@ public sealed partial class ComboBox : Control
                             }
                             _verticalScrollBar.Sized = false;
                             _verticalScrollBar.WinLeft = WinLeft + WinWidth - _verticalScrollBar.WinWidth;
-                            _verticalScrollBar.WinTop = editFace.Height + WinTop;
+                            _verticalScrollBar.WinTop = _opensUpwards ? WinTop : editFace.Height + WinTop;
                             _verticalScrollBar.IsDrawn = false;
                         }
 
@@ -368,8 +370,7 @@ public sealed partial class ComboBox : Control
                             Priority = _priorityBeforeOpen;
                         }
 
-                        _open = false;
-                        SetWinHeightWithoutInvalidate(ImageDraw.Required(_imageLibraryEdit, index: ILEIndex).Height);
+                        FoldList();
                         _verticalScrollBar?.Visible = false;
 
                         Closed?.Invoke(this, e: EventArgs.Empty);
@@ -394,8 +395,7 @@ public sealed partial class ComboBox : Control
                         Priority = _priorityBeforeOpen;
                     }
 
-                    _open = false;
-                    SetWinHeightWithoutInvalidate(ImageDraw.Required(_imageLibraryEdit, index: ILEIndex).Height);
+                    FoldList();
                     _verticalScrollBar?.Visible = false;
 
                     Closed?.Invoke(this, e: EventArgs.Empty);
@@ -411,11 +411,11 @@ public sealed partial class ComboBox : Control
         Handled = false;
         IsMouseDown = false;
         Redraw = false;
-        bool condition = x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1;
+        bool condition = x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > AbsoluteFieldTop - 1;
         if (condition)
         {
             LibraryImage editFace = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex);
-            condition = y < Window.AbsoluteTop + WinTop + editFace.Height;
+            condition = y < AbsoluteFieldTop + editFace.Height;
         }
 
         if (condition)
@@ -430,24 +430,21 @@ public sealed partial class ComboBox : Control
                 bool test = x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth;
                 if (test)
                 {
-                    LibraryImage editFace = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex);
-                    test = y > Window.AbsoluteTop + WinTop + editFace.Height - 1;
+                    test = y > AbsoluteListTop - 1;
                 }
 
                 if (test && y < Window.AbsoluteTop + WinTop + WinHeight)
                 {
                     if (x < Window.AbsoluteLeft + WinLeft + WinWidth - _scrollBarWidth)
                     {
-                        LibraryImage editFace = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex);
-                        int itemIndex = ((y - Window.AbsoluteTop - WinTop - BorderHeight - editFace.Height) / ItemHeight) + _firstShownItem;
+                        int itemIndex = ((y - AbsoluteListTop - BorderHeight) / ItemHeight) + _firstShownItem;
                         if (itemIndex < _items.Count)
                         {
                             _selected = itemIndex;
                         }
 
-                        _open = false;
+                        FoldList();
                         Redraw = false;
-                        SetWinHeightWithoutInvalidate(ImageDraw.Required(_imageLibraryEdit, index: ILEIndex).Height);
                         _verticalScrollBar?.Visible = false;
 
                         Handled = true;
@@ -458,9 +455,8 @@ public sealed partial class ComboBox : Control
                 }
                 else
                 {
-                    _open = false;
+                    FoldList();
                     Redraw = false;
-                    SetWinHeightWithoutInvalidate(ImageDraw.Required(_imageLibraryEdit, index: ILEIndex).Height);
                     _verticalScrollBar?.Visible = false;
 
                     Closed?.Invoke(this, e: EventArgs.Empty);
@@ -482,16 +478,15 @@ public sealed partial class ComboBox : Control
             Handled = true;
             if (_open)
             {
-                LibraryImage editFace = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex);
-                bool condition = y >= Window.AbsoluteTop + WinTop + BorderHeight + editFace.Height;
+                bool condition = y >= AbsoluteListTop + BorderHeight;
                 if (condition)
                 {
-                    condition = y < Window.AbsoluteTop + WinTop + editFace.Height + BorderHeight + (ItemHeight * _openListRows);
+                    condition = y < AbsoluteListTop + BorderHeight + (ItemHeight * _openListRows);
                 }
 
                 if (condition)
                 {
-                    _hoverItem = ((y - Window.AbsoluteTop - WinTop - BorderHeight - editFace.Height) / ItemHeight) + _firstShownItem;
+                    _hoverItem = ((y - AbsoluteListTop - BorderHeight) / ItemHeight) + _firstShownItem;
                 }
             }
 
