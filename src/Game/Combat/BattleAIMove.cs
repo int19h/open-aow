@@ -6,7 +6,7 @@ using Aow.Game.Magic.Spells;
 namespace Aow.Game.Combat;
 
 // MoveType. Ability. Spell. Value. GroupValue. UnitHexSprite. Target. X. Y
-public class BattleAIMove
+public sealed class BattleAIMove
 {
     public BattleAIMoveType MoveType { get; init; }
     public AbilityId Ability { get; init; }

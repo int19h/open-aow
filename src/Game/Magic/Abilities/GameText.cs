@@ -363,10 +363,6 @@ internal static class GameText
 
     internal static string TurnsLeftFormat { get; } = "%s turns left";
 
-    internal static string DayFormat { get; } = "%s day";
-
-    internal static string DaysFormat { get; } = "%s days";
-
     internal static string DayLeftFormat { get; } = "%s day left";
 
     internal static string DaysLeftFormat { get; } = "%s days left";

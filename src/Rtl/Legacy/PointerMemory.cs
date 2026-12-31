@@ -12,5 +12,4 @@ public static class PointerMemory
         _ => throw new InvalidCastException("Buffer has no byte storage")
     };
 
-    public static T ReadLegacyRecord<T>(object value) => Ptr<T>.Unbox(value).Value;
 }

@@ -17,7 +17,7 @@ namespace Aow.Game.World;
 
 // { Interface declaration run owned by P1. }
 // race resources, flag library
-public class FlagControl : ControlStyleObject
+public sealed class FlagControl : ControlStyleObject
 {
 
     private readonly RaceResourceList _raceResources;
@@ -28,7 +28,7 @@ public class FlagControl : ControlStyleObject
     public CustomImageLibrary? Flags { get; set; }
 
     // PlayerC.PAS:1909
-    private protected FlagControl(ConstructionContext context, CustomNode owner) : base(context, owner)
+    private FlagControl(ConstructionContext context, CustomNode owner) : base(context, owner)
     {
         // Both creation paths pass the game set: GamePack.Create and a game set child load.
         GamePack gameSet = GetOwner<GamePack>();
