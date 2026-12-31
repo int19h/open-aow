@@ -47,10 +47,14 @@ public sealed partial class UnitWindow
     // The tabs of the window, in their order.
     private ImmutableArray<UnitTab> _tabs = [];
     private bool _isFollowingLayout;
-    private ImmutableArray<CheckBox> _groundSlots = [];
+    // Only the port has these. The window gets them on the first small image, so any other window has the original form.
+    private ImmutableArray<CheckBox> _addedGroundSlots = [];
     private Panel? _detailsPanel;
 
-    private bool IsSmallImage => MainWindow.WindowManagerOrNull is { IsSmallImage: true };
+    // The window follows a new image when it is drawn or shown. ShowUnit can come before that.
+    private bool IsSmallImage => _detailsPanel is not null && MainWindow.WindowManagerOrNull is { IsSmallImage: true };
+
+    private CheckBox[] GroundSlots => [Ground1CheckBox, Ground2CheckBox, Ground3CheckBox, Ground4CheckBox, Ground5CheckBox, .. _addedGroundSlots];
 
     // The ground shows this many items, and an arrow moves it by one step.
     private int ShownGroundSlotCount => IsSmallImage ? SmallSlotCount : GroundSlotCount;
@@ -58,14 +62,6 @@ public sealed partial class UnitWindow
 
     private void PrepareSmallLayout()
     {
-        _groundSlots =
-        [
-            Ground1CheckBox, Ground2CheckBox, Ground3CheckBox, Ground4CheckBox, Ground5CheckBox,
-            .. Enumerable.Range(GroundSlotCount + 1, count: SmallSlotCount - GroundSlotCount).Select(CreateGroundSlot),
-        ];
-        _detailsPanel = CreateDetailsPanel();
-        // ShowUnit shows one of the two panels that lie at the same place.
-        InfoLeaderPanel.Visible = false;
         MainWindow.SmallLayout = ArrangeSmall;
         MainWindow.LayoutSwitched += (_, _) => FollowLayout();
     }
@@ -89,8 +85,10 @@ public sealed partial class UnitWindow
             TextSelectedColor = model.TextSelectedColor,
             RadioIndex = model.RadioIndex,
             Tag = -1,
+            ImageLibraryIcon = model.ImageLibraryIcon,
+            Font = model.Font,
+            ToolTip = model.ToolTip,
         };
-        PlaceTopLeft(slot, left: 0, top: 0);
         slot.ToolTipText.Assign(model.ToolTipText);
         slot.MousePressed += (_, e) => Gnd3MouseDown(slot, e.Button, e.Shift, e.X, e.Y);
         slot.Drawn += (_, e) => Gnd1Draw(slot, lockedSurface: e.Surface);
@@ -113,6 +111,7 @@ public sealed partial class UnitWindow
             WinWidth = model.WinWidth,
             WinHeight = model.WinHeight,
             Masked = model.Masked,
+            ImageLibraryTexture = model.ImageLibraryTexture,
             ImageLibraryIndexTexture = model.ImageLibraryIndexTexture,
             OwnerItem = -1,
         };
@@ -129,7 +128,12 @@ public sealed partial class UnitWindow
 
     private void ArrangeSmall()
     {
-        TakePictures();
+        if (_detailsPanel is null)
+        {
+            _addedGroundSlots = [.. Enumerable.Range(GroundSlotCount + 1, count: SmallSlotCount - GroundSlotCount).Select(CreateGroundSlot)];
+            _detailsPanel = CreateDetailsPanel();
+        }
+
         WindowManager manager = MainWindow.WindowManager;
         int width = Math.Min(SmallWindowWidth, val2: manager.WinWidth);
         int height = Math.Min(MainWindow.WinHeight, val2: manager.WinHeight);
@@ -142,20 +146,6 @@ public sealed partial class UnitWindow
         ArrangeSmallHead(nameBarWidth: width - HeadSideColumns);
         ArrangeSmallInformation(pageWidth, pageHeight);
         ArrangeSmallItems(pageWidth, pageHeight);
-    }
-
-    // The form gives its controls their pictures and fonts after Loaded.
-    private void TakePictures()
-    {
-        CheckBox model = Ground5CheckBox;
-        foreach (CheckBox slot in _groundSlots)
-        {
-            slot.ImageLibraryIcon = model.ImageLibraryIcon;
-            slot.Font = model.Font;
-            slot.ToolTip = model.ToolTip;
-        }
-
-        _detailsPanel!.ImageLibraryTexture = InventoryPanel.ImageLibraryTexture;
     }
 
     private void ArrangeSmallHead(int nameBarWidth)
@@ -224,10 +214,10 @@ public sealed partial class UnitWindow
 
         // The items on the ground fill the columns from top to bottom, so one step moves whole columns.
         int groundLeft = pageWidth - BlockMargin - ArrowColumns - BlockWidth;
-        for (int i = 0; i < _groundSlots.Length; i++)
+        CheckBox[] groundSlots = GroundSlots;
+        for (int i = 0; i < groundSlots.Length; i++)
         {
-            _groundSlots[i].Visible = true;
-            PlaceTopLeft(_groundSlots[i], left: groundLeft + (i / SmallBlockCount * SlotColumnWidth), top: blockTop + (i % SmallBlockCount * SlotHeight));
+            PlaceTopLeft(groundSlots[i], left: groundLeft + (i / SmallBlockCount * SlotColumnWidth), top: blockTop + (i % SmallBlockCount * SlotHeight));
         }
 
         int arrowTop = blockTop + ((BlockHeight - ArrowHeight) / 2);
@@ -252,6 +242,11 @@ public sealed partial class UnitWindow
     {
         // The window fills the rows of a small image.
         MainWindow.Draggable = !IsSmallImage;
+        foreach (CheckBox slot in _addedGroundSlots)
+        {
+            slot.Visible = IsSmallImage;
+        }
+
         Panel page = IsSmallImage ? _detailsPanel! : (Panel)NamedControl("T2Panel");
         if (InfoTextPanel.OwnerComponent != page)
         {
@@ -305,7 +300,8 @@ public sealed partial class UnitWindow
             return;
         }
 
-        int heldId = _selectedItem is { } selected && _groundSlots.Contains(selected) ? selected.Tag : -1;
+        CheckBox[] slots = GroundSlots;
+        int heldId = _selectedItem is { } selected && slots.Contains(selected) ? selected.Tag : -1;
         UpdateGround(_groundOffset);
         if (heldId == -1)
         {
@@ -321,12 +317,12 @@ public sealed partial class UnitWindow
             return;
         }
 
-        if (!_groundSlots.Any(slot => slot.Tag == heldId))
+        if (!slots.Any(slot => slot.Tag == heldId))
         {
             UpdateGround(heldIndex);
         }
 
-        _selectedItem = _groundSlots.First(slot => slot.Tag == heldId);
+        _selectedItem = slots.First(slot => slot.Tag == heldId);
         _selectedItem.Checked = true;
     }
 }
