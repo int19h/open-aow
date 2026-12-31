@@ -463,7 +463,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
             int fCenterViewLocationHexY = center.HexY;
             (_viewX, _viewY) = HexGeometry.HexToPixel(center.HexX, fCenterViewLocationHexY);
             _viewX = _viewX + 16 - (MapView.WinWidth / 2);
-            _viewY = _viewY + 16 - (MapView.WinHeight / 2);
+            _viewY = _viewY + 16 - (FullPictureHeight / 2);
         }
         else
         {

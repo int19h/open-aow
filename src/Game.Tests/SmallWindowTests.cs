@@ -260,7 +260,7 @@ public sealed class SmallWindowTests
         return true;
     }
 
-    private static StrategicMap Map(MainForm form)
+    internal static StrategicMap Map(MainForm form)
     {
         for (int i = 0; i < 60 && form.UI.Engine.StrategicMapOrNull is null; i++)
         {
@@ -309,7 +309,7 @@ public sealed class SmallWindowTests
         }
     }
 
-    private static void Tap(MainForm form, UIComponent control)
+    internal static void Tap(MainForm form, UIComponent control)
         => Click(form, control.AbsoluteLeft + (control.WinWidth / 2), control.AbsoluteTop + (control.WinHeight / 2));
 
     // Each row of the list belongs to the box or to its scroll bar, and to no control that the list covers.
@@ -330,7 +330,7 @@ public sealed class SmallWindowTests
         Click(form, box.AbsoluteLeft + 20, top + (fieldHeight / 2));
     }
 
-    private static void Click(MainForm form, int x, int y)
+    internal static void Click(MainForm form, int x, int y)
     {
         form.MouseMove(ShiftStates.None, x, y);
         TitleSceneSizeTests.Step(form);
