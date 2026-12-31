@@ -10,6 +10,9 @@ internal static class MovementTables
     // The overlay index of a move point table starts at -1, no overlay.
     internal const int FirstOverlay = -1;
 
+    // MoveT.PAS:1. No move type has offered a cost yet. A real cost in the templates is smaller.
+    private const int UnsetMoveCost = 127;
+
     /// <summary>
     /// The move point table of each set of move types, by the value of the set. The switch of the gate
     /// selects the costs of the original for underground ice (docs/specs/deviations.md section 145).
@@ -50,13 +53,13 @@ internal static class MovementTables
         {
             MovePointTable table = default;
             table.Fill(MovePoints.Impassable);
-            for (int overlay = -1; overlay <= 11; overlay++)
+            for (int overlay = -1; overlay <= OverlayType.StoredMaximum; overlay++)
             {
-                for (int terrainNumber = 0; terrainNumber <= 15; terrainNumber++)
+                for (int terrainNumber = 0; terrainNumber <= (int)TerrainType.Border; terrainNumber++)
                 {
-                    int points = 127;
+                    int points = UnsetMoveCost;
                     int templateTerrain = TemplateTerrain(terrainNumber, overlay: overlay, emulatesOriginalBugs: emulatesOriginalBugs);
-                    for (int moveType = 0; moveType <= 7; moveType++)
+                    for (int moveType = 0; moveType < MoveBits.Length; moveType++)
                     {
                         int templatePoints = s_movementTemplates[moveType][templateTerrain][overlay - FirstOverlay];
                         if ((mask & MoveBits[moveType]) != 0 && templatePoints != MovePoints.Impassable && templatePoints < points)
@@ -65,7 +68,7 @@ internal static class MovementTables
                         }
                     }
 
-                    if (points != 127)
+                    if (points != UnsetMoveCost)
                     {
                         table[terrainNumber][overlay - FirstOverlay] = (sbyte)points;
                     }

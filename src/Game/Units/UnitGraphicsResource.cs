@@ -6,7 +6,6 @@ using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
-using Aow.Game.World.Map;
 using Aow.Rtl;
 
 namespace Aow.Game.Units;
@@ -20,11 +19,12 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
 
     // The sheet holds one sequence for each facing, band after band. Facing 1 is the first cell of a band.
     // A stored facing of 0 draws the fourth facing. UnitHS.PAS lines 836, 868 and 876.
-    internal const int MoveSequenceBand = HexGeometry.NeighborCount;
-    internal const int MeleeSequenceBand = HexGeometry.NeighborCount * 2;
-    internal const int HitSequenceBand = HexGeometry.NeighborCount * 3;
-    internal const int ShadowSequenceBand = HexGeometry.NeighborCount * 4;
-    internal const int DeathSequence = HexGeometry.NeighborCount * 5;
+    internal const int DirectionsPerAnimation = 6;
+    internal const int MoveSequenceBand = DirectionsPerAnimation;
+    internal const int MeleeSequenceBand = DirectionsPerAnimation * 2;
+    internal const int HitSequenceBand = DirectionsPerAnimation * 3;
+    internal const int ShadowSequenceBand = DirectionsPerAnimation * 4;
+    internal const int DeathSequence = DirectionsPerAnimation * 5;
     internal const int UnfacedDirection = 4;
 
     internal const int SelectSound = 0;

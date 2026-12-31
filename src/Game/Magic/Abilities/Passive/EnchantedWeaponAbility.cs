@@ -6,6 +6,9 @@ namespace Aow.Game.Magic.Abilities.Passive;
 // inherited name, ability ID, selection types, ability type
 public class EnchantedWeaponAbility : UnitEnchantmentAbility
 {
+    // PassiveAb.pas:1111. The priority before the unit level and the leader adjustment.
+    private const int EnchantedWeaponUpkeep = 225;
+
     // PassiveAb.pas:1073
     public EnchantedWeaponAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.EnchantedWeapon) => AbilityName = AbilityRules.TranslateResourceString(Engine, text: s_enchantedWeaponText);
 
@@ -23,10 +26,10 @@ public class EnchantedWeaponAbility : UnitEnchantmentAbility
             return 0;
         }
 
-        int result = troop.UnitLevel + 225;
+        int result = troop.UnitLevel + EnchantedWeaponUpkeep;
         if (troop is Leader)
         {
-            result += 50;
+            result += LeaderUpkeepAdjustment;
         }
 
         return result;

@@ -22,6 +22,11 @@ namespace Aow.Game.Magic.Abilities;
 // return-ABI adapters preserve unmarked overrides in other packages
 public partial class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>, IStableOrdered<CatalogPosition>
 {
+    // Ability.PAS:1298. Moves at or above this add the bonus to the round distance.
+    // CommandAbility.FastBattlePrefetchCombatCommands uses the same pair (AoWAb.PAS:5488).
+    protected const int RoundDistanceBonusMoveMinimum = 32;
+    protected const int RoundDistanceMoveBonus = 2;
+
     // Ability.PAS:1238
     public Ability(CustomNode? owner, EngineObject holder, AbilityId abilityId) : this(abilityId, owner)
     {
@@ -141,9 +146,9 @@ public partial class Ability(AbilityId abilityId, CustomNode? owner) : EngineObj
     public virtual bool FastBattleValidRoundDistance(CombatObject source, CombatObject target)
     {
         int distance = source.Combat.RoundDistance;
-        if (source.Moves >= 32)
+        if (source.Moves >= RoundDistanceBonusMoveMinimum)
         {
-            distance += 2;
+            distance += RoundDistanceMoveBonus;
         }
 
         bool value = distance >= target.FastBattleRoundDistance();

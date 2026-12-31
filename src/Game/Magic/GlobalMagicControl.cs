@@ -25,12 +25,16 @@ public sealed class GlobalMagicControl : EngineObject
 
     public int NextEnchantmentId { get; set; }
 
+    // Spells.pas:2762. The counter wraps after this 28-bit ceiling.
+    private const int HighestEnchantmentId = 268_435_455;
+
     private int _updateCount;
 
     public GlobalEnchantmentTypes ActiveEnchantments { get; set; }
     public GlobalEnchantmentList Enchantments { get; internal set; }
 
-    public int[] DoubleSphereManaCount { get; } = new int[9];
+    // intf_P4_01.inc:261. One count for each sphere, and None is the last value.
+    public int[] DoubleSphereManaCount { get; } = new int[(int)MagicSphere.None + 1];
 
     public event EventHandler? Changed;
 
@@ -226,7 +230,7 @@ public sealed class GlobalMagicControl : EngineObject
         {
             id = NextEnchantmentId;
             NextEnchantmentId += 1;
-            if (NextEnchantmentId > 268435455)
+            if (NextEnchantmentId > HighestEnchantmentId)
             {
                 NextEnchantmentId = 1;
             }
@@ -235,7 +239,7 @@ public sealed class GlobalMagicControl : EngineObject
             {
                 id = NextEnchantmentId;
                 NextEnchantmentId += 1;
-                if (NextEnchantmentId > 268435455)
+                if (NextEnchantmentId > HighestEnchantmentId)
                 {
                     NextEnchantmentId = 1;
                 }

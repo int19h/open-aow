@@ -8,6 +8,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class TouchAbility : AdjustableAbility
 {
+    // AoWAb.PAS:1855. A touch with no resistance roll of its own. A real attack sits above this.
+    private const int NoTouchAttack = -10;
+
     // AoWAb.PAS:1843
     public TouchAbility(CustomNode? owner, EngineObject holder, AbilityId abilityId) : base(owner, holder: holder, abilityId: abilityId)
     {
@@ -62,14 +65,14 @@ public class TouchAbility : AdjustableAbility
     }
 
     // AoWAb.PAS:1855
-    public virtual int GetTouchAttack(int level) => -10;
+    public virtual int GetTouchAttack(int level) => NoTouchAttack;
 
     // AoWAb.PAS:1892
     public virtual bool CombatTouchRole(CombatUnit source, CombatObject target)
     {
         bool result = HitChance.HitRole(source.GetAttack() - target.GetDefense(), engine: Engine);
         int attack = GetTouchAttack(GetLevel(source.Troop));
-        return result && attack != -10 && result && HitChance.HitRole(attack - target.GetResistance(), engine: Engine);
+        return result && attack != NoTouchAttack && result && HitChance.HitRole(attack - target.GetResistance(), engine: Engine);
     }
 
     // AoWAb.PAS:1904
@@ -77,7 +80,7 @@ public class TouchAbility : AdjustableAbility
     {
         float result = HitChance.HitRoleProbability(source.GetAttack() - target.GetDefense());
         int attack = GetTouchAttack(GetLevel(source.Troop));
-        return attack != -10 ? (float)((double)result * HitChance.HitRoleProbability(attack - target.GetResistance())) : 0;
+        return attack != NoTouchAttack ? (float)((double)result * HitChance.HitRoleProbability(attack - target.GetResistance())) : 0;
     }
 
     // AoWAb.PAS:1880
@@ -85,7 +88,7 @@ public class TouchAbility : AdjustableAbility
     {
         float result = HitChance.HitRoleProbability(source.GetAttack() - target.GetDefense());
         int attack = GetTouchAttack(GetLevel(source));
-        return attack != -10 ? (float)((double)result * HitChance.HitRoleProbability(attack - target.GetResistance())) : 0;
+        return attack != NoTouchAttack ? (float)((double)result * HitChance.HitRoleProbability(attack - target.GetResistance())) : 0;
     }
 
     // AoWAb.PAS:1916

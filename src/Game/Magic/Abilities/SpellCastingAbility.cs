@@ -12,6 +12,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class SpellCastingAbility : MultiLevelAbility
 {
+    // AoWAb.PAS:4789. A unit this wounded looks for a combat spell.
+    private const int WoundedCastHitPoints = 10;
+
     // AoWAb.PAS:4439
     public SpellCastingAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.SpellCasting)
     {
@@ -41,7 +44,7 @@ public class SpellCastingAbility : MultiLevelAbility
             {
                 CombatSideIndex side = source.Side;
                 CombatSideIndex opponentSide = source.OpponentSide;
-                if (combat.Sides[(int)side].Strength < combat.Sides[(int)opponentSide].Strength * 2 || source.HitPoints < 10 || (combat.CombatData.WallType != 0 && !combat.CombatData.WallBreached && CanCastBreachWallSpell(sourceUnit.Troop)))
+                if (combat.Sides[(int)side].Strength < combat.Sides[(int)opponentSide].Strength * 2 || source.HitPoints < WoundedCastHitPoints || (combat.CombatData.WallType != 0 && !combat.CombatData.WallBreached && CanCastBreachWallSpell(sourceUnit.Troop)))
                 {
                     sbyte playerNumber = (sbyte)PlayerIdExtensions.ToOriginal(commands.Source.Player);
                     PlayerMagicControl magic = Engine.StrategicMap.Players[playerNumber].MagicControl;

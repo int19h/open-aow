@@ -17,6 +17,10 @@ namespace Aow.Game.Magic.Spells;
 
 public class TownQuake : CityTargetSpell
 {
+    // CitySpells.pas:848. The chance, out of this roll, that the quake tears the wall down.
+    private const int WallCollapseRoll = 10;
+    private const int WallCollapseChance = 7;
+
     // CitySpells.pas:764
     public TownQuake(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, spellId: SpellId.TownQuake)
     {
@@ -56,7 +60,7 @@ public class TownQuake : CityTargetSpell
                 {
                     Holder = CreationHolder()
                 };
-                if (Engine.StrategicMap.Random(10) < 7)
+                if (Engine.StrategicMap.Random(WallCollapseRoll) < WallCollapseChance)
                 {
                     targetCity.SetWallType(0);
                 }

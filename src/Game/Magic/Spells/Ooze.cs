@@ -11,6 +11,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class Ooze : CombatSpell
 {
+    // CombatSpells.pas:1655. The damage value of a hit, and the cost recorded beside it.
+    private const int OozeDamageValue = 200;
+
     public override BattleEffectType BattleEffect => BattleEffectType.ScreenNS;
     public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
     public override int ScreenStrikeCount => 19;
@@ -40,8 +43,8 @@ public class Ooze : CombatSpell
         int resistance = target.GetResistance();
         float hitRoleProbability = HitChance.HitRoleProbability(CombatInfo.Attack - resistance);
         return new AbilityDamageValues(
-            SourceDamage: Round((double)hitRoleProbability * 200),
-            SourceCost: 200,
+            SourceDamage: Round((double)hitRoleProbability * OozeDamageValue),
+            SourceCost: OozeDamageValue,
             TargetDamage: 0,
             TargetCost: 0,
             DamageTypes: CombatInfo.DamageTypes);
