@@ -1185,10 +1185,10 @@ public sealed partial class PersistEquivalenceTests
         SetupSettings edge = new(null)
         {
             Holder = EngineFixture.Engine,
-            PlayMode = 255,
+            PlayMode = (PlayMode)255,
             VictoryCondition = 255,
             IndependentAIMode = 255,
-            ConnectionType = 255,
+            ConnectionType = (PlayerConnectionType)255,
             TacticalBattleAvailability = (TacticalCombatAvailability)255,
             ExplorationEnabled = true,
             LeadersOnMap = true,
@@ -1429,7 +1429,7 @@ public sealed partial class PersistEquivalenceTests
     [Fact]
     public void SetupPlayerBehaviorIgnoresPaddingBytes()
     {
-        SetupPlayerBehavior behavior = new(PlayerType: 2, Flags: 9);
+        SetupPlayerBehavior behavior = new(PlayerType: PlayerType.Cpu2, Flags: 9);
         BehaviorProbe probe = new() { Behavior = behavior };
         SchemaClass classValue = s_schema.Get("PlayerSetupSettings");
         ObjectNode tree = TreeWriter.Write(probe, Factory);
@@ -1452,7 +1452,7 @@ public sealed partial class PersistEquivalenceTests
 
         using PlayerSetupSettings settings = new(null) { Holder = EngineFixture.Engine };
         settings.Behavior = behavior;
-        settings.OriginalBehavior = behavior with { PlayerType = 5 };
+        settings.OriginalBehavior = behavior with { PlayerType = PlayerType.Free };
         byte[] image = Image(settings);
         JsonObject document = PilotImage.Decode(image, className: "PlayerSetupSettings");
         EqualJson(new JsonObject().Add("Behavior", stored), new JsonObject().Add("Behavior", document["Behavior"]!), label: "PlayerSetupSettings behavior");

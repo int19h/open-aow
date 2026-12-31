@@ -43,7 +43,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 setCurrentPlayerStrategicMap.CurrentPlayer = player;
                 Player? players = setCurrentPlayerStrategicMap.Players[player];
                 setCurrentPlayerStrategicMap.Players[player].PbemSettings.Status = players.PbemSettings.Status | PbemPlayerStatuses.NewTurn;
-                SendEmailGameEventLog log = new(null, holder: CreationHolder()) { Mode = 2, SendPlayer = player };
+                SendEmailGameEventLog log = new(null, holder: CreationHolder()) { Mode = SendEmailGameMode.None, SendPlayer = player };
                 setCurrentPlayerStrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: SendEmailGameCallback);
             }
             else
@@ -262,7 +262,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
         if (!log.Success)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            SendEmailGameEventLog sendLog = new(null, holder: CreationHolder()) { Mode = 1, SendPlayer = strategicMap.CurrentPlayer };
+            SendEmailGameEventLog sendLog = new(null, holder: CreationHolder()) { Mode = SendEmailGameMode.Manual, SendPlayer = strategicMap.CurrentPlayer };
             strategicMap.TriggerExecuteEventLog(sendLog, isImmediate: false, done: SendEmailGameCallback);
         }
         else
@@ -317,10 +317,10 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
     {
         switch (((SendEmailGameEventLog)log).Mode)
         {
-            case 2:
+            case SendEmailGameMode.None:
                 TerminateEmailGame();
                 break;
-            case 1:
+            case SendEmailGameMode.Manual:
                 StrategicMap strategicMap = Engine.StrategicMap;
                 SaveGameEventLog saveLog = new(null, holder: CreationHolder())
                 {
@@ -331,7 +331,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 };
                 strategicMap.TriggerTypedExecuteEventLog(saveLog, isImmediate: false, done: SendEmailGameManualCallback);
                 break;
-            case 0:
+            case SendEmailGameMode.Automated:
                 // The original saves the turn file to the temporary directory and sends it by SMTP.
                 // The port has no mail service (design.md open question 7), so the temporary copy
                 // has nothing to go to. The player is told, and the game goes on as after a failed
@@ -342,7 +342,7 @@ public sealed class PbemPlayerControl(CustomNode? owner) : TurnPlayerControl(own
                 StrategicMap sendStrategicMap = Engine.StrategicMap;
                 SendEmailGameEventLog sendLog = new(null, holder: CreationHolder())
                 {
-                    Mode = 1,
+                    Mode = SendEmailGameMode.Manual,
                     SendPlayer = sendStrategicMap.CurrentPlayer
                 };
                 sendStrategicMap.TriggerExecuteEventLog(sendLog, isImmediate: false, done: SendEmailGameCallback);

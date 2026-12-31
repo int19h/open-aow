@@ -56,7 +56,7 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
         string nameEx = strategicMap.Players[SendEvent.SendPlayer].GetNameWithRace();
         string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_nextPlayerFormat), arguments: [nameEx]);
         RecipientNameLabel.Text = format;
-        if (sendEmailGameEventLog.Mode == 2)
+        if (sendEmailGameEventLog.Mode == SendEmailGameMode.None)
         {
             string smtpServer = UI.Engine.Registry.ReadSmtpServer();
             AutomatedCheckBox.Checked = !IsEmpty(smtpServer);
@@ -65,8 +65,8 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
         }
         else
         {
-            AutomatedCheckBox.Checked = sendEmailGameEventLog.Mode == 0;
-            ManualCheckBox.Checked = sendEmailGameEventLog.Mode == 1;
+            AutomatedCheckBox.Checked = sendEmailGameEventLog.Mode == SendEmailGameMode.Automated;
+            ManualCheckBox.Checked = sendEmailGameEventLog.Mode == SendEmailGameMode.Manual;
         }
 
         Window.Visible = true;
@@ -80,12 +80,12 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
     {
         if (AutomatedCheckBox.Checked)
         {
-            SendEvent.Mode = 0;
+            SendEvent.Mode = SendEmailGameMode.Automated;
         }
 
         if (ManualCheckBox.Checked)
         {
-            SendEvent.Mode = 1;
+            SendEvent.Mode = SendEmailGameMode.Manual;
         }
 
         Window.Visible = false;
@@ -95,7 +95,7 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
     public void ExitBtnClick()
     {
         // The window is open only while it holds its event.
-        SendEvent.Mode = 2;
+        SendEvent.Mode = SendEmailGameMode.None;
         Window.Visible = false;
     }
 

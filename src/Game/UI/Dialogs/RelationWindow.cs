@@ -136,9 +136,31 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     private int _glowIntensity;
     private bool _glowIncreasing;
 
+    /// <summary>The player row and the race row have this many slots each.</summary>
+    private const int RowSlotCount = 12;
+
+    /// <summary>The slot argument of the first race control. The player slots start at 0, and 12 to 19 stand for nothing.</summary>
+    private const int RaceSlotBase = 20;
+
+    /// <summary>The cells under a slot of the player row: a disc for the relation, or the plain crossing of the lines.</summary>
+    private const int PlayerRelationDisc = 1;
+    private const int PlayerSlotCrossing = 2;
+
+    /// <summary>The cells above a slot of the race row: a disc for the relation, or the plain crossing of the lines.</summary>
+    private const int RaceRelationDisc = 4;
+    private const int RaceSlotCrossing = 5;
+
+    /// <summary>The cell of Peace. War and Alliance are the next cells, and an unknown relation has its own.</summary>
+    private const int DiplomaticRelationIconBase = 8;
+    private const int UnknownRelationIcon = 50;
+
+    /// <summary>The glow behind the own face moves between these two intensities.</summary>
+    private const int LowestGlowIntensity = 20;
+    private const int HighestGlowIntensity = 50;
+
     // Slots 0..23 are images and slots 24..47 are check boxes, in RelWindowCreate order.
     // An index outside 0..47 throws.
-    private UIComponent ControlAt(int slotIndex) => slotIndex is >= 0 and < 24 ? SlotImages[slotIndex] : SlotCheckBoxes[slotIndex - 24];
+    private UIComponent ControlAt(int slotIndex) => slotIndex >= 0 && slotIndex < SlotImages.Count ? SlotImages[slotIndex] : SlotCheckBoxes[slotIndex - SlotImages.Count];
 
     private int IndexOf(PlayerId? player) => player is PlayerId id ? Players.IndexOf(id) : -1;
 
@@ -155,7 +177,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        for (int checkNumber = 1; checkNumber <= 12; checkNumber++)
+        for (int checkNumber = 1; checkNumber <= RowSlotCount; checkNumber++)
         {
             CheckBox check = SlotCheckBoxes[checkNumber - 1];
             if (checkNumber <= Players.Count)
@@ -198,9 +220,9 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        for (int checkIndex = 0; checkIndex <= 11; checkIndex++)
+        for (int checkIndex = 0; checkIndex < RowSlotCount; checkIndex++)
         {
-            CheckBox check = SlotCheckBoxes[checkIndex + 12];
+            CheckBox check = SlotCheckBoxes[checkIndex + RowSlotCount];
             if (checkIndex < Races.Count)
             {
                 check.Visible = true;
@@ -217,16 +239,16 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         FillPlayers();
-        _glowIntensity = 50;
+        _glowIntensity = HighestGlowIntensity;
         _glowIncreasing = false;
         MainWindow.Visible = true;
-        if (ControlAt(PlayerIdExtensions.ToOriginal(player) + 23) is CheckBox playerCheck)
+        if (ControlAt(SlotImages.Count + PlayerIdExtensions.ToOriginal(player) - 1) is CheckBox playerCheck)
         {
             playerCheck.Checked = true;
         }
 
         int index = IndexOf(UI.Engine.StrategicMap.SeatedPlayer);
-        UIComponent seated = ControlAt(index + 24);
+        UIComponent seated = ControlAt(SlotImages.Count + index);
         if (seated is CheckBox seatedCheck)
         {
             seatedCheck.Checked = true;
@@ -243,14 +265,14 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         RelationPanel.Aligned = false;
         MainWindow.IsDrawn = false;
         PlayerGlow.Alignment.TopOffset = 10;
-        for (int i = 0; i <= 11; i++)
+        for (int i = 0; i < RowSlotCount; i++)
         {
             CheckBox check = SlotCheckBoxes[i];
             check.Checked = false;
             check.Alignment.TopOffset = 10;
         }
 
-        for (int i = 12; i <= 23; i++)
+        for (int i = RowSlotCount; i < SlotCheckBoxes.Count; i++)
         {
             CheckBox check = SlotCheckBoxes[i];
             check.Checked = false;
@@ -310,7 +332,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 DiplomaticRelation relation = engineStrategicMap.Players.GetDiplomaticRelation(player, otherPlayer: engineStrategicMap.SeatedPlayer);
                 string diplomaticRelation = UI.Engine.TranslateResourceString(GameTables.DiplomaticRelationTexts[(int)relation]);
                 PlayerStatusValueLabel.Text = diplomaticRelation;
-                PlayerStatusIcon.CurrentImage = relation != DiplomaticRelation.Unknown ? (int)relation + 8 : 50;
+                PlayerStatusIcon.CurrentImage = relation != DiplomaticRelation.Unknown ? (int)relation + DiplomaticRelationIconBase : UnknownRelationIcon;
             }
             else
             {
@@ -374,22 +396,22 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        for (int playerSlot = 0; playerSlot <= 11; playerSlot++)
+        for (int playerSlot = 0; playerSlot < RowSlotCount; playerSlot++)
         {
             Image image = SlotImages[playerSlot];
             if (playerSlot < Players.Count)
             {
                 image.Visible = true;
-                image.CurrentImage = Players[playerSlot] == player ? 2 : playerSlot > Races.Count ? 0 : 1;
+                image.CurrentImage = Players[playerSlot] == player ? PlayerSlotCrossing : playerSlot > Races.Count ? 0 : PlayerRelationDisc;
             }
             else
             {
-                image.CurrentImage = 2;
+                image.CurrentImage = PlayerSlotCrossing;
             }
 
             switch (image.CurrentImage)
             {
-                case 1:
+                case PlayerRelationDisc:
                     image.ToolTipText.Clear();
                     if (SelectedPlayer is not null)
                     {
@@ -415,14 +437,14 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        for (int raceSlot = 0; raceSlot <= 11; raceSlot++)
+        for (int raceSlot = 0; raceSlot < RowSlotCount; raceSlot++)
         {
-            Image image = SlotImages[raceSlot + 12];
-            image.CurrentImage = raceSlot < Races.Count ? 4 : 5;
+            Image image = SlotImages[raceSlot + RowSlotCount];
+            image.CurrentImage = raceSlot < Races.Count ? RaceRelationDisc : RaceSlotCrossing;
 
             switch (image.CurrentImage)
             {
-                case 4:
+                case RaceRelationDisc:
                     image.ToolTipText.Clear();
                     if (SelectedPlayer is not null)
                     {
@@ -469,19 +491,19 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 string neutral = UI.Engine.TranslateResourceString(GameText.NeutralText);
                 string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [neutral]);
                 AlignmentLabel.Text = format;
-                AlignmentImage.CurrentImage = 33;
+                AlignmentImage.CurrentImage = UIGraphics.NeutralAlignmentIcon;
                 break;
             case >= 4 and <= 7:
                 string good = UI.Engine.TranslateResourceString(GameText.GoodText);
                 string formattedText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [good]);
                 AlignmentLabel.Text = formattedText;
-                AlignmentImage.CurrentImage = 31;
+                AlignmentImage.CurrentImage = UIGraphics.PureGoodAlignmentIcon;
                 break;
             case >= 8 and <= 11:
                 string evil = UI.Engine.TranslateResourceString(GameText.EvilText);
                 string evilAlignmentText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [evil]);
                 AlignmentLabel.Text = evilAlignmentText;
-                AlignmentImage.CurrentImage = 35;
+                AlignmentImage.CurrentImage = UIGraphics.PureEvilAlignmentIcon;
                 break;
             default:
                 break;
@@ -496,18 +518,18 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         SelectedRace = race;
         int index = Races.IndexOf(race);
         // A missing race yields -1, and check 11 is P12CB, the old slot 35.
-        CheckBox check = SlotCheckBoxes[index + 12];
+        CheckBox check = SlotCheckBoxes[index + RowSlotCount];
         check.Alignment.TopOffset = 175;
         check.Checked = true;
-        SelectedIndex = 20 + index;
-        for (int playerSlot = 0; playerSlot <= 11; playerSlot++)
+        SelectedIndex = RaceSlotBase + index;
+        for (int playerSlot = 0; playerSlot < RowSlotCount; playerSlot++)
         {
             Image image = SlotImages[playerSlot];
-            image.CurrentImage = playerSlot < Players.Count ? 1 : 2;
+            image.CurrentImage = playerSlot < Players.Count ? PlayerRelationDisc : PlayerSlotCrossing;
 
             switch (image.CurrentImage)
             {
-                case 1:
+                case PlayerRelationDisc:
                     image.ToolTipText.Clear();
                     PlayerId player = Players[playerSlot];
                     if (UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].GetFirstDaySeen(player) is not null)
@@ -525,10 +547,10 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        for (int i = 0; i <= 11; i++)
+        for (int i = 0; i < RowSlotCount; i++)
         {
-            Image image = SlotImages[i + 12];
-            image.CurrentImage = 5;
+            Image image = SlotImages[i + RowSlotCount];
+            image.CurrentImage = RaceSlotCrossing;
             image.ToolTipText.Clear();
         }
     }
@@ -646,12 +668,12 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         if (_action is null)
         {
             ClearActions();
-            HighlightRace(Races[slot - 20].TruncateToSByte());
-            ShowRaceInformation(Races[slot - 20].TruncateToByte());
+            HighlightRace(Races[slot - RaceSlotBase].TruncateToSByte());
+            ShowRaceInformation(Races[slot - RaceSlotBase].TruncateToByte());
         }
         else
         {
-            HighlightRace(Races[slot - 20].TruncateToSByte());
+            HighlightRace(Races[slot - RaceSlotBase].TruncateToSByte());
         }
     }
 
@@ -674,7 +696,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
 
             Player? player = UI.Engine.StrategicMap.Players[playerId];
-            ImageDraw.Required(UI.Graphics.RelationWindow, index: RaceNumber.ToOriginal(player.PlayerRace) + 16).ShowClipped(component.WinLeft, component.WinTop, lockedSurface: surface);
+            ImageDraw.Required(UI.Graphics.RelationWindow, index: RaceNumber.ToOriginal(player.PlayerRace) + UIGraphics.RaceFrameBase).ShowClipped(component.WinLeft, component.WinTop, lockedSurface: surface);
         }
     }
 
@@ -682,9 +704,9 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     public void R1CBPreDraw(CheckBox sender, LockedSurface surface, int slot)
     {
         UIComponent control = sender;
-        if (slot - 20 < Races.Count)
+        if (slot - RaceSlotBase < Races.Count)
         {
-            int race = Races[slot - 20].TruncateToSByte();
+            int race = Races[slot - RaceSlotBase].TruncateToSByte();
             Rect raceFaceRectangle = new(control.WinLeft + 1, control.WinTop + 1, control.WinLeft + control.WinWidth - 1, control.WinTop + control.WinHeight - 1);
             // Every race of the game set has a face.
             UI.Engine.GamePack.RaceResources.GetRaceResource(race).GetFace()!.ShowStretched(raceFaceRectangle, lockedSurface: surface);
@@ -723,7 +745,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                         if (strategicMap.Players[SelectedPlayer].GetFirstDaySeen(player) is not null)
                         {
                             DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(SelectedPlayer, otherPlayer: player);
-                            int image = relation != DiplomaticRelation.Unknown ? (int)relation + 8 : 50;
+                            int image = relation != DiplomaticRelation.Unknown ? (int)relation + DiplomaticRelationIconBase : UnknownRelationIcon;
                             ImageDraw.Required(UI.Graphics.RelationWindow, index: image).Show(component.WinLeft, component.WinTop + 8, lockedSurface: surface);
                         }
                     }
@@ -745,12 +767,12 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     public void R1IDraw(Image sender, LockedSurface surface, int slot)
     {
         UIComponent senderComponent = sender;
-        if (SelectedPlayer is not null && slot - 20 < Races.Count)
+        if (SelectedPlayer is not null && slot - RaceSlotBase < Races.Count)
         {
             StrategicMap strategicMap = UI.Engine.StrategicMap;
             if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null)
             {
-                int raceIndex = Races[slot - 20];
+                int raceIndex = Races[slot - RaceSlotBase];
                 Status playerRelation = strategicMap.Races.GetRace(raceIndex).GetPlayerRelation(SelectedPlayer);
                 ImageDraw.Required(UI.Graphics.RelationWindow, index: (int)playerRelation + UIGraphics.RelationIconBase).ShowClipped(senderComponent.WinLeft, senderComponent.WinTop + 15, lockedSurface: surface);
             }
@@ -811,13 +833,13 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             _glowIntensity -= 1;
         }
 
-        if (_glowIntensity == 20)
+        if (_glowIntensity == LowestGlowIntensity)
         {
             _glowIncreasing = true;
         }
         else
         {
-            if (_glowIntensity == 50)
+            if (_glowIntensity == HighestGlowIntensity)
             {
                 _glowIncreasing = false;
             }

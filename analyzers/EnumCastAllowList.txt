@@ -89,8 +89,6 @@ M:Aow.Game.UI.Dialogs.GamePlayDialog.OKBtnClick
 M:Aow.Game.UI.Dialogs.GamePlayDialog.WindowShow
 M:Aow.Game.UI.Dialogs.General.ManagerKeyDown(Aow.Game.UI.Controls.VirtualKey@,Aow.Rtl.ShiftStates)
 M:Aow.Game.UI.Dialogs.ScenarioSetup.UpdateScenarioRow(Aow.Game.UI.Dialogs.ScenarioSetup,Aow.Game.Session.PlayerSetupSettings,Aow.Game.UI.Controls.ComboBox,Aow.Game.UI.Controls.ComboBox,Aow.Game.UI.Controls.Image,Aow.Game.UI.Controls.Label,Aow.Game.UI.Controls.Label,Aow.Game.UI.Windows.Panel)
-M:Aow.Game.UI.Dialogs.SpellBook.ShowCasting(Aow.Game.Magic.Abilities.AbilityActivation)
-M:Aow.Game.UI.Dialogs.SpellBook.ShowCombatCasting(Aow.Game.Magic.Abilities.AbilityActivation)
 M:Aow.Game.Units.AlignmentConversions.<G>$241BFD64129E740F7AE03102CCFDBEEB.ToFlag~Aow.Game.Units.Alignments
 M:Aow.Game.Units.Army.GetOldAIBehavior~Aow.Game.AI.Groups.GroupBehavior
 M:Aow.Game.Units.HeroTypeConversions.<G>$46AAA9475EEB5B8B7755A1A2D94786C7.ToFlag~Aow.Game.Units.HeroTypes

@@ -9,8 +9,25 @@ namespace Aow.Game.Video;
 /// <see cref="InvalidDataException"/>.</summary>
 internal sealed class AviFile : IDisposable
 {
+    // The name RIFF, the length of the file and the name AVI.
+    private const int FileHeaderLength = 12;
+
+    // A name has four letters. The data of a list starts with the name of the list.
+    private const int IdLength = 4;
     private const int ChunkHeaderLength = 8;
     private const int IndexEntryLength = 16;
+    private const int IndexEntriesPerRead = 1_024;
+
+    // The shortest stream header that is accepted. The structure has 56 bytes, and nothing here reads the
+    // rectangle in its last eight.
+    private const int MinimumStreamHeaderLength = 48;
+
+    // The shortest format of a video stream (BITMAPINFOHEADER) and of a sound stream (WaveFormat).
+    private const int VideoFormatLength = 40;
+    private const int SoundFormatLength = 16;
+
+    // The buffer for a frame starts at this length, so that it seldom grows.
+    private const int SmallestFrameBuffer = 64 * 1_024;
 
     // No frame of a film in these formats comes near this length. A larger one is a damaged length.
     private const int MaximumFrameLength = 4 * 1_024 * 1_024;
@@ -30,7 +47,7 @@ internal sealed class AviFile : IDisposable
     public AviFile(Stream stream)
     {
         _stream = stream;
-        Span<byte> header = stackalloc byte[12];
+        Span<byte> header = stackalloc byte[FileHeaderLength];
         stream.Position = 0;
         if (stream.ReadAtLeast(header, minimumBytes: header.Length, throwOnEndOfStream: false) < header.Length
             || !header[..4].SequenceEqual("RIFF"u8) || !header[8..].SequenceEqual("AVI "u8))
@@ -43,12 +60,12 @@ internal sealed class AviFile : IDisposable
         StreamHeaders? streams = null;
         foreach ((uint id, long start, int length) in Chunks(header.Length, end: stream.Length))
         {
-            if (id == Id("LIST"u8) && length >= 4)
+            if (id == Id("LIST"u8) && length >= IdLength)
             {
                 uint list = ReadId(start);
                 if (list == Id("hdrl"u8))
                 {
-                    streams = ReadStreamHeaders(start + 4, length: length - 4);
+                    streams = ReadStreamHeaders(start + IdLength, length: length - IdLength);
                 }
                 else if (list == Id("movi"u8))
                 {
@@ -70,7 +87,7 @@ internal sealed class AviFile : IDisposable
         Sound = streams.Sound;
         if (index is not { } entries || !ReadIndex(found.Start, entries.Start, entries.Length, streams))
         {
-            Scan(found.Start + 4, found.End, streams);
+            Scan(found.Start + IdLength, found.End, streams);
         }
     }
 
@@ -103,7 +120,7 @@ internal sealed class AviFile : IDisposable
         (long start, int length, _) = _frames[frame];
         if (_frame.Length < length)
         {
-            _frame = new byte[Math.Max(length, 64 * 1_024)];
+            _frame = new byte[Math.Max(length, SmallestFrameBuffer)];
         }
 
         Span<byte> data = _frame.AsSpan(0, length);
@@ -157,7 +174,7 @@ internal sealed class AviFile : IDisposable
 
     private uint ReadId(long position)
     {
-        Span<byte> id = stackalloc byte[4];
+        Span<byte> id = stackalloc byte[IdLength];
         _stream.Position = position;
         _stream.ReadExactly(id);
         return BinaryPrimitives.ReadUInt32LittleEndian(id);
@@ -188,7 +205,7 @@ internal sealed class AviFile : IDisposable
         int stream = -1;
         foreach ((uint id, long listStart, int listLength) in Chunks(start, end: start + length))
         {
-            if (id != Id("LIST"u8) || listLength < 4 || ReadId(listStart) != Id("strl"u8))
+            if (id != Id("LIST"u8) || listLength < IdLength || ReadId(listStart) != Id("strl"u8))
             {
                 continue;
             }
@@ -196,7 +213,7 @@ internal sealed class AviFile : IDisposable
             stream++;
             byte[] header = [];
             byte[] format = [];
-            foreach ((uint partId, long partStart, int partLength) in Chunks(listStart + 4, end: listStart + listLength))
+            foreach ((uint partId, long partStart, int partLength) in Chunks(listStart + IdLength, end: listStart + listLength))
             {
                 if (partId == Id("strh"u8))
                 {
@@ -208,13 +225,13 @@ internal sealed class AviFile : IDisposable
                 }
             }
 
-            if (header.Length < 48)
+            if (header.Length < MinimumStreamHeaderLength)
             {
                 continue;
             }
 
-            uint kind = Id(header.AsSpan(0, length: 4));
-            if (kind == Id("vids"u8) && video is null && format.Length >= 40)
+            uint kind = Id(header.AsSpan(0, length: IdLength));
+            if (kind == Id("vids"u8) && video is null && format.Length >= VideoFormatLength)
             {
                 uint scale = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(20));
                 uint rate = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(24));
@@ -225,7 +242,7 @@ internal sealed class AviFile : IDisposable
                     FramesPerSecond: (double)rate / scale);
                 videoStream = stream;
             }
-            else if (kind == Id("auds"u8) && sound is null && format.Length >= 16)
+            else if (kind == Id("auds"u8) && sound is null && format.Length >= SoundFormatLength)
             {
                 sound = WaveFormat.Read(format);
                 soundStream = stream;
@@ -252,7 +269,7 @@ internal sealed class AviFile : IDisposable
     // of the file. The first entry tells which.
     private bool ReadIndex(long pictures, long start, int length, StreamHeaders streams)
     {
-        byte[] entries = new byte[IndexEntryLength * 1_024];
+        byte[] entries = new byte[IndexEntryLength * IndexEntriesPerRead];
         long? origin = null;
         for (int read = 0; length - read >= IndexEntryLength;)
         {
@@ -295,9 +312,9 @@ internal sealed class AviFile : IDisposable
         _soundParts.Clear();
         foreach ((uint id, long partStart, int length) in Chunks(start, end))
         {
-            if (id == Id("LIST"u8) && length >= 4)
+            if (id == Id("LIST"u8) && length >= IdLength)
             {
-                foreach ((uint innerId, long innerStart, int innerLength) in Chunks(partStart + 4, end: partStart + length))
+                foreach ((uint innerId, long innerStart, int innerLength) in Chunks(partStart + IdLength, end: partStart + length))
                 {
                     if (!AddPart(innerId, start: innerStart, length: innerLength, isKey: _frames.Count == 0, streams))
                     {

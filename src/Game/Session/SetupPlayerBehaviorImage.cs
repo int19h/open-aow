@@ -16,11 +16,11 @@ public readonly struct SetupPlayerBehaviorImage : IRecordImage<SetupPlayerBehavi
 
     private SetupPlayerBehaviorImage(in SetupPlayerBehavior behavior)
     {
-        PlayerType = behavior.PlayerType;
+        PlayerType = (byte)behavior.PlayerType;
         Flags = behavior.Flags;
     }
 
     public static SetupPlayerBehaviorImage From(SetupPlayerBehavior value) => new(value);
 
-    public SetupPlayerBehavior ToValue() => new(PlayerType: PlayerType, Flags: Flags);
+    public SetupPlayerBehavior ToValue() => new(PlayerType: (PlayerType)PlayerType, Flags: Flags);
 }

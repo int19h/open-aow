@@ -21,6 +21,10 @@ public sealed partial class WindowManager : UIComponent
     /// <summary>Call sites assign this to OverlayPriority when a modal dialog opens.</summary>
     internal const int ModalOverlayPriority = 49;
 
+    /// <summary>One below the title window at priority 250. The world map and the results are views of the title
+    /// window, so the overlay covers the windows of the game and leaves these views free.</summary>
+    internal const int FullScreenOverlayPriority = 249;
+
     /// <summary>The overlay of the load and save progress, above the title scene.</summary>
     internal const int LoadOverlayPriority = 5_000;
 

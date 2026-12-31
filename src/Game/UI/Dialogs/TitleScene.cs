@@ -24,14 +24,60 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     public Label NameLabel { get; private set; } = null!;
     public Label VersionLabel { get; private set; } = null!;
 
+    // The scene runs at 30 frames a second. All times below are counted in frames.
+
+    /// <summary>The credits run each time the scene has waited this long. The title fades out just before.</summary>
+    private const int CreditsStartFrame = 750;
+    private const int IntroStartFrame = 300;
+
+    /// <summary>The title fades in and the background scrolls from this frame on.</summary>
+    private const int TitleFadeInStart = 25;
+    private const int TitleFadeInPerFrame = 2;
+    private const int TitleFadeInEnd = TitleFadeInStart + (Percent.Whole / TitleFadeInPerFrame);
+
+    /// <summary>The title and a page of the credits fade out over 20 frames, 5 percent a frame.</summary>
+    private const int FadeOutFrames = 20;
+    private const int FadeOutPerFrame = Percent.Whole / FadeOutFrames;
+
+    /// <summary>The credits fade in, and the intro fades in and out, by this many percent a frame.</summary>
+    private const int QuickFadePerFrame = 10;
+    private const int QuickFadeFrames = Percent.Whole / QuickFadePerFrame;
+
+    /// <summary>The lines of a credit page appear one after the other. The page holds after the last one.</summary>
+    private const int CreditLineDelay = 30;
+    private const int CreditFirstLineDelay = 20;
+    private const int CreditHoldFrames = 50;
+
+    /// <summary>A page of the intro shows its text first, and its pictures after the text has faded out.
+    /// The last page has the copyright line in place of the pictures, and the line fades out at the end of the page.</summary>
+    private const int IntroPageFrames = 130;
+    private const int IntroTextFadeOutStart = 30;
+    private const int IntroPicturesStart = 45;
+    private const int CopyrightFadeOutStart = IntroPageFrames - QuickFadeFrames;
+    private const int IntroPageCount = 3;
+
+    /// <summary>The title sheet has a plain, a lit and a pressed picture for each button, from this cell on.</summary>
+    private const int ButtonPictureBase = 10;
+    private const int PicturesPerButton = 3;
+
+    /// <summary>The buttons in the order of <see cref="TitleCaptions.TitleButtons"/>.</summary>
+    public enum TitleButton
+    {
+        Scenario,
+        Campaign,
+        Tutorial,
+        LoadGame,
+        Exit,
+    }
+
     private int _frame;
     private int _totalFrame;
 
     private int _mouseX;
     private int _mouseY;
-    private int _selectedButton;
-    private int? _pressedButton = 0;
-    private int? _hoverButton = 0;
+    private TitleButton _selectedButton;
+    private TitleButton? _pressedButton = TitleButton.Scenario;
+    private TitleButton? _hoverButton = TitleButton.Scenario;
     private Rect _sceneRectangle;
     private bool _redrawBackground;
     private bool _showCredits;
@@ -57,16 +103,16 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         int x = surface.Width / 2;
         int count = lines.Count;
         int y = (surface.Height / 2) - ((((count * 25) + _creditsFont.Height) / 2) + 35);
-        int duration = (lines.Count * 30) + 20 + 50;
+        int duration = (lines.Count * CreditLineDelay) + CreditFirstLineDelay + CreditHoldFrames;
         if (lines.Count > 0)
         {
             int alpha = _creditFrame;
-            alpha = alpha > duration ? 100 - ((alpha - duration) * 5) : alpha * 10;
+            alpha = alpha > duration ? Percent.Whole - ((alpha - duration) * FadeOutPerFrame) : alpha * QuickFadePerFrame;
 
             info.Blend = alpha;
             if (alpha > 0)
             {
-                if (alpha < 100)
+                if (alpha < Percent.Whole)
                 {
                     string line = lines[0];
                     _creditsFont.SetText(x, y, text: line, lockedSurface: surface, mode: SetTextModes.Center, showInfo: info);
@@ -80,12 +126,12 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
 
             for (int lineIndex = 1, last = lines.Count - 1; lineIndex <= last; lineIndex++)
             {
-                alpha = _creditFrame > duration ? 100 - ((_creditFrame - duration) * 5) : (_creditFrame - ((lineIndex * 30) + 20)) * 10;
+                alpha = _creditFrame > duration ? Percent.Whole - ((_creditFrame - duration) * FadeOutPerFrame) : (_creditFrame - ((lineIndex * CreditLineDelay) + CreditFirstLineDelay)) * QuickFadePerFrame;
 
                 if (alpha > 0)
                 {
                     info.Blend = alpha;
-                    if (alpha < 100)
+                    if (alpha < Percent.Whole)
                     {
                         string line = lines[lineIndex];
                         _creditsFont.SetText(x, y + (lineIndex * 25) + 5, text: line, lockedSurface: surface, mode: SetTextModes.Center, showInfo: info);
@@ -99,7 +145,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
             }
         }
 
-        if (_creditFrame > duration + 20)
+        if (_creditFrame > duration + FadeOutFrames)
         {
             _creditPage += 1;
             if (_creditPage < _credits.Count)
@@ -121,13 +167,13 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         _introFrame += 1;
         int x = surface.Width / 2;
         int y = surface.Height / 2;
-        int page = _introFrame / 130;
-        int frame = _introFrame % 130;
+        int page = _introFrame / IntroPageFrames;
+        int frame = _introFrame % IntroPageFrames;
         int opacity = frame switch
         {
-            >= 0 and <= 10 => frame * 10,
-            >= 11 and <= 30 => 100,
-            >= 31 and <= 40 => 100 - ((frame - 30) * 10),
+            >= 0 and <= QuickFadeFrames => frame * QuickFadePerFrame,
+            > QuickFadeFrames and <= IntroTextFadeOutStart => Percent.Whole,
+            > IntroTextFadeOutStart and <= IntroTextFadeOutStart + QuickFadeFrames => Percent.Whole - ((frame - IntroTextFadeOutStart) * QuickFadePerFrame),
             _ => 0,
         };
         if (opacity != 0)
@@ -148,7 +194,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
                     break;
             }
 
-            if (opacity < 100)
+            if (opacity < Percent.Whole)
             {
                 info.ShowMode = ShowMode.Blended;
                 info.BlendMode = BlendMode.Alpha;
@@ -161,7 +207,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
             }
         }
 
-        if (frame is > 45 and < 130)
+        if (frame is > IntroPicturesStart and < IntroPageFrames)
         {
             switch (page)
             {
@@ -194,11 +240,11 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
                 case 2:
                     opacity = frame switch
                     {
-                        >= 45 and <= 55 => (frame - 45) * 10,
-                        >= 121 and <= 130 => 100 - ((frame - 120) * 10),
-                        _ => 101,
+                        >= IntroPicturesStart and <= IntroPicturesStart + QuickFadeFrames => (frame - IntroPicturesStart) * QuickFadePerFrame,
+                        > CopyrightFadeOutStart and <= IntroPageFrames => Percent.Whole - ((frame - CopyrightFadeOutStart) * QuickFadePerFrame),
+                        _ => Percent.Whole + 1,
                     };
-                    if (opacity <= 100)
+                    if (opacity <= Percent.Whole)
                     {
                         info.ShowMode = ShowMode.Blended;
                         info.BlendMode = BlendMode.Alpha;
@@ -216,7 +262,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
             }
         }
 
-        if (page == 3)
+        if (page == IntroPageCount)
         {
             _showIntro = false;
         }
@@ -238,7 +284,7 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         }
 
         int y = _sceneRectangle.Top;
-        int frame = _frame - 25;
+        int frame = _frame - TitleFadeInStart;
         if (frame < 0)
         {
             frame = 0;
@@ -255,13 +301,13 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
             }
         }
         int x;
-        if (!_showCredits && _frame > 25)
+        if (!_showCredits && _frame > TitleFadeInStart)
         {
-            frame = _frame < 75 ? (_frame - 25) * 2 : _totalFrame <= 730 ? 100 : (750 - _totalFrame) * 5;
+            frame = _frame < TitleFadeInEnd ? (_frame - TitleFadeInStart) * TitleFadeInPerFrame : _totalFrame <= CreditsStartFrame - FadeOutFrames ? Percent.Whole : (CreditsStartFrame - _totalFrame) * FadeOutPerFrame;
 
             LibraryImage titleImage = ImageDraw.Required(TitleSceneImages, index: 1);
             x = (_sceneRectangle.Right - _sceneRectangle.Left - titleImage.Width) / 2;
-            if (frame < 100)
+            if (frame < Percent.Whole)
             {
                 BlendTable lookupTable = GraphicsState.AlphaBlendTable.GetLookupTables(frame);
                 titleImage.ShowBlended(x, y + 10, lockedSurface: surface, table: lookupTable);
@@ -273,20 +319,21 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         }
 
         int spacing = 120;
-        LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: 10);
+        LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: ButtonPictureBase);
         x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - 320;
-        for (int buttonIndex = 0; buttonIndex <= 4; buttonIndex++)
+        for (TitleButton button = TitleButton.Scenario; button <= TitleButton.Exit; button++)
         {
-            int image = buttonIndex == _pressedButton && buttonIndex == HitTest() ? 2 : _pressedButton is null && buttonIndex == _hoverButton ? 1 : 0;
-            ImageDraw.Required(TitleSceneImages, index: (buttonIndex * 3) + 10 + image).Show(x + (spacing * buttonIndex), y + 355, lockedSurface: surface);
-            if (buttonIndex == HitTest())
+            int buttonIndex = (int)button;
+            int image = button == _pressedButton && button == HitTest() ? 2 : _pressedButton is null && button == _hoverButton ? 1 : 0;
+            ImageDraw.Required(TitleSceneImages, index: (buttonIndex * PicturesPerButton) + ButtonPictureBase + image).Show(x + (spacing * buttonIndex), y + 355, lockedSurface: surface);
+            if (button == HitTest())
             {
                 _font.Color = Color.White;
                 string translatedText = UI.Engine.TranslateResourceString(TitleCaptions.TitleButtons[buttonIndex]);
                 _font.SetTextCentered(x + (spacing * buttonIndex) + (buttonFace.Width / 2), y + 445, text: translatedText, lockedSurface: surface);
             }
 
-            if (UI.Engine.AnimationDetail == 2)
+            if (UI.Engine.AnimationDetail == (int)DetailLevel.High)
             {
                 ImageDraw.Required(TitleSceneImages, index: 25).Show(x + (spacing * buttonIndex), y + 355, lockedSurface: surface);
             }
@@ -323,14 +370,14 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     {
         _frame += 1;
         _totalFrame += 1;
-        if (!_showCredits && _totalFrame == 750)
+        if (!_showCredits && _totalFrame == CreditsStartFrame)
         {
             _creditPage = 0;
             _creditFrame = 0;
             _showCredits = true;
         }
 
-        if (!_showIntro && _totalFrame == 300)
+        if (!_showIntro && _totalFrame == IntroStartFrame)
         {
             _introFrame = 0;
             _showIntro = true;
@@ -338,33 +385,23 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
     }
 
     // AoWTitleScene.pas:293
-    public int? HitTest()
+    public TitleButton? HitTest()
     {
-        int buttonIndex;
         if (_sceneRectangle.Bottom - 125 < _mouseY && _mouseY < _sceneRectangle.Bottom)
         {
             int spacing = 120;
-            LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: 10);
+            LibraryImage buttonFace = ImageDraw.Required(TitleSceneImages, index: ButtonPictureBase);
             int x = ((buttonFace.Width + _sceneRectangle.Left + _sceneRectangle.Right) / 2) - 320;
-            buttonIndex = 5;
-            bool found = false;
-            while (buttonIndex != 0 && !found)
+            for (TitleButton button = TitleButton.Exit; button >= TitleButton.Scenario; button--)
             {
-                buttonIndex -= 1;
-                found = (spacing * buttonIndex) + x < _mouseX && buttonFace.Width + x + (spacing * buttonIndex) > _mouseX;
-            }
-
-            if (!found)
-            {
-                return null;
+                if ((spacing * (int)button) + x < _mouseX && buttonFace.Width + x + (spacing * (int)button) > _mouseX)
+                {
+                    return button;
+                }
             }
         }
-        else
-        {
-            return null;
-        }
 
-        return buttonIndex;
+        return null;
     }
 
     // AoWTitleScene.pas:315

@@ -245,9 +245,9 @@ public sealed class WheelLayoutTests(WheelLayoutTests.Host host) : IClassFixture
     {
         Show(_host.Spell.Book);
         SpellBook book = _host.Spell;
-        book.Mode = 4;
+        book.Mode = (SpellBook.BookMode)4;
         book.Page = 0;
-        book.PageKind = 0;
+        book.PageKind = SpellBook.BookPageKind.Information;
         book.PreviousButton.SetVisibleWithoutUpdate(true);
         book.NextButton.SetVisibleWithoutUpdate(true);
         book.PreviousButton.CaptureInput = true;
@@ -281,7 +281,7 @@ public sealed class WheelLayoutTests(WheelLayoutTests.Host host) : IClassFixture
     {
         Show(_host.World.Book);
         WorldMap map = _host.World;
-        map.BookAction = 0;
+        map.BookAction = WorldMap.PageAction.None;
         map.BackButton.CaptureInput = true;
         map.NextButton.CaptureInput = true;
         map.LeftPageMemo.Items.Text = $"{new string('a', count: 40)} {new string('b', count: 40)}";
@@ -297,7 +297,7 @@ public sealed class WheelLayoutTests(WheelLayoutTests.Host host) : IClassFixture
 
         Assert.True(map.Book.CheckMouseWheel(-3, shift, x, y));
         Assert.Equal(3, map.LeftPageScrollBar.Position);
-        Assert.Equal(0, map.BookAction);
+        Assert.Equal(WorldMap.PageAction.None, map.BookAction);
 
         map.LeftPageScrollBar.SetMaxUnclamped(0);
         map.LeftPageScrollBar.SetNumberVisibleUnclamped(1);
@@ -305,14 +305,14 @@ public sealed class WheelLayoutTests(WheelLayoutTests.Host host) : IClassFixture
         map.LeftPageScrollBar.SetVisibleWithoutUpdate(false);
         Assert.True(map.Book.CheckMouseWheel(-5, shift, x, y));
         Assert.Equal(0, map.LeftPageScrollBar.Position);
-        Assert.Equal(2, map.BookAction);
+        Assert.Equal(WorldMap.PageAction.NextClicked, map.BookAction);
 
-        map.BookAction = 0;
+        map.BookAction = WorldMap.PageAction.None;
         map.NextButton.CaptureInput = true;
         int emptyX = map.Book.WinLeft + 300;
         int emptyY = map.Book.WinTop + 20;
         Assert.True(map.Book.CheckMouseWheel(-1, shift, emptyX, emptyY));
-        Assert.Equal(2, map.BookAction);
+        Assert.Equal(WorldMap.PageAction.NextClicked, map.BookAction);
     }
 
     [Fact]

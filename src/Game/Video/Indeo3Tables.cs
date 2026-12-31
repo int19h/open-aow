@@ -30,6 +30,17 @@ internal static class Indeo3Tables
 {
     public const int TableCount = 24;
 
+    // The tables are three sets of eight.
+    private const int TablesPerSet = 8;
+
+    /// <summary>The first table of the second set. From this one on, the line that a cell is
+    /// predicted from takes its <see cref="Requantized"/> values before the deltas are added.</summary>
+    public const int FirstRequantizedTable = TablesPerSet;
+
+    /// <summary>The first table of the third set. In this set a code for four pixels names its two pairs in
+    /// the other order.</summary>
+    public const int FirstSwappedTable = 2 * TablesPerSet;
+
     /// <summary>One table of deltas. A code byte below <see cref="PairCount"/> names the delta of two
     /// pixels and a second code byte follows. A larger one names the deltas of four pixels.</summary>
     internal sealed class DeltaTable(short[] pairs, int[] doubledPairs, int quadBase)
@@ -245,8 +256,9 @@ internal static class Indeo3Tables
 
     public static DeltaTable Deltas(int index) => s_deltas[index];
 
-    /// <summary>The 128 replacement values of a predicted pixel for the delta table (8 to 15) of a cell.</summary>
-    public static ReadOnlySpan<byte> Requantized(int tableIndex) => s_requantized.AsSpan((tableIndex & 0b0111) * 128, length: 128);
+    /// <summary>The 128 replacement values of a predicted pixel for the delta table (8 to 23) of a cell.
+    /// The third set takes the values of the second.</summary>
+    public static ReadOnlySpan<byte> Requantized(int tableIndex) => s_requantized.AsSpan((tableIndex & (TablesPerSet - 1)) * Indeo3Decoder.PixelValueCount, length: Indeo3Decoder.PixelValueCount);
 
     private static DeltaTable Create(ReadOnlySpan<sbyte> entries, int pairCount, int quadBase)
     {
@@ -285,19 +297,20 @@ internal static class Indeo3Tables
     {
         ReadOnlySpan<int> offsets = [1, 1, 2, -3, -3, 3, 4, 4];
         ReadOnlySpan<int> deltas = [0, 1, 0, 4, 4, 1, 0, 1];
-        byte[] result = new byte[8 * 128];
-        for (int i = 0; i < 8; i++)
+        byte[] result = new byte[TablesPerSet * Indeo3Decoder.PixelValueCount];
+        for (int i = 0; i < TablesPerSet; i++)
         {
             int step = i + 2;
-            for (int value = 0; value < 128; value++)
+            for (int value = 0; value < Indeo3Decoder.PixelValueCount; value++)
             {
-                result[(i * 128) + value] = (byte)(((value + offsets[i]) / step * step) + deltas[i]);
+                result[(i * Indeo3Decoder.PixelValueCount) + value] = (byte)(((value + offsets[i]) / step * step) + deltas[i]);
             }
         }
 
         // A pixel has seven bits. The last values of a step would pass 127.
+        // Those of table 1 would not, and FFmpeg replaces them all the same.
         void Replace(int table, int from, int to, byte replacement)
-            => result.AsSpan((table * 128) + from, length: to - from + 1).Fill(replacement);
+            => result.AsSpan((table * Indeo3Decoder.PixelValueCount) + from, length: to - from + 1).Fill(replacement);
         Replace(0, from: 127, to: 127, replacement: 126);
         Replace(1, from: 119, to: 120, replacement: 118);
         Replace(2, from: 126, to: 127, replacement: 124);

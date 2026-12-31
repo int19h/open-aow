@@ -12,7 +12,7 @@ public sealed partial class GameSettings : DelphiRegistry
 {
     private const int DefaultDisplayWidth = 640;
     private const int DefaultDisplayHeight = 480;
-    private const int DefaultSoundQuality = 3;
+    private const int DefaultSoundQuality = UI.Dialogs.SoundDialog.HighSoundQuality;
     private const int DefaultAudioVolume = 50;
     private const int PasswordCharacterOffset = 5;
 

@@ -37,6 +37,13 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
 
     public int SoundQuality { get; set; }
 
+    /// <summary>The settings of the sound quality. The registry holds this number, and a number that is not
+    /// one of these stays as it is, so the quality is no enum.</summary>
+    internal const int NoSound = 0;
+    internal const int LowSoundQuality = 1;
+    internal const int MediumSoundQuality = 2;
+    internal const int HighSoundQuality = 3;
+
     public SoundSettings Settings { get; internal set; }
 
     // AoWSoundDlg.pas:108
@@ -108,10 +115,10 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
         MusicEnabledCheckBox.Checked = Settings.MusicEnabled;
         EffectsEnabledCheckBox.Checked = Settings.SfxEnabled;
         DirectSoundEnabledCheckBox.Checked = Settings.UseDirectSound;
-        SoundQualityNoneCheckBox.Checked = SoundQuality == 0;
-        SoundQualityLowCheckBox.Checked = SoundQuality == 1;
-        SoundQualityMediumCheckBox.Checked = SoundQuality == 2;
-        SoundQualityHighCheckBox.Checked = SoundQuality == 3;
+        SoundQualityNoneCheckBox.Checked = SoundQuality == NoSound;
+        SoundQualityLowCheckBox.Checked = SoundQuality == LowSoundQuality;
+        SoundQualityMediumCheckBox.Checked = SoundQuality == MediumSoundQuality;
+        SoundQualityHighCheckBox.Checked = SoundQuality == HighSoundQuality;
     }
 
     // AoWSoundDlg.pas:165
@@ -212,7 +219,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
         if (SoundQualityNoneCheckBox.Checked)
         {
             AudioPlayback.ReleaseSoundSystem();
-            SoundQuality = 0;
+            SoundQuality = NoSound;
             CurrentSongLabel.Text = "";
             PlayList.IsDrawn = false;
             MainPanel.IsDrawn = false;
@@ -233,7 +240,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     {
         if (SoundQualityLowCheckBox.Checked)
         {
-            SoundQuality = 1;
+            SoundQuality = LowSoundQuality;
             if (SoundSystemStatus().Contains(SoundSystemStatuses.Activated))
             {
                 SoundSettings outputModeSettings = Settings;
@@ -271,7 +278,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     {
         if (SoundQualityMediumCheckBox.Checked)
         {
-            SoundQuality = 2;
+            SoundQuality = MediumSoundQuality;
             if (SoundSystemStatus().Contains(SoundSystemStatuses.Activated))
             {
                 SoundSettings outputModeSettings = Settings;
@@ -309,7 +316,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     {
         if (SoundQualityHighCheckBox.Checked)
         {
-            SoundQuality = 3;
+            SoundQuality = HighSoundQuality;
             if (SoundSystemStatus().Contains(SoundSystemStatuses.Activated))
             {
                 SoundSettings outputModeSettings = Settings;

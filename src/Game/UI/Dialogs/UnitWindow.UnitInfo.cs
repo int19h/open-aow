@@ -263,7 +263,7 @@ public sealed partial class UnitWindow
             UI.UnitWindow.MainWindow.Cursor = 0;
             if (UI.UnitWindow.UnitTabs.Items.Count <= UI.UnitWindow.UnitTabs.Selected || UI.UnitWindow.UnitTabs.Selected < 0)
             {
-                UI.UnitWindow.UnitTabs.Selected = 0;
+                UI.UnitWindow.SelectTab(UnitTab.Abilities);
             }
 
             UI.UnitWindow.MainWindow.Visible = true;
@@ -478,20 +478,20 @@ public sealed partial class UnitWindow
                 switch (selectedUnit.GetAlignment())
                 {
                     case Units.Alignment.PureGood:
-                        AlignmentImage.CurrentImage = 31;
+                        AlignmentImage.CurrentImage = UIGraphics.PureGoodAlignmentIcon;
                         break;
                     case Units.Alignment.Good:
-                        AlignmentImage.CurrentImage = 32;
+                        AlignmentImage.CurrentImage = UIGraphics.GoodAlignmentIcon;
                         break;
                     case Units.Alignment.PureNeutral:
                     case Units.Alignment.Neutral:
-                        AlignmentImage.CurrentImage = 33;
+                        AlignmentImage.CurrentImage = UIGraphics.NeutralAlignmentIcon;
                         break;
                     case Units.Alignment.Evil:
-                        AlignmentImage.CurrentImage = 34;
+                        AlignmentImage.CurrentImage = UIGraphics.EvilAlignmentIcon;
                         break;
                     case Units.Alignment.PureEvil:
-                        AlignmentImage.CurrentImage = 35;
+                        AlignmentImage.CurrentImage = UIGraphics.PureEvilAlignmentIcon;
                         break;
                     case Units.Alignment.Unaligned:
                     default:

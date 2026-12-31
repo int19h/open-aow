@@ -218,7 +218,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         List<int> values = [.. info.Select(static turn => turn.Gold)];
 
         Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxGold, graphRectangle, surface);
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxGold, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxGold.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -230,7 +230,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         List<int> values = [.. info.Select(static turn => turn.Mana)];
 
         Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxMana, graphRectangle, surface);
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxMana, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxMana.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -242,7 +242,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         List<int> values = [.. info.Select(static turn => turn.Heroes)];
 
         Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxHeroes, graphRectangle, surface);
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxHeroes, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxHeroes.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -254,7 +254,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         List<int> values = [.. info.Select(static turn => turn.ArmyStrength)];
 
         Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxArmies, graphRectangle, surface);
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxArmies, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxArmies.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -266,7 +266,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         List<int> values = [.. info.Select(static turn => turn.Structures)];
 
         Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxStructures, graphRectangle, surface);
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxStructures, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxStructures.ToString(CultureInfo.InvariantCulture);
     }
 
@@ -278,9 +278,12 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         List<int> values = [.. info.Select(static turn => turn.Superiority)];
 
         Player? playerLocal = strategicMap.Players[player];
-        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + 13], values, turns: _maxTurns, maximum: _maxStrength, graphRectangle, surface);
+        DrawGraph(UI.Graphics.EndScene[RaceNumber.ToOriginal(playerLocal.PlayerRace) + RaceGraphBase], values, turns: _maxTurns, maximum: _maxStrength, graphRectangle, surface);
         KeyMaximumLabel.Text = _maxStrength.ToString(CultureInfo.InvariantCulture);
     }
+
+    /// <summary>The EndScene cell with the graph color of race 0. The other races are the next cells.</summary>
+    private const int RaceGraphBase = 13;
 
     // AoWResultsWin.pas:270
     public void ResultsWinCreate()
@@ -418,7 +421,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
             }
 
             Player? playerPlayerRace = UI.Engine.StrategicMap.Players[player];
-            ImageDraw.Required(UI.Graphics.RelationWindow, index: RaceNumber.ToOriginal(playerPlayerRace.PlayerRace) + 16).ShowClipped(component.WinLeft + ResultsPanel.AbsoluteLeft, component.WinTop + ResultsPanel.AbsoluteTop, lockedSurface: surface);
+            ImageDraw.Required(UI.Graphics.RelationWindow, index: RaceNumber.ToOriginal(playerPlayerRace.PlayerRace) + UIGraphics.RaceFrameBase).ShowClipped(component.WinLeft + ResultsPanel.AbsoluteLeft, component.WinTop + ResultsPanel.AbsoluteTop, lockedSurface: surface);
         }
     }
 

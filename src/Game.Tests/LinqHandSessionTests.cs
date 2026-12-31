@@ -43,13 +43,13 @@ public sealed class LinqHandSessionTests
         {
             PlayerId = PlayerId.Player4,
             Race = 4,
-            Behavior = new SetupPlayerBehavior(PlayerType: 0, Flags: 9),
+            Behavior = new SetupPlayerBehavior(PlayerType: PlayerType.Human, Flags: 9),
         };
         _ = new PlayerSetupSettings(settings)
         {
             PlayerId = PlayerId.Player4,
             Race = 4,
-            Behavior = new SetupPlayerBehavior(PlayerType: 0, Flags: 9),
+            Behavior = new SetupPlayerBehavior(PlayerType: PlayerType.Human, Flags: 9),
         };
         Assert.Equal(0, settings.IndexOfRemoteId(9));
         Assert.Equal(0, settings.IndexOfRace(4));

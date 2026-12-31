@@ -43,16 +43,16 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     }
 
     [Theory]
-    [InlineData(4)]
-    [InlineData(7)]
-    public void AFailedScenarioLoadRestoresTheWorldControls(int state)
+    [InlineData(WorldMapCampaignState.NewSpheres)]
+    [InlineData(WorldMapCampaignState.LoadScenario)]
+    public void AFailedScenarioLoadRestoresTheWorldControls(WorldMapCampaignState state)
     {
         (WorldMap world, WorldMapCampaign campaign, Component owner, _) = Prepare(state);
         using (owner)
         {
             world.UpdateCampaignState();
 
-            Assert.Equal(1, campaign.State);
+            Assert.Equal(WorldMapCampaignState.ChoosePath, campaign.State);
             Assert.Equal(0, campaign.CurrentScenarioId);
             Assert.Null(campaign.NextScenarioId);
             Assert.True(world.SetButton.Visible);
@@ -65,7 +65,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     [Fact]
     public void AClosedCampaignFolderShowsItsMessage()
     {
-        (WorldMap world, _, Component owner, _) = Prepare(state: 7);
+        (WorldMap world, _, Component owner, _) = Prepare(state: WorldMapCampaignState.LoadScenario);
         using (owner)
         {
             Directory.Delete(Path.Combine(_directory, "root", "Scenario", "Campaign"));
@@ -82,7 +82,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     [Fact]
     public void AFailedTransferLeavesTheWorldControlsAndTheSelection()
     {
-        (WorldMap world, WorldMapCampaign campaign, Component owner, UIContext ui) = Prepare(state: 3);
+        (WorldMap world, WorldMapCampaign campaign, Component owner, UIContext ui) = Prepare(state: WorldMapCampaignState.Transfer);
         using (owner)
         {
             _ = ui.Add(new CampaignTransferDialog(ui));
@@ -93,7 +93,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
 
             world.UpdateCampaignState();
 
-            Assert.Equal(1, campaign.State);
+            Assert.Equal(WorldMapCampaignState.ChoosePath, campaign.State);
             Assert.Null(campaign.NextScenarioId);
             Assert.True(world.SetButton.Visible);
             Assert.True(world.ShowButton.Visible);
@@ -103,9 +103,9 @@ public sealed class WorldMapLoadFailureTests : IDisposable
     }
 
     [Theory]
-    [InlineData(4)]
-    [InlineData(7)]
-    public void FailedLoadsKeepTheCampaignMap(int state)
+    [InlineData(WorldMapCampaignState.NewSpheres)]
+    [InlineData(WorldMapCampaignState.LoadScenario)]
+    public void FailedLoadsKeepTheCampaignMap(WorldMapCampaignState state)
     {
         (WorldMap world, WorldMapCampaign campaign, Component owner, _) = Prepare(state);
         using (owner)
@@ -170,7 +170,7 @@ public sealed class WorldMapLoadFailureTests : IDisposable
             .Add("root", root);
     }
 
-    private (WorldMap, WorldMapCampaign Campaign, Component Owner, UIContext UI) Prepare(int state)
+    private (WorldMap, WorldMapCampaign Campaign, Component Owner, UIContext UI) Prepare(WorldMapCampaignState state)
     {
         _sound = AudioHost.SoundSystem;
         _songs = AudioHost.SongPlayer;
