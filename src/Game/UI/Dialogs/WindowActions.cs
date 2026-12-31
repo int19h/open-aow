@@ -250,5 +250,7 @@ public static class WindowActions
             alignment.RightOffset = scanner.MinWidth;
             alignment.BottomOffset = controller.UI.TaskBar.TaskWindow.WinHeight;
         }
+
+        controller.KeepSidePanelPlaces();
     }
 }

@@ -115,7 +115,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
             UI.General.CombatUnit = null;
             UI.General.SelectedUnit = null;
             UI.UnitWindow.MainWindow.Visible = false;
-            UI.TaskBar.CombatUnitButton.Visible = false;
+            UI.TaskBar.HasCombatUnit = false;
             UI.CombatUnitInfo.MainWindow.Visible = false;
         }
     }
@@ -239,7 +239,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
             if (!window.MainWindow.Visible)
             {
                 window.UnitManaGauge.Visible = false;
-                window.UI.TaskBar.CombatUnitButton.Visible = true;
+                window.UI.TaskBar.HasCombatUnit = true;
             }
             if (hero is not null)
             {

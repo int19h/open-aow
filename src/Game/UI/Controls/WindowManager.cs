@@ -103,6 +103,9 @@ public sealed partial class WindowManager : UIComponent
         }
     }
 
+    /// <summary>Raised in each frame after the windows are updated and before they are drawn.</summary>
+    public event EventHandler? UpdateFinished;
+
     // AOWWinManager.pas:204
     // { InvalidateRect passes ARect (screen coordinates) on to the windows from Index up that it touches
     //   (a rectangle from a window only when that window is not below the overlay priority): a
@@ -167,6 +170,7 @@ public sealed partial class WindowManager : UIComponent
         {
             Setup();
             Update();
+            UpdateFinished?.Invoke(this, e: EventArgs.Empty);
             WindowControl window;
             if (Valid)
             {

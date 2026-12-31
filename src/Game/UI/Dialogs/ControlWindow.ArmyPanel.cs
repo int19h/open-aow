@@ -95,11 +95,11 @@ public sealed partial class ControlWindow
             checks[i].Visible = !readOnly;
             emptyChecks[i].Visible = readOnly;
         }
-        if (!UI.TaskBar.PartyButton.Visible)
+        if (!UI.TaskBar.HasParty)
         {
             MainWindow.Visible = true;
         }
 
-        UI.TaskBar.PartyButton.Visible = true;
+        UI.TaskBar.HasParty = true;
     }
 }

@@ -8549,6 +8549,7 @@
             "WindowManager.CursorChanged": null,
             "WindowManager.DrawOverlay": true,
             "WindowManager.PendingOverlayPriority": 0,
+            "WindowManager.UpdateFinished": null,
             "WindowManager._backgroundTexture": null,
             "WindowManager._defaultCursor": -2,
             "WindowManager._foregroundTexture": null,
@@ -8664,6 +8665,7 @@
             "WindowManager.CursorChanged": null,
             "WindowManager.DrawOverlay": true,
             "WindowManager.PendingOverlayPriority": 0,
+            "WindowManager.UpdateFinished": null,
             "WindowManager._backgroundTexture": null,
             "WindowManager._defaultCursor": -2,
             "WindowManager._foregroundTexture": null,
@@ -8774,6 +8776,7 @@
               "WindowManager.CursorChanged": null,
               "WindowManager.DrawOverlay": false,
               "WindowManager.PendingOverlayPriority": 0,
+              "WindowManager.UpdateFinished": null,
               "WindowManager._backgroundTexture": null,
               "WindowManager._defaultCursor": 0,
               "WindowManager._foregroundTexture": null,
@@ -10200,7 +10203,9 @@
             },
             "General.UnitVisible": false,
             "General.WindowsHidden": false,
+            "General._battlePanels": null,
             "General._wasGoneWhenSelected": false,
+            "General._worldPanels": null,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
         }
@@ -12468,6 +12473,10 @@
             "TaskBar.CombatTurnButton": null,
             "TaskBar.CombatUnitButton": null,
             "TaskBar.CurrentPlayerImage": null,
+            "TaskBar.HasBattleMap": true,
+            "TaskBar.HasCombatUnit": false,
+            "TaskBar.HasParty": false,
+            "TaskBar.HasStructure": false,
             "TaskBar.PartyButton": null,
             "TaskBar.PlayerIndicatorFrame": null,
             "TaskBar.StructureButton": null,
@@ -12485,6 +12494,7 @@
             "TaskBar.WorldTimeLabel": null,
             "TaskBar.WorldTurnButton": null,
             "TaskBar._combatClockDelay": 0,
+            "TaskBar._hasPanelButtons": true,
             "TaskBar._indicatorFrame": 0,
             "TaskBar._indicatorStep": 0,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
@@ -15425,6 +15435,7 @@
             "UIComponent._winLeft": 0,
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
+            "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -16181,6 +16192,7 @@
             "UIComponent._winLeft": 0,
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
+            "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -16932,6 +16944,7 @@
               "UIComponent._winLeft": 0,
               "UIComponent._winTop": 0,
               "UIComponent._winWidth": 0,
+              "Window.CutRows": 0,
               "Window.EmptyBottomRows": 0,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20464,6 +20477,7 @@
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
             "UserWindow.SurfaceDrawing": null,
+            "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20634,6 +20648,7 @@
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
             "UserWindow.SurfaceDrawing": null,
+            "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20799,6 +20814,7 @@
               "UIComponent._winTop": 0,
               "UIComponent._winWidth": 0,
               "UserWindow.SurfaceDrawing": null,
+              "Window.CutRows": 0,
               "Window.EmptyBottomRows": 0,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
@@ -20968,6 +20984,7 @@
             "UIComponent._winLeft": 0,
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
+            "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -21137,6 +21154,7 @@
             "UIComponent._winLeft": 0,
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
+            "Window.CutRows": 0,
             "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
@@ -21301,6 +21319,7 @@
               "UIComponent._winLeft": 0,
               "UIComponent._winTop": 0,
               "UIComponent._winWidth": 0,
+              "Window.CutRows": 0,
               "Window.EmptyBottomRows": 0,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",

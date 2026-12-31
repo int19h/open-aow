@@ -140,13 +140,13 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         if (!WindowsHidden)
         {
             WindowsHidden = true;
-            InfoVisible = UI.PlayerInfoWindow.MainWindow.Visible;
-            RealmVisible = UI.ControlWindow.MainWindow.Visible;
+            InfoVisible = IsSidePanelVisible(UI.PlayerInfoWindow.MainWindow);
+            RealmVisible = IsSidePanelVisible(UI.ControlWindow.MainWindow);
             MagicVisible = UI.UnitWindow.MainWindow.Visible;
             UnitVisible = UI.RealmWindow.Window.Visible;
             TargetVisible = UI.MagicWindow.Window.Visible;
-            ScannerVisible = UI.ScannerWindow.MainWindow.Visible;
-            ControlVisible = UI.InfoWindow.MainWindow.Visible;
+            ScannerVisible = IsSidePanelVisible(UI.ScannerWindow.MainWindow);
+            ControlVisible = IsSidePanelVisible(UI.InfoWindow.MainWindow);
             ChatVisible = UI.ChatWindow.MainWindow.Visible;
             MapVisible = UI.MapWindow.MainWindow.Visible;
             for (int i = 0, last = UI.General.Manager.Children.Count - 1; i <= last; i++)
@@ -166,11 +166,11 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         if (WindowsHidden)
         {
             WindowsHidden = false;
-            UI.PlayerInfoWindow.MainWindow.Visible = InfoVisible;
-            UI.ControlWindow.MainWindow.Visible = RealmVisible;
+            ShowSidePanel(UI.PlayerInfoWindow.MainWindow, isVisible: InfoVisible);
+            ShowSidePanel(UI.ControlWindow.MainWindow, isVisible: RealmVisible);
             UI.UnitWindow.MainWindow.Visible = MagicVisible;
-            UI.ScannerWindow.MainWindow.Visible = ScannerVisible;
-            UI.InfoWindow.MainWindow.Visible = ControlVisible;
+            ShowSidePanel(UI.ScannerWindow.MainWindow, isVisible: ScannerVisible);
+            ShowSidePanel(UI.InfoWindow.MainWindow, isVisible: ControlVisible);
             UI.MapWindow.MainWindow.Visible = MapVisible;
             RealmWindow.RestoreOverview(UI.RealmWindow, visible: UnitVisible);
             MagicWindow.RestoreMagic(UI.MagicWindow, visible: TargetVisible);
@@ -182,9 +182,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     public void SaveLayout()
     {
         // { Read the saved rectangle through the window pointer cell. }
-        Rect playerInfoRectangle = new(UI.PlayerInfoWindow.MainWindow.Alignment.RightOffset, UI.PlayerInfoWindow.MainWindow.Alignment.BottomOffset, UI.PlayerInfoWindow.MainWindow.WinWidth, UI.PlayerInfoWindow.MainWindow.WinHeight);
+        Rect playerInfoRectangle = PlaceOf(UI.PlayerInfoWindow.MainWindow).FromBottom;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.PlayerInfo, rectangle: playerInfoRectangle);
-        Rect controlWindowRectangle = new(UI.ControlWindow.MainWindow.Alignment.RightOffset, UI.ControlWindow.MainWindow.Alignment.TopOffset, UI.ControlWindow.MainWindow.WinWidth, UI.ControlWindow.MainWindow.WinHeight);
+        Rect controlWindowRectangle = PlaceOf(UI.ControlWindow.MainWindow).FromTop;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Control, rectangle: controlWindowRectangle);
         if (UI.UnitWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Center)
         {
@@ -219,9 +219,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Magic, rectangle: magicWindowRectangle);
         }
 
-        Rect scannerWindowRectangle = new(UI.ScannerWindow.MainWindow.Alignment.RightOffset, UI.ScannerWindow.MainWindow.Alignment.TopOffset, UI.ScannerWindow.MainWindow.WinWidth, UI.ScannerWindow.MainWindow.WinHeight);
+        Rect scannerWindowRectangle = PlaceOf(UI.ScannerWindow.MainWindow).FromTop;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Scanner, rectangle: scannerWindowRectangle);
-        Rect infoWindowRectangle = new(UI.InfoWindow.MainWindow.Alignment.RightOffset, UI.InfoWindow.MainWindow.Alignment.TopOffset, UI.InfoWindow.MainWindow.WinWidth, UI.InfoWindow.MainWindow.WinHeight);
+        Rect infoWindowRectangle = PlaceOf(UI.InfoWindow.MainWindow).FromTop;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Info, rectangle: infoWindowRectangle);
         if (UI.ChatWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
@@ -246,9 +246,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.WorldMap, rectangle: default);
         }
 
-        Rect combatScannerRectangle = new(UI.CombatScanner.CombatScannerWindow.Alignment.RightOffset, UI.CombatScanner.CombatScannerWindow.Alignment.TopOffset, UI.CombatScanner.CombatScannerWindow.WinWidth, UI.CombatScanner.CombatScannerWindow.WinHeight);
+        Rect combatScannerRectangle = PlaceOf(UI.CombatScanner.CombatScannerWindow).FromTop;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.CombatScanner, rectangle: combatScannerRectangle);
-        Rect combatUnitInfoRectangle = new(UI.CombatUnitInfo.MainWindow.Alignment.RightOffset, UI.CombatUnitInfo.MainWindow.Alignment.BottomOffset, UI.CombatUnitInfo.MainWindow.WinWidth, UI.CombatUnitInfo.MainWindow.WinHeight);
+        Rect combatUnitInfoRectangle = PlaceOf(UI.CombatUnitInfo.MainWindow).FromBottom;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.CombatUnit, rectangle: combatUnitInfoRectangle);
         (AlignWidth battleAlignWidth, Rect mapViewRectangle) = UI.MapWindow.BattlePlace;
         if (battleAlignWidth != AlignWidth.Both)
@@ -516,6 +516,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     // AoWWinMan.pas:231
     public void ResetLayout()
     {
+        bool isFullAgain = FollowImageOfSidePanels();
         Window scanner = UI.ScannerWindow.MainWindow;
         Controls.Alignment scannerAlignment = scanner.Alignment;
         scannerAlignment.TopOffset = 0;
@@ -668,6 +669,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             RegisterDialog(UI.ChatWindow.MainWindow);
         }
 
+        FinishSidePanelReset(isFullAgain);
         Manager.Aligned = false;
     }
 
@@ -929,6 +931,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     {
         controller.UI.Find<SpellBook>()?.ForgetPages();
         controller.WindowsHidden = false;
+        controller.StartWorldPanels();
         AudioHost.SongPlayer.Songs.Clear();
         StrategicMap strategicMap = controller.UI.Engine.StrategicMap;
         if (strategicMap.GameSongs.Songs.Count != 0)

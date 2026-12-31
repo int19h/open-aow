@@ -118,7 +118,7 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
-        UI.TaskBar.PartyButton.Visible = false;
+        UI.TaskBar.HasParty = false;
     }
 
     // AOWControlWin.pas:324

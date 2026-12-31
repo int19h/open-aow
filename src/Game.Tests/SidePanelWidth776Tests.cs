@@ -161,7 +161,7 @@ public sealed class SidePanelWidth776Tests(ITestOutputHelper output)
         Window map = form.UI.MapWindow.MainWindow;
         foreach (Window panel in panels)
         {
-            int row = panel.WinTop + 20;
+            int row = panel.WinTop + 8;
             for (int x = 0; x < manager.WinWidth; x++)
             {
                 UIComponent? window = manager.WindowUnder(x, row);

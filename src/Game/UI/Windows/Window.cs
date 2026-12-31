@@ -53,7 +53,7 @@ public partial class Window : GenericWindow
                     }
 
                     LibraryImage frameBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 5);
-                    if (frameCorner.Height + frameBottom.Height > WinHeight)
+                    if (frameCorner.Height + frameBottom.Height > ContentHeight)
                     {
                         SetWinHeightWithoutInvalidate(frameCorner.Height + frameBottom.Height);
                     }
@@ -63,7 +63,7 @@ public partial class Window : GenericWindow
                         SetWinWidthWithoutInvalidate(MinWidth);
                     }
 
-                    if (MinHeight > 0 && MinHeight > WinHeight)
+                    if (MinHeight > 0 && MinHeight > ContentHeight)
                     {
                         SetWinHeightWithoutInvalidate(MinHeight);
                     }
@@ -175,7 +175,7 @@ public partial class Window : GenericWindow
                         SetWinWidthWithoutInvalidate(MinWidth);
                     }
 
-                    if (MinHeight > 0 && MinHeight > WinHeight)
+                    if (MinHeight > 0 && MinHeight > ContentHeight)
                     {
                         SetWinHeightWithoutInvalidate(MinHeight);
                     }
@@ -314,14 +314,14 @@ public partial class Window : GenericWindow
                 switch (WindowStyle)
                 {
                     case Style.Normal:
-                        SizedRectangle rectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
+                        SizedRectangle rectangle = new(WinLeft, WinTop, WinWidth, ContentHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         ImageLibraryFrame!.DrawFrame(ImageLibraryIndexFrame, area: rectangle, ref lockedSurface);
                         LibraryImage topEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
                         LibraryImage leftEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
                         LibraryImage rightEdge = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 4);
-                        SizedRectangle interiorRectangle = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
+                        SizedRectangle interiorRectangle = new(WinLeft + leftEdge.Width, WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, ContentHeight - topEdge.Height - bottomEdge.Height);
                         ImageLibraryTexture!.DrawTiled(ImageLibraryIndexTexture, area: interiorRectangle, ref lockedSurface);
                         break;
                     case Style.Hollow:
@@ -371,7 +371,7 @@ public partial class Window : GenericWindow
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
+                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput && !IsCut(child))
                 {
                     child.CheckMouseDown(button, shift, X, Y);
                 }
@@ -510,7 +510,7 @@ public partial class Window : GenericWindow
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput)
+                if ((!Handled || child.Redraw) && child.Visible && child.CaptureInput && !IsCut(child))
                 {
                     child.CheckMouseUp(button, shift, x, y);
                 }
@@ -724,7 +724,7 @@ public partial class Window : GenericWindow
                 UIComponent? child = Children[i];
                 // No slot of the child list is empty.
                 child.Handled = false;
-                if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput)
+                if ((!Handled || child.Redraw || child.ToolTipCount > 0) && child.Visible && child.CaptureInput && !IsCut(child))
                 {
                     child.CheckMouseMove(shift, x, y);
                 }

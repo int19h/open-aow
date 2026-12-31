@@ -161,7 +161,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         UI.ControlWindow.EmptySlot8Frame.Visible = true;
         UI.ControlWindow.EmptyCheck8Frame.Visible = true;
         UI.ControlWindow.MainWindow.Visible = false;
-        UI.TaskBar.PartyButton.Visible = false;
+        UI.TaskBar.HasParty = false;
         if (UI.UnitWindow.MainWindow.Visible)
         {
             UI.UnitWindow.MainWindow.Visible = false;
@@ -618,7 +618,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
         UI.InfoWindow.StructureNameLabel.Text = "";
         UI.InfoWindow.StructureLine.Visible = false;
         UI.InfoWindow.MainWindow.Visible = false;
-        UI.TaskBar.StructureButton.Visible = false;
+        UI.TaskBar.HasStructure = false;
     }
 
     // aowMapEvents.pas:467
@@ -745,11 +745,11 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     private static void ShowStructureInfo(InfoWindow dialog, Structure structure)
     {
         InfoWindow.StructurePanels[structure.InfoPanel(dialog.UI.Engine.StrategicMap.SeatedPlayer)].Invoke(dialog, structure);
-        if (!dialog.UI.TaskBar.StructureButton.Visible)
+        if (!dialog.UI.TaskBar.HasStructure)
         {
             dialog.UI.InfoWindow.MainWindow.Visible = true;
         }
-        dialog.UI.TaskBar.StructureButton.Visible = true;
+        dialog.UI.TaskBar.HasStructure = true;
     }
 
     private static void UpdateStructureInfo(InfoWindow dialog, Structure? structure)
