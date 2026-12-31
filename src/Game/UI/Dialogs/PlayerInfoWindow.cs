@@ -103,6 +103,8 @@ public sealed partial class PlayerInfoWindow(UIContext ui) : UIModule(ui)
         int? middleIcon = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].MiddleIcon;
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
         int? rightIcon = getPlayersStrategicMap.Players[getPlayersStrategicMap.SeatedPlayer].EventLogbook[ObjectToInt(objectValue)].RightIcon;
+        // The icons of an event have 36 columns, and each of the three starts 12 columns after the one before it. A left icon
+        // without a middle one stands in the center of the columns.
         if (leftIcon is >= 0 and int left)
         {
             if (middleIcon is null)

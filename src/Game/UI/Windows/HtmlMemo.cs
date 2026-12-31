@@ -24,20 +24,12 @@ public sealed partial class HtmlMemo : BaseWindow
     public List<ChangeInfo> Changes { get; }
 
     private readonly DelphiStringList _lines;
-    private VerticalScrollBar? _verticalScrollBar;
-    private string _fileName = "";
     private int _scrollWidth;
     private bool _backDrawn;
     private readonly InterfaceImageLibrary _images;
-    private int _topItem;
     private readonly List<ImageLibraryFont> _fonts;
-    [AllowNull]
-    private BaseWindow _window;
     private int _textWidth;
     private int _textHeight;
-
-    // A line before the first height tag, and the height of a new change.
-    private const int DefaultLineHeight = 10;
 
     // Hex digit A. A letter's value is the digit minus 'A' plus this.
     private const int HexLetterValue = 10;
@@ -58,7 +50,7 @@ public sealed partial class HtmlMemo : BaseWindow
     // AoWHTMLMemo.pas:174
     public override void OnChangeText(object sender)
     {
-        SetListOff(0);
+        SetListOffset(0);
         Sized = false;
     }
 
@@ -218,10 +210,10 @@ public sealed partial class HtmlMemo : BaseWindow
         }
 
         _scrollWidth = 0;
-        if (_verticalScrollBar is not null)
+        if (VerticalScrollBar is not null)
         {
-            _scrollWidth = _verticalScrollBar.WinWidth;
-            _verticalScrollBar.Position = _topItem;
+            _scrollWidth = VerticalScrollBar.WinWidth;
+            VerticalScrollBar.Position = ListOffset;
         }
 
         contentHeight = _textHeight;
@@ -247,8 +239,8 @@ public sealed partial class HtmlMemo : BaseWindow
             lineIndex = 0;
             for (int i = 0, last = Items.Count - 1; i <= last; i++)
             {
-                string item = NullTerminatedText(Items[i]);
-                ReadOnlySpan<byte> text = Cp1252.Encode(item);
+                string itemText = NullTerminatedText(Items[i]);
+                ReadOnlySpan<byte> text = Cp1252.Encode(itemText);
                 int lastByte = text.Length - 1;
                 int textStart = 0;
                 int textEnd = -1;
@@ -276,13 +268,13 @@ public sealed partial class HtmlMemo : BaseWindow
                             switch (characterCode)
                             {
                                 case '>':
-                                    ParseTag(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
+                                    ParseTag(Copy(itemText, index: tagStart + 1, count: byteIndex - tagStart));
                                     state = IntegerParseMode.None;
                                     textStart = byteIndex + 1;
                                     break;
                                 case ' ':
                                 case '=':
-                                    ParseTag(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
+                                    ParseTag(Copy(itemText, index: tagStart + 1, count: byteIndex - tagStart));
                                     tagStart = byteIndex + 1;
                                     break;
                                 default:
@@ -296,7 +288,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                 string line = _lines[lineIndex];
                                 currentChange.Position = line.Length;
                                 currentChange.Line = lineIndex;
-                                currentChange.Font = Copy(item, index: tagStart + 1, count: byteIndex - tagStart);
+                                currentChange.Font = Copy(itemText, index: tagStart + 1, count: byteIndex - tagStart);
                                 if (!IsEmpty(currentChange.Font))
                                 {
                                     if (!LoadFont(currentChange.Font))
@@ -327,7 +319,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                 currentChange.Line = lineIndex;
                                 try
                                 {
-                                    currentChange.Height = StrToInt(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
+                                    currentChange.Height = StrToInt(Copy(itemText, index: tagStart + 1, count: byteIndex - tagStart));
                                 }
                                 catch (Exception error)
                                 {
@@ -389,7 +381,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                 currentChange.Line = lineIndex;
                                 try
                                 {
-                                    currentChange.Spacing = StrToInt(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
+                                    currentChange.Spacing = StrToInt(Copy(itemText, index: tagStart + 1, count: byteIndex - tagStart));
                                     FontOrNull?.CharacterDistance = currentChange.Spacing;
                                 }
                                 catch (Exception error)
@@ -414,7 +406,7 @@ public sealed partial class HtmlMemo : BaseWindow
                         case IntegerParseMode.Align:
                             if (characterCode is ' ' or '>')
                             {
-                                string alignToken = UpperCase(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
+                                string alignToken = UpperCase(Copy(itemText, index: tagStart + 1, count: byteIndex - tagStart));
                                 string line = _lines[lineIndex];
                                 currentChange.Position = line.Length;
                                 currentChange.Line = lineIndex;
@@ -437,10 +429,10 @@ public sealed partial class HtmlMemo : BaseWindow
                         case IntegerParseMode.Background:
                             if (characterCode is ' ' or '>')
                             {
-                                if (Files.FileExists(ExtractFilePath(LegacyApplication.Application.ExeName) + Copy(item, index: tagStart + 1, count: byteIndex - tagStart)))
+                                if (Files.FileExists(ExtractFilePath(LegacyApplication.Application.ExeName) + Copy(itemText, index: tagStart + 1, count: byteIndex - tagStart)))
                                 {
                                     string filePath = ExtractFilePath(LegacyApplication.Application.ExeName);
-                                    _images.LoadFromFile(filePath + Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
+                                    _images.LoadFromFile(filePath + Copy(itemText, index: tagStart + 1, count: byteIndex - tagStart));
                                 }
 
                                 ImageLibraryIndexTexture = 0;
@@ -462,7 +454,7 @@ public sealed partial class HtmlMemo : BaseWindow
                             {
                                 try
                                 {
-                                    ImageLibraryIndexTexture = StrToInt(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
+                                    ImageLibraryIndexTexture = StrToInt(Copy(itemText, index: tagStart + 1, count: byteIndex - tagStart));
                                 }
                                 catch (Exception error)
                                 {
@@ -488,7 +480,7 @@ public sealed partial class HtmlMemo : BaseWindow
 
                     if (textEnd >= textStart)
                     {
-                        AddText(Copy(item, index: textStart + 1, count: textEnd - textStart + 1));
+                        AddText(Copy(itemText, index: textStart + 1, count: textEnd - textStart + 1));
                         textStart = textEnd;
                     }
                 }
@@ -498,14 +490,14 @@ public sealed partial class HtmlMemo : BaseWindow
                     case IntegerParseMode.None:
                         if (textStart <= lastByte)
                         {
-                            AddText(Copy(item, index: textStart + 1, count: lastByte - textStart + 1));
+                            AddText(Copy(itemText, index: textStart + 1, count: lastByte - textStart + 1));
                         }
 
                         break;
                     case IntegerParseMode.Start:
                         if (tagStart <= lastByte)
                         {
-                            ParseTag(Copy(item, index: tagStart + 1, count: lastByte - tagStart));
+                            ParseTag(Copy(itemText, index: tagStart + 1, count: lastByte - tagStart));
                         }
 
                         break;
@@ -539,25 +531,25 @@ public sealed partial class HtmlMemo : BaseWindow
 
         SurfaceValid = false;
         _backDrawn = false;
-        if (_verticalScrollBar is not null)
+        if (VerticalScrollBar is not null)
         {
-            if (_window != _verticalScrollBar.Window)
+            if (Window != VerticalScrollBar.Window)
             {
-                _verticalScrollBar.Window = _window;
+                VerticalScrollBar.Window = Window;
             }
 
-            _verticalScrollBar.Min = 0;
-            _verticalScrollBar.Max = _textHeight;
-            _verticalScrollBar.Priority = Priority + 1;
-            _verticalScrollBar.Position = _topItem;
-            _verticalScrollBar.NumberVisible = WinHeight;
-            _verticalScrollBar.WinHeight = WinHeight;
-            _verticalScrollBar.LargeChange = WinHeight;
-            _verticalScrollBar.SmallChange = 20;
-            _verticalScrollBar.Visible = Visible;
-            _verticalScrollBar.Sized = false;
-            _verticalScrollBar.WinLeft = WinLeft + WinWidth - _verticalScrollBar.WinWidth;
-            _verticalScrollBar.WinTop = WinTop;
+            VerticalScrollBar.Min = 0;
+            VerticalScrollBar.Max = _textHeight;
+            VerticalScrollBar.Priority = Priority + 1;
+            VerticalScrollBar.Position = ListOffset;
+            VerticalScrollBar.NumberVisible = WinHeight;
+            VerticalScrollBar.WinHeight = WinHeight;
+            VerticalScrollBar.LargeChange = WinHeight;
+            VerticalScrollBar.SmallChange = 20;
+            VerticalScrollBar.Visible = Visible;
+            VerticalScrollBar.Sized = false;
+            VerticalScrollBar.WinLeft = WinLeft + WinWidth - VerticalScrollBar.WinWidth;
+            VerticalScrollBar.WinTop = WinTop;
         }
 
         base.SetSize();
@@ -569,11 +561,11 @@ public sealed partial class HtmlMemo : BaseWindow
     {
         if (Visible)
         {
-            if (_verticalScrollBar is not null && _lines.Count > 0)
+            if (VerticalScrollBar is not null && _lines.Count > 0)
             {
-                if (_verticalScrollBar.Position != _topItem)
+                if (VerticalScrollBar.Position != ListOffset)
                 {
-                    SetListOff(_verticalScrollBar.Position);
+                    SetListOffset(VerticalScrollBar.Position);
                 }
             }
 
@@ -602,11 +594,11 @@ public sealed partial class HtmlMemo : BaseWindow
         => Valid && Visible ? AddDrawRectangle(rectangle, sender) : rectangle;
 
     // AoWHTMLMemo.pas:128
-    public override void SetOwner(UIComponent? value)
+    public override void SetOwner(UIComponent? newOwner)
     {
-        base.SetOwner(value);
+        base.SetOwner(newOwner);
         // The owner is a UIComponent. This memo sits in a window, and the cast stays.
-        _window = (BaseWindow?)OwnerComponent;
+        Window = (BaseWindow?)OwnerComponent;
     }
 
     // AoWHTMLMemo.pas:584
@@ -788,7 +780,7 @@ public sealed partial class HtmlMemo : BaseWindow
                 RaisePreDraw(lockedSurface: lockedSurface);
 
                 backSurfaceDescription = BackSurface.Lock().SurfaceOrDefault;
-                Rect sourceR;
+                Rect sourceRectangle;
                 if (SurfaceValid)
                 {
                     for (int i = 0, last = DrawCount - 1; i <= last; i++)
@@ -818,18 +810,18 @@ public sealed partial class HtmlMemo : BaseWindow
 
                         entry.Rectangle = entryRectangle;
 
-                        sourceR = new Rect(entry.Rectangle.Left - OwnerComponent.AbsoluteLeft - WinLeft, _topItem + entry.Rectangle.Top - OwnerComponent.AbsoluteTop - WinTop, entry.Rectangle.Right - OwnerComponent.AbsoluteLeft - WinLeft, _topItem + entry.Rectangle.Bottom - OwnerComponent.AbsoluteTop - WinTop);
+                        sourceRectangle = new Rect(entry.Rectangle.Left - OwnerComponent.AbsoluteLeft - WinLeft, ListOffset + entry.Rectangle.Top - OwnerComponent.AbsoluteTop - WinTop, entry.Rectangle.Right - OwnerComponent.AbsoluteLeft - WinLeft, ListOffset + entry.Rectangle.Bottom - OwnerComponent.AbsoluteTop - WinTop);
                         _ = Masked
-                            ? LockedSurface.BlitSpriteClipped16(backSurfaceDescription, sourceRectangle: sourceR, destination: lockedSurface, entry.Rectangle.Left, entry.Rectangle.Top, colorKey: MaskColor)
-                            : LockedSurface.BlitSurfaceDescriptionRectangleClipped(backSurfaceDescription, sourceRectangle: sourceR, destination: lockedSurface, entry.Rectangle.Left, entry.Rectangle.Top);
+                            ? LockedSurface.BlitSpriteClipped16(backSurfaceDescription, sourceRectangle: sourceRectangle, destination: lockedSurface, entry.Rectangle.Left, entry.Rectangle.Top, colorKey: MaskColor)
+                            : LockedSurface.BlitSurfaceDescriptionRectangleClipped(backSurfaceDescription, sourceRectangle: sourceRectangle, destination: lockedSurface, entry.Rectangle.Left, entry.Rectangle.Top);
                     }
                 }
                 else
                 {
-                    sourceR = new Rect(0, _topItem, WinWidth, _topItem + WinHeight);
+                    sourceRectangle = new Rect(0, ListOffset, WinWidth, ListOffset + WinHeight);
                     _ = Masked
-                        ? LockedSurface.BlitSpriteClipped16(backSurfaceDescription, sourceRectangle: sourceR, destination: lockedSurface, _window.AbsoluteLeft + WinLeft, _window.AbsoluteTop + WinTop, colorKey: MaskColor)
-                        : LockedSurface.BlitSurfaceDescriptionRectangleClipped(backSurfaceDescription, sourceRectangle: sourceR, destination: lockedSurface, _window.AbsoluteLeft + WinLeft, _window.AbsoluteTop + WinTop);
+                        ? LockedSurface.BlitSpriteClipped16(backSurfaceDescription, sourceRectangle: sourceRectangle, destination: lockedSurface, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, colorKey: MaskColor)
+                        : LockedSurface.BlitSurfaceDescriptionRectangleClipped(backSurfaceDescription, sourceRectangle: sourceRectangle, destination: lockedSurface, Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop);
                 }
 
                 _ = BackSurface.Unlock();
@@ -848,37 +840,37 @@ public sealed partial class HtmlMemo : BaseWindow
     }
 
     // AoWHTMLMemo.pas:134
-    public void SetWindow(BaseWindow? value) => SetOwner(value);
+    public void SetWindow(BaseWindow? window) => SetOwner(window);
 
     // AoWHTMLMemo.pas:145
-    public void SetVScroll(VerticalScrollBar? value)
+    public void SetVerticalScrollBar(VerticalScrollBar? verticalScrollBar)
     {
-        if (value != _verticalScrollBar)
+        if (verticalScrollBar != VerticalScrollBar)
         {
-            _verticalScrollBar = value;
-            _verticalScrollBar?.Priority = Priority;
+            VerticalScrollBar = verticalScrollBar;
+            VerticalScrollBar?.Priority = Priority;
 
             Sized = false;
         }
     }
 
     // AoWHTMLMemo.pas:156
-    public void SetListOff(int value)
+    public void SetListOffset(int listOffset)
     {
-        if (value != _topItem)
+        if (listOffset != ListOffset)
         {
-            _topItem = value;
+            ListOffset = listOffset;
             SurfaceValid = false;
         }
     }
 
     // AoWHTMLMemo.pas:165
-    public void SetFileName(string value)
+    public void SetFileName(string fileName)
     {
-        if (value != _fileName && Files.FileExists(value))
+        if (fileName != FileName && Files.FileExists(fileName))
         {
-            _fileName = value;
-            Items.LoadFromFile(_fileName);
+            FileName = fileName;
+            Items.LoadFromFile(FileName);
         }
     }
 
@@ -909,20 +901,20 @@ public sealed partial class HtmlMemo : BaseWindow
     }
 
     public DelphiStringList Items { get; }
-    public int ListOffset { get => _topItem; set => SetListOff(value); }
+    public int ListOffset { get; private set; }
 
     // The window the memo lies in. A memo has none until its form gives it one.
     [Published]
     [AllowNull]
-    public BaseWindow Window { get => _window; set => SetWindow(value); }
+    public BaseWindow Window { get; private set; }
 
     public BaseWindow? WindowOrNull => Window;
 
     [Published]
-    public VerticalScrollBar? VerticalScrollBar { get => _verticalScrollBar; set => SetVScroll(value); }
+    public VerticalScrollBar? VerticalScrollBar { get; private set; }
 
     [Published]
-    public string FileName { get => _fileName; set => SetFileName(value); }
+    public string FileName { get; private set; } = "";
 
     // a style change in the text. FHeight (the line height), FColor, FFont (the font file, '' for
     // the current font), FAlign, FPos (the character of the line where it starts), FLine, FSpacing

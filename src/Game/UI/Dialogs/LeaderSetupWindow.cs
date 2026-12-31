@@ -407,9 +407,9 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWLeaderSetup.pas:895
-    public void SetFixedSpheres(int value)
+    public void SetFixedSpheres(int sphereCount)
     {
-        _fixedSpheres = value;
+        _fixedSpheres = sphereCount;
         UpdateSpheres();
     }
 

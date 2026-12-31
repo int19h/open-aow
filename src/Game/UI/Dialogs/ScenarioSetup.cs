@@ -193,14 +193,14 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             _ = PlayModeComboBox.Items.AddObject(classic, item: IntToObject((int)PlayMode.Turn));
         }
 
-        bool condition = AudioHost.SongPlayer.CurrentIndex == -1;
-        if (!condition)
+        bool hasNoCurrentSong = AudioHost.SongPlayer.CurrentIndex == -1;
+        if (!hasNoCurrentSong)
         {
             int count = AudioHost.SongPlayer.Songs.Count;
-            condition = AudioHost.SongPlayer.CurrentIndex >= count;
+            hasNoCurrentSong = AudioHost.SongPlayer.CurrentIndex >= count;
         }
 
-        if (condition || AudioHost.SongPlayer.Songs[AudioHost.SongPlayer.CurrentIndex] != "SONGS\\TITLE.IT")
+        if (hasNoCurrentSong || AudioHost.SongPlayer.Songs[AudioHost.SongPlayer.CurrentIndex] != "SONGS\\TITLE.IT")
         {
             AudioHost.SongPlayer.Songs.Clear();
             _ = AudioHost.SongPlayer.Songs.Add("SONGS\\TITLE.IT");
@@ -272,6 +272,10 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         /* TODO: Implement aowDPlayComp.PlayerName in the platform or editor service. */
         => throw new NotImplementedException();
 
+    // A player without a usable map has a mark at the end of the row.
+    private const int MapMarkRight = 8;
+    private const int MapMarkTop = 4;
+
     // AoWScenSetup.pas:295
     public void PlayerListDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
     {
@@ -284,14 +288,14 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 if (SetupControl.Settings.RemotePlayers[remotePlayerIndex].MapValidation == MapValidationInfo.Invalid)
                 {
                     UI.Fonts.Age8Shadow.Color = Color.Red;
-                    UI.Fonts.Age8Shadow.SetText(drawRectangle.Right - 8, drawRectangle.Top + 4, text: "X", lockedSurface);
+                    UI.Fonts.Age8Shadow.SetText(drawRectangle.Right - MapMarkRight, drawRectangle.Top + MapMarkTop, text: "X", lockedSurface);
                 }
                 else
                 {
                     if (SetupControl.Settings.RemotePlayers[remotePlayerIndex].MapValidation == MapValidationInfo.InvalidMap)
                     {
                         UI.Fonts.Age8Shadow.Color = Color.Green;
-                        UI.Fonts.Age8Shadow.SetText(drawRectangle.Right - 8, drawRectangle.Top + 4, text: "X", lockedSurface);
+                        UI.Fonts.Age8Shadow.SetText(drawRectangle.Right - MapMarkRight, drawRectangle.Top + MapMarkTop, text: "X", lockedSurface);
                     }
                 }
             }
@@ -544,8 +548,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             PlayerList.Selected = index;
             PingList.Selected = index;
             PreferredRaceList.Selected = index;
-            bool condition = SetupControl.IsHost && ObjectToInt(PlayerList.Items.Objects[PlayerList.Selected]) != SetupControl.RemotePlayer.RemoteId;
-            EjectButton.Visible = condition;
+            bool canEject = SetupControl.IsHost && ObjectToInt(PlayerList.Items.Objects[PlayerList.Selected]) != SetupControl.RemotePlayer.RemoteId;
+            EjectButton.Visible = canEject;
             object? objectValue = PlayerList.Items.Objects[PlayerList.Selected];
             bool canSetHostRemoteId = SetupControl.CanSetHostRemoteId(ObjectToInt(objectValue));
             MakeHostButton.Visible = canSetHostRemoteId;
@@ -607,12 +611,12 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
 
             setup.UpdateTurnLimit();
             setup.UpdateTurnTime();
-            bool condition = setup.SetupControl.IsHost && setup.SetupControl.IsPlayerSetupValid();
-            setup.StartButton.Visible = condition;
+            bool canStart = setup.SetupControl.IsHost && setup.SetupControl.IsPlayerSetupValid();
+            setup.StartButton.Visible = canStart;
             bool host = setup.SetupControl.IsHost;
             setup.PickScenarioButton.Visible = host;
-            bool fSetupControlHost = setup.SetupControl.IsHost;
-            setup.SettingsFogPanel.Visible = !fSetupControlHost;
+            bool isHost = setup.SetupControl.IsHost;
+            setup.SettingsFogPanel.Visible = !isHost;
             setup.RestartSettingsFogPanel.Visible = !setup.SettingsFogPanel.Visible && setup.SetupControl.Settings.MapDay != 0;
             setup.LeadersOnMapCheckBox.Checked = setup.SetupControl.Settings.LeadersOnMap;
             setup.AlliedVictoryCheckBox.Checked = setup.SetupControl.Settings.AlliedVictory;
@@ -624,8 +628,8 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             setup.LockNetworkOptions();
             bool remote = setup.SetupControl.IsRemote;
             setup.PreferredRaceLabel.Visible = remote;
-            bool fSetupControlRemote = setup.SetupControl.IsRemote;
-            setup.PreferredRaceComboBox.Visible = fSetupControlRemote;
+            bool isRemote = setup.SetupControl.IsRemote;
+            setup.PreferredRaceComboBox.Visible = isRemote;
             if (setup.PreferredRaceComboBox.Visible)
             {
                 setup.PreferredRaceComboBox.Items.Clear();
@@ -651,10 +655,10 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                     : 0;
             }
 
-            int indexOfRace = control.Settings.IndexOfRace(0);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(indexOfRace), playerBox: setup.Side1PlayerComboBox, behaviorBox: setup.Side1BehaviorComboBox, icon: setup.Side1PlayerIcon, playerName: setup.Side1PlayerLabel, info: setup.Side1InfoLabel, fog: setup.Side1FogPanel);
-            int fSettingsIndexOfRace = control.Settings.IndexOfRace(1);
-            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(fSettingsIndexOfRace), playerBox: setup.Side2PlayerComboBox, behaviorBox: setup.Side2BehaviorComboBox, icon: setup.Side2PlayerIcon, playerName: setup.Side2PlayerLabel, info: setup.Side2InfoLabel, fog: setup.Side2FogPanel);
+            int settingsIndexForSide1 = control.Settings.IndexOfRace(0);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide1), playerBox: setup.Side1PlayerComboBox, behaviorBox: setup.Side1BehaviorComboBox, icon: setup.Side1PlayerIcon, playerName: setup.Side1PlayerLabel, info: setup.Side1InfoLabel, fog: setup.Side1FogPanel);
+            int settingsIndexForSide2 = control.Settings.IndexOfRace(1);
+            UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide2), playerBox: setup.Side2PlayerComboBox, behaviorBox: setup.Side2BehaviorComboBox, icon: setup.Side2PlayerIcon, playerName: setup.Side2PlayerLabel, info: setup.Side2InfoLabel, fog: setup.Side2FogPanel);
             int settingsIndexForSide3 = control.Settings.IndexOfRace(2);
             UpdateScenarioRow(setup, settings: control.Settings.ItemOrNull(settingsIndexForSide3), playerBox: setup.Side3PlayerComboBox, behaviorBox: setup.Side3BehaviorComboBox, icon: setup.Side3PlayerIcon, playerName: setup.Side3PlayerLabel, info: setup.Side3InfoLabel, fog: setup.Side3FogPanel);
             int settingsIndexForSide4 = control.Settings.IndexOfRace(3);

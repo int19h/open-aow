@@ -153,7 +153,7 @@ public sealed class ControlsReview533Tests
             key = edit.CheckKeyDown(key, shift: ShiftStates.None);
             AssertLegalScroll(edit);
 
-            edit.CheckMouseDown(MouseButton.Left, shift: default, X: 0, Y: 0);
+            edit.CheckMouseDown(MouseButton.Left, shift: default, x: 0, y: 0);
             AssertLegalScroll(edit);
         }
         finally

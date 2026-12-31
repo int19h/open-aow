@@ -52,10 +52,10 @@ public sealed class FileDialogSortTests
     {
         FileTime older = new() { Time = 1 };
         FileTime newer = new() { Time = 2 };
-        Assert.Equal(-1, FileDialogWindow.CompareFileDates("beta", "aaa.asg", null, older));
-        Assert.Equal(1, FileDialogWindow.CompareFileDates("aaa.asg", "beta", older, null));
-        Assert.True(FileDialogWindow.CompareFileDates("beta", "alpha", null, null) > 0);
-        Assert.Equal(1, FileDialogWindow.CompareFileDates("aaa.asg", "zzz.asg", older, newer));
+        Assert.Equal(-1, FileDialogWindow.CompareFileDates("beta", secondName: "aaa.asg", firstTime: null, secondTime: older));
+        Assert.Equal(1, FileDialogWindow.CompareFileDates("aaa.asg", secondName: "beta", firstTime: older, secondTime: null));
+        Assert.True(FileDialogWindow.CompareFileDates("beta", secondName: "alpha", firstTime: null, secondTime: null) > 0);
+        Assert.Equal(1, FileDialogWindow.CompareFileDates("aaa.asg", secondName: "zzz.asg", firstTime: older, secondTime: newer));
 
         WithDialog((dialog, _) =>
         {

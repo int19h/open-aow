@@ -38,9 +38,9 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
     }
 
     // AoWBookWindow.pas:59
-    public override void SetVisible(bool value)
+    public override void SetVisible(bool isVisible)
     {
-        if (value != Visible)
+        if (isVisible != Visible)
         {
             Animating = false;
             if (FreeSurfaceOnHide)
@@ -49,7 +49,7 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
             }
         }
 
-        base.SetVisible(value);
+        base.SetVisible(isVisible);
     }
 
     // AoWBookWindow.pas:113
@@ -64,16 +64,16 @@ public sealed partial class BookWindow(Component? owner) : Window(owner)
     }
 
     // AoWBookWindow.pas:186
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = Animating;
         if (!Animating)
         {
-            base.CheckMouseDown(button, shift, X, Y);
+            base.CheckMouseDown(button, shift, x, y);
         }
         else
         {
-            if (X > WinLeft - 1 && X < WinLeft + WinWidth && Y > WinTop - 1 && Y < WinTop + WinHeight)
+            if (x > WinLeft - 1 && x < WinLeft + WinWidth && y > WinTop - 1 && y < WinTop + WinHeight)
             {
                 SurfaceValid = false;
                 Animating = false;

@@ -56,7 +56,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
         if (index < Caster.TargetUnits.Count)
         {
             Rect oldClip = surface.ClipRectangle;
-            Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);
+            Rect rectangle = new(x + UnitSlot.OpeningLeft, y + UnitSlot.OpeningTop, x + UnitSlot.OpeningRight, y + UnitSlot.OpeningBottom);
             if (!surface.TryNarrowClip(rectangle))
             {
                 return;
@@ -66,17 +66,17 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
             if ((int)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
-                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface: surface);
+                image.ShowClipped(x + UnitSlot.CenterX - (image.Width / 2), y + UnitSlot.CenterY - (image.Height / 2), lockedSurface: surface);
             }
 
             info = default;
             info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = Caster.TargetUnits[index].Show(x - 8, y - 4, lockedSurface: surface, info);
+            _ = Caster.TargetUnits[index].Show(x - UnitSlot.UnitShiftX, y - 4, lockedSurface: surface, info);
             if (!Caster.ValidUnits.Contains(Caster.TargetUnits[index]))
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
-                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface: surface);
+                image.ShowClipped(x + UnitSlot.CenterX - (image.Width / 2), y + UnitSlot.CenterY - (image.Height / 2), lockedSurface: surface);
             }
 
             surface.ClipRectangle = oldClip;

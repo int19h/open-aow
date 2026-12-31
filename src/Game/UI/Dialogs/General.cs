@@ -43,15 +43,15 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     public ToolTip ToolTip { get; private set; } = null!;
 
     public bool WindowsHidden { get; set; }
-    public bool InfoVisible { get; set; }
+    public bool InfoVisible { get; private set; }
     public bool RealmVisible { get; set; }
-    public bool MagicVisible { get; set; }
-    public bool UnitVisible { get; set; }
-    public bool ScannerVisible { get; set; }
-    public bool ControlVisible { get; set; }
-    public bool ChatVisible { get; set; }
-    public bool MapVisible { get; set; }
-    public bool TargetVisible { get; set; }
+    public bool MagicVisible { get; private set; }
+    public bool UnitVisible { get; private set; }
+    public bool ScannerVisible { get; private set; }
+    public bool ControlVisible { get; private set; }
+    public bool ChatVisible { get; private set; }
+    public bool MapVisible { get; private set; }
+    public bool TargetVisible { get; private set; }
 
     public UnitShowInfo UnitShowInfo { get; private set; }
 
@@ -513,6 +513,15 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         Abilities = [];
     }
 
+    // The sizes of the two scanner windows on the full image of the original. A larger image keeps their shape.
+    private const int ScannerWidth = 200;
+    private const int ScannerHeight = 216;
+    private const int BattleScannerWidth = 150;
+    private const int BattleScannerHeight = 170;
+
+    // The rows of that image without the task bar.
+    private const int FullRowsAboveTaskBar = 432;
+
     // AoWWinMan.pas:231
     public void ResetLayout()
     {
@@ -527,7 +536,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             : (UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight) / 2;
 
         // Every other panel, and every window that keeps space free for the panels, takes this width.
-        scanner.WinWidth = SidePanelWidth(scanner.WinHeight * 200 / 216,
+        scanner.WinWidth = SidePanelWidth(scanner.WinHeight * ScannerWidth / ScannerHeight,
             panels: [scanner, UI.PlayerInfoWindow.MainWindow, UI.ControlWindow.MainWindow, UI.InfoWindow.MainWindow, UI.TargetSelectionDialog.Window]);
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
@@ -624,8 +633,8 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         tacticalBattleScannerAlignment.TopOffset = 0;
         tacticalBattleScannerAlignment.RightOffset = 0;
 
-        tacticalBattleScanner.WinHeight = (UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight) * 170 / 432;
-        tacticalBattleScanner.WinWidth = SidePanelWidth(tacticalBattleScanner.WinHeight * 150 / 170, panels: [tacticalBattleScanner, UI.CombatUnitInfo.MainWindow]);
+        tacticalBattleScanner.WinHeight = (UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight) * BattleScannerHeight / FullRowsAboveTaskBar;
+        tacticalBattleScanner.WinWidth = SidePanelWidth(tacticalBattleScanner.WinHeight * BattleScannerWidth / BattleScannerHeight, panels: [tacticalBattleScanner, UI.CombatUnitInfo.MainWindow]);
         StrategicMap? combatMapStrategicMap = UI.Engine.StrategicMapOrNull;
         if (combatMapStrategicMap is not null)
         {
@@ -994,17 +1003,17 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
         tabs.Selected = 0;
         tabs.Sized = false;
-        scanner.SetTWidth(0);
-        scanner.SetTHeight(0);
-        scanner.TLeft = -1;
-        scanner.TTop = -1;
+        scanner.SetTileBoxWidth(0);
+        scanner.SetTileBoxHeight(0);
+        scanner.TileBoxLeft = -1;
+        scanner.TileBoxTop = -1;
         scanner.UpdateStep = -1;
         StrategicMap setMapStrategicMap = controller.UI.Engine.StrategicMap;
         scanner.SetMap(setMapStrategicMap);
         scanner.SetLevel(setMapStrategicMap.MapContainer[0]);
         controller.UI.MapWindow.MapViewer.HexSpriteMap = setMapStrategicMap;
-        controller.UI.MapWindow.MapViewer.SceneWidth = controller.UI.MapWindow.MainWindow.WinWidth - 24;
-        controller.UI.MapWindow.MapViewer.SceneHeight = controller.UI.MapWindow.MainWindow.WinHeight - 24;
+        controller.UI.MapWindow.MapViewer.SceneWidth = controller.UI.MapWindow.MainWindow.WinWidth - (2 * MapWindow.MapBorder);
+        controller.UI.MapWindow.MapViewer.SceneHeight = controller.UI.MapWindow.MainWindow.WinHeight - (2 * MapWindow.MapBorder);
         controller.UI.Engine.StrategicMap.Activate();
         controller.UI.RealmWindow.Window.Visible = false;
         controller.UI.MapEvents.TheMapArmyDeselected();

@@ -15,7 +15,7 @@ public sealed partial class ComboBox
 
         _verticalScrollBar.ScrollSteps(steps);
         _firstShownItem = _verticalScrollBar.Position;
-        int count = _items.Count;
+        int count = Items.Count;
         if (_firstShownItem + _openListRows > count)
         {
             _firstShownItem = count - _openListRows;

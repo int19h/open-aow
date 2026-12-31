@@ -39,6 +39,9 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     /// <summary>The staggered frame that plays the hit sound. Later frames show the damage.</summary>
     private const int HitSoundFrame = 5;
 
+    // The units stand side by side, and the row has its middle at the place that DrawUnits gets.
+    private const int UnitColumnWidth = 32;
+
     private int _frame;
     // ArmyEventDialogCreate sets it.
     private List<byte> _units = null!;
@@ -47,10 +50,10 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     public void DrawUnits(int x, int y, in LockedSurface lockedSurface)
     {
         List<byte> units = _units;
-        int offset = x - (units.Count * 16);
+        int offset = x - (units.Count * (UnitColumnWidth / 2));
         for (int unitIndex = 0, last = units.Count - 1; unitIndex <= last; unitIndex++)
         {
-            DrawUnit(unitIndex, (unitIndex * 32) + offset, y, lockedSurface);
+            DrawUnit(unitIndex, (unitIndex * UnitColumnWidth) + offset, y, lockedSurface);
         }
     }
 
@@ -64,8 +67,8 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
         if (eventValue.DamageValues.ItemOrDefault(unit, defaultValue: eventValue.DamageValuesDefault) != 0)
         {
             // { The original staggers animation by bits of the unit object's address. }
-            Troop? fArmyViewUnit = eventValue.ArmyView.Units.GetUnitOrNull(unit);
-            int frame = _frame - FrameFixtureInputs.ArmyStagger(fArmyViewUnit);
+            Troop? troop = eventValue.ArmyView.Units.GetUnitOrNull(unit);
+            int frame = _frame - FrameFixtureInputs.ArmyStagger(troop);
             info = default;
             info.Frame = (frame >>> 1) - 1;
             info.Direction = UnitHexSprite.DefaultDirection;

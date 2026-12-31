@@ -23,7 +23,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     private ScreenMode _fullScreen;
     private ScreenMode _lastFullscreenMode;
 
-    public bool ModeChanged { get; set; }
+    public bool ModeChanged { get; private set; }
 
     private int _sceneWidth;
     private int _sceneHeight;
@@ -118,7 +118,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
         for (int modeIndex = 0, last = _displayModes.Count - 1; modeIndex <= last; modeIndex++)
         {
             DisplayModeItem mode = _displayModes.Items[modeIndex];
-            if (mode.Width >= 640 && mode.Height >= 480)
+            if (mode.Width >= WindowManager.FullImageWidth && mode.Height >= WindowManager.FullImageHeight)
             {
                 string fullScreen = UI.Engine.TranslateResourceString(s_fullScreenText);
                 _ = DisplayModesList.Items.AddObject($"{fullScreen}:{mode.Width.ToString(CultureInfo.InvariantCulture)}x{mode.Height.ToString(CultureInfo.InvariantCulture)}", item: IntToObject(modeIndex));

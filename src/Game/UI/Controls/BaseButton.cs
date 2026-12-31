@@ -104,14 +104,14 @@ public class BaseButton(Component? owner) : Control(owner)
     }
 
     // AoWButton.pas:78
-    public override void SetVisible(bool value)
+    public override void SetVisible(bool isVisible)
     {
-        if (value != Visible)
+        if (isVisible != Visible)
         {
             Lit = false;
         }
 
-        base.SetVisible(value);
+        base.SetVisible(isVisible);
     }
 
     // AoWButton.pas:183
@@ -194,39 +194,39 @@ public class BaseButton(Component? owner) : Control(owner)
     }
 
     // AoWButton.pas:156
-    public virtual void SetImageLibraryUIndex(int value)
+    public virtual void SetImageLibraryIndexUp(int imageIndex)
     {
-        if (value != _imageLibraryIndexUp)
+        if (imageIndex != _imageLibraryIndexUp)
         {
-            _imageLibraryIndexUp = value;
+            _imageLibraryIndexUp = imageIndex;
             Valid = false;
         }
     }
 
     // AoWButton.pas:165
-    public virtual void SetILDIndex(int value)
+    public virtual void SetImageLibraryIndexDown(int imageIndex)
     {
-        if (value != _imageLibraryIndexDown)
+        if (imageIndex != _imageLibraryIndexDown)
         {
-            _imageLibraryIndexDown = value;
+            _imageLibraryIndexDown = imageIndex;
             Valid = false;
         }
     }
 
     // AoWButton.pas:174
-    public virtual void SetILHIndex(int value)
+    public virtual void SetImageLibraryIndexLit(int imageIndex)
     {
-        if (value != _imageLibraryIndexLit)
+        if (imageIndex != _imageLibraryIndexLit)
         {
-            _imageLibraryIndexLit = value;
+            _imageLibraryIndexLit = imageIndex;
             Valid = false;
         }
     }
 
     // AoWButton.pas:130
-    public void SetGText(string value)
+    public void SetText(string text)
     {
-        base.Text = value;
+        base.Text = text;
         IsDrawn = false;
     }
 
@@ -264,17 +264,17 @@ public class BaseButton(Component? owner) : Control(owner)
     }
 
     [Published]
-    public int ImageLibraryIndexDown { get => _imageLibraryIndexDown; set => SetILDIndex(value); }
+    public int ImageLibraryIndexDown { get => _imageLibraryIndexDown; set => SetImageLibraryIndexDown(value); }
 
     [Published]
-    public int ImageLibraryIndexLit { get => _imageLibraryIndexLit; set => SetILHIndex(value); }
+    public int ImageLibraryIndexLit { get => _imageLibraryIndexLit; set => SetImageLibraryIndexLit(value); }
 
     [Published]
-    public int ImageLibraryIndexUp { get => _imageLibraryIndexUp; set => SetImageLibraryUIndex(value); }
+    public int ImageLibraryIndexUp { get => _imageLibraryIndexUp; set => SetImageLibraryIndexUp(value); }
 
     [Published]
     public Menu? PopupMenu { get; set; }
 
     [Published]
-    public override string Text { get => base.Text; set => SetGText(value); }
+    public override string Text { get => base.Text; set => SetText(value); }
 }

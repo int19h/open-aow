@@ -175,171 +175,171 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     }
 
     // AoWVScroll.pas:194
-    public virtual void SetImageLibraryImageUIndex(int value)
+    public virtual void SetImageLibraryIndexIncrementUp(int imageIndex)
     {
-        if (value != _imageLibraryIndexIncrementUp)
+        if (imageIndex != _imageLibraryIndexIncrementUp)
         {
-            _imageLibraryIndexIncrementUp = value;
+            _imageLibraryIndexIncrementUp = imageIndex;
             Valid = false;
         }
     }
 
     // AoWVScroll.pas:203
-    public virtual void SetImageLibraryIdIndex(int value)
+    public virtual void SetImageLibraryIndexIncrementDown(int imageIndex)
     {
-        if (value != _imageLibraryIndexIncrementDown)
+        if (imageIndex != _imageLibraryIndexIncrementDown)
         {
-            _imageLibraryIndexIncrementDown = value;
+            _imageLibraryIndexIncrementDown = imageIndex;
             Valid = false;
         }
     }
 
     // AoWVScroll.pas:212
-    public virtual void SetILDUIndex(int value)
+    public virtual void SetImageLibraryIndexDecrementUp(int imageIndex)
     {
-        if (value != _imageLibraryIndexDecrementUp)
+        if (imageIndex != _imageLibraryIndexDecrementUp)
         {
-            _imageLibraryIndexDecrementUp = value;
+            _imageLibraryIndexDecrementUp = imageIndex;
             Valid = false;
         }
     }
 
     // AoWVScroll.pas:221
-    public virtual void SetILDDIndex(int value)
+    public virtual void SetImageLibraryIndexDecrementDown(int imageIndex)
     {
-        if (value != _imageLibraryIndexDecrementDown)
+        if (imageIndex != _imageLibraryIndexDecrementDown)
         {
-            _imageLibraryIndexDecrementDown = value;
+            _imageLibraryIndexDecrementDown = imageIndex;
             Valid = false;
         }
     }
 
     // AoWVScroll.pas:230
-    public virtual void SetImageLibraryIndex(int value)
+    public virtual void SetImageLibraryIndexBack(int imageIndex)
     {
-        if (value != _imageLibraryIndexBack)
+        if (imageIndex != _imageLibraryIndexBack)
         {
-            _imageLibraryIndexBack = value;
+            _imageLibraryIndexBack = imageIndex;
             Valid = false;
         }
     }
 
     // AoWVScroll.pas:239
-    public virtual void SetImageLibraryTileIndex(int value)
+    public virtual void SetThumbImageIndex(int imageIndex)
     {
-        if (value != _thumbImageIndex)
+        if (imageIndex != _thumbImageIndex)
         {
-            _thumbImageIndex = value;
+            _thumbImageIndex = imageIndex;
             Valid = false;
         }
     }
 
     // AoWVScroll.pas:140
-    public virtual void SetImageLibraryIncrement(InterfaceImageLibrary? value)
+    public virtual void SetImageLibraryImageIncrement(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != _imageLibraryImageIncrement)
+        if (imageLibrary != _imageLibraryImageIncrement)
         {
             Valid = false;
-            _imageLibraryImageIncrement = value;
+            _imageLibraryImageIncrement = imageLibrary;
         }
     }
 
     // AoWVScroll.pas:149
-    public virtual void SetImageLibraryDecrement(InterfaceImageLibrary? value)
+    public virtual void SetImageLibraryImageDecrement(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != _imageLibraryImageDecrement)
+        if (imageLibrary != _imageLibraryImageDecrement)
         {
             Valid = false;
-            _imageLibraryImageDecrement = value;
+            _imageLibraryImageDecrement = imageLibrary;
         }
     }
 
     // AoWVScroll.pas:158
-    public virtual void SetImageLibraryBack(InterfaceImageLibrary? value)
+    public virtual void SetImageLibraryTileBack(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != _imageLibraryTileBack)
+        if (imageLibrary != _imageLibraryTileBack)
         {
             Valid = false;
-            _imageLibraryTileBack = value;
+            _imageLibraryTileBack = imageLibrary;
         }
     }
 
     // AoWVScroll.pas:289
-    public void SetSmall(int value)
+    public void SetSmallChange(int smallChange)
     {
-        if (value < 1)
+        if (smallChange < 1)
         {
-            value = 1;
+            smallChange = 1;
         }
 
-        _smallChange = value;
+        _smallChange = smallChange;
     }
 
     // AoWVScroll.pas:296
-    public void SetLarge(int value)
+    public void SetLargeChange(int largeChange)
     {
-        if (value < 1)
+        if (largeChange < 1)
         {
-            value = 1;
+            largeChange = 1;
         }
 
-        _largeChange = value;
+        _largeChange = largeChange;
     }
 
     // AoWVScroll.pas:303
-    public void SetFMin(int value)
+    public void SetMin(int minimum)
     {
-        if (value > _max)
+        if (minimum > _max)
         {
-            value = _max;
+            minimum = _max;
         }
 
-        if (value != _min)
+        if (minimum != _min)
         {
-            _min = value;
+            _min = minimum;
             Sized = false;
         }
     }
 
     // AoWVScroll.pas:314
-    public void SetFMax(int value)
+    public void SetMax(int maximum)
     {
-        if (value < _min)
+        if (maximum < _min)
         {
-            value = _min;
+            maximum = _min;
         }
 
-        if (value != _max)
+        if (maximum != _max)
         {
-            _max = value;
+            _max = maximum;
             Sized = false;
         }
     }
 
     // AoWVScroll.pas:325
-    public void SetFNumber(int value)
+    public void SetNumberVisible(int numberVisible)
     {
-        if (value > _max - _min + 1)
+        if (numberVisible > _max - _min + 1)
         {
-            value = _max - _min + 1;
+            numberVisible = _max - _min + 1;
         }
 
-        if (value < 1)
+        if (numberVisible < 1)
         {
-            value = 1;
+            numberVisible = 1;
         }
 
-        if (value != _numberVisible)
+        if (numberVisible != _numberVisible)
         {
-            _numberVisible = value;
+            _numberVisible = numberVisible;
             Sized = false;
         }
     }
 
     // AoWVScroll.pas:338
-    public void SetFPosition(int value)
+    public void SetPosition(int position)
     {
-        _position = value;
+        _position = position;
         if (_position + _numberVisible > _max - _min + 1)
         {
             _position = _max - _min - _numberVisible + 1;
@@ -358,48 +358,48 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     public int Delay { get; set; } = 20;
 
     [Published]
-    public int Min { get => _min; set => SetFMin(value); }
+    public int Min { get => _min; set => SetMin(value); }
 
-    internal void SetMinUnclamped(int value) => _min = value;
-
-    [Published]
-    public int Max { get => _max; set => SetFMax(value); }
-
-    internal void SetMaxUnclamped(int value) => _max = value;
+    internal void SetMinUnclamped(int minimum) => _min = minimum;
 
     [Published]
-    public int SmallChange { get => _smallChange; set => SetSmall(value); }
+    public int Max { get => _max; set => SetMax(value); }
 
-    internal void SetSmallChangeUnclamped(int value) => _smallChange = value;
-
-    [Published]
-    public int LargeChange { get => _largeChange; set => SetLarge(value); }
+    internal void SetMaxUnclamped(int maximum) => _max = maximum;
 
     [Published]
-    public int Position { get => _position; set => SetFPosition(value); }
+    public int SmallChange { get => _smallChange; set => SetSmallChange(value); }
 
-    protected internal void SetPositionUnclamped(int value) => _position = value;
+    internal void SetSmallChangeUnclamped(int smallChange) => _smallChange = smallChange;
 
     [Published]
-    public int NumberVisible { get => _numberVisible; set => SetFNumber(value); }
+    public int LargeChange { get => _largeChange; set => SetLargeChange(value); }
 
-    protected internal void SetNumberVisibleUnclamped(int value) => _numberVisible = value;
+    [Published]
+    public int Position { get => _position; set => SetPosition(value); }
+
+    protected internal void SetPositionUnclamped(int position) => _position = position;
+
+    [Published]
+    public int NumberVisible { get => _numberVisible; set => SetNumberVisible(value); }
+
+    protected internal void SetNumberVisibleUnclamped(int numberVisible) => _numberVisible = numberVisible;
 
     [Published]
     public bool VanishWhenFull { get; set; }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryImageIncrement { get => _imageLibraryImageIncrement; set => SetImageLibraryIncrement(value); }
+    public InterfaceImageLibrary? ImageLibraryImageIncrement { get => _imageLibraryImageIncrement; set => SetImageLibraryImageIncrement(value); }
 
-    internal void SetImageLibraryImageIncrementWithoutInvalidate(InterfaceImageLibrary value) => _imageLibraryImageIncrement = value;
-
-    [Published]
-    public InterfaceImageLibrary? ImageLibraryImageDecrement { get => _imageLibraryImageDecrement; set => SetImageLibraryDecrement(value); }
-
-    internal void SetImageLibraryImageDecrementWithoutInvalidate(InterfaceImageLibrary value) => _imageLibraryImageDecrement = value;
+    internal void SetImageLibraryImageIncrementWithoutInvalidate(InterfaceImageLibrary imageLibrary) => _imageLibraryImageIncrement = imageLibrary;
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryTileBack { get => _imageLibraryTileBack; set => SetImageLibraryBack(value); }
+    public InterfaceImageLibrary? ImageLibraryImageDecrement { get => _imageLibraryImageDecrement; set => SetImageLibraryImageDecrement(value); }
+
+    internal void SetImageLibraryImageDecrementWithoutInvalidate(InterfaceImageLibrary imageLibrary) => _imageLibraryImageDecrement = imageLibrary;
+
+    [Published]
+    public InterfaceImageLibrary? ImageLibraryTileBack { get => _imageLibraryTileBack; set => SetImageLibraryTileBack(value); }
 
     [Published]
     public virtual InterfaceImageLibrary? ImageLibraryLineBack
@@ -444,22 +444,22 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     }
 
     [Published]
-    public int ImageLibraryIndexIncrementUp { get => _imageLibraryIndexIncrementUp; set => SetImageLibraryImageUIndex(value); }
+    public int ImageLibraryIndexIncrementUp { get => _imageLibraryIndexIncrementUp; set => SetImageLibraryIndexIncrementUp(value); }
 
     [Published]
-    public int ImageLibraryIndexIncrementDown { get => _imageLibraryIndexIncrementDown; set => SetImageLibraryIdIndex(value); }
+    public int ImageLibraryIndexIncrementDown { get => _imageLibraryIndexIncrementDown; set => SetImageLibraryIndexIncrementDown(value); }
 
     [Published]
-    public int ImageLibraryIndexDecrementUp { get => _imageLibraryIndexDecrementUp; set => SetILDUIndex(value); }
+    public int ImageLibraryIndexDecrementUp { get => _imageLibraryIndexDecrementUp; set => SetImageLibraryIndexDecrementUp(value); }
 
     [Published]
-    public int ImageLibraryIndexDecrementDown { get => _imageLibraryIndexDecrementDown; set => SetILDDIndex(value); }
+    public int ImageLibraryIndexDecrementDown { get => _imageLibraryIndexDecrementDown; set => SetImageLibraryIndexDecrementDown(value); }
 
     [Published]
-    public int ImageLibraryIndexBack { get => _imageLibraryIndexBack; set => SetImageLibraryIndex(value); }
+    public int ImageLibraryIndexBack { get => _imageLibraryIndexBack; set => SetImageLibraryIndexBack(value); }
 
     [Published]
-    public int ThumbImageIndex { get => _thumbImageIndex; set => SetImageLibraryTileIndex(value); }
+    public int ThumbImageIndex { get => _thumbImageIndex; set => SetThumbImageIndex(value); }
 
     public enum Style : byte
     {

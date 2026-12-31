@@ -465,17 +465,17 @@ public sealed class SidePanelStackTests
 
         // The frame is drawn at these places. Its middle is the view that the map has already.
         AssertMiddle(x: left + (scanner.WinWidth / 2), y: top + (scanner.WinHeight / 2), column: columns / 2, row: rows / 2);
-        int frameLeft = scanner.TLeft * scanner.WinWidth / columns;
-        int frameTop = scanner.TTop * scanner.WinHeight / rows;
+        int frameLeft = scanner.TileBoxLeft * scanner.WinWidth / columns;
+        int frameTop = scanner.TileBoxTop * scanner.WinHeight / rows;
         int frameWidth = scanner.TileBoxWidth * scanner.WinWidth / columns;
         int frameHeight = (scanner.TileBoxHeight + 2) * scanner.WinHeight / rows;
-        AssertMiddle(x: left + frameLeft + (frameWidth / 2), y: top + frameTop + (frameHeight / 2), column: scanner.TLeft + (scanner.TileBoxWidth / 2), row: scanner.TTop + (scanner.TileBoxHeight / 2) + 1);
+        AssertMiddle(x: left + frameLeft + (frameWidth / 2), y: top + frameTop + (frameHeight / 2), column: scanner.TileBoxLeft + (scanner.TileBoxWidth / 2), row: scanner.TileBoxTop + (scanner.TileBoxHeight / 2) + 1);
 
         void AssertInView(int x, int y, int column, int row)
         {
             Press(form, x: x, y: y);
-            Assert.InRange(column, scanner.TLeft - 1, scanner.TLeft + scanner.TileBoxWidth + 1);
-            Assert.InRange(row, scanner.TTop - 1, scanner.TTop + scanner.TileBoxHeight + 1);
+            Assert.InRange(column, scanner.TileBoxLeft - 1, scanner.TileBoxLeft + scanner.TileBoxWidth + 1);
+            Assert.InRange(row, scanner.TileBoxTop - 1, scanner.TileBoxTop + scanner.TileBoxHeight + 1);
         }
 
         void AssertMiddle(int x, int y, int column, int row)
