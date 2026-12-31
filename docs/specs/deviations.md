@@ -3650,18 +3650,20 @@ For a finger, on an image of any size, the two sliders and the arrows of the tra
 
 | event | open panel |
 |---|---|
-| a new game or a new battle | the first one, World Map or Battle Map |
+| a new game, a loaded one or a new battle | the first one, World Map or Battle Map. When something is selected already, Party, Structure or Unit |
+| the image becomes small | the first of these that has content: Target Selector while the player aims, then Party, Structure or Unit, then the first panel from the top that is visible on the full image |
 | a selection on the map | Party or Structure |
 | a selection in a battle | Unit |
 | the player starts to aim | Target Selector |
-| the aiming ends | the panel that was open when it started |
-| the selection ends while its panel is open | the panel that was open before it |
+| the aiming ends | the panel that was open when it started. When the image became small during the aiming, the one that opens without it |
+| the selection ends while its panel is open | the panel that was open before it. When the image became small during the selection, the one that opens without it |
 | the selected party, structure or unit changes, or a new day starts | no change |
+| the map comes back after a battle or a story | no change. The start of a battle ends the selection |
 
 The buttons to minimize and close a panel are gone, and the help and center buttons stay. The buttons of the bottom bar that only show and hide a panel are gone too, and the others move together. A closed panel is a window with `Window.CutRows`: only its title bar is there, and its controls keep the places of the open panel. The two small maps keep the proportions that they have on an image of 480 rows (`ScannerField`). They are in the middle of their panel, and paper fills the rows above and below. A place, a size and a minimized or closed state from a full image comes back with the next full image. While the image is small the registry keeps the places of the full image and never one of the stack. From 480 rows on nothing changes, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
-| product tests | `SidePanelStackTests` checks the places, the presses on each title bar and in each open panel, the rules of the table, the way back to a full image, the registry, and the presses on the small maps, at 640 by 480 and at three small sizes. `SidePanelWidth776Tests` looks for each panel in the row of its title bar |
+| product tests | `SidePanelStackTests` checks the places, the presses on each title bar and in each open panel, the rules of the table, the way to a full image and back during a selection, an aiming and a battle, the registry, and the presses on the small maps, on full images and at three small sizes. `SidePanelWidth776Tests` looks for each panel in the row of its title bar |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |

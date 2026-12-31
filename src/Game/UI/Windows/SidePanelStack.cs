@@ -24,6 +24,9 @@ public sealed class SidePanelStack
     private readonly Func<bool> _isShown;
     private readonly Action _titleBarPressed;
 
+    // The windows enter the stack, or a game or a battle starts, before the map tells what is selected. The first frame
+    // that shows the stack chooses the open panel, and from then on it follows what the game shows and the player presses.
+    private bool _isOpenPlaceChosen;
     private int _openPlace;
     private int _previousPlace;
     private (SidePanel Panel, int OpenPlace, int PreviousPlace)? _interruption;
@@ -60,12 +63,10 @@ public sealed class SidePanelStack
 
     public SidePanel? Find(Window window) => Panels.FirstOrDefault(panel => panel.Window == window);
 
-    /// <summary>A new game or a new battle starts with the first panel, and with every panel visible.</summary>
+    /// <summary>A new game or a new battle starts with every panel visible, so the first one opens when nothing is selected.</summary>
     public void Start()
     {
-        _openPlace = 0;
-        _previousPlace = 0;
-        _interruption = null;
+        _isOpenPlaceChosen = false;
         foreach (SidePanel panel in Panels)
         {
             panel.IsFullVisible = true;
@@ -82,6 +83,7 @@ public sealed class SidePanelStack
         }
 
         IsActive = isSmall;
+        _isOpenPlaceChosen = false;
         foreach (SidePanel panel in Panels)
         {
             if (isSmall)
@@ -152,6 +154,12 @@ public sealed class SidePanelStack
         if (!IsActive || !_isShown())
         {
             return;
+        }
+
+        if (!_isOpenPlaceChosen)
+        {
+            ChooseOpenPlace();
+            _isOpenPlaceChosen = true;
         }
 
         FindOpenPlace();
@@ -227,6 +235,33 @@ public sealed class SidePanelStack
 
     private bool HasPanel(int place) => _places[place].Any(panel => panel.HasContent);
 
+    // The panel that the player uses: the aiming, then the selection, then a panel that is visible on the full image. The
+    // visibility of a panel for a selection says nothing, because a reset of the layout hides it (General.ResetLayout).
+    private void ChooseOpenPlace()
+    {
+        _interruption = null;
+        _previousPlace = FindPlace(static panel => panel is { IsOpenedByGame: false, IsFullVisible: true }) ?? 0;
+        _openPlace = FindPlace(static panel => panel is { IsOpenedByGame: true, IsInterruption: false }) ?? _previousPlace;
+        if (FindPlace(static panel => panel.IsInterruption) is { } place)
+        {
+            Interrupt(_places[place].First(static panel => panel is { IsInterruption: true, HasContent: true }), place: place);
+        }
+    }
+
+    // The first place from the top that has such a panel with content.
+    private int? FindPlace(Func<SidePanel, bool> condition)
+    {
+        for (int i = 0; i < _places.Length; i++)
+        {
+            if (_places[i].Any(panel => panel.HasContent && condition(panel)))
+            {
+                return i;
+            }
+        }
+
+        return null;
+    }
+
     // The panel that was open can be gone, because the selection or the aiming ended.
     private void FindOpenPlace()
     {
@@ -241,6 +276,12 @@ public sealed class SidePanelStack
             _openPlace = HasPanel(_previousPlace) ? _previousPlace : 0;
             _previousPlace = _openPlace;
         }
+    }
+
+    private void Interrupt(SidePanel panel, int place)
+    {
+        _interruption ??= (panel, _openPlace, _previousPlace);
+        Open(place);
     }
 
     private void Open(int place)
@@ -263,10 +304,12 @@ public sealed class SidePanelStack
         panel.IsFullVisible = true;
         if (panel.IsInterruption)
         {
-            _interruption ??= (panel, _openPlace, _previousPlace);
+            Interrupt(panel, place: place);
         }
-
-        Open(place);
+        else
+        {
+            Open(place);
+        }
     }
 
     private void PanelPressed(SidePanel panel, int place, MouseEventArgs press)

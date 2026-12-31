@@ -102,10 +102,12 @@ public sealed class SidePanelStackTests
         CheckStack(form, panels: [worldMap, structure, events], openPanel: 1, pictureName: "world-structure", fullFaults);
         map.Selection.UnselectLocation();
         TitleSceneSizeTests.Step(form);
-        AssertStack(form, panels: [worldMap, events], openPanel: 1, width: WorldWidth);
+        // The full image showed only the World Map without the structure.
+        AssertStack(form, panels: [worldMap, events], openPanel: 0, width: WorldWidth);
 
         // A change of the selected army does not take the player away from the panel that he opened.
         SelectArmy(form, army);
+        AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
         PressBar(form, panel: worldMap);
         ui.MapEvents.TheMapArmyChanged(army.Army);
         TitleSceneSizeTests.Step(form);
@@ -199,8 +201,219 @@ public sealed class SidePanelStackTests
         Assert.Equal((170, 262), (battleMap.WinHeight, unit.WinHeight));
         WindowLayoutCheck.Resize(form, 734, 372);
         EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
-        Assert.False(battleMap.Visible || unit.Visible);
-        Assert.Equal(0, ui.PlayerInfoWindow.MainWindow.CutRows + ui.ScannerWindow.MainWindow.CutRows - (OpenHeight(form, panelCount: ui.ControlWindow.MainWindow.Visible ? 3 : 2) - BarHeight));
+        AssertStack(form, panels: [ui.ScannerWindow.MainWindow, ui.PlayerInfoWindow.MainWindow], openPanel: 0, width: WorldWidth);
+    });
+
+    [InstalledFact]
+    public void ASmallImageOpensThePanelOfTheSelection() => BootWorld(640, 480, body: static form =>
+    {
+        UIContext ui = form.UI;
+        HexSpriteSelection selection = ui.Engine.StrategicMap.Selection;
+        Window worldMap = ui.ScannerWindow.MainWindow, party = ui.ControlWindow.MainWindow, structure = ui.InfoWindow.MainWindow;
+        Window events = ui.PlayerInfoWindow.MainWindow;
+        ArmyHexSprite army = SeatedArmy(form);
+        City city = SeatedCity(form);
+        foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+        {
+            // Without a selection it is the first panel that the player sees on the full image.
+            selection.UnselectLocation();
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertStack(form, panels: [worldMap, events], openPanel: 0, width: WorldWidth);
+            WindowLayoutCheck.Resize(form, 640, 480);
+            Press(form, control: Child(worldMap, name: "SMinIcon"));
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertStack(form, panels: [worldMap, events], openPanel: 1, width: WorldWidth);
+            WindowLayoutCheck.Resize(form, 640, 480);
+            worldMap.Visible = true;
+
+            SelectArmy(form, army);
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
+
+            // The end of the selection goes to the panel that opens without one.
+            selection.UnselectLocation();
+            TitleSceneSizeTests.Step(form);
+            AssertStack(form, panels: [worldMap, events], openPanel: 0, width: WorldWidth);
+
+            // A desktop window that the player drags passes through many sizes. On each full one the game hides the party.
+            WindowLayoutCheck.Resize(form, 800, 600);
+            SelectArmy(form, army);
+            WindowLayoutCheck.Resize(form, 700, 500);
+            Assert.False(party.Visible);
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
+
+            // From one small image to another the player keeps the panel that he opened.
+            PressBar(form, panel: events);
+            WindowLayoutCheck.Resize(form, width + 20, height + 10);
+            AssertStack(form, panels: [worldMap, party, events], openPanel: 2, width: WorldWidth);
+
+            WindowLayoutCheck.Resize(form, 640, 480);
+            selection.UnselectLocation();
+            selection.SelectLocationHexSprite(city);
+            TitleSceneSizeTests.Step(form);
+            Assert.True(structure.Visible);
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertStack(form, panels: [worldMap, structure, events], openPanel: 1, width: WorldWidth);
+            WindowLayoutCheck.Resize(form, 640, 480);
+        }
+    });
+
+    [InstalledFact]
+    public void ASmallImageOpensTheTargetSelectorDuringTheAiming() => BootWorld(640, 480, body: static form =>
+    {
+        UIContext ui = form.UI;
+        Window worldMap = ui.ScannerWindow.MainWindow, party = ui.ControlWindow.MainWindow, events = ui.PlayerInfoWindow.MainWindow;
+        Window target = ui.TargetSelectionDialog.Window;
+        foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+        {
+            SelectArmy(form, army: SeatedArmy(form));
+            StartAiming(form);
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertAiming();
+
+            // The aiming goes on through a full image and back.
+            PressBar(form, panel: worldMap);
+            WindowLayoutCheck.Resize(form, 640, 480);
+            Assert.True(target.Visible);
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertAiming();
+
+            // Its button works, and the panel of the selection comes back.
+            Press(form, control: ui.TargetSelectionDialog.MainButton);
+            TitleSceneSizeTests.Step(form);
+            Assert.False(target.Visible);
+            AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
+
+            // An aiming that ended on the full image leaves nothing behind.
+            WindowLayoutCheck.Resize(form, 640, 480);
+            StartAiming(form);
+            WindowLayoutCheck.Resize(form, width, height);
+            WindowLayoutCheck.Resize(form, 640, 480);
+            Press(form, control: ui.TargetSelectionDialog.MainButton);
+            TitleSceneSizeTests.Step(form);
+            ui.Engine.StrategicMap.Selection.UnselectLocation();
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertStack(form, panels: [worldMap, events], openPanel: 0, width: WorldWidth);
+            WindowLayoutCheck.Resize(form, 640, 480);
+        }
+
+        void AssertAiming()
+        {
+            int openHeight = OpenHeight(form, panelCount: 3);
+            AssertPlace(form, panel: worldMap, top: 0, height: BarHeight, width: WorldWidth);
+            AssertPlace(form, panel: target, top: BarHeight, height: openHeight, width: WorldWidth);
+            AssertPlace(form, panel: events, top: BarHeight + openHeight, height: BarHeight, width: WorldWidth);
+        }
+    });
+
+    [InstalledFact]
+    public void ASmallImageOpensTheUnitOfABattle() => BootWorld(640, 480, body: static form =>
+    {
+        UIContext ui = form.UI;
+        Window battleMap = ui.CombatScanner.CombatScannerWindow, unit = ui.CombatUnitInfo.MainWindow;
+        StartBattle(form);
+        CombatMap map = ui.Engine.StrategicMap.CombatMap!;
+        TacticalBattleUnitHexSprite sprite = BattleRules683Tests.Units(map)[0].UnitHexSprite;
+        foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+        {
+            map.Selection.UnselectLocation();
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertStack(form, panels: [battleMap], openPanel: 0, width: BattleWidth);
+            WindowLayoutCheck.Resize(form, 640, 480);
+            map.Selection.SelectLocationHexSprite(sprite);
+            TitleSceneSizeTests.Step(form);
+            Assert.True(unit.Visible);
+            WindowLayoutCheck.Resize(form, 700, 500);
+            Assert.False(unit.Visible);
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertStack(form, panels: [battleMap, unit], openPanel: 1, width: BattleWidth);
+
+            // The start of a battle hides the panel after a unit was selected, and the stack shows it again.
+            PressBar(form, panel: battleMap);
+            ui.General.StartBattlePanels();
+            unit.Visible = false;
+            TitleSceneSizeTests.Step(form);
+            AssertStack(form, panels: [battleMap, unit], openPanel: 1, width: BattleWidth);
+            map.Selection.UnselectLocation();
+            TitleSceneSizeTests.Step(form);
+            AssertStack(form, panels: [battleMap], openPanel: 0, width: BattleWidth);
+            WindowLayoutCheck.Resize(form, 640, 480);
+        }
+    });
+
+    [InstalledFact]
+    public void TheWorldPanelsComeBackAfterABattle() => BootWorld(734, 372, body: static form =>
+    {
+        UIContext ui = form.UI;
+        HexSpriteSelection selection = ui.Engine.StrategicMap.Selection;
+        Window worldMap = ui.ScannerWindow.MainWindow, party = ui.ControlWindow.MainWindow, events = ui.PlayerInfoWindow.MainWindow;
+        ArmyHexSprite army = SeatedArmy(form);
+
+        // The start of a battle ends the selection, so the panel from before the party is open afterwards.
+        selection.UnselectLocation();
+        TitleSceneSizeTests.Step(form);
+        PressBar(form, panel: events);
+        SelectArmy(form, army);
+        AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
+        StartBattle(form);
+        EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
+        AssertStack(form, panels: [worldMap, events], openPanel: 1, width: WorldWidth);
+
+        // The image becomes small during the battle, while the panels of the world are hidden.
+        WindowLayoutCheck.Resize(form, 640, 480);
+        StartBattle(form);
+        WindowLayoutCheck.Resize(form, 734, 372);
+        EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
+        AssertStack(form, panels: [worldMap, events], openPanel: 0, width: WorldWidth);
+
+        // The same with a selection that is there when the battle ends.
+        WindowLayoutCheck.Resize(form, 640, 480);
+        StartBattle(form);
+        selection.SelectLocationHexSprite(army);
+        WindowLayoutCheck.Resize(form, 734, 372);
+        EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
+        AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
+    });
+
+    [InstalledFact]
+    public void ALoadOnASmallImageOpensThePanelOfTheSelection() => BootWorld(734, 372, body: static form =>
+    {
+        UIContext ui = form.UI;
+        Window worldMap = ui.ScannerWindow.MainWindow, party = ui.ControlWindow.MainWindow, events = ui.PlayerInfoWindow.MainWindow;
+        string save = $"{ui.Engine.StartupDirectory}Save\\{TestData.PlayedSaveName}";
+        SelectArmy(form, army: SeatedArmy(form));
+        PressBar(form, panel: events);
+
+        // A load that fails leaves the open panel of the running game.
+        Assert.False(General.LoadGame(ui.General, name: $"{ui.Engine.StartupDirectory}Save\\missing.asg").Loaded);
+        TitleSceneSizeTests.Step(form);
+        AssertStack(form, panels: [worldMap, party, events], openPanel: 2, width: WorldWidth);
+
+        Load();
+        StepTwice();
+        AssertStack(form, panels: [worldMap, events], openPanel: 0, width: WorldWidth);
+
+        // The map selects before the first frame.
+        PressBar(form, panel: events);
+        Load();
+        ui.Engine.StrategicMap.Selection.SelectLocationHexSprite(SeatedArmy(form));
+        StepTwice();
+        AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
+
+        // The game takes its display mode, with a reset of the layout, after the first frame.
+        void StepTwice()
+        {
+            TitleSceneSizeTests.Step(form);
+            TitleSceneSizeTests.Step(form);
+        }
+
+        void Load()
+        {
+            Assert.True(General.LoadGame(ui.General, name: save).Loaded);
+            General.StartGame(ui.General);
+            ui.NewTurnDialog.Window.Visible = false;
+        }
     });
 
     [InstalledFact]
@@ -297,7 +510,8 @@ public sealed class SidePanelStackTests
         Rect[] saved = SavedPlaces(ui);
 
         WindowLayoutCheck.Resize(form, 734, 372);
-        AssertStack(form, panels: [worldMap, party, events], openPanel: 0, width: WorldWidth);
+        // The party is selected, so its panel opens although the player minimized it on the full image.
+        AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
         PressBar(form, panel: events);
         Drag(form, panel: events, byX: -60, byY: 40);
         AssertStack(form, panels: [worldMap, party, events], openPanel: 2, width: WorldWidth);
