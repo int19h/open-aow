@@ -35,7 +35,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     private const MoveTypes ForestryThroughLavaCrossing = World.Movement.MoveTypes.Forestry | World.Movement.MoveTypes.CaveCrawling | World.Movement.MoveTypes.Mountaineering | World.Movement.MoveTypes.LavaCrossing;
 
     internal const int MaximumUnitsPerArmy = 8;
-    internal const int MaximumUnitMovePoints = 50;
+    // Hero.PAS:1513 caps moves at 50. The same value starts a minimum search above every unit's movement.
+    internal const int MaximumUnitMovePoints = Magic.Abilities.Hero.MoveMaximum;
     internal const int IncarnateUnitResourceIndex = 152;
     private const int ConcealmentSightRadiusLimit = 8;
     private const int DesertionMoraleThreshold = 40;

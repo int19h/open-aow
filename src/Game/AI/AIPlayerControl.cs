@@ -148,7 +148,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     {
         Reset();
         StrategicMap strategicMap = Engine.StrategicMap;
-        DefenseStrengthMultiplier = strategicMap.Day < EarlyDefenseStrengthDays ? (float)(strategicMap.Day * 0.1) : 1;
+        DefenseStrengthMultiplier = strategicMap.Day < EarlyDefenseStrengthDays ? (float)(strategicMap.Day * AIPriorities.EarlyDayStrengthFraction) : 1;
 
         SetupProcessPhase(AIPlayerProcessPhase.Main);
         switch (Player.PlayerType)

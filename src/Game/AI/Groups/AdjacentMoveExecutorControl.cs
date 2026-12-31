@@ -13,7 +13,7 @@ namespace Aow.Game.AI.Groups;
 // meeting point, adjacent armies
 public class AdjacentMoveExecutorControl : AIMoveExecutorControl
 {
-    private const double MeetingTimeFactor = 1.25;
+    private const double MeetingDayLimit = 1.25;
     private const int ReadyArmyLimit = 4;
     private const double MeetingPointMovePointFactor = 0.75;
 
@@ -124,7 +124,7 @@ public class AdjacentMoveExecutorControl : AIMoveExecutorControl
                     {
                         Executor.EndOnFailure();
                     }
-                    else if ((double)slowestArmy.GetMovementDays() <= MeetingTimeFactor && Executor.Mode.Contains(AIMoveExecutorModes.Attack))
+                    else if ((double)slowestArmy.GetMovementDays() <= MeetingDayLimit && Executor.Mode.Contains(AIMoveExecutorModes.Attack))
                     {
                         if (ExecuteSurroundMove())
                         {
