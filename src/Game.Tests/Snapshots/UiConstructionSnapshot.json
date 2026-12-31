@@ -9982,6 +9982,7 @@
             "FastBattleWindow._done": null,
             "FastBattleWindow._event": null,
             "FastBattleWindow._hasLayout": false,
+            "FastBattleWindow._hiddenRowCount": 0,
             "FastBattleWindow._leftOpacity": 0,
             "FastBattleWindow._leftShield": 0,
             "FastBattleWindow._logbook": null,
@@ -11756,6 +11757,8 @@
             "RelationWindow._event": null,
             "RelationWindow._glowIncreasing": false,
             "RelationWindow._glowIntensity": 0,
+            "RelationWindow._isSmall": false,
+            "RelationWindow._missingRowCount": 0,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
         }

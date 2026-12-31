@@ -3596,3 +3596,20 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | product tests | `SmallLayoutTests` checks the rules with real windows at four sizes. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
+
+## 349. The automatic battle and the relations fit an image lower than 480 rows (issue 778)
+
+**Original.** The window of the automatic battle and of a battle replay has 460 rows (`TFastCombatWindow`), the window of the relations has 432 (`TRelWindow`). Both need an image of 480 rows.
+
+**Port.** On an image lower than 480 rows (section 347) both windows have a second layout.
+
+- The battle has 372 rows, or the height of a lower image. It leaves out the dragons with the circle at the top, which repeats the two units that fight. The curls around the two shields stay. The parties, the walls, the texts and the buttons move up as one block.
+- The relations have 370 rows. The row of icons between the leaders and the races goes away. The same icon is a small badge on the portrait of each leader, and its text is the second line of the tool tip of the portrait. A gold frame marks the selected leader, which stays in its row. A selected race moves up by 10 rows as before. On an image lower than 370 rows the row of icons above the races gives the missing rows.
+
+From 480 rows on nothing changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallBattleWindowTests` watches battles of two, five and seven parties, with and without walls. `SmallRelationWindowTests` opens the relations of two, seven and twelve leaders and goes through an offer. Both press the buttons at four sizes and compare the full layout before and after |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
