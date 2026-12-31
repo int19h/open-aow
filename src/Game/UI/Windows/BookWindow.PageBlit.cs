@@ -43,9 +43,9 @@ public sealed partial class BookWindow
         LockedSurface oldPage = _pageSurface.Lock().SurfaceOrDefault;
         try
         {
-            area = PageTurn.RenderScene(WinLeft + BorderWidth, WinTop + BorderHeight, destination,
-                firstSourceX: BorderWidth, firstSourceY: BorderHeight, firstSource: oldPage,
-                secondSourceX: BorderWidth, secondSourceY: BorderHeight, secondSource: source);
+            area = PageTurn.RenderScene(WinLeft + PageLeft, WinTop + PageTop, destination,
+                firstSourceX: PageLeft, firstSourceY: PageTop, firstSource: oldPage,
+                secondSourceX: PageLeft, secondSourceY: PageTop, secondSource: source);
         }
         finally
         {

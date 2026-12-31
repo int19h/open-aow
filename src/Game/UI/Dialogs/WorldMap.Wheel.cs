@@ -9,6 +9,7 @@ public sealed partial class WorldMap
         {
             Book.PageBack = BackButton;
             Book.PageForward = NextButton;
+            SetSmallLayout();
         }
     }
 }
