@@ -24,6 +24,13 @@ public partial class BaseWindow
     /// </summary>
     public event EventHandler? LayoutSwitched;
 
+    /// <summary>
+    /// For the <see cref="SmallLayout"/> of a full screen page of the title window, which is never lower than 480
+    /// rows otherwise. The page gets the height of the image, so a control that is bound to its lower edge or to its
+    /// middle is on the image.
+    /// </summary>
+    public void TakeImageHeight() => MinHeight = 0;
+
     private ImageSize _followedImage;
     private bool _followsSmallImage;
     private readonly List<LayoutChange> _smallChanges = [];
@@ -44,6 +51,7 @@ public partial class BaseWindow
             return false;
         }
 
+        bool isFirstImage = _followedImage == default;
         _followedImage = image;
         bool followedSmallImage = _followsSmallImage;
         _followsSmallImage = manager.IsSmallImage;
@@ -58,8 +66,13 @@ public partial class BaseWindow
             MakeSmallChanges(SmallLayout);
         }
 
-        Sized = false;
-        Aligned = false;
+        // The first image is not another one, so a window that has its size and its place keeps them.
+        if (!isFirstImage || _smallChanges.Count > 0)
+        {
+            Sized = false;
+            Aligned = false;
+        }
+
         return true;
     }
 
@@ -83,7 +96,7 @@ public partial class BaseWindow
                 object small = s_layoutValues[i].Read(control);
                 if (!small.Equals(values[i]))
                 {
-                    _smallChanges.Add(new LayoutChange(control, Value: s_layoutValues[i], Full: values[i], Small: small));
+                    _smallChanges.Add(new LayoutChange(control, value: s_layoutValues[i], full: values[i], small: small));
                 }
             }
         }
@@ -106,6 +119,14 @@ public partial class BaseWindow
             panel.UndoSmallChanges();
             // The panel makes its own changes again when its turn comes.
             panel._followedImage = default;
+            panel.Sized = false;
+            panel.Aligned = false;
+        }
+
+        // Such a list holds the top of its control at another place than the layout.
+        foreach (ComboBox comboBox in Children.OfType<ComboBox>())
+        {
+            comboBox.CloseUpwardList();
         }
 
         foreach (LayoutChange change in Enumerable.Reverse(_smallChanges))
@@ -161,23 +182,34 @@ public partial class BaseWindow
             _smallChanges.RemoveAt(index);
         }
 
-        _smallChanges.Add(new LayoutChange(this, Value: value, Full: full, Small: fitting));
+        _smallChanges.Add(new LayoutChange(this, value: value, full: full, small: fitting));
     }
 
     private readonly record struct ImageSize(int Width, int Height);
 
-    private sealed record LayoutChange(UIComponent Control, LayoutValue Value, object Full, object Small);
+    // These two are classes and not records, because nothing compares or hashes them by their content (issue 417).
+    private sealed class LayoutChange(UIComponent control, LayoutValue value, object full, object small)
+    {
+        public UIComponent Control { get; } = control;
+        public LayoutValue Value { get; } = value;
+        public object Full { get; } = full;
+        public object Small { get; } = small;
+    }
 
-    private sealed record LayoutValue(Func<UIComponent, object> Read, Action<UIComponent, object> Write);
+    private sealed class LayoutValue(Func<UIComponent, object> read, Action<UIComponent, object> write)
+    {
+        public Func<UIComponent, object> Read { get; } = read;
+        public Action<UIComponent, object> Write { get; } = write;
+    }
 
-    private static readonly LayoutValue s_left = new(control => control.WinLeft, Write: (control, value) => control.WinLeft = (int)value);
-    private static readonly LayoutValue s_top = new(control => control.WinTop, Write: (control, value) => control.WinTop = (int)value);
-    private static readonly LayoutValue s_width = new(control => control.WinWidth, Write: (control, value) => control.WinWidth = (int)value);
-    private static readonly LayoutValue s_height = new(control => control.WinHeight, Write: (control, value) => control.WinHeight = (int)value);
+    private static readonly LayoutValue s_left = new(control => control.WinLeft, write: (control, value) => control.WinLeft = (int)value);
+    private static readonly LayoutValue s_top = new(control => control.WinTop, write: (control, value) => control.WinTop = (int)value);
+    private static readonly LayoutValue s_width = new(control => control.WinWidth, write: (control, value) => control.WinWidth = (int)value);
+    private static readonly LayoutValue s_height = new(control => control.WinHeight, write: (control, value) => control.WinHeight = (int)value);
 
     // A limit of a window or a panel. Another control has none.
     private static LayoutValue Limit(Func<WindowControl, int> read, Action<WindowControl, int> write)
-        => new(control => control is WindowControl window ? read(window) : 0, Write: (control, value) => write((WindowControl)control, (int)value));
+        => new(control => control is WindowControl window ? read(window) : 0, write: (control, value) => write((WindowControl)control, (int)value));
 
     private static readonly ImmutableArray<LayoutValue> s_layoutValues =
     [
@@ -189,18 +221,18 @@ public partial class BaseWindow
         Limit(window => window.MinHeight, write: (window, value) => window.MinHeight = value),
         Limit(window => window.MaxWidth, write: (window, value) => window.MaxWidth = value),
         Limit(window => window.MaxHeight, write: (window, value) => window.MaxHeight = value),
-        new(control => control.Visible, Write: (control, value) => control.Visible = (bool)value),
-        new(control => control.Alignment.AlignWidth, Write: (control, value) => control.Alignment.AlignWidth = (AlignWidth)value),
-        new(control => control.Alignment.AlignHeight, Write: (control, value) => control.Alignment.AlignHeight = (AlignHeight)value),
-        new(control => control.Alignment.WidthPercent, Write: (control, value) => control.Alignment.WidthPercent = (int)value),
-        new(control => control.Alignment.HeightPercent, Write: (control, value) => control.Alignment.HeightPercent = (int)value),
-        new(control => control.Alignment.LeftOffsetPercent, Write: (control, value) => control.Alignment.LeftOffsetPercent = (int)value),
-        new(control => control.Alignment.RightOffsetPercent, Write: (control, value) => control.Alignment.RightOffsetPercent = (int)value),
-        new(control => control.Alignment.TopOffsetPercent, Write: (control, value) => control.Alignment.TopOffsetPercent = (int)value),
-        new(control => control.Alignment.BottomOffsetPercent, Write: (control, value) => control.Alignment.BottomOffsetPercent = (int)value),
-        new(control => control.Alignment.LeftOffset, Write: (control, value) => control.Alignment.LeftOffset = (int)value),
-        new(control => control.Alignment.RightOffset, Write: (control, value) => control.Alignment.RightOffset = (int)value),
-        new(control => control.Alignment.TopOffset, Write: (control, value) => control.Alignment.TopOffset = (int)value),
-        new(control => control.Alignment.BottomOffset, Write: (control, value) => control.Alignment.BottomOffset = (int)value),
+        new(control => control.Visible, write: (control, value) => control.Visible = (bool)value),
+        new(control => control.Alignment.AlignWidth, write: (control, value) => control.Alignment.AlignWidth = (AlignWidth)value),
+        new(control => control.Alignment.AlignHeight, write: (control, value) => control.Alignment.AlignHeight = (AlignHeight)value),
+        new(control => control.Alignment.WidthPercent, write: (control, value) => control.Alignment.WidthPercent = (int)value),
+        new(control => control.Alignment.HeightPercent, write: (control, value) => control.Alignment.HeightPercent = (int)value),
+        new(control => control.Alignment.LeftOffsetPercent, write: (control, value) => control.Alignment.LeftOffsetPercent = (int)value),
+        new(control => control.Alignment.RightOffsetPercent, write: (control, value) => control.Alignment.RightOffsetPercent = (int)value),
+        new(control => control.Alignment.TopOffsetPercent, write: (control, value) => control.Alignment.TopOffsetPercent = (int)value),
+        new(control => control.Alignment.BottomOffsetPercent, write: (control, value) => control.Alignment.BottomOffsetPercent = (int)value),
+        new(control => control.Alignment.LeftOffset, write: (control, value) => control.Alignment.LeftOffset = (int)value),
+        new(control => control.Alignment.RightOffset, write: (control, value) => control.Alignment.RightOffset = (int)value),
+        new(control => control.Alignment.TopOffset, write: (control, value) => control.Alignment.TopOffset = (int)value),
+        new(control => control.Alignment.BottomOffset, write: (control, value) => control.Alignment.BottomOffset = (int)value),
     ];
 }

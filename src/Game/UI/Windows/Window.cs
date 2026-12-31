@@ -17,6 +17,9 @@ public partial class Window : GenericWindow
     // AoWWindow.pas:54
     public Window(Component? owner) : base(owner) => UseManagerBorders = true;
 
+    /// <summary>The rows at the lower edge that show nothing. A modal window hangs them off a small image.</summary>
+    public int EmptyBottomRows { get; set; }
+
     // The rows that this window leaves free at the lower edge of the image.
     private int BottomBorder => WindowManager.BottomBorderOf(this);
 
