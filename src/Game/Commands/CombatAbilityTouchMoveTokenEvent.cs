@@ -11,6 +11,7 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Terrain;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Game.Commands;
 
@@ -102,7 +103,9 @@ public class CombatAbilityTouchMoveTokenEvent(CustomNode? owner) : CombatMoveTok
                                 PathStep firstStepForX = Path[0];
                                 CombatMap engineCombatMap = Engine.CombatMap;
                                 hexSprite = engineCombatMap.MapContainer.MapLevels[0].GetField(firstStepForX.Location.X, path.Location.Y).FindOwnedChild<TacticalBattleUnitHexSprite>(TacticalBattleUnitHexSprite.ClassId);
-                                PreviousUnit = hexSprite?.Unit;
+                                // The wall is the target of Wall Crushing, also when a unit stands on it. The original takes the
+                                // unit here, and its next step then leaves the wall alone (deviations.md section 336).
+                                PreviousUnit = touchMoveKind != TouchMoveKind.WallCrushing || GateSwitches.EmulateOriginalBugs ? hexSprite?.Unit : null;
 
                                 if (PreviousUnitOrNull is not null && touchMoveKind != TouchMoveKind.WallCrushing)
                                 {
