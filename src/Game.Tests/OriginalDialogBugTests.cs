@@ -476,7 +476,7 @@ public sealed class OriginalDialogBugTests
         combat.ShowingMessage += (_, args) => message = args.Info.Text;
         try
         {
-            dialog.MapWindowKeyDown(dialog.MainWindow, key: 118, shift: ShiftStates.None);
+            dialog.MapWindowKeyDown(dialog.MainWindow, key: VirtualKey.F7, shift: ShiftStates.None);
 
             Assert.False(combat.ExplorationEnabled);
             Assert.Equal("Exploration Disabled", message);

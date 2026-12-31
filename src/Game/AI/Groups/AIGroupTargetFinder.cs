@@ -8,6 +8,8 @@ namespace Aow.Game.AI.Groups;
 // control, selector, mode, ranges, step, damage types
 public class AIGroupTargetFinder : AIGroupTask
 {
+    private const int PathSampleStride = 4;
+
     // AIGroup.pas:1889
     public AIGroupTargetFinder(CustomNode? owner) : base(owner)
         => Selector = new AIMoveTargetSelector(null) { Holder = CreationHolder() };
@@ -77,7 +79,7 @@ public class AIGroupTargetFinder : AIGroupTask
         Selector.MovePointsMin = 150;
         Range = 9;
         _targetRange = 9;
-        _step = 4;
+        _step = PathSampleStride;
         Mode = AIGroupTargetFinderModes.None;
     }
 

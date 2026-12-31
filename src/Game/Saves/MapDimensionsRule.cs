@@ -20,7 +20,7 @@ public sealed class MapDimensionsRule : ContentRule
         foreach (string member in Members)
         {
             long size = LevelRuleText.IntegerOrZero(value, member: member);
-            if (size is < 1 or > 255)
+            if (size is < 1 or > byte.MaxValue)
             {
                 yield return Outside(member, message: string.Create(CultureInfo.InvariantCulture, handler: $"MapContainer {member} {size} is outside 1 to 255."), actual: size, maximum: byte.MaxValue);
             }

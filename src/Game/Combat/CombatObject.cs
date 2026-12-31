@@ -56,6 +56,11 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
 
     /// <summary>The place of its player in the battle. Every unit and every wall of a battle has one.</summary>
     public CombatPlayerId? CombatPlayer { get; private set; }
+
+    /// <summary>A combat object that is not standing in a party slot. A wall is stored with this
+    /// position, and the fast battle skips it when it draws the parties. The high nibble is not a party.</summary>
+    public const int PositionOffParty = 0x80;
+
     public byte Position { get; set; }
     public CombatObjectStatuses Status { get; set; }
 

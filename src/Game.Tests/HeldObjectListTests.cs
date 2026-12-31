@@ -232,7 +232,7 @@ public sealed class HeldObjectListTests
     {
         public Action? TurnTaken { get; set; }
 
-        public override bool ExecuteAI(PlayerId? player, int phase)
+        public override bool ExecuteAI(PlayerId? player, AIPlayerProcessPhase phase)
         {
             turns.Add(name);
             TurnTaken?.Invoke();

@@ -5,6 +5,7 @@ using Aow.Game.Events;
 using Aow.Game.Host;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Rtl;
@@ -51,11 +52,11 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
         switch (sender.SelectedItem)
         {
             case 0:
-                UI.FileDialogWindow.Mode = 0;
+                UI.FileDialogWindow.Mode = FileDialogMode.Load;
                 UI.FileDialogWindow.Window.Visible = true;
                 break;
             case 1:
-                UI.FileDialogWindow.Mode = 1;
+                UI.FileDialogWindow.Mode = FileDialogMode.Save;
                 UI.FileDialogWindow.Window.Visible = true;
                 break;
             default:
@@ -297,6 +298,6 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
         dialog.NextButton.Visible = false;
         dialog.Book.Visible = true;
         _ = (dialog.Book.BackSurface?.Clear(dialog.Book.MaskColor));
-        dialog.UI.General.Manager.OverlayPriority = 49;
+        dialog.UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
     }
 }

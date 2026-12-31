@@ -36,6 +36,12 @@ public sealed partial class HtmlMemo : BaseWindow
     private int _textWidth;
     private int _textHeight;
 
+    // A line before the first height tag, and the height of a new change.
+    private const int DefaultLineHeight = 10;
+
+    // Hex digit A. A letter's value is the digit minus 'A' plus this.
+    private const int HexLetterValue = 10;
+
     // AoWHTMLMemo.pas:93
     public HtmlMemo(Component? owner) : base(owner)
     {
@@ -82,7 +88,7 @@ public sealed partial class HtmlMemo : BaseWindow
                 int lineWidth = Font.GetTextWidth(line) + (BorderWidth * 2) + _scrollWidth;
                 while (characterIndex < length)
                 {
-                    if (text[characterIndex - 1] == 32 || characterIndex == length - 1)
+                    if (text[characterIndex - 1] == ' ' || characterIndex == length - 1)
                     {
                         if (characterIndex == length - 1)
                         {
@@ -221,7 +227,7 @@ public sealed partial class HtmlMemo : BaseWindow
         contentHeight = _textHeight;
         _lines.Clear();
         state = IntegerParseMode.None;
-        if (Items.Count > 0 && UpperCase(Copy(Items[0], index: 1, count: 5)) == "<INT>")
+        if (Items.Count > 0 && UpperCase(Copy(Items[0], index: 1, count: "<INT>".Length)) == "<INT>")
         {
             _ = _lines.Add("");
             contentHeight = BorderHeight * 2;
@@ -229,7 +235,7 @@ public sealed partial class HtmlMemo : BaseWindow
             Changes.Clear();
             currentChange = new ChangeInfo
             {
-                Height = 10,
+                Height = DefaultLineHeight,
                 Color = 0xFF_FF_FF,
                 Font = "",
                 Align = TextAlignment.Left,
@@ -255,7 +261,7 @@ public sealed partial class HtmlMemo : BaseWindow
                         case IntegerParseMode.None:
                             switch (characterCode)
                             {
-                                case 60:
+                                case '<':
                                     state = IntegerParseMode.Start;
                                     textEnd = byteIndex - 1;
                                     tagStart = byteIndex + 1;
@@ -269,13 +275,13 @@ public sealed partial class HtmlMemo : BaseWindow
                         case IntegerParseMode.InBackground:
                             switch (characterCode)
                             {
-                                case 62:
+                                case '>':
                                     ParseTag(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
                                     state = IntegerParseMode.None;
                                     textStart = byteIndex + 1;
                                     break;
-                                case 32:
-                                case 61:
+                                case ' ':
+                                case '=':
                                     ParseTag(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
                                     tagStart = byteIndex + 1;
                                     break;
@@ -285,7 +291,7 @@ public sealed partial class HtmlMemo : BaseWindow
 
                             break;
                         case IntegerParseMode.Font:
-                            if (characterCode is 32 or 62)
+                            if (characterCode is ' ' or '>')
                             {
                                 string line = _lines[lineIndex];
                                 currentChange.Position = line.Length;
@@ -300,7 +306,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                 }
 
                                 NewChange();
-                                if (characterCode == 62)
+                                if (characterCode == '>')
                                 {
                                     state = IntegerParseMode.None;
                                     textStart = byteIndex + 1;
@@ -314,7 +320,7 @@ public sealed partial class HtmlMemo : BaseWindow
 
                             break;
                         case IntegerParseMode.ItemHeight:
-                            if (characterCode is 32 or 62)
+                            if (characterCode is ' ' or '>')
                             {
                                 string line = _lines[lineIndex];
                                 currentChange.Position = line.Length;
@@ -329,7 +335,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                 }
 
                                 NewChange();
-                                if (characterCode == 62)
+                                if (characterCode == '>')
                                 {
                                     state = IntegerParseMode.None;
                                     textStart = byteIndex + 1;
@@ -343,7 +349,7 @@ public sealed partial class HtmlMemo : BaseWindow
 
                             break;
                         case IntegerParseMode.Color:
-                            if (characterCode is 32 or 62)
+                            if (characterCode is ' ' or '>')
                             {
                                 string line = _lines[lineIndex];
                                 currentChange.Position = line.Length;
@@ -354,7 +360,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                     for (int k = 0; k <= 5; k++)
                                     {
                                         int colorDigit = text[tagStart + k];
-                                        int nibble = colorDigit < 58 ? colorDigit - 48 : colorDigit - 55;
+                                        int nibble = colorDigit <= '9' ? colorDigit - '0' : colorDigit - 'A' + HexLetterValue;
 
                                         currentChange.Color = (currentChange.Color << 4) + nibble;
                                     }
@@ -362,7 +368,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                     NewChange();
                                 }
 
-                                if (characterCode == 62)
+                                if (characterCode == '>')
                                 {
                                     state = IntegerParseMode.None;
                                     textStart = byteIndex + 1;
@@ -376,7 +382,7 @@ public sealed partial class HtmlMemo : BaseWindow
 
                             break;
                         case IntegerParseMode.Space:
-                            if (characterCode is 32 or 62)
+                            if (characterCode is ' ' or '>')
                             {
                                 string line = _lines[lineIndex];
                                 currentChange.Position = line.Length;
@@ -392,7 +398,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                 }
 
                                 NewChange();
-                                if (characterCode == 62)
+                                if (characterCode == '>')
                                 {
                                     state = IntegerParseMode.None;
                                     textStart = byteIndex + 1;
@@ -406,7 +412,7 @@ public sealed partial class HtmlMemo : BaseWindow
 
                             break;
                         case IntegerParseMode.Align:
-                            if (characterCode is 32 or 62)
+                            if (characterCode is ' ' or '>')
                             {
                                 string alignToken = UpperCase(Copy(item, index: tagStart + 1, count: byteIndex - tagStart));
                                 string line = _lines[lineIndex];
@@ -415,7 +421,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                 currentChange.Align = alignToken == "RIGHT" ? TextAlignment.Right : alignToken == "CENTER" ? TextAlignment.Center : TextAlignment.Left;
 
                                 NewChange();
-                                if (characterCode == 62)
+                                if (characterCode == '>')
                                 {
                                     state = IntegerParseMode.None;
                                     textStart = byteIndex + 1;
@@ -429,7 +435,7 @@ public sealed partial class HtmlMemo : BaseWindow
 
                             break;
                         case IntegerParseMode.Background:
-                            if (characterCode is 32 or 62)
+                            if (characterCode is ' ' or '>')
                             {
                                 if (Files.FileExists(ExtractFilePath(LegacyApplication.Application.ExeName) + Copy(item, index: tagStart + 1, count: byteIndex - tagStart)))
                                 {
@@ -438,7 +444,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                 }
 
                                 ImageLibraryIndexTexture = 0;
-                                if (characterCode == 62)
+                                if (characterCode == '>')
                                 {
                                     state = IntegerParseMode.None;
                                     textStart = byteIndex + 1;
@@ -452,7 +458,7 @@ public sealed partial class HtmlMemo : BaseWindow
 
                             break;
                         case IntegerParseMode.BackgroundIndex:
-                            if (characterCode is 32 or 62)
+                            if (characterCode is ' ' or '>')
                             {
                                 try
                                 {
@@ -463,7 +469,7 @@ public sealed partial class HtmlMemo : BaseWindow
                                     HostLog.FallbackAtCallSite(Logger, error: error);
                                 }
 
-                                if (characterCode == 62)
+                                if (characterCode == '>')
                                 {
                                     state = IntegerParseMode.None;
                                     textStart = byteIndex + 1;
@@ -652,7 +658,7 @@ public sealed partial class HtmlMemo : BaseWindow
                     string fontName = "";
                     int x = BorderWidth;
                     int y = BorderHeight;
-                    int lineHeight = 10;
+                    int lineHeight = DefaultLineHeight;
                     for (int lineIndex = 0, last = _lines.Count - 1; lineIndex <= last; lineIndex++)
                     {
                         int position = 0;

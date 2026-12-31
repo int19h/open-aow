@@ -62,12 +62,12 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             }
 
             info = default;
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = unit.Show(x - 8, y - 5, lockedSurface, info);
             if (!Event.TrainableUnits.Contains(unit))
             {
-                image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
+                image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
                 image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
             }
 
@@ -95,14 +95,14 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
     // AoWArenaDlg.pas:152
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
     // AoWArenaDlg.pas:158
     public void SelectBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (!Window.ValidateSubject())
         {
             return;
@@ -124,11 +124,11 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             {
                 if (sender.Checked)
                 {
-                    UI.General.PlayButtonSound(1);
+                    UI.General.PlayButtonSound(ButtonSound.Check);
                 }
                 else
                 {
-                    UI.General.PlayButtonSound(2);
+                    UI.General.PlayButtonSound(ButtonSound.Uncheck);
                 }
             }
         }
@@ -196,9 +196,9 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWArenaDlg.pas:232
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }
@@ -211,7 +211,7 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         ResetArena(dialog);
         dialog._close = done;
         dialog.Event = eventValue;
-        dialog.UI.General.Manager.OverlayPriority = 49;
+        dialog.UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         dialog.Window.HasSubject = () => dialog.EventOrNull is null || dialog.Event.HasUnitInPlay();
         dialog.Window.Visible = true;
     }

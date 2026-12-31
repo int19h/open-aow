@@ -15,6 +15,8 @@ namespace Aow.Game.AI.Groups;
 // path settings
 public sealed class AIMoveControl : EngineObject
 {
+    private const int MoveProcessTimeThreshold = 6;
+
     // AIGroup.pas:3911
     public AIMoveControl(CustomNode? owner) : base(owner)
     {
@@ -83,7 +85,7 @@ public sealed class AIMoveControl : EngineObject
                 else
                 {
                     Enter(Step.ExactCanMove);
-                    if (Engine.StrategicMap.AIExecutor.ProcessTimeLeft > 6)
+                    if (Engine.StrategicMap.AIExecutor.ProcessTimeLeft > MoveProcessTimeThreshold)
                     {
                         ProcessCanMove();
                     }
@@ -110,9 +112,9 @@ public sealed class AIMoveControl : EngineObject
     // AIGroup.pas:3978
     public void SelectCombinedTransporterArmyMpT()
     {
-        for (int terrain = 0; terrain <= 15; terrain++)
+        for (int terrain = 0; terrain <= (int)TerrainType.Border; terrain++)
         {
-            for (int overlay = -1; overlay <= 11; overlay++)
+            for (int overlay = -1; overlay <= OverlayType.StoredMaximum; overlay++)
             {
                 int points = _movePointTable[terrain][overlay - MovementTables.FirstOverlay];
                 if (points == -1)
@@ -207,7 +209,7 @@ public sealed class AIMoveControl : EngineObject
                 if (points == -1)
                 {
                     Enter(Step.ExactCanMove);
-                    if (Engine.StrategicMap.AIExecutor.ProcessTimeLeft > 6)
+                    if (Engine.StrategicMap.AIExecutor.ProcessTimeLeft > MoveProcessTimeThreshold)
                     {
                         ProcessTransporterCanMove();
                     }
@@ -268,7 +270,7 @@ public sealed class AIMoveControl : EngineObject
                 if (points == -1)
                 {
                     Enter(Step.TransportLegExact);
-                    if (Engine.StrategicMap.AIExecutor.ProcessTimeLeft > 6)
+                    if (Engine.StrategicMap.AIExecutor.ProcessTimeLeft > MoveProcessTimeThreshold)
                     {
                         ProcessTransporterCanMove();
                     }

@@ -62,9 +62,9 @@ public sealed partial class PasswordDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWPasswordDlg.pas:72
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             CancelBtnClick();
         }

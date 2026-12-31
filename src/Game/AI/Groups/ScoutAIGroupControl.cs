@@ -9,6 +9,7 @@ namespace Aow.Game.AI.Groups;
 
 public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 {
+    private const int EfficiencyThreshold = 50;
 
     // IndependentAG.pas:671
     public override void MoveExecutorDone(object sender)
@@ -54,10 +55,10 @@ public class ScoutAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
         CombatResult execute = CombatPredictor.Execute();
         if (execute is CombatResult.Victory or CombatResult.NoDefenders)
         {
-            if (CombatPredictor.GetEfficiency() > 50)
+            if (CombatPredictor.GetEfficiency() > EfficiencyThreshold)
             {
                 int efficiency = CombatPredictor.GetEfficiency();
-                target.Data = target.Data with { Priority = efficiency + ((target.Data.Priority * 100) - (target.MovePoints * 5)) };
+                target.Data = target.Data with { Priority = efficiency + ((target.Data.Priority * TargetPriorityFactor) - (target.MovePoints * MovePointTargetPenaltyFactor)) };
                 base.TargetFoundEvent(sender, target);
             }
         }

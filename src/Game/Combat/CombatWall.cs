@@ -18,7 +18,7 @@ public class CombatWall : CombatObject
     // Combat.pas:1660
     public CombatWall(CustomNode? owner) : base(owner)
     {
-        Position = 128;
+        Position = PositionOffParty;
         ControlMode = CombatObjectControlModes.None;
     }
 

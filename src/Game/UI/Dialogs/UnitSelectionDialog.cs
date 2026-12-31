@@ -69,7 +69,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             _ = Event.Units[index].Show(x - 8, y - 5, lockedSurface, info);
             if (!Event.SelectableUnits.Contains(Event.Units[index]))
             {
-                image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
+                image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
                 image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
             }
 
@@ -142,14 +142,14 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
     // AoWUnitSelDlg.pas:101
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
     // AoWUnitSelDlg.pas:107
     public void SelectBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (!Window.ValidateSubject())
         {
             return;
@@ -180,11 +180,11 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             {
                 if (sender.Checked)
                 {
-                    UI.General.PlayButtonSound(1);
+                    UI.General.PlayButtonSound(ButtonSound.Check);
                 }
                 else
                 {
-                    UI.General.PlayButtonSound(2);
+                    UI.General.PlayButtonSound(ButtonSound.Uncheck);
                 }
             }
         }

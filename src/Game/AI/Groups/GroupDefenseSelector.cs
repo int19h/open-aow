@@ -19,6 +19,8 @@ namespace Aow.Game.AI.Groups;
 // defenders, selected defense location
 public sealed class GroupDefenseSelector : IDisposable
 {
+    private const int DefenseSelectionProcessCost = 30;
+
     // AIGroup.pas:1640
     public GroupDefenseSelector(EngineObject creator)
     {
@@ -213,7 +215,7 @@ public sealed class GroupDefenseSelector : IDisposable
             result = Defenders.Count == 0;
         }
 
-        Creator.Engine.StrategicMap.AIExecutor.UseProcessTime(30);
+        Creator.Engine.StrategicMap.AIExecutor.UseProcessTime(DefenseSelectionProcessCost);
         return result;
     }
 

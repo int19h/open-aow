@@ -59,8 +59,8 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
 
     private HeroUpgradeEventLog? ReferencedHeroOrNull => ReferencedHero;
 
-    private int _selectedSort;
-    private int _availableSort;
+    private AbilityListSort _selectedSort;
+    private AbilityListSort _availableSort;
 
     // The hero in play. ValidateHero sets it, and closes the window when the hero is gone.
     [AllowNull]
@@ -149,16 +149,16 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     {
         switch (_selectedSort)
         {
-            case 0:
+            case AbilityListSort.NameAscending:
                 SelectedAbilitiesList.Items.SortStringsAscending(linkedStrings: [SelectedAbilitiesCostList.Items]);
                 break;
-            case 1:
+            case AbilityListSort.NameDescending:
                 SelectedAbilitiesList.Items.SortStringsDescending(linkedStrings: [SelectedAbilitiesCostList.Items]);
                 break;
-            case 2:
+            case AbilityListSort.CostAscending:
                 SelectedAbilitiesCostList.Items.SortStringsNumericalAscending(linkedStrings: [SelectedAbilitiesList.Items]);
                 break;
-            case 3:
+            case AbilityListSort.CostDescending:
                 SelectedAbilitiesCostList.Items.SortStringsNumericalDescending(linkedStrings: [SelectedAbilitiesList.Items]);
                 break;
             default:
@@ -171,16 +171,16 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     {
         switch (_availableSort)
         {
-            case 0:
+            case AbilityListSort.NameAscending:
                 AvailableAbilitiesList.Items.SortStringsAscending(linkedStrings: [AvailableAbilitiesCostList.Items]);
                 break;
-            case 1:
+            case AbilityListSort.NameDescending:
                 AvailableAbilitiesList.Items.SortStringsDescending(linkedStrings: [AvailableAbilitiesCostList.Items]);
                 break;
-            case 2:
+            case AbilityListSort.CostAscending:
                 AvailableAbilitiesCostList.Items.SortStringsNumericalAscending(linkedStrings: [AvailableAbilitiesList.Items]);
                 break;
-            case 3:
+            case AbilityListSort.CostDescending:
                 AvailableAbilitiesCostList.Items.SortStringsNumericalDescending(linkedStrings: [AvailableAbilitiesList.Items]);
                 break;
             default:
@@ -263,7 +263,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:302
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -282,7 +282,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:323
     public void AttUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         EditedHero.SetUnitAttack((EditedHero.UnitAttack + 1).TruncateToSByte());
         RefreshStatistics();
     }
@@ -290,7 +290,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:330
     public void AttDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (EditedHero.UnitAttack != Hero.UnitAttack)
         {
             EditedHero.SetUnitAttack((EditedHero.UnitAttack - 1).TruncateToSByte());
@@ -302,7 +302,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:338
     public void DefUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         EditedHero.SetUnitDefense((EditedHero.UnitDefense + 1).TruncateToSByte());
         RefreshStatistics();
     }
@@ -310,7 +310,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:345
     public void DefDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (EditedHero.UnitDefense != Hero.UnitDefense)
         {
             EditedHero.SetUnitDefense((EditedHero.UnitDefense - 1).TruncateToSByte());
@@ -322,7 +322,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:353
     public void DamUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         EditedHero.SetUnitDamage((EditedHero.UnitDamage + 1).TruncateToSByte());
         RefreshStatistics();
     }
@@ -330,7 +330,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:360
     public void DamDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (EditedHero.UnitDamage != Hero.UnitDamage)
         {
             EditedHero.SetUnitDamage((EditedHero.UnitDamage - 1).TruncateToSByte());
@@ -342,7 +342,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:368
     public void ResUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         EditedHero.SetUnitResistance((EditedHero.UnitResistance + 1).TruncateToSByte());
         RefreshStatistics();
     }
@@ -350,7 +350,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:375
     public void ResDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (EditedHero.UnitResistance != Hero.UnitResistance)
         {
             EditedHero.SetUnitResistance((EditedHero.UnitResistance - 1).TruncateToSByte());
@@ -362,7 +362,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:383
     public void HitUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         EditedHero.SetUnitHits((EditedHero.UnitHits + 1).TruncateToSByte());
         RefreshStatistics();
     }
@@ -370,7 +370,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:390
     public void HitDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (EditedHero.UnitHits != Hero.UnitHits)
         {
             EditedHero.SetUnitHits((EditedHero.UnitHits - 1).TruncateToSByte());
@@ -382,7 +382,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:398
     public void MovUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         EditedHero.SetUnitMoves((EditedHero.UnitMoves + 1).TruncateToSByte());
         RefreshStatistics();
     }
@@ -390,7 +390,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:405
     public void MovDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (EditedHero.UnitMoves != Hero.UnitMoves)
         {
             EditedHero.SetUnitMoves((EditedHero.UnitMoves - 1).TruncateToSByte());
@@ -428,7 +428,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:445
     public void AddAbilityBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         ListBox list = AvailableAbilitiesList;
         int index = list.Selected;
         if (index != -1)
@@ -446,7 +446,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:465
     public void RemoveBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         ListBox list = SelectedAbilitiesList;
         int index = list.Selected;
         if (index != -1)
@@ -469,8 +469,8 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:485
     public void SelectedAbilitiesSortClick()
     {
-        UI.General.PlayButtonSound(0);
-        _selectedSort = _selectedSort == 0 ? 1 : 0;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _selectedSort = _selectedSort == AbilityListSort.NameAscending ? AbilityListSort.NameDescending : AbilityListSort.NameAscending;
 
         SortSelected();
     }
@@ -478,8 +478,8 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:493
     public void SelectedAbilitiesCostSortClick()
     {
-        UI.General.PlayButtonSound(0);
-        _selectedSort = _selectedSort == 2 ? 3 : 2;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _selectedSort = _selectedSort == AbilityListSort.CostAscending ? AbilityListSort.CostDescending : AbilityListSort.CostAscending;
 
         SortSelected();
     }
@@ -487,8 +487,8 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:501
     public void AvailableAbilitiesSortClick()
     {
-        UI.General.PlayButtonSound(0);
-        _availableSort = _availableSort == 0 ? 1 : 0;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _availableSort = _availableSort == AbilityListSort.NameAscending ? AbilityListSort.NameDescending : AbilityListSort.NameAscending;
 
         SortAvailable();
     }
@@ -496,8 +496,8 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     // AoWHeroUpgradeDlg.pas:509
     public void AvailableAbilityCostSortClick()
     {
-        UI.General.PlayButtonSound(0);
-        _availableSort = _availableSort == 2 ? 3 : 2;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _availableSort = _availableSort == AbilityListSort.CostAscending ? AbilityListSort.CostDescending : AbilityListSort.CostAscending;
 
         SortAvailable();
     }
@@ -557,9 +557,9 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWHeroUpgradeDlg.pas:568
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

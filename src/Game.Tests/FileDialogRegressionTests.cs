@@ -54,7 +54,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         StrategicMap map = InstallMap(fixture);
         SaveGameEventLog save = new(null, holder: map);
         SetField(fixture.Dialog, name: "_saveEvent", value: save);
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.LastFileName = "kept";
         fixture.Dialog.SaveFileNameEdit.Text = typed;
 
@@ -74,7 +74,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         StrategicMap map = InstallMap(fixture);
         SaveGameEventLog save = new(null, holder: map);
         SetField(fixture.Dialog, name: "_saveEvent", value: save);
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.LastFileName = "kept";
         fixture.Dialog.SaveFileNameEdit.Text = ".asg";
         fixture.Dialog.Window.Visible = true;
@@ -98,7 +98,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         StrategicMap map = InstallMap(fixture);
         map.SeatedPlayer = null;
         NewCampaign();
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.SaveFileNameEdit.Text = "v1.2.acg";
 
         fixture.Dialog.OpenbutClick();
@@ -117,7 +117,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         UseLayers();
         using DialogFixture fixture = new();
         _ = InstallMap(fixture);
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.Directory = RtlHost.Files.CurrentDirectory;
         fixture.Dialog.LastFileName = stored;
 
@@ -150,7 +150,7 @@ public sealed class FileDialogRegressionTests : IDisposable
             map.FileName = chosen;
         }
 
-        fixture.Dialog.Mode = 0;
+        fixture.Dialog.Mode = FileDialogMode.Load;
         fixture.Dialog.Directory = @"C:\remembered\";
         fixture.Dialog.SaveFileNameEdit.Text = DelphiPaths.ExtractFileName(chosen);
 
@@ -168,7 +168,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         PendingPlayerControl control = SetPendingControl(running);
         EngineFixture.Engine.CloseCampaign();
         string chosen = WriteSave("held.oasg");
-        fixture.Dialog.Mode = 0;
+        fixture.Dialog.Mode = FileDialogMode.Load;
         fixture.Dialog.SaveFileNameEdit.Text = DelphiPaths.ExtractFileName(chosen);
         fixture.Dialog.OpenbutClick();
         StrategicMap? prepared = GetField<StrategicMap>(fixture.Dialog, name: "_attemptMap");
@@ -196,7 +196,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         ProgressDialog progress = fixture.Ui.Add(new ProgressDialog(fixture.Ui));
         SetProperty(progress, name: nameof(ProgressDialog.Window), value: new Window(fixture.Owner));
         string chosen = WriteCampaign("held.oacg");
-        fixture.Dialog.Mode = 0;
+        fixture.Dialog.Mode = FileDialogMode.Load;
         fixture.Dialog.SaveFileNameEdit.Text = DelphiPaths.ExtractFileName(chosen);
         fixture.Dialog.OpenbutClick();
         WorldMapCampaign? prepared = GetField<WorldMapCampaign>(fixture.Dialog, name: "_attemptCampaign");
@@ -229,7 +229,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         StrategicMap map = InstallMap(fixture);
         SaveGameEventLog save = new(null, holder: map);
         SetField(fixture.Dialog, name: "_saveEvent", value: save);
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.SaveFileNameEdit.Text = typed;
         using EmulatedOriginalBugs emulation = new(isOn: emulate);
 
@@ -248,7 +248,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         StrategicMap map = InstallMap(fixture);
         SaveGameEventLog save = new(null, holder: map);
         SetField(fixture.Dialog, name: "_saveEvent", value: save);
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.SaveFileNameEdit.Text = "v1.2";
         using EmulatedOriginalBugs emulation = new(isOn: emulate);
         fixture.Dialog.OpenbutClick();
@@ -279,7 +279,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         StrategicMap map = InstallMap(fixture);
         SaveGameEventLog save = new(null, holder: map);
         SetField(fixture.Dialog, name: "_saveEvent", value: save);
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.LastFileName = "kept";
         fixture.Dialog.SaveFileNameEdit.Text = typed;
         fixture.Dialog.Window.Visible = true;
@@ -309,7 +309,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         StrategicMap map = InstallMap(fixture);
         SaveGameEventLog save = new(null, holder: map);
         SetField(fixture.Dialog, name: "_saveEvent", value: save);
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.SaveFileNameEdit.Text = typed;
 
         fixture.Dialog.OpenbutClick();
@@ -327,7 +327,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         StrategicMap map = InstallMap(fixture);
         SaveGameEventLog save = new(null, holder: map);
         SetField(fixture.Dialog, name: "_saveEvent", value: save);
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.LastFileName = "kept";
         fixture.Dialog.Window.Visible = true;
         fixture.Dialog.SaveFileNameEdit.Editable = true;
@@ -345,7 +345,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         try
         {
             RtlHost.Clipboard = new MemoryClipboard { Text = @"C:\evil" };
-            ushort key = 'V';
+            VirtualKey key = VirtualKey.V;
             key = fixture.Dialog.SaveFileNameEdit.CheckKeyDown(key, shift: ShiftStates.Control);
             Assert.Equal(@"C:\evil", fixture.Dialog.SaveFileNameEdit.Text);
             fixture.Dialog.OpenbutClick();
@@ -419,7 +419,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         string original = DelphiPaths.ChangeFileExt(chosen, extension: DocumentKind.Save.OriginalExtension);
         File.WriteAllBytes(Path.Combine(_directory, "user", "Save", "twin.asg"), bytes: GameFiles.Write(SaveDocument()));
         map.FileName = original;
-        fixture.Dialog.Mode = 0;
+        fixture.Dialog.Mode = FileDialogMode.Load;
         fixture.Dialog.SaveFileNameEdit.Text = DelphiPaths.ExtractFileName(chosen);
 
         fixture.Dialog.OpenbutClick();
@@ -441,7 +441,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         string running = WriteSave("Case.oasg");
         map.FileName = running;
         map.SetModified();
-        fixture.Dialog.Mode = 0;
+        fixture.Dialog.Mode = FileDialogMode.Load;
         fixture.Dialog.SaveFileNameEdit.Text = DelphiPaths.ExtractFileName(chosen);
         int questions = 0;
         map.ExecutingEventLog += (_, args) =>
@@ -531,7 +531,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         File.WriteAllBytes(Path.Combine(oldDirectory, "A.oasg"), bytes: GameFiles.Write(SaveDocument()));
         Assert.True(RtlHost.Files.SetCurrentDirectory("Old"));
         fixture.Dialog.Directory = saveDirectory;
-        fixture.Dialog.Mode = 0;
+        fixture.Dialog.Mode = FileDialogMode.Load;
         fixture.Dialog.SaveFileNameEdit.Text = "A.oasg";
         int questions = 0;
         map.ExecutingEventLog += (_, args) =>
@@ -557,7 +557,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         StrategicMap map = InstallMap(fixture);
         SaveGameEventLog save = new(null, holder: map);
         SetField(fixture.Dialog, name: "_saveEvent", value: save);
-        fixture.Dialog.Mode = 1;
+        fixture.Dialog.Mode = FileDialogMode.Save;
         fixture.Dialog.SaveFileNameEdit.Text = "exitmail";
 
         fixture.Dialog.OpenbutClick();
@@ -571,7 +571,7 @@ public sealed class FileDialogRegressionTests : IDisposable
         Assert.DoesNotContain("/", remembered);
         File.WriteAllBytes(Path.Combine(_directory, "user", "Save", remembered), bytes: GameFiles.Write(SaveDocument()));
         string bare = DelphiPaths.ChangeFileExt(remembered, extension: "");
-        fixture.Dialog.Mode = 0;
+        fixture.Dialog.Mode = FileDialogMode.Load;
 
         fixture.Dialog.FileDialogShow();
 

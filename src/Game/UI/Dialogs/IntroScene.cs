@@ -1,4 +1,5 @@
 // Translated from AoWIntroScene.pas.
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Rtl;
 
@@ -20,9 +21,9 @@ public sealed partial class IntroScene(UIContext ui) : UIModule(ui)
     public void WindowMouseDown(MouseButton button, ShiftStates shift, int x, int y) => Finish();
 
     // AoWIntroScene.pas:197
-    public void WindowKeyDown(in int key, ShiftStates shift)
+    public void WindowKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is 27 or 32)
+        if (key is VirtualKey.Escape or VirtualKey.Space)
         {
             Finish();
         }

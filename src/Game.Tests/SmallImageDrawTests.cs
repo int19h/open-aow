@@ -57,7 +57,7 @@ public sealed class SmallImageDrawTests
             form.UI.TitleScene.HideScene();
             CampaignJoinDialog dialog = form.UI.CampaignJoinDialog;
             dialog.ResetCampaignJoin();
-            dialog.Stage = 0;
+            dialog.Stage = CampaignJoinStage.Introduction;
             for (int i = 0; i < 12; i++)
             {
                 _ = dialog.ScrollText.Add("The Valley of Wonders");

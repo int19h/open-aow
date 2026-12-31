@@ -18,6 +18,8 @@ namespace Aow.Game.AI.Groups;
 // status, player, process cycles, completion event
 public sealed class AIMoveExecutor : EngineObject
 {
+    private const int TransportCapacityReserve = 4;
+
     // AIGroup.pas:5976
     public AIMoveExecutor(CustomNode? owner) : base(owner)
     {
@@ -33,7 +35,7 @@ public sealed class AIMoveExecutor : EngineObject
     // The constructor makes the three members below. Only a disposed executor has none, and a reader that asks for
     // that state reads the nullable twin.
     [AllowNull]
-    public List<int> ControlQueue { get; private set; }
+    public List<AIMoveExecutorControlKind> ControlQueue { get; private set; }
     [AllowNull]
     public AIMoveExecutorMoveQueue Moves { get; private set; }
     public AIMoveExecutorMoveQueue? MovesOrNull => Moves;
@@ -290,7 +292,7 @@ public sealed class AIMoveExecutor : EngineObject
                 if (isArrived)
                 {
                     AIMoveExecutorUnit unit = Units[index];
-                    isArrived = unit.Location == Destination || Units[index].MoveResult == 2;
+                    isArrived = unit.Location == Destination || Units[index].MoveResult == AIMoveResult.AtDestination;
                 }
 
                 if (!isArrived)
@@ -373,7 +375,7 @@ public sealed class AIMoveExecutor : EngineObject
     // AIGroup.pas:6232
     public void ProcessMoveExecutorControls()
     {
-        int timeLeft = 5;
+        int timeLeft = AIGroupControl.ProcessTimeBudget;
         while (timeLeft > 0 && (Control is not null || ControlQueue.Count != 0) && Status == AIMoveExecutorStatus.Busy && IsRunningControls)
         {
             if (Control is not null)
@@ -390,13 +392,13 @@ public sealed class AIMoveExecutor : EngineObject
             {
                 switch (ControlQueue[^1])
                 {
-                    case 0:
+                    case AIMoveExecutorControlKind.Default:
                         ActivateMoveExecutorControl(() => new DefaultMoveExecutorControl(null) { Holder = CreationHolder() });
                         break;
-                    case 2:
+                    case AIMoveExecutorControlKind.Adjacent:
                         ActivateMoveExecutorControl(() => new AdjacentMoveExecutorControl(null) { Holder = CreationHolder() });
                         break;
-                    case 1:
+                    case AIMoveExecutorControlKind.Transport:
                         ActivateMoveExecutorControl(() => new TransportMoveExecutorControl(null) { Holder = CreationHolder() });
                         break;
                     default:
@@ -466,10 +468,10 @@ public sealed class AIMoveExecutor : EngineObject
     // AIGroup.pas:6285
     public void SetupTransporter()
     {
-        ControlQueue.Add(1);
+        ControlQueue.Add(AIMoveExecutorControlKind.Transport);
         // The caller tested the transporter, and it stands with an army on the field that its entry names.
         int capacity = Transporter!.Troop.GetTransportCapacity();
-        capacity = capacity > 4 ? capacity - 4 : 1;
+        capacity = capacity > TransportCapacityReserve ? capacity - TransportCapacityReserve : 1;
 
         ArmyHexSprite? army = Engine.StrategicMap.MapContainer.GetField(Transporter.Location.X, Transporter.Location.Y, Transporter.Location.MapLevel).FindArmyHexSprite();
 
@@ -549,7 +551,7 @@ public sealed class AIMoveExecutor : EngineObject
                 if (mustMove)
                 {
                     Status = AIMoveExecutorStatus.Busy;
-                    ControlQueue.Add(Mode.Contains(AIMoveExecutorModes.Adjacent) && aiMoveExecutorArmyList.Count > 1 ? 2 : 0);
+                    ControlQueue.Add(Mode.Contains(AIMoveExecutorModes.Adjacent) && aiMoveExecutorArmyList.Count > 1 ? AIMoveExecutorControlKind.Adjacent : AIMoveExecutorControlKind.Default);
 
                     if (Transporter is not null)
                     {

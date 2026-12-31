@@ -74,12 +74,12 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
             }
 
             info = default;
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = ArmyInfo.ArmyView.Units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
             if (!ArmyInfo.SelectedUnits.Contains(ArmyInfo.ArmyView.Units[index]))
             {
-                LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
+                LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
                 image.ShowClipped(x - (image.Width / 2), y - (image.Height / 2), lockedSurface: surface);
             }
 
@@ -90,7 +90,7 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
     // AoWHeroInfoDlg.pas:146
     public void CloseBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -148,9 +148,9 @@ public sealed partial class HeroInfoDialog(UIContext ui) : UIModule(ui)
     public void DlgHide() => FinishDialog();
 
     // AoWHeroInfoDlg.pas:208
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is 27 or 32)
+        if (key is VirtualKey.Escape or VirtualKey.Space)
         {
             Window.Visible = false;
         }

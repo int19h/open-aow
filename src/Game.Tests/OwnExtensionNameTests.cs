@@ -240,20 +240,20 @@ public sealed class OwnExtensionNameTests : IDisposable
 
     // The load and save dialogs list each family under both extensions (AoWFileDialog FindFiles).
     [Theory]
-    [InlineData(0, false, ".asg", true)]
-    [InlineData(0, false, ".oasg", true)]
-    [InlineData(0, false, ".acg", true)]
-    [InlineData(0, false, ".oacg", true)]
-    [InlineData(1, false, ".oasg", true)]
-    [InlineData(1, false, ".oacg", false)]
-    [InlineData(1, true, ".oacg", true)]
-    [InlineData(1, true, ".acg", true)]
-    [InlineData(2, false, ".hsm", true)]
-    [InlineData(2, false, ".ohsm", true)]
-    [InlineData(2, false, ".oasg", true)]
-    [InlineData(2, false, ".csm", false)]
-    [InlineData(0, false, ".ohsm", false)]
-    [InlineData(0, false, ".oahl", false)]
-    public void TheDialogListsBothExtensions(int mode, bool campaign, string extension, bool listed)
+    [InlineData(FileDialogMode.Load, false, ".asg", true)]
+    [InlineData(FileDialogMode.Load, false, ".oasg", true)]
+    [InlineData(FileDialogMode.Load, false, ".acg", true)]
+    [InlineData(FileDialogMode.Load, false, ".oacg", true)]
+    [InlineData(FileDialogMode.Save, false, ".oasg", true)]
+    [InlineData(FileDialogMode.Save, false, ".oacg", false)]
+    [InlineData(FileDialogMode.Save, true, ".oacg", true)]
+    [InlineData(FileDialogMode.Save, true, ".acg", true)]
+    [InlineData(FileDialogMode.SelectMap, false, ".hsm", true)]
+    [InlineData(FileDialogMode.SelectMap, false, ".ohsm", true)]
+    [InlineData(FileDialogMode.SelectMap, false, ".oasg", true)]
+    [InlineData(FileDialogMode.SelectMap, false, ".csm", false)]
+    [InlineData(FileDialogMode.Load, false, ".ohsm", false)]
+    [InlineData(FileDialogMode.Load, false, ".oahl", false)]
+    public void TheDialogListsBothExtensions(FileDialogMode mode, bool campaign, string extension, bool listed)
         => Assert.Equal(listed, actual: FileDialogWindow.ListsFile(mode, campaign, extension));
 }

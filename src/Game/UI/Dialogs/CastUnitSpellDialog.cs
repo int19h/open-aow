@@ -70,12 +70,12 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
             }
 
             info = default;
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = Caster.TargetUnits[index].Show(x - 8, y - 4, lockedSurface: surface, info);
             if (!Caster.ValidUnits.Contains(Caster.TargetUnits[index]))
             {
-                LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
+                LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
                 image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface: surface);
             }
 
@@ -86,14 +86,14 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
     // AoWCastUnitSpellDlg.pas:111
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
     // AoWCastUnitSpellDlg.pas:117
     public void CastButClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (!Window.ValidateSubject())
         {
             return;
@@ -149,9 +149,9 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
                 spellRectangle.Top = SpellFrame.WinTop + TopPanel.AbsoluteTop;
                 spellRectangle.Bottom = spellRectangle.Top + SpellFrame.WinHeight;
 
-                if (spell.CastImages.ItemOrNull(10) is not null)
+                if (spell.CastImages.ItemOrNull(UIGraphics.SpellCastIcon) is not null)
                 {
-                    _ = spell.CastImages.Show(10, spellRectangle.Left + 5, spellRectangle.Top + 15, frame: 0, lockedSurface: surface);
+                    _ = spell.CastImages.Show(UIGraphics.SpellCastIcon, spellRectangle.Left + 5, spellRectangle.Top + 15, frame: 0, lockedSurface: surface);
                 }
             }
         }
@@ -185,7 +185,7 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
 
         if (!Caster.SelectedUnits.SameUnits(oldSelection))
         {
-            UI.General.PlayButtonSound(sender.Checked ? 1 : 2);
+            UI.General.PlayButtonSound(sender.Checked ? ButtonSound.Check : ButtonSound.Uncheck);
         }
 
         if (Caster.SelectedUnits.IsEmpty)

@@ -203,7 +203,7 @@ public sealed class TextEditingModel533Tests
         public void MouseDown(MouseButton button, ShiftStates shift, int x, int y) => Shifts.Add(shift);
         public void MouseMove(ShiftStates shift, int x, int y) => Shifts.Add(shift);
         public void MouseWheel(int steps, ShiftStates shift, int x, int y) => Shifts.Add(shift);
-        public void KeyDown(ushort key, ShiftStates shift) => Shifts.Add(shift);
+        public void KeyDown(VirtualKey key, ShiftStates shift) => Shifts.Add(shift);
     }
 
     [Fact]
@@ -394,7 +394,7 @@ public sealed class TextEditingModel533Tests
     {
         if (action.Kind is ActionKind.Type or ActionKind.Enter or ActionKind.Backspace)
         {
-            byte key = action.Kind == ActionKind.Enter ? (byte)13 : action.Kind == ActionKind.Backspace ? (byte)8 : Cp1252.Byte(action.Text[0]);
+            byte key = action.Kind == ActionKind.Enter ? Cp1252.Byte('\r') : action.Kind == ActionKind.Backspace ? Cp1252.Byte('\b') : Cp1252.Byte(action.Text[0]);
             _ = memo.CheckKeyPress(key);
             return;
         }
@@ -404,19 +404,19 @@ public sealed class TextEditingModel533Tests
             RtlHost.Clipboard = new MemoryClipboard { Text = action.Text };
         }
 
-        ushort keyDown = action.Kind switch
+        VirtualKey keyDown = action.Kind switch
         {
             ActionKind.Type => 0,
-            ActionKind.Paste => 'V',
+            ActionKind.Paste => VirtualKey.V,
             ActionKind.Enter => 0,
             ActionKind.Backspace => 0,
-            ActionKind.Delete => 46,
-            ActionKind.Home => 36,
-            ActionKind.End => 35,
-            ActionKind.Left => 37,
-            ActionKind.Right => 39,
-            ActionKind.Up => 38,
-            ActionKind.Down => 40,
+            ActionKind.Delete => VirtualKey.Delete,
+            ActionKind.Home => VirtualKey.Home,
+            ActionKind.End => VirtualKey.End,
+            ActionKind.Left => VirtualKey.Left,
+            ActionKind.Right => VirtualKey.Right,
+            ActionKind.Up => VirtualKey.Up,
+            ActionKind.Down => VirtualKey.Down,
             _ => 0,
         };
         _ = memo.CheckKeyDown(keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Control : ShiftStates.None);
@@ -426,7 +426,7 @@ public sealed class TextEditingModel533Tests
     {
         if (action.Kind is ActionKind.Type or ActionKind.Enter or ActionKind.Backspace)
         {
-            byte key = action.Kind == ActionKind.Enter ? (byte)13 : action.Kind == ActionKind.Backspace ? (byte)8 : Cp1252.Byte(action.Text[0]);
+            byte key = action.Kind == ActionKind.Enter ? Cp1252.Byte('\r') : action.Kind == ActionKind.Backspace ? Cp1252.Byte('\b') : Cp1252.Byte(action.Text[0]);
             _ = edit.CheckKeyPress(key);
             return;
         }
@@ -436,19 +436,19 @@ public sealed class TextEditingModel533Tests
             RtlHost.Clipboard = new MemoryClipboard { Text = action.Text };
         }
 
-        ushort keyDown = action.Kind switch
+        VirtualKey keyDown = action.Kind switch
         {
             ActionKind.Type => 0,
-            ActionKind.Paste => 'V',
+            ActionKind.Paste => VirtualKey.V,
             ActionKind.Enter => 0,
             ActionKind.Backspace => 0,
-            ActionKind.Delete => 46,
-            ActionKind.Home => 36,
-            ActionKind.End => 35,
-            ActionKind.Left => 37,
-            ActionKind.Right => 39,
-            ActionKind.Up => 38,
-            ActionKind.Down => 40,
+            ActionKind.Delete => VirtualKey.Delete,
+            ActionKind.Home => VirtualKey.Home,
+            ActionKind.End => VirtualKey.End,
+            ActionKind.Left => VirtualKey.Left,
+            ActionKind.Right => VirtualKey.Right,
+            ActionKind.Up => VirtualKey.Up,
+            ActionKind.Down => VirtualKey.Down,
             _ => 0,
         };
         _ = edit.CheckKeyDown(keyDown, shift: action.Kind == ActionKind.Paste ? ShiftStates.Control : ShiftStates.None);

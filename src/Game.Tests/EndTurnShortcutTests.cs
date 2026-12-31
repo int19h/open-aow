@@ -2,6 +2,7 @@ using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Grids;
 using Aow.Game.UI.Windows;
@@ -22,7 +23,7 @@ public sealed class EndTurnShortcutTests
     {
         using Play play = new();
 
-        play.Press(69);
+        play.Press(VirtualKey.E);
 
         Assert.True(play.Button.Checked);
         Assert.False(play.Window.MainWindow.Handled);
@@ -34,7 +35,7 @@ public sealed class EndTurnShortcutTests
         // day, so the test leaves the cycle set and drops the queued event.
         play.LeaveTurnWaiting();
 
-        play.Press(13);
+        play.Press(VirtualKey.Enter);
 
         Assert.True(play.Button.Checked);
         Assert.Equal(0, play.QueuedCount());
@@ -45,8 +46,8 @@ public sealed class EndTurnShortcutTests
     {
         using Play play = new();
 
-        play.Press(69);
-        play.Press(69);
+        play.Press(VirtualKey.E);
+        play.Press(VirtualKey.E);
 
         Assert.True(play.Button.Checked);
         Assert.Equal(1, play.QueuedCount());
@@ -57,27 +58,27 @@ public sealed class EndTurnShortcutTests
         play.ClearQueue();
         play.Button.Checked = false;
 
-        play.Press(69);
+        play.Press(VirtualKey.E);
 
         Assert.False(play.Button.Checked);
         Assert.Equal(0, play.QueuedCount());
 
         // Ctrl+Enter is a different key. It ends the turn on its own press.
-        play.Press(13);
+        play.Press(VirtualKey.Enter);
 
         Assert.True(play.Button.Checked);
         Assert.Equal(EndTurnTokenEventMode.EndTurn, play.QueuedMode());
 
         play.ClearQueue();
         play.Button.Checked = false;
-        play.Press(13);
+        play.Press(VirtualKey.Enter);
 
         Assert.False(play.Button.Checked);
         Assert.Equal(0, play.QueuedCount());
 
-        play.Release(69);
-        play.Release(13);
-        play.Press(69);
+        play.Release(VirtualKey.E);
+        play.Release(VirtualKey.Enter);
+        play.Press(VirtualKey.E);
 
         Assert.True(play.Button.Checked);
         Assert.Equal(EndTurnTokenEventMode.EndTurn, play.QueuedMode());
@@ -106,8 +107,8 @@ public sealed class EndTurnShortcutTests
         using Play play = new();
         play.Button.Animating = true;
 
-        play.Press(69);
-        play.Press(13);
+        play.Press(VirtualKey.E);
+        play.Press(VirtualKey.Enter);
 
         Assert.False(play.Button.Checked);
         Assert.True(play.Button.Animating);
@@ -120,7 +121,7 @@ public sealed class EndTurnShortcutTests
         using Play play = new();
         play.Map.SeatedPlayer = null;
 
-        play.Press(69);
+        play.Press(VirtualKey.E);
 
         Assert.False(play.Button.Checked);
         Assert.Equal(0, play.QueuedCount());
@@ -144,13 +145,13 @@ public sealed class EndTurnShortcutTests
         using Play play = new();
         play.BeginCombat();
 
-        play.Press(69);
+        play.Press(VirtualKey.E);
 
         Assert.False(play.Button.Checked);
         Assert.True(play.Window.MainWindow.Handled);
         Assert.Equal(0, play.QueuedCount());
 
-        play.Press(13);
+        play.Press(VirtualKey.Enter);
 
         Assert.False(play.Button.Checked);
         Assert.True(play.Window.MainWindow.Handled);
@@ -202,9 +203,9 @@ public sealed class EndTurnShortcutTests
 
         private TaskBar Bar => UI.TaskBar;
 
-        public void Press(ushort key) => _ = Window.MainWindow.CheckKeyDown(key, shift: ShiftStates.Control);
+        public void Press(VirtualKey key) => _ = Window.MainWindow.CheckKeyDown(key, shift: ShiftStates.Control);
 
-        public void Release(int key) => Window.ReleaseEndTurnKey(key);
+        public void Release(VirtualKey key) => Window.ReleaseEndTurnKey(key);
 
         public void Click() => Button.CheckMouseDown(MouseButton.Left, shift: ShiftStates.None, 0, 0);
 

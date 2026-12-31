@@ -7,6 +7,10 @@ namespace Aow.Game.Session;
 // Kind 2: the source proposes an alliance to the target.
 public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal(Gold, Mana)
 {
+    private const int OfferedResourceDivisor = 25;
+    private const int AcceptanceChanceBase = 30;
+    private const int AcceptanceChanceLimit = 60;
+
     public const byte Kind = 2;
 
     public override (byte Kind, int Gold, int Mana) ToFields() => (Kind, Gold, Mana);
@@ -47,13 +51,13 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
         {
             StrategicMap strategicMap = action.Engine.StrategicMap;
             action.Engine.Random.Seed = (strategicMap.InitialRandomSeed + strategicMap.Day + PlayerIdExtensions.ToOriginal(action.Source) + PlayerIdExtensions.ToOriginal(action.Target)) >>> 2;
-            int chance = ((action.EscrowGold + action.EscrowMana) / 25) + 30;
-            if (chance > 60)
+            int chance = ((action.EscrowGold + action.EscrowMana) / OfferedResourceDivisor) + AcceptanceChanceBase;
+            if (chance > AcceptanceChanceLimit)
             {
-                chance = 60;
+                chance = AcceptanceChanceLimit;
             }
 
-            _ = action.Engine.Random.Next(100) < chance ? action.Accept() : action.Reject();
+            _ = action.Engine.Random.Next(Percent.Whole) < chance ? action.Accept() : action.Reject();
         }
         else
         {
@@ -65,7 +69,7 @@ public sealed record ProposeAlliance(int Gold = 0, int Mana = 0) : OfferProposal
     {
         if (Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.Alliance)
         {
-            int modifier = Relation(action.Source, second: action.Target, engine: action.Engine) == DiplomaticRelation.War ? 30 : 20;
+            int modifier = Relation(action.Source, second: action.Target, engine: action.Engine) == DiplomaticRelation.War ? AllianceFromWarModifier : AllianceOfferModifier;
             if (player == action.Source)
             {
                 return RaceModifier(action.Target, raceIndex: raceIndex, modifier: modifier, engine: action.Engine);

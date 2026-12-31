@@ -33,6 +33,12 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
 
     private ArmyEventLog? EventOrNull => Event;
 
+    /// <summary>UnitPnlDrawBack stops advancing the hit animation at this frame.</summary>
+    private const int FrameCap = 1_000;
+
+    /// <summary>The staggered frame that plays the hit sound. Later frames show the damage.</summary>
+    private const int HitSoundFrame = 5;
+
     private int _frame;
     // ArmyEventDialogCreate sets it.
     private List<byte> _units = null!;
@@ -62,10 +68,10 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
             int frame = _frame - FrameFixtureInputs.ArmyStagger(fArmyViewUnit);
             info = default;
             info.Frame = (frame >>> 1) - 1;
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Animation = UnitAnimation.Hit;
             _ = eventValue.ArmyView.Units[unit].Show(x, y, lockedSurface, info);
-            if (frame == 5)
+            if (frame == HitSoundFrame)
             {
                 if (eventValue.ArmyView.Units[unit].GetHitPoints() != 0)
                 {
@@ -81,7 +87,7 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
                 }
             }
 
-            if (frame > 5)
+            if (frame > HitSoundFrame)
             {
                 // A log with fewer damage values than units (the tornado log stores none) reads the stored default, as TByteList.Get does.
                 int damageValue = eventValue.DamageValues.ItemOrDefault(unit, defaultValue: eventValue.DamageValuesDefault);
@@ -121,14 +127,14 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     // AoWArmyEventDlg.pas:181
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         ArmyEventWindow.Visible = false;
     }
 
     // AoWArmyEventDlg.pas:187
     public void UnitPnlDrawBack(LockedSurface lockedSurface)
     {
-        if (_frame < 1_000)
+        if (_frame < FrameCap)
         {
             _frame += 1;
         }
@@ -147,9 +153,9 @@ public sealed partial class ArmyEventDialog(UIContext ui) : UIModule(ui)
     public void ArmyEventWinHide() => ClearEvent();
 
     // AoWArmyEventDlg.pas:203
-    public void ArmyEventWinKeyDown(in int key, ShiftStates shift)
+    public void ArmyEventWinKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is 27 or 32)
+        if (key is VirtualKey.Escape or VirtualKey.Space)
         {
             ArmyEventWindow.Visible = false;
         }

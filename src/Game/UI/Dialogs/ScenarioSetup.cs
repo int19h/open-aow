@@ -221,7 +221,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     // AoWScenSetup.pas:584
     public void PickMap()
     {
-        UI.FileDialogWindow.Mode = 2;
+        UI.FileDialogWindow.Mode = FileDialogMode.SelectMap;
         UI.FileDialogWindow.Window.Visible = true;
     }
 
@@ -230,7 +230,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     {
         try
         {
-            UI.General.PlayButtonSound(0);
+            UI.General.PlayButtonSound(ButtonSound.Click);
             if (SetupControl.IsRemote)
             {
                 if (SetupControl.IsHost)
@@ -302,7 +302,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     // AoWScenSetup.pas:358
     public void PickScenarioBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         PickMap();
     }
 
@@ -319,21 +319,21 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     // AoWScenSetup.pas:370
     public void StartBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (SetupControl.Settings.ConnectionType == 2)
         {
             UI.EmailGameSettingsDialog.Execute(SetupControl);
         }
         else
         {
-            GameHost.DeferredSetupAction = 1;
+            GameHost.DeferredSetupAction = DeferredSetupAction.PlayerSetupDone;
         }
     }
 
     // AoWScenSetup.pas:378
     public void EjectBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (PlayerList.Selected > -1)
         {
             object? objectValue = PlayerList.Items.Objects[PlayerList.Selected];
@@ -344,7 +344,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
     // AoWScenSetup.pas:385
     public void MakeHostBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (PlayerList.Selected > -1)
         {
             object? objectValue = PlayerList.Items.Objects[PlayerList.Selected];
@@ -422,11 +422,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         SetupControl.SetLeadersOnMap(LeadersOnMapCheckBox.Checked);
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -436,11 +436,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         SetupControl.SetCustomizeLeaders(CustomizeLeadersCheckBox.Checked);
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -450,11 +450,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         SetupControl.SetAlliedVictory(AlliedVictoryCheckBox.Checked);
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -464,11 +464,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         SetupControl.SetExplorationEnabled(ExplorationCheckBox.Checked);
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 

@@ -19,6 +19,11 @@ namespace Aow.Game.Session;
 // waiting exit, password, disconnected-player list, sync warning shown
 public class PlayerControl(CustomNode? owner) : EngineObject(owner)
 {
+    private const int DayLimitWarningDays = 10;
+    private const int GoldShortageMoraleLoss = 5;
+    private const int MinimumPlayerMorale = -50;
+    private const int DisconnectedPlayerFrameLimit = 150;
+
     private string _password = "";
     private readonly List<DisconnectedPlayer> _disconnectedPlayers = [];
 
@@ -129,7 +134,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_newDayFormat), arguments: [Engine.StrategicMap.Day]),
             };
             StrategicMap engineStrategicMap = Engine.StrategicMap;
-            if (engineStrategicMap.DayLimit != 0 && engineStrategicMap.DayLimit - engineStrategicMap.Day <= 10)
+            if (engineStrategicMap.DayLimit != 0 && engineStrategicMap.DayLimit - engineStrategicMap.Day <= DayLimitWarningDays)
             {
                 string formatDaysLeftString = DurationText.FormatDaysLeftString(Engine, days: engineStrategicMap.DayLimit - engineStrategicMap.Day);
                 log.Text = $"{log.Text} ({formatDaysLeftString})";
@@ -299,10 +304,10 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             engineStrategicMap.Players[player].SetGems(0);
             StrategicMap getPlayersStrategicMap = Engine.StrategicMap;
             Player? turnPlayerForMorale = getPlayersStrategicMap.Players[player];
-            turnPlayerForMorale.MoraleValue = (turnPlayerForMorale.MoraleValue - 5).TruncateToSByte();
-            if (getPlayersStrategicMap.Players[player].MoraleValue < -50)
+            turnPlayerForMorale.MoraleValue = (turnPlayerForMorale.MoraleValue - GoldShortageMoraleLoss).TruncateToSByte();
+            if (getPlayersStrategicMap.Players[player].MoraleValue < MinimumPlayerMorale)
             {
-                getPlayersStrategicMap.Players[player].MoraleValue = -50;
+                getPlayersStrategicMap.Players[player].MoraleValue = MinimumPlayerMorale;
             }
         }
         else
@@ -675,7 +680,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     if (framesLeft == 0)
                     {
                         PlayerConnectionEventLog log = new(null, holder: CreationHolder());
-                        log.Setup(PlayerId.FromOriginal((sbyte)playerNumber), reason: 2);
+                        log.Setup(PlayerId.FromOriginal((sbyte)playerNumber), reason: PlayerConnectionEventLog.PlayerConnectionReason.Lost);
                         Engine.StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
                         _disconnectedPlayers.RemoveAt(i);
                     }
@@ -692,7 +697,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     public virtual void ConnectionLost()
     {
         PlayerConnectionEventLog log = new(null, holder: CreationHolder());
-        log.Setup(null, reason: 2);
+        log.Setup(null, reason: PlayerConnectionEventLog.PlayerConnectionReason.Lost);
         Engine.StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
     }
 
@@ -715,7 +720,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             if (!_outOfSyncShown)
             {
                 PlayerConnectionEventLog log = new(null, holder: CreationHolder());
-                log.Setup(null, reason: 3);
+                log.Setup(null, reason: PlayerConnectionEventLog.PlayerConnectionReason.OutOfSync);
                 StrategicMap strategicMap = Engine.StrategicMap;
                 strategicMap.TriggerExecuteEventLog(log, isImmediate: strategicMap.Combat is not null, done: null);
                 _outOfSyncShown = true;
@@ -951,7 +956,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     {
         if (_disconnectedPlayers.FindIndex(disconnected => disconnected.PlayerIndex == PlayerIdExtensions.ToOriginal(player)) == -1)
         {
-            _disconnectedPlayers.Add(new DisconnectedPlayer(PlayerIdExtensions.ToOriginal(player), FramesLeft: 150));
+            _disconnectedPlayers.Add(new DisconnectedPlayer(PlayerIdExtensions.ToOriginal(player), FramesLeft: DisconnectedPlayerFrameLimit));
         }
     }
 

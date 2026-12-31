@@ -5,6 +5,7 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -92,7 +93,7 @@ public sealed class SelectionNoCurrentUnitTests
         Assert.Equal(0, selection.CurrentMove);
         Assert.Same(survivor, selection.ArmyHexSprite);
         Assert.Same(selection, arena.Map.Mouse.Capture);
-        arena.Map.Keyboard.KeyDown(77, shift: ShiftStates.None);
+        arena.Map.Keyboard.KeyDown(VirtualKey.M, shift: ShiftStates.None);
         Assert.True(selection.MoveSettingsList[0].Path.Count == 0);
     }
 

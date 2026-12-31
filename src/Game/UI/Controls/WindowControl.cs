@@ -196,7 +196,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     }
 
     // AoWWinControl.pas:246
-    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
+    public override VirtualKey CheckKeyDown(VirtualKey key, ShiftStates shift)
     {
         Handled = false;
         if (Visible)

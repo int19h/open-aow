@@ -186,7 +186,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     public void TheMapArmySelected(Army army)
     {
         int count = 0;
-        for (int i = 0; i <= 7; i++)
+        for (int i = 0; i < UI.General.SelectedUnits.Length; i++)
         {
             UI.General.SelectedUnits[i] = -1;
         }
@@ -552,7 +552,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             UI.General.Manager.OverlayPriority = 0;
             UI.TaskBar.CurrentPlayerImage.Visible = false;
             UI.TaskBar.WorldClockDelay = 0;
-            UI.TaskBar.WorldTurnButton.CurrentPlayer = 12;
+            UI.TaskBar.WorldTurnButton.CurrentPlayer = RaceNumber.Independents;
             UI.TaskBar.WorldTurnButton.LastPlayer = UI.TaskBar.WorldTurnButton.CurrentPlayer;
             UI.TaskBar.WorldTurnButton.AnimationFrame = UI.TaskBar.WorldTurnButton.CurrentPlayer * 7;
         }
@@ -875,7 +875,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
                     dialog.BorderLine.ImageTop = control.SourceImage;
                     dialog.BorderLine.ImageMiddle = control.ValidTargetImage;
                     dialog.BorderLine.ImageBottom = control.InvalidTargetImage;
-                    dialog.UI.General.Manager.OverlayPriority = 49;
+                    dialog.UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
                     Window mapWindow = dialog.UI.MapWindow.MainWindow;
                     mapWindow.Modal = true;
                     mapWindow.Priority = 500;

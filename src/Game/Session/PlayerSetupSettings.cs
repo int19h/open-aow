@@ -64,6 +64,6 @@ public sealed class PlayerSetupSettings : EngineObject
 
     private static readonly SetupPlayerBehavior s_defaultBehavior = new(PlayerType: 0, Flags: 0);
 
-    private static readonly SetupPlayerBehavior s_defaultOriginalBehavior = new(PlayerType: 5, Flags: 0);
+    private static readonly SetupPlayerBehavior s_defaultOriginalBehavior = new(PlayerType: (byte)PlayerType.Free, Flags: 0);
 
 }

@@ -54,14 +54,14 @@ public sealed partial class TitleScene
             {
                 case 0:
                     Window.Visible = false;
-                    UI.General.PlayButtonSound(0);
+                    UI.General.PlayButtonSound(ButtonSound.Click);
                     UI.MultiWindow.Execute("");
                     break;
                 case 1:
                     if (!UI.Engine.Demo)
                     {
                         Window.Visible = false;
-                        UI.General.PlayButtonSound(0);
+                        UI.General.PlayButtonSound(ButtonSound.Click);
                         ShowFactionSelection(UI.FactionSelectionWindow);
                     }
                     else
@@ -88,13 +88,13 @@ public sealed partial class TitleScene
 
                     break;
                 case 3:
-                    UI.General.PlayButtonSound(0);
-                    UI.FileDialogWindow.Mode = 0;
+                    UI.General.PlayButtonSound(ButtonSound.Click);
+                    UI.FileDialogWindow.Mode = FileDialogMode.Load;
                     UI.FileDialogWindow.Window.Visible = true;
                     break;
                 case 4:
                     Window.Visible = false;
-                    UI.General.PlayButtonSound(0);
+                    UI.General.PlayButtonSound(ButtonSound.Click);
                     if (UI.Engine.Demo)
                     {
                         UI.TitleWindow.ShowExitSplash();

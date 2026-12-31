@@ -103,9 +103,9 @@ public sealed partial class SendEmailGameDialog(UIContext ui) : UIModule(ui)
     public void EmailAddressEditChange() => UI.Engine.StrategicMap.Players[SendEvent.SendPlayer].PbemSettings.EmailGame.EmailAddress = EmailAddressEdit.Text;
 
     // AoWSendEmailGameDlg.pas:125
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

@@ -89,13 +89,13 @@ public sealed class ControlsReview533Tests
         using Edit edit = EditableEdit("abcdef", width: 15);
         edit.FirstChar = 5;
         SetField(edit, "_cursorPosition", 2);
-        ushort key = 37;
+        VirtualKey key = VirtualKey.Left;
         key = edit.CheckKeyDown(key, shift: ShiftStates.None);
         key = edit.CheckKeyDown(key, shift: ShiftStates.None);
         key = edit.CheckKeyDown(key, shift: ShiftStates.None);
         Assert.Equal(4, edit.FirstChar);
 
-        key = 39;
+        key = VirtualKey.Right;
         key = edit.CheckKeyDown(key, shift: ShiftStates.None);
         key = edit.CheckKeyDown(key, shift: ShiftStates.None);
         key = edit.CheckKeyDown(key, shift: ShiftStates.None);
@@ -115,7 +115,7 @@ public sealed class ControlsReview533Tests
             edit.MaxChars = 5;
             edit.FirstChar = 1;
             SetField(edit, "_cursorPosition", 1);
-            ushort key = 'V';
+            VirtualKey key = VirtualKey.V;
 
             key = edit.CheckKeyDown(key, shift: ShiftStates.Control);
 
@@ -144,12 +144,12 @@ public sealed class ControlsReview533Tests
             SetField(edit, name: "_cursorPosition", value: 0);
             Assert.Equal("pasted", RtlHost.Clipboard.Text);
             Assert.True(edit.Editable && edit.Redraw && edit.Valid && edit.Visible, userMessage: $"Editable={edit.Editable} Redraw={edit.Redraw} Valid={edit.Valid} Visible={edit.Visible}");
-            ushort key = 'V';
+            VirtualKey key = VirtualKey.V;
             key = edit.CheckKeyDown(key, shift: ShiftStates.Control);
             Assert.Equal("pasted", edit.Text);
             AssertLegalScroll(edit);
 
-            key = 39;
+            key = VirtualKey.Right;
             key = edit.CheckKeyDown(key, shift: ShiftStates.None);
             AssertLegalScroll(edit);
 

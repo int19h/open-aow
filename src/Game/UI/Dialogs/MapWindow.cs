@@ -1,4 +1,5 @@
 // Translated from AOWMWindow.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
 using Aow.Game.Host;
@@ -14,6 +15,9 @@ namespace Aow.Game.UI.Dialogs;
 // saved map rectangle, saved alignment
 public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
 {
+    /// <summary>The window cursor that tells the host to draw the cursor the map mouse chose.</summary>
+    public const int MapMouseCursor = 9_999;
+
     // InitializeComponent sets every layout member before the module runs.
     public Window MainWindow { get; set; } = null!;
     public HexSpriteMapViewer MapViewer { get; set; } = null!;
@@ -94,7 +98,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
             // Port extension: the black area around a centered map is outside the map.
             (int mapX, int mapY) = MapViewer.SceneToMapMouse(sceneX, sceneY) ?? new PixelPoint(-1, -1);
             UI.Engine.StrategicMap.Mouse.Move(shift, mapX, mapY);
-            MainWindow.Cursor = 9_999;
+            MainWindow.Cursor = MapMouseCursor;
         }
     }
 
@@ -175,7 +179,8 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWMWindow.pas:163
-    public void MapWindowKeyDown(UIComponent sender, ushort key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public void MapWindowKeyDown(UIComponent sender, VirtualKey key, ShiftStates shift)
     {
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null && UI.Engine.CombatMapOrNull is null)
@@ -184,23 +189,23 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
             PressEndTurnShortcut(key, shift);
         }
 
-        int mappedKey = key;
+        VirtualKey mappedKey = key;
         switch (UI.Engine.Language)
         {
             case (byte)GameSettings.Language.Spanish:
                 switch (key)
                 {
-                    case 65:
+                    case VirtualKey.A:
                         if (shift.Contains(ShiftStates.Control))
                         {
-                            mappedKey = 79;
+                            mappedKey = VirtualKey.O;
                         }
 
                         break;
-                    case 71:
+                    case VirtualKey.G:
                         if (shift.Contains(ShiftStates.Control))
                         {
-                            mappedKey = 83;
+                            mappedKey = VirtualKey.S;
                         }
 
                         break;
@@ -217,45 +222,45 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
         {
             switch (mappedKey)
             {
-                case 37:
+                case VirtualKey.Left:
                     UI.MapWindow.MapViewer.SceneX = UI.MapWindow.MapViewer.SceneX - 32;
                     sender.Handled = true;
                     break;
-                case 39:
+                case VirtualKey.Right:
                     UI.MapWindow.MapViewer.SceneX = UI.MapWindow.MapViewer.SceneX + 32;
                     sender.Handled = true;
                     break;
-                case 38:
+                case VirtualKey.Up:
                     UI.MapWindow.MapViewer.SceneY = UI.MapWindow.MapViewer.SceneY - 32;
                     sender.Handled = true;
                     break;
-                case 40:
+                case VirtualKey.Down:
                     UI.MapWindow.MapViewer.SceneY = UI.MapWindow.MapViewer.SceneY + 32;
                     sender.Handled = true;
                     break;
-                case 33:
+                case VirtualKey.PageUp:
                     UI.MapWindow.MapViewer.SceneL = UI.MapWindow.MapViewer.SceneL - 1;
                     break;
-                case 34:
+                case VirtualKey.PageDown:
                     UI.MapWindow.MapViewer.SceneL = UI.MapWindow.MapViewer.SceneL + 1;
                     break;
-                case 77:
+                case VirtualKey.M:
                     UI.Engine.CombatMapOrNull?.UnitSelection.MoveUnits();
 
                     sender.Handled = true;
                     break;
-                case 78:
+                case VirtualKey.N:
                     UI.Engine.CombatMapOrNull?.SelectNextUnit(true);
 
                     sender.Handled = true;
                     break;
-                case 80:
+                case VirtualKey.P:
                     UI.Engine.CombatMapOrNull?.SelectNextUnit(false);
 
                     sender.Handled = true;
                     break;
-                case 69:
-                case 13:
+                case VirtualKey.E:
+                case VirtualKey.Enter:
                     if (shift.Contains(ShiftStates.Control) && UI.Engine.CombatMapOrNull is not null)
                     {
                         _ = UI.Engine.CombatMap.EndTurn(false);
@@ -263,25 +268,25 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     }
 
                     break;
-                case 79:
-                case 114:
-                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == 114 || shift.Contains(ShiftStates.Control)))
+                case VirtualKey.O:
+                case VirtualKey.F3:
+                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == VirtualKey.F3 || shift.Contains(ShiftStates.Control)))
                     {
-                        UI.FileDialogWindow.Mode = 0;
+                        UI.FileDialogWindow.Mode = FileDialogMode.Load;
                         UI.FileDialogWindow.Window.Visible = true;
                     }
 
                     break;
-                case 83:
-                case 115:
-                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == 115 || shift.Contains(ShiftStates.Control)))
+                case VirtualKey.S:
+                case VirtualKey.F4:
+                    if (UI.Engine.CombatMapOrNull is null && (mappedKey == VirtualKey.F4 || shift.Contains(ShiftStates.Control)))
                     {
-                        UI.FileDialogWindow.Mode = 1;
+                        UI.FileDialogWindow.Mode = FileDialogMode.Save;
                         UI.FileDialogWindow.Window.Visible = true;
                     }
 
                     break;
-                case 116:
+                case VirtualKey.F5:
                     if (UI.Engine.CombatMapOrNull is not null)
                     {
                         CombatMap combatMap = UI.Engine.CombatMap;
@@ -294,7 +299,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     }
 
                     break;
-                case 117:
+                case VirtualKey.F6:
                     if (UI.Engine.Debug && UI.Engine.StrategicMap.ConnectionType != PlayerConnectionType.Network)
                     {
                         CombatMap? engineCombatMap = UI.Engine.CombatMapOrNull;
@@ -331,7 +336,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     }
 
                     break;
-                case 118:
+                case VirtualKey.F7:
                     if (UI.Engine.Debug && UI.Engine.StrategicMap.ConnectionType != PlayerConnectionType.Network)
                     {
                         CombatMap? setExplorationEnabledCombatMap = UI.Engine.CombatMapOrNull;
@@ -368,7 +373,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
                     }
 
                     break;
-                case 119:
+                case VirtualKey.F8:
                     if (!UI.Engine.Demo && UI.Engine.Registry.Developer)
                     {
                         if (UI.Engine.StrategicMap.CombatMap is not null)

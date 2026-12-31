@@ -30,7 +30,6 @@ M:Aow.Game.Combat.CombatModeConversions.<G>$6547E0C47454D0652F7C04F088D19E82.ToF
 M:Aow.Game.Combat.CombatObject.GetOptimalDamageType(Aow.Game.Combat.DamageTypes)~Aow.Game.Combat.DamageType
 M:Aow.Game.Combat.CombatPredictor.AddUnit(Aow.Game.Magic.Abilities.Troop,System.Int32,System.Int32)~Aow.Game.Combat.CombatPredictorUnit
 M:Aow.Game.Combat.CombatPredictor.DeleteUnit(Aow.Game.Magic.Abilities.Troop)
-M:Aow.Game.Combat.CombatPredictor.Execute~Aow.Game.Combat.CombatResult
 M:Aow.Game.Combat.CombatPredictor.InitializeAdjacentOpponents(System.Byte,System.Int32,System.Int32,System.Int32,System.Int32)
 M:Aow.Game.Combat.CombatUnitSelectionControl.CalculateMovePath(System.Int32,System.Int32,System.Int32,System.Int32)
 M:Aow.Game.Combat.DamageTypeConversions.<G>$C2508D54DDEF202676F918945F876A91.ToFlag~Aow.Game.Combat.DamageTypes
@@ -88,7 +87,7 @@ M:Aow.Game.UI.Dialogs.CityScreen.ActivityDoubleClick(Aow.Game.UI.Controls.CheckB
 M:Aow.Game.UI.Dialogs.CityScreen.ActivityPreDraw(Aow.Game.UI.Controls.CheckBox,Aow.Game.Draw.LockedSurface,System.Int32)
 M:Aow.Game.UI.Dialogs.GamePlayDialog.OKBtnClick
 M:Aow.Game.UI.Dialogs.GamePlayDialog.WindowShow
-M:Aow.Game.UI.Dialogs.General.ManagerKeyDown(System.Int32@,Aow.Rtl.ShiftStates)
+M:Aow.Game.UI.Dialogs.General.ManagerKeyDown(Aow.Game.UI.Controls.VirtualKey@,Aow.Rtl.ShiftStates)
 M:Aow.Game.UI.Dialogs.ScenarioSetup.UpdateScenarioRow(Aow.Game.UI.Dialogs.ScenarioSetup,Aow.Game.Session.PlayerSetupSettings,Aow.Game.UI.Controls.ComboBox,Aow.Game.UI.Controls.ComboBox,Aow.Game.UI.Controls.Image,Aow.Game.UI.Controls.Label,Aow.Game.UI.Controls.Label,Aow.Game.UI.Windows.Panel)
 M:Aow.Game.UI.Dialogs.SpellBook.ShowCasting(Aow.Game.Magic.Abilities.AbilityActivation)
 M:Aow.Game.UI.Dialogs.SpellBook.ShowCombatCasting(Aow.Game.Magic.Abilities.AbilityActivation)

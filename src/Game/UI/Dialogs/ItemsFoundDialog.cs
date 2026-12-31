@@ -28,6 +28,9 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
     public Button LeftButton { get; private set; } = null!;
     public Button RightButton { get; private set; } = null!;
 
+    /// <summary>The item slots the dialog shows. The arrows move when the find holds more.</summary>
+    private const int VisibleItemCount = 5;
+
     private int _itemOffset;
     private ExecuteDoneEvent? _done;
 
@@ -155,7 +158,7 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
     // AoWItemsFoundDlg.pas:164
     public void RightBtnClick()
     {
-        if (_itemOffset + 5 < Event.ItemIds.Count)
+        if (_itemOffset + VisibleItemCount < Event.ItemIds.Count)
         {
             _itemOffset += 1;
             Window.IsDrawn = false;
@@ -163,9 +166,9 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWItemsFoundDlg.pas:173
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }
@@ -181,8 +184,8 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
         dialog.TitleLabel.Text = log.Title;
         string text = log.Messages.Text;
         dialog.MessageMemo.Items.Text = text;
-        dialog.LeftButton.Visible = log.ItemIds.Count > 5;
-        dialog.RightButton.Visible = log.ItemIds.Count > 5;
+        dialog.LeftButton.Visible = log.ItemIds.Count > VisibleItemCount;
+        dialog.RightButton.Visible = log.ItemIds.Count > VisibleItemCount;
         if (dialog.FindHero() is null)
         {
             dialog.OKPanel.Visible = true;

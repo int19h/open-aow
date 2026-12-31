@@ -46,7 +46,7 @@ public sealed class SetupHostTests
     {
         SetupEvents events = new(new UIContext(EngineFixture.Engine));
         SetupControl control = new(events, host: new RecordingHost(log), transport: new RecordingTransport(log));
-        _ = control.BeginHosting(name: "Gorbag", mode: 0, remoteId: 0);
+        _ = control.BeginHosting(name: "Gorbag", mode: PlayerConnectionType.Local, remoteId: 0);
         return control;
     }
 
@@ -54,7 +54,7 @@ public sealed class SetupHostTests
     {
         SetupEvents events = new(new UIContext(EngineFixture.Engine));
         SetupControl control = new(events, host: new RecordingHost(log), transport: new RecordingTransport(log));
-        _ = control.BeginHosting(name: "Gorbag", mode: 0, remoteId: 7);
+        _ = control.BeginHosting(name: "Gorbag", mode: PlayerConnectionType.Local, remoteId: 7);
         return control;
     }
 

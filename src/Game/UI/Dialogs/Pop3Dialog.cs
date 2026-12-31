@@ -477,9 +477,9 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWPOP3Dlg.pas:166
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

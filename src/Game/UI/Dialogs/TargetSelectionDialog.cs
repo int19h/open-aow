@@ -16,7 +16,7 @@ public sealed partial class TargetSelectionDialog(UIContext ui) : UIModule(ui)
     // AoWTargetSelection.pas:45
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.Engine.StrategicMap.TargetSelection.Deactivate();
     }
 

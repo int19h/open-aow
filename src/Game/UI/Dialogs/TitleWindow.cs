@@ -2,6 +2,7 @@
 using Aow.Game.Audio;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Rtl;
 
@@ -98,9 +99,9 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWTitleWindow.pas:121
-    public void SplashPnlKeyDown(in int key, ShiftStates shift)
+    public void SplashPnlKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             HideSplash();
             UI.TitleScene.ShowScene(false);

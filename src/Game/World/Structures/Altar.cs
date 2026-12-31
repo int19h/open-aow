@@ -157,9 +157,9 @@ public partial class Altar(CustomNode? owner) : PlayerStructure(owner)
     }
 
     // Altar.pas:259
-    public override bool ExecuteAI(PlayerId? player, int phase)
+    public override bool ExecuteAI(PlayerId? player, AIPlayerProcessPhase phase)
     {
-        if (player == Player && phase is (int)AIPlayerProcessPhase.Main or (int)AIPlayerProcessPhase.Loop)
+        if (player == Player && phase is AIPlayerProcessPhase.Main or AIPlayerProcessPhase.Loop)
         {
             Storm storm = CreateStorm();
             int hexLevel = HexLevel;

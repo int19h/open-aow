@@ -1,4 +1,5 @@
 // Translated from AoWEdit.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 
@@ -32,7 +33,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     public event EventHandler? FocusLost;
     [Published]
     public event EventHandler? ReturnPressed;
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
+    [SuppressMessage("Style", "IDE0032:Use auto property", Justification = "Direct readers and writers keep the original stored field.")]
     private int _imageLibraryIndex;
     private int _cursorPosition;
 
@@ -259,31 +260,35 @@ public sealed partial class Edit(Component? owner) : Control(owner)
         if (Editable && Redraw && Valid && Visible)
         {
             _cursorShown = true;
-            switch (key)
+            if (key == Cp1252.Byte('\b'))
             {
-                case 8:
-                    if (_cursorPosition > 0)
-                    {
-                        base.Text = Copy(base.Text, index: 1, count: _cursorPosition + FirstChar - 2) + Copy(base.Text, index: _cursorPosition + FirstChar, count: base.Text.Length - _cursorPosition - FirstChar + 1);
-                        _cursorPosition = _cursorPosition + FirstChar - 2;
-                    }
+                if (_cursorPosition > 0)
+                {
+                    base.Text = Copy(base.Text, index: 1, count: _cursorPosition + FirstChar - 2) + Copy(base.Text, index: _cursorPosition + FirstChar, count: base.Text.Length - _cursorPosition - FirstChar + 1);
+                    _cursorPosition = _cursorPosition + FirstChar - 2;
+                }
 
-                    FirstChar = 1;
-                    break;
-                case 13:
-                    _cursorShown = false;
-                    Redraw = false;
-                    ReturnPressed?.Invoke(this, e: EventArgs.Empty);
-
-                    break;
-                case >= 0 and <= 7:
-                case >= 9 and <= 12:
-                case >= 14 and <= 31:
-                    break;
-                default:
-                    int characterCode = key;
-                    InsertText(Cp1252.Text((byte)characterCode));
-                    break;
+                FirstChar = 1;
+            }
+            else if (key == Cp1252.Byte('\r'))
+            {
+                _cursorShown = false;
+                Redraw = false;
+                ReturnPressed?.Invoke(this, e: EventArgs.Empty);
+            }
+            else
+            {
+                switch (key)
+                {
+                    case >= 0 and <= 7:
+                    case >= 9 and <= 12:
+                    case >= 14 and <= 31:
+                        break;
+                    default:
+                        int characterCode = key;
+                        InsertText(Cp1252.Text((byte)characterCode));
+                        break;
+                }
             }
 
             ScrollAfterTyping();
@@ -385,7 +390,8 @@ public sealed partial class Edit(Component? owner) : Control(owner)
     }
 
     // AoWEdit.pas:350
-    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public override VirtualKey CheckKeyDown(VirtualKey key, ShiftStates shift)
     {
         Handled = Redraw;
         if (!Editable || !Redraw || !Valid || !Visible)
@@ -395,7 +401,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
 
         switch (key)
         {
-            case 37:
+            case VirtualKey.Left:
                 if (_cursorPosition > 0)
                 {
                     _cursorPosition--;
@@ -406,7 +412,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                 }
 
                 break;
-            case 39:
+            case VirtualKey.Right:
                 if (FirstChar + _cursorPosition <= base.Text.Length)
                 {
                     _cursorPosition++;
@@ -420,7 +426,7 @@ public sealed partial class Edit(Component? owner) : Control(owner)
 
                 _cursorPosition = Math.Max(_cursorPosition, 0);
                 break;
-            case 46:
+            case VirtualKey.Delete:
                 if (_cursorPosition < base.Text.Length)
                 {
                     base.Text = Copy(base.Text, index: 1, count: _cursorPosition + FirstChar - 1) +
@@ -430,7 +436,8 @@ public sealed partial class Edit(Component? owner) : Control(owner)
                 }
                 break;
             default:
-                if (shift.Contains(ShiftStates.Control) && key is 'V' or 'v')
+                // Lowercase v is the character, and it shares its code with F7. The test keeps both.
+                if (shift.Contains(ShiftStates.Control) && (key == VirtualKey.V || (ushort)key == 'v'))
                 {
                     InsertText(Clipboard.Text);
                     ScrollAfterTyping();
