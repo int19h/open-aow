@@ -99,6 +99,7 @@ public partial class ListBox : Control
             ItemHeight = 10;
         }
 
+        bool isAtEnd = KeepsEnd && FirstShownItem + VisibleRows >= _items.Count;
         switch (_textOnly)
         {
             case 0:
@@ -144,7 +145,7 @@ public partial class ListBox : Control
             _selected = _items.Count - 1;
         }
 
-        if (_items.Count < FirstShownItem + VisibleRows)
+        if (isAtEnd || _items.Count < FirstShownItem + VisibleRows)
         {
             FirstShownItem = _items.Count - VisibleRows;
         }
@@ -166,6 +167,12 @@ public partial class ListBox : Control
             _verticalScrollBar.SetFMax(count - 1);
             _verticalScrollBar.SetFPosition(FirstShownItem);
             _verticalScrollBar.SetFNumber(VisibleRows);
+            if (KeepsEnd)
+            {
+                // The number of rows from before the change limited the position.
+                _verticalScrollBar.SetFPosition(FirstShownItem);
+            }
+
             _verticalScrollBar.WinHeight = WinHeight;
             _verticalScrollBar.SetLarge(VisibleRows - 1);
             _verticalScrollBar.Visible = Visible;
@@ -190,7 +197,8 @@ public partial class ListBox : Control
     // { Update keeps the first item shown in step with the scroll bar }
     public override void Update()
     {
-        if (Visible && _verticalScrollBar is not null && _items.Count > 0)
+        // New items can wait for SetSize, and until then the bar has the old position.
+        if (Visible && _verticalScrollBar is not null && _items.Count > 0 && (Sized || !KeepsEnd))
         {
             if (_verticalScrollBar.Position != FirstShownItem)
             {
@@ -599,6 +607,9 @@ public partial class ListBox : Control
     }
 
     public int ListOffset { get => FirstShownItem; set => SetListOff(value); }
+
+    /// <summary>A list that shows its last item still shows it with another height. A list that is scrolled back keeps its place.</summary>
+    public bool KeepsEnd { get; set; }
 
     [Published]
     public DelphiStringList Items { get => _items; set => SetFStrings(value); }
