@@ -10,8 +10,9 @@ public sealed class KindRulesTests
 {
     private static readonly PlayerType[] s_byStrength = [PlayerType.Cpu1, PlayerType.Cpu2, PlayerType.Cpu3, PlayerType.Cpu4, PlayerType.Cpu5];
 
+    // PlayerTypeRuleTests has the income, the mana, the experience and the start.
     [Fact]
-    public void AStrongerComputerPlayerIsNeverWorseOff()
+    public void AStrongerComputerPlayerNeverPlansLess()
     {
         foreach ((PlayerType weaker, PlayerType stronger) in s_byStrength.Zip(s_byStrength.Skip(1)))
         {
@@ -19,11 +20,6 @@ public sealed class KindRulesTests
             PlayerTypeRules more = stronger.Rules;
             Assert.True(more.ProcessCyclesMax >= less.ProcessCyclesMax);
             Assert.True(more.ValidTargetLimit >= less.ValidTargetLimit);
-            Assert.True(more.IncomeFactor >= less.IncomeFactor);
-            Assert.True(more.IncomeBonus >= less.IncomeBonus);
-            Assert.True(more.ManaConversionFactor > less.ManaConversionFactor);
-            Assert.True(more.DailyExperienceBonus > less.DailyExperienceBonus);
-            Assert.True(more.StartBonus >= less.StartBonus);
             Assert.True(more.IsAdvanced || !less.IsAdvanced);
             Assert.True(more.SearchesMovePathToDefend || !less.SearchesMovePathToDefend);
         }

@@ -257,7 +257,7 @@ public class TurnUndeadAbility : TouchAbility
     {
         bool result = base.CanTouch(source, target);
         return result
-            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == RaceNumber.Undead || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
+            ? source is CombatUnit && target is CombatUnit targetUnit && targetUnit.Troop.UnitType.IsBeing && (targetUnit.Troop.GetRace() == RaceNumber.Undead || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
             : result;
     }
 
@@ -268,7 +268,7 @@ public class TurnUndeadAbility : TouchAbility
         if (result)
         {
             UnitType unitType = target.UnitType;
-            return unitType is UnitType.Humanoid or UnitType.Creature && (target.GetRace() == RaceNumber.Undead || target.GetAbilityEnabled(AbilityId.Animated));
+            return unitType.IsBeing && (target.GetRace() == RaceNumber.Undead || target.GetAbilityEnabled(AbilityId.Animated));
         }
 
         return result;

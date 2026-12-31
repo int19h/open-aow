@@ -50,7 +50,7 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
         SetupCP(target);
         // { Original also accepts crDefeat when the efficiency test passes. }
         CombatResult execute = CombatPredictor.Execute();
-        if (execute is CombatResult.Victory or CombatResult.Defeat or CombatResult.NoDefenders)
+        if (execute.HasWinner)
         {
             if (CombatPredictor.GetEfficiency() > 0)
             {

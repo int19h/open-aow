@@ -312,7 +312,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                 if (strategicMap.Players[otherPlayer].Status == PlayerStatus.Playing)
                 {
                     DiplomaticRelation relation = strategicMap.Players.GetDiplomaticRelation(Player.PlayerIndex, otherPlayer);
-                    if (relation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance)
+                    if (relation.HasTreaty)
                     {
                         peace.Add(otherPlayer);
                     }
@@ -425,7 +425,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
             Player? otherPlayer = engineStrategicMap.Players[middlePlayer];
             Player? ownPlayer = engineStrategicMap.Players[Player.PlayerIndex];
             Status defaultRaceRelation = engineStrategicMap.Races.GetRace(ownPlayer.PlayerRace).GetDefaultRaceRelation(otherPlayer.PlayerRace);
-            (defaultRaceRelation is Status.Hostile or Status.Wary ? war : peace).Add(middlePlayer);
+            (defaultRaceRelation.IsIllDisposed ? war : peace).Add(middlePlayer);
         }
     }
 
@@ -487,7 +487,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                 Player? otherPlayer = strategicMap.Players[(sbyte)PlayerIdExtensions.ToOriginal(player)];
                 Player? ownPlayer = strategicMap.Players[Player.PlayerIndex];
                 Status defaultRaceRelation = strategicMap.Races.GetRace(ownPlayer.PlayerRace).GetDefaultRaceRelation(otherPlayer.PlayerRace);
-                if (defaultRaceRelation is Status.Hostile or Status.Wary)
+                if (defaultRaceRelation.IsIllDisposed)
                 {
                     result = false;
                 }
@@ -579,7 +579,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
             Player? otherPlayer = strategicMap.Players[(sbyte)PlayerIdExtensions.ToOriginal(player)];
             Player? ownPlayer = strategicMap.Players[Player.PlayerIndex];
             Status defaultRaceRelation = strategicMap.Races.GetRace(ownPlayer.PlayerRace).GetDefaultRaceRelation(otherPlayer.PlayerRace);
-            if (defaultRaceRelation is Status.Hostile or Status.Wary)
+            if (defaultRaceRelation.IsIllDisposed)
             {
                 return false;
             }

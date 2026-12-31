@@ -110,6 +110,9 @@ public sealed partial class UIGraphics : DataModule
     /// <summary>The shaded slot of the city window sheet. An unresearched production and a selected transfer candidate use it.</summary>
     internal const int CitySlotShadePicture = 5;
 
+    /// <summary>The CityWindow cell of the slot that razes a city or a place.</summary>
+    internal const int RazePicture = 46;
+
     /// <summary>The empty production cell of the city window sheet.</summary>
     internal const int EmptyProductionPicture = 62;
 

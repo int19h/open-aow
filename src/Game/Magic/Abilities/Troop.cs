@@ -1323,7 +1323,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                         while (!result && raceNumber != 0)
                         {
                             raceNumber -= 1;
-                            bool test = Engine.StrategicMap.Races.GetRace(raceNumber).GetPlayerRelation(player) >= Status.Polite;
+                            bool test = Engine.StrategicMap.Races.GetRace(raceNumber).GetPlayerRelation(player).IsWellDisposed;
                             if (test)
                             {
                                 int unitResourceIndex = unit.UnitResource.UnitResourceIndex();
@@ -1353,7 +1353,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             }
             else
             {
-                result = Engine.StrategicMap.Races.GetRace(GetRace()).GetPlayerRelation(player) >= Status.Polite;
+                result = Engine.StrategicMap.Races.GetRace(GetRace()).GetPlayerRelation(player).IsWellDisposed;
             }
 
             if (result && Group is not null && Group.HuntingPlayer(player))
@@ -1383,7 +1383,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         {
             if (GetRace() is { } race)
             {
-                return Engine.StrategicMap.Races.GetRace(race).GetPlayerRelation(player) >= Status.Polite;
+                return Engine.StrategicMap.Races.GetRace(race).GetPlayerRelation(player).IsWellDisposed;
             }
             else
             {
@@ -1563,7 +1563,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 }
                 else
                 {
-                    if (UnitRelation(troop) is Status.Hostile or Status.Wary)
+                    if (UnitRelation(troop).IsIllDisposed)
                     {
                         value -= HostileCompanyPenalty;
                     }

@@ -250,7 +250,7 @@ public partial class ArmyCombatMoveTokenEvent
                     ArmyHexSprite = movedArmyHexSprite;
                     movedArmyHexSprite.Army.Mode |= ArmyModes.Moving;
                     SelectedUnits = TroopSelection.All(ArmyHexSprite.Army);
-                    if ((combatResult is CombatResult.Victory or CombatResult.NoDefenders && IsWonHexOpen(field)) || base.CanMoveNext())
+                    if ((combatResult.IsWonByAttacker && IsWonHexOpen(field)) || base.CanMoveNext())
                     {
                         int direction = GetDirection(MoveIndex);
                         _ = (sbyte)ArmyHexSprite.MoveFirst(direction, instant: false);

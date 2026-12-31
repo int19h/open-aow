@@ -186,7 +186,7 @@ public partial class Mine : PlayerStructure
     // Mine.pas:178
     public override string GetCombatEventText(Battle combat)
     {
-        return combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders
+        return combat.CombatResult.IsWonByAttacker
             ? AbilityRules.TranslateResourceString(Engine, text: s_mineBattleWonText)
             : "";
     }

@@ -127,7 +127,7 @@ public partial class Dungeon : ExplorationSite
     // Dungeon.pas:127
     public override void ExecuteSearchDone(CombatType combatType, CombatResult combatResult)
     {
-        if (combatResult is CombatResult.Victory or CombatResult.NoDefenders)
+        if (combatResult.IsWonByAttacker)
         {
             PlaceItemsOnMap();
             // The army that searched the site stands on it.
