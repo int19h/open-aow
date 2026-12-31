@@ -3609,3 +3609,21 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | forms | the original form keeps its text. The changed item is a row of the generator's list of changed texts, and the generator puts it into the layout |
 | oracle, scenarios, frames | unaffected. No compared frame shows a Help menu |
 | persistence | unaffected |
+
+## 347. Windows have a second layout on an image lower than 480 rows (issue 778)
+
+**Original.** The lowest image has 480 rows. Most windows (`UseManagerBorders`) keep the 48 rows of the bottom bar free (`TAOWWindow.SetSize`, `TGeneral.Manager.BorderBottom`), and a window that is too high loses rows for good.
+
+**Port.** `WindowManager.IsSmallImage` tells whether the image is lower than 480 rows. On such an image a modal window covers the bottom bar (`WindowManager.BottomBorderOf`), because it is above the bar and takes every press. The other windows keep the 48 rows free. A window or a panel can have a `SmallLayout`, which moves, shortens or hides its controls. The window makes these changes when the image becomes small and takes them back when it does not stay small, also while it is open. A window or a panel that a small image moves or shortens gets its place and its height back too. `General.IsTouch` tells whether the presses come from a finger. A page of the title window takes the height of the image in place of its 480 rows with `BaseWindow.TakeImageHeight`. A modal window with rows at its lower edge that show nothing (`Window.EmptyBottomRows`) keeps its height and hangs those rows off the image. A drop-down list opens above its field when it does not fit below and there is more room above. From 480 rows on nothing changes, so there is no emulation switch.
+
+| window | on an image lower than 480 rows |
+|---|---|
+| Game type (`MultiWindow`) | the page has the height of the image, and the pane with "Back to Title" lies directly below the upper pane |
+| Hero info, a hero joins | the window keeps its 376 rows, and its 34 empty rows hang off the image |
+| Open file, turn start, combat selection | the window covers the bottom bar, so it keeps its height. Open file loses 3 rows on an image of 360 |
+
+| layer | handling |
+|---|---|
+| product tests | `SmallLayoutTests` checks the rules with real windows at four sizes. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press. `SmallWindowTests` checks the windows of the table and the lists. `SmallWindowSurveyTests` lays out every window and keeps the list of the controls that a small image still cuts off or covers |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
