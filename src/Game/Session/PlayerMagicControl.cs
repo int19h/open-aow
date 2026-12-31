@@ -28,7 +28,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     private const double Cpu2ManaConversionFactor = 1.25;
     private const double Cpu3ManaConversionFactor = 1.5;
     private const double Cpu4ManaConversionFactor = 1.75;
-    private const int Cpu5ManaConversionFactor = 2;
+    private const double Cpu5ManaConversionFactor = 2;
 
     // Spells.PAS:1908
     // next enchantment ID, cheat, player, update count, external mana, external power, external
@@ -446,7 +446,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
             case PlayerType.Cpu4:
                 return Round(result * Cpu4ManaConversionFactor);
             case PlayerType.Cpu5:
-                return Round((double)result * Cpu5ManaConversionFactor);
+                return Round(result * Cpu5ManaConversionFactor);
             case PlayerType.Human:
             case PlayerType.Cpu1:
             case PlayerType.Independent:

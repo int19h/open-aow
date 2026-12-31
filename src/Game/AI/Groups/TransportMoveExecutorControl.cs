@@ -15,7 +15,7 @@ namespace Aow.Game.AI.Groups;
 public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorControl(owner)
 {
     private const int TransportProcessTimeThreshold = 2;
-    private const int MeetingPathMinimumLength = 4;
+    private const int MeetingPathLengthLimit = 4;
 
     // A path step with its cost, copied to the units' arrival points (see AIMoveExecutorUnit).
     private PathStep _meetingPoint;
@@ -589,7 +589,7 @@ public class TransportMoveExecutorControl(CustomNode? owner) : AIMoveExecutorCon
                 settings.SetSourcePosition(_meetingPoint.Location);
                 settings.SetDestinationPosition(Executor.Destination);
                 Engine.StrategicMap.MoveControl.ProcessMove(settings);
-                if (settings.Path.Count > MeetingPathMinimumLength)
+                if (settings.Path.Count > MeetingPathLengthLimit)
                 {
                     _meetingPoint = settings.Path[^2];
                 }
