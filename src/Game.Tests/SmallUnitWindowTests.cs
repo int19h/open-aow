@@ -61,11 +61,19 @@ public sealed class SmallUnitWindowTests
         {
             StrategicMap map = SmallWindowTests.Map(form);
             (Troop unit, Hero hero, _) = Subjects(map);
-            UnitWindow dialog = form.UI.UnitWindow;
-            form.UI.General.SelectedUnit = hero;
-            dialog.ShowUnit();
-            dialog.SelectTab(UnitWindow.UnitTab.Items);
+            _ = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            UnitWindow dialog = OpenItems(form, hero: hero);
             AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            // A window that was never on a small image has only the parts of the original.
+            Assert.Equal((5, 3), (GroundSlots(dialog).Length, dialog.UnitTabs.Panels.Count));
+            // ShowUnit comes before the window follows the new image.
+            WindowLayoutCheck.Resize(form, 734, 372);
+            _ = OpenItems(form, hero: hero);
+            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            Assert.Equal((9, 4), (GroundSlots(dialog).Count(static slot => slot.Visible && slot.Tag != -1), dialog.UnitTabs.Panels.Count));
+            Resize(form, 640, 480);
+            AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
+            Assert.Equal(5, GroundSlots(dialog).Count(static slot => slot.Visible && slot.Tag != -1));
             Resize(form, 734, 372);
             AssertOpen(form, page: dialog.InventoryPanel, tab: "Items");
             // The game opens the items itself after an exchange.

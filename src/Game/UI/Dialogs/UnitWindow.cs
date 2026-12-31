@@ -129,7 +129,8 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     // AoWUnitWindow.pas:985
     public void UpdateGround(int offset)
     {
-        foreach (CheckBox slot in _groundSlots)
+        CheckBox[] slots = GroundSlots;
+        foreach (CheckBox slot in slots)
         {
             slot.Tag = -1;
             slot.Checked = false;
@@ -147,7 +148,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             for (int i = 0; i < ShownGroundSlotCount && _groundOffset + i < itemCount; i++)
             {
                 // The index is below the count.
-                _groundSlots[i].Tag = items.ItemOrNull(_groundOffset + i)!.ItemId;
+                slots[i].Tag = items.ItemOrNull(_groundOffset + i)!.ItemId;
             }
         }
     }
