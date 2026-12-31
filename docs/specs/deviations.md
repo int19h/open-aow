@@ -3581,7 +3581,7 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 
 | window | text |
 |---|---|
-| arena, Select, a checked unit left the game | A selected unit is no longer here. |
+| arena, Select, a checked unit left the game or reached the highest rank | A selected unit can no longer be trained. |
 | wizard's tower, Buy, no spell | This tower has no spell for sale. |
 | unit window, Disband of a transporter with units | Unload the transporter first. |
 | relation window, a notice chosen again | This message has been sent already. |

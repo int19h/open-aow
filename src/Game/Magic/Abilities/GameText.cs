@@ -486,7 +486,7 @@ internal static class GameText
     // AbilityRules.TranslatePortText, which gives no text while GateSwitches.EmulateOriginalBugs is on.
 
     // The arena window. A selected unit that left the game cannot be trained, and its slot shows no unit to clear.
-    internal static string CannotTrainUnitText { get; } = "A selected unit is no longer here.";
+    internal static string CannotTrainUnitText { get; } = "A selected unit can no longer be trained.";
 
     // The window of a wizard's tower that holds no spell, which shows None for the spell.
     internal static string TowerHasNoSpellText { get; } = "This tower has no spell for sale.";
