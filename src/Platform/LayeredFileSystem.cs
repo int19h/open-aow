@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Aow.Game.Saves;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 
@@ -1043,34 +1044,114 @@ public sealed class LayeredFileSystem : IFileSystem
         DeleteVisible(Relative(path), path: path);
     });
 
-    // A file of the installed game is copied to the new name and the old name is then deleted by the
-    // rule of DeleteVisible, so a crash between the steps leaves both names and never none. A file
-    // that only the user folder holds is moved. A rename that changes only the case of an installed
-    // file copies it and makes no marker, because the copy is the user file of that name.
+    // A rename onto a name that any layer shows fails and changes nothing. A name that a marker hides is
+    // free, and a rename that changes only the case of a name is allowed. The old name is found like
+    // a delete finds it. A file of the user folder is moved, with the time of its last change. When an
+    // installed file has the old name too, the marker is made first and the user file is moved second,
+    // so a crash between the steps leaves the old name visible through the user file and loses no
+    // name. A failed move leaves the marker with no effect, the user file at the old name, and no file at
+    // the new name. A file of the install only is copied to a temporary beside the new name, the
+    // temporary is moved to the new name, and the marker comes last. A failed copy leaves no file at the
+    // new name and no temporary, and a crash between the steps leaves both names. A rename that changes
+    // only the case of an installed name copies the file and makes no marker, because the copy is the
+    // user file of that name.
     public bool RenameFile(string source, string target) => Mutate(() =>
     {
         RefuseExternal(source);
         RefuseExternal(target);
         string sourceRelative = Relative(source);
         string targetRelative = Relative(target);
-        string destination = WriteLocation(targetRelative);
-        EnsureDirectory(Path.GetDirectoryName(destination)!);
+        bool sameName = Same(sourceRelative, targetRelative);
+        if (!sameName && ReadLocation(targetRelative) is not null)
+        {
+            throw new IOException($"The new name is taken: {target}");
+        }
+
         string userFile = WriteLocation(sourceRelative);
         bool userExists = File.Exists(userFile);
         string? installed = InstalledFile(sourceRelative);
-        if (installed is null || IsMarked(sourceRelative) || (userExists && Same(sourceRelative, targetRelative)))
+        bool marked = installed is not null && IsMarked(sourceRelative);
+        if (!userExists && (installed is null || marked))
         {
-            File.Move(userFile, destFileName: destination);
+            throw new FileNotFoundException(source);
+        }
+
+        string destination = WriteLocation(targetRelative);
+        EnsureDirectory(Path.GetDirectoryName(destination)!);
+        if (userExists)
+        {
+            if (installed is not null && !marked && !sameName)
+            {
+                CreateMarker(installed);
+            }
+
+            MoveUserFile(userFile, destination, sameName: sameName);
             return;
         }
 
-        File.Copy(userExists ? userFile : installed, destFileName: destination);
-        File.SetAttributes(destination, fileAttributes: File.GetAttributes(destination) & ~FileAttributes.ReadOnly);
-        if (!Same(sourceRelative, targetRelative))
+        CopyInstalledFile(installed!, destination);
+        if (!sameName)
         {
-            DeleteVisible(sourceRelative, path: source);
+            CreateMarker(installed!);
         }
     });
+
+    // A Unix host moves a file by a hard link to the new name and then removes the old name. A move that fails
+    // after the link leaves both names, so the new name, which was free before, is removed again.
+    private static void MoveUserFile(string userFile, string destination, bool sameName)
+    {
+        bool destinationWasFree = !sameName && !File.Exists(destination);
+        try
+        {
+            File.Move(userFile, destFileName: destination);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            if (destinationWasFree && File.Exists(userFile) && File.Exists(destination))
+            {
+                try
+                {
+                    File.Delete(destination);
+                }
+                catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
+                {
+                    HostLog.FallbackAtCallSite(RtlHost.Logger, error: cleanupError);
+                }
+            }
+
+            throw;
+        }
+    }
+
+    // The copy lands under the new name in one move, so that name never shows half a file. The copy keeps the
+    // time of last change of the installed file and is not read-only. A failure removes the temporary.
+    private static void CopyInstalledFile(string installed, string destination)
+    {
+        string temporary = FileBoundary.TemporaryFor(destination);
+        try
+        {
+            File.Copy(installed, destFileName: temporary, overwrite: true);
+            File.SetAttributes(temporary, fileAttributes: File.GetAttributes(temporary) & ~FileAttributes.ReadOnly);
+            File.SetLastWriteTimeUtc(temporary, lastWriteTimeUtc: File.GetLastWriteTimeUtc(installed));
+            File.Move(temporary, destFileName: destination);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or OverflowException)
+        {
+            try
+            {
+                if (File.Exists(temporary))
+                {
+                    File.Delete(temporary);
+                }
+            }
+            catch (Exception cleanupError) when (cleanupError is IOException or UnauthorizedAccessException)
+            {
+                HostLog.FallbackAtCallSite(RtlHost.Logger, error: cleanupError);
+            }
+
+            throw;
+        }
+    }
 
     // Both paths resolve in the user layer, so the move stays on one volume and replaces the
     // _user copy in one step. A shipped file is shadowed, never written.

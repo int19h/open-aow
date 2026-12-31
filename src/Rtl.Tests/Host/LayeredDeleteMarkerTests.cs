@@ -432,6 +432,7 @@ public sealed class LayeredDeleteMarkerTests
 
         Assert.Equal(InstalledSave, ReadText(fixture.Files, path: @"Save\a.asg"));
         Assert.Equal(InstalledSave, ReadText(fixture.Files, path: @"Save\copy.asg"));
+        Assert.False(fixture.Files.FileExists(@"Save\copy.asg.openaow-tmp"));
     }
 
     [Fact]
@@ -444,6 +445,192 @@ public sealed class LayeredDeleteMarkerTests
         Assert.Equal(["A.ASG"], Names(Path.Combine(fixture.User, "Save")));
         Assert.False(Directory.Exists(fixture.MarkerFolder));
         Assert.Equal(["A.ASG", "b.asg"], [.. fixture.Files.Enumerate("Save").Select(entry => entry.Name)]);
+    }
+
+    // Fold 1: a taken target, the order for a file in both layers, the copy through a temporary, the time stamp.
+
+    [Fact]
+    public void ARenameOntoANameOfTheInstallOnlyFailsAndChangesNothing()
+    {
+        using MarkerFixture fixture = new();
+
+        Assert.False(fixture.Files.RenameFile(@"Save\a.asg", target: @"Save\b.asg"));
+
+        Assert.Equal(InstalledSave, ReadText(fixture.Files, path: @"Save\a.asg"));
+        Assert.Equal("second save", ReadText(fixture.Files, path: @"Save\b.asg"));
+        Assert.Equal("root", fixture.Files.Layer(@"Save\b.asg"));
+        Assert.False(Directory.Exists(fixture.MarkerFolder));
+        Assert.False(Directory.Exists(Path.Combine(fixture.User, "Save")));
+    }
+
+    [Fact]
+    public void ARenameOntoANameInBothLayersOrAFolderFailsAndChangesNothing()
+    {
+        using MarkerFixture fixture = new();
+        WriteText(fixture.Files, path: @"Save\b.asg", text: "mine");
+        WriteText(fixture.Files, path: @"Save\own.asg", text: "own");
+
+        Assert.False(fixture.Files.RenameFile(@"Save\a.asg", target: @"Save\b.asg"));
+        Assert.False(fixture.Files.RenameFile(@"Save\own.asg", target: @"Save\b.asg"));
+        Assert.False(fixture.Files.RenameFile(@"Save\a.asg", target: "Images"));
+        Assert.False(fixture.Files.RenameFile(@"Save\own.asg", target: "Docs"));
+
+        Assert.Equal("mine", ReadText(fixture.Files, path: @"Save\b.asg"));
+        Assert.Equal("own", ReadText(fixture.Files, path: @"Save\own.asg"));
+        Assert.Equal(InstalledSave, ReadText(fixture.Files, path: @"Save\a.asg"));
+        Assert.False(Directory.Exists(fixture.MarkerFolder));
+    }
+
+    [Fact]
+    public void ARenameOntoANameThatAMarkerHidesIsFree()
+    {
+        using MarkerFixture fixture = new();
+        fixture.HandMarker("Save", "b.asg");
+
+        Assert.True(fixture.Files.RenameFile(@"Save\a.asg", target: @"Save\b.asg"));
+
+        Assert.Equal(InstalledSave, ReadText(fixture.Files, path: @"Save\b.asg"));
+        Assert.False(fixture.Files.FileExists(@"Save\a.asg"));
+        Assert.Equal("user", fixture.Files.Layer(@"Save\b.asg"));
+        Assert.Equal("second save", File.ReadAllText(Path.Combine(fixture.Root, "Save", "b.asg")));
+    }
+
+    [Fact]
+    public void ARenameThatChangesOnlyTheCaseOfAUserFileIsAllowed()
+    {
+        using MarkerFixture fixture = new();
+        WriteText(fixture.Files, path: @"Save\z.asg", text: "zed");
+
+        Assert.True(fixture.Files.RenameFile(@"Save\z.asg", target: @"Save\Z.ASG"));
+
+        // Windows keeps the new spelling. A host that tells case apart finds the old stored name again, so it
+        // keeps the old spelling and the rename is allowed without a change.
+        string stored = Assert.Single(Names(Path.Combine(fixture.User, "Save")));
+        Assert.True(string.Equals(stored, "Z.ASG", comparisonType: StringComparison.Ordinal) || (!OperatingSystem.IsWindows() && stored == "z.asg"));
+        Assert.Equal("zed", ReadText(fixture.Files, path: @"save\z.asg"));
+        Assert.Equal("zed", ReadText(fixture.Files, path: @"SAVE\Z.ASG"));
+        Assert.False(Directory.Exists(fixture.MarkerFolder));
+    }
+
+    [Fact]
+    public void ARenameOfAFileInBothLayersMakesTheMarkerFirstAndMovesTheUserFile()
+    {
+        using MarkerFixture fixture = new();
+        WriteText(fixture.Files, path: @"Save\a.asg", text: "mine");
+        string userFile = Path.Combine(fixture.User, "Save", "a.asg");
+        using (UnmovableFile locked = new(userFile))
+        {
+            if (!locked.Effective)
+            {
+                // The host ignores permissions (a root user). The order cannot be observed here.
+                return;
+            }
+
+            Assert.False(fixture.Files.RenameFile(@"Save\a.asg", target: @"Docs\moved.asg"));
+
+            Assert.True(File.Exists(fixture.MarkerPath("Save", "a.asg")));
+            Assert.Equal("mine", ReadText(fixture.Files, path: @"Save\a.asg"));
+            Assert.False(fixture.Files.FileExists(@"Docs\moved.asg"));
+            Assert.Empty(Directory.EnumerateFiles(Path.Combine(fixture.User, "Docs")));
+        }
+
+        Assert.True(fixture.Files.RenameFile(@"Save\a.asg", target: @"Docs\moved.asg"));
+        Assert.Equal("mine", ReadText(fixture.Files, path: @"Docs\moved.asg"));
+        Assert.False(fixture.Files.FileExists(@"Save\a.asg"));
+        Assert.Equal(["a.asg"], Names(Path.Combine(fixture.MarkerFolder, "Save")));
+    }
+
+    [Fact]
+    public void ARenameOfAFileOfTheInstallOnlyCopiesThroughATemporaryAndRemovesAStaleOne()
+    {
+        using MarkerFixture fixture = new();
+        WriteText(fixture.Files, path: @"Save\copy.asg.openaow-tmp", text: "stale");
+
+        Assert.True(fixture.Files.RenameFile(@"Save\a.asg", target: @"Save\copy.asg"));
+
+        Assert.Equal(InstalledSave, ReadText(fixture.Files, path: @"Save\copy.asg"));
+        Assert.False(fixture.Files.FileExists(@"Save\copy.asg.openaow-tmp"));
+        Assert.Equal(["copy.asg"], Names(Path.Combine(fixture.User, "Save")));
+        Assert.True(File.Exists(fixture.MarkerPath("Save", "a.asg")));
+    }
+
+    [Fact]
+    public void AFailedCopyLeavesNoNewNameNoTemporaryAndNoMarker()
+    {
+        using MarkerFixture fixture = new();
+        string installed = Path.Combine(fixture.Root, "Save", "a.asg");
+        using (UnreadableFile locked = new(installed))
+        {
+            if (!locked.Effective)
+            {
+                // The host ignores permissions (a root user). The copy cannot fail here.
+                return;
+            }
+
+            Assert.False(fixture.Files.RenameFile(@"Save\a.asg", target: @"Save\copy.asg"));
+
+            Assert.False(fixture.Files.FileExists(@"Save\copy.asg"));
+            Assert.False(fixture.Files.FileExists(@"Save\copy.asg.openaow-tmp"));
+            Assert.False(Directory.Exists(fixture.MarkerFolder));
+            Assert.True(fixture.Files.FileExists(@"Save\a.asg"));
+        }
+
+        Assert.True(fixture.Files.RenameFile(@"Save\a.asg", target: @"Save\copy.asg"));
+    }
+
+    [Fact]
+    public void ARenameKeepsTheTimeOfLastChangeOfAFileOfTheInstallOnly()
+    {
+        using MarkerFixture fixture = new();
+        string installed = Path.Combine(fixture.Root, "Save", "a.asg");
+        File.SetLastWriteTimeUtc(installed, lastWriteTimeUtc: s_oldStamp);
+        File.SetAttributes(installed, fileAttributes: FileAttributes.ReadOnly);
+
+        AssertRenameKeepsTheStamp(fixture, source: @"Save\a.asg", target: @"Save\kept.asg");
+    }
+
+    [Fact]
+    public void ARenameKeepsTheTimeOfLastChangeOfAFileOfTheUserFolderOnly()
+    {
+        using MarkerFixture fixture = new();
+        WriteText(fixture.Files, path: @"Save\own.asg", text: "own");
+        File.SetLastWriteTimeUtc(Path.Combine(fixture.User, "Save", "own.asg"), lastWriteTimeUtc: s_oldStamp);
+
+        AssertRenameKeepsTheStamp(fixture, source: @"Save\own.asg", target: @"Docs\kept.asg");
+    }
+
+    [Fact]
+    public void ARenameKeepsTheTimeOfLastChangeOfAFileInBothLayers()
+    {
+        using MarkerFixture fixture = new();
+        WriteText(fixture.Files, path: @"Save\a.asg", text: "mine");
+        File.SetLastWriteTimeUtc(Path.Combine(fixture.User, "Save", "a.asg"), lastWriteTimeUtc: s_oldStamp);
+
+        AssertRenameKeepsTheStamp(fixture, source: @"Save\a.asg", target: @"Save\kept.asg");
+    }
+
+    [Fact]
+    public void ACaseOnlyRenameKeepsTheTimeOfLastChange()
+    {
+        using MarkerFixture fixture = new();
+        File.SetLastWriteTimeUtc(Path.Combine(fixture.Root, "Save", "a.asg"), lastWriteTimeUtc: s_oldStamp);
+
+        AssertRenameKeepsTheStamp(fixture, source: @"Save\a.asg", target: @"Save\A.ASG");
+    }
+
+    private static readonly DateTime s_oldStamp = new(2001, 2, 3, 4, 5, 6, kind: DateTimeKind.Utc);
+
+    private static void AssertRenameKeepsTheStamp(MarkerFixture fixture, string source, string target)
+    {
+        DateTime before = fixture.Files.LastWriteTime(source) ?? throw new InvalidOperationException("The source has no time.");
+        Assert.True(before < DateTime.Now.AddYears(-10), userMessage: $"The fixture stamp is not old: {before}");
+
+        Assert.True(fixture.Files.RenameFile(source, target: target));
+
+        Assert.Equal(before, fixture.Files.LastWriteTime(target));
+        string folder = target[..target.LastIndexOf('\\')];
+        RtlFileEntry listed = Assert.Single(fixture.Files.Enumerate(folder), entry => string.Equals(entry.Name, target[(target.LastIndexOf('\\') + 1)..], comparisonType: StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(before, listed.Modified);
     }
 
     // Rule 5: one folder for both layers has no markers.
@@ -802,6 +989,99 @@ public sealed class LayeredDeleteMarkerTests
             }
 
             File.SetUnixFileMode(_folder, mode: _folderMode);
+        }
+    }
+
+    // A user file that cannot be moved. Windows refuses a move of a file that another handle holds without
+    // delete sharing. Other hosts refuse it when the folder cannot be written. Effective is false when the
+    // host ignores that, as for a root user.
+    private sealed class UnmovableFile : IDisposable
+    {
+        private readonly FileStream? _hold;
+        private readonly string _folder = "";
+        private readonly UnixFileMode _folderMode;
+
+        internal UnmovableFile(string file)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                _hold = new FileStream(file, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.Read);
+                Effective = true;
+                return;
+            }
+
+            _folder = Path.GetDirectoryName(file)!;
+            _folderMode = File.GetUnixFileMode(_folder);
+            File.SetUnixFileMode(_folder, mode: UnixFileMode.UserRead | UnixFileMode.UserExecute | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+            string probe = Path.Combine(_folder, "probe.tmp");
+            try
+            {
+                File.WriteAllBytes(probe, bytes: []);
+                File.Delete(probe);
+                Effective = false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Effective = true;
+            }
+        }
+
+        internal bool Effective { get; }
+
+        public void Dispose()
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                _hold?.Dispose();
+                return;
+            }
+
+            File.SetUnixFileMode(_folder, mode: _folderMode);
+        }
+    }
+
+    // An installed file that cannot be read, so a copy of it fails. Windows holds it without read sharing.
+    // Other hosts remove the read permission. Effective is false when the host ignores that.
+    private sealed class UnreadableFile : IDisposable
+    {
+        private readonly FileStream? _hold;
+        private readonly string _file = "";
+        private readonly UnixFileMode _mode;
+
+        internal UnreadableFile(string file)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                _hold = new FileStream(file, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None);
+                Effective = true;
+                return;
+            }
+
+            _file = file;
+            _mode = File.GetUnixFileMode(file);
+            File.SetUnixFileMode(file, mode: UnixFileMode.None);
+            try
+            {
+                using FileStream probe = File.OpenRead(file);
+                Effective = false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Effective = true;
+            }
+        }
+
+        internal bool Effective { get; }
+
+        public void Dispose()
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                _hold?.Dispose();
+                return;
+            }
+
+            File.SetUnixFileMode(_file, mode: _mode);
         }
     }
 

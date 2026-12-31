@@ -422,8 +422,9 @@ for it.
      `Open` (a read, and a write that copies the shipped file first), `FileExists`,
      `GetAttributes`, `LastWriteTime`, `Layer` (`none`), `HostPath` (the place a write puts it),
      `Enumerate` and `FindEntries`. A marker hides a file only: a marker with the name of a shipped
-     folder has no effect. A marker that is a folder, a link, or a file that cannot be read counts as
-     no marker. The marker folder is read live and never cached, like the user layer, so a marker
+     folder has no effect. A marker that is a folder or a link counts as no marker. A marker file is
+     tested by its name only and never opened, so its content and its permissions do not matter, and
+     a marker folder that cannot be entered or listed counts as no marker. The marker folder is read live and never cached, like the user layer, so a marker
      made or removed by another program is seen on the next lookup.
    - Case. A marker is found part by part like a user file, so `user/HEROES.AHL` hides `User\Heroes.ahl`.
      Names that differ only in case have one winner, the ordinal-first entry, in the marker folder
@@ -435,12 +436,23 @@ for it.
      file, and the second of two deletes returns false and changes nothing. A file that only the
      user folder holds gets no marker, because there is no shipped file to hide. A delete never
      writes, renames or deletes anything in the game root.
-   - `RenameFile` of a shipped file copies it to the new name and then deletes the old name by the
-     rule above, so a crash between the steps leaves both names and never none. A file that only
-     the user folder holds is moved. A rename that changes only the case of a shipped name copies
-     the file and makes no marker, because the copy is the user file of that name. A step that
-     fails after the copy leaves the copy and the old name, and the call returns false.
-   - `ReplaceFile`, `Open` for write, `CreateDirectory`, `RemoveDirectory` and `SetAttributes` work
+   - `RenameFile` fails and changes nothing when the new name is shown by any layer, a file or a
+     folder, in the game root or in the user layer. A name that a marker hides is free, and a rename
+     that changes only the case of a name is allowed. A file of the user folder is moved, never
+     copied. When a shipped file has the old name too, the marker is made first and the user file is
+     moved second, so a crash between the steps leaves the old name visible through the user file
+     and loses no name. If the move fails, the marker stays and has no effect, the user file stays
+     at the old name, and nothing exists at the new name. A Unix host moves by a hard link to the
+     new name and then removes the old name, so the service removes the new name again when the
+     second step fails. A file of the game root only is copied to
+     a temporary `<new name>.openaow-tmp` beside the new name (the suffix of the replacement of a
+     save), the temporary is moved to the new name, and the marker is made last. A copy that fails
+     leaves no file at the new name and no temporary, and a crash between the steps leaves both
+     names and never none. A crash during the copy can leave one stale temporary, which the next
+     rename of that name overwrites. A rename that changes only the case of a shipped name copies the
+     file and makes no marker, because the copy is the user file of that name. Every case keeps the
+     time of last change of the file, which the save list sorts by.
+   - `ReplaceFile`, `Open` for create, `CreateDirectory`, `RemoveDirectory` and `SetAttributes` work
      in the user layer only and read no marker. A write of a hidden name makes a user file, which
      wins, and the marker stays beside it with no effect. A later delete of that name finds the
      marker made already and deletes the user file.
