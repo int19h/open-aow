@@ -211,7 +211,7 @@ public sealed class SmallSetupWindowTests
         selection.AvailableList.Selected = 0;
         TapEntry(form, list: selection.SelectedList, index: 0);
         Assert.Equal((0, 0), (selection.SelectedList.Selected, selection.AvailableList.Selected));
-        Assert.Equal(full, WindowLayoutCheck.Layout(selection.Pane));
+        WindowLayoutCheck.AssertSameLayout(full, actual: WindowLayoutCheck.Layout(selection.Pane));
 
         foreach ((int width, int height) in (ReadOnlySpan<(int, int)>)[(640, 480), .. WindowLayoutCheck.SmallImages])
         {
@@ -260,7 +260,7 @@ public sealed class SmallSetupWindowTests
         }
 
         WindowLayoutCheck.Resize(form, 640, 480);
-        Assert.Equal(full, WindowLayoutCheck.Layout(selection.Pane));
+        WindowLayoutCheck.AssertSameLayout(full, actual: WindowLayoutCheck.Layout(selection.Pane));
     }
 
     // Adds the first available ability and takes it back.
@@ -335,7 +335,7 @@ public sealed class SmallSetupWindowTests
     };
 
     // The small images, then the full one with the same places as before.
-    private static void CheckAllSizes(MainForm form, BaseWindow window, BaseWindow page, string pictureName, Action<int> check)
+    internal static void CheckAllSizes(MainForm form, BaseWindow window, BaseWindow page, string pictureName, Action<int> check)
     {
         WindowLayoutCheck.Draw(form, pictureName: pictureName);
         string[] full = SortedLayout(page);
@@ -349,7 +349,7 @@ public sealed class SmallSetupWindowTests
         }
 
         WindowLayoutCheck.Resize(form, 640, 480);
-        Assert.Equal(full, SortedLayout(page));
+        WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(page));
     }
 
     // The frames of the original lie over the pictures in them, on the full image too.
@@ -387,7 +387,7 @@ public sealed class SmallSetupWindowTests
         return form.UI.LeaderSetupWindow;
     }
 
-    private static HeroUpgradeDialog OpenLevelUp(MainForm form, int extraLevelsCount = 0)
+    internal static HeroUpgradeDialog OpenLevelUp(MainForm form, int extraLevelsCount = 0, Hero? hero = null)
     {
         for (int i = 0; i < 60 && form.UI.Engine.StrategicMapOrNull is null; i++)
         {
@@ -396,9 +396,13 @@ public sealed class SmallSetupWindowTests
 
         form.UI.NewTurnDialog.Window.Visible = false;
         StrategicMap map = form.UI.Engine.StrategicMap;
-        Hero leader = map.Players[map.SeatedPlayer]!.Leader!;
-        // Each level gives points to spend.
-        leader.SetLevel(leader.Level + extraLevelsCount);
+        Hero leader = hero ?? map.Players[map.SeatedPlayer]!.Leader!;
+        // Each level gives points to spend, and the game spends some of them itself.
+        if (extraLevelsCount > 0)
+        {
+            leader.SetLevel(leader.Level + extraLevelsCount);
+        }
+
         HeroUpgradeEventLog log = new(null, holder: form.UI.Engine)
         {
             UnitId = leader.UnitId,

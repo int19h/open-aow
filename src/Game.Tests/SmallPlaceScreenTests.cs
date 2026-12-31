@@ -42,7 +42,7 @@ public sealed class SmallPlaceScreenTests
             Assert.Equal((164, 152, false), (screen.ActivityPanel.WinTop, screen.MapView.WinHeight, screen.LeftPillar.Visible));
             screen.CityBtn3Click();
             CheckCityPages(form, screen: screen, missingRows: 0, fullFaults: fullFaults);
-            Assert.Equal(full, WindowLayoutCheck.Layout(screen.Window));
+            WindowLayoutCheck.AssertSameLayout(full, actual: WindowLayoutCheck.Layout(screen.Window));
         });
 
     [InstalledFact]
@@ -72,7 +72,7 @@ public sealed class SmallPlaceScreenTests
 
                 WindowLayoutCheck.Resize(form, 640, 480);
                 CheckPlacePages(form, screen: screen, name: name, missingRows: 0, fullFaults: fullFaults);
-                Assert.Equal(full, WindowLayoutCheck.Layout(screen.Window));
+                WindowLayoutCheck.AssertSameLayout(full, actual: WindowLayoutCheck.Layout(screen.Window));
                 screen.Window.Visible = false;
             }
         });
@@ -101,6 +101,62 @@ public sealed class SmallPlaceScreenTests
             screen.DlgKeyDown(VirtualKey.Up, shift: ShiftStates.None);
             WindowLayoutCheck.Resize(form, 640, 480);
             Assert.Equal(full, view.GetValue(screen));
+        });
+
+    [InstalledFact]
+    public void AnEdgeOfTheTownStaysAnEdgeOnEveryImage()
+        => WindowLayoutCheck.Boot(640, 480, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            City city = Structures<City>(map).First();
+            city.SetPlayer(map.SeatedPlayer);
+            CityScreen screen = form.UI.CityScreen;
+            screen.ShowCity(city);
+            TitleSceneSizeTests.Step(form);
+            foreach (VirtualKey key in (ReadOnlySpan<VirtualKey>)[VirtualKey.Down, VirtualKey.Up])
+            {
+                foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+                {
+                    // From the edge of a small image to a full one, and back.
+                    WindowLayoutCheck.Resize(form, width, height);
+                    int small = Scroll(key);
+                    WindowLayoutCheck.Resize(form, 640, 480);
+                    int full = Row();
+                    Assert.Equal(full, Scroll(key));
+                    if (key == VirtualKey.Down)
+                    {
+                        WindowLayoutCheck.Resize(form, width, height);
+                        Assert.Equal(small, Row());
+
+                        // The first press the other way moves the picture.
+                        screen.DlgKeyDown(VirtualKey.Up, shift: ShiftStates.None);
+                        TitleSceneSizeTests.Step(form);
+                        Assert.Equal(small - 16, Row());
+                        WindowLayoutCheck.Resize(form, 640, 480);
+                        _ = Scroll(key);
+                    }
+                }
+            }
+
+            int Row()
+            {
+                object preview = typeof(CityScreen).GetField("_preview", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(screen)!;
+                return (int)typeof(CityScreen).GetMethod("FirstPictureRow", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(screen, parameters: [preview])!;
+            }
+
+            // Presses the key until the picture stops, and gives the first row of the town that it shows then.
+            int Scroll(VirtualKey key)
+            {
+                int row;
+                do
+                {
+                    row = Row();
+                    screen.DlgKeyDown(key, shift: ShiftStates.None);
+                    TitleSceneSizeTests.Step(form);
+                }
+                while (Row() != row);
+                return row;
+            }
         });
 
     private static void CheckCityPages(MainForm form, CityScreen screen, int missingRows, HashSet<string> fullFaults)
@@ -156,7 +212,7 @@ public sealed class SmallPlaceScreenTests
         Assert.InRange(window.WinHeight - lower.WinTop - lower.WinHeight, low: 73, high: 74);
     }
 
-    private static List<T> Structures<T>(StrategicMap map)
+    internal static List<T> Structures<T>(StrategicMap map)
         where T : Structure
     {
         List<T> structures = [];

@@ -1023,18 +1023,10 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             Rect r = new(Window.WinLeft + sender.WinLeft, Window.WinTop + sender.WinTop, Window.WinLeft + sender.WinLeft + sender.WinWidth, Window.WinTop + sender.WinTop + sender.WinHeight);
             int width = r.Right - r.Left;
             int w = width;
-            int h = r.Bottom - r.Top;
             int maxPixelX = _preview.MaxPixelX;
             if (_viewX + w + 16 > maxPixelX)
             {
                 _viewX = _preview.MaxPixelX - w - 16;
-            }
-
-            int scroll = PictureScroll;
-            int maxPixelY = _preview.MaxPixelY;
-            if (_viewY + scroll + h + 16 > maxPixelY)
-            {
-                _viewY = _preview.MaxPixelY - h - 16 - scroll;
             }
 
             if (_viewX < 16)
@@ -1042,15 +1034,16 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 _viewX = 16;
             }
 
-            if (_viewY + scroll < 16)
+            int viewY = FirstPictureRow(_preview);
+            if (MissingRows == 0)
             {
-                _viewY = 16 - scroll;
+                _viewY = viewY;
             }
 
             LockedSurface viewSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: r);
             _preview.SetExplorationEnabled(false);
             _preview.SetFogEnabled(false);
-            _ = _preview.SetViewPort(_viewX, _viewY + scroll, mapLevel: 0, width, r.Bottom - r.Top);
+            _ = _preview.SetViewPort(_viewX, viewY, mapLevel: 0, width, r.Bottom - r.Top);
             _preview.UpdateStaticScene();
             _preview.UpdateDynamicScene();
             _preview.DrawStaticScene(in viewSurfaceDescription);
@@ -1073,11 +1066,11 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Up:
-                _viewY -= 16;
+                ScrollPicture(-16);
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Down:
-                _viewY += 16;
+                ScrollPicture(16);
                 MapView.IsDrawn = false;
                 break;
             case VirtualKey.Escape:

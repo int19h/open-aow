@@ -6,6 +6,7 @@ using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Platform;
+using Aow.Rtl.Localize;
 using Microsoft.Extensions.Logging;
 using Xunit.Abstractions;
 
@@ -1077,7 +1078,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
 
     internal static void Step(MainForm form) => form.Run((int)form.Display.PresentedFrames + 1);
 
-    internal static void Boot(bool fullscreen, bool allowSwitches, int displayWidth, int displayHeight, int desktopWidth, int desktopHeight, int windowWidth, int windowHeight, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, (int Width, int Height)? minimumImage = null)
+    internal static void Boot(bool fullscreen, bool allowSwitches, int displayWidth, int displayHeight, int desktopWidth, int desktopHeight, int windowWidth, int windowHeight, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, (int Width, int Height)? minimumImage = null, GameSettings.Language language = GameSettings.Language.English)
     {
         // The Engine collection fixture writes the ImageLib and Sound marks back with the statics
         // it restores, so a later boot in this process initializes those units again. The host
@@ -1100,6 +1101,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
             LayeredFileSystem files = new(InstalledSave.Root, userDirectory: userDirectory.FullName);
             MemorySettingsStore settings = new();
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\General\Skip Intro", value: true);
+            settings.Write(LocalizationRuntime.LanguageKey, value: (int)language);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Sound\Music Enabled", value: false);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Sound\Sound Effects Enabled", value: false);
             settings.Write(@"\Software\Triumph Studios\Age of Wonders\Video\Display Mode", value: fullscreen ? 1 : 0);

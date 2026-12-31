@@ -1,8 +1,10 @@
 using System.Buffers.Binary;
 using System.Collections.Immutable;
 using System.IO.Compression;
+using System.Reflection;
 using System.Text;
 using Aow.Game.Draw;
+using Aow.Game.Draw.Images;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Grids;
 using Aow.Game.UI.Windows;
@@ -23,8 +25,12 @@ internal static class WindowLayoutCheck
     // The limit of the host, lower than every image of the tests, so one game can go through all sizes.
     private static readonly (int Width, int Height) s_minimumImage = (640, 350);
 
+    // A run with this variable shows every window with the texts of another language, for a look at the pictures.
+    private static GameSettings.Language DefaultLanguage
+        => Enum.TryParse(Environment.GetEnvironmentVariable("AOW_LAYOUT_LANGUAGE"), result: out GameSettings.Language language) ? language : GameSettings.Language.English;
+
     /// <summary>Starts the game with an image of this size. <see cref="Resize"/> changes it later.</summary>
-    public static void Boot(int width, int height, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false)
+    public static void Boot(int width, int height, Action<MainForm, HeadlessDisplayHost> body, bool loadSave = false, GameSettings.Language? language = null)
         => TitleSceneSizeTests.Boot(
             fullscreen: false,
             allowSwitches: false,
@@ -36,7 +42,8 @@ internal static class WindowLayoutCheck
             windowHeight: height,
             body: body,
             loadSave: loadSave,
-            minimumImage: s_minimumImage);
+            minimumImage: s_minimumImage,
+            language: language ?? DefaultLanguage);
 
     /// <summary>Gives the running game an image of another size, the way a resized desktop window does.</summary>
     public static void Resize(MainForm form, int width, int height)
@@ -116,9 +123,59 @@ internal static class WindowLayoutCheck
         return control.ContainsPoint(x, y) ? control : null;
     }
 
-    /// <summary>The place and the size of every control of the window, for a comparison of two moments.</summary>
-    public static string[] Layout(BaseWindow window)
-        => [.. Walk(window).Select(control => $"{Place(control)} {control.WinLeft},{control.WinTop} {control.WinWidth}x{control.WinHeight} {control.Visible}")];
+    /// <summary>
+    /// The state of every control of the window that a small layout can change, for a comparison of two moments. The
+    /// first line of a control has its place, its size and whether it is visible. Each other line has one property.
+    /// </summary>
+    public static string[] Layout(BaseWindow window) => [.. Walk(window).SelectMany(Describe)];
+
+    /// <summary>
+    /// Fails with the lines of <see cref="Layout"/> that differ. A line with one of the last texts in it does not
+    /// count, because the game changes that value itself.
+    /// </summary>
+    public static void AssertSameLayout(string[] expected, string[] actual, params string[] setByTheGame)
+    {
+        string[] gone = Lines(expected, without: actual);
+        string[] added = Lines(actual, without: expected);
+        Assert.True(gone.Length + added.Length == 0, userMessage: string.Join('\n', values: [.. gone.Select(static line => "before: " + line), .. added.Select(static line => "now: " + line)]));
+
+        string[] Lines(string[] lines, string[] without)
+        {
+            Dictionary<string, int> counts = without.CountBy(static line => line).ToDictionary();
+            return [.. lines.CountBy(static line => line).Where(line => line.Value > counts.GetValueOrDefault(line.Key)).Select(static line => line.Key)
+                .Where(line => !setByTheGame.Any(text => line.Contains(text, comparisonType: StringComparison.Ordinal)))];
+        }
+    }
+
+    private static readonly PropertyInfo[] s_alignment = [.. typeof(Alignment).GetProperties().Where(static property => property.PropertyType == typeof(int) || property.PropertyType.IsEnum)];
+
+    private static IEnumerable<string> Describe(UIComponent control)
+    {
+        string place = Place(control);
+        yield return $"{place} {control.WinLeft},{control.WinTop} {control.WinWidth}x{control.WinHeight} {control.Visible}";
+        yield return $"{place} Alignment={string.Join(' ', values: s_alignment.Select(property => $"{property.Name}:{property.GetValue(control.Alignment)}").Where(static value => !value.EndsWith(":0", comparisonType: StringComparison.Ordinal)))}";
+        yield return $"{place} CaptureInput={control.CaptureInput}";
+        yield return $"{place} Masked={control.Masked}";
+        yield return $"{place} Priority={control.Priority}";
+        yield return $"{place} Text={control.Text}";
+        if (control is WindowControl limited)
+        {
+            yield return $"{place} Limits={limited.MinWidth}x{limited.MinHeight} {limited.MaxWidth}x{limited.MaxHeight}";
+        }
+
+        if (control is Panel panel)
+        {
+            yield return $"{place} TextureArea={panel.TextureArea}";
+        }
+
+        // The pictures: the libraries and the numbers in them.
+        foreach (PropertyInfo property in control.GetType().GetProperties().Where(static property => property.GetIndexParameters().Length == 0
+            && (property.Name.StartsWith("ImageLibrary", comparisonType: StringComparison.Ordinal) || property.Name == nameof(Image.CurrentImage))))
+        {
+            object? value = property.GetValue(control);
+            yield return $"{place} {property.Name}={(value is ImageLibrary library ? library.Name : value)}";
+        }
+    }
 
     // A control without CaptureInput is not enabled. A panel takes every press inside it, so it is no target itself.
     private static IEnumerable<UIComponent> PressTargets(UIComponent parent)

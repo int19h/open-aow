@@ -66,7 +66,7 @@ public sealed class SmallLayoutTests
             WindowLayoutCheck.Resize(form, 640, 480);
             Assert.Equal(4, switchCount);
             Assert.Equal(fullLeft, label.WinLeft);
-            Assert.Equal(full, WindowLayoutCheck.Layout(window));
+            WindowLayoutCheck.AssertSameLayout(full, actual: WindowLayoutCheck.Layout(window));
 
             // A value that the game sets on the small image stays.
             WindowLayoutCheck.Resize(form, 734, 372);
@@ -101,7 +101,7 @@ public sealed class SmallLayoutTests
 
             WindowLayoutCheck.Resize(form, 640, 480);
             string[] again = [.. WindowLayoutCheck.Layout(page), .. WindowLayoutCheck.Layout(sound)];
-            Assert.Equal(full, again);
+            WindowLayoutCheck.AssertSameLayout(full, actual: again);
             Assert.Equal(480, page.MinHeight);
         });
 

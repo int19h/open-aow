@@ -49,7 +49,7 @@ public sealed class SmallUnitWindowTests
                 WindowLayoutCheck.Resize(form, 640, 480);
                 dialog.ShowUnit();
                 CheckTabs(form, name: name, expectedTabs: hasItems ? ["Abilities", "Info", "Items"] : ["Abilities", "Info"], fullFaults: fullFaults);
-                Assert.Equal(full, SortedLayout(dialog));
+                WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(dialog));
                 Assert.Equal(5, GroundSlots(dialog).Count(static slot => slot.Visible));
                 dialog.MainWindow.Visible = false;
             }

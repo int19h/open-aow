@@ -10761,6 +10761,7 @@
             "LeaderSetupWindow.UnitResistanceLabel": null,
             "LeaderSetupWindow._availableSort": 0,
             "LeaderSetupWindow._fixedSpheres": 0,
+            "LeaderSetupWindow._fullNameAndRaceLefts": [],
             "LeaderSetupWindow._fullRaceLabelTop": 0,
             "LeaderSetupWindow._fullRaceTop": 0,
             "LeaderSetupWindow._hasLayout": false,
@@ -12026,6 +12027,7 @@
             "ScenarioSetup.TurnTimeValueLabel": null,
             "ScenarioSetup.TurnsSlider": null,
             "ScenarioSetup.TurnsValueLabel": null,
+            "ScenarioSetup._fullOptionColors": [],
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
         }

@@ -5,7 +5,7 @@ public sealed partial class ScenarioSetup
     public override void Loaded()
     {
         base.Loaded();
-        ScenarioSetupPanel.SmallLayout = ArrangeSmall;
+        PrepareSmallLayout();
         PlayerList?.WheelScrollBar = PlayerListScrollBar;
 
         PingList?.WheelScrollBar = PlayerListScrollBar;
