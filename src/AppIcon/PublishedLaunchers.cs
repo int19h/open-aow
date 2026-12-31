@@ -142,6 +142,7 @@ internal static class PublishedLaunchers
 
     private static void WriteMacBundle(string publishDirectory, string iconDirectory, string shortVersion, string bundleVersion)
     {
+        RequireDistinctBundleName();
         RequireIconSet(iconDirectory);
         RequireExecutable(publishDirectory);
         string bundle = Path.Combine(publishDirectory, $"{ApplicationIdentity.Name}.app");
@@ -258,6 +259,15 @@ internal static class PublishedLaunchers
         }
     }
 
+    private static void RequireDistinctBundleName()
+    {
+        string bundleName = ApplicationIdentity.Name + ".app";
+        if (bundleName.Equals(ApplicationIdentity.ExecutableName, comparisonType: StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException($"The bundle directory {bundleName} and the executable {ApplicationIdentity.ExecutableName} are one name on a file system that ignores case.");
+        }
+    }
+
     private static void RequireExecutable(string publishDirectory)
     {
         string executable = Path.Combine(publishDirectory, ApplicationIdentity.ExecutableName);
@@ -370,6 +380,8 @@ internal static class PublishedLaunchers
         foreach (string path in Directory.EnumerateFileSystemEntries(source))
         {
             string name = Path.GetFileName(path);
+            // OpenAoW and OpenAoW.app are different names, so a file system that ignores case keeps both.
+            // The copy skips the bundle directory by its full name and copies the executable into Contents/MacOS.
             if (name.Equals($"{ApplicationIdentity.Name}.app", comparisonType: StringComparison.Ordinal)
                 || name.StartsWith(".openaow-bundle-", comparisonType: StringComparison.Ordinal))
             {
