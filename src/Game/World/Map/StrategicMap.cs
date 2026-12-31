@@ -56,10 +56,6 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // A visibility or fog query walks this far looking for a viewer. AoWHSMap.PAS:2389.
     private const int PlayerSightRadius = 12;
 
-    // Extra gold and mana for a wizard of that difficulty. AoWHSMap.PAS:2593 and 2598.
-    private const int Cpu4StartBonus = 250;
-    private const int Cpu5StartBonus = 500;
-
     public SelectedArmy SelectedArmy { get; }
     public bool IgnoreStreamErrors { get; private set; }
     public TargetSelectionControl TargetSelection { get; }
@@ -1143,28 +1139,10 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             Players[playerIndex].SetGems(playerForInitialGold.InitialGold);
             Player? playerForExternalMana = Players[playerIndex];
             Players[playerIndex].MagicControl.SetMana(playerForExternalMana.MagicControl.ExternalMana);
-            switch (Players[playerIndex].PlayerType)
+            if (Players[playerIndex].PlayerType.Rules.StartBonus is > 0 and int startBonus)
             {
-                case PlayerType.Cpu4:
-                    Player? playerForCpu4Gems = Players[playerIndex];
-                    Players[playerIndex].SetGems(playerForCpu4Gems.Gems + Cpu4StartBonus);
-                    Player? playerForCpu4Mana = Players[playerIndex];
-                    Players[playerIndex].MagicControl.SetMana(playerForCpu4Mana.MagicControl.Mana + Cpu4StartBonus);
-                    break;
-                case PlayerType.Cpu5:
-                    Player? playerForCpu5Gems = Players[playerIndex];
-                    Players[playerIndex].SetGems(playerForCpu5Gems.Gems + Cpu5StartBonus);
-                    Player? playerForCpu5Mana = Players[playerIndex];
-                    Players[playerIndex].MagicControl.SetMana(playerForCpu5Mana.MagicControl.Mana + Cpu5StartBonus);
-                    break;
-                case PlayerType.Human:
-                case PlayerType.Cpu1:
-                case PlayerType.Cpu2:
-                case PlayerType.Cpu3:
-                case PlayerType.Independent:
-                case PlayerType.Free:
-                default:
-                    break;
+                Players[playerIndex].SetGems(Players[playerIndex].Gems + startBonus);
+                Players[playerIndex].MagicControl.SetMana(Players[playerIndex].MagicControl.Mana + startBonus);
             }
         }
 

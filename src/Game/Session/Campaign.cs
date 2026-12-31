@@ -205,54 +205,15 @@ public class Campaign : EngineObject
         {
             if (engineStrategicMap.Players[playerNumber].PlayerType != PlayerType.Human && engineStrategicMap.Players.GetDiplomaticRelation(PlayerId.FromOriginal((sbyte)playerNumber), otherPlayer: PlayerId.FromOriginal(humanPlayerNumber)) != DiplomaticRelation.Alliance)
             {
+                Player player = engineStrategicMap.Players[playerNumber];
                 if (DifficultyLevel == CampaignDifficultyLevel.Easy)
                 {
-                    switch (engineStrategicMap.Players[playerNumber].PlayerType)
-                    {
-                        case PlayerType.Cpu2:
-                            engineStrategicMap.Players[playerNumber].PlayerType = PlayerType.Cpu1;
-                            break;
-                        case PlayerType.Cpu3:
-                            engineStrategicMap.Players[playerNumber].PlayerType = PlayerType.Cpu2;
-                            break;
-                        case PlayerType.Cpu4:
-                            engineStrategicMap.Players[playerNumber].PlayerType = PlayerType.Cpu3;
-                            break;
-                        case PlayerType.Cpu5:
-                            engineStrategicMap.Players[playerNumber].PlayerType = PlayerType.Cpu3;
-                            break;
-                        case PlayerType.Human:
-                        case PlayerType.Cpu1:
-                        case PlayerType.Independent:
-                        case PlayerType.Free:
-                        default:
-                            break;
-                    }
+                    player.PlayerType = player.PlayerType.Rules.EasierType ?? player.PlayerType;
                 }
 
                 if (DifficultyLevel == CampaignDifficultyLevel.Hard)
                 {
-                    switch (engineStrategicMap.Players[playerNumber].PlayerType)
-                    {
-                        case PlayerType.Cpu1:
-                            engineStrategicMap.Players[playerNumber].PlayerType = PlayerType.Cpu3;
-                            break;
-                        case PlayerType.Cpu2:
-                            engineStrategicMap.Players[playerNumber].PlayerType = PlayerType.Cpu4;
-                            break;
-                        case PlayerType.Cpu3:
-                            engineStrategicMap.Players[playerNumber].PlayerType = PlayerType.Cpu5;
-                            break;
-                        case PlayerType.Cpu4:
-                            engineStrategicMap.Players[playerNumber].PlayerType = PlayerType.Cpu5;
-                            break;
-                        case PlayerType.Human:
-                        case PlayerType.Independent:
-                        case PlayerType.Free:
-                        case PlayerType.Cpu5:
-                        default:
-                            break;
-                    }
+                    player.PlayerType = player.PlayerType.Rules.HarderType ?? player.PlayerType;
                 }
             }
         }

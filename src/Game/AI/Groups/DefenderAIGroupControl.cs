@@ -103,7 +103,7 @@ public class DefenderAIGroupControl(CustomNode? owner) : BehaviorAIGroupControl(
                 break;
             case Step.RestartOrFinish:
                 Player? player = Engine.StrategicMap.Players[Group.Player];
-                if (player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
+                if (player.PlayerType.Rules.IsAdvanced)
                 {
                     Enter(Step.SplitDefense);
                 }

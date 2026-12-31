@@ -113,7 +113,7 @@ public sealed record Loot : ProductionOrder
 
     public override int? CitySequence(City city, int row) => 45 + row;
 
-    public override string RealmActivity(City city) => "3";
+    public override int? RealmActivity(City city) => 3;
 
     private static readonly string s_cityLootedFormat = "%0:s looted (%1:s gold gained)";
     private static readonly string s_cityLootingFormat = "%s is being looted";

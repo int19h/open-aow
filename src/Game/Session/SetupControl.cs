@@ -1141,7 +1141,7 @@ public sealed class SetupControl : Component
             settingsIndex -= 1;
             result = Settings[settingsIndex].Behavior.PlayerType != PlayerType.Free;
             PlayerSetupSettings settingForBehavior = Settings[settingsIndex];
-            if (settingForBehavior.Behavior.PlayerType is (>= PlayerType.Human and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5)
+            if (settingForBehavior.Behavior.PlayerType == PlayerType.Human || settingForBehavior.Behavior.PlayerType.Rules.IsComputerPlayer)
             {
                 playerCount += 1;
             }

@@ -151,30 +151,9 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         DefenseStrengthMultiplier = strategicMap.Day < EarlyDefenseStrengthDays ? (float)(strategicMap.Day * AIPriorities.EarlyDayStrengthFraction) : 1;
 
         SetupProcessPhase(AIPlayerProcessPhase.Main);
-        switch (Player.PlayerType)
+        if (Player.PlayerType.Rules.ProcessCyclesMax is { } processCyclesMax)
         {
-            case PlayerType.Cpu1:
-                _processCyclesMax = 5;
-                break;
-            case PlayerType.Cpu2:
-                _processCyclesMax = 7;
-                break;
-            case PlayerType.Cpu3:
-                _processCyclesMax = 9;
-                break;
-            case PlayerType.Cpu4:
-                _processCyclesMax = 9;
-                break;
-            case PlayerType.Cpu5:
-                _processCyclesMax = 9;
-                break;
-            case PlayerType.Independent:
-                _processCyclesMax = 3;
-                break;
-            case PlayerType.Human:
-            case PlayerType.Free:
-            default:
-                break;
+            _processCyclesMax = processCyclesMax;
         }
     }
 
@@ -416,7 +395,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                     }
                 }
 
-                if (Engine.StrategicMap.Players[playerNumber].PlayerType == PlayerType.Human && Player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
+                if (Engine.StrategicMap.Players[playerNumber].PlayerType == PlayerType.Human && Player.PlayerType.Rules.IsAdvanced)
                 {
                     priority -= 5;
                 }
@@ -502,7 +481,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
             }
 
             result = !(peaceCount > warCount && !(warCount == 0 && peaceCount == 1 && Engine.StrategicMap.Players.ActivePlayers.Count > 2));
-            if (Player.PlayerType is PlayerType.Cpu3 or PlayerType.Cpu4 or PlayerType.Cpu5)
+            if (Player.PlayerType.Rules.IsAdvanced)
             {
                 StrategicMap strategicMap = Engine.StrategicMap;
                 Player? otherPlayer = strategicMap.Players[(sbyte)PlayerIdExtensions.ToOriginal(player)];

@@ -107,7 +107,7 @@ public sealed record Fortify : ProductionOrder
         _ => NoCityPicture,
     };
 
-    public override string RealmActivity(City city) => city.WallType == (byte)WallType.Wood ? "1" : "0";
+    public override int? RealmActivity(City city) => city.WallType == (byte)WallType.Wood ? 1 : 0;
 
     private static readonly string s_cityFortifiedFormat = "%s fortified";
     private static readonly string s_fortifyingText = "Fortifying";

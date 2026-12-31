@@ -656,7 +656,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
             if (isHolyStrike)
             {
                 Alignment alignment = target.GetAlignment();
-                isHolyStrike = alignment is Alignment.Evil or Alignment.PureEvil;
+                isHolyStrike = alignment.IsEvil;
             }
 
             if (isHolyStrike)
@@ -669,7 +669,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
             if (isUnholyStrike)
             {
                 Alignment alignment = target.GetAlignment();
-                isUnholyStrike = alignment is Alignment.PureGood or Alignment.Good;
+                isUnholyStrike = alignment.IsGood;
             }
 
             if (isUnholyStrike)
@@ -704,7 +704,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
             if (isHolyStrike)
             {
                 Alignment alignment = target.GetAlignment();
-                isHolyStrike = alignment is Alignment.Evil or Alignment.PureEvil;
+                isHolyStrike = alignment.IsEvil;
             }
 
             if (isHolyStrike)
@@ -717,7 +717,7 @@ public class CombatObject(CustomNode? owner) : EngineObject(owner)
             if (isUnholyStrike)
             {
                 Alignment alignment = target.GetAlignment();
-                isUnholyStrike = alignment is Alignment.PureGood or Alignment.Good;
+                isUnholyStrike = alignment.IsGood;
             }
 
             if (isUnholyStrike)

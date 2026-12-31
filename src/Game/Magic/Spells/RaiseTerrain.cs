@@ -48,7 +48,7 @@ public class RaiseTerrain : GlobalTargetSpell
     // Mountain.pas:347
     public override bool ValidTargetSelectionMapField(MapField field)
     {
-        bool isValid = base.ValidTargetSelectionMapField(field) && field.TerrainNumber is not ((sbyte)TerrainType.Water or (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundWater or (sbyte)TerrainType.UndergroundIce) && field.OverlayType != OverlayType.Mountain && field.FindNoneTransparentHexSprite(typeof(Structure)) is null;
+        bool isValid = base.ValidTargetSelectionMapField(field) && !field.HasWaterOrIce && field.OverlayType != OverlayType.Mountain && field.FindNoneTransparentHexSprite(typeof(Structure)) is null;
         if (isValid)
         {
             ArmyHexSprite? armyHexSprite = field.FindArmyHexSprite();
@@ -62,7 +62,7 @@ public class RaiseTerrain : GlobalTargetSpell
     }
 
     // Mountain.pas:338
-    public override bool ValidTargetMapField(MapField field) => base.ValidTargetMapField(field) && field.TerrainNumber is not ((sbyte)TerrainType.Water or (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundWater or (sbyte)TerrainType.UndergroundIce) && field.OverlayType != OverlayType.Mountain && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.FindArmyHexSprite() is null;
+    public override bool ValidTargetMapField(MapField field) => base.ValidTargetMapField(field) && !field.HasWaterOrIce && field.OverlayType != OverlayType.Mountain && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.FindArmyHexSprite() is null;
 
     private static readonly string s_raiseTerrainText = "Raise Terrain";
 }

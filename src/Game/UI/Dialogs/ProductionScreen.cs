@@ -3,7 +3,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
-using Aow.Game.Draw.Images;
 using Aow.Game.Events;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -12,7 +11,6 @@ using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Graphics;
 using Aow.Rtl;
@@ -266,127 +264,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         MainButton2.Visible = false;
         PreviousButton.Visible = !MainButton2.Visible;
         NextButton.Visible = !MainButton2.Visible;
-        switch (_productionIndex)
-        {
-            case >= 0 and <= LastUnitSlot:
-                Unit? u = Place.ProductionControl.CreateUnitProduction(_productionIndex);
-                if (u is not null)
-                {
-                    UnitPanel.Visible = true;
-                    int attack = u.GetAttack();
-                    UnitAttackLabel.Text = attack.ToString(CultureInfo.InvariantCulture);
-                    int defense = u.GetDefense();
-                    UnitDefenseLabel.Text = defense.ToString(CultureInfo.InvariantCulture);
-                    int resistance = u.GetResistance();
-                    UnitResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
-                    int damage = u.GetDamage();
-                    UnitDamageLabel.Text = damage.ToString(CultureInfo.InvariantCulture);
-                    int hits = u.Hits;
-                    UnitHitsLabel.Text = hits.ToString(CultureInfo.InvariantCulture);
-                    int moves = u.Moves;
-                    UnitMovesLabel.Text = moves.ToString(CultureInfo.InvariantCulture);
-                    MoveTypes moveTypes = u.MoveTypes;
-                    int moveTypesToInt32 = UI.General.MoveTypesToInt32(moveTypes);
-                    UnitMovesIcon.CurrentImage = moveTypesToInt32;
-                    Units.Alignment alignment = u.GetAlignment();
-                    string alignmentText = UI.Engine.TranslateResourceString(GameText.AlignmentTexts[(int)alignment]);
-                    string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [alignmentText]);
-                    UnitAlignmentLabel.Text = format;
-                    int unitLevel = u.UnitLevel;
-                    string formattedText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [unitLevel.ToString(CultureInfo.InvariantCulture)]);
-                    int upkeep = u.GetUpkeep();
-                    string format2 = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.UpkeepFormat), arguments: [upkeep]);
-                    UnitLevelLabel.Text = $"{formattedText} / {format2}";
-                    UnitAbilitiesList.Items.Clear();
-                    u.ListAbilities(UnitAbilitiesList.Items);
-                    if (Place.ProductionControl.UnitProductions[_productionIndex].Researched)
-                    {
-                        MainButton1.Visible = true;
-                        string produce = UI.Engine.TranslateResourceString(GameText.ProduceText);
-                        MainButton1.Text = produce;
-                        bool queueLocked = Place.ProductionControl.IsQueueLocked();
-                        MainButton2.Visible = !queueLocked;
-                        string queue = UI.Engine.TranslateResourceString(GameText.QueueText);
-                        MainButton2.Text = queue;
-                        string name = u.GetName();
-                        string format3 = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.ProduceFormat), arguments: [name]);
-                        UnitLabel.Text = format3;
-                        int unitProductionGold = Place.ProductionControl.UnitProductionGold(_productionIndex);
-                        UnitCostLabel.Text = unitProductionGold.ToString(CultureInfo.InvariantCulture);
-                        int unitProductionTime = Place.ProductionControl.UnitProductionTime(_productionIndex);
-                        UnitTurnsLabel.Text = unitProductionTime.ToString(CultureInfo.InvariantCulture);
-                    }
-                    else
-                    {
-                        MainButton1.Visible = true;
-                        string install = UI.Engine.TranslateResourceString(GameText.InstallText);
-                        MainButton1.Text = install;
-                        bool queueLocked = Place.ProductionControl.IsQueueLocked();
-                        MainButton2.Visible = !queueLocked;
-                        string queue = UI.Engine.TranslateResourceString(GameText.QueueText);
-                        MainButton2.Text = queue;
-                        string name = u.GetName();
-                        string format3 = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.InstallFormat), arguments: [name]);
-                        UnitLabel.Text = format3;
-                        int unitResearchGold = Place.ProductionControl.UnitResearchGold(_productionIndex);
-                        UnitCostLabel.Text = unitResearchGold.ToString(CultureInfo.InvariantCulture);
-                        int unitResearchTime = Place.ProductionControl.UnitResearchTime(_productionIndex);
-                        UnitTurnsLabel.Text = unitResearchTime.ToString(CultureInfo.InvariantCulture);
-                    }
-
-                    PreviousButton.Visible = !MainButton2.Visible;
-                    NextButton.Visible = !MainButton2.Visible;
-                    u.Dispose();
-                }
-                else
-                {
-                    UnitPanel.Visible = false;
-                }
-
-                break;
-            case TradeSlot:
-                MainButton1.Visible = true;
-                string productionName = new Trade(0).Name(Place.ProductionControl);
-                MainButton1.Text = productionName;
-                bool fProductionControlQueueLocked = Place.ProductionControl.IsQueueLocked();
-                MainButton2.Visible = !fProductionControlQueueLocked;
-                string queueText = UI.Engine.TranslateResourceString(GameText.QueueText);
-                MainButton2.Text = queueText;
-                PreviousButton.Visible = !MainButton2.Visible;
-                NextButton.Visible = !MainButton2.Visible;
-                if (Place.MagicSphere == MagicSphere.None)
-                {
-                    string produceMerchandiseText = UI.Engine.TranslateResourceString(s_produceMerchandiseText);
-                    UpgradeMemo.Items.Text = produceMerchandiseText;
-                }
-                else
-                {
-                    string generateExtraPowerText = UI.Engine.TranslateResourceString(s_generateExtraPowerText);
-                    UpgradeMemo.Items.Text = generateExtraPowerText;
-                }
-
-                UpgradePanel.Visible = true;
-                UpgradePicture.CurrentImage = Place.MagicSphere != MagicSphere.None ? 28 : 27;
-
-                UpgradeLabel.Text = MainButton1.Text;
-                break;
-            case RazeSlot:
-                MainButton1.Visible = true;
-                string raze = UI.Engine.TranslateResourceString(GameText.RazeText);
-                MainButton1.Text = $"{raze}!";
-                PreviousButton.Visible = false;
-                NextButton.Visible = false;
-                string fPlaceName = Place.GetName();
-                string format4 = AbilityRules.Format(UI.Engine.TranslateResourceString(s_productionPlaceRazeFormat), arguments: [fPlaceName]);
-                UpgradeMemo.Items.Text = format4;
-                UpgradePanel.Visible = true;
-                UpgradePicture.CurrentImage = 26;
-                string razeText = UI.Engine.TranslateResourceString(GameText.RazeText);
-                UpgradeLabel.Text = razeText;
-                break;
-            default:
-                break;
-        }
+        ActivityOf(_productionIndex)?.Show();
     }
 
     // AoWProdScreen.pas:832
@@ -417,7 +295,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         {
             IncomePictureFrame.ImageLibraryIndexTexture = 64;
             PlacePictureFrame.ImageLibraryTexture = null;
-            int sphereImage = SphereImage(Place.MagicSphere);
+            int sphereImage = UIGraphics.SphereButton(Place.MagicSphere) ?? -1;
             SphereButton.SetImageLibraryUIndex(sphereImage);
             SphereButton.Visible = true;
         }
@@ -621,60 +499,8 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     // AoWProdScreen.pas:250
     public void ActivityPreDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
-        UnitShowInfo info = default;
-        Rect r = new(ActivityPanel2.AbsoluteLeft + sender.WinLeft, ActivityPanel2.AbsoluteTop + sender.WinTop, ActivityPanel2.AbsoluteLeft + sender.WinLeft + sender.WinWidth, ActivityPanel2.AbsoluteTop + sender.WinTop + sender.WinHeight);
-        switch (slot)
-        {
-            case >= 0 and <= LastUnitSlot:
-                Unit? u = Place.ProductionControl.CreateUnitProduction(slot);
-                if (u is not null)
-                {
-                    info.Direction = 3;
-                    info.Overlays = UnitOverlayModes.None;
-                    info.Animation = 0;
-                    info.Frame = 0;
-                    info.Looped = false;
-                    if (!Place.ProductionControl.UnitProductions[slot].Researched)
-                    {
-                        ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
-                        info.Direction = 5;
-                        _ = u.Show(r.Left - 4, r.Top, lockedSurface, info);
-
-                        BlendTable lookupTable = GraphicsState.AlphaBlendTable.GetLookupTables(UIGraphics.UnresearchedProductionOpacity);
-                        ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).ShowBlended(r.Left + 2, r.Top + 2, lockedSurface, table: lookupTable);
-                    }
-                    else
-                    {
-                        ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotPicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
-                        _ = u.Show(r.Left - 4, r.Top, lockedSurface, info);
-                    }
-
-                    u.Dispose();
-                }
-                else
-                {
-                    ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.EmptyProductionPicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
-                }
-
-                break;
-            case TradeSlot:
-                if (Place.BaseIncome != 0)
-                {
-                    int activityImage = new Trade(0).ActivityImage(Place);
-                    ImageDraw.Required(UI.Graphics.CityWindow, index: activityImage).Show(r.Left + 2, r.Top + 2, lockedSurface);
-                }
-                else
-                {
-                    ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.EmptyProductionPicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
-                }
-
-                break;
-            case RazeSlot:
-                ImageDraw.Required(UI.Graphics.CityWindow, index: 46).Show(r.Left + 2, r.Top + 2, lockedSurface);
-                break;
-            default:
-                break;
-        }
+        Rect slotRectangle = new(ActivityPanel2.AbsoluteLeft + sender.WinLeft, ActivityPanel2.AbsoluteTop + sender.WinTop, ActivityPanel2.AbsoluteLeft + sender.WinLeft + sender.WinWidth, ActivityPanel2.AbsoluteTop + sender.WinTop + sender.WinHeight);
+        ActivityOf(slot)?.Draw(slotRectangle, lockedSurface);
     }
 
     // AoWProdScreen.pas:299
@@ -687,47 +513,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
                 SelectDefaultAction();
                 break;
             case PlacePage.Activity:
-                switch (_productionIndex)
-                {
-                    case >= 0 and <= LastUnitSlot:
-                        if (Place.ProductionControl.UnitProductions[_productionIndex].Researched)
-                        {
-                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, isQueued: false)))
-                            {
-                                _ = Place.Produce(_productionIndex, isQueued: false);
-                                SetMode(PlacePage.Info);
-                            }
-                        }
-                        else
-                        {
-                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanResearch(_productionIndex, isQueued: false)))
-                            {
-                                _ = Place.Research(_productionIndex, isQueued: false);
-                                SetMode(PlacePage.Info);
-                            }
-                        }
-
-                        break;
-                    case TradeSlot:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanTrade(false)))
-                        {
-                            _ = Place.Trade(false);
-                            SetMode(PlacePage.Info);
-                        }
-
-                        break;
-                    case RazeSlot:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanRaze(UI.Engine.StrategicMap.SeatedPlayer)))
-                        {
-                            _ = Place.Raze(UI.Engine.StrategicMap.SeatedPlayer);
-                            Window.Visible = false;
-                        }
-
-                        break;
-                    default:
-                        break;
-                }
-
+                ActivityOf(_productionIndex)?.Start();
                 break;
             case PlacePage.Queue:
                 if (QueueList.Selected != -1)
@@ -747,36 +533,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
         switch (_mode)
         {
             case PlacePage.Activity:
-                switch (_productionIndex)
-                {
-                    case >= 0 and <= LastUnitSlot:
-                        if (Place.ProductionControl.UnitProductions[_productionIndex].Researched)
-                        {
-                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanProduce(_productionIndex, isQueued: true)))
-                            {
-                                _ = Place.Produce(_productionIndex, isQueued: true);
-                            }
-                        }
-                        else
-                        {
-                            if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanResearch(_productionIndex, isQueued: true)))
-                            {
-                                _ = Place.Research(_productionIndex, isQueued: true);
-                            }
-                        }
-
-                        break;
-                    case TradeSlot:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(Place.CanTrade(true)))
-                        {
-                            _ = Place.Trade(true);
-                        }
-
-                        break;
-                    default:
-                        break;
-                }
-
+                ActivityOf(_productionIndex)?.Enqueue();
                 break;
             case PlacePage.Queue:
                 if (_queueIndex == 0)
@@ -870,14 +627,7 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     }
 
     // AoWProdScreen.pas:439
-    public void B4CBUpdate(CheckBox sender, int slot)
-    {
-        if (slot <= LastUnitSlot)
-        {
-            UnitProduction? unitProduction = Place.ProductionControl.UnitProductions.GetItemOrNull(slot);
-            sender.CaptureInput = unitProduction is not null;
-        }
-    }
+    public void B4CBUpdate(CheckBox sender, int slot) => ActivityOf(slot)?.UpdateCheckBox(sender);
 
     // AoWProdScreen.pas:445
     public void LoopQueueBoxChange() => Place.ProductionControl.SetLoopQueueTo(LoopQueueCheckBox.Checked);
@@ -1109,20 +859,6 @@ public sealed partial class ProductionScreen(UIContext ui) : UIModule(ui)
     private static readonly string s_produceMerchandiseText = "When producing merchandise the income is increased by 25%.";
     private static readonly string s_productionPlaceRazeFormat = "Destroys the %s instantly by burning it to the ground.";
     private static readonly string s_powerFormat = "%s power";
-
-    private static int SphereImage(MagicSphere sphere)
-    {
-        return sphere switch
-        {
-            MagicSphere.Life => UIGraphics.LifeSphereButton,
-            MagicSphere.Fire => UIGraphics.FireSphereButton,
-            MagicSphere.Earth => UIGraphics.EarthSphereButton,
-            MagicSphere.Air => UIGraphics.AirSphereButton,
-            MagicSphere.Water => UIGraphics.WaterSphereButton,
-            MagicSphere.Death => UIGraphics.DeathSphereButton,
-            MagicSphere.Cosmos or MagicSphere.Secret or MagicSphere.None or _ => -1,
-        };
-    }
 
     /// <summary>What the lower half of the window shows: the place, the six activities, or one entry of the queue.</summary>
     private enum PlacePage

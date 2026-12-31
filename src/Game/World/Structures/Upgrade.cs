@@ -76,7 +76,7 @@ public sealed record Upgrade : ProductionOrder
 
     public override int? CitySequence(City city, int row) => 33 + row;
 
-    public override string RealmActivity(City city) => "2";
+    public override int? RealmActivity(City city) => 2;
 
     private static readonly string s_upgradingText = "Upgrading";
     private static readonly string s_upgradedFormat = "%s upgraded";

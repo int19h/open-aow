@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using Aow.Game.Layout;
 using Aow.Rtl;
@@ -147,86 +148,91 @@ public sealed class UIContext(GameEngine engine)
         return ref CollectionsMarshal.AsSpan(_modules)[index];
     }
 
+    // The module types. The place of a type in the list is its slot, and a new module goes to the end.
+    private static readonly ImmutableArray<Type> s_moduleTypes =
+    [
+        typeof(UIGraphics),
+        typeof(UIFonts),
+        typeof(General),
+        typeof(TargetSelectionDialog),
+        typeof(SetupEvents),
+        typeof(MapEvents),
+        typeof(CombatMapEvents),
+        typeof(TitleWindow),
+        typeof(PopupWindows),
+        typeof(TaskBar),
+        typeof(ScannerWindow),
+        typeof(MapWindow),
+        typeof(InfoWindow),
+        typeof(ConfirmationDialog),
+        typeof(ControlWindow),
+        typeof(UnitBanner),
+        typeof(UnitWindow),
+        typeof(ChatWindow),
+        typeof(MultiWindow),
+        typeof(FileDialogWindow),
+        typeof(PlayerInfoWindow),
+        typeof(ProgressDialog),
+        typeof(SoundDialog),
+        typeof(VideoDialog),
+        typeof(FastBattleWindow),
+        typeof(PyreScreen),
+        typeof(NewTurnDialog),
+        typeof(ArmyEventDialog),
+        typeof(CityJoinDialog),
+        typeof(ItemBanner),
+        typeof(CityRebelDialog),
+        typeof(FactionSelectionWindow),
+        typeof(MessageReceiveDialog),
+        typeof(HeroInfoDialog),
+        typeof(PartyJoinDialog),
+        typeof(ArmyInfoDialog),
+        typeof(WorldMap),
+        typeof(CombatUnitInfo),
+        typeof(CombatScanner),
+        typeof(ScenarioSetup),
+        typeof(CombatChoice),
+        typeof(RelationWindow),
+        typeof(UnitSelectionDialog),
+        typeof(ArenaDialog),
+        typeof(ConstructDialog),
+        typeof(MagicWindow),
+        typeof(WizardsTowerDialog),
+        typeof(PowerDialog),
+        typeof(SpellBook),
+        typeof(LeaderSetupWindow),
+        typeof(CosmagicSurgeryDialog),
+        typeof(HeroUpgradeDialog),
+        typeof(EmailGameSettingsDialog),
+        typeof(CastUnitSpellDialog),
+        typeof(DisjunctionDialog),
+        typeof(HeroJoinDialog),
+        typeof(ResultsWindow),
+        typeof(SynchronizeDialog),
+        typeof(CityScreen),
+        typeof(ProductionScreen),
+        typeof(RealmWindow),
+        typeof(CampaignTransferDialog),
+        typeof(TitleScene),
+        typeof(IntroScene),
+        typeof(SendEmailGameDialog),
+        typeof(EmailSettingsDialog),
+        typeof(Pop3Dialog),
+        typeof(SmtpDialog),
+        typeof(HelpWindow),
+        typeof(CampaignJoinDialog),
+        typeof(ItemsFoundDialog),
+        typeof(GamePlayDialog),
+        typeof(PasswordDialog),
+        typeof(InfoBanner),
+        typeof(MessageDialog),
+        typeof(TutorialWindow),
+        typeof(CampaignSettingsDialog),
+    ];
+
     // The slot index is fixed for each module type. It has no process counter and hashes nothing.
     private static class ModuleSlot<T> where T : DataModule
     {
-        public static int Index { get; } = typeof(T) == typeof(UIGraphics) ? 0
-            : typeof(T) == typeof(UIFonts) ? 1
-            : typeof(T) == typeof(General) ? 2
-            : typeof(T) == typeof(TargetSelectionDialog) ? 3
-            : typeof(T) == typeof(SetupEvents) ? 4
-            : typeof(T) == typeof(MapEvents) ? 5
-            : typeof(T) == typeof(CombatMapEvents) ? 6
-            : typeof(T) == typeof(TitleWindow) ? 7
-            : typeof(T) == typeof(PopupWindows) ? 8
-            : typeof(T) == typeof(TaskBar) ? 9
-            : typeof(T) == typeof(ScannerWindow) ? 10
-            : typeof(T) == typeof(MapWindow) ? 11
-            : typeof(T) == typeof(InfoWindow) ? 12
-            : typeof(T) == typeof(ConfirmationDialog) ? 13
-            : typeof(T) == typeof(ControlWindow) ? 14
-            : typeof(T) == typeof(UnitBanner) ? 15
-            : typeof(T) == typeof(UnitWindow) ? 16
-            : typeof(T) == typeof(ChatWindow) ? 17
-            : typeof(T) == typeof(MultiWindow) ? 18
-            : typeof(T) == typeof(FileDialogWindow) ? 19
-            : typeof(T) == typeof(PlayerInfoWindow) ? 20
-            : typeof(T) == typeof(ProgressDialog) ? 21
-            : typeof(T) == typeof(SoundDialog) ? 22
-            : typeof(T) == typeof(VideoDialog) ? 23
-            : typeof(T) == typeof(FastBattleWindow) ? 24
-            : typeof(T) == typeof(PyreScreen) ? 25
-            : typeof(T) == typeof(NewTurnDialog) ? 26
-            : typeof(T) == typeof(ArmyEventDialog) ? 27
-            : typeof(T) == typeof(CityJoinDialog) ? 28
-            : typeof(T) == typeof(ItemBanner) ? 29
-            : typeof(T) == typeof(CityRebelDialog) ? 30
-            : typeof(T) == typeof(FactionSelectionWindow) ? 31
-            : typeof(T) == typeof(MessageReceiveDialog) ? 32
-            : typeof(T) == typeof(HeroInfoDialog) ? 33
-            : typeof(T) == typeof(PartyJoinDialog) ? 34
-            : typeof(T) == typeof(ArmyInfoDialog) ? 35
-            : typeof(T) == typeof(WorldMap) ? 36
-            : typeof(T) == typeof(CombatUnitInfo) ? 37
-            : typeof(T) == typeof(CombatScanner) ? 38
-            : typeof(T) == typeof(ScenarioSetup) ? 39
-            : typeof(T) == typeof(CombatChoice) ? 40
-            : typeof(T) == typeof(RelationWindow) ? 41
-            : typeof(T) == typeof(UnitSelectionDialog) ? 42
-            : typeof(T) == typeof(ArenaDialog) ? 43
-            : typeof(T) == typeof(ConstructDialog) ? 44
-            : typeof(T) == typeof(MagicWindow) ? 45
-            : typeof(T) == typeof(WizardsTowerDialog) ? 46
-            : typeof(T) == typeof(PowerDialog) ? 47
-            : typeof(T) == typeof(SpellBook) ? 48
-            : typeof(T) == typeof(LeaderSetupWindow) ? 49
-            : typeof(T) == typeof(CosmagicSurgeryDialog) ? 50
-            : typeof(T) == typeof(HeroUpgradeDialog) ? 51
-            : typeof(T) == typeof(EmailGameSettingsDialog) ? 52
-            : typeof(T) == typeof(CastUnitSpellDialog) ? 53
-            : typeof(T) == typeof(DisjunctionDialog) ? 54
-            : typeof(T) == typeof(HeroJoinDialog) ? 55
-            : typeof(T) == typeof(ResultsWindow) ? 56
-            : typeof(T) == typeof(SynchronizeDialog) ? 57
-            : typeof(T) == typeof(CityScreen) ? 58
-            : typeof(T) == typeof(ProductionScreen) ? 59
-            : typeof(T) == typeof(RealmWindow) ? 60
-            : typeof(T) == typeof(CampaignTransferDialog) ? 61
-            : typeof(T) == typeof(TitleScene) ? 62
-            : typeof(T) == typeof(IntroScene) ? 63
-            : typeof(T) == typeof(SendEmailGameDialog) ? 64
-            : typeof(T) == typeof(EmailSettingsDialog) ? 65
-            : typeof(T) == typeof(Pop3Dialog) ? 66
-            : typeof(T) == typeof(SmtpDialog) ? 67
-            : typeof(T) == typeof(HelpWindow) ? 68
-            : typeof(T) == typeof(CampaignJoinDialog) ? 69
-            : typeof(T) == typeof(ItemsFoundDialog) ? 70
-            : typeof(T) == typeof(GamePlayDialog) ? 71
-            : typeof(T) == typeof(PasswordDialog) ? 72
-            : typeof(T) == typeof(InfoBanner) ? 73
-            : typeof(T) == typeof(MessageDialog) ? 74
-            : typeof(T) == typeof(TutorialWindow) ? 75
-            : typeof(T) == typeof(CampaignSettingsDialog) ? 76
-            : -1;
+        public static int Index { get; } = s_moduleTypes.IndexOf(typeof(T));
     }
 }

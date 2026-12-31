@@ -231,6 +231,11 @@ public sealed class MappingTableTests
             Assert.Equal(CatalogMaps.Races.NameOf(raceRows[index].Slot), races[index].StableKey.Name);
         }
 
+        // The relation window of the original asks for these ranges of numbers, and the port asks the race.
+        Assert.Equal(["neutral: 0, 1, 2, 3", "good: 4, 5, 6, 7", "evil: 8, 9, 10, 11"], raceRows
+            .GroupBy(static row => row.Resource.Alignment is var alignment && alignment.IsGood ? "good" : alignment.IsEvil ? "evil" : alignment == Alignment.Unaligned ? "none" : "neutral")
+            .Select(static side => $"{side.Key}: {string.Join(", ", values: side.Select(static row => row.Slot))}"));
+
         List<(UnitResource Resource, int Slot)> unitRows = NonNullRows(pack.UnitResources.Count,
             get: index => pack.UnitResources[index]);
         UnitResource[] units = [.. unitRows.Select(row => row.Resource)];

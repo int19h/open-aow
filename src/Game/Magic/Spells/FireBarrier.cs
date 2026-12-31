@@ -49,7 +49,7 @@ public class FireBarrier : GlobalTargetSpell
     // GlobalTargetSpells.pas:900
     public override bool ValidTargetSelectionMapField(MapField field)
     {
-        bool result = base.ValidTargetSelectionMapField(field) && field.TerrainNumber is not ((sbyte)TerrainType.Water or (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundWater or (sbyte)TerrainType.UndergroundIce) && field.FindNoneTransparentHexSprite(typeof(Structure)) is null;
+        bool result = base.ValidTargetSelectionMapField(field) && !field.HasWaterOrIce && field.FindNoneTransparentHexSprite(typeof(Structure)) is null;
         if (result)
         {
             ArmyHexSprite? armyHexSprite = field.FindArmyHexSprite();
@@ -63,7 +63,7 @@ public class FireBarrier : GlobalTargetSpell
     }
 
     // GlobalTargetSpells.pas:892
-    public override bool ValidTargetMapField(MapField field) => base.ValidTargetMapField(field) && field.TerrainNumber is not ((sbyte)TerrainType.Water or (sbyte)TerrainType.Ice or (sbyte)TerrainType.UndergroundWater or (sbyte)TerrainType.UndergroundIce) && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.FindArmyHexSprite() is null;
+    public override bool ValidTargetMapField(MapField field) => base.ValidTargetMapField(field) && !field.HasWaterOrIce && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.FindArmyHexSprite() is null;
 
     private static readonly string s_fireBarrierText = "Fire Barrier";
 }

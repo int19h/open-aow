@@ -33,10 +33,6 @@ namespace Aow.Game.Session;
 // emerge day, highest hero level, settings/description
 public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<PlayerCollection>, IEngineAttachment, ITurnCycle, IMapValidation, IPlayerListObserver
 {
-    private const double Cpu4IncomeMultiplier = 2.5;
-    private const int Cpu4IncomeBonus = 50;
-    private const int Cpu5IncomeMultiplier = 3;
-    private const int Cpu5IncomeBonus = 100;
     private const int OneHeroStrengthLimit = 10;
     private const int TwoHeroesStrengthLimit = 40;
     private const int ThreeHeroesStrengthLimit = 80;
@@ -1134,31 +1130,8 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             Income += income;
         }
 
-        if (PlayerType == PlayerType.Cpu2)
-        {
-            Income = Round((double)Income * 1);
-        }
-        else
-        {
-            if (PlayerType == PlayerType.Cpu3)
-            {
-                Income = Round((double)Income * 2);
-            }
-            else
-            {
-                if (PlayerType == PlayerType.Cpu4)
-                {
-                    Income = Round(Income * Cpu4IncomeMultiplier) + Cpu4IncomeBonus;
-                }
-                else
-                {
-                    if (PlayerType == PlayerType.Cpu5)
-                    {
-                        Income = Round(Income * Cpu5IncomeMultiplier) + Cpu5IncomeBonus;
-                    }
-                }
-            }
-        }
+        PlayerTypeRules rules = PlayerType.Rules;
+        Income = Round(Income * rules.IncomeFactor) + rules.IncomeBonus;
 
         if (_updateCount == 0)
         {
@@ -1971,7 +1944,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
     public bool ValidAttackRelation(PlayerId? player, int independentRelation)
     {
         Assert(PlayerIndex != PlayerId.Independent, message: "", file: "Player.PAS", line: 1390);
-        if (PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 || UsesCpuAttackTable())
+        if (PlayerType.Rules.IsComputerPlayer || UsesCpuAttackTable())
         {
             return _aiValidAttackPlayers!.ItemOrDefault(PlayerIdExtensions.ToOriginal(player), defaultValue: false);
         }

@@ -105,7 +105,7 @@ public sealed record Migrate(int Race) : ProductionOrder
 
     public override int? CitySequence(City city, int row) => 39 + row;
 
-    public override string RealmActivity(City city) => "4";
+    public override int? RealmActivity(City city) => 4;
 
     private static readonly string s_cityMigratedToFormat = "%0:s migrated to %1:s";
 
