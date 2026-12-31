@@ -46,6 +46,59 @@ internal sealed class Indeo3Decoder
     private const uint FrameHeaderSignature = 0x4652_4D48;
     private const int PictureHeaderLength = 48;
 
+    // The fields of the picture header before the height: version, flags, length, table offset, a reserved
+    // byte and a checksum. The length among them tells whether the rest is there.
+    private const int FieldsBeforeSizeLength = 12;
+
+    // The descriptions of the format know no other version.
+    private const int BitstreamVersion = 32;
+
+    // The length of the data of a frame that holds no picture. It ends before the plane offsets.
+    private const int EmptyPictureLength = 16;
+
+    // No plane starts in this many bytes at the end of the data, as FFmpeg checks it.
+    private const int PlaneEndMargin = 16;
+
+    // The sizes of a picture that the format allows.
+    private const int MinimumPictureSize = 16;
+    private const int MaximumPictureWidth = 640;
+    private const int MaximumPictureHeight = 480;
+
+    // Cells are measured in blocks of this many pixels in width and in height.
+    private const int BlockSize = 4;
+    private const int BlockMask = BlockSize - 1;
+
+    // A block is coded in this many lines. In a tall block each one stands for two lines of pixels.
+    private const int CodedLinesPerBlock = 4;
+
+    // A cell names its vector with one byte.
+    private const int MaximumMotionVectorCount = 256;
+
+    // A vector is a signed byte for y and one for x.
+    private const int MotionVectorLength = 2;
+
+    // A code byte below this one stands for deltas. The bytes above it are the values of BlockCode,
+    // and the byte itself has no meaning.
+    private const int FirstBlockCode = 248;
+
+    // The code of a repeat and the line it goes up to have this sum, so 0xFF goes up to line 2.
+    private const int RepeatCodeAndLineSum = 257;
+
+    // The byte behind BlockCode.Run: a count of blocks in five bits and one flag. The two bits above stay zero.
+    private const int RunCountMask = 0b0001_1111;
+    private const int RunSkipFlag = 0b0010_0000;
+    private const int RunLimit = 64;
+
+    /// <summary>A decoded value has seven bits, so there are this many.</summary>
+    internal const int PixelValueCount = 128;
+
+    /// <summary>One color stands for a square of pixels. The shift turns a pixel position into the
+    /// position of its color.</summary>
+    internal const int ColorShift = 2;
+
+    /// <summary>The width and the height in pixels of the square that one color stands for.</summary>
+    internal const int ColorSquareSize = 1 << ColorShift;
+
     // One frame decodes into the picture the other one is predicted from, as its header says.
     private int _current;
 
@@ -55,7 +108,8 @@ internal sealed class Indeo3Decoder
 
     public Indeo3Decoder(int width, int height)
     {
-        if (width is < 16 or > 640 || height is < 16 or > 480 || (width & 0b0011) != 0 || (height & 0b0011) != 0)
+        if (width is < MinimumPictureSize or > MaximumPictureWidth || height is < MinimumPictureSize or > MaximumPictureHeight
+            || (width & BlockMask) != 0 || (height & BlockMask) != 0)
         {
             throw Damaged($"a picture of {width} by {height}");
         }
@@ -63,8 +117,8 @@ internal sealed class Indeo3Decoder
         Width = width;
         Height = height;
         _luma = new(width, height, stripWidth: 40);
-        int colorWidth = ((width / 4) + 3) & ~0b0011;
-        int colorHeight = ((height / 4) + 3) & ~0b0011;
+        int colorWidth = ((width / ColorSquareSize) + BlockMask) & ~BlockMask;
+        int colorHeight = ((height / ColorSquareSize) + BlockMask) & ~BlockMask;
         _blue = new(colorWidth, colorHeight, stripWidth: 10);
         _red = new(colorWidth, colorHeight, stripWidth: 10);
     }
@@ -86,7 +140,7 @@ internal sealed class Indeo3Decoder
     /// <returns>False when the frame holds no picture, so the last one stays.</returns>
     public bool Decode(ReadOnlySpan<byte> frame)
     {
-        if (frame.Length < FileHeaderLength + 12)
+        if (frame.Length < FileHeaderLength + FieldsBeforeSizeLength)
         {
             throw Damaged("a frame without a header");
         }
@@ -102,21 +156,20 @@ internal sealed class Indeo3Decoder
 
         ReadOnlySpan<byte> picture = frame[FileHeaderLength..];
         int version = BinaryPrimitives.ReadUInt16LittleEndian(picture);
-        if (version != 32)
+        if (version != BitstreamVersion)
         {
             throw Damaged($"codec version {version}");
         }
 
         int flags = BinaryPrimitives.ReadUInt16LittleEndian(picture[2..]);
         long dataLength = (BinaryPrimitives.ReadUInt32LittleEndian(picture[4..]) + 7L) / 8;
-        if (dataLength == 16)
+        if (dataLength == EmptyPictureLength)
         {
             return false;
         }
 
         dataLength = Math.Min(dataLength, picture.Length);
-        // The planes keep 16 bytes from both ends of their part, as FFmpeg checks it.
-        if (dataLength < PictureHeaderLength + 16)
+        if (dataLength < PictureHeaderLength + PlaneEndMargin)
         {
             throw Damaged("a frame without a picture");
         }
@@ -124,6 +177,9 @@ internal sealed class Indeo3Decoder
         picture = picture[..(int)dataLength];
         const int eightBitPixels = 1 << 1;
         const int halfPixelMotion = 0b0011 << 4;
+
+        // The bit that names the picture this frame decodes into.
+        const int bufferShift = 9;
         if ((flags & (eightBitPixels | halfPixelMotion)) != 0)
         {
             throw Damaged($"picture flags {flags:X4}");
@@ -142,7 +198,7 @@ internal sealed class Indeo3Decoder
         ReadOnlySpan<byte> alternateTables = picture[32..PictureHeaderLength];
         int tableOffset = picture[8];
 
-        _current = (flags >> 9) & 1;
+        _current = (flags >> bufferShift) & 1;
         DecodePlane(_luma, data: PlaneData(picture, start: luma, red, blue), tableOffset, alternateTables);
         DecodePlane(_blue, data: PlaneData(picture, start: blue, luma, red), tableOffset, alternateTables);
         DecodePlane(_red, data: PlaneData(picture, start: red, luma, blue), tableOffset, alternateTables);
@@ -154,7 +210,7 @@ internal sealed class Indeo3Decoder
     // The planes have no fixed order. A plane ends where the next one starts.
     private static ReadOnlySpan<byte> PlaneData(ReadOnlySpan<byte> picture, uint start, uint other1, uint other2)
     {
-        if (start < PictureHeaderLength || start >= picture.Length - 16)
+        if (start < PictureHeaderLength || start >= picture.Length - PlaneEndMargin)
         {
             throw Damaged($"a plane at byte {start}");
         }
@@ -182,14 +238,14 @@ internal sealed class Indeo3Decoder
 
         uint vectorCount = BinaryPrimitives.ReadUInt32LittleEndian(data);
         data = data[4..];
-        if (vectorCount > 256 || vectorCount * 2 > data.Length)
+        if (vectorCount > MaximumMotionVectorCount || vectorCount * MotionVectorLength > data.Length)
         {
             throw Damaged($"{vectorCount} motion vectors");
         }
 
-        int vectorLength = (int)vectorCount * 2;
+        int vectorLength = (int)vectorCount * MotionVectorLength;
         CellReader reader = new(data[..vectorLength], data: data[vectorLength..], alternateTables, tableOffset);
-        Cell whole = new(X: 0, Y: 0, plane.Width / 4, plane.Height / 4, IsInDeltaTree: false, Motion: null);
+        Cell whole = new(X: 0, Y: 0, plane.Width / BlockSize, plane.Height / BlockSize, IsInDeltaTree: false, Motion: null);
         ReadTree(plane, ref reader, cell: whole, depth: MaximumDepth);
     }
 
@@ -263,15 +319,16 @@ internal sealed class Indeo3Decoder
         }
     }
 
+    // Half of the length, rounded to an even count of blocks. Two blocks split into one and one.
     private static int SplitLength(int length) => length > 2 ? (length + 2) / 4 * 2 : 1;
 
     // The start of the pixels a cell with motion is predicted from, in the other picture.
     private static int MotionSource(Plane plane, in Cell cell, MotionVector motion)
     {
-        int x = (cell.X * 4) + motion.X;
-        int y = (cell.Y * 4) + motion.Y;
+        int x = (cell.X * BlockSize) + motion.X;
+        int y = (cell.Y * BlockSize) + motion.Y;
         // The line above the picture is part of the buffer, so a vector can reach it.
-        return y < -1 || x < 0 || y + (cell.Height * 4) > plane.Height || x + (cell.Width * 4) > plane.Width
+        return y < -1 || x < 0 || y + (cell.Height * BlockSize) > plane.Height || x + (cell.Width * BlockSize) > plane.Width
             ? throw Damaged("motion from outside the picture")
             : plane.Offset(x, y);
     }
@@ -285,11 +342,11 @@ internal sealed class Indeo3Decoder
 
         byte[] target = plane.Pixels(_current);
         byte[] source = plane.Pixels(_current ^ 1);
-        int targetOffset = plane.Offset(cell.X * 4, cell.Y * 4);
+        int targetOffset = plane.Offset(cell.X * BlockSize, cell.Y * BlockSize);
         int sourceOffset = MotionSource(plane, cell, motion);
-        for (int row = 0; row < cell.Height * 4; row++)
+        for (int row = 0; row < cell.Height * BlockSize; row++)
         {
-            source.AsSpan(sourceOffset, length: cell.Width * 4).CopyTo(target.AsSpan(targetOffset));
+            source.AsSpan(sourceOffset, length: cell.Width * BlockSize).CopyTo(target.AsSpan(targetOffset));
             targetOffset += plane.Pitch;
             sourceOffset += plane.Pitch;
         }
@@ -300,10 +357,10 @@ internal sealed class Indeo3Decoder
         int descriptor = reader.ReadByte();
         int mode = descriptor >> 4;
         int table = descriptor & 0xF;
-        bool isPredictedInPlace = mode >= 10 && cell.Motion is not null;
+        bool isPredictedInPlace = mode >= CellMode.Doubled && cell.Motion is not null;
 
         byte[] target = plane.Pixels(_current);
-        int targetOffset = plane.Offset(cell.X * 4, cell.Y * 4);
+        int targetOffset = plane.Offset(cell.X * BlockSize, cell.Y * BlockSize);
         byte[] reference = target;
         int referenceOffset = targetOffset - plane.Pitch;
         if (isPredictedInPlace)
@@ -317,7 +374,7 @@ internal sealed class Indeo3Decoder
         }
 
         int oddTable, evenTable;
-        if (mode is 1 or 4)
+        if (mode is CellMode.SingleAlternate or CellMode.TallAlternate)
         {
             int pair = reader.AlternateTables[table];
             oddTable = (pair >> 4) + reader.TableOffset;
@@ -334,10 +391,10 @@ internal sealed class Indeo3Decoder
             throw Damaged($"delta tables {oddTable} and {evenTable}");
         }
 
-        if (table >= 8 && !isPredictedInPlace)
+        if (table >= Indeo3Tables.FirstRequantizedTable && !isPredictedInPlace)
         {
             ReadOnlySpan<byte> requantized = Indeo3Tables.Requantized(table);
-            foreach (ref byte pixel in reference.AsSpan(referenceOffset, length: cell.Width * 4))
+            foreach (ref byte pixel in reference.AsSpan(referenceOffset, length: cell.Width * BlockSize))
             {
                 pixel = requantized[pixel];
             }
@@ -345,11 +402,11 @@ internal sealed class Indeo3Decoder
 
         BlockShape? shape = (mode, cell.Motion) switch
         {
-            (0 or 1, _) => BlockShape.Single,
-            (3 or 4, null) => BlockShape.TallLines,
-            (10, null) => BlockShape.Doubled,
-            (10, not null) => BlockShape.DoubledInPlace,
-            (11, not null) => BlockShape.TallInPlace,
+            (CellMode.Single or CellMode.SingleAlternate, _) => BlockShape.Single,
+            (CellMode.Tall or CellMode.TallAlternate, null) => BlockShape.TallLines,
+            (CellMode.Doubled, null) => BlockShape.Doubled,
+            (CellMode.Doubled, not null) => BlockShape.DoubledInPlace,
+            (CellMode.TallInPlace, not null) => BlockShape.TallInPlace,
             _ => null
         };
         BlockPainter painter = new(target, reference, plane.Pitch, isTopOfPicture: cell.Y == 0, keepsSkipped: cell.Motion is null,
@@ -376,23 +433,23 @@ internal sealed class Indeo3Decoder
         {
             for (int x = 0; x < cell.Width; x += columns)
             {
-                int offset = (y * 4 * painter.Pitch) + (x * 4);
+                int offset = (y * BlockSize * painter.Pitch) + (x * BlockSize);
                 int target = targetOffset + offset;
                 int reference = referenceOffset + offset;
                 bool isTop = y == 0;
                 if (repeatedBlocks > 0)
                 {
                     repeatedBlocks--;
-                    painter.Repeat(target, referenceOffset: reference, lineCount: 4, isTop, isSkipping);
+                    painter.Repeat(target, referenceOffset: reference, lineCount: CodedLinesPerBlock, isTop, isSkipping);
                     continue;
                 }
 
-                for (int line = 0; line < 4;)
+                for (int line = 0; line < CodedLinesPerBlock;)
                 {
                     Indeo3Tables.DeltaTable deltas = (line & 1) == 0 ? evenDeltas : oddDeltas;
                     int code = reader.ReadByte();
                     int lineCount = 1;
-                    if (code < 248)
+                    if (code < FirstBlockCode)
                     {
                         int left, right;
                         if (code < deltas.PairCount)
@@ -407,7 +464,7 @@ internal sealed class Indeo3Decoder
                         else
                         {
                             (left, right) = int.DivRem(code - deltas.PairCount, deltas.QuadBase);
-                            if (((line & 1) == 0 ? evenTable : oddTable) >= 16)
+                            if (((line & 1) == 0 ? evenTable : oddTable) >= Indeo3Tables.FirstSwappedTable)
                             {
                                 (left, right) = (right, left);
                             }
@@ -420,39 +477,34 @@ internal sealed class Indeo3Decoder
                         bool isWholeBlock = false;
                         switch (code)
                         {
-                            case 0xF9:
-                                // Skip this block and the next one.
+                            case BlockCode.SkipTwo:
                                 isSkipping = true;
                                 repeatedBlocks = 1;
                                 isWholeBlock = true;
                                 break;
-                            case 0xFA:
-                                // Skip this block.
+                            case BlockCode.Skip:
                                 isWholeBlock = true;
                                 break;
-                            case 0xFB:
-                                // Repeat or skip a count of blocks, this one included.
+                            case BlockCode.Run:
                                 int run = reader.ReadByte();
-                                repeatedBlocks = (run & 0b0001_1111) - 1;
-                                if (run >= 64 || repeatedBlocks < 0)
+                                repeatedBlocks = (run & RunCountMask) - 1;
+                                if (run >= RunLimit || repeatedBlocks < 0)
                                 {
                                     throw Damaged($"block count {run}");
                                 }
 
-                                isSkipping = (run & 0b0010_0000) != 0;
-                                lineCount = 4 - line;
+                                isSkipping = (run & RunSkipFlag) != 0;
+                                lineCount = CodedLinesPerBlock - line;
                                 painter.Repeat(target, referenceOffset: reference, lineCount, isTop: isTop && line == 0, isSkipping);
                                 break;
-                            case 0xFC:
-                                // Repeat the rest of this block and the next one.
+                            case BlockCode.RepeatTwo:
                                 isSkipping = false;
                                 repeatedBlocks = 1;
-                                lineCount = 4 - line;
+                                lineCount = CodedLinesPerBlock - line;
                                 painter.Repeat(target, referenceOffset: reference, lineCount, isTop: isTop && line == 0, isSkipping: false);
                                 break;
-                            case 0xFD or 0xFE or 0xFF:
-                                // Repeat up to line 4, 3 or 2.
-                                lineCount = 257 - code - line;
+                            case BlockCode.RepeatToLine4 or BlockCode.RepeatToLine3 or BlockCode.RepeatToLine2:
+                                lineCount = RepeatCodeAndLineSum - code - line;
                                 if (lineCount <= 0)
                                 {
                                     throw Damaged("a repeat that ends before it starts");
@@ -471,7 +523,7 @@ internal sealed class Indeo3Decoder
                                 throw Damaged("a skip inside a block");
                             }
 
-                            lineCount = 4;
+                            lineCount = CodedLinesPerBlock;
                             painter.SkipBlock(target, referenceOffset: reference, isTop);
                         }
                     }
@@ -482,6 +534,41 @@ internal sealed class Indeo3Decoder
                 }
             }
         }
+    }
+
+    // How a cell is coded, the upper half of its first byte. The alternate modes take their two delta tables
+    // from the pairs in the picture header. Any other mode is damage.
+    private static class CellMode
+    {
+        public const int Single = 0;
+        public const int SingleAlternate = 1;
+        public const int Tall = 3;
+        public const int TallAlternate = 4;
+
+        // From this mode on, a cell with motion is copied first and its deltas are added to the copy.
+        public const int Doubled = 10;
+        public const int TallInPlace = 11;
+    }
+
+    // The code bytes that skip or repeat in place of adding deltas. A repeated line takes its reference as it is.
+    private static class BlockCode
+    {
+        // Skip this block and the next one.
+        public const int SkipTwo = 0xF9;
+
+        // Skip this block.
+        public const int Skip = 0xFA;
+
+        // Repeat or skip a count of blocks, this one included. The next byte holds the count.
+        public const int Run = 0xFB;
+
+        // Repeat the rest of this block and the next one.
+        public const int RepeatTwo = 0xFC;
+
+        // Repeat up to a line of this block, that line included.
+        public const int RepeatToLine4 = 0xFD;
+        public const int RepeatToLine3 = 0xFE;
+        public const int RepeatToLine2 = 0xFF;
     }
 
     // How the four lines of a block cover its pixels.
@@ -542,13 +629,13 @@ internal sealed class Indeo3Decoder
 
                 case BlockShape.Doubled:
                     AddDoubled(targetOffset, referenceOffset, delta: deltas.DoubledPairs[left], isTop);
-                    AddDoubled(targetOffset + 4, referenceOffset: referenceOffset + 4, delta: deltas.DoubledPairs[right], isTop);
+                    AddDoubled(targetOffset + BlockSize, referenceOffset: referenceOffset + BlockSize, delta: deltas.DoubledPairs[right], isTop);
                     break;
                 case BlockShape.DoubledInPlace:
                     for (int row = 0; row < 2; row++)
                     {
                         Write(targetOffset, pixels: Add(Read(_target, offset: targetOffset), delta: deltas.DoubledPairs[left]));
-                        Write(targetOffset + 4, pixels: Add(Read(_target, offset: targetOffset + 4), delta: deltas.DoubledPairs[right]));
+                        Write(targetOffset + BlockSize, pixels: Add(Read(_target, offset: targetOffset + BlockSize), delta: deltas.DoubledPairs[right]));
                         targetOffset += Pitch;
                     }
 
@@ -575,7 +662,7 @@ internal sealed class Indeo3Decoder
         {
             if (!keepsSkipped)
             {
-                Fill(targetOffset, referenceOffset, lineCount: 4, isTop);
+                Fill(targetOffset, referenceOffset, lineCount: CodedLinesPerBlock, isTop);
             }
         }
 
@@ -589,7 +676,7 @@ internal sealed class Indeo3Decoder
             if (shape == BlockShape.Doubled)
             {
                 FillDoubled(targetOffset, referenceOffset, lineCount, isTop);
-                FillDoubled(targetOffset + 4, referenceOffset: referenceOffset + 4, lineCount, isTop);
+                FillDoubled(targetOffset + BlockSize, referenceOffset: referenceOffset + BlockSize, lineCount, isTop);
                 return;
             }
 
@@ -651,6 +738,9 @@ internal sealed class Indeo3Decoder
     // without motion start from.
     private sealed class Plane
     {
+        // The line above the picture has the middle of the values, which is gray and no color.
+        private const byte LineAboveValue = PixelValueCount / 2;
+
         private readonly byte[][] _pixels;
 
         public Plane(int width, int height, int stripWidth)
@@ -680,7 +770,7 @@ internal sealed class Indeo3Decoder
         private byte[] Create()
         {
             byte[] pixels = new byte[Pitch * (Height + 1)];
-            pixels.AsSpan(0, length: Pitch).Fill(64);
+            pixels.AsSpan(0, length: Pitch).Fill(LineAboveValue);
             return pixels;
         }
     }
@@ -732,10 +822,10 @@ internal sealed class Indeo3Decoder
 
         public MotionVector ReadMotion()
         {
-            int index = ReadByte() * 2;
+            int index = ReadByte() * MotionVectorLength;
             return index < _vectors.Length
                 ? new(X: unchecked((sbyte)_vectors[index + 1]), Y: unchecked((sbyte)_vectors[index]))
-                : throw Damaged($"motion vector {index / 2}");
+                : throw Damaged($"motion vector {index / MotionVectorLength}");
         }
     }
 }
