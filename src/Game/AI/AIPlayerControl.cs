@@ -17,14 +17,14 @@ namespace Aow.Game.AI;
 public sealed partial class AIPlayerControl : EngineObject, IMapRelease
 {
     private const int EarlyDefenseStrengthDays = 10;
-    private const int SkirmishStartDay = 5;
+    private const int SkirmishStartDayLimit = 5;
     private const int SkirmishGroupsPerExistingGroup = 6;
     private const int SkirmishGroupLimit = 4;
     private const int SkirmishExtraGroupDayMask = 0b0001_0000;
     private const int SkirmishFallbackGroupCount = 2;
     private const int SkirmishPriorityFactor = -10;
     private const int IdealPeaceWarDayLimit = 30;
-    private const int AllianceProposalStartDay = 10;
+    private const int AllianceProposalStartDayLimit = 10;
     private const int AllianceProposalCooldownDays = 8;
 
     // AI.pas:84
@@ -218,7 +218,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
 
         int wantedCount;
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (strategicMap.Day > SkirmishStartDay)
+        if (strategicMap.Day > SkirmishStartDayLimit)
         {
             wantedCount = Player.AIGroups.Count / SkirmishGroupsPerExistingGroup;
             if (wantedCount > SkirmishGroupLimit)
@@ -590,7 +590,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         if (CanOfferPeace(player) && Player.DiplomaticRelations.GetDiplomaticRelation(player) == DiplomaticRelation.Peace)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            result = strategicMap.Day > AllianceProposalStartDay;
+            result = strategicMap.Day > AllianceProposalStartDayLimit;
             int lastModifiedOnDay = Player.DiplomaticRelations.GetHistory(player).LastModifiedOnDay;
             if (strategicMap.Day - lastModifiedOnDay < AllianceProposalCooldownDays)
             {

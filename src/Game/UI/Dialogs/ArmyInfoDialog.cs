@@ -57,7 +57,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
             }
 
             info = default;
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
             _ = Event.ArmyView.Units[index].Show(x - 33, y - 35, lockedSurface, info);
             if (!Event.SelectedUnits.Contains(Event.ArmyView.Units[index]))

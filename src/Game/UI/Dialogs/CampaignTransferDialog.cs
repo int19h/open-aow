@@ -438,7 +438,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
             CheckBox checkBox = sender;
             Rect slotRectangle = new(AvailableUnitPanel.AbsoluteLeft + checkBox.WinLeft + 1, AvailableUnitPanel.AbsoluteTop + checkBox.WinTop + 2, AvailableUnitPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, AvailableUnitPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
             ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotPicture).Show(slotRectangle.Left + 1, slotRectangle.Top, lockedSurface);
-            info.Direction = 3;
+            info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.Rank;
             info.Animation = UnitAnimation.StandStill;
             info.Frame = 0;
@@ -472,7 +472,7 @@ public sealed partial class CampaignTransferDialog(UIContext ui) : UIModule(ui)
                 CheckBox checkBox = sender;
                 Rect slotRectangle = new(TransferUnitPanel.AbsoluteLeft + checkBox.WinLeft + 1, TransferUnitPanel.AbsoluteTop + checkBox.WinTop + 2, TransferUnitPanel.AbsoluteLeft + checkBox.WinLeft + checkBox.WinWidth - 2, TransferUnitPanel.AbsoluteTop + checkBox.WinTop + checkBox.WinHeight - 2);
                 ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotPicture).Show(slotRectangle.Left + 1, slotRectangle.Top, lockedSurface);
-                info.Direction = 3;
+                info.Direction = UnitHexSprite.DefaultDirection;
                 info.Overlays = UnitOverlayModes.Rank;
                 info.Animation = UnitAnimation.StandStill;
                 info.Frame = 0;

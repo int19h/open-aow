@@ -73,7 +73,7 @@ public sealed partial class EmailGameSettingsDialog(UIContext ui) : UIModule(ui)
                 }
 
                 _setupControl.Settings.EmailGameName = EmailGameNameEdit.Text;
-                GameHost.DeferredSetupAction = 1;
+                GameHost.DeferredSetupAction = DeferredSetupAction.PlayerSetupDone;
                 Window.Visible = false;
             }
         }

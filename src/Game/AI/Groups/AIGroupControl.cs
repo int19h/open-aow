@@ -22,6 +22,7 @@ public class AIGroupControl : EngineObject
     internal const int TargetSelectionProcessCost = 100;
     internal const int TargetValidationProcessCost = 20;
     internal const int GroupProcessCost = 500;
+    protected const int TargetPriorityFactor = 100;
     protected const int MovePointTargetPenaltyFactor = 5;
     internal const int ProcessTimeBudget = 5;
 

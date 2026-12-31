@@ -16,7 +16,7 @@ public sealed partial class CombatMapEvents
         _ = AudioHost.SongPlayer.Pause(false);
         if (UI.Engine.Demo)
         {
-            _ = AudioPlayback.PlaySong("Songs\\Combat\\Defend.IT", fadeOut: 2, fadeIn: 0, loop: true);
+            _ = AudioPlayback.PlaySong("Songs\\Combat\\Defend.IT", fadeOut: SongPlayer.PlayFadeOut, fadeIn: 0, loop: true);
         }
         else
         {
@@ -24,13 +24,13 @@ public sealed partial class CombatMapEvents
             switch (SoundRandom.Pick(CombatSongCount))
             {
                 case 0:
-                    _ = AudioPlayback.PlaySong("Songs\\Combat\\Defend.IT", fadeOut: 2, fadeIn: 0, loop: true);
+                    _ = AudioPlayback.PlaySong("Songs\\Combat\\Defend.IT", fadeOut: SongPlayer.PlayFadeOut, fadeIn: 0, loop: true);
                     break;
                 case 1:
-                    _ = AudioPlayback.PlaySong("Songs\\Combat\\Outnum.IT", fadeOut: 2, fadeIn: 0, loop: true);
+                    _ = AudioPlayback.PlaySong("Songs\\Combat\\Outnum.IT", fadeOut: SongPlayer.PlayFadeOut, fadeIn: 0, loop: true);
                     break;
                 case 2:
-                    _ = AudioPlayback.PlaySong("Songs\\Combat\\Races.IT", fadeOut: 2, fadeIn: 0, loop: true);
+                    _ = AudioPlayback.PlaySong("Songs\\Combat\\Races.IT", fadeOut: SongPlayer.PlayFadeOut, fadeIn: 0, loop: true);
                     break;
                 default:
                     break;

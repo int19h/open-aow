@@ -24,9 +24,6 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
     /// <summary>The income-kind picture of power. A node and a sphere production use it.</summary>
     private const int PowerIncomePicture = 33;
 
-    /// <summary>The charge label is this many percent of a full altar. AoWInfoWin.pas:406.</summary>
-    private const int AltarChargePercent = 100;
-
     // InitializeComponent sets every layout member before the module runs.
     public Window MainWindow { get; private set; } = null!;
     public Label TitleLabel { get; private set; } = null!;
@@ -426,7 +423,7 @@ public sealed partial class InfoWindow(UIContext ui) : UIModule(ui)
         dialog.AltarChargeBar.Max = rechargeDays;
         dialog.AltarChargeBar.Position = structure.RechargeDays;
         int structureRechargeDays = structure.RechargeDaysMax;
-        dialog.ChargePercentLabel.Text = $"{Round((double)(structure.RechargeDays * AltarChargePercent) / structureRechargeDays).ToString(CultureInfo.InvariantCulture)}%";
+        dialog.ChargePercentLabel.Text = $"{Round((double)(structure.RechargeDays * Percent.Whole) / structureRechargeDays).ToString(CultureInfo.InvariantCulture)}%";
         int rechargeDays2 = structure.RechargeDaysMax;
         dialog.DayLabel.Text = (rechargeDays2 - structure.RechargeDays).ToString(CultureInfo.InvariantCulture);
         int targetMana = structure.TargetMana();

@@ -516,7 +516,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     public void GeneralCreate()
     {
         UnitShowInfo unitShowInfo = UnitShowInfo;
-        unitShowInfo.Direction = 3;
+        unitShowInfo.Direction = UnitHexSprite.DefaultDirection;
         UnitShowInfo = unitShowInfo;
         UnitShowInfo rankedShowInfo = UnitShowInfo;
         rankedShowInfo.Overlays = UnitOverlayModes.Rank;

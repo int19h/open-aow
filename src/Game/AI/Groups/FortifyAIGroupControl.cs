@@ -19,10 +19,10 @@ namespace Aow.Game.AI.Groups;
 public class FortifyAIGroupControl : AIGroupControl
 {
     private const int RequiredStrengthLimit = 50_000;
-    private const int TargetPriorityFactor = 10;
+    private const int FortifyTargetPriorityFactor = 10;
     private const int MovePointPenaltyFactor = -2;
-    private const int LateStartDay = 29;
-    private const int StrengthStartDay = 5;
+    private const int LateStartDayLimit = 29;
+    private const int StrengthStartDayLimit = 5;
     private const int StrengthDayStep = 5;
     private const int StrengthPerDayStep = 5_000;
     private const int EarlyStrengthDays = 10;
@@ -117,7 +117,7 @@ public class FortifyAIGroupControl : AIGroupControl
                     {
                         AIGroupControlTarget targetData = Targets[targetIndex];
                         AIGroupControlTarget targetMovePoints = Targets[targetIndex];
-                        Targets[targetIndex].DataB = (targetData.Data.Priority * TargetPriorityFactor) + (targetMovePoints.MovePoints * MovePointPenaltyFactor);
+                        Targets[targetIndex].DataB = (targetData.Data.Priority * FortifyTargetPriorityFactor) + (targetMovePoints.MovePoints * MovePointPenaltyFactor);
                         int excess = Targets[targetIndex].DataA - StrengthMax;
                         if (excess > 0)
                         {
@@ -412,7 +412,7 @@ public class FortifyAIGroupControl : AIGroupControl
                     }
                     else
                     {
-                        if (city.WallType == 1 && Engine.StrategicMap.Day > LateStartDay)
+                        if (city.WallType == 1 && Engine.StrategicMap.Day > LateStartDayLimit)
                         {
                             if (city.FortifyCost() is { } fortifyCost && Engine.StrategicMap.Players[Group.Player].AIBudget.RequestExpense(fortifyCost, mana: 0))
                             {
@@ -525,7 +525,7 @@ public class FortifyAIGroupControl : AIGroupControl
         _requiredStrength = _enemyStrength;
         int strength;
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (strategicMap.Day > StrengthStartDay)
+        if (strategicMap.Day > StrengthStartDayLimit)
         {
             strength = strategicMap.Day / StrengthDayStep * StrengthPerDayStep;
             if (strength > RequiredStrengthLimit)

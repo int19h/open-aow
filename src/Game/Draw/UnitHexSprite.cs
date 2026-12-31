@@ -22,8 +22,8 @@ public partial class UnitHexSprite(CustomNode? owner) : HexSprite(owner), IClear
 
     public new const int ClassId = 131_604;
 
-    // A new sprite, and a loaded facing of 0, both face this way. UnitHS.PAS lines 165 and 212.
-    private const int DefaultDirection = 3;
+    // A new sprite, a loaded facing of 0, and a dialog portrait face this way. UnitHS.PAS lines 165 and 212.
+    internal const int DefaultDirection = 3;
 
     // UnitHS.PAS line 961. A paused move draws the standing picture. This is not the activated flag of a single-hex sprite.
     internal const int PauseMoveFlag = 0b1000;

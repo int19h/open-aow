@@ -36,10 +36,10 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     private const int FadeStep = 6;
 
     /// <summary>The faction panel cell of the Keepers.</summary>
-    private const int DarkFactionTexture = 1;
+    private const int KeepersTexture = 1;
 
     /// <summary>The faction panel cell of the Cult of Storms.</summary>
-    private const int LightFactionTexture = 2;
+    private const int CultOfStormsTexture = 2;
 
     public int Fade { get; set; }
     public int FadeImage { get; private set; }
@@ -82,7 +82,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             DarkStartButton.CaptureInput = true;
             TopLabel.Visible = false;
             Fade = FullFade;
-            FactionPanel.ImageLibraryIndexTexture = LightFactionTexture;
+            FactionPanel.ImageLibraryIndexTexture = CultOfStormsTexture;
             FadeImage = 0;
             FadeDirection = 1;
         }
@@ -101,7 +101,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             LightStartButton.CaptureInput = true;
             TopLabel.Visible = false;
             Fade = FullFade;
-            FactionPanel.ImageLibraryIndexTexture = DarkFactionTexture;
+            FactionPanel.ImageLibraryIndexTexture = KeepersTexture;
             FadeImage = 0;
             FadeDirection = 1;
         }

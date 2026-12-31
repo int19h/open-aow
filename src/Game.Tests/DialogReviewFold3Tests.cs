@@ -808,7 +808,7 @@ public sealed class DialogReviewFold3Tests
         private readonly string _executable;
         private readonly bool _debug;
         private readonly bool _suppressAi;
-        private readonly int _deferred;
+        private readonly DeferredSetupAction _deferred;
         private readonly Action<string> _message;
         private readonly Action<GameMap>? _fail;
         private readonly string _directory;
@@ -972,7 +972,7 @@ public sealed class DialogReviewFold3Tests
         // MainForm.DisplayUpdateFrame case 2. The flag is cleared and the prepared game opens.
         public void OpenDeferredGame()
         {
-            GameHost.DeferredSetupAction = 0;
+            GameHost.DeferredSetupAction = DeferredSetupAction.None;
             FileDialogWindow.OpenSelectedGame(FileDialog);
         }
 

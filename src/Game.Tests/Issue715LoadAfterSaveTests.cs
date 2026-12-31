@@ -102,7 +102,7 @@ public sealed class Issue715LoadAfterSaveTests
         game.Message.YesBtnClick();
         game.NextFrames(2);
         Assert.False(game.FileDialog.Window.Visible, userMessage: "the named scenario save opened a file dialog");
-        Assert.Equal(expected: 2, actual: GameHost.DeferredSetupAction);
+        Assert.Equal(expected: DeferredSetupAction.OpenSelectedGame, actual: GameHost.DeferredSetupAction);
         Assert.Contains("chosen.oasg", game.FileDialog.LastFileName, comparisonType: StringComparison.OrdinalIgnoreCase);
 
         game.OpenDeferredGame();
@@ -118,7 +118,7 @@ public sealed class Issue715LoadAfterSaveTests
         string path = game.WriteSave("boot.oasg", day: 9);
         game.FileDialog.FileDialogWindowCreate();
         game.FileDialog.LastFileName = path;
-        GameHost.DeferredSetupAction = 2;
+        GameHost.DeferredSetupAction = DeferredSetupAction.OpenSelectedGame;
 
         game.OpenDeferredGame();
 
@@ -157,7 +157,7 @@ public sealed class Issue715LoadAfterSaveTests
     private static void AssertSavedThenDeferred(DialogReviewFold3Tests.RunningGame game, string written)
     {
         Assert.True(File.Exists(Path.Combine(game.SaveDirectory, written)), userMessage: $"{written} was not written");
-        Assert.Equal(expected: 2, actual: GameHost.DeferredSetupAction);
+        Assert.Equal(expected: DeferredSetupAction.OpenSelectedGame, actual: GameHost.DeferredSetupAction);
         Assert.Contains("other", game.FileDialog.LastFileName, comparisonType: StringComparison.OrdinalIgnoreCase);
         Assert.Equal(expected: 4, actual: game.Engine.StrategicMap?.Day);
     }

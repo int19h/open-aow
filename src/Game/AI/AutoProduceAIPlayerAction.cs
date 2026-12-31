@@ -19,13 +19,13 @@ namespace Aow.Game.AI;
 // production index, state, gold upkeep, mana upkeep, productions
 public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIPlayerActionClass
 {
-    internal const int ProductionStartDay = 5;
+    internal const int ProductionStartDayLimit = 5;
     private const int RequiredGoldFloor = 100;
     private const double IncomeReserveFactor = 0.1;
-    private const int MinimumOperatingBudget = 25;
+    private const int OperatingBudgetLimit = 25;
     private const double BestProductionPriorityFactor = 0.8;
-    private const int MinimumUpkeep = 2;
-    private const int TransporterBudgetMinimum = 50;
+    private const int UpkeepLimit = 2;
+    private const int TransporterBudgetLimit = 50;
     private const int TransporterProductionPriorityThreshold = 10;
     private const int TransporterPriorityMultiplier = 5;
 
@@ -48,7 +48,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                     Player player = Control.Player;
                     if (player.PlayerIndex != PlayerId.Independent)
                     {
-                        if (FindAvailableTransporter() is null && !ProducingTransporter() && Engine.StrategicMap.Day > ProductionStartDay)
+                        if (FindAvailableTransporter() is null && !ProducingTransporter() && Engine.StrategicMap.Day > ProductionStartDayLimit)
                         {
                             AIBudget? budget = player.AIBudget.Budgets.FindChild<AIBudget>(AITransporterBudget.ClassId);
                             if (budget is null)
@@ -85,7 +85,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                             _manaUpkeep = 0;
                         }
 
-                        if (player.PlayerIndex != PlayerId.Independent && (player.AIBudget.Gold > MinimumOperatingBudget || player.AIBudget.Mana > MinimumOperatingBudget) && (_goldUpkeep > 0 || _manaUpkeep > 0))
+                        if (player.PlayerIndex != PlayerId.Independent && (player.AIBudget.Gold > OperatingBudgetLimit || player.AIBudget.Mana > OperatingBudgetLimit) && (_goldUpkeep > 0 || _manaUpkeep > 0))
                         {
                             _productionIndex = -1;
                             Enter(Step.RankProductions);
@@ -148,7 +148,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
                     AutoProduction production = _productions[index];
                     _ = ExecuteProduce(production.Control, index: production.ProductionIndex);
                     _productions.RemoveAt(index);
-                    if (!(_productions.Count != 0 && (_goldUpkeep > MinimumUpkeep || _manaUpkeep > MinimumUpkeep) && (Control.Player.AIBudget.Gold > MinimumOperatingBudget || Control.Player.AIBudget.Mana > MinimumOperatingBudget)))
+                    if (!(_productions.Count != 0 && (_goldUpkeep > UpkeepLimit || _manaUpkeep > UpkeepLimit) && (Control.Player.AIBudget.Gold > OperatingBudgetLimit || Control.Player.AIBudget.Mana > OperatingBudgetLimit)))
                     {
                         MarkDone();
                     }
@@ -270,7 +270,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
     public bool ResearchTransporter(AIBudget budget)
     {
         Player player = Control.Player;
-        if (budget.Gold > TransporterBudgetMinimum)
+        if (budget.Gold > TransporterBudgetLimit)
         {
             List<AutoProduction> candidates = [];
             int controlIndex = player.ProductionControls.Count;
@@ -342,7 +342,7 @@ public class AutoProduceAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner
     public bool ProduceTransporter(AIBudget budget)
     {
         Player player = Control.Player;
-        if (budget.Gold > TransporterBudgetMinimum)
+        if (budget.Gold > TransporterBudgetLimit)
         {
             List<AutoProduction> candidates = [];
             int controlIndex = player.ProductionControls.Count;

@@ -63,7 +63,7 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     if (CombatPredictor.GetEfficiency() > EfficiencyThreshold)
                     {
                         int efficiency = CombatPredictor.GetEfficiency();
-                        target.Data = target.Data with { Priority = efficiency + (target.Data.Priority * 100) };
+                        target.Data = target.Data with { Priority = efficiency + (target.Data.Priority * TargetPriorityFactor) };
                         base.TargetFoundEvent(sender, target);
                     }
                 }
