@@ -48,7 +48,7 @@ public class HolyGroundSpell : GlobalTargetSpell
     // HolyG.pas:360
     public override bool ValidTargetSelectionMapField(MapField field)
     {
-        bool result = base.ValidTargetMapField(field) && field.TerrainNumber is (>= (sbyte)TerrainType.Grass and <= (sbyte)TerrainType.Wasteland) or (sbyte)TerrainType.Dirt;
+        bool result = base.ValidTargetMapField(field) && field.HasOpenGround;
         // { Original overlay test allows these overlays even when the terrain check failed. }
         result = (result && field.OverlayType is null) || field.OverlayType is (>= OverlayType.DenseVegetation and <= OverlayType.Road) or OverlayType.LightVegetation;
         result = result && field.FindNoneTransparentHexSprite(typeof(Structure)) is null;
@@ -67,7 +67,7 @@ public class HolyGroundSpell : GlobalTargetSpell
     // HolyG.pas:350
     public override bool ValidTargetMapField(MapField field)
     {
-        bool result = base.ValidTargetMapField(field) && field.TerrainNumber is (>= (sbyte)TerrainType.Grass and <= (sbyte)TerrainType.Wasteland) or (sbyte)TerrainType.Dirt;
+        bool result = base.ValidTargetMapField(field) && field.HasOpenGround;
         // { Original overlay test allows these overlays even when the terrain check failed. }
         result = (result && field.OverlayType is null) || field.OverlayType is (>= OverlayType.DenseVegetation and <= OverlayType.Road) or OverlayType.LightVegetation;
         return result && field.FindNoneTransparentHexSprite(typeof(Structure)) is null && field.FindArmyHexSprite() is null;

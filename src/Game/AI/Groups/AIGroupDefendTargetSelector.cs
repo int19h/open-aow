@@ -194,26 +194,9 @@ public class AIGroupDefendTargetSelector : AIGroupTask
         AITargetInfo targetInfoForRelation = _selector.TargetInfo;
         targetInfoForRelation.IndependentRelation = (sbyte)control.Group.IndependentRelation;
         _selector.TargetInfo = targetInfoForRelation;
-        switch (Engine.StrategicMap.Players[control.Group.Player].PlayerType)
+        if (Engine.StrategicMap.Players[control.Group.Player].PlayerType.Rules.SearchesMovePathToDefend)
         {
-            case PlayerType.Cpu2:
-                _mode |= Modes.CalculateMovePathBfs;
-                break;
-            case PlayerType.Cpu3:
-                _mode |= Modes.CalculateMovePathBfs;
-                break;
-            case PlayerType.Cpu4:
-                _mode |= Modes.CalculateMovePathBfs;
-                break;
-            case PlayerType.Cpu5:
-                _mode |= Modes.CalculateMovePathBfs;
-                break;
-            case PlayerType.Human:
-            case PlayerType.Cpu1:
-            case PlayerType.Independent:
-            case PlayerType.Free:
-            default:
-                break;
+            _mode |= Modes.CalculateMovePathBfs;
         }
 
         return true;

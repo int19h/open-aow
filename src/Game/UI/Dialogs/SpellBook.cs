@@ -202,7 +202,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         ResearchPage.Visible = true;
         CastingPage.Visible = true;
         GlobalButton.Visible = true;
-        ShowUpPicture(GlobalButton, up: GlobalSpellsButtonPicture);
+        UIGraphics.ShowUpPicture(GlobalButton, up: GlobalSpellsButtonPicture);
         CombatButton.Visible = true;
         UnitButton.Visible = true;
         InfoButton.Visible = true;
@@ -353,29 +353,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 if (sphereIndex < leader.SphereCount)
                 {
                     button.Visible = true;
-                    switch ((int)leader.GetSpheres(sphereIndex) & 0b0111_1111)
-                    {
-                        case (int)MagicSphere.Life:
-                            ShowUpPicture(button, up: UIGraphics.LifeSphereButton);
-                            break;
-                        case (int)MagicSphere.Fire:
-                            ShowUpPicture(button, up: UIGraphics.FireSphereButton);
-                            break;
-                        case (int)MagicSphere.Earth:
-                            ShowUpPicture(button, up: UIGraphics.EarthSphereButton);
-                            break;
-                        case (int)MagicSphere.Air:
-                            ShowUpPicture(button, up: UIGraphics.AirSphereButton);
-                            break;
-                        case (int)MagicSphere.Water:
-                            ShowUpPicture(button, up: UIGraphics.WaterSphereButton);
-                            break;
-                        case (int)MagicSphere.Death:
-                            ShowUpPicture(button, up: UIGraphics.DeathSphereButton);
-                            break;
-                        default:
-                            break;
-                    }
+                    UIGraphics.ShowSphere(button, sphere: leader.GetSpheres(sphereIndex));
                 }
                 else
                 {
@@ -728,7 +706,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         CastingPointsMaxLabel.Visible = false;
         CurrentPointsLabel.Visible = false;
         SlashLabel.Visible = false;
-        ShowUpPicture(GlobalButton, up: ResearchButtonPicture);
+        UIGraphics.ShowUpPicture(GlobalButton, up: ResearchButtonPicture);
         CombatButton.Visible = false;
         UnitButton.Visible = false;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -761,7 +739,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         if (strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ResearchSpellId is null)
         {
             Reset();
-            ShowUpPicture(GlobalButton, up: ResearchButtonPicture);
+            UIGraphics.ShowUpPicture(GlobalButton, up: ResearchButtonPicture);
             CombatButton.Visible = false;
             UnitButton.Visible = false;
             _researchedSpell = null;
@@ -1180,14 +1158,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     private static readonly string s_researchSpellText = "Research Spell";
     private static readonly string s_researchedText = "Researched";
     private static readonly string s_turnsFormat = "Turns: %s";
-
-    // The down cell is the next index, and the lit cell follows it.
-    private static void ShowUpPicture(Button button, int up)
-    {
-        button.ImageLibraryIndexDown = up + 1;
-        button.ImageLibraryIndexLit = up + UIGraphics.SphereButtonLitOffset;
-        button.ImageLibraryIndexUp = up;
-    }
 
     /// <summary>What the book is open for.</summary>
     public enum BookMode

@@ -301,7 +301,7 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     public void UpdateAIDiplomaticActionsLog(PlayerId? player)
     {
         Player? recordingPlayer = Engine.StrategicMap.Players[player];
-        if (recordingPlayer.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5)
+        if (recordingPlayer.PlayerType.Rules.IsComputerPlayer)
         {
             DiplomaticAction action = Copy<DiplomaticAction>(Engine);
             action.Proposal = action.Proposal with { Message = [] };
@@ -331,9 +331,6 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
         }
         Player? sourcePlayerForAlignment = engine.StrategicMap.Players[source];
         Alignment alignment = engine.GamePack.RaceResources.GetRaceResource(sourcePlayerForAlignment.PlayerRace).Alignment;
-        proposal.DefaultMessage(new DiplomaticMessageText(alignment: (alignment is not (Alignment.PureGood or Alignment.Good)) ? ((alignment is not (Alignment.Evil or Alignment.PureEvil))
-            ? 1
-            : 2)
-            : 0, textControl: textControl, sourceRace: sourceRace, targetRace: targetRace, otherRace: otherRace, text: text), reaction, relation: diplomaticRelation);
+        proposal.DefaultMessage(new DiplomaticMessageText(alignment: alignment.IsGood ? 0 : alignment.IsEvil ? 2 : 1, textControl: textControl, sourceRace: sourceRace, targetRace: targetRace, otherRace: otherRace, text: text), reaction, relation: diplomaticRelation);
     }
 }

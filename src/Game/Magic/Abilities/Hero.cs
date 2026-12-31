@@ -72,12 +72,6 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     private const int SpellCastingReadyWeight = 9_999;
     private const int SpellCastingSavingWeight = 100;
 
-    // Hero.PAS:1283. Extra daily experience for the harder computer players.
-    private const int Cpu2DailyExperienceBonus = 1;
-    private const int Cpu3DailyExperienceBonus = 2;
-    private const int Cpu4DailyExperienceBonus = 3;
-    private const int Cpu5DailyExperienceBonus = 4;
-
     // Hero.PAS:807. The join roll spreads heroes by this many seeds.
     private const int JoinSeedUnitStride = 16;
 
@@ -1571,36 +1565,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             int level = GetLevel();
             if (level < LevelMax)
             {
-                if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu2)
-                {
-                    SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience + Cpu2DailyExperienceBonus);
-                }
-                else
-                {
-                    if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu3)
-                    {
-                        SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience + Cpu3DailyExperienceBonus);
-                    }
-                    else
-                    {
-                        if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu4)
-                        {
-                            SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience + Cpu4DailyExperienceBonus);
-                        }
-                        else
-                        {
-                            if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu5)
-                            {
-                                SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience + Cpu5DailyExperienceBonus);
-                            }
-                            else
-                            {
-                                SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience);
-                            }
-                        }
-                    }
-                }
-
+                int experienceBonus = PlayerIdExtensions.ToOriginal(Player) > 0 ? Engine.StrategicMap.Players[Player].PlayerType.Rules.DailyExperienceBonus : 0;
+                SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience + experienceBonus);
                 level = GetLevel();
             }
 

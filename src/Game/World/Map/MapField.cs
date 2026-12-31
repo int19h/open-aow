@@ -317,6 +317,12 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     // The original terrain number, -1 while the field has no terrain yet, as the original reads it.
     public sbyte TerrainNumber => TerrainType.ToOriginal();
 
+    /// <summary>Water or ice, on the surface or below it.</summary>
+    internal bool HasWaterOrIce => TerrainType is Map.TerrainType.Water or Map.TerrainType.Ice or Map.TerrainType.UndergroundWater or Map.TerrainType.UndergroundIce;
+
+    /// <summary>The five kinds of land on the surface, and dirt below it: where plants grow and buildings stand.</summary>
+    internal bool HasOpenGround => TerrainType is Map.TerrainType.Grass or Map.TerrainType.Desert or Map.TerrainType.Snow or Map.TerrainType.Steppe or Map.TerrainType.Wasteland or Map.TerrainType.Dirt;
+
     // Sets the terrain, or clears it with null as the original -1.
     internal void SetTerrain(TerrainType? terrain) => TerrainType = terrain;
 
@@ -596,7 +602,7 @@ public partial class MapField : CustomNode, IOwned<MapLevel>, IOwnedSink<MapLeve
     internal static int IgnitionChance(MapField mapField)
     {
         int result;
-        if (mapField.TerrainType is (>= Map.TerrainType.Grass and <= Map.TerrainType.Wasteland) or Map.TerrainType.Dirt && mapField.FindOwnedChild(Fire.ClassId) is null && !mapField.IsMagicShieldActive())
+        if (mapField.HasOpenGround && mapField.FindOwnedChild(Fire.ClassId) is null && !mapField.IsMagicShieldActive())
         {
             result = mapField.OverlayType == Map.OverlayType.DenseVegetation
                 ? mapField.TerrainType == Map.TerrainType.Snow ? 40 : mapField.TerrainType == Map.TerrainType.Desert ? 80 : 60

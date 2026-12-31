@@ -15,12 +15,18 @@ public enum Alignments : byte
     Unaligned = 1 << 6,
 }
 
-/// <summary>The conversions between a single <see cref="Alignment"/> and its flag in <see cref="Alignments"/>.</summary>
+/// <summary>The flag of an <see cref="Alignment"/> in <see cref="Alignments"/>, and the side that it takes.</summary>
 public static class AlignmentConversions
 {
     extension(Alignment value)
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public Alignments ToFlag() => value is >= Alignment.PureGood and <= Alignment.Unaligned ? (Alignments)(1U << (int)value) : Alignments.None;
+
+        /// <summary>The good side: pure good and good.</summary>
+        internal bool IsGood => value is Alignment.PureGood or Alignment.Good;
+
+        /// <summary>The evil side: evil and pure evil.</summary>
+        internal bool IsEvil => value is Alignment.Evil or Alignment.PureEvil;
     }
 }

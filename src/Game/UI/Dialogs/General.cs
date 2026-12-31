@@ -498,19 +498,8 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     }
 
     // AoWWinMan.pas:185
-    public int SphereToImage(MagicSphere sphere)
-    {
-        return sphere switch
-        {
-            MagicSphere.Life => UIGraphics.LifeSphereButton,
-            MagicSphere.Death => UIGraphics.DeathSphereButton,
-            MagicSphere.Earth => UIGraphics.EarthSphereButton,
-            MagicSphere.Air => UIGraphics.AirSphereButton,
-            MagicSphere.Water => UIGraphics.WaterSphereButton,
-            // AoWWinMan.pas:103 draws Cosmos, Fire, Secret and None as the fire cell.
-            MagicSphere.Cosmos or MagicSphere.Fire or MagicSphere.Secret or MagicSphere.None or _ => UIGraphics.FireSphereButton,
-        };
-    }
+    // Cosmos, Secret and None get the fire cell here (AoWWinMan.pas:103).
+    public int SphereToImage(MagicSphere sphere) => UIGraphics.SphereButton(sphere) ?? UIGraphics.FireSphereButton;
 
     // AoWWinMan.pas:216
     public void GeneralCreate()

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Aow.Engine;
 using Aow.Engine.Nodes;
 using Aow.Game.Commands;
@@ -318,7 +319,7 @@ public sealed class ProductionOrderTests
                 {
                     city.WallType = wall;
                     Assert.Equal(OldCityImage(action, wallType: wall), order.ActivityImage(city));
-                    Assert.Equal(OldRealm(action, wallType: wall), order.RealmActivity(city));
+                    Assert.Equal(OldRealm(action, wallType: wall), order.RealmActivity(city)?.ToString(CultureInfo.InvariantCulture) ?? "-");
                     for (int row = 0; row < 3; row++)
                     {
                         Assert.Equal(OldSequence(action, wallType: wall, row), order.CitySequence(city, row));

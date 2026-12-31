@@ -89,8 +89,8 @@ public abstract record ProductionOrder
     // (City.pas:2503, 2539, 2575): null for the race image, NoCityPicture for no image.
     public virtual int? CitySequence(City city, int row) => null;
 
-    // The activity column of the realm screen (AoWRealm.pas).
-    public virtual string RealmActivity(City city) => "-";
+    // The number of the picture in the activity column of the realm screen (AoWRealm.pas), or null for no picture.
+    public virtual int? RealmActivity(City city) => null;
 
     // The info window's lines for the order at the head of Control's queue (AoWInfoWin.pas:439, 496).
     public virtual void ActivityLines(ProductionControl control, DelphiStringCollection lines) => lines.Text = NameProgressive(control);

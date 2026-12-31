@@ -25,10 +25,6 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     internal const int DefaultResearchPercentage = 50;
     internal const int UnavailableResearchTurns = 999;
     private const int SpellLevelCount = 4;
-    private const double Cpu2ManaConversionFactor = 1.25;
-    private const double Cpu3ManaConversionFactor = 1.5;
-    private const double Cpu4ManaConversionFactor = 1.75;
-    private const double Cpu5ManaConversionFactor = 2;
 
     // Spells.PAS:1908
     // next enchantment ID, cheat, player, update count, external mana, external power, external
@@ -437,25 +433,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     public int GetNetPowerToMana()
     {
         int result = GetNetPower() - GetNetPowerToResearch();
-        switch (Player.PlayerType)
-        {
-            case PlayerType.Cpu2:
-                return Round(result * Cpu2ManaConversionFactor);
-            case PlayerType.Cpu3:
-                return Round(result * Cpu3ManaConversionFactor);
-            case PlayerType.Cpu4:
-                return Round(result * Cpu4ManaConversionFactor);
-            case PlayerType.Cpu5:
-                return Round(result * Cpu5ManaConversionFactor);
-            case PlayerType.Human:
-            case PlayerType.Cpu1:
-            case PlayerType.Independent:
-            case PlayerType.Free:
-            default:
-                break;
-        }
-
-        return result;
+        return Round(result * Player.PlayerType.Rules.ManaConversionFactor);
     }
 
     // Spells.PAS:2161

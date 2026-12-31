@@ -1522,14 +1522,14 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
                 Player players = Engine.StrategicMap.Players[player];
                 Alignment playerAlignment = Engine.GamePack.RaceResources.GetRaceResource(players.PlayerRace).Alignment;
                 Alignment unitAlignment = GetAlignment();
-                return AlignmentTables.AlignmentToStatusValue[(int)unitAlignment][(int)playerAlignment];
+                return AlignmentTables.AlignmentStatusValues[(int)unitAlignment][(int)playerAlignment];
             }
         }
         else
         {
             Alignment iRtoAlignment = AbilityRules.IndependentRelationToAlignment(independentRelation, engine: Engine);
             Alignment alignment = GetAlignment();
-            return AlignmentTables.AlignmentToStatusValue[(int)alignment][(int)iRtoAlignment];
+            return AlignmentTables.AlignmentStatusValues[(int)alignment][(int)iRtoAlignment];
         }
     }
 
@@ -2118,47 +2118,14 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
             }
         }
 
-        int result;
-        int attack;
-        switch (storm)
-        {
-            case StormType.Ice:
-                attack = 7;
-                result = 5;
-                break;
-            case StormType.Lightning:
-                attack = 8;
-                result = 7;
-                break;
-            case StormType.Death:
-                attack = 7;
-                result = 4;
-                break;
-            case StormType.Holy:
-                attack = 7;
-                result = 5;
-                break;
-            case StormType.Fire:
-                attack = 7;
-                result = 5;
-                break;
-            case StormType.Pestilence:
-                attack = 4;
-                result = 3;
-                break;
-            case StormType.None:
-            default:
-                attack = 0;
-                result = 0;
-                break;
-        }
-
+        StormAttack stormAttack = StormAttack.Of(storm);
+        int result = stormAttack.Damage;
         if (doubleDamage)
         {
             result *= 2;
         }
 
-        result = ExecuteDamageRole(attack, damage: result, damageTypes: Army.StormDamageType[(int)storm].ToFlag());
+        result = ExecuteDamageRole(stormAttack.Attack, damage: result, damageTypes: stormAttack.DamageType.ToFlag());
         if (result > GetHitPoints())
         {
             result = GetHitPoints();
@@ -2282,7 +2249,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (condition)
         {
             Alignment alignment = GetAlignment();
-            condition = alignment is Alignment.Evil or Alignment.PureEvil;
+            condition = alignment.IsEvil;
         }
 
         if (condition && !GetAbilityEnabled(AbilityId.Fearless) && !GetAbilityEnabled(AbilityId.Leadership) && HitChance.HitRole(LifeMasteryFearAttack - GetResistance(), engine: Engine))
@@ -2321,7 +2288,7 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
         if (condition)
         {
             Alignment alignment = GetAlignment();
-            condition = alignment is Alignment.PureGood or Alignment.Good;
+            condition = alignment.IsGood;
         }
 
         if (condition && HitChance.HitRole(DeathMasteryCurseAttack - GetResistance(), engine: Engine))

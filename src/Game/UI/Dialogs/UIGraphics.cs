@@ -1,5 +1,8 @@
 // Translated from aowIntGfxMod.pas.
 using Aow.Game.Draw.Images;
+using Aow.Game.Magic;
+using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 using Aow.Rtl;
 
 namespace Aow.Game.UI.Dialogs;
@@ -43,7 +46,7 @@ public sealed partial class UIGraphics : DataModule
     /// <summary>The up cell of a sphere button. The down cell is the next index.
     /// The lit cell is <see cref="SphereButtonLitOffset"/> past the up cell.
     /// AoWWinMan.pas:95 and AoWLeaderSetup.pas:877 use the same cells.
-    /// Cosmos, Secret and None have no button, and SphereToImage draws those as <see cref="FireSphereButton"/>.</summary>
+    /// <see cref="SphereButton"/> picks the cell for a sphere.</summary>
     internal const int LifeSphereButton = 27;
     internal const int DeathSphereButton = 30;
     internal const int EarthSphereButton = 33;
@@ -53,6 +56,50 @@ public sealed partial class UIGraphics : DataModule
 
     /// <summary>The lit cell of a sphere button, past its up cell.</summary>
     internal const int SphereButtonLitOffset = 2;
+
+    /// <summary>The up cell of the button of a sphere. Cosmos, Secret and None have no button.</summary>
+    internal static int? SphereButton(MagicSphere sphere) => sphere switch
+    {
+        MagicSphere.Life => LifeSphereButton,
+        MagicSphere.Death => DeathSphereButton,
+        MagicSphere.Earth => EarthSphereButton,
+        MagicSphere.Air => AirSphereButton,
+        MagicSphere.Water => WaterSphereButton,
+        MagicSphere.Fire => FireSphereButton,
+        MagicSphere.Cosmos or MagicSphere.Secret or MagicSphere.None or _ => null,
+    };
+
+    /// <summary>Gives a button the three cells of a sphere. A sphere without a button leaves the cells that it has.</summary>
+    internal static void ShowSphere(Button button, MagicSphere sphere)
+    {
+        if (SphereButton(sphere) is { } up)
+        {
+            ShowUpPicture(button, up: up);
+        }
+    }
+
+    /// <summary>Gives a button three cells in a row: up, down and lit.</summary>
+    internal static void ShowUpPicture(Button button, int up)
+    {
+        button.ImageLibraryIndexDown = up + 1;
+        button.ImageLibraryIndexLit = up + SphereButtonLitOffset;
+        button.ImageLibraryIndexUp = up;
+    }
+
+    /// <summary>
+    /// The PlayerIcons cell of a player type: the human, then the computer players by strength. The independents and
+    /// an open seat have no icon.
+    /// </summary>
+    internal static int? PlayerTypeIcon(PlayerType playerType) => playerType switch
+    {
+        PlayerType.Human => 0,
+        PlayerType.Cpu1 => 1,
+        PlayerType.Cpu2 => 2,
+        PlayerType.Cpu3 => 3,
+        PlayerType.Cpu4 => 4,
+        PlayerType.Cpu5 => 5,
+        PlayerType.Independent or PlayerType.Free or _ => null,
+    };
 
     /// <summary>The UnitBGs cell drawn over a unit the dialog is not offering. Alignments occupy 0 through 6.</summary>
     internal const int InactiveUnitBackground = 7;

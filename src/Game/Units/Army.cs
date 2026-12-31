@@ -2128,8 +2128,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 {
                     Troop troop = Units[unitIndex];
                     Alignment alignmentAlignment = troop.GetAlignment();
-                    isEvil = isEvil && AlignmentTables.EvilAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment is Alignment.Evil or Alignment.PureEvil);
-                    isGood = isGood && AlignmentTables.GoodAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment is Alignment.PureGood or Alignment.Good);
+                    isEvil = isEvil && AlignmentTables.EvilAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment.IsEvil);
+                    isGood = isGood && AlignmentTables.GoodAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment.IsGood);
                     isNeutral = isNeutral && AlignmentTables.NeutralAlignments.Contains(alignmentAlignment.ToFlag());
                 }
 
@@ -2683,47 +2683,13 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         DiplomaticRelations relation = AbilityRules.DiplomaticRelation(info.Player, independentRelation: 0, otherPlayer: Player, otherIndependentRelation: IndependentRelation, engine: Engine).ToFlag();
         if (info.FriendlyRelations.Contains(relation) || info.EnemyRelations.Contains(relation))
         {
-            int attack;
-            int damage;
-            switch (storm)
-            {
-                case StormType.Ice:
-                    attack = 7;
-                    damage = 5;
-                    break;
-                case StormType.Lightning:
-                    attack = 8;
-                    damage = 7;
-                    break;
-                case StormType.Death:
-                    attack = 7;
-                    damage = 4;
-                    break;
-                case StormType.Holy:
-                    attack = 7;
-                    damage = 5;
-                    break;
-                case StormType.Fire:
-                    attack = 7;
-                    damage = 5;
-                    break;
-                case StormType.Pestilence:
-                    attack = 4;
-                    damage = 3;
-                    break;
-                case StormType.None:
-                default:
-                    attack = 0;
-                    damage = 0;
-                    break;
-            }
-
+            StormAttack stormAttack = StormAttack.Of(storm);
             for (int i = Units.Count - 1; i >= 0; i--)
             {
                 Troop troop = Units[i];
                 if (troop.Player != PlayerId.Independent || (troop.Group is not null && troop.Group.GroupClass.Behavior != GroupBehavior.Passive))
                 {
-                    (int damageValue, int amount) = troop.RetrieveDamageInfo(attack.TruncateToSByte(), damage: damage.TruncateToSByte(), damageTypes: StormDamageType[(int)storm].ToFlag());
+                    (int damageValue, int amount) = troop.RetrieveDamageInfo(stormAttack.Attack, damage: stormAttack.Damage, damageTypes: stormAttack.DamageType.ToFlag());
                     if (info.FriendlyRelations.Contains(relation))
                     {
                         friendlyDamage += amount;
@@ -2769,7 +2735,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 }
 
                 log.DamageValues.Add(damage.TruncateToByte());
-                log.DamageTypes.Add(((int)StormDamageType[(int)storm]).TruncateToByte());
+                log.DamageTypes.Add(((int)StormAttack.Of(storm).DamageType).TruncateToByte());
             }
 
             if (isDamaged)
@@ -2875,16 +2841,6 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         MapField field = Engine.StrategicMap.MapContainer.GetField(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
         return Units[index].ConcealedOnMapField(field) && GetConcealedForPlayer(player);
     }
-
-    internal static ReadOnlySpan<DamageType> StormDamageType => [
-        DamageType.NonSpecific,
-        DamageType.Fire,
-        DamageType.Death,
-        DamageType.Holy,
-        DamageType.Cold,
-        DamageType.Lightning,
-        DamageType.Poison
-    ];
 
     private static readonly string s_unitsDrownText = "Units Drowned";
     private static readonly string s_unitsBurnedText = "Units Burned";
