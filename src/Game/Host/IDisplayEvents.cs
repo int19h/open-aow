@@ -1,4 +1,5 @@
 
+using Aow.Game.UI.Controls;
 using Aow.Rtl;
 
 namespace Aow.Game.Host;
@@ -22,9 +23,9 @@ public interface IDisplayEvents
 
     void DoubleClick() { }
 
-    void KeyDown(ushort key, ShiftStates shift) { }
+    void KeyDown(VirtualKey key, ShiftStates shift) { }
 
-    void KeyUp(int key, ShiftStates shift) { }
+    void KeyUp(VirtualKey key, ShiftStates shift) { }
 
     void KeyPress(byte character) { }
 

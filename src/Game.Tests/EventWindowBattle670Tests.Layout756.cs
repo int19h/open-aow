@@ -15,9 +15,9 @@ namespace Aow.Game.Tests;
 /// </summary>
 public sealed partial class EventWindowBattle670Tests
 {
-    private const int ChatPlace = 8;
-    private const int WorldPlace = 9;
-    private const int BattlePlace = 11;
+    private const int ChatPlace = (int)WindowLayoutSlot.Chat;
+    private const int WorldPlace = (int)WindowLayoutSlot.WorldMap;
+    private const int BattlePlace = (int)WindowLayoutSlot.BattleMap;
 
     private static readonly Rect s_worldPlace = new(40, 30, 420, 330);
     private static readonly Rect s_battlePlace = new(10, 20, 500, 360);

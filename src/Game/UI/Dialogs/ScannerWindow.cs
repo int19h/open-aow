@@ -49,11 +49,11 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
         Scanner.AreArmiesShown = ArmyCheckBox.Checked;
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -63,11 +63,11 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
         Scanner.AreBuildingsShown = BuildingCheckBox.Checked;
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -77,11 +77,11 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
         Scanner.AreNaturalsShown = NaturalCheckBox.Checked;
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -95,7 +95,7 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     // AoWSWindow.pas:88
     public void SMinIconClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 
@@ -114,7 +114,7 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWSWindow.pas:107
-    public void ScannerTabMouseDown(MouseButton button, ShiftStates shift, int x, int y) => UI.General.PlayButtonSound(0);
+    public void ScannerTabMouseDown(MouseButton button, ShiftStates shift, int x, int y) => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWSWindow.pas:110
     public void HelpClick() => UI.HelpWindow.ShowHelp(501);

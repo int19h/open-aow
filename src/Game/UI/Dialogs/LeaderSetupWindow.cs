@@ -95,22 +95,36 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     [AllowNull] public LeaderSetupControl Setup { get; set; }
     public LeaderSetupControl? SetupOrNull => Setup;
 
-    private int _phase;
+    private enum Phase : byte
+    {
+        None = 0,
+        Look = 1,
+        Settings = 2,
+        Spheres = 3,
+    }
+
+    private Phase _phase;
     private int _fixedSpheres;
+
+    private AbilityListSort _selectedSort;
+    private AbilityListSort _availableSort;
+
+    // AoWLeaderSetup.pas:862 runs the index from 0 to 6.
+    private const int SelectedSphereButtonCount = 7;
+
+    // AoWLeaderSetup.pas:877 keeps the low seven bits of the stored sphere.
+    private const int SphereKindMask = 0b0111_1111;
 
     // LeaderSetupWinCreate sets it.
     public Leader Leader { get; set; } = null!;
-
-    private int _selectedSort;
-    private int _availableSort;
 
     // AoWLeaderSetup.pas:1050
     public void Execute(LeaderSetupControl control)
     {
         Reset();
         Setup = control;
-        _selectedSort = 0;
-        _availableSort = 0;
+        _selectedSort = AbilityListSort.NameAscending;
+        _availableSort = AbilityListSort.NameAscending;
         LeaderPanel.ImageLibraryTexture = UI.Graphics.TitleScreen;
         LeaderPanel.ImageLibraryIndexTexture = 4;
         RaceComboBox.Visible = Setup.Items.Count != 0 && Setup.Mode.Contains(LeaderSetupModes.Campaign);
@@ -132,26 +146,26 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         int race = RaceNumber.ToOriginal(Setup.OriginalLeader.Race);
         string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[race]);
         SideNameLabel.Text = raceNamesPlural;
-        LeftShield.CurrentImage = race + 13;
-        RightShield.CurrentImage = race + 13;
+        LeftShield.CurrentImage = race + UIGraphics.RaceShieldPictureBase;
+        RightShield.CurrentImage = race + UIGraphics.RaceShieldPictureBase;
         RightShield.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign);
         LoadLeader();
         SaveLeader();
         if (Setup.Mode.Contains(LeaderSetupModes.Look))
         {
-            SetPhase(1);
+            SetPhase(Phase.Look);
         }
         else
         {
             if (Setup.Mode.Contains(LeaderSetupModes.Settings))
             {
-                SetPhase(2);
+                SetPhase(Phase.Settings);
             }
             else
             {
                 if (Setup.Mode.Contains(LeaderSetupModes.Spheres))
                 {
-                    SetPhase(3);
+                    SetPhase(Phase.Spheres);
                 }
             }
         }
@@ -208,8 +222,8 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         int race = RaceNumber.ToOriginal(leader.Race);
         string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[race]);
         SideNameLabel.Text = raceNamesPlural;
-        LeftShield.CurrentImage = race + 13;
-        RightShield.CurrentImage = race + 13;
+        LeftShield.CurrentImage = race + UIGraphics.RaceShieldPictureBase;
+        RightShield.CurrentImage = race + UIGraphics.RaceShieldPictureBase;
     }
 
     // AoWLeaderSetup.pas:775
@@ -265,16 +279,16 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     {
         switch (_selectedSort)
         {
-            case 0:
+            case AbilityListSort.NameAscending:
                 SelectedAbilitiesList.Items.SortStringsAscending(linkedStrings: [SelectedAbilitiesCostList.Items]);
                 break;
-            case 1:
+            case AbilityListSort.NameDescending:
                 SelectedAbilitiesList.Items.SortStringsDescending(linkedStrings: [SelectedAbilitiesCostList.Items]);
                 break;
-            case 2:
+            case AbilityListSort.CostAscending:
                 SelectedAbilitiesCostList.Items.SortStringsNumericalAscending(linkedStrings: [SelectedAbilitiesList.Items]);
                 break;
-            case 3:
+            case AbilityListSort.CostDescending:
                 SelectedAbilitiesCostList.Items.SortStringsNumericalDescending(linkedStrings: [SelectedAbilitiesList.Items]);
                 break;
             default:
@@ -287,16 +301,16 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     {
         switch (_availableSort)
         {
-            case 0:
+            case AbilityListSort.NameAscending:
                 AvailableAbilitiesList.Items.SortStringsAscending(linkedStrings: [AvailableAbilitiesCostList.Items]);
                 break;
-            case 1:
+            case AbilityListSort.NameDescending:
                 AvailableAbilitiesList.Items.SortStringsDescending(linkedStrings: [AvailableAbilitiesCostList.Items]);
                 break;
-            case 2:
+            case AbilityListSort.CostAscending:
                 AvailableAbilitiesCostList.Items.SortStringsNumericalAscending(linkedStrings: [AvailableAbilitiesList.Items]);
                 break;
-            case 3:
+            case AbilityListSort.CostDescending:
                 AvailableAbilitiesCostList.Items.SortStringsNumericalDescending(linkedStrings: [AvailableAbilitiesList.Items]);
                 break;
             default:
@@ -379,25 +393,25 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWLeaderSetup.pas:913
-    public void SetPhase(int value)
+    private void SetPhase(Phase phase)
     {
-        _phase = value;
-        Phase1Panel.Visible = value == 1;
-        Phase2Panel.Visible = value == 2;
-        Phase3Panel.Visible = value == 3;
-        Phase1Header.Visible = value == 1;
-        Phase2Header.Visible = value == 2;
-        Phase3Header.Visible = value == 3;
-        StatisticsPanel.Visible = value > 2;
-        AbilityPanel.Visible = value > 2;
-        LeaderNameLabel.Visible = value > 1;
+        _phase = phase;
+        Phase1Panel.Visible = phase == Phase.Look;
+        Phase2Panel.Visible = phase == Phase.Settings;
+        Phase3Panel.Visible = phase == Phase.Spheres;
+        Phase1Header.Visible = phase == Phase.Look;
+        Phase2Header.Visible = phase == Phase.Settings;
+        Phase3Header.Visible = phase == Phase.Spheres;
+        StatisticsPanel.Visible = phase > Phase.Settings;
+        AbilityPanel.Visible = phase > Phase.Settings;
+        LeaderNameLabel.Visible = phase > Phase.Look;
         LeaderLabel.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign);
         SideNameLabel.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign);
-        LeftShield.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign) || value > 1;
-        RightShield.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign) || value > 1;
-        MainFaceFrame.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign) || value > 1;
+        LeftShield.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign) || phase > Phase.Look;
+        RightShield.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign) || phase > Phase.Look;
+        MainFaceFrame.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign) || phase > Phase.Look;
         MainFace.Visible = MainFaceFrame.Visible;
-        if (value == 3 || (value == 2 && (Setup.Mode & LeaderSetupModes.Spheres) == LeaderSetupModes.None) || (value == 1 && (Setup.Mode & (LeaderSetupModes.Settings | LeaderSetupModes.Spheres)) == LeaderSetupModes.None))
+        if (phase == Phase.Spheres || (phase == Phase.Settings && (Setup.Mode & LeaderSetupModes.Spheres) == LeaderSetupModes.None) || (phase == Phase.Look && (Setup.Mode & (LeaderSetupModes.Settings | LeaderSetupModes.Spheres)) == LeaderSetupModes.None))
         {
             string finish = UI.Engine.TranslateResourceString(s_finishText);
             NextButton.Text = finish;
@@ -408,17 +422,18 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
             NextButton.Text = next;
         }
 
-        switch (value)
+        switch (phase)
         {
-            case 1:
+            case Phase.Look:
                 UpdateLeader();
                 break;
-            case 2:
+            case Phase.Settings:
                 UpdateLeader();
                 break;
-            case 3:
+            case Phase.Spheres:
                 UpdateSpheres();
                 break;
+            case Phase.None:
             default:
                 break;
         }
@@ -450,9 +465,9 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:943
     public void UpdateSpheres()
     {
-        for (int sphereIndex = 0; sphereIndex <= 6; sphereIndex++)
+        for (int sphereIndex = 0; sphereIndex < SelectedSphereButtonCount; sphereIndex++)
         {
-            // The loop runs over the seven buttons, so the last arm is index 6.
+            // The loop runs over the seven buttons, so the last arm is the last button.
             Button button = sphereIndex switch
             {
                 0 => SelectedSphere1Button,
@@ -466,37 +481,25 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
             if (sphereIndex < Leader.SphereCount)
             {
                 button.Visible = true;
-                switch ((int)Leader.GetSpheres(sphereIndex) & 0b0111_1111)
+                switch ((int)Leader.GetSpheres(sphereIndex) & SphereKindMask)
                 {
-                    case 1:
-                        button.ImageLibraryIndexDown = 28;
-                        button.ImageLibraryIndexLit = 29;
-                        button.ImageLibraryIndexUp = 27;
+                    case (int)MagicSphere.Life:
+                        ShowSphere(button, up: UIGraphics.LifeSphereButton);
                         break;
-                    case 5:
-                        button.ImageLibraryIndexDown = 43;
-                        button.ImageLibraryIndexLit = 44;
-                        button.ImageLibraryIndexUp = 42;
+                    case (int)MagicSphere.Fire:
+                        ShowSphere(button, up: UIGraphics.FireSphereButton);
                         break;
-                    case 3:
-                        button.ImageLibraryIndexDown = 34;
-                        button.ImageLibraryIndexLit = 35;
-                        button.ImageLibraryIndexUp = 33;
+                    case (int)MagicSphere.Earth:
+                        ShowSphere(button, up: UIGraphics.EarthSphereButton);
                         break;
-                    case 4:
-                        button.ImageLibraryIndexDown = 37;
-                        button.ImageLibraryIndexLit = 38;
-                        button.ImageLibraryIndexUp = 36;
+                    case (int)MagicSphere.Air:
+                        ShowSphere(button, up: UIGraphics.AirSphereButton);
                         break;
-                    case 6:
-                        button.ImageLibraryIndexDown = 40;
-                        button.ImageLibraryIndexLit = 41;
-                        button.ImageLibraryIndexUp = 39;
+                    case (int)MagicSphere.Water:
+                        ShowSphere(button, up: UIGraphics.WaterSphereButton);
                         break;
-                    case 2:
-                        button.ImageLibraryIndexDown = 31;
-                        button.ImageLibraryIndexLit = 32;
-                        button.ImageLibraryIndexUp = 30;
+                    case (int)MagicSphere.Death:
+                        ShowSphere(button, up: UIGraphics.DeathSphereButton);
                         break;
                     default:
                         break;
@@ -523,67 +526,67 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         SelectedSpheresLabel.Text = $"{selectedSpheres} ({sphereCount.ToString(CultureInfo.InvariantCulture)}/{Leader.SpherePicksMax.ToString(CultureInfo.InvariantCulture)})";
         if (Leader.CanAddSphere(MagicSphere.Life))
         {
-            SelectLifeButton.ImageLibraryIndexUp = 27;
+            SelectLifeButton.ImageLibraryIndexUp = UIGraphics.LifeSphereButton;
             SelectLifeButton.CaptureInput = true;
         }
         else
         {
-            SelectLifeButton.ImageLibraryIndexUp = 28;
+            SelectLifeButton.ImageLibraryIndexUp = UIGraphics.LifeSphereButton + 1;
             SelectLifeButton.CaptureInput = false;
         }
 
         if (Leader.CanAddSphere(MagicSphere.Death))
         {
-            SelectDeathButton.ImageLibraryIndexUp = 30;
+            SelectDeathButton.ImageLibraryIndexUp = UIGraphics.DeathSphereButton;
             SelectDeathButton.CaptureInput = true;
         }
         else
         {
-            SelectDeathButton.ImageLibraryIndexUp = 31;
+            SelectDeathButton.ImageLibraryIndexUp = UIGraphics.DeathSphereButton + 1;
             SelectDeathButton.CaptureInput = false;
         }
 
         if (Leader.CanAddSphere(MagicSphere.Fire))
         {
-            SelectFireButton.ImageLibraryIndexUp = 42;
+            SelectFireButton.ImageLibraryIndexUp = UIGraphics.FireSphereButton;
             SelectFireButton.CaptureInput = true;
         }
         else
         {
-            SelectFireButton.ImageLibraryIndexUp = 43;
+            SelectFireButton.ImageLibraryIndexUp = UIGraphics.FireSphereButton + 1;
             SelectFireButton.CaptureInput = false;
         }
 
         if (Leader.CanAddSphere(MagicSphere.Water))
         {
-            SelectWaterButton.ImageLibraryIndexUp = 39;
+            SelectWaterButton.ImageLibraryIndexUp = UIGraphics.WaterSphereButton;
             SelectWaterButton.CaptureInput = true;
         }
         else
         {
-            SelectWaterButton.ImageLibraryIndexUp = 40;
+            SelectWaterButton.ImageLibraryIndexUp = UIGraphics.WaterSphereButton + 1;
             SelectWaterButton.CaptureInput = false;
         }
 
         if (Leader.CanAddSphere(MagicSphere.Earth))
         {
-            SelectEarthButton.ImageLibraryIndexUp = 33;
+            SelectEarthButton.ImageLibraryIndexUp = UIGraphics.EarthSphereButton;
             SelectEarthButton.CaptureInput = true;
         }
         else
         {
-            SelectEarthButton.ImageLibraryIndexUp = 34;
+            SelectEarthButton.ImageLibraryIndexUp = UIGraphics.EarthSphereButton + 1;
             SelectEarthButton.CaptureInput = false;
         }
 
         if (Leader.CanAddSphere(MagicSphere.Air))
         {
-            SelectAirButton.ImageLibraryIndexUp = 36;
+            SelectAirButton.ImageLibraryIndexUp = UIGraphics.AirSphereButton;
             SelectAirButton.CaptureInput = true;
         }
         else
         {
-            SelectAirButton.ImageLibraryIndexUp = 37;
+            SelectAirButton.ImageLibraryIndexUp = UIGraphics.AirSphereButton + 1;
             SelectAirButton.CaptureInput = false;
         }
 
@@ -593,6 +596,14 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         SelectWaterButton.IsDrawn = false;
         SelectEarthButton.IsDrawn = false;
         SelectAirButton.IsDrawn = false;
+
+        // The down cell is the next index. A sphere the leader cannot add shows that cell.
+        static void ShowSphere(Button button, int up)
+        {
+            button.ImageLibraryIndexDown = up + 1;
+            button.ImageLibraryIndexLit = up + UIGraphics.SphereButtonLitOffset;
+            button.ImageLibraryIndexUp = up;
+        }
     }
 
     // AoWLeaderSetup.pas:269
@@ -605,7 +616,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:279
     public void AddAbilityClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (AvailableAbilitiesList.Selected != -1)
         {
             int abilityId = ObjectToInt(AvailableAbilitiesList.Items.Objects[AvailableAbilitiesList.Selected]);
@@ -621,7 +632,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:296
     public void RemoveAbilityClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (SelectedAbilitiesList.Selected != -1)
         {
             int abilityId = ObjectToInt(SelectedAbilitiesList.Items.Objects[SelectedAbilitiesList.Selected]);
@@ -667,7 +678,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:345
     public void FacePrevBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         int previousFace = UI.Engine.GamePack.FaceResources.PreviousFace(Leader.FaceIndex);
         Leader.FaceIndex = previousFace;
         UI.TitleWindow.MainWindow.IsDrawn = false;
@@ -676,7 +687,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:352
     public void FaceNextBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         int nextFace = UI.Engine.GamePack.FaceResources.NextFace(Leader.FaceIndex);
         Leader.FaceIndex = nextFace;
         UI.TitleWindow.MainWindow.IsDrawn = false;
@@ -685,39 +696,40 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:359
     public void PrevBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         switch (_phase)
         {
-            case 1:
+            case Phase.Look:
                 if (Setup.Mode.Contains(LeaderSetupModes.Campaign))
                 {
                     Cancel();
                 }
 
                 break;
-            case 2:
+            case Phase.Settings:
                 SaveLeader();
                 if (Setup.Mode.Contains(LeaderSetupModes.Look))
                 {
-                    SetPhase(1);
+                    SetPhase(Phase.Look);
                 }
 
                 break;
-            case 3:
+            case Phase.Spheres:
                 SaveLeader();
                 if (Setup.Mode.Contains(LeaderSetupModes.Settings))
                 {
-                    SetPhase(2);
+                    SetPhase(Phase.Settings);
                 }
                 else
                 {
                     if (Setup.Mode.Contains(LeaderSetupModes.Look))
                     {
-                        SetPhase(1);
+                        SetPhase(Phase.Look);
                     }
                 }
 
                 break;
+            case Phase.None:
             default:
                 break;
         }
@@ -726,20 +738,20 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:376
     public void NextBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         switch (_phase)
         {
-            case 1:
+            case Phase.Look:
                 SaveLeader();
                 if (Setup.Mode.Contains(LeaderSetupModes.Settings))
                 {
-                    SetPhase(2);
+                    SetPhase(Phase.Settings);
                 }
                 else
                 {
                     if (Setup.Mode.Contains(LeaderSetupModes.Spheres))
                     {
-                        SetPhase(3);
+                        SetPhase(Phase.Spheres);
                     }
                     else
                     {
@@ -749,11 +761,11 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
 
                 UI.TitleWindow.MainWindow.IsDrawn = false;
                 break;
-            case 2:
+            case Phase.Settings:
                 SaveLeader();
                 if (Setup.Mode.Contains(LeaderSetupModes.Spheres))
                 {
-                    SetPhase(3);
+                    SetPhase(Phase.Spheres);
                 }
                 else
                 {
@@ -762,7 +774,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
 
                 UI.TitleWindow.MainWindow.IsDrawn = false;
                 break;
-            case 3:
+            case Phase.Spheres:
                 if (Leader.SphereCount == Leader.SpherePicksMax)
                 {
                     Finish();
@@ -778,6 +790,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 }
 
                 break;
+            case Phase.None:
             default:
                 break;
         }
@@ -787,7 +800,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     public void MainFaceFrPreDraw(Frame sender, LockedSurface lockedSurface)
     {
         LeaderSetupControl setup = Setup;
-        if (_phase > 1)
+        if (_phase > Phase.Look)
         {
             Frame frame = sender;
             Rect faceRectangle = new(LeaderMainPanel.AbsoluteLeft + frame.WinLeft + 2, LeaderMainPanel.AbsoluteTop + frame.WinTop, LeaderMainPanel.AbsoluteLeft + frame.WinLeft + frame.WinWidth - 2, LeaderMainPanel.AbsoluteTop + frame.WinTop + frame.WinHeight - 2);
@@ -828,7 +841,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:459
     public void AttUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitAttack((Leader.UnitAttack + 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -836,7 +849,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:466
     public void AttDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitAttack((Leader.UnitAttack - 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -844,7 +857,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:473
     public void DefUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitDefense((Leader.UnitDefense + 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -852,7 +865,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:480
     public void DefDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitDefense((Leader.UnitDefense - 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -860,7 +873,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:487
     public void DamUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitDamage((Leader.UnitDamage + 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -868,7 +881,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:494
     public void DamDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitDamage((Leader.UnitDamage - 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -876,7 +889,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:501
     public void ResUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitResistance((Leader.UnitResistance + 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -884,7 +897,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:508
     public void ResDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitResistance((Leader.UnitResistance - 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -892,7 +905,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:515
     public void HitUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitHits((Leader.UnitHits + 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -900,7 +913,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:522
     public void HitDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitHits((Leader.UnitHits - 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -908,7 +921,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:529
     public void MovUpClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitMoves((Leader.UnitMoves + 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -916,7 +929,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:536
     public void MovDnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Leader.SetUnitMoves((Leader.UnitMoves - 1).TruncateToSByte());
         UpdateStatistics();
     }
@@ -924,10 +937,10 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:543
     public void ClearBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         switch (_phase)
         {
-            case 1:
+            case Phase.Look:
                 {
                     Leader leader = Leader;
                     leader.Nickname = "";
@@ -936,7 +949,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 2:
+            case Phase.Settings:
                 {
                     Leader leader = Leader;
                     leader.AssignAbility(leader.HeroResource.Abilities);
@@ -950,10 +963,11 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 3:
+            case Phase.Spheres:
                 Leader.ClearSpheres();
                 UpdateSpheres();
                 break;
+            case Phase.None:
             default:
                 break;
         }
@@ -962,11 +976,11 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:568
     public void DefaultBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.TitleWindow.MainWindow.IsDrawn = false;
         switch (_phase)
         {
-            case 1:
+            case Phase.Look:
                 {
                     Leader leader = Leader;
                     leader.Nickname = Setup.Leader.Nickname;
@@ -976,7 +990,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 2:
+            case Phase.Settings:
                 {
                     Leader leader = Leader;
                     leader.AssignAbility(Setup.Leader);
@@ -990,7 +1004,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 3:
+            case Phase.Spheres:
                 {
                     Leader leader = Leader;
                     leader.ClearSpheres();
@@ -1004,6 +1018,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
                 }
 
                 break;
+            case Phase.None:
             default:
                 break;
         }
@@ -1012,7 +1027,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:604
     public void SelLifeClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (Leader.CanAddSphere(MagicSphere.Life))
         {
             _ = Leader.AddSphere(MagicSphere.Life);
@@ -1023,7 +1038,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:614
     public void SelFireClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (Leader.CanAddSphere(MagicSphere.Fire))
         {
             _ = Leader.AddSphere(MagicSphere.Fire);
@@ -1034,7 +1049,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:624
     public void SelDeathClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (Leader.CanAddSphere(MagicSphere.Death))
         {
             _ = Leader.AddSphere(MagicSphere.Death);
@@ -1045,7 +1060,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:634
     public void SelWaterClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (Leader.CanAddSphere(MagicSphere.Water))
         {
             _ = Leader.AddSphere(MagicSphere.Water);
@@ -1056,7 +1071,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:644
     public void SelAirClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (Leader.CanAddSphere(MagicSphere.Air))
         {
             _ = Leader.AddSphere(MagicSphere.Air);
@@ -1067,7 +1082,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:654
     public void SelEarthClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (Leader.CanAddSphere(MagicSphere.Earth))
         {
             _ = Leader.AddSphere(MagicSphere.Earth);
@@ -1078,7 +1093,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:664
     public void DeleteSphereClick(int slot)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         int sphereCount = Leader.SphereCount;
         if (slot < sphereCount)
         {
@@ -1091,7 +1106,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:672
     public void RaceCBChange()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         object? objectValue = RaceComboBox.Items.Objects[RaceComboBox.Selected];
         Leader.SetRace(ObjectToInt(objectValue).TruncateToSByte());
     }
@@ -1099,8 +1114,8 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:678
     public void SelectedAbilitiesSortClick()
     {
-        UI.General.PlayButtonSound(0);
-        _selectedSort = _selectedSort == 0 ? 1 : 0;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _selectedSort = _selectedSort == AbilityListSort.NameAscending ? AbilityListSort.NameDescending : AbilityListSort.NameAscending;
 
         SortSelectedAbilities();
     }
@@ -1108,8 +1123,8 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:686
     public void SelectedAbilitiesCostSortClick()
     {
-        UI.General.PlayButtonSound(0);
-        _selectedSort = _selectedSort == 2 ? 3 : 2;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _selectedSort = _selectedSort == AbilityListSort.CostAscending ? AbilityListSort.CostDescending : AbilityListSort.CostAscending;
 
         SortSelectedAbilities();
     }
@@ -1117,8 +1132,8 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:694
     public void AvailableAbilitiesSortClick()
     {
-        UI.General.PlayButtonSound(0);
-        _availableSort = _availableSort == 0 ? 1 : 0;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _availableSort = _availableSort == AbilityListSort.NameAscending ? AbilityListSort.NameDescending : AbilityListSort.NameAscending;
 
         SortAvailableAbilities();
     }
@@ -1126,20 +1141,20 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:702
     public void AvailableAbilitiesCostSortClick()
     {
-        UI.General.PlayButtonSound(0);
-        _availableSort = _availableSort == 2 ? 3 : 2;
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        _availableSort = _availableSort == AbilityListSort.CostAscending ? AbilityListSort.CostDescending : AbilityListSort.CostAscending;
 
         SortAvailableAbilities();
     }
 
     // AoWLeaderSetup.pas:710
-    public void SBaseClick() => UI.General.PlayButtonSound(0);
+    public void SBaseClick() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWLeaderSetup.pas:715
-    public void SExtraClick() => UI.General.PlayButtonSound(0);
+    public void SExtraClick() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWLeaderSetup.pas:720
-    public void SFinalClick() => UI.General.PlayButtonSound(0);
+    public void SFinalClick() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWLeaderSetup.pas:725
     public void SelectedAbilitiesCostMouseDown(MouseButton button, ShiftStates shift, int x, int y)

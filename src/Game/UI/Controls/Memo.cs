@@ -1,4 +1,5 @@
 // Translated from AoWMemo.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Graphics;
@@ -467,62 +468,63 @@ public sealed partial class Memo : Control
         if (Editable && Redraw && Valid && Visible)
         {
             bool changed = false;
-            switch (key)
+            if (key == Cp1252.Byte('\b'))
             {
-                case 8:
-                    if (_realColumn > 0)
+                if (_realColumn > 0)
+                {
+                    string itemLength = _items[_realLine];
+                    string item = _items[_realLine];
+                    string lineText = _items[_realLine];
+                    _items[_realLine] = Copy(lineText, index: 1, count: _realColumn - 1) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn + 1);
+                    _realColumn -= 1;
+                    changed = true;
+                }
+                else
+                {
+                    if (_realLine > 0)
                     {
-                        string itemLength = _items[_realLine];
-                        string item = _items[_realLine];
+                        _realColumn = _items[_realLine - 1].Length;
+                        string item = _items[_realLine - 1];
                         string lineText = _items[_realLine];
-                        _items[_realLine] = Copy(lineText, index: 1, count: _realColumn - 1) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn + 1);
-                        _realColumn -= 1;
+                        _items[_realLine - 1] = item + lineText;
+                        _items.Delete(_realLine);
+                        _realLine -= 1;
                         changed = true;
                     }
-                    else
-                    {
-                        if (_realLine > 0)
+                }
+            }
+            else if (key == Cp1252.Byte('\r'))
+            {
+                string itemLength = _items[_realLine];
+                string item = _items[_realLine];
+                _items.Insert(_realLine + 1, value: Copy(item, index: _realColumn + 1, count: itemLength.Length));
+                string lineText = _items[_realLine];
+                _items[_realLine] = Copy(lineText, index: 1, count: _realColumn);
+                _realColumn = 0;
+                _realLine += 1;
+                changed = true;
+            }
+            else
+            {
+                switch (key)
+                {
+                    case >= 0 and <= 7:
+                    case >= 9 and <= 12:
+                    case >= 14 and <= 31:
+                        break;
+                    default:
                         {
-                            _realColumn = _items[_realLine - 1].Length;
-                            string item = _items[_realLine - 1];
+                            int characterCode = key;
+                            string itemLength = _items[_realLine];
+                            string item = _items[_realLine];
                             string lineText = _items[_realLine];
-                            _items[_realLine - 1] = item + lineText;
-                            _items.Delete(_realLine);
-                            _realLine -= 1;
+                            _items[_realLine] = Copy(lineText, index: 1, count: _realColumn) + Cp1252.Text((byte)characterCode) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn);
+                            _realColumn += 1;
                             changed = true;
                         }
-                    }
 
-                    break;
-                case 13:
-                    {
-                        string itemLength = _items[_realLine];
-                        string item = _items[_realLine];
-                        _items.Insert(_realLine + 1, value: Copy(item, index: _realColumn + 1, count: itemLength.Length));
-                        string lineText = _items[_realLine];
-                        _items[_realLine] = Copy(lineText, index: 1, count: _realColumn);
-                    }
-
-                    _realColumn = 0;
-                    _realLine += 1;
-                    changed = true;
-                    break;
-                case >= 0 and <= 7:
-                case >= 9 and <= 12:
-                case >= 14 and <= 31:
-                    break;
-                default:
-                    {
-                        int characterCode = key;
-                        string itemLength = _items[_realLine];
-                        string item = _items[_realLine];
-                        string lineText = _items[_realLine];
-                        _items[_realLine] = Copy(lineText, index: 1, count: _realColumn) + Cp1252.Text((byte)characterCode) + Copy(item, index: _realColumn + 1, count: itemLength.Length - _realColumn);
-                        _realColumn += 1;
-                        changed = true;
-                    }
-
-                    break;
+                        break;
+                }
             }
 
             bool moved = false;
@@ -547,7 +549,8 @@ public sealed partial class Memo : Control
 
     // AoWMemo.pas:627
     // { CheckKeyDown moves the cursor with the arrow keys and deletes with Delete }
-    public override ushort CheckKeyDown(ushort key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public override VirtualKey CheckKeyDown(VirtualKey key, ShiftStates shift)
     {
         Handled = Redraw;
         if (Editable && Redraw && Valid && Visible)
@@ -557,7 +560,7 @@ public sealed partial class Memo : Control
             bool synchronize = false;
             switch (key)
             {
-                case 37:
+                case VirtualKey.Left:
                     if (_realColumn > 0)
                     {
                         _realColumn -= 1;
@@ -587,7 +590,7 @@ public sealed partial class Memo : Control
                     }
 
                     break;
-                case 38:
+                case VirtualKey.Up:
                     if (_currentLine > 0)
                     {
                         _currentLine -= 1;
@@ -600,7 +603,7 @@ public sealed partial class Memo : Control
                     }
 
                     break;
-                case 39:
+                case VirtualKey.Right:
                     if (Lines[_currentLine].Length > _currentColumn)
                     {
                         _currentColumn += 1;
@@ -630,7 +633,7 @@ public sealed partial class Memo : Control
                     }
 
                     break;
-                case 40:
+                case VirtualKey.Down:
                     if (Lines.Count - 1 > _currentLine)
                     {
                         _currentLine += 1;
@@ -643,7 +646,7 @@ public sealed partial class Memo : Control
                     }
 
                     break;
-                case 46:
+                case VirtualKey.Delete:
                     if (_items[_realLine].Length > _realColumn)
                     {
                         string itemLength = _items[_realLine];

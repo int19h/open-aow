@@ -23,6 +23,9 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
     public Memo HeaderMemo { get; private set; } = null!;
     public Label HeaderLabel { get; private set; } = null!;
 
+    /// <summary>A message shorter than this many characters gets a blank line in front.</summary>
+    private const int ShortMessagePadLength = 80;
+
     private ExecuteDoneEvent? _done;
     private MessageEventLog? _event;
     private ExecuteDoneEvent? _heldDone;
@@ -195,7 +198,7 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
             case MessageEventLogLayout.Normal:
                 string text = log.Message.Text;
                 dialog.MessageMemo.Items.Text = text;
-                if (dialog.MessageMemo.Items.Text.Length < 80)
+                if (dialog.MessageMemo.Items.Text.Length < ShortMessagePadLength)
                 {
                     dialog.MessageMemo.Items.Insert(0, value: "");
                 }

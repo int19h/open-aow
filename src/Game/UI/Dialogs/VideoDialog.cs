@@ -138,7 +138,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     // AoWVideoDlg.pas:206
     public void CloseButClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -157,7 +157,7 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     // calls that method. ApplyBtnClick is the player choice.
     internal void ApplySelectedMode()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (DisplayModesList.Selected != -1)
         {
             int modeIndex = ObjectToInt(DisplayModesList.Items.Objects[DisplayModesList.Selected]);
@@ -186,21 +186,21 @@ public sealed partial class VideoDialog(UIContext ui) : UIModule(ui)
     {
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
 
         UI.Engine.Registry.WriteAllowResolutionSwitches(ResolutionCheckBox.Checked);
     }
 
     // AoWVideoDlg.pas:239
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
         UI.General.Manager.Aligned = false;
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

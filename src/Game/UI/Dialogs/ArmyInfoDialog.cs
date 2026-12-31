@@ -62,7 +62,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
             _ = Event.ArmyView.Units[index].Show(x - 33, y - 35, lockedSurface, info);
             if (!Event.SelectedUnits.Contains(Event.ArmyView.Units[index]))
             {
-                image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
+                image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
                 image.ShowClipped(x - (image.Width / 2), y - (image.Height / 2), lockedSurface);
             }
 
@@ -91,14 +91,14 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
     // AoWArmyInfoDlg.pas:109
     public void CloseBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
     // AoWArmyInfoDlg.pas:115
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -146,9 +146,9 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
     public void DlgHide() => ClearEvent();
 
     // AoWArmyInfoDlg.pas:166
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is 27 or 32)
+        if (key is VirtualKey.Escape or VirtualKey.Space)
         {
             Window.Visible = false;
         }

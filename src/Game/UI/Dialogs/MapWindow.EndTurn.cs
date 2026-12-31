@@ -1,3 +1,4 @@
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Grids;
 using Aow.Game.World.Map;
 using Aow.Rtl;
@@ -13,7 +14,7 @@ public sealed partial class MapWindow
     private bool _endTurnEHeld;
     private bool _endTurnEnterHeld;
 
-    private void PressEndTurnShortcut(int key, ShiftStates shift)
+    private void PressEndTurnShortcut(VirtualKey key, ShiftStates shift)
     {
         StrategicMap? strategicMap = UI.Engine.StrategicMap;
         if (strategicMap is null || UI.Engine.CombatMap is not null)
@@ -27,12 +28,12 @@ public sealed partial class MapWindow
             return;
         }
 
-        if (!shift.Contains(ShiftStates.Control) || key is not 69 and not 13)
+        if (!shift.Contains(ShiftStates.Control) || key is not VirtualKey.E and not VirtualKey.Enter)
         {
             return;
         }
 
-        if (key == 69)
+        if (key == VirtualKey.E)
         {
             if (_endTurnEHeld)
             {
@@ -66,13 +67,13 @@ public sealed partial class MapWindow
         button.IsDrawn = false;
     }
 
-    internal void ReleaseEndTurnKey(int key)
+    internal void ReleaseEndTurnKey(VirtualKey key)
     {
-        if (key == 69)
+        if (key == VirtualKey.E)
         {
             _endTurnEHeld = false;
         }
-        else if (key == 13)
+        else if (key == VirtualKey.Enter)
         {
             _endTurnEnterHeld = false;
         }

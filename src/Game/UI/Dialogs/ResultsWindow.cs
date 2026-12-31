@@ -313,7 +313,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         }
 
         FinishPyre(UI.PyreScreen);
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.ResultsWindow.ResultsPanel.Visible = false;
         AudioPlayback.FadeMusicVolume(UI.SoundDialog.MusicVolumeSlider.Position, speed: 2);
         LeaveResults(isHandled: true);
@@ -354,7 +354,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         });
         if (isClick)
         {
-            end.Step("click", step: () => UI.General.PlayButtonSound(0));
+            end.Step("click", step: () => UI.General.PlayButtonSound(ButtonSound.Click));
         }
 
         end.Step("results panel", step: () => ResultsPanel.Visible = false);

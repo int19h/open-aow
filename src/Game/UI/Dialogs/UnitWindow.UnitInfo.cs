@@ -53,7 +53,7 @@ public sealed partial class UnitWindow
                 UI.UnitWindow.RelationIcon.Visible = true;
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
                 Status playerRelation = strategicMap.Races.GetRace(race).GetPlayerRelation(strategicMap.SeatedPlayer);
-                UI.UnitWindow.RelationIcon.CurrentImage = (int)playerRelation + 11;
+                UI.UnitWindow.RelationIcon.CurrentImage = (int)playerRelation + UIGraphics.RelationIconBase;
                 string status = UI.Engine.TranslateResourceString(GameTables.StatusTexts[(int)playerRelation]);
                 UI.UnitWindow.RelationValueLabel.Text = status;
             }

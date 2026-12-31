@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Rtl;
@@ -37,7 +38,7 @@ public sealed partial class ConfirmationDialog(UIContext ui) : UIModule(ui)
     // AOWDialogWin.pas:60
     public void DButtonClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -47,20 +48,21 @@ public sealed partial class ConfirmationDialog(UIContext ui) : UIModule(ui)
     // AOWDialogWin.pas:73
     public void yesBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         _onConfirmed?.Invoke();
         Window.Visible = false;
     }
 
     // AOWDialogWin.pas:104
-    public void DialogKeyDown(in int key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public void DialogKeyDown(in VirtualKey key, ShiftStates shift)
     {
         switch (key)
         {
-            case 27:
+            case VirtualKey.Escape:
                 DButtonClick();
                 break;
-            case 13:
+            case VirtualKey.Enter:
                 if (YesNoPanel.Visible)
                 {
                     yesBtnClick();

@@ -1,5 +1,6 @@
 using Aow.Game.Host;
 using Aow.Rtl;
+using KeyCode = Aow.Game.UI.Controls.VirtualKey;
 
 namespace Aow.Platform;
 
@@ -174,9 +175,12 @@ public sealed class InputMapper
     public void Key(int keycode, int scancode, int keyModifiers, bool down, bool repeat, IDisplayEvents sink)
     {
         _modifiers = keyModifiers;
-        // The Android Back button or gesture closes a window, as Escape does.
-        ushort key = scancode == AndroidBackScancode && OperatingSystem.IsAndroid() ? (ushort)0x1B : VirtualKey(keycode, scancode);
-        bool repeatedAltEnter = down && repeat && key == 13 && Shift().Contains(ShiftStates.Alt);
+        // The Android Back button or gesture closes a window, as Escape does. The mapping stays a
+        // number. This is the one cast onto the key the windows read.
+        KeyCode key = scancode == AndroidBackScancode && OperatingSystem.IsAndroid()
+            ? KeyCode.Escape
+            : (KeyCode)VirtualKey(keycode, scancode);
+        bool repeatedAltEnter = down && repeat && key == KeyCode.Enter && Shift().Contains(ShiftStates.Alt);
         if (key == 0 || repeatedAltEnter)
         {
             return;
@@ -194,7 +198,14 @@ public sealed class InputMapper
         }
 
         sink.KeyDown(key, shift);
-        byte character = key switch { 13 => 13, 8 => 8, 27 => 27, 9 => 9, _ => 0 };
+        byte character = (ushort)key switch
+        {
+            (ushort)KeyCode.Enter => Cp1252.Byte('\r'),
+            (ushort)KeyCode.Back => Cp1252.Byte('\b'),
+            (ushort)KeyCode.Escape => Cp1252.Byte('\x1b'),
+            (ushort)KeyCode.Tab => Cp1252.Byte('\t'),
+            _ => 0,
+        };
         if (character != 0)
         {
             sink.KeyPress(character);

@@ -45,7 +45,7 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
     // TCFCDlg.pas:57
     public void CancelBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Request.Select(0);
         Window.Visible = false;
     }
@@ -53,7 +53,7 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
     // TCFCDlg.pas:64
     public void FightBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -68,11 +68,11 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
 
         if (checkBox.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -87,11 +87,11 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
 
         if (checkBox.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -171,7 +171,7 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
         {
             dialog.Request = eventValue;
             dialog._done = RebindDelegate<NotifyEvent<object>>(done);
-            dialog.UI.General.Manager.OverlayPriority = 49;
+            dialog.UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
             if (dialog.TacticalCombatCheckBox.Checked)
             {
                 eventValue.Select(CombatType.Tactical);

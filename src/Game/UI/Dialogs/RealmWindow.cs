@@ -332,7 +332,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     // AoWRealm.pas:382
     public void OWMinIconClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -365,7 +365,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     // AoWRealm.pas:403
     public void HeaderTabChange()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UpdateOverview();
     }
 
@@ -547,7 +547,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     // AoWRealm.pas:536
     public void HeroInfoClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         int index = HeroNameList.Selected;
         if (index != -1)
         {
@@ -617,7 +617,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     // AoWRealm.pas:630
     public void T2SNameClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CityNameList);
         lists.Add(CityRaceList);
@@ -629,13 +629,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityMoraleList);
         lists.Add(CityActionList);
         lists.Add(CityEnchantmentList);
-        UI.General.SortLists(lists, order: 0);
+        UI.General.SortLists(lists, order: ListSortOrder.NameAscending);
     }
 
     // AoWRealm.pas:649
     public void T2SRaceClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CityRaceList);
         lists.Add(CityNameList);
@@ -647,13 +647,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityMoraleList);
         lists.Add(CityActionList);
         lists.Add(CityEnchantmentList);
-        UI.General.SortLists(lists, order: 0);
+        UI.General.SortLists(lists, order: ListSortOrder.NameAscending);
     }
 
     // AoWRealm.pas:668
     public void T2SInClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CityIncomeList);
         lists.Add(CityNameList);
@@ -665,13 +665,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityMoraleList);
         lists.Add(CityActionList);
         lists.Add(CityEnchantmentList);
-        UI.General.SortLists(lists, order: 2);
+        UI.General.SortLists(lists, order: ListSortOrder.NumberDescending);
     }
 
     // AoWRealm.pas:687
     public void T2SLvlClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CityLevelList);
         lists.Add(CityNameList);
@@ -683,13 +683,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityMoraleList);
         lists.Add(CityActionList);
         lists.Add(CityEnchantmentList);
-        UI.General.SortLists(lists, order: 1);
+        UI.General.SortLists(lists, order: ListSortOrder.NameDescending);
     }
 
     // AoWRealm.pas:706
     public void T2SWallClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CityWallList);
         lists.Add(CityNameList);
@@ -701,13 +701,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityMoraleList);
         lists.Add(CityActionList);
         lists.Add(CityEnchantmentList);
-        UI.General.SortLists(lists, order: 1);
+        UI.General.SortLists(lists, order: ListSortOrder.NameDescending);
     }
 
     // AoWRealm.pas:725
     public void T2SSizeClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CitySizeList);
         lists.Add(CityNameList);
@@ -719,13 +719,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityMoraleList);
         lists.Add(CityActionList);
         lists.Add(CityEnchantmentList);
-        UI.General.SortLists(lists, order: 1);
+        UI.General.SortLists(lists, order: ListSortOrder.NameDescending);
     }
 
     // AoWRealm.pas:744
     public void T2SRelClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CityRelationList);
         lists.Add(CityNameList);
@@ -737,13 +737,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityMoraleList);
         lists.Add(CityActionList);
         lists.Add(CityEnchantmentList);
-        UI.General.SortLists(lists, order: 1);
+        UI.General.SortLists(lists, order: ListSortOrder.NameDescending);
     }
 
     // AoWRealm.pas:763
     public void T2SMorClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CityMoraleList);
         lists.Add(CityNameList);
@@ -755,13 +755,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityRelationList);
         lists.Add(CityActionList);
         lists.Add(CityEnchantmentList);
-        UI.General.SortLists(lists, order: 1);
+        UI.General.SortLists(lists, order: ListSortOrder.NameDescending);
     }
 
     // AoWRealm.pas:782
     public void T2SActClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CityActionList);
         lists.Add(CityNameList);
@@ -773,13 +773,13 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityRelationList);
         lists.Add(CityMoraleList);
         lists.Add(CityEnchantmentList);
-        UI.General.SortLists(lists, order: 1);
+        UI.General.SortLists(lists, order: ListSortOrder.NameDescending);
     }
 
     // AoWRealm.pas:801
     public void T2SEncClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(CityEnchantmentList);
         lists.Add(CityNameList);
@@ -791,17 +791,17 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         lists.Add(CityRelationList);
         lists.Add(CityMoraleList);
         lists.Add(CityActionList);
-        UI.General.SortLists(lists, order: 0);
+        UI.General.SortLists(lists, order: ListSortOrder.NameAscending);
     }
 
     // AoWRealm.pas:820
     public void T3SNameClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(PlaceNameList);
         lists.Add(PlaceActionList);
-        UI.General.SortLists(lists, order: 0);
+        UI.General.SortLists(lists, order: ListSortOrder.NameAscending);
     }
 
     // AoWRealm.pas:831
@@ -852,34 +852,34 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     // AoWRealm.pas:875
     public void T5SNameClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(HeroNameList);
         lists.Add(HeroHealthList);
         lists.Add(HeroLevelList);
-        UI.General.SortLists(lists, order: 0);
+        UI.General.SortLists(lists, order: ListSortOrder.NameAscending);
     }
 
     // AoWRealm.pas:887
     public void T5SHealthClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(HeroHealthList);
         lists.Add(HeroNameList);
         lists.Add(HeroLevelList);
-        UI.General.SortLists(lists, order: 1);
+        UI.General.SortLists(lists, order: ListSortOrder.NameDescending);
     }
 
     // AoWRealm.pas:899
     public void T5SLevelClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(HeroLevelList);
         lists.Add(HeroNameList);
         lists.Add(HeroHealthList);
-        UI.General.SortLists(lists, order: 2);
+        UI.General.SortLists(lists, order: ListSortOrder.NumberDescending);
     }
 
     // AoWRealm.pas:946
@@ -888,11 +888,11 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     // AoWRealm.pas:951
     public void T3ActivityClick(int button)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         List<ListBox> lists = [];
         lists.Add(PlaceActionList);
         lists.Add(PlaceNameList);
-        UI.General.SortLists(lists, order: 1);
+        UI.General.SortLists(lists, order: ListSortOrder.NameDescending);
     }
 
     // AoWRealm.pas:962

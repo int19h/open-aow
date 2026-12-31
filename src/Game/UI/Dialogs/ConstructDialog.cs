@@ -88,7 +88,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
     // AoWConstructDlg.pas:62
     public void CancelBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -104,7 +104,7 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
     // AoWConstructDlg.pas:77
     public void ConstructBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (!Window.ValidateSubject())
         {
             return;
@@ -133,21 +133,21 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWConstructDlg.pas:96
-    public void SortConstructionsBtnClick() => UI.General.PlayButtonSound(0);
+    public void SortConstructionsBtnClick() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWConstructDlg.pas:99
-    public void SortConstructionCostBtnClick() => UI.General.PlayButtonSound(0);
+    public void SortConstructionCostBtnClick() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWConstructDlg.pas:102
-    public void SortConstructionTurnsBtnClick() => UI.General.PlayButtonSound(0);
+    public void SortConstructionTurnsBtnClick() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWConstructDlg.pas:105
     public void DlgHide() => Finish();
 
     // AoWConstructDlg.pas:169
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

@@ -92,8 +92,8 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
                 TurnLabel.Text = $"{day} {dayNumber.ToString(CultureInfo.InvariantCulture)}";
                 int race = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer].PlayerRace ?? RaceNumber.Independents;
 
-                LeftShield.CurrentImage = race + 26;
-                RightShield.CurrentImage = race + 26;
+                LeftShield.CurrentImage = race + UIGraphics.ShieldListRaceBase;
+                RightShield.CurrentImage = race + UIGraphics.ShieldListRaceBase;
                 Window.IsDrawn = false;
                 Window.Visible = true;
                 if (NewTurn.DialogStyle.Contains(NewTurnEventLogDialogStyles.Closeable))
@@ -136,7 +136,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
     public void NewTDlgKeyPress(in byte key)
     {
         // The window is open only while it holds its event.
-        if (NewTurn.DialogStyle.Contains(NewTurnEventLogDialogStyles.Closeable) && (key is 32 or 13 or 27))
+        if (NewTurn.DialogStyle.Contains(NewTurnEventLogDialogStyles.Closeable) && (key == Cp1252.Byte(' ') || key == Cp1252.Byte('\r') || key == Cp1252.Byte('\x1b')))
         {
             Window.Visible = false;
         }

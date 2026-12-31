@@ -26,9 +26,9 @@ public sealed partial class EmailSettingsDialog(UIContext ui) : UIModule(ui)
     public void CancelBtnClick() => Window.Visible = false;
 
     // AoWEmailSettingsDlg.pas:60
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

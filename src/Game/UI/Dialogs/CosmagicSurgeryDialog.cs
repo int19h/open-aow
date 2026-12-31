@@ -47,14 +47,14 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
     // AoWDeformFaceDlg.pas:55
     public void CancelBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
     // AoWDeformFaceDlg.pas:61
     public void CastBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (!Window.ValidateSubject())
         {
             return;
@@ -100,7 +100,7 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
     // AoWDeformFaceDlg.pas:104
     public void PrevFaceBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         int previousFace = UI.Engine.GamePack.FaceResources.PreviousFace(Caster.FaceIndex);
         Caster.FaceIndex = previousFace;
         Window.IsDrawn = false;
@@ -109,7 +109,7 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
     // AoWDeformFaceDlg.pas:111
     public void NextFaceBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         int nextFace = UI.Engine.GamePack.FaceResources.NextFace(Caster.FaceIndex);
         Caster.FaceIndex = nextFace;
         Window.IsDrawn = false;
@@ -119,9 +119,9 @@ public sealed partial class CosmagicSurgeryDialog(UIContext ui) : UIModule(ui)
     public void DlgHide() => Finish();
 
     // AoWDeformFaceDlg.pas:142
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

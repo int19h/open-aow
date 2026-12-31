@@ -601,7 +601,7 @@ public sealed partial class EventWindowBattle670Tests
         CombatEventLog earlier = new(null, holder: map);
         CombatEventLog failing = new(null, holder: map);
         typeof(FastBattleWindow).GetField("_event", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(ui.FastBattleWindow, value: earlier);
-        ui.General.Manager.OverlayPriority = 49;
+        ui.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         Run(form, count: 2);
         Assert.Equal("49/49", actual: OverlayText(ui));
         Exception? error = Record.Exception(() => FastBattleWindow.ShowCombatEvent(ui.FastBattleWindow, eventValue: failing, done: static _ => { }));

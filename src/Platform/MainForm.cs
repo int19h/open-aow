@@ -7,6 +7,7 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Host;
 using Aow.Game.Layout;
 using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
 using Aow.Rtl;
@@ -460,7 +461,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         DrawFault.ShowPending();
     }
 
-    private int CursorIndex => FCursor == 9_999 && UI.Engine.StrategicMapOrNull is not null ? UI.Engine.StrategicMap.Mouse.Cursor : FCursor;
+    private int CursorIndex => FCursor == MapWindow.MapMouseCursor && UI.Engine.StrategicMapOrNull is not null ? UI.Engine.StrategicMap.Mouse.Cursor : FCursor;
 
     public Rect GetCursorRectangle(int x, int y)
     {
@@ -651,9 +652,9 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
 
     public void MouseWheel(int steps, ShiftStates shift, int x, int y) => UI.General.Manager.CheckMouseWheel(steps, shift, x, y);
 
-    public void KeyDown(ushort key, ShiftStates shift)
+    public void KeyDown(VirtualKey key, ShiftStates shift)
     {
-        if (key == 13 && shift.Contains(ShiftStates.Alt))
+        if (key == VirtualKey.Enter && shift.Contains(ShiftStates.Alt))
         {
             // Alt+Enter is the player choosing the other mode. The note is set before the switch.
             _host.NoteDisplayModeChosenByPlayer();
@@ -661,13 +662,13 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
             return;
         }
         key = UI.General.Manager.CheckKeyDown(key, shift);
-        if (key == 112 && UI.Engine.StrategicMapOrNull is not null && UI.Engine.StrategicMap.GameType == GameType.Tutorial)
+        if (key == VirtualKey.F1 && UI.Engine.StrategicMapOrNull is not null && UI.Engine.StrategicMap.GameType == GameType.Tutorial)
         {
             TutorialWindow.ShowTutorialMessage(UI.TutorialWindow);
         }
     }
 
-    public void KeyUp(int key, ShiftStates shift) => UI.MapWindow.ReleaseEndTurnKey(key);
+    public void KeyUp(VirtualKey key, ShiftStates shift) => UI.MapWindow.ReleaseEndTurnKey(key);
 
     public void KeyPress(byte key) => _ = UI.General.Manager.CheckKeyPress(key);
 

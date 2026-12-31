@@ -27,7 +27,7 @@ public sealed partial class ChatWindow(UIContext ui) : UIModule(ui)
     // AOWChatWin.pas:47
     public void MinClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 

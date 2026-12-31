@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Aow.Game;
 using Aow.Game.Draw;
 using Aow.Game.Host;
+using Aow.Game.UI.Controls;
 using Aow.Platform;
 using Aow.Rtl;
 using Aow.Rtl.Host;
@@ -516,13 +517,13 @@ internal static class Verification
         public ushort ReleasedKey { get; private set; }
         public int Doubles { get; private set; }
 
-        public void KeyDown(ushort key, ShiftStates shift)
+        public void KeyDown(VirtualKey key, ShiftStates shift)
         {
-            Keys.Add(key);
+            Keys.Add((ushort)key);
             Shift = shift;
         }
 
-        public void KeyUp(int key, ShiftStates shift) => ReleasedKey = (ushort)key;
+        public void KeyUp(VirtualKey key, ShiftStates shift) => ReleasedKey = (ushort)key;
         public void KeyPress(byte value) => Characters.Add(value);
 
         public void MouseMove(ShiftStates shift, int x, int y)

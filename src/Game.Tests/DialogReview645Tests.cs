@@ -62,7 +62,7 @@ public sealed class DialogReview645Tests
             Assert.False(join.CharacterGenerationPanel.Visible);
             Assert.True(faction.FactionPanel.Visible);
             Assert.Equal(7, faction.Fade);
-            Assert.Equal(0, join.Stage);
+            Assert.Equal(CampaignJoinStage.Introduction, join.Stage);
             Assert.Same(campaign, EngineFixture.Engine.Campaign);
         }
         finally

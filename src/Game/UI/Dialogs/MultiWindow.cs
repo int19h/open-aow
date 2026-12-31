@@ -77,7 +77,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:103
     public void BackButtonClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (UI.SetupEvents.DirectPlay.Connected)
         {
             UI.SetupEvents.DirectPlay.DisConnect();
@@ -104,7 +104,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:175
     public void TCPBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         GamePanel.Visible = false;
         TcpPanel.Visible = true;
     }
@@ -112,7 +112,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:183
     public void IPXBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         GamePanel.Visible = false;
         LanPanel.Visible = true;
     }
@@ -120,7 +120,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:191
     public void CancelTCPClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         GamePanel.Visible = true;
         TcpPanel.Visible = false;
         LanPanel.Visible = false;
@@ -129,7 +129,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:200
     public void FindClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (ConnectProvider(ConnectionType.TCP) == 0)
         {
             UI.SetupEvents.DirectPlay.PlayerName = TcpNameEdit.Text;
@@ -165,7 +165,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:215
     public void HostClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (ConnectProvider(ConnectionType.TCP) == 0)
         {
             UI.SetupEvents.DirectPlay.PlayerName = TcpNameEdit.Text;
@@ -199,7 +199,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:276
     public void SingleBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MultiPanel.Visible = false;
         _ = UI.SetupEvents.SetupControl.BeginHosting("", mode: 0, remoteId: 0);
         PickPendingMap();
@@ -209,13 +209,13 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:297
     public void EmailBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         GamePanel.Visible = false;
         EmailPanel.Visible = true;
     }
 
     // AOWMultiWin.pas:305
-    public void CancelOKButClick() => UI.General.PlayButtonSound(0);
+    public void CancelOKButClick() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AOWMultiWin.pas:311
     public void CancelPBEMBtnClick()
@@ -248,7 +248,7 @@ public sealed partial class MultiWindow(UIContext ui) : UIModule(ui)
     // AOWMultiWin.pas:334
     public void LoadPBEMGameBtnClick()
     {
-        UI.FileDialogWindow.Mode = 0;
+        UI.FileDialogWindow.Mode = FileDialogMode.Load;
         UI.FileDialogWindow.Window.Visible = true;
         if (FileDialogWindow.OpenAskedFolder($"{UI.Engine.StartupDirectory}EmailIn\\"))
         {

@@ -90,10 +90,18 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     private List<Label>? _scenarioErrorRows;
 
     // is the data pointer of FDone
-    public int Mode { get; set; }
+    public FileDialogMode Mode { get; set; }
+
+    // The preview letters S, M, L and the extra-large letter. AoWFileDialog.pas:406.
+    // 127 and 128 both show the extra-large letter.
+    private const int SmallMapWidth = 48;
+    private const int MediumMapWidth = 64;
+    private const int LargeMapWidth = 96;
+    private const int ExtraLargeMapWidth = 128;
+    private const int OtherExtraLargeMapWidth = 127;
 
     // AoWFileDialog.pas:175
-    // 0 load, 1 save, 2 select map
+    // Load, save, or select a map.
     public void FinishDialog()
     {
         ExecuteDoneEvent? done = _done;
@@ -281,7 +289,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        ShowInline(message, fileName: ExtractFileName(fileName), scenario: Mode == 2);
+        ShowInline(message, fileName: ExtractFileName(fileName), scenario: Mode == FileDialogMode.SelectMap);
     }
 
     private void ShowDroppedPreview(string fileName, DroppedObject dropped)
@@ -299,7 +307,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             HostLog.Error(RtlHost.Logger, text: logged.Diagnostic.ToString());
         }
 
-        ShowInline(message, fileName: ExtractFileName(fileName), scenario: Mode == 2);
+        ShowInline(message, fileName: ExtractFileName(fileName), scenario: Mode == FileDialogMode.SelectMap);
     }
 
     private const int InlineStripWidth = 310;
@@ -496,15 +504,18 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         }
     }
 
+    /// <summary>The row height used when the font has none.</summary>
+    private const int FallbackRowHeight = 12;
+
     private static int RowHeight(ImageLibraryFont? font)
     {
         if (font is null)
         {
-            return 12;
+            return FallbackRowHeight;
         }
 
         int height = font.Height > 0 ? font.Height : font.GetTextHeight("Ay");
-        return height > 0 ? height : 12;
+        return height > 0 ? height : FallbackRowHeight;
     }
 
     // The text of one line, and the index of the first word that it leaves out.
@@ -582,7 +593,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // AoWFileDialog.pas:188
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (_saveEvent is not null)
         {
             if (!_saveEvent.Mode.Contains(SaveGameEventLogModes.DisableCancel))
@@ -632,16 +643,16 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
     // The file filter of FindFiles (AoWFileDialog.pas:233). Each family lists its original and its
     // own extension (own-formats.md 2.9), so the shown name tells the two apart.
-    public static bool ListsFile(int mode, bool campaign, string extension)
+    public static bool ListsFile(FileDialogMode mode, bool campaign, string extension)
     {
         bool isCampaignSave = DocumentKind.CampaignSave.HasExtension(extension);
         bool isSave = DocumentKind.Save.HasExtension(extension);
         bool includeFile = false;
-        includeFile = includeFile || (mode == 1 && campaign && isCampaignSave);
-        includeFile = includeFile || (mode == 1 && !campaign && isSave);
-        includeFile = includeFile || (mode == 0 && (isSave || isCampaignSave));
+        includeFile = includeFile || (mode == FileDialogMode.Save && campaign && isCampaignSave);
+        includeFile = includeFile || (mode == FileDialogMode.Save && !campaign && isSave);
+        includeFile = includeFile || (mode == FileDialogMode.Load && (isSave || isCampaignSave));
         // { Original accepts .asg in every mode, including map selection. }
-        includeFile = includeFile || (mode == 2 && DocumentKind.Map.HasExtension(extension)) || isSave;
+        includeFile = includeFile || (mode == FileDialogMode.SelectMap && DocumentKind.Map.HasExtension(extension)) || isSave;
         return includeFile;
     }
 
@@ -717,7 +728,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // AoWFileDialog.pas:316
     public void OpenbutClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (RowIsDirectory(FileList.Selected))
         {
             string directory = RtlHost.Files.CurrentDirectory;
@@ -737,14 +748,14 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         else
         {
             string path = RtlHost.Files.CurrentDirectory;
-            if (path.Length > 0 && path[^1] != 92)
+            if (path.Length > 0 && path[^1] != '\\')
             {
                 path += "\\";
             }
 
             switch (Mode)
             {
-                case 0:
+                case FileDialogMode.Load:
                     if (IsEmpty(SaveFileNameEdit.Text))
                     {
                         break;
@@ -807,7 +818,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     LastFileName = chosenFileName;
                     Directory = path;
                     break;
-                case 1:
+                case FileDialogMode.Save:
                     if (!IsEmpty(SaveFileNameEdit.Text))
                     {
                         string typed = SaveFileNameEdit.Text;
@@ -864,7 +875,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     }
 
                     break;
-                case 2:
+                case FileDialogMode.SelectMap:
                     if (!IsEmpty(FileNameEdit.Text) && !RtlHost.Files.FileExists(FileNameEdit.Text))
                     {
                         string fullName = path + FileNameEdit.Text;
@@ -889,7 +900,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // AoWFileDialog.pas:394
     public void UpDirBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (RtlHost.Files.SetCurrentDirectory(".."))
         {
             FindFiles();
@@ -931,20 +942,20 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     SavedPlayersLabel.Text = (count - 1).ToString(CultureInfo.InvariantCulture);
                     switch (map.MapContainer.Width)
                     {
-                        case 48:
+                        case SmallMapWidth:
                             string translatedText = UI.Engine.TranslateResourceString("S");
                             SavedSizeLabel.Text = translatedText;
                             break;
-                        case 64:
+                        case MediumMapWidth:
                             string translateResourceString2 = UI.Engine.TranslateResourceString("M");
                             SavedSizeLabel.Text = translateResourceString2;
                             break;
-                        case 96:
+                        case LargeMapWidth:
                             string translateResourceString3 = UI.Engine.TranslateResourceString("L");
                             SavedSizeLabel.Text = translateResourceString3;
                             break;
-                        case 127:
-                        case 128:
+                        case OtherExtraLargeMapWidth:
+                        case ExtraLargeMapWidth:
                             string extraLargeMapLetter = UI.Engine.TranslateResourceString(s_extraLargeMapLetter);
                             SavedSizeLabel.Text = extraLargeMapLetter;
                             break;
@@ -1018,7 +1029,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         bool opened = false;
         switch (Mode)
         {
-            case 0:
+            case FileDialogMode.Load:
                 opened = OpenAskedFolder(Directory);
                 string fileName = opened ? ExtractFileName(LastFileName) : "";
                 SaveFileNameEdit.Text = fileName;
@@ -1031,7 +1042,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 SavePanel.Visible = true;
                 NewPanel.Visible = false;
                 break;
-            case 1:
+            case FileDialogMode.Save:
                 opened = OpenAskedFolder(Directory);
                 string fileName2 = opened ? ExtractFileName(LastFileName) : "";
                 DocumentKind kind = UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
@@ -1060,7 +1071,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 SavePanel.Visible = true;
                 NewPanel.Visible = false;
                 break;
-            case 2:
+            case FileDialogMode.SelectMap:
                 string lastExtension = ExtractFileExt(LastFileName);
                 if (lastExtension == DocumentKind.Map.OriginalExtension || lastExtension == DocumentKind.Map.OwnExtension)
                 {
@@ -1111,7 +1122,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // AoWFileDialog.pas:522
     public void SaveBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         RememberSortByDate(false);
         SortByName();
     }
@@ -1121,7 +1132,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // AoWFileDialog.pas:549
     public void DateBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         RememberSortByDate(true);
         SortByDate();
     }
@@ -1135,9 +1146,9 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     public void FileDialogHide() => FinishDialog();
 
     // AoWFileDialog.pas:580
-    public void FileDialogKeyDown(in int key, ShiftStates shift)
+    public void FileDialogKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }
@@ -1375,13 +1386,13 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         progress.TitleLabel.Text = $"{loading}: {fileName}...";
         progress.StatusLabel.Text = "";
         progress.ProgressBar.Position = 0;
-        progress.ProgressBar.Max = 100;
+        progress.ProgressBar.Max = General.ProgressBarScale;
         progress.Window.Visible = true;
         if (!_campaignOverlayRaised && UI.Find<TitleScene>()?.Window is { Visible: false } && UI.Find<General>()?.Manager is not null)
         {
             _campaignOverlay = UI.General.Manager.PendingOverlayPriority;
             _campaignOverlayRaised = true;
-            UI.General.Manager.OverlayPriority = 5_000;
+            UI.General.Manager.OverlayPriority = WindowManager.LoadOverlayPriority;
         }
 
         return true;
@@ -1549,7 +1560,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog._saveEvent is not null, finish: dialog.FinishDialog);
         dialog._done = done;
         dialog._saveEvent = eventValue;
-        dialog.Mode = 1;
+        dialog.Mode = FileDialogMode.Save;
         dialog.Window.Visible = true;
         if (!IsEmpty(eventValue.Directory) && !OpenAskedFolder(eventValue.Directory))
         {

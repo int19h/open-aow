@@ -1,4 +1,5 @@
 // Translated from AOWPyreScrn.pas.
+using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Audio;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
@@ -277,12 +278,13 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
     }
 
     // AOWPyreScrn.pas:110
-    public void DeadPnlKeyDown(in int key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public void DeadPnlKeyDown(in VirtualKey key, ShiftStates shift)
     {
         switch (key)
         {
-            case 13:
-            case 27:
+            case VirtualKey.Enter:
+            case VirtualKey.Escape:
                 FinishScreen();
                 break;
             default:
