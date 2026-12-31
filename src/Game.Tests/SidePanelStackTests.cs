@@ -54,7 +54,8 @@ public sealed class SidePanelStackTests
         }
 
         WindowLayoutCheck.Resize(form, 640, 480);
-        Assert.Equal(full, FullLayout());
+        // The shield of the player whose turn it is moves all the time.
+        WindowLayoutCheck.AssertSameLayout(full, actual: FullLayout(), "/CurP CurrentImage=");
 
         // The bar of the battle is hidden here and has not taken its size yet.
         string[] FullLayout()
