@@ -18,21 +18,13 @@ namespace Aow.Game.Tests;
 /// </summary>
 public sealed class SmallSetupWindowTests
 {
-    // The pages of the title window come up from below for this many frames at most.
-    private const int MenuFrameCount = 60;
-
     private static readonly ImmutableArray<string> s_statistics = ["Att", "Def", "Dam", "Res", "Hit", "Mov"];
 
     [InstalledFact]
     public void ThePlayerSetupKeepsItsButtonsAndHidesTheChat()
         => WindowLayoutCheck.Boot(640, 480, body: static (form, _) =>
         {
-            TitleSceneSizeTests.Step(form);
-            form.UI.TitleScene.HideScene();
-            form.UI.MultiWindow.Execute("");
-            Steps(form, count: MenuFrameCount);
-            Tap(form, control: Find(form.UI.MultiWindow.MultiPanel, name: "SingleBtn"));
-            Steps(form, count: MenuFrameCount);
+            SmallWindowTests.OpenFiles(form);
             FileDialogWindow files = form.UI.FileDialogWindow;
             Click(form, files.FileList.AbsoluteLeft + 20, files.FileList.AbsoluteTop + (files.FileList.ItemHeight * 3 / 2));
             Tap(form, control: files.OpenButton);
@@ -104,14 +96,7 @@ public sealed class SmallSetupWindowTests
     public void ACampaignLeaderHasTheRaceBesideTheName()
         => WindowLayoutCheck.Boot(640, 480, body: static (form, _) =>
         {
-            TitleSceneSizeTests.Step(form);
-            form.UI.TitleScene.HideScene();
-            form.UI.TitleWindow.MainWindow.Visible = true;
-            form.UI.TitleWindow.TitlePanel.Visible = false;
-            form.UI.FactionSelectionWindow.LStartClick(0);
-            form.UI.CampaignJoinDialog.CustomizeLeader();
-            Steps(form, count: 2);
-            LeaderSetupWindow dialog = form.UI.LeaderSetupWindow;
+            LeaderSetupWindow dialog = SmallWindowTests.OpenCampaignLeader(form);
             CheckAllSizes(form, window: form.UI.TitleWindow.MainWindow, page: dialog.LeaderPanel, pictureName: "campaign-leader", check: height =>
             {
                 Assert.True(dialog.RaceComboBox.WinLeft >= dialog.NameEdit.WinLeft + dialog.NameEdit.WinWidth);
@@ -386,11 +371,8 @@ public sealed class SmallSetupWindowTests
 
     private static LeaderSetupWindow OpenLeader(MainForm form)
     {
-        TitleSceneSizeTests.Step(form);
-        form.UI.TitleScene.HideScene();
-        form.UI.TitleWindow.MainWindow.Visible = true;
-        form.UI.TitleWindow.TitlePanel.Visible = false;
-        form.UI.FactionSelectionWindow.LStartClick(0);
+        // The campaign gives the leader. The setup of a scenario has more steps.
+        SmallWindowTests.OpenCampaignLeader(form).LeaderPanel.Visible = false;
         form.UI.CampaignJoinDialog.CharacterGenerationPanel.Visible = false;
         return ExecuteLeader(form);
     }

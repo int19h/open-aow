@@ -548,7 +548,6 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         if (dialog.ValidateHero())
         {
             dialog.EditedHero = dialog.Hero.Copy<Hero>(dialog.UI.Engine);
-            dialog._points.ForgetValue();
             dialog.UpdateStatistics();
             dialog.RefreshAbilities();
             dialog.UnitNameEdit.Text = dialog.Hero.HeroName;

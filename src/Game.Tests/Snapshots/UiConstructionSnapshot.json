@@ -10400,6 +10400,7 @@
             "HeroUpgradeDialog.Window": null,
             "HeroUpgradeDialog._availableSort": 0,
             "HeroUpgradeDialog._close": null,
+            "HeroUpgradeDialog._points": null,
             "HeroUpgradeDialog._selectedSort": 0,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
@@ -10752,8 +10753,11 @@
             "LeaderSetupWindow.UnitResistanceLabel": null,
             "LeaderSetupWindow._availableSort": 0,
             "LeaderSetupWindow._fixedSpheres": 0,
+            "LeaderSetupWindow._fullRaceLabelTop": 0,
+            "LeaderSetupWindow._fullRaceTop": 0,
             "LeaderSetupWindow._hasLayout": false,
             "LeaderSetupWindow._phase": 0,
+            "LeaderSetupWindow._points": null,
             "LeaderSetupWindow._selectedSort": 0,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
@@ -12519,6 +12523,7 @@
             "Component.Tag": 0,
             "Component._children": [],
             "Component._freeNotifies": null,
+            "TitleScene.ButtonLift": 0,
             "TitleScene.DemoNoticeLabel": null,
             "TitleScene.LegalNoticeMemo": null,
             "TitleScene.NameLabel": null,

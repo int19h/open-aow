@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using Aow.Game.Magic;
 using Aow.Game.UI.Controls;
-using Aow.Game.UI.Windows;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -71,6 +70,8 @@ public sealed partial class LeaderSetupWindow
             PointValue.All(NamedControl, hero: () => Leader, lowestHero: static () => null),
             own: new AbilityColumn(SelectedAbilitiesList, costs: SelectedAbilitiesCostList, button: (Button)NamedControl("RemoveAbility"), canAct: CanRemoveAbility),
             available: new AbilityColumn(AvailableAbilitiesList, costs: AvailableAbilitiesCostList, button: (Button)NamedControl("AddAbility"), canAct: CanAddAbility));
+        // The next leader starts with no value selected.
+        LeaderPanel.Hidden += (_, _) => _points.ForgetValue();
         Phase2Panel.Updated += (_, _) =>
         {
             if (SetupOrNull is not null)
@@ -82,7 +83,7 @@ public sealed partial class LeaderSetupWindow
 
     private void ArrangeSmall()
     {
-        LeaderPanel.MinHeight = 0;
+        LeaderPanel.TakeImageHeight();
         int buttonTop = UI.General.Manager.WinHeight - PaneGap - ButtonPaneHeight;
         NamedControl("ButtonPnl").Alignment.TopOffset = buttonTop;
         int paneHeight = buttonTop - PaneGap - Phase1Panel.Alignment.TopOffset;

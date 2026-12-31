@@ -150,7 +150,6 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         RightShield.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign);
         LoadLeader();
         SaveLeader();
-        _points.ForgetValue();
         PlaceNameAndRace();
         if (Setup.Mode.Contains(LeaderSetupModes.Look))
         {

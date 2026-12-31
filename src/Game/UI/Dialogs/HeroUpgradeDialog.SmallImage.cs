@@ -18,6 +18,8 @@ public sealed partial class HeroUpgradeDialog
             PointValue.All(NamedControl, hero: () => EditedHero, lowestHero: () => Hero),
             own: new AbilityColumn(SelectedAbilitiesList, costs: SelectedAbilitiesCostList, button: (Button)NamedControl("RemoveBtn"), canAct: CanRemoveAbility),
             available: new AbilityColumn(AvailableAbilitiesList, costs: AvailableAbilitiesCostList, button: (Button)NamedControl("AddAbilityBtn"), canAct: CanAddAbility));
+        // The next hero starts with no value selected.
+        Window.Hidden += (_, _) => _points.ForgetValue();
         Window.Updated += (_, _) =>
         {
             if (HeroOrNull is not null && EditedHeroOrNull is not null)

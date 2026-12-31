@@ -139,10 +139,12 @@ public sealed class SmallWindowTests
             foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
             {
                 WindowLayoutCheck.Resize(form, width, height);
-                Assert.Equal((fieldTop, fieldHeight), (box.WinTop, box.WinHeight));
+                // The race stands beside the name there.
+                int smallFieldTop = dialog.NameEdit.WinTop + 2;
+                Assert.Equal((smallFieldTop, fieldHeight), (box.WinTop, box.WinHeight));
                 TapField(form, box: box, fieldHeight: fieldHeight);
                 Assert.True(box.WinHeight > fieldHeight);
-                Assert.Equal(fieldTop + fieldHeight, box.WinTop + box.WinHeight);
+                Assert.Equal(smallFieldTop + fieldHeight, box.WinTop + box.WinHeight);
                 AssertListIsInFront(form, box: box);
                 WindowLayoutCheck.Draw(form, pictureName: "campaign-leader-races");
             }
@@ -153,6 +155,7 @@ public sealed class SmallWindowTests
 
             // A tap on a row chooses it, and a tap on the field closes the list.
             WindowLayoutCheck.Resize(form, 734, 372);
+            fieldTop = box.WinTop;
             box.Selected = 0;
             TapField(form, box: box, fieldHeight: fieldHeight);
             const int row = 2;
@@ -281,7 +284,7 @@ public sealed class SmallWindowTests
         return form.UI.MultiWindow;
     }
 
-    private static void OpenFiles(MainForm form)
+    internal static void OpenFiles(MainForm form)
     {
         MultiWindow dialog = OpenGameType(form);
         Tap(form, control: Find(dialog.MultiPanel, name: "SingleBtn"));
@@ -289,7 +292,7 @@ public sealed class SmallWindowTests
         Assert.True(form.UI.FileDialogWindow.Window.Visible);
     }
 
-    private static LeaderSetupWindow OpenCampaignLeader(MainForm form)
+    internal static LeaderSetupWindow OpenCampaignLeader(MainForm form)
     {
         TitleSceneSizeTests.Step(form);
         form.UI.TitleScene.HideScene();
