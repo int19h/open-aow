@@ -1,6 +1,7 @@
 using System.Globalization;
 using Aow.Graphics;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Game.Draw.Images;
 
@@ -14,26 +15,44 @@ public sealed partial class ImageLibraryFont
     // The warning quotes this many characters, and the mark takes the last three.
     private const int SampleLength = 40;
 
+    // Bytes 145 and 146 are the apostrophe, 147 and 148 the quote, 150 and 151 the hyphen.
+    // Byte 133 is the period three times. A byte the font holds keeps its own glyph.
+    // While GateSwitches.EmulateOriginalBugs is on, a missing glyph has no plain form.
+    private const int EllipsisCode = 133;
+
+    // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
+    private readonly record struct GlyphChoice(LibraryImage? Image, int Repeat)
+    {
+        public bool Equals(GlyphChoice other)
+            => throw new NotSupportedException("GlyphChoice does not support value equality or identity hashing (issue 417).");
+
+        public override int GetHashCode()
+            => throw new NotSupportedException("GlyphChoice does not support identity hashing on the game thread (issue 417).");
+    }
+
     // ImageLib.pas:6308 and 6337 store a reference index in an image variable.
+    // ChooseGlyph is the one lookup. TextWidth, ShowText, GetTextHeight and SetText with a show
+    // info call it. A present glyph is one GetSafe. A missing typographic byte looks up its plain
+    // form while the emulation switch is off. Neither path allocates.
     internal int TextWidth(string text)
     {
         int width = 0;
-        // One table lookup per char, no allocation (strings.md 2.4). IsEmpty reads the null switch as Encode did.
+        // IsEmpty reads the null switch as Encode did (strings.md 2.4).
         if (DelphiStrings.IsEmpty(text))
         {
             return width;
         }
 
-        foreach (char c in text)
+        foreach (char character in text)
         {
-            int code = Cp1252.Byte(c);
-            LibraryImage? image = GetSafe(code);
-            if (image is null)
+            int code = Cp1252.Byte(character);
+            GlyphChoice choice = ChooseGlyph(code);
+            if (choice.Image is null)
             {
                 NoteGlyph(code, text: text);
             }
 
-            width += (image?.Width ?? MissingGlyphWidth) + CharacterDistance;
+            width += GlyphSpan(choice);
         }
         return width;
     }
@@ -45,18 +64,76 @@ public sealed partial class ImageLibraryFont
             return;
         }
 
-        foreach (char c in text)
+        foreach (char character in text)
         {
-            int code = Cp1252.Byte(c);
-            LibraryImage? image = GetSafe(code);
-            if (image is null)
+            int code = Cp1252.Byte(character);
+            GlyphChoice choice = ChooseGlyph(code);
+            if (choice.Image is null)
             {
                 NoteGlyph(code, text: text);
             }
 
-            image?.Show(x, y, lockedSurface);
-            x += (image?.Width ?? MissingGlyphWidth) + CharacterDistance;
+            x = PlaceGlyph(choice, x, y, lockedSurface);
         }
+    }
+
+    private GlyphChoice ChooseGlyph(int code)
+    {
+        if (GetSafe(code) is { } own)
+        {
+            return new(own, Repeat: 1);
+        }
+
+        int plain = GateSwitches.EmulateOriginalBugs ? 0 : code switch
+        {
+            145 or 146 => 39,
+            147 or 148 => 34,
+            150 or 151 => 45,
+            EllipsisCode => 46,
+            _ => 0,
+        };
+        LibraryImage? image = plain == 0 ? null : GetSafe(plain);
+        return new(image, Repeat: image is not null && code == EllipsisCode ? 3 : 1);
+    }
+
+    private int GlyphSpan(GlyphChoice choice)
+        => ((choice.Image?.Width ?? MissingGlyphWidth) + CharacterDistance) * choice.Repeat;
+
+    private int GlyphStep(GlyphChoice choice)
+        => (choice.Image?.Width ?? MissingGlyphWidth) + CharacterDistance;
+
+    private int PlaceGlyph(GlyphChoice choice, int x, int y, in LockedSurface lockedSurface)
+    {
+        if (choice.Image is not { } image)
+        {
+            return x + GlyphStep(choice);
+        }
+
+        int step = GlyphStep(choice);
+        for (int i = 0; i < choice.Repeat; i++)
+        {
+            image.Show(x, y, lockedSurface);
+            x += step;
+        }
+
+        return x;
+    }
+
+    private int PlaceGlyph(GlyphChoice choice, int x, int y, in LockedSurface lockedSurface, in ShowInfo showInfo)
+    {
+        if (choice.Image is not { } image)
+        {
+            return x + GlyphStep(choice);
+        }
+
+        int step = GlyphStep(choice);
+        for (int i = 0; i < choice.Repeat; i++)
+        {
+            image.Show(x, y, lockedSurface, showInfo);
+            x += step;
+        }
+
+        return x;
     }
 
     internal void SetColor(Color value)
