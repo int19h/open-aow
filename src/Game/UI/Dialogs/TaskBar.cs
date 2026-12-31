@@ -61,6 +61,17 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
 
     public int ChatFlash { get; set; }
 
+    /// <summary>The chat button flashes after a message. It changes its picture ten times, the last time at the last update.</summary>
+    internal const int ChatFlashFrames = (9 * UpdatesPerChatFlashChange) + 1;
+    private const int UpdatesPerChatFlashChange = 15;
+
+    /// <summary>The TaskBar cell with the flag of race 0. The other races and the independents are the next cells.</summary>
+    private const int RaceFlagBase = 32;
+
+    /// <summary>The first and the last frame of the mark under the current player. The mark runs back and forth between them.</summary>
+    private const int CurrentPlayerPictureBase = 45;
+    private const int LastIndicatorFrame = 5;
+
     // AoWTBWindow.pas:122
     public void WorldTurnButtonAnimationDone()
     {
@@ -167,7 +178,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
                 if (strategicMap.Players[playerIndex].Status == PlayerStatus.Playing)
                 {
                     int race = strategicMap.Players[playerIndex].PlayerRace ?? RaceNumber.Independents;
-                    ImageDraw.Required(UI.Graphics.TaskBar, index: race + 32).ShowClipped(PlayerIndicatorFrame.WinLeft + 3 + (position * 5), PlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
+                    ImageDraw.Required(UI.Graphics.TaskBar, index: race + RaceFlagBase).ShowClipped(PlayerIndicatorFrame.WinLeft + 3 + (position * 5), PlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
                     if (strategicMap.PlayMode == PlayMode.Turn)
                     {
                         if (playerIndex == PlayerIdExtensions.ToOriginal(strategicMap.CurrentPlayer))
@@ -180,7 +191,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
                     {
                         if (strategicMap.Players[playerIndex].SingleProcessCycle)
                         {
-                            ImageDraw.Required(UI.Graphics.TaskBar, index: 50).ShowClipped(PlayerIndicatorFrame.WinLeft + 2 + (position * 5), PlayerIndicatorFrame.WinTop + 11, lockedSurface: surface);
+                            ImageDraw.Required(UI.Graphics.TaskBar, index: CurrentPlayerPictureBase + LastIndicatorFrame).ShowClipped(PlayerIndicatorFrame.WinLeft + 2 + (position * 5), PlayerIndicatorFrame.WinTop + 11, lockedSurface: surface);
                         }
                     }
 
@@ -194,7 +205,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     public void CurPUpdate()
     {
         _indicatorFrame += _indicatorStep;
-        if (_indicatorFrame > 4)
+        if (_indicatorFrame >= LastIndicatorFrame)
         {
             _indicatorStep = -1;
         }
@@ -204,7 +215,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             _indicatorStep = 1;
         }
 
-        CurrentPlayerImage.CurrentImage = _indicatorFrame + 45;
+        CurrentPlayerImage.CurrentImage = _indicatorFrame + CurrentPlayerPictureBase;
         PlayerIndicatorFrame.IsDrawn = false;
     }
 
@@ -240,7 +251,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             CombatPlayerId combatPlayer = combatMap.Combat.CombatData.TurnOrder[i];
             TacticalBattlePlayer player = combatMap.Players.GetPlayers(combatPlayer);
             int race = UI.Engine.StrategicMap.Players[player.Player].PlayerRace ?? RaceNumber.Independents;
-            ImageDraw.Required(UI.Graphics.TaskBar, index: race + 32).ShowClipped(CombatPlayerIndicatorFrame.WinLeft + 3 + (position * 5), CombatPlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
+            ImageDraw.Required(UI.Graphics.TaskBar, index: race + RaceFlagBase).ShowClipped(CombatPlayerIndicatorFrame.WinLeft + 3 + (position * 5), CombatPlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
             if (combatPlayer == combatMap.CurrentCombatPlayer)
             {
                 CombatCurrentPlayerImage.WinLeft = CombatPlayerIndicatorFrame.WinLeft + 2 + (position * 5);
@@ -255,7 +266,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     public void TCCurPUpdate()
     {
         _indicatorFrame += _indicatorStep;
-        if (_indicatorFrame > 4)
+        if (_indicatorFrame >= LastIndicatorFrame)
         {
             _indicatorStep = -1;
         }
@@ -265,7 +276,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             _indicatorStep = 1;
         }
 
-        CombatCurrentPlayerImage.CurrentImage = _indicatorFrame + 45;
+        CombatCurrentPlayerImage.CurrentImage = _indicatorFrame + CurrentPlayerPictureBase;
         CombatPlayerIndicatorFrame.IsDrawn = false;
     }
 
@@ -423,26 +434,12 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     {
         if (ChatFlash > 0)
         {
-            switch (ChatFlash)
+            // The original lists the counts 1, 16, 31 and so on to 136. The button is lit at every second one, from 16 on.
+            (int changesLeft, int updatesLeft) = Math.DivRem(ChatFlash - 1, UpdatesPerChatFlashChange);
+            if (updatesLeft == 0)
             {
-                case 1:
-                case 31:
-                case 61:
-                case 91:
-                case 121:
-                    sender.IsDrawn = false;
-                    sender.ImageLibraryIndexUp = 14;
-                    break;
-                case 16:
-                case 46:
-                case 76:
-                case 106:
-                case 136:
-                    sender.IsDrawn = false;
-                    sender.ImageLibraryIndexUp = 20;
-                    break;
-                default:
-                    break;
+                sender.IsDrawn = false;
+                sender.ImageLibraryIndexUp = changesLeft % 2 == 0 ? 14 : 20;
             }
 
             ChatFlash = (ChatFlash - 1).TruncateToInt16();

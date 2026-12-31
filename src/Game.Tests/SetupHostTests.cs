@@ -244,7 +244,7 @@ public sealed class SetupHostTests
             human.Behavior = human.Behavior with { Flags = 7 };
             human.SetOwner(control.Settings);
             PlayerSetupSettings cpu = new(null) { Holder = EngineFixture.Engine };
-            cpu.Behavior = cpu.Behavior with { PlayerType = 1 };
+            cpu.Behavior = cpu.Behavior with { PlayerType = PlayerType.Cpu1 };
             cpu.SetOwner(control.Settings);
             control.Settings.RemotePlayers[control.Settings.RemotePlayers.IndexOfRemoteId(7)].MapValidation = MapValidationInfo.Valid;
             RemotePlayer gone = new(null) { Holder = EngineFixture.Engine, Name = "Gone", RemoteId = 5, MapValidation = MapValidationInfo.Valid };

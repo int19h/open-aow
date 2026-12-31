@@ -81,7 +81,7 @@ public sealed partial class SmtpDialog(UIContext ui) : UIModule(ui)
         _finished = true;
         if (Event.Success)
         {
-            _progress = 100;
+            _progress = Percent.Whole;
         }
     }
 

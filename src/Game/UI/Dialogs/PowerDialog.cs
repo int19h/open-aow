@@ -45,7 +45,7 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
         int pointsLeft = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ResearchPointsLeft;
         int upkeep = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.GetManaUpkeep();
         SpellId? spellId = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ResearchSpellId;
-        int researchPower = Round((double)(PowerSlider.Position * manaPower) / 100);
+        int researchPower = Round((double)(PowerSlider.Position * manaPower) / Percent.Whole);
         manaPower -= researchPower;
         if (spellId is SpellId researchSpellId)
         {
@@ -95,7 +95,7 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
     {
         int x = sender.Window.AbsoluteLeft;
         int y = sender.Window.AbsoluteTop;
-        int intensity = Round((double)((100 - PowerSlider.Position) * 50) / 100);
+        int intensity = Round((double)((Percent.Whole - PowerSlider.Position) * FullPowerIntensity) / Percent.Whole);
         ImageDraw.Required(UI.Graphics.MiscArt, index: 7).ShowBlended(sender.WinLeft + x, sender.WinTop + y, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[intensity]);
     }
 
@@ -104,7 +104,7 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
     {
         int x = sender.Window.AbsoluteLeft;
         int y = sender.Window.AbsoluteTop;
-        int intensity = Round((double)(PowerSlider.Position * 50) / 100);
+        int intensity = Round((double)(PowerSlider.Position * FullPowerIntensity) / Percent.Whole);
         ImageDraw.Required(UI.Graphics.MiscArt, index: 8).ShowBlended(sender.WinLeft + x, sender.WinTop + y, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[intensity]);
     }
 
@@ -119,12 +119,15 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
 
     private static readonly string s_turnFormat = "%s turn";
 
+    /// <summary>The intensity of the light on the symbol of a side that gets all the power.</summary>
+    private const int FullPowerIntensity = 50;
+
     private static string FormatTurnsString(GameEngine engine, int turns)
     {
         if (turns == 1)
         {
             string oneTurnFormat = engine.TranslateResourceString(s_turnFormat);
-            FormatArg oneTurnArgument = (FormatArg)(byte)49;
+            FormatArg oneTurnArgument = (FormatArg)Cp1252.Byte('1');
             return AbilityRules.Format(oneTurnFormat, arguments: new ReadOnlySpan<FormatArg>(ref oneTurnArgument));
         }
         string manyTurnsFormat = engine.TranslateResourceString(GameText.TurnsFormat);

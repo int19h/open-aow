@@ -52,7 +52,7 @@ internal sealed class PbemTurn(StrategicMap map, PbemOrder? order, TokenRecorder
 
     public int? HandoffPlayer { get; private set; }
 
-    public int? HandoffMode { get; private set; }
+    public SendEmailGameMode? HandoffMode { get; private set; }
 
     public int? HandoffDay { get; private set; }
 
@@ -63,7 +63,7 @@ internal sealed class PbemTurn(StrategicMap map, PbemOrder? order, TokenRecorder
     public string? ManualFile { get; private set; }
 
     /// <summary>The mode of the second send dialog, which follows a failed automated send.</summary>
-    public int? RetryMode { get; private set; }
+    public SendEmailGameMode? RetryMode { get; private set; }
 
     /// <summary>Whether the game exited after the send (TPBEMPlayerControl.TerminateEmailGame).</summary>
     public bool IsExited { get; private set; }
@@ -191,7 +191,7 @@ internal sealed class PbemTurn(StrategicMap map, PbemOrder? order, TokenRecorder
         }
 
         SendMode = choice;
-        send.Mode = (int)choice;
+        send.Mode = choice.Mode();
         map.ExitingGame += (_, _) => IsHandedOff = IsExited = true;
         // The headless host has no map screen, so these messages have no other reader.
         map.ShowingMessage += (_, e) => _messages.Add(e.Info.Text);
@@ -269,11 +269,11 @@ internal sealed class PbemTurn(StrategicMap map, PbemOrder? order, TokenRecorder
         end_turn_requests = EndTurnRequests,
         handed_off = IsHandedOff,
         handoff_player = HandoffPlayer,
-        handoff_mode = HandoffMode,
+        handoff_mode = (int?)HandoffMode,
         handoff_day = HandoffDay,
         send = SendMode?.Name(),
         manual_file = ManualFile,
-        retry_mode = RetryMode,
+        retry_mode = (int?)RetryMode,
         exited = IsExited,
         messages = _messages,
     };
@@ -359,6 +359,15 @@ internal static class PbemSendChoices
         "manual" => PbemSendChoice.Manual,
         "exit" => PbemSendChoice.Exit,
         _ => throw new ArgumentException("--pbem-send takes exit, manual or automated"),
+    };
+
+    /// <summary>The mode that the button leaves in the event log.</summary>
+    public static SendEmailGameMode Mode(this PbemSendChoice choice) => choice switch
+    {
+        PbemSendChoice.Automated => SendEmailGameMode.Automated,
+        PbemSendChoice.Manual => SendEmailGameMode.Manual,
+        PbemSendChoice.Exit => SendEmailGameMode.None,
+        _ => throw new ArgumentOutOfRangeException(nameof(choice)),
     };
 
     public static string Name(this PbemSendChoice choice) => choice switch

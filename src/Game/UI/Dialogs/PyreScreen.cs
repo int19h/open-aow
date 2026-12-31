@@ -40,6 +40,13 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
 
     private int _animationFrame;
 
+    /// <summary>The screen closes on its own after this many updates.</summary>
+    private const int ShownFrames = 450;
+
+    /// <summary>The nine cells of the fire loop. Each one shows for three updates.</summary>
+    private const int FireFrameCount = 9;
+    private const int UpdatesPerFireFrame = 3;
+
     // AOWPyreScrn.pas:114
     public void ClearFire()
     {
@@ -173,7 +180,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         _done = done;
         SavedSongStatus = AudioPlayback.BackupSongStatus();
         _ = (AudioHost.SoundSystem?.FadeMusicVolume(0, speed: 1));
-        UI.General.Manager.OverlayPriority = 249;
+        UI.General.Manager.OverlayPriority = WindowManager.FullScreenOverlayPriority;
         switch (UI.Engine.StrategicMap.Players[eventValue.Player].GameOverStatus)
         {
             case GameOverStatus.Lost:
@@ -228,7 +235,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         PyreAnimationView.IsDrawn = false;
         DeadPanel.IsDrawn = false;
         _animationFrame += 1;
-        if (_animationFrame > 450)
+        if (_animationFrame > ShownFrames)
         {
             FinishScreen();
         }
@@ -257,7 +264,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         switch (strategicMap.Players[GameOverEvent!.Player].GameOverStatus)
         {
             case GameOverStatus.Lost:
-                int frame = _animationFrame / 3 % 9;
+                int frame = _animationFrame / UpdatesPerFireFrame % FireFrameCount;
                 if (UI.Engine.Demo)
                 {
                     frame = 0;
@@ -316,7 +323,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
             }
         }
 
-        for (int controlIndex = 0; controlIndex <= 11; controlIndex++)
+        for (int controlIndex = 0; controlIndex < window.Controls.Count; controlIndex++)
         {
             window.Controls[controlIndex].Visible = controlIndex < window.Players.Count;
             bool condition = controlIndex < window.Players.Count && window.Players[controlIndex] == window.UI.Engine.StrategicMap.SeatedPlayer;

@@ -123,14 +123,14 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
                 }
             }
 
-            if (UI.Engine.StrategicMap.SeatedPlayer == army.Player && UI.RealmWindow.Window.Visible && UI.RealmWindow.HeaderTabs.Selected == 3)
+            if (UI.Engine.StrategicMap.SeatedPlayer == army.Player && UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab == RealmWindow.OverviewTab.Heroes)
             {
                 UI.RealmWindow.UpdateOverview();
             }
         }
         else
         {
-            if (UI.RealmWindow.Window.Visible && UI.RealmWindow.HeaderTabs.Selected == 3)
+            if (UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab == RealmWindow.OverviewTab.Heroes)
             {
                 UI.RealmWindow.UpdateOverview();
             }
@@ -176,7 +176,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             TheMapArmyDeselected();
         }
 
-        if (UI.RealmWindow.Window.Visible && UI.RealmWindow.HeaderTabs.Selected == 3)
+        if (UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab == RealmWindow.OverviewTab.Heroes)
         {
             UI.RealmWindow.UpdateOverview();
         }
@@ -340,7 +340,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             {
                 Player? playerLocal = strategicMap.Players[player];
                 UI.TaskBar.WorldGoldTotalLabel.Text = playerLocal.Gems.ToString(CultureInfo.InvariantCulture);
-                if (UI.RealmWindow.Window.Visible && UI.RealmWindow.HeaderTabs.Selected == 0)
+                if (UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab == RealmWindow.OverviewTab.Income)
                 {
                     UI.RealmWindow.UpdateOverview();
                 }
@@ -415,7 +415,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
                 }
 
                 UI.TaskBar.WorldGoldIncomeLabel.Text = Math.Abs(netIncome).ToString(CultureInfo.InvariantCulture);
-                if (UI.RealmWindow.Window.Visible && UI.RealmWindow.HeaderTabs.Selected == 0)
+                if (UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab == RealmWindow.OverviewTab.Income)
                 {
                     UI.RealmWindow.UpdateOverview();
                 }
@@ -599,7 +599,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             UI.ProductionScreen.PlaceChanged(structure);
         }
 
-        if (UI.RealmWindow.Window.Visible && UI.RealmWindow.HeaderTabs.Selected < 3)
+        if (UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab is RealmWindow.OverviewTab.Income or RealmWindow.OverviewTab.Cities or RealmWindow.OverviewTab.Places)
         {
             UI.RealmWindow.UpdateOverview();
         }
@@ -631,7 +631,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
 
         if (UI.RealmWindow.Window.Visible)
         {
-            if (UI.RealmWindow.HeaderTabs.Selected is 2 or 1)
+            if (UI.RealmWindow.SelectedTab is RealmWindow.OverviewTab.Places or RealmWindow.OverviewTab.Cities)
             {
                 UI.RealmWindow.UpdateOverview();
             }

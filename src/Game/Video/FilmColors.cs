@@ -9,11 +9,22 @@ internal static class FilmColors
     private const int Lowest = -320;
     private const int Highest = 640;
 
-    private static readonly short[] s_brightness = CreateScaled(static value => 1.164 * ((value * 2) - 16));
-    private static readonly short[] s_redOfRed = CreateScaled(static value => 1.596 * ((value * 2) - 128));
-    private static readonly short[] s_greenOfRed = CreateScaled(static value => -0.813 * ((value * 2) - 128));
-    private static readonly short[] s_greenOfBlue = CreateScaled(static value => -0.391 * ((value * 2) - 128));
-    private static readonly short[] s_blueOfBlue = CreateScaled(static value => 2.018 * ((value * 2) - 128));
+    // The values of black and of no color in eight bits.
+    private const int Black = 16;
+    private const int NoColor = 128;
+
+    // What one step of the brightness or of a color difference adds to a channel of 0 to 255 (BT.601).
+    private const double BrightnessScale = 1.164;
+    private const double RedOfRedScale = 1.596;
+    private const double GreenOfRedScale = -0.813;
+    private const double GreenOfBlueScale = -0.391;
+    private const double BlueOfBlueScale = 2.018;
+
+    private static readonly short[] s_brightness = CreateScaled(static value => BrightnessScale * ((value * 2) - Black));
+    private static readonly short[] s_redOfRed = CreateScaled(static value => RedOfRedScale * ((value * 2) - NoColor));
+    private static readonly short[] s_greenOfRed = CreateScaled(static value => GreenOfRedScale * ((value * 2) - NoColor));
+    private static readonly short[] s_greenOfBlue = CreateScaled(static value => GreenOfBlueScale * ((value * 2) - NoColor));
+    private static readonly short[] s_blueOfBlue = CreateScaled(static value => BlueOfBlueScale * ((value * 2) - NoColor));
 
     // The upper five bits of a value that is first brought into 0 to 255. The game's own 24-bit pictures
     // lose their low bits the same way (PixelRemap).
@@ -23,14 +34,14 @@ internal static class FilmColors
     {
         ReadOnlySpan<short> brightness = s_brightness;
         ReadOnlySpan<byte> fiveBits = s_fiveBits;
-        for (int x = 0; x < luma.Length; x += 4)
+        for (int x = 0; x < luma.Length; x += Indeo3Decoder.ColorSquareSize)
         {
-            (int blueValue, int redValue) = (blue[x >> 2], red[x >> 2]);
+            (int blueValue, int redValue) = (blue[x >> Indeo3Decoder.ColorShift], red[x >> Indeo3Decoder.ColorShift]);
             int redPart = s_redOfRed[redValue] - Lowest;
             int greenPart = s_greenOfRed[redValue] + s_greenOfBlue[blueValue] - Lowest;
             int bluePart = s_blueOfBlue[blueValue] - Lowest;
-            ReadOnlySpan<byte> four = luma.Slice(x, length: 4);
-            Span<ushort> target = pixels.Slice(x, length: 4);
+            ReadOnlySpan<byte> four = luma.Slice(x, length: Indeo3Decoder.ColorSquareSize);
+            Span<ushort> target = pixels.Slice(x, length: Indeo3Decoder.ColorSquareSize);
             for (int i = 0; i < four.Length; i++)
             {
                 int light = brightness[four[i]];
@@ -41,7 +52,7 @@ internal static class FilmColors
 
     private static short[] CreateScaled(Func<int, double> scale)
     {
-        short[] values = new short[128];
+        short[] values = new short[Indeo3Decoder.PixelValueCount];
         for (int i = 0; i < values.Length; i++)
         {
             values[i] = (short)Math.Round(scale(i));

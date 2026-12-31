@@ -105,7 +105,7 @@ public sealed partial class ItemsFoundDialog(UIContext ui) : UIModule(ui)
         {
             UI.General.SelectedUnit = hero;
             UI.UnitWindow.ShowUnit();
-            UI.UnitWindow.UnitTabs.Selected = 2;
+            UI.UnitWindow.SelectTab(UnitWindow.UnitTab.Items);
             if (UI.Engine.StrategicMap.GameType == GameType.Tutorial)
             {
                 TutorialMessageEventLog eventValue = new(null, holder: UI.Engine)

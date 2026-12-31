@@ -115,7 +115,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         else
         {
             _ = UI.ChatWindow.ChatMemo.Items.Add(message);
-            UI.TaskBar.ChatFlash = 136;
+            UI.TaskBar.ChatFlash = TaskBar.ChatFlashFrames;
             UI.ChatWindow.ScrollPending = true;
             _ = AudioPlayback.PlaySample("SFX\\EVENTS\\CHAT.WAV");
         }

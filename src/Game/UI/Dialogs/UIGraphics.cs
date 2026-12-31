@@ -78,6 +78,16 @@ public sealed partial class UIGraphics : DataModule
     /// <summary>The relation-icon cell of Hostile. Wary, Neutral, Polite and Friendly are the next cells.</summary>
     internal const int RelationIconBase = 11;
 
+    /// <summary>The cell of the RelationWindow sheet that frames the face of race 0. The other races are the next cells.</summary>
+    internal const int RaceFrameBase = 16;
+
+    /// <summary>The alignment scale of the RelationWindow sheet, with a ring on the alignment that the name gives.</summary>
+    internal const int PureGoodAlignmentIcon = 31;
+    internal const int GoodAlignmentIcon = 32;
+    internal const int NeutralAlignmentIcon = 33;
+    internal const int EvilAlignmentIcon = 34;
+    internal const int PureEvilAlignmentIcon = 35;
+
     /// <summary>The cast-image cell the spell lists draw as the spell picture.</summary>
     internal const int SpellCastIcon = 10;
 

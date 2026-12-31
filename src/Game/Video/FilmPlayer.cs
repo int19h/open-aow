@@ -19,6 +19,13 @@ internal sealed class FilmPlayer : IDisposable
     // The film waits this long for a sound output that takes nothing and then goes on without sound.
     private const double SilentOutputMilliseconds = 2_000;
 
+    // A rate outside these bounds is a damaged header.
+    private const int MinimumFramesPerSecond = 1;
+    private const int MaximumFramesPerSecond = 1_000;
+
+    // A film with a damaged length ends after an hour at the latest.
+    private const int MaximumFilmSeconds = 3_600;
+
     private readonly AviFile _file;
     private readonly IClock _clock;
     private readonly Indeo3Decoder _decoder;
@@ -47,7 +54,7 @@ internal sealed class FilmPlayer : IDisposable
                 throw new InvalidDataException("The film is not in Indeo Video 3.");
             }
 
-            if (!(video.FramesPerSecond is >= 1 and <= 1_000) || _file.FrameCount == 0)
+            if (!(video.FramesPerSecond is >= MinimumFramesPerSecond and <= MaximumFramesPerSecond) || _file.FrameCount == 0)
             {
                 throw new InvalidDataException("The film has no pictures.");
             }
@@ -67,8 +74,7 @@ internal sealed class FilmPlayer : IDisposable
             length = Math.Max(length, (double)_file.SoundLength / sound.BlockAlign / sound.SamplesPerSecond);
         }
 
-        // A film with a damaged length ends after an hour at the latest.
-        EndPosition = Math.Min(length, 3_600) * 1_000;
+        EndPosition = Math.Min(length, MaximumFilmSeconds) * 1_000;
     }
 
     public int Width => _decoder.Width;
@@ -250,7 +256,7 @@ internal sealed class FilmPlayer : IDisposable
         for (int y = 0; y < _decoder.Height; y++)
         {
             Span<ushort> row = PixelFormats.Words(picture.View().Row(y, count: _decoder.Width * 2));
-            FilmColors.ConvertRow(_decoder.LumaRow(y), blue: _decoder.BlueRow(y >> 2), red: _decoder.RedRow(y >> 2), pixels: row);
+            FilmColors.ConvertRow(_decoder.LumaRow(y), blue: _decoder.BlueRow(y >> Indeo3Decoder.ColorShift), red: _decoder.RedRow(y >> Indeo3Decoder.ColorShift), pixels: row);
         }
 
         _ = _picture.Unlock();

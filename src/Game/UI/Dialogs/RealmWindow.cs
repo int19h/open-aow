@@ -154,8 +154,8 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                 _ = CityLevelList.Items.Add(city.UpgradeLevel.ToString(CultureInfo.InvariantCulture));
                 _ = city.WallType switch
                 {
-                    1 => CityWallList.Items.Add("1"),
-                    2 => CityWallList.Items.Add("2"),
+                    (int)Combat.WallType.Wood => CityWallList.Items.Add("1"),
+                    (int)Combat.WallType.Stone => CityWallList.Items.Add("2"),
                     _ => CityWallList.Items.Add("-"),
                 };
                 _ = city.GetCivilStatus() switch
@@ -169,11 +169,11 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                 StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
                 _ = ((int)engineStrategicMap.Races.GetRace(city.Race).GetPlayerRelation(engineStrategicMap.SeatedPlayer) & 0b0111_1111) switch
                 {
-                    0 => CityRelationList.Items.Add("0"),
-                    1 => CityRelationList.Items.Add("1"),
-                    2 => CityRelationList.Items.Add("2"),
-                    3 => CityRelationList.Items.Add("3"),
-                    4 => CityRelationList.Items.Add("4"),
+                    (int)Status.Hostile => CityRelationList.Items.Add("0"),
+                    (int)Status.Wary => CityRelationList.Items.Add("1"),
+                    (int)Status.Neutral => CityRelationList.Items.Add("2"),
+                    (int)Status.Polite => CityRelationList.Items.Add("3"),
+                    (int)Status.Friendly => CityRelationList.Items.Add("4"),
                     _ => CityRelationList.Items.Add("-"),
                 };
                 ProductionOrder? activeOrder = city.ActiveOrder;
@@ -243,6 +243,18 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     {
     }
 
+    /// <summary>The tab that is open. The tab strip has the first four, and the original handles two more.</summary>
+    internal OverviewTab SelectedTab => HeaderTabs.Selected switch
+    {
+        0 => OverviewTab.Income,
+        1 => OverviewTab.Cities,
+        2 => OverviewTab.Places,
+        3 => OverviewTab.Heroes,
+        4 => OverviewTab.SecondHeroes,
+        5 => OverviewTab.Other,
+        _ => OverviewTab.None,
+    };
+
     // AoWRealm.pas:331
     public void UpdateOverview()
     {
@@ -252,26 +264,27 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         }
         else
         {
-            switch (HeaderTabs.Selected)
+            switch (SelectedTab)
             {
-                case 0:
+                case OverviewTab.Income:
                     UpdateIncome();
                     break;
-                case 1:
+                case OverviewTab.Cities:
                     UpdateCities();
                     break;
-                case 2:
+                case OverviewTab.Places:
                     UpdatePlaces();
                     break;
-                case 3:
+                case OverviewTab.Heroes:
                     UpdateHeroes();
                     break;
-                case 4:
+                case OverviewTab.SecondHeroes:
                     UpdateHeroes();
                     break;
-                case 5:
+                case OverviewTab.Other:
                     UpdateOther();
                     break;
+                case OverviewTab.None:
                 default:
                     break;
             }
@@ -340,15 +353,15 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2WallLBDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
     {
         string text = CityWallList.Items[drawItem];
-        switch (IsEmpty(text) ? (byte)0 : Cp1252.Byte(text[0]))
+        switch (IsEmpty(text) ? '\0' : text[0])
         {
-            case 49:
+            case '1':
                 {
                     LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: 7);
                     listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
                     break;
                 }
-            case 50:
+            case '2':
                 {
                     LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: 8);
                     listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
@@ -416,8 +429,8 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2MorLBDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
     {
         string text = CityMoraleList.Items[drawItem];
-        int icon = (IsEmpty(text) ? (byte)0 : Cp1252.Byte(text[0])) - 48;
-        LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon + 9);
+        int icon = (IsEmpty(text) ? (byte)0 : Cp1252.Byte(text[0])) - Cp1252.Byte('0');
+        LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon + MoraleIconBase);
         listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
     }
 
@@ -564,9 +577,9 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     {
         string text = CityActionList.Items[drawItem];
         int icon = IsEmpty(text) ? 0 : Cp1252.Byte(text[0]);
-        if (icon != 45)
+        if (icon != Cp1252.Byte('-'))
         {
-            LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon - 23);
+            LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon - Cp1252.Byte('0') + ActivityIconBase);
             listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
         }
     }
@@ -575,8 +588,8 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     public void T2RelLBDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
     {
         string text = CityRelationList.Items[drawItem];
-        int icon = (IsEmpty(text) ? (byte)0 : Cp1252.Byte(text[0])) - 48;
-        LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon + 14);
+        int icon = (IsEmpty(text) ? (byte)0 : Cp1252.Byte(text[0])) - Cp1252.Byte('0');
+        LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon + RelationIconBase);
         listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
     }
 
@@ -1011,5 +1024,30 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             income = -1;
         }
         return income;
+    }
+
+    /// <summary>The list cell of the lowest morale. The row text holds the offset, 1 to 4, or a dash.</summary>
+    private const int MoraleIconBase = 9;
+
+    /// <summary>The list cell of Hostile. The row text holds the relation, 0 to 4.</summary>
+    private const int RelationIconBase = 14;
+
+    /// <summary>The list cell of the activity 0, the first wall. The row text holds the number that ProductionOrder.RealmActivity gives.</summary>
+    private const int ActivityIconBase = 25;
+
+    /// <summary>The tabs of the overview, in the order of the tab strip.</summary>
+    internal enum OverviewTab
+    {
+        None = -1,
+        Income = 0,
+        Cities = 1,
+        Places = 2,
+        Heroes = 3,
+
+        /// <summary>Shows the heroes too. The tab strip has no such tab.</summary>
+        SecondHeroes = 4,
+
+        /// <summary>Shows nothing. The tab strip has no such tab.</summary>
+        Other = 5,
     }
 }

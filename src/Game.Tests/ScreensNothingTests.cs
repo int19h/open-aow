@@ -170,22 +170,22 @@ public sealed class ScreensNothingTests
         SetButton(title, name: "_hoverButton", value: null);
 
         title.WindowMouseMove(shift: default, x: 320, y: 420);
-        Assert.Equal(2, title.HitTest());
+        Assert.Equal(TitleScene.TitleButton.Tutorial, title.HitTest());
         Assert.Null(Button(title, name: "_pressedButton"));
-        Assert.Equal(2, (int)Button(title, name: "_hoverButton")!);
+        Assert.Equal(TitleScene.TitleButton.Tutorial, Button(title, name: "_hoverButton")!);
 
         title.WindowMouseDown(MouseButton.Left, shift: default, x: 320, y: 420);
-        Assert.Equal(2, (int)Button(title, name: "_pressedButton")!);
+        Assert.Equal(TitleScene.TitleButton.Tutorial, Button(title, name: "_pressedButton")!);
 
         title.WindowMouseMove(shift: default, x: 10, y: 10);
         Assert.Null(title.HitTest());
         Assert.Null(Button(title, name: "_hoverButton"));
-        Assert.Equal(2, (int)Button(title, name: "_pressedButton")!);
-        Assert.Equal(0, (int)Button(title, name: "_selectedButton")!);
+        Assert.Equal(TitleScene.TitleButton.Tutorial, Button(title, name: "_pressedButton")!);
+        Assert.Equal(TitleScene.TitleButton.Scenario, Button(title, name: "_selectedButton")!);
 
         title.WindowMouseUp(MouseButton.Left, shift: default, x: 10, y: 10);
         Assert.Null(Button(title, name: "_pressedButton"));
-        Assert.Equal(0, (int)Button(title, name: "_selectedButton")!);
+        Assert.Equal(TitleScene.TitleButton.Scenario, Button(title, name: "_selectedButton")!);
     }
 
     [Fact]
