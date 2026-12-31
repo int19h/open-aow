@@ -55,7 +55,7 @@ public sealed partial class MultiWindow
         {
             _menuHeight = Math.Min(_menuHeight + 10, GamePanel.WinHeight);
             GamePanel.WinTop = _menuHeight - GamePanel.WinHeight;
-            BottomPanel.WinTop = 480 - _menuHeight + GamePanel.WinHeight - BottomPanel.WinHeight;
+            PlaceBottomPanel();
             GamePanel.SurfaceValid = BottomPanel.SurfaceValid = false;
         }
     }

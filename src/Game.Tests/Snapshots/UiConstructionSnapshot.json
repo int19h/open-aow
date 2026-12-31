@@ -2007,8 +2007,10 @@
               "DelphiStringList._count": 0,
               "DelphiStringList._items": []
             },
+            "ComboBox._layoutPriority": null,
             "ComboBox._open": false,
             "ComboBox._openListRows": 0,
+            "ComboBox._opensUpwards": false,
             "ComboBox._priorityBeforeOpen": 0,
             "ComboBox._scrollBarWidth": 0,
             "ComboBox._selected": 0,
@@ -2157,8 +2159,10 @@
               "DelphiStringList._count": 0,
               "DelphiStringList._items": []
             },
+            "ComboBox._layoutPriority": null,
             "ComboBox._open": false,
             "ComboBox._openListRows": 0,
+            "ComboBox._opensUpwards": false,
             "ComboBox._priorityBeforeOpen": 0,
             "ComboBox._scrollBarWidth": 0,
             "ComboBox._selected": 0,
@@ -2291,8 +2295,10 @@
               "ComboBox._imageLibraryTnIndex": 0,
               "ComboBox._imageLibraryTsIndex": 0,
               "ComboBox._items": null,
+              "ComboBox._layoutPriority": null,
               "ComboBox._open": false,
               "ComboBox._openListRows": 0,
+              "ComboBox._opensUpwards": false,
               "ComboBox._priorityBeforeOpen": 0,
               "ComboBox._scrollBarWidth": 0,
               "ComboBox._selected": 0,
@@ -15417,6 +15423,7 @@
             "UIComponent._winLeft": 0,
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
+            "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -16167,6 +16174,7 @@
             "UIComponent._winLeft": 0,
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
+            "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -16912,6 +16920,7 @@
               "UIComponent._winLeft": 0,
               "UIComponent._winTop": 0,
               "UIComponent._winWidth": 0,
+              "Window.EmptyBottomRows": 0,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
                 "SizedRectangle.Height": 0,
@@ -20443,6 +20452,7 @@
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
             "UserWindow.SurfaceDrawing": null,
+            "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -20612,6 +20622,7 @@
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
             "UserWindow.SurfaceDrawing": null,
+            "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -20776,6 +20787,7 @@
               "UIComponent._winTop": 0,
               "UIComponent._winWidth": 0,
               "UserWindow.SurfaceDrawing": null,
+              "Window.EmptyBottomRows": 0,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
                 "SizedRectangle.Height": 0,
@@ -20944,6 +20956,7 @@
             "UIComponent._winLeft": 0,
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
+            "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -21112,6 +21125,7 @@
             "UIComponent._winLeft": 0,
             "UIComponent._winTop": 0,
             "UIComponent._winWidth": 0,
+            "Window.EmptyBottomRows": 0,
             "WindowControl.BackRectangle": {
               "$type": "Aow.Game.Draw.SizedRectangle",
               "SizedRectangle.Height": 0,
@@ -21275,6 +21289,7 @@
               "UIComponent._winLeft": 0,
               "UIComponent._winTop": 0,
               "UIComponent._winWidth": 0,
+              "Window.EmptyBottomRows": 0,
               "WindowControl.BackRectangle": {
                 "$type": "Aow.Game.Draw.SizedRectangle",
                 "SizedRectangle.Height": 0,

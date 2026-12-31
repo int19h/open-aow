@@ -90,7 +90,7 @@ internal static class WindowLayoutCheck
             int x = (area.Left + area.Right) / 2;
             int y = (area.Top + area.Bottom) / 2;
             UIComponent? receiver = manager.WindowUnder(x, y) is { } top ? PressReceiver(top, x, y) : null;
-            if (receiver is null || !IsInside(receiver, parent: control))
+            if (receiver is null || !IsOwnPress(receiver, target: control))
             {
                 faults.Add($"{place} is covered by {(receiver is null ? "nothing that takes a press" : Place(receiver))}");
             }
@@ -122,12 +122,16 @@ internal static class WindowLayoutCheck
 
     // A control without CaptureInput is not enabled. A panel takes every press inside it, so it is no target itself.
     private static IEnumerable<UIComponent> PressTargets(UIComponent parent)
+        => PressTargets(parent, takesHidden: false);
+
+    /// <summary>The enabled controls that take a press. The hidden ones are among them only when the caller wants them.</summary>
+    public static IEnumerable<UIComponent> PressTargets(UIComponent parent, bool takesHidden)
     {
-        foreach (UIComponent child in parent.Children.Where(child => child.Visible && child.CaptureInput))
+        foreach (UIComponent child in parent.Children.Where(child => (takesHidden || child.Visible) && child.CaptureInput))
         {
             if (child is BaseWindow)
             {
-                foreach (UIComponent target in PressTargets(child))
+                foreach (UIComponent target in PressTargets(child, takesHidden: takesHidden))
                 {
                     yield return target;
                 }
@@ -140,6 +144,16 @@ internal static class WindowLayoutCheck
         }
     }
 
+    /// <summary>
+    /// Tells whether a press on the target that this control received is right. A frame is drawn around other controls,
+    /// so a press on one of those is right too.
+    /// </summary>
+    public static bool IsOwnPress(UIComponent receiver, UIComponent target)
+        => IsInside(receiver, parent: target)
+            || (target is Frame && receiver.OwnerComponent == target.OwnerComponent
+                && receiver.WinLeft >= target.WinLeft && receiver.WinLeft + receiver.WinWidth <= target.WinLeft + target.WinWidth
+                && receiver.WinTop >= target.WinTop && receiver.WinTop + receiver.WinHeight <= target.WinTop + target.WinHeight);
+
     private static bool IsInside(UIComponent control, UIComponent parent)
     {
         UIComponent? current = control;
@@ -151,10 +165,12 @@ internal static class WindowLayoutCheck
         return current is not null;
     }
 
-    private static IEnumerable<UIComponent> Walk(UIComponent control)
+    /// <summary>The control and everything in it.</summary>
+    public static IEnumerable<UIComponent> Walk(UIComponent control)
         => control.Children.SelectMany(Walk).Prepend(control);
 
-    private static string Place(UIComponent control)
+    /// <summary>The names of the module, the window, the panels and the control.</summary>
+    public static string Place(UIComponent control)
         => control.OwnerComponent is null or WindowManager ? $"{control.Owner?.GetType().Name}/{control.Name}" : $"{Place(control.OwnerComponent)}/{control.Name}";
 
     private static byte[] Picture(MainForm form)
