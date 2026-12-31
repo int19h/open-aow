@@ -35,6 +35,7 @@ public sealed partial class FastBattleWindow
     {
         base.Loaded();
         MainWindow.SmallLayout = ArrangeSmall;
+        MainWindow.TouchAreas = new TouchAreas([SequencePositionSlider, SequenceSpeedSlider]);
         MainWindow.LayoutSwitched += (_, _) => _hiddenRowCount = FullHeight - MainWindow.WinHeight;
         MainWindow.BackgroundDrawn += (_, e) => DrawSmallFrame(e.Surface);
     }

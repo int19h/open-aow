@@ -165,7 +165,7 @@ public sealed class SmallRelationWindowTests
 
     // The players 1 to leaderCount are in the game and know each other. Their relations go through peace, war,
     // alliance and unknown.
-    private static StrategicMap Meet(MainForm form, int leaderCount)
+    internal static StrategicMap Meet(MainForm form, int leaderCount)
     {
         UIContext ui = form.UI;
         for (int i = 0; i < 60 && ui.Engine.StrategicMapOrNull is null; i++)

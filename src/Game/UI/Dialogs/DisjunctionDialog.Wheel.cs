@@ -1,3 +1,5 @@
+using Aow.Game.UI.Controls;
+
 namespace Aow.Game.UI.Dialogs;
 
 public sealed partial class DisjunctionDialog
@@ -6,5 +8,8 @@ public sealed partial class DisjunctionDialog
     {
         base.Loaded();
         EnchantmentList?.WheelScrollBar = EnchantmentsScrollBar;
+
+        Window.SmallLayout = ArrangeSmall;
+        Window.TouchAreas = new TouchAreas([ChanceSlider]);
     }
 }
