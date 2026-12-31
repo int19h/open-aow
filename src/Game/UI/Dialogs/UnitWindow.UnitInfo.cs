@@ -26,6 +26,7 @@ public sealed partial class UnitWindow
             }
 
             Hero? selectedHero = selectedUnit is Hero heroUnit ? heroUnit : null;
+            bool hasItems = false;
 
             if (UI.Engine.CombatMapOrNull is null && UI.General.UnitList is not null && UI.General.IndexOfUnit(selectedUnit) > -1 && UI.General.SelectedUnits[1] > -1)
             {
@@ -40,11 +41,6 @@ public sealed partial class UnitWindow
 
             UI.UnitWindow.ManaLabel.Visible = false;
             UI.UnitWindow.ManaIcon.Visible = false;
-            UI.UnitWindow.UnitTabs.Items.Clear();
-            string abilities = UI.Engine.TranslateResourceString(s_abilitiesText);
-            _ = UI.UnitWindow.UnitTabs.Items.Add(abilities);
-            string info = UI.Engine.TranslateResourceString(s_infoText);
-            _ = UI.UnitWindow.UnitTabs.Items.Add(info);
             // The method shows the unit that it tests first.
             if (selectedUnit!.GetRace() is >= 0 and int race)
             {
@@ -230,11 +226,7 @@ public sealed partial class UnitWindow
                 }
 
                 StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
-                if ((getPlayersStrategicMap.Combat is null && selectedHero.Player == getPlayersStrategicMap.SeatedPlayer) || (getPlayersStrategicMap.Combat is not null && getPlayersStrategicMap.Combat.CombatData.Players.GetPlayers(getPlayersStrategicMap.Combat.CombatData.CurrentPlayer).Player == selectedHero.Player))
-                {
-                    string items = UI.Engine.TranslateResourceString(s_itemsText);
-                    _ = UI.UnitWindow.UnitTabs.Items.Add(items);
-                }
+                hasItems = (getPlayersStrategicMap.Combat is null && selectedHero.Player == getPlayersStrategicMap.SeatedPlayer) || (getPlayersStrategicMap.Combat is not null && getPlayersStrategicMap.Combat.CombatData.Players.GetPlayers(getPlayersStrategicMap.Combat.CombatData.CurrentPlayer).Player == selectedHero.Player);
 
                 if (selectedHero.GetCastingPointsMax() > 0)
                 {
@@ -261,10 +253,7 @@ public sealed partial class UnitWindow
             int nextLevelExperience = selectedUnit.GetNextLevelExperience();
             UI.UnitWindow.ExperienceLabel.Text = $"{exp} ({experience.ToString(CultureInfo.InvariantCulture)}/{nextLevelExperience.ToString(CultureInfo.InvariantCulture)})";
             UI.UnitWindow.MainWindow.Cursor = 0;
-            if (UI.UnitWindow.UnitTabs.Items.Count <= UI.UnitWindow.UnitTabs.Selected || UI.UnitWindow.UnitTabs.Selected < 0)
-            {
-                UI.UnitWindow.SelectTab(UnitTab.Abilities);
-            }
+            UI.UnitWindow.ListTabs(hasItems);
 
             UI.UnitWindow.MainWindow.Visible = true;
             if (selectedHero is not null && ((UI.Engine.StrategicMap.Combat is null && selectedHero.Player == UI.Engine.StrategicMap.SeatedPlayer) || (UI.Engine.StrategicMap.Combat is not null && UI.Engine.StrategicMap.Combat.CombatData.Players.GetPlayers(UI.Engine.StrategicMap.Combat.CombatData.CurrentPlayer).Player == selectedHero.Player)))

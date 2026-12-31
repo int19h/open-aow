@@ -8,5 +8,7 @@ public sealed partial class UnitWindow
         AbilityAbilityList?.WheelScrollBar = AbilityScrollBar;
 
         AbilityTypeList?.WheelScrollBar = AbilityScrollBar;
+
+        PrepareSmallLayout();
     }
 }
