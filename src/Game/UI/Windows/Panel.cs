@@ -82,17 +82,17 @@ public sealed partial class Panel : BaseWindow
                     }
                 }
 
-                if (_window.WinHeight < WinTop + WinHeight)
+                if (_window.ContentHeight < WinTop + WinHeight)
                 {
-                    FitTop(_window.WinHeight - WinHeight);
+                    FitTop(_window.ContentHeight - WinHeight);
                 }
 
                 if (WinTop < 0)
                 {
                     FitTop(0);
-                    if (_window.WinHeight < WinTop + WinHeight)
+                    if (_window.ContentHeight < WinTop + WinHeight)
                     {
-                        FitHeight(_window.WinHeight - WinTop);
+                        FitHeight(_window.ContentHeight - WinTop);
                     }
                 }
 
@@ -113,17 +113,17 @@ public sealed partial class Panel : BaseWindow
                     }
                 }
 
-                if (_window.WinHeight < WinTop + WinHeight)
+                if (_window.ContentHeight < WinTop + WinHeight)
                 {
-                    FitTop(_window.WinHeight - WinHeight);
+                    FitTop(_window.ContentHeight - WinHeight);
                 }
 
                 if (WinTop < 0)
                 {
                     FitTop(0);
-                    if (_window.WinHeight < WinTop + WinHeight)
+                    if (_window.ContentHeight < WinTop + WinHeight)
                     {
-                        FitHeight(_window.WinHeight - WinTop);
+                        FitHeight(_window.ContentHeight - WinTop);
                     }
                 }
 

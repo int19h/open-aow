@@ -265,27 +265,27 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
             switch (Alignment.AlignHeight)
             {
                 case AlignHeight.Top:
-                    _winTop = (_ownerComponent._winHeight * Alignment.TopOffsetPercent / 100) + Alignment.TopOffset;
+                    _winTop = (_ownerComponent.ContentHeight * Alignment.TopOffsetPercent / 100) + Alignment.TopOffset;
                     if (Alignment.HeightPercent > 0)
                     {
-                        _winHeight = _ownerComponent._winHeight * Alignment.HeightPercent / 100;
+                        _winHeight = _ownerComponent.ContentHeight * Alignment.HeightPercent / 100;
                     }
 
                     break;
                 case AlignHeight.Bottom:
                     if (Alignment.HeightPercent > 0)
                     {
-                        _winHeight = _ownerComponent._winHeight * Alignment.HeightPercent / 100;
+                        _winHeight = _ownerComponent.ContentHeight * Alignment.HeightPercent / 100;
                     }
 
-                    _winTop = _ownerComponent._winHeight - Alignment.BottomOffset - _winHeight - (_ownerComponent._winHeight * Alignment.BottomOffsetPercent / 100);
+                    _winTop = _ownerComponent.ContentHeight - Alignment.BottomOffset - _winHeight - (_ownerComponent.ContentHeight * Alignment.BottomOffsetPercent / 100);
                     break;
                 case AlignHeight.Both:
-                    _winTop = (_ownerComponent._winHeight * Alignment.TopOffsetPercent / 100) + Alignment.TopOffset;
-                    _winHeight = _ownerComponent._winHeight - _winTop - Alignment.BottomOffset - (_ownerComponent._winHeight * Alignment.BottomOffsetPercent / 100);
+                    _winTop = (_ownerComponent.ContentHeight * Alignment.TopOffsetPercent / 100) + Alignment.TopOffset;
+                    _winHeight = _ownerComponent.ContentHeight - _winTop - Alignment.BottomOffset - (_ownerComponent.ContentHeight * Alignment.BottomOffsetPercent / 100);
                     break;
                 case AlignHeight.Center:
-                    _winTop = (_ownerComponent._winHeight / 2) - (_winHeight / 2);
+                    _winTop = (_ownerComponent.ContentHeight / 2) - (_winHeight / 2);
                     break;
                 case AlignHeight.None:
                 default:
@@ -1094,6 +1094,9 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     public int WinHeight { get => _winHeight; set => SetHeight(value); }
 
     protected internal void SetWinHeightWithoutInvalidate(int value) => _winHeight = value;
+
+    /// <summary>The height that the controls inside are bound to. It is another one than the height of the component only for a window with cut rows.</summary>
+    protected internal virtual int ContentHeight => _winHeight;
 
     public Color TextColor { get => Color; set => Color = value; }
     public Color TextSelectedColor { get => SelectedColor; set => SelectedColor = value; }

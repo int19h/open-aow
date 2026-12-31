@@ -3721,6 +3721,30 @@ When the presses come from a finger (`General.IsTouch`), the campaign map works 
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their presses come from a mouse |
 | persistence | unaffected |
 
+## 353. The side panels are a stack of title bars on an image lower than 480 rows (issue 778)
+
+**Original.** World Map, Party or Structure, and Events are floating panels at the right of the map, and Battle Map and Unit are the ones of a battle. Each has at least 216 rows on the map, and 170 and 262 in a battle. The player moves them, changes their size, minimizes them and closes them. Buttons in the bottom bar bring them back. Two panels need 432 rows, so on a lower image they cover each other.
+
+**Port.** On a small image (section 347) the panels are a `SidePanelStack`. Their title bars are always visible at the right edge, 17 rows each. One panel is open at its place in the stack and fills the height that is left. A press on a title bar opens its panel. A panel without content has no title bar. The Target Selector takes the place of Party or Structure while the player aims. The column keeps the width of section 345, so the map ends where the stack starts and centers beside it.
+
+| event | open panel |
+|---|---|
+| a new game or a new battle | the first one, World Map or Battle Map |
+| a selection on the map | Party or Structure |
+| a selection in a battle | Unit |
+| the player starts to aim | Target Selector |
+| the aiming ends | the panel that was open when it started |
+| the selection ends while its panel is open | the panel that was open before it |
+| the selected party, structure or unit changes, or a new day starts | no change |
+
+The buttons to minimize and close a panel are gone, and the help and center buttons stay. The buttons of the bottom bar that only show and hide a panel are gone too, and the others move together. A closed panel is a window with `Window.CutRows`: only its title bar is there, and its controls keep the places of the open panel. The two small maps keep the proportions that they have on an image of 480 rows (`ScannerField`). They are in the middle of their panel, and paper fills the rows above and below. A place, a size and a minimized or closed state from a full image comes back with the next full image. While the image is small the registry keeps the places of the full image and never one of the stack. From 480 rows on nothing changes, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SidePanelStackTests` checks the places, the presses on each title bar and in each open panel, the rules of the table, the way back to a full image, the registry, and the presses on the small maps, at 640 by 480 and at three small sizes. `SidePanelWidth776Tests` looks for each panel in the row of its title bar |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
+
 ## 354. Disjunction and the sound settings fit an image lower than 480 rows, and small sliders and arrows take a finger (issue 778)
 
 **Original.** The window of Disjunction has 430 rows and the sound settings have 400. A slider or an arrow takes a press only inside its edges. Some of them are 9 to 14 pixels high.
