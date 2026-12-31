@@ -3498,3 +3498,31 @@ The search is for a step in a window that needs a living player and fails when t
 | product tests | `UnitSelectorTests.ASecondSetupDropsTheUnitsAcceptedByTheFirst` accepts a wounded hero, sets up the selector with a healthy hero, and finds both selections empty |
 | oracle, scenarios, frames | unaffected. A compared run does not reuse one selector for two lists |
 | persistence | unaffected. Selector choices are runtime state |
+
+## 342. A refusal without a text opens no window, and the refusals a player can learn from have a text (issue 733)
+
+**Original.** A refusal of an order carries a text or none. Where it carries none, the window calls `ShowWarning` or `ShowMessage` with an empty string. That plays no sound and clears the line of the task bar, so an earlier message vanishes and the click looks dead. The original does this in 45 places of the census of the item, for example Select in the arena window with a unit that left the game, Buy at a tower that holds no spell, Disband of a transporter that carries units, Accept of an offer that has its answer, and an order while the player is busy.
+
+**Port.** A refusal without a text is silent: `GameMap.ShowRefusalWarning` and `ShowRefusalMessage` show nothing for it and leave the line as it is. `WarnUnlessAllowed` and the ten other places that showed `Text ?? ""` use them. A label under a queue order still shows an empty text, because an empty label is no window. Nine refusals that a player can reach and learn from have a text, through `AbilityRules.TranslatePortText`, which translates like every other text and gives no text while the original is emulated:
+
+| window | text |
+|---|---|
+| arena, Select, a checked unit left the game | A selected unit cannot be trained any more. Close the window and try again. |
+| wizard's tower, Buy, no spell | This tower has no spell for sale. |
+| unit window, Disband of a transporter with units | Unload the transporter before you disband it. |
+| relation window, a notice chosen again | This message has been sent already. |
+| relation window, Accept, Reject or Send of an answered action | This offer has been answered already. |
+| city queue, a Migrate order to the race of the city | The city has this race already. |
+| city queue, a Migrate order to a race that left every city | No city of yours or of an ally has this race. |
+| spell book of a battle, a global spell prepared before the battle | Cannot cast spell in combat |
+| city queue, Fortify of a finished wall | Max. fortify level reached. |
+
+The two last texts are texts of the game that a neighbor already used. The answer of every verdict stays as it was. Only `IsAllowed` decides, and a computer player and the rules never read a text. The refusals that stay silent are the order of a busy player (an order runs, it is not the turn, the game is over, the turn timer ran out) and the guards that no click reaches. `RefusalRegister733Tests` lists each of them with its reason and fails when a new refusal without a text is not on the list. The English text of issue 666 for a Disjunction that lost its enchantment now passes the translation too.
+
+With `GateSwitches.EmulateOriginalBugs` the nine texts are null and a silent refusal shows the empty line of the original, so that a compared run reads what the original gives.
+
+| layer | handling |
+|---|---|
+| product tests | `RefusalText733Tests` clicks the window or reads the label for each text and reads the line of the task bar, with and without the switch. It checks that a busy order opens no window and that the emulated map shows the empty line. `ADisbandOfATransporterWithUnitsOnBoardTellsThePlayerWhy` in `FiveSiteTroopDisposalTests` clicks the unit window. `RefusalRegister733Tests` reads the sources for every refusal without a text and for a message call that shows an empty line |
+| oracle, scenarios, frames | emulated. The texts are null and the empty line stays. No compared run clicks a refused order that has no text |
+| persistence | unaffected. A verdict is not stored |

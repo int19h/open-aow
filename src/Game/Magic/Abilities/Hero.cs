@@ -2218,7 +2218,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             spell = Engine.GamePack.SpellControl[spellId];
             return spell.SpellType is SpellType.Combat or SpellType.Unit
                 ? CanCastSpellInstantly(spellId, mana: CastingMana(spell))
-                : new Verdict.Refused();
+                : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: s_cannotCastSpellInCombatText));
         }
     }
 

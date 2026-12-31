@@ -6185,6 +6185,36 @@ public sealed class FiveSiteTroopDisposalTests
         Assert.Empty(InvariantChecks.Check(world.Invariants));
     }
 
+    // Issue 733. The unit window refuses to disband a transporter that carries units. It says so on the line of the map, and the
+    // mode that reproduces the original keeps the empty line.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ADisbandOfATransporterWithUnitsOnBoardTellsThePlayerWhy(bool emulatesOriginalBugs)
+    {
+        using EmulatedOriginalBugs emulation = new(emulatesOriginalBugs);
+        using DisposalWorld world = new();
+        (Army army, Unit passenger) = world.PlaceUnitArmy(x: 2, y: 2, player: PlayerId.Player1);
+        world.Field(2, 2).SetTerrain(TerrainType.Water);
+        Unit boat = CreateSailingTransporter(army, world);
+        Assert.Contains(passenger, collection: army.GetUnitsInTransporter());
+        List<string> lines = [];
+        world.Map.ShowingMessage += (_, e) => lines.Add(e.Info.Text);
+        using Component owner = new();
+        UIContext ui = new(EngineFixture.Engine);
+        General general = ui.Add(new General(ui));
+        general.Manager = new WindowManager(owner);
+        general.SelectedUnit = boat;
+        UnitWindow window = ui.Add(new UnitWindow(ui));
+        DialogControls.Fill(window, owner);
+
+        _ = typeof(UnitWindow).GetMethod("DisbandSelectedUnit", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, parameters: null);
+
+        Assert.Equal([emulatesOriginalBugs ? "" : GameText.TransporterHasUnitsText], lines);
+        Assert.False(boat.IsDisposed);
+        Assert.Contains(boat, collection: army.Units);
+    }
+
     private static Unit CreateSailingTransporter(Army source, DisposalWorld world)
     {
         if (EngineFixture.Engine.GamePack.AbilityControl.FindAbility(AbilityId.Sailing) is null)

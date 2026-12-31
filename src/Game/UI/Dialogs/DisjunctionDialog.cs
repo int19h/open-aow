@@ -193,7 +193,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         }
         else
         {
-            UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+            UI.Engine.StrategicMap.ShowRefusalMessage(verdict);
         }
     }
 
