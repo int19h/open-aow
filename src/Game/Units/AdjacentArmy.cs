@@ -9,6 +9,7 @@ namespace Aow.Game.Units;
 // location, moves, current move points, path
 public sealed class AdjacentArmy(CustomNode? owner) : EngineObject(owner)
 {
+    private const int ImmobileMovementDays = 99;
 
     public MapCoordinate Location { get; set; }
 
@@ -28,7 +29,7 @@ public sealed class AdjacentArmy(CustomNode? owner) : EngineObject(owner)
         }
         else
         {
-            return 99;
+            return ImmobileMovementDays;
         }
     }
 }

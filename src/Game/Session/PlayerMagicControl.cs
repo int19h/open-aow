@@ -22,6 +22,9 @@ namespace Aow.Game.Session;
 // sets, changed events)
 public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 {
+    private const int UnavailableResearchTurns = 999;
+    private const int SpellLevelCount = 4;
+
     // Spells.PAS:1908
     // next enchantment ID, cheat, player, update count, external mana, external power, external
     // source, mana, spheres, research percentage, spells, research spell, points, enchantments,
@@ -467,7 +470,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         }
         else
         {
-            return 999;
+            return UnavailableResearchTurns;
         }
 
         return result;
@@ -479,7 +482,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     // Spells.PAS:2176
     public bool ValidResearchSpell(Spell spell)
     {
-        Span<int> counts = stackalloc int[4];
+        Span<int> counts = stackalloc int[SpellLevelCount];
         // ValidateLeader gives the player a leader, and a player whose leader dies is out of the game.
         if (Player.Leader!.GetSpherePicks(spell.MagicSphere) >= spell.SpellLevel && Spells.IndexOf(spell.SpellId) == -1)
         {
@@ -494,7 +497,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
             }
 
             int level = 1;
-            while (counts[level - 1] >= 2 && level < 4)
+            while (counts[level - 1] >= 2 && level < counts.Length)
             {
                 level += 1;
             }

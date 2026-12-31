@@ -41,7 +41,7 @@ public sealed class AIMoveExecutorUnit(CustomNode? owner) : EngineObject(owner)
     public MapCoordinate TransportDestination { get; internal set; }
 
     public AIMoveExecutorUnitStatus Status { get; set; }
-    public int MoveResult { get; set; }
+    public AIMoveResult MoveResult { get; set; }
 
     // AIGroup.pas:4280
     public void Initialize(Troop troop, int x, int y, int mapLevel)
@@ -52,7 +52,7 @@ public sealed class AIMoveExecutorUnit(CustomNode? owner) : EngineObject(owner)
         Destination = MapCoordinate.None;
         ResetTransporterSettings();
         Status = AIMoveExecutorUnitStatus.Idle;
-        MoveResult = 0;
+        MoveResult = AIMoveResult.CanMove;
     }
 
     // AIGroup.pas:4301

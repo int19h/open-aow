@@ -15,6 +15,10 @@ namespace Aow.Game.Units;
 
 public class Unit(CustomNode? owner) : Troop(owner)
 {
+    private const int MaximumCombatStat = 10;
+    private const int SilverRankExperienceMultiplier = 2;
+    private const int GoldRankExperienceMultiplier = 6;
+
     public new const int ClassId = 131_603;
     private int _experience;
     private int _movePoints;
@@ -146,7 +150,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
             result = 1;
         }
 
-        return result > 10 ? 10 : result;
+        return result > MaximumCombatStat ? MaximumCombatStat : result;
     }
 
     // Unit.PAS:2035
@@ -160,7 +164,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
             result = 1;
         }
 
-        return result > 10 ? 10 : result;
+        return result > MaximumCombatStat ? MaximumCombatStat : result;
     }
 
     // Unit.PAS:2043
@@ -173,7 +177,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
             result = 1;
         }
 
-        return result > 10 ? 10 : result;
+        return result > MaximumCombatStat ? MaximumCombatStat : result;
     }
 
     // Unit.PAS:2051
@@ -187,7 +191,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
             result = 1;
         }
 
-        return result > 10 ? 10 : result;
+        return result > MaximumCombatStat ? MaximumCombatStat : result;
     }
 
     // Unit.PAS:2075
@@ -332,7 +336,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
     public override int GetNextLevelExperience()
     {
         int level = UnitResource.Level;
-        return _experience >= level * 2 ? _experience >= level * 6 ? 0 : level * 6 : level * 2;
+        return _experience >= level * SilverRankExperienceMultiplier ? _experience >= level * GoldRankExperienceMultiplier ? 0 : level * GoldRankExperienceMultiplier : level * SilverRankExperienceMultiplier;
     }
 
     // Unit.PAS:2000
@@ -409,7 +413,7 @@ public class Unit(CustomNode? owner) : Troop(owner)
     }
 
     // Unit.PAS:2009
-    public Rank GetRank() => _experience >= UnitResource.Level * 2 ? _experience >= UnitResource.Level * 6 ? Rank.Gold : Rank.Silver : Rank.None;
+    public Rank GetRank() => _experience >= UnitResource.Level * SilverRankExperienceMultiplier ? _experience >= UnitResource.Level * GoldRankExperienceMultiplier ? Rank.Gold : Rank.Silver : Rank.None;
 
     // Unit.PAS:2016
     public void SetRank(Rank value)
@@ -422,10 +426,10 @@ public class Unit(CustomNode? owner) : Troop(owner)
                     _experience = 0;
                     break;
                 case Rank.Silver:
-                    SetExperience(UnitResource.Level * 2);
+                    SetExperience(UnitResource.Level * SilverRankExperienceMultiplier);
                     break;
                 case Rank.Gold:
-                    SetExperience(UnitResource.Level * 6);
+                    SetExperience(UnitResource.Level * GoldRankExperienceMultiplier);
                     break;
                 default:
                     break;

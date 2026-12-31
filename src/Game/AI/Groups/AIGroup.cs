@@ -494,10 +494,10 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
     }
 
     // AIGroup.pas:194. The seed is the answer for an empty group and the cap. GetMovePoints returns a field.
-    public int MovePointsMin => Units.Select(static troop => troop.MovePoints).Prepend(50).Min();
+    public int MovePointsMin => Units.Select(static troop => troop.MovePoints).Prepend(Army.MovementMinimumSeed).Min();
 
     // AIGroup.pas:203
-    public int MovesMin => Units.Select(static troop => troop.Moves).Prepend(50).Min();
+    public int MovesMin => Units.Select(static troop => troop.Moves).Prepend(Army.MovementMinimumSeed).Min();
 
     // AIGroup.pas:220
     public void ResetTargetExpense()

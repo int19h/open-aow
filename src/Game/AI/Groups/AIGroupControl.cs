@@ -18,6 +18,7 @@ namespace Aow.Game.AI.Groups;
 // plugin, state
 public class AIGroupControl : EngineObject
 {
+    private const int TransporterSearchDistance = 30;
 
     // AIGroup.pas:973
     public AIGroupControl(CustomNode? owner) : base(owner)
@@ -69,7 +70,7 @@ public class AIGroupControl : EngineObject
 
     public AIGroupControlTargetList Targets { get; }
 
-    private readonly int[] _strength = new int[10];
+    private readonly int[] _strength = new int[(int)DamageType.NonSpecific + 1];
 
     public int StrengthMax { get; private set; }
 
@@ -591,7 +592,7 @@ public class AIGroupControl : EngineObject
                 int locationMapLevel = troopLocation.MapLevel;
                 MapCoordinate location = new((sbyte)locationX, (sbyte)locationY, (sbyte)locationMapLevel);
                 int distance = HexGeometry.DeltaHexToRadius(location.X, location.Y, Location.X, Location.Y);
-                if (Location.MapLevel == location.MapLevel && distance < 30)
+                if (Location.MapLevel == location.MapLevel && distance < TransporterSearchDistance)
                 {
                     list.Add(new TransporterCandidate(troop, Distance: distance));
                 }

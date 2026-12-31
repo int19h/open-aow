@@ -43,13 +43,13 @@ public class AIGroupProductionControl : AIGroupTask
     public AIGroupUnitProductionList Productions { get; }
 
     private readonly AIGroupUnitProductionList _producibleUnits;
-    private readonly int[] _remainingStrengths = new int[10];
+    private readonly int[] _remainingStrengths = new int[(int)DamageType.NonSpecific + 1];
     private int _remainingStrength;
 
     public int ProduceStrength { get; set; }
 
     private DamageTypes _damageTypes;
-    private readonly int[] _produceStrengths = new int[10];
+    private readonly int[] _produceStrengths = new int[(int)DamageType.NonSpecific + 1];
     private readonly int _priorityRange;
     private bool _multiple;
     private int _groupId;

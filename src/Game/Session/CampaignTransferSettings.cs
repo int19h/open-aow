@@ -224,9 +224,9 @@ public sealed class CampaignTransferSettings : EngineObject
         levelCounts[2 - 1] = 4;
         levelCounts[3 - 1] = 1;
         // Only a campaign transfers units.
-        levelCounts[4 - 1] = Engine.Campaign!.RaceHistory.Count > 2 ? 1 : 0;
+        levelCounts[^1] = Engine.Campaign!.RaceHistory.Count > 2 ? 1 : 0;
 
-        for (int level = 4; level >= 1; level--)
+        for (int level = levelCounts.Length; level >= 1; level--)
         {
             if (levelCounts[level - 1] != 0)
             {

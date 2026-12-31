@@ -27,14 +27,14 @@ public class AIGroupCooperationControl : AIGroupTask
     public CooperationMode Mode { get; set; }
 
     private int _remainingStrength;
-    private readonly int[] _remainingStrengths = new int[10];
+    private readonly int[] _remainingStrengths = new int[(int)DamageType.NonSpecific + 1];
     private float _pathStrengthFactor;
     private AIGroupControlTarget? _target;
 
     public int CooperateStrength { get; set; }
 
     private DamageTypes _damageTypes;
-    private readonly int[] _cooperateStrengths = new int[10];
+    private readonly int[] _cooperateStrengths = new int[(int)DamageType.NonSpecific + 1];
 
     // The least superiority of the group in percent. Null when only the strength counts.
     public int? Superiority { get; set; } = 0;

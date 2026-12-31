@@ -703,9 +703,9 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
         MapCoordinate location = army.Location;
         return unchecked((int)0x8000_0000)
-            | ((location.X & 0xFF) << 16)
-            | ((location.Y & 0xFF) << 8)
-            | (location.MapLevel & 0xFF);
+            | (location.X.TruncateToByte() << 16)
+            | (location.Y.TruncateToByte() << 8)
+            | location.MapLevel.TruncateToByte();
     }
 
     // Play appends a structure and its control in the same call. The load walk reverses both,
@@ -1907,7 +1907,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
                 }
             }
 
-            if (PlayerRace == 5 && HeroEmerging && PlayerType == PlayerType.Human && Engine.StrategicMap.Players[player].PlayerType == PlayerType.Human)
+            if (PlayerRace == RaceNumber.Halfling && HeroEmerging && PlayerType == PlayerType.Human && Engine.StrategicMap.Players[player].PlayerType == PlayerType.Human)
             {
                 for (int otherPlayerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; otherPlayerNumber <= last; otherPlayerNumber++)
                 {

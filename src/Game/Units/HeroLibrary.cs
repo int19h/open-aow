@@ -77,7 +77,7 @@ public sealed class HeroLibrary(CustomNode? owner) : Engine.Nodes.ReferenceNode(
         do
         {
             _nextLibraryId += 1;
-            if (_nextLibraryId > 268435455)
+            if (_nextLibraryId > LibraryId.MaxValue)
             {
                 _nextLibraryId = 0;
             }

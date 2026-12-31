@@ -28,13 +28,13 @@ public class AIGroupRecruitControl : AIGroupTask
     public bool Complete { get; private set; }
     public UnitUserList Units { get; }
 
-    private readonly int[] _remainingStrengths = new int[10];
+    private readonly int[] _remainingStrengths = new int[(int)DamageType.NonSpecific + 1];
     private int _remainingStrength;
 
     public int RecruitStrength { get; internal set; }
 
     private DamageTypes _damageTypes;
-    private readonly int[] _recruitStrengths = new int[10];
+    private readonly int[] _recruitStrengths = new int[(int)DamageType.NonSpecific + 1];
 
     // The least superiority of the group in percent. Null when only the strength counts.
     public int? Superiority { get; set; } = 0;

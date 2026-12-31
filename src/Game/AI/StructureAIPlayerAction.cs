@@ -11,7 +11,7 @@ namespace Aow.Game.AI;
 public class StructureAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner)
 {
 
-    public int Phase { get; protected init; }
+    public AIPlayerProcessPhase Phase { get; protected init; }
 
     // The structures that are left, worked through from the last to the first.
     private readonly List<Structure> _structures = [];
@@ -47,7 +47,7 @@ public class StructureAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner)
             Structure structure = _structures[^1];
             if (Engine.StrategicMap.StructureControl.Contains(structure))
             {
-                waiting = structure.ExecuteAI(Control.Player.PlayerIndex, Phase);
+                waiting = structure.ExecuteAI(Control.Player.PlayerIndex, phase: (int)Phase);
             }
 
             if (!waiting)

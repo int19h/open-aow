@@ -135,7 +135,7 @@ public abstract record DiplomaticProposal
         if (strategicMap.Players[other].PlayerRace != raceIndex)
         {
             Player? otherPlayer = strategicMap.Players[other];
-            return Round((strategicMap.Races.GetRace(raceIndex).GetRelationValue(otherPlayer.PlayerRace) - 50) * modifier * 0.01);
+            return Round((strategicMap.Races.GetRace(raceIndex).GetRelationValue(otherPlayer.PlayerRace) - Race.NeutralRelationValue) * modifier * 0.01);
         }
 
         return modifier;

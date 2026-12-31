@@ -138,7 +138,7 @@ public class AIGroupTargetSelector : AIGroupTask
     {
         GroupControl = control;
         _ = GroupControl.Targets.Validate();
-        _movesMin = 50;
+        _movesMin = Army.MovementMinimumSeed;
         foreach (Troop? troop in GroupControl.Group.Units.Reverse())
         {
             if (troop.Moves < _movesMin)
@@ -255,7 +255,7 @@ public class AIGroupTargetSelector : AIGroupTask
                         {
                             GroupControl.SetupCP(_target);
                             _ = GroupControl.CombatPredictor.Execute();
-                            busy = busy || GroupControl.CombatPredictor.Result is 2 or 4 or 8;
+                            busy = busy || GroupControl.CombatPredictor.Result is (int)CombatResult.CannotInflictDamage or (int)CombatResult.Defeat or (int)CombatResult.CannotBreachWall;
                             busy = busy || GroupControl.CombatPredictor.GetSuperiority() < superiority;
                         }
 
@@ -1125,7 +1125,7 @@ public class AIGroupTargetSelector : AIGroupTask
     private static int StrengthInfoMax(ReadOnlySpan<int> strengths)
     {
         int maximum = 0;
-        for (int damageTypeOrdinal = 0; damageTypeOrdinal <= 9; damageTypeOrdinal++)
+        for (int damageTypeOrdinal = 0; damageTypeOrdinal <= (int)DamageType.NonSpecific; damageTypeOrdinal++)
         {
             DamageType damageType = (DamageType)damageTypeOrdinal;
             if (strengths[(int)damageType] > maximum)

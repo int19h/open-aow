@@ -20,7 +20,7 @@ public sealed class AIMoveExecutorMove(CustomNode? owner) : AIMoveExecutorUnitLi
     // AIGroup.pas:4460
     public void AddUnits(AIMoveExecutorUnitList units, TroopSelection selection)
     {
-        for (int i = 0, last = Math.Min(units.Count, 8) - 1; i <= last; i++)
+        for (int i = 0, last = Math.Min(units.Count, Army.BaseUnitCapacity) - 1; i <= last; i++)
         {
             if (selection.Contains(units[i].Troop))
             {

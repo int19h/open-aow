@@ -30,7 +30,7 @@ public readonly record struct PlayerId(sbyte Value) : IOptionalOriginalId<Player
 
     public static PlayerId FromInt32(int value) => new(unchecked((sbyte)value));
     /// <summary>Reads the integer message form. Stored forms go through <see cref="PersistSupport"/>.</summary>
-    public static PlayerId? FromOriginal(int value) => value is -1 or 255 ? null : FromInt32(value);
+    public static PlayerId? FromOriginal(int value) => value is -1 or byte.MaxValue ? null : FromInt32(value);
     public int CompareTo(PlayerId other) => Value.CompareTo(other.Value);
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }

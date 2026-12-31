@@ -68,7 +68,7 @@ public sealed class UnitGraphicsResource : EngineResource, IEngineAttachment
 
     public int MoveAnimationSpeed { get; set; }
 
-    public SfxLibrary[] SfxLibraries { get; } = new SfxLibrary[5];
+    public SfxLibrary[] SfxLibraries { get; } = new SfxLibrary[DeathSound + 1];
 
     // UnitHS.PAS:116
     public override void PersistFields(IPersister persister)

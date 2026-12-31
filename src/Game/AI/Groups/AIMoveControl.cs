@@ -110,9 +110,9 @@ public sealed class AIMoveControl : EngineObject
     // AIGroup.pas:3978
     public void SelectCombinedTransporterArmyMpT()
     {
-        for (int terrain = 0; terrain <= 15; terrain++)
+        for (int terrain = 0; terrain <= (int)TerrainType.Border; terrain++)
         {
-            for (int overlay = -1; overlay <= 11; overlay++)
+            for (int overlay = -1; overlay <= OverlayType.StoredMaximum; overlay++)
             {
                 int points = _movePointTable[terrain][overlay - MovementTables.FirstOverlay];
                 if (points == -1)

@@ -34,6 +34,15 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
     private const MoveTypes ForestryThroughLavaCrossing = World.Movement.MoveTypes.Forestry | World.Movement.MoveTypes.CaveCrawling | World.Movement.MoveTypes.Mountaineering | World.Movement.MoveTypes.LavaCrossing;
 
+    internal const int BaseUnitCapacity = 8;
+    internal const int MovementMinimumSeed = 50;
+    internal const int IncarnateUnitResourceIndex = 152;
+    private const int ConcealmentSightRadiusLimit = 8;
+    private const int DesertionMoraleThreshold = 40;
+    private const int UnrulySuperiorityThreshold = 50;
+    private const int ContentMoraleThreshold = 60;
+    private const int CheerfulMoraleThreshold = 80;
+
     public new const int ClassId = 131_606;
 
     /// <summary>The troops of this army, in their stored order.</summary>
@@ -443,7 +452,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         {
             MapLevel level = Engine.StrategicMap.MapContainer.MapLevels[Location.MapLevel];
             HexNumberWalkData walk = new(Location.X, Location.Y, radius: 0);
-            while (walk.Radius < 8)
+            while (walk.Radius < ConcealmentSightRadiusLimit)
             {
                 if (walk.X >= 0 && walk.Y >= 0 && walk.X < level.Width && walk.Y < level.Height)
                 {
@@ -622,7 +631,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         }
 
         // Old 255 leaves bits outside a short army after every real unit is excluded.
-        if (!selection.IsEmpty || Units.Count < 8)
+        if (!selection.IsEmpty || Units.Count < BaseUnitCapacity)
         {
             GroupBehavior behavior = OldAIBehavior;
             if (behavior == GroupBehavior.None)
@@ -881,13 +890,13 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                         {
                             int hitPoints = troop.GetHitPoints();
                             log.DamageValues.Add(hitPoints.TruncateToByte());
-                            log.DamageTypes.Add(9);
+                            log.DamageTypes.Add((int)DamageType.NonSpecific);
                             troop.SetHitPoints(0);
                         }
                         else
                         {
                             log.DamageValues.Add(0);
-                            log.DamageTypes.Add(9);
+                            log.DamageTypes.Add((int)DamageType.NonSpecific);
                         }
                     }
 
@@ -917,7 +926,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                     if (troop.GetAbilityEnabled(AbilityId.Possessed))
                     {
                         Unit newUnit = new(null) { Holder = CreationHolder() };
-                        newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(152));
+                        newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(IncarnateUnitResourceIndex));
                         troop.Killed();
                         // Army.PAS:801 adds this replacement and does not release it. The original
                         // leaks a refusal. A leak is not game state, so a refusal ends the replacement.
@@ -1254,7 +1263,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             return 0;
         }
 
-        int result = 50;
+        int result = MovementMinimumSeed;
         foreach (Troop troop in units)
         {
             if (troop.MovePoints < result)
@@ -1280,7 +1289,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             return 0;
         }
 
-        int result = 50;
+        int result = MovementMinimumSeed;
         foreach (Troop troop in units)
         {
             if (troop.Moves < result)
@@ -1519,7 +1528,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         => Units.Select(static troop => troop.GetTransportCapacity())
             .Where(static capacity => capacity != 0)
             .Select(static capacity => capacity + 1)
-            .Prepend(8)
+            .Prepend(BaseUnitCapacity)
             .Min();
 
     // Army.PAS:1576
@@ -1717,7 +1726,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
             else
             {
-                if (units.Count + Units.Count <= 8)
+                if (units.Count + Units.Count <= BaseUnitCapacity)
                 {
                     // { Original repeats the list count test before testing each candidate. }
                     return units.FindIndex(troop => !CanAddUnit(troop)) >= 0 ? AddUnitsResult.InvalidMoveType : AddUnitsResult.Ok;
@@ -1770,7 +1779,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             else
             {
                 int count = Units.Count;
-                result = list.Count + count <= 8
+                result = list.Count + count <= BaseUnitCapacity
                     ? list.FindIndex(troop => !CanAddUnit(troop)) >= 0 ? AddUnitsResult.InvalidMoveType : AddUnitsResult.Ok
                     : AddUnitsResult.TooManyUnits;
             }
@@ -2277,7 +2286,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 count += 1;
             }
 
-            if (unitMorale <= 40)
+            if (unitMorale <= DesertionMoraleThreshold)
             {
                 predictor.AddOpponent(troop, behindWall: 0);
             }
@@ -2288,8 +2297,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         }
 
         PartyStatus result = predictor.Execute() == CombatResult.Defeat
-            ? predictor.GetSuperiority() < 50 ? PartyStatus.Unruly : PartyStatus.Unrest
-            : count == 0 || morale <= 60 ? PartyStatus.Stable : morale <= 80 ? PartyStatus.Content : PartyStatus.Cheerful;
+            ? predictor.GetSuperiority() < UnrulySuperiorityThreshold ? PartyStatus.Unruly : PartyStatus.Unrest
+            : count == 0 || morale <= ContentMoraleThreshold ? PartyStatus.Stable : morale <= CheerfulMoraleThreshold ? PartyStatus.Content : PartyStatus.Cheerful;
 
         predictor.Dispose();
         return result;
@@ -2307,7 +2316,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
 
                 if (chance > Engine.StrategicMap.Random(100))
                 {
-                    TroopSelection selection = TroopSelection.Of(Units, selected: Units.Where(troop => troop.MoraleValue <= 40));
+                    TroopSelection selection = TroopSelection.Of(Units, selected: Units.Where(troop => troop.MoraleValue <= DesertionMoraleThreshold));
                     if (!selection.IsEmpty)
                     {
                         Desert(selection);
@@ -2527,11 +2536,11 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                                 int hexY = offer.ArmyHexSprite.HexY;
                                 int hexX = offer.ArmyHexSprite.HexX;
                                 int direction = HexGeometry.DeltaHexToHexNumberFast(Location.X, Location.Y, hexX, hexY);
-                                if (direction is > 0 and <= 6)
+                                if (direction is > 0 and <= HexGeometry.NeighborCount)
                                 {
                                     _ = locations.AddMapCoordinate(checked((sbyte)Location.X), checked((sbyte)Location.Y), checked((sbyte)Location.MapLevel));
                                     int side = direction + 1;
-                                    if (side > 6)
+                                    if (side > HexGeometry.NeighborCount)
                                     {
                                         side = 1;
                                     }
@@ -2542,7 +2551,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                                     side = direction - 1;
                                     if (side == 0)
                                     {
-                                        side = 6;
+                                        side = HexGeometry.NeighborCount;
                                     }
 
                                     (x, y) = HexGeometry.CenterHexNumberToHex(offer.Location.X, offer.Location.Y, hexNumber: side);
@@ -2837,7 +2846,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
         TroopSelection validUnits = army.ValidateSelection(units);
         int unitCount = validUnits.Count + Units.Count;
         Troop? ownTransporter = Transporter(TroopSelection.All(this));
-        int maxCount = ownTransporter is not null ? ownTransporter.GetTransportCapacity() + 1 : 8;
+        int maxCount = ownTransporter is not null ? ownTransporter.GetTransportCapacity() + 1 : BaseUnitCapacity;
 
         if (unitCount <= maxCount)
         {

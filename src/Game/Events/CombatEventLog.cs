@@ -52,7 +52,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
             }
             else
             {
-                return AbilityRules.RaceColors[12];
+                return AbilityRules.RaceColors[RaceNumber.Independents];
             }
         }
     }
@@ -70,7 +70,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
             }
             else
             {
-                return 12;
+                return RaceNumber.Independents;
             }
         }
     }
@@ -91,7 +91,7 @@ public partial class CombatEventLog(CustomNode? owner, EngineObject holder) : Ev
             }
             else
             {
-                return 12;
+                return RaceNumber.Independents;
             }
         }
     }

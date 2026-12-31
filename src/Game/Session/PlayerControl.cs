@@ -675,7 +675,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                     if (framesLeft == 0)
                     {
                         PlayerConnectionEventLog log = new(null, holder: CreationHolder());
-                        log.Setup(PlayerId.FromOriginal((sbyte)playerNumber), reason: 2);
+                        log.Setup(PlayerId.FromOriginal((sbyte)playerNumber), reason: (int)PlayerConnectionEventLog.PlayerConnectionReason.Lost);
                         Engine.StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
                         _disconnectedPlayers.RemoveAt(i);
                     }
@@ -692,7 +692,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
     public virtual void ConnectionLost()
     {
         PlayerConnectionEventLog log = new(null, holder: CreationHolder());
-        log.Setup(null, reason: 2);
+        log.Setup(null, reason: (int)PlayerConnectionEventLog.PlayerConnectionReason.Lost);
         Engine.StrategicMap.TriggerExecuteEventLog(log, isImmediate: false, done: null);
     }
 
@@ -715,7 +715,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             if (!_outOfSyncShown)
             {
                 PlayerConnectionEventLog log = new(null, holder: CreationHolder());
-                log.Setup(null, reason: 3);
+                log.Setup(null, reason: (int)PlayerConnectionEventLog.PlayerConnectionReason.OutOfSync);
                 StrategicMap strategicMap = Engine.StrategicMap;
                 strategicMap.TriggerExecuteEventLog(log, isImmediate: strategicMap.Combat is not null, done: null);
                 _outOfSyncShown = true;

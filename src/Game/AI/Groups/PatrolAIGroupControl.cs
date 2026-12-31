@@ -316,9 +316,9 @@ public class PatrolAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     private static int PatrolHeadingDistance(int heading, int otherHeading)
     {
         int distance = Math.Abs(otherHeading - heading);
-        if (distance > 3)
+        if (distance > HexGeometry.NeighborCount / 2)
         {
-            distance = 6 - distance;
+            distance = HexGeometry.NeighborCount - distance;
         }
         return distance;
     }

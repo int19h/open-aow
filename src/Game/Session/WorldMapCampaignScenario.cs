@@ -11,6 +11,8 @@ namespace Aow.Game.Session;
 // image library, path text, description, position, paths, pages, map kind
 public sealed class WorldMapCampaignScenario : CampaignScenario
 {
+    private const int IntroOutroPageCount = 10;
+
     // AoWVideoDlg.pas:304
     public new const int ClassId = 2_248_705;
 
@@ -61,7 +63,7 @@ public sealed class WorldMapCampaignScenario : CampaignScenario
     {
         IntroPages = new WMCampaignScenarioPageList(null) { Holder = CreationHolder() };
         OutroPages = new WMCampaignScenarioPageList(null) { Holder = CreationHolder() };
-        for (int i = 0; i <= 9; i++)
+        for (int i = 0; i < IntroOutroPageCount; i++)
         {
             _ = new CampaignScenarioPage(IntroPages);
             _ = new CampaignScenarioPage(OutroPages);

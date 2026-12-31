@@ -18,6 +18,8 @@ namespace Aow.Game.AI.Groups;
 // city location, enemy strength, required strength, target selector
 public class FortifyAIGroupControl : AIGroupControl
 {
+    private const int RequiredStrengthLimit = 50_000;
+
     private MapCoordinate _fortifyLocation;
     private int _enemyStrength;
     private int _requiredStrength;
@@ -518,9 +520,9 @@ public class FortifyAIGroupControl : AIGroupControl
         if (strategicMap.Day > 5)
         {
             strength = strategicMap.Day / 5 * 5_000;
-            if (strength > 50_000)
+            if (strength > RequiredStrengthLimit)
             {
-                strength = 50_000;
+                strength = RequiredStrengthLimit;
             }
 
             if (strength > _enemyStrength)
@@ -546,9 +548,9 @@ public class FortifyAIGroupControl : AIGroupControl
 
             int turnInfoCount = statistics.TurnInfo.Count;
             strength = Round(statistics.TurnInfo[turnInfoCount - 1].ArmyStrength * 0.1);
-            if (strength > 50_000)
+            if (strength > RequiredStrengthLimit)
             {
-                strength = 50_000;
+                strength = RequiredStrengthLimit;
             }
 
             StrategicMap engineStrategicMap = Engine.StrategicMap;
