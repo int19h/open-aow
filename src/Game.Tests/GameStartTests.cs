@@ -74,13 +74,13 @@ public sealed class GameStartTests
         SpellBook book = harness.General.UI.Add(new SpellBook(harness.General.UI));
         book.SpellBookCreate();
         PlayerSpellPages pages = BookPages(book);
-        pages.Remember(playerIndex: 1, spellType: SpellType.Global, page: 1);
+        pages.Remember(playerIndex: 1, spellType: SpellType.Global, firstSpell: 8);
 
         General.StartGame(harness.General);
 
         PlayerSpellPages.PlayerSpellPage stored = pages.Recall(1);
         Assert.Equal(SpellType.Global, stored.SpellType);
-        Assert.Equal(0, stored.Page);
+        Assert.Equal(0, stored.FirstSpell);
     }
 
     [Fact]

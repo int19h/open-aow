@@ -135,9 +135,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     public BookMode Mode { get; set; }
     public BookPageKind PageKind { get; set; }
 
-    /// <summary>The two open pages show four spells each.</summary>
-    private const int ShownSpellCount = 8;
-
     /// <summary>The up cells of the button that leads to the spells of the world, and to the research while the book shows it.</summary>
     private const int GlobalSpellsButtonPicture = 16;
     private const int ResearchButtonPicture = 13;
@@ -145,8 +142,6 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     private SpellType _spellType;
     // SpellBookCreate sets it.
     private SpellList _spells = null!;
-
-    public int Page { get; set; }
 
     // The caster, or the leader of the player while the book shows the research. The Show methods set it and Reset clears it.
     [AllowNull]
@@ -293,26 +288,18 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 }
             }
 
-            Spell? spellSpell = _spells[Page * ShownSpellCount];
-            ShowSpellEntry(spellSpell, panel: Spell1Panel, button: Spell1Button, name: Spell1SpellLabel, spellClass: Spell1ClassLabel, cost: Spell1CostLabel, memo: Spell1Memo, icon: Spell1Icon);
-            spellSpell = _spells[(Page * ShownSpellCount) + 1];
-            ShowSpellEntry(spellSpell, panel: Spell2Panel, button: Spell2Button, name: Spell2SpellLabel, spellClass: Spell2ClassLabel, cost: Spell2CostLabel, memo: Spell2Memo, icon: Spell2Icon);
-            spellSpell = _spells[(Page * ShownSpellCount) + 2];
-            ShowSpellEntry(spellSpell, panel: Spell3Panel, button: Spell3Button, name: Spell3SpellLabel, spellClass: Spell3ClassLabel, cost: Spell3CostLabel, memo: Spell3Memo, icon: Spell3Icon);
-            spellSpell = _spells[(Page * ShownSpellCount) + 3];
-            ShowSpellEntry(spellSpell, panel: Spell4Panel, button: Spell4Button, name: Spell4SpellLabel, spellClass: Spell4ClassLabel, cost: Spell4CostLabel, memo: Spell4Memo, icon: Spell4Icon);
-            spellSpell = _spells[(Page * ShownSpellCount) + 4];
-            ShowSpellEntry(spellSpell, panel: Spell5Panel, button: Spell5Button, name: Spell5SpellLabel, spellClass: Spell5ClassLabel, cost: Spell5CostLabel, memo: Spell5Memo, icon: Spell5Icon);
-            spellSpell = _spells[(Page * ShownSpellCount) + 5];
-            ShowSpellEntry(spellSpell, panel: Spell6Panel, button: Spell6Button, name: Spell6SpellLabel, spellClass: Spell6ClassLabel, cost: Spell6CostLabel, memo: Spell6Memo, icon: Spell6Icon);
-            spellSpell = _spells[(Page * ShownSpellCount) + 6];
-            ShowSpellEntry(spellSpell, panel: Spell7Panel, button: Spell7Button, name: Spell7SpellLabel, spellClass: Spell7ClassLabel, cost: Spell7CostLabel, memo: Spell7Memo, icon: Spell7Icon);
-            spellSpell = _spells[(Page * ShownSpellCount) + 7];
-            ShowSpellEntry(spellSpell, panel: Spell8Panel, button: Spell8Button, name: Spell8SpellLabel, spellClass: Spell8ClassLabel, cost: Spell8CostLabel, memo: Spell8Memo, icon: Spell8Icon);
+            ShowSpellEntry(PlacedSpell(0), panel: Spell1Panel, button: Spell1Button, name: Spell1SpellLabel, spellClass: Spell1ClassLabel, cost: Spell1CostLabel, memo: Spell1Memo, icon: Spell1Icon);
+            ShowSpellEntry(PlacedSpell(1), panel: Spell2Panel, button: Spell2Button, name: Spell2SpellLabel, spellClass: Spell2ClassLabel, cost: Spell2CostLabel, memo: Spell2Memo, icon: Spell2Icon);
+            ShowSpellEntry(PlacedSpell(2), panel: Spell3Panel, button: Spell3Button, name: Spell3SpellLabel, spellClass: Spell3ClassLabel, cost: Spell3CostLabel, memo: Spell3Memo, icon: Spell3Icon);
+            ShowSpellEntry(PlacedSpell(3), panel: Spell4Panel, button: Spell4Button, name: Spell4SpellLabel, spellClass: Spell4ClassLabel, cost: Spell4CostLabel, memo: Spell4Memo, icon: Spell4Icon);
+            ShowSpellEntry(PlacedSpell(4), panel: Spell5Panel, button: Spell5Button, name: Spell5SpellLabel, spellClass: Spell5ClassLabel, cost: Spell5CostLabel, memo: Spell5Memo, icon: Spell5Icon);
+            ShowSpellEntry(PlacedSpell(5), panel: Spell6Panel, button: Spell6Button, name: Spell6SpellLabel, spellClass: Spell6ClassLabel, cost: Spell6CostLabel, memo: Spell6Memo, icon: Spell6Icon);
+            ShowSpellEntry(PlacedSpell(6), panel: Spell7Panel, button: Spell7Button, name: Spell7SpellLabel, spellClass: Spell7ClassLabel, cost: Spell7CostLabel, memo: Spell7Memo, icon: Spell7Icon);
+            ShowSpellEntry(PlacedSpell(7), panel: Spell8Panel, button: Spell8Button, name: Spell8SpellLabel, spellClass: Spell8ClassLabel, cost: Spell8CostLabel, memo: Spell8Memo, icon: Spell8Icon);
             if (Mode == BookMode.WorldCasting)
             {
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
-                _playerPages.Remember(PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer), spellType: _spellType, page: Page);
+                _playerPages.Remember(PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer), spellType: _spellType, firstSpell: _firstSpell);
             }
 
             if (PageKind == BookPageKind.SpellList)
@@ -799,7 +786,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             StrategicMap strategicMap = UI.Engine.StrategicMap;
             PlayerSpellPages.PlayerSpellPage stored = _playerPages.Recall(PlayerIdExtensions.ToOriginal(strategicMap.SeatedPlayer));
             _spellType = stored.SpellType;
-            Page = stored.Page;
+            _firstSpell = stored.FirstSpell;
             if (Hero.Casting())
             {
                 SetPageKind(BookPageKind.Information);
@@ -919,22 +906,17 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     // AoWSpellBook.pas:236
     public void SpellIconDraw(Image sender, LockedSurface lockedSurface, int slot)
     {
-        int index = (Page * ShownSpellCount) + slot;
-        if (index >= 0 && index < _spells.Count)
+        if (PlacedSpell(slot) is { } spell && spell.CastImages.ItemOrNull(UIGraphics.SpellCastIcon) is not null)
         {
-            // The test above keeps the index below the count.
-            if (_spells[index]!.CastImages.ItemOrNull(UIGraphics.SpellCastIcon) is not null)
-            {
-                Image image = sender;
-                int x = image.Window.AbsoluteLeft;
-                int y = image.Window.AbsoluteTop;
-                _ = _spells[index]!.CastImages.Show(UIGraphics.SpellCastIcon, image.WinLeft + x, image.WinTop + y, frame: 0, lockedSurface);
-            }
+            Image image = sender;
+            int x = image.Window.AbsoluteLeft;
+            int y = image.Window.AbsoluteTop;
+            _ = spell.CastImages.Show(UIGraphics.SpellCastIcon, image.WinLeft + x, image.WinTop + y, frame: 0, lockedSurface);
         }
     }
 
     // AoWSpellBook.pas:249
-    public void SpellButtonClick(int slot) => SelectSpell(_spells[(Page * ShownSpellCount) + slot]);
+    public void SpellButtonClick(int slot) => SelectSpell(PlacedSpell(slot));
 
     // AoWSpellBook.pas:254
     public void GlobalBtnClick()

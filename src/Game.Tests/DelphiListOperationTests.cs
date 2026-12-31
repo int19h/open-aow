@@ -220,7 +220,7 @@ public sealed class PlayerSpellPageTests
         PlayerSpellPages pages = new();
         PlayerSpellPages.PlayerSpellPage page = pages.Recall(3);
         Assert.Equal(SpellType.Global, actual: page.SpellType);
-        Assert.Equal(0, actual: page.Page);
+        Assert.Equal(0, actual: page.FirstSpell);
     }
 
     [Fact]
@@ -228,14 +228,14 @@ public sealed class PlayerSpellPageTests
     {
         using EmulatedOriginalBugs emulation = new(isOn: false);
         PlayerSpellPages pages = new();
-        pages.Remember(0, spellType: SpellType.Combat, page: 2);
-        pages.Remember(2, spellType: SpellType.Unit, page: 4);
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Combat, Page: 2), actual: pages.Recall(0));
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, Page: 0), actual: pages.Recall(1));
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Unit, Page: 4), actual: pages.Recall(2));
-        pages.Remember(0, spellType: SpellType.Global, page: 1);
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, Page: 1), actual: pages.Recall(0));
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Unit, Page: 4), actual: pages.Recall(2));
+        pages.Remember(0, spellType: SpellType.Combat, firstSpell: 2);
+        pages.Remember(2, spellType: SpellType.Unit, firstSpell: 4);
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Combat, FirstSpell: 2), actual: pages.Recall(0));
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, FirstSpell: 0), actual: pages.Recall(1));
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Unit, FirstSpell: 4), actual: pages.Recall(2));
+        pages.Remember(0, spellType: SpellType.Global, firstSpell: 1);
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, FirstSpell: 1), actual: pages.Recall(0));
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Unit, FirstSpell: 4), actual: pages.Recall(2));
     }
 
     [Fact]
@@ -243,11 +243,11 @@ public sealed class PlayerSpellPageTests
     {
         using EmulatedOriginalBugs emulation = new(isOn: true);
         PlayerSpellPages pages = new();
-        pages.Remember(2, spellType: SpellType.Unit, page: 4);
-        pages.Remember(0, spellType: SpellType.Combat, page: 1);
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Combat, Page: 1), actual: pages.Recall(0));
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, Page: 0), actual: pages.Recall(1));
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, Page: 0), actual: pages.Recall(2));
+        pages.Remember(2, spellType: SpellType.Unit, firstSpell: 4);
+        pages.Remember(0, spellType: SpellType.Combat, firstSpell: 1);
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Combat, FirstSpell: 1), actual: pages.Recall(0));
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, FirstSpell: 0), actual: pages.Recall(1));
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, FirstSpell: 0), actual: pages.Recall(2));
     }
 
     [Fact]
@@ -255,11 +255,11 @@ public sealed class PlayerSpellPageTests
     {
         using EmulatedOriginalBugs emulation = new(isOn: true);
         PlayerSpellPages pages = new();
-        pages.Remember(2, spellType: SpellType.Unit, page: 4);
-        pages.Remember(0, spellType: SpellType.Combat, page: 1);
-        pages.Remember(2, spellType: SpellType.Global, page: 7);
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Combat, Page: 1), actual: pages.Recall(0));
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, Page: 0), actual: pages.Recall(1));
-        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, Page: 7), actual: pages.Recall(2));
+        pages.Remember(2, spellType: SpellType.Unit, firstSpell: 4);
+        pages.Remember(0, spellType: SpellType.Combat, firstSpell: 1);
+        pages.Remember(2, spellType: SpellType.Global, firstSpell: 7);
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Combat, FirstSpell: 1), actual: pages.Recall(0));
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, FirstSpell: 0), actual: pages.Recall(1));
+        Assert.Equal(new PlayerSpellPages.PlayerSpellPage(SpellType.Global, FirstSpell: 7), actual: pages.Recall(2));
     }
 }
