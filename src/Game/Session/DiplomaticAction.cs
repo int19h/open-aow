@@ -187,9 +187,14 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     public virtual Verdict CanSend()
     {
         (byte _, int gold, int mana) = Proposal.ToFields();
-        if (Reaction != DiplomaticActionReaction.None || _sent)
+        if (Reaction != DiplomaticActionReaction.None)
         {
-            return new Verdict.Refused();
+            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.OfferAnsweredAlreadyText));
+        }
+
+        if (_sent)
+        {
+            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.MessageSentAlreadyText));
         }
 
         StrategicMap strategicMap = Engine.StrategicMap;
@@ -227,7 +232,8 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     }
 
     // Diplomacy.pas:920
-    public virtual Verdict CanAccept() => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused();
+    public virtual Verdict CanAccept()
+        => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.OfferAnsweredAlreadyText));
 
     // Diplomacy.pas:923
     public virtual Verdict Accept()
@@ -255,7 +261,8 @@ public partial class DiplomaticAction(CustomNode? owner) : EngineObject(owner), 
     }
 
     // Diplomacy.pas:974
-    public virtual Verdict CanReject() => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused();
+    public virtual Verdict CanReject()
+        => Reaction == DiplomaticActionReaction.None ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.OfferAnsweredAlreadyText));
 
     // Diplomacy.pas:977
     public virtual Verdict Reject()

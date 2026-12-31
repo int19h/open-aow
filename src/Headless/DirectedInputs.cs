@@ -736,7 +736,9 @@ internal sealed class DirectedInputs(StrategicMap map, bool items, SpellId? spel
         Verdict verdict = hero.CastSpell(globalSpell);
         bool accepted = verdict.IsAllowed;
         bool hasReason = !string.IsNullOrEmpty(verdict.Text);
-        bool started = !accepted && !hasReason && before == 0 && hero.ExecuteStartCasting(globalSpell);
+        // The driver stands in for the player who starts the cast when the order refused for no rule of the spell: the test of the
+        // rules passes and the start itself failed. The answer is read through IsAllowed, never through the presence of a text.
+        bool started = !accepted && hero.CanCastSpell(globalSpell).IsAllowed && before == 0 && hero.ExecuteStartCasting(globalSpell);
         GlobalRequests.Add(new
         {
             accepted,

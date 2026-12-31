@@ -3573,6 +3573,38 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected |
 
+## 342. A refusal without a text opens no window, and the refusals a player can learn from have a text (issue 733)
+
+**Original.** A refusal of an order carries a text or none. Where it carries none, the window calls `ShowWarning` or `ShowMessage` with an empty string. That plays no sound and clears the line of the task bar, so an earlier message vanishes and the click looks dead. The census of the item counts 23 places where a player reaches this: 20 empty lines and 3 empty labels under a waiting order. Examples are Select in the arena window with a unit that left the game, Buy at a tower that holds no spell, Disband of a transporter that carries units, Accept of an offer that has its answer, Produce Merchandise at a shipyard, Warp Party where no hex takes the party, a prepared Concealment in the spell book of a battle, and an order while the player is busy.
+
+**Port.** A refusal without a text is silent: `GameMap.ShowRefusalWarning` and `ShowRefusalMessage` show nothing for it and leave the line as it is. `WarnUnlessAllowed` and the ten other places that showed `Text ?? ""` use them. A label under a queue order still shows an empty text, because an empty label is no window. Eleven refusals that a player can reach and learn from have a text, through `AbilityRules.TranslatePortText`, which translates like every other text and gives no text while the original is emulated:
+
+| window | text |
+|---|---|
+| arena, Select, a checked unit left the game or reached the highest rank | A selected unit can no longer be trained. |
+| wizard's tower, Buy, no spell | This tower has no spell for sale. |
+| unit window, Disband of a transporter with units | Unload the transporter first. |
+| relation window, a notice chosen again | This message has been sent already. |
+| relation window, Accept, Reject or Send of an offer that has its answer or ran out | This offer is no longer open. |
+| city queue, a Migrate order to the race of the city | The city has this race already. |
+| city queue, a Migrate order to a race that no own or allied city has | No own or allied city has this race. |
+| spell book of a battle, a global spell or a unit spell of the map only (Concealment, Cosmagic Surgery) prepared before the battle | Cannot cast spell in combat |
+| city queue, Fortify of a finished wall | Max. fortify level reached. |
+| production screen, Produce Merchandise at a shipyard, and at a production place that is razed or in construction | This place produces no merchandise. |
+| spell book, Cast of a prepared Warp Party where no hex takes the party | There is no place to warp the party to. |
+
+The two texts of the game (`Cannot cast spell in combat` and `Max. fortify level reached.`) are texts that a neighbor already used. Warp Party answers through its own verdict (`Spell.ActivateWithVerdict`). Its refusal changes nothing: no mana is taken, no order goes out, and the army stays selected. The mode that reproduces the original unselects the army, as the original does before it finds that no hex takes the party. The answer of every verdict stays as it was. Only `IsAllowed` decides, and a computer player and the rules never read a text. The refusals that stay silent are the order of a busy player (an order runs, it is not the turn, the game is over, the turn timer ran out) and the guards that no click reaches. `RefusalRegister733Tests` lists each of them with its reason, fails when a new refusal without a text is not on the list, fails when a window reads the text of a verdict in a place that is not on its list of readers, and fails when a new member hands on the answer of a silent member. The English text of issue 666 for a Disjunction that lost its enchantment now passes the translation too.
+
+Each text fits the line that shows it. `RefusalTextWidth733Tests` loads the task bar with the real fonts, sets the screen to 640 and to 734 pixels and eight playing players, which leave 259 and 353 pixels of the line after the insets of the edit, and measures every text of the item in the font of the control. The widest text is 234 pixels. The three labels under a waiting order in the city screen and the production screen have room for every text. The two labels of the info window sit in a panel of 114 pixels at the left of a window of 200 pixels. Its centred text runs over the left edge of the window by 16 pixels for the city that has the race already, by 29 pixels for the missing race and by 6 pixels for the finished wall, which is the original text. The layout stays as it is, and the test names these three overflows.
+
+With `GateSwitches.EmulateOriginalBugs` the eleven texts are null and a silent refusal shows the empty line of the original, so that a compared run reads what the original gives.
+
+| layer | handling |
+|---|---|
+| product tests | `RefusalText733Tests` clicks the window or reads the label for each text and reads the line of the task bar, with and without the switch. It checks that a busy order opens no window, that a Warp Party without a hex takes no mana and sends no order, and that the spell book of a battle shows the text for both kinds of prepared spell. `RefusalTextWidth733Tests` measures the widths. `ADisbandOfATransporterWithUnitsOnBoardTellsThePlayerWhy` in `FiveSiteTroopDisposalTests` clicks the unit window. `Issue666WindowTests` reads the text of the disjunction. `RefusalRegister733Tests` reads the sources for every refusal without a text, for every read of a verdict text and for every member that hands on a silent answer |
+| oracle, scenarios, frames | emulated. The texts are null and the empty line stays. No compared run clicks a refused order that has no text |
+| persistence | unaffected. A verdict is not stored |
+
 ## 343. A missing typographic glyph draws its plain form (issue 773)
 
 **Original.** `TImageLibraryFont` measures and draws the glyph of `Cp1252.Byte` of each character. A character with no image is a gap of 5 pixels, and the font warns once. A space stays quiet. The shipped fonts have no glyph for byte 146, so the curly apostrophe in the map name Oracle's Eye draws that gap and warns. They also have no glyph for byte 0. The title stores zeros in the published-by line, the North America line and the Europe line, and those zeros draw the gap and warn.

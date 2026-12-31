@@ -13,7 +13,7 @@ public partial class Altar
         {
             if (CanTarget() is Verdict.Refused refused)
             {
-                Engine.StrategicMap.ShowWarning(refused.Reason ?? "");
+                Engine.StrategicMap.ShowRefusalWarning(refused);
             }
             else
             {

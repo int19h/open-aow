@@ -784,7 +784,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+                UI.Engine.StrategicMap.ShowRefusalMessage(verdict);
             }
         }
     }
@@ -805,7 +805,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+                UI.Engine.StrategicMap.ShowRefusalMessage(verdict);
             }
         }
     }
@@ -920,7 +920,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 Verdict verdict = _action.Send();
                 if (!verdict.IsAllowed)
                 {
-                    UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+                    UI.Engine.StrategicMap.ShowRefusalMessage(verdict);
                 }
             }
             else if (view == ProposalView.Offer)
@@ -1021,7 +1021,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
             else
             {
-                UI.Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+                UI.Engine.StrategicMap.ShowRefusalMessage(verdict);
             }
         }
     }
