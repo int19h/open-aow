@@ -4,7 +4,7 @@ using Aow.Rtl;
 namespace Aow.Game.Draw;
 
 // Bounds
-public class Rectangle
+public sealed class Rectangle
 {
     public Rect Bounds { get; }
 

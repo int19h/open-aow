@@ -3,7 +3,7 @@
 namespace Aow.Game.Combat;
 
 // PathIndex. Chance
-public class RangedObstacle
+public sealed class RangedObstacle
 {
     public int PathIndex { get; init; }
     public int Chance { get; set; }

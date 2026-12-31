@@ -2,7 +2,7 @@
 
 namespace Aow.Game.UI.Controls;
 
-public record class FileTime
+public sealed record class FileTime
 {
     public double Time { get; init; }
 

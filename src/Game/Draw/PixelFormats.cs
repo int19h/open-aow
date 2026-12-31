@@ -9,8 +9,6 @@ public static class PixelFormats
 {
     internal static int ElapsedMilliseconds => (int)Clock.TickCount;
 
-    internal static int ElapsedMicroseconds => (int)Clock.TickCount * 1_000;
-
     internal static Span<ushort> Words(Span<byte> row) => MemoryMarshal.Cast<byte, ushort>(row);
 
     internal static IReadOnlyList<(int Width, int Height)> IntegerScaleSizes(int desktopWidth, int desktopHeight)
