@@ -9,6 +9,7 @@ public sealed partial class SpellBook
         {
             Book.PageBack = PreviousButton;
             Book.PageForward = NextButton;
+            SetSmallLayout();
         }
     }
 }
