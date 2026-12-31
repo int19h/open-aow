@@ -90,7 +90,7 @@ public sealed class AIGroupManager(CustomNode? owner) : OwningNode(owner), IChil
         while (Groups.IndexOfId(result) != -1)
         {
             result += 1;
-            if (result > 268_435_455)
+            if (result > GroupId.MaxValue)
             {
                 result = 1;
             }

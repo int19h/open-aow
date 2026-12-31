@@ -13,6 +13,9 @@ namespace Aow.Game.AI;
 
 public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
 {
+    private const int MaximumCastingTurns = 8;
+    private const int ManaPerCastingHero = 250;
+
     // Spells.PAS:1543
     // state, casting heroes, idle heroes, pending heroes, candidate actions
     public CastSpellAIPlayerAction(CustomNode? owner) : base(owner)
@@ -80,7 +83,7 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
         for (int i = 0, last = spells.Count - 1; i <= last; i++)
         {
             // The magic control lists only spells.
-            if (hero.CastingTurns(spells[i]!) < 8)
+            if (hero.CastingTurns(spells[i]!) < MaximumCastingTurns)
             {
                 spells[i]!.AIPrefetchCastSpellActions(hero, actions: _castSpellActions);
             }
@@ -91,7 +94,7 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
     public int CastingHeroesMax()
     {
         Player player = Control.Player;
-        return (player.MagicControl.Mana / 250) + 1;
+        return (player.MagicControl.Mana / ManaPerCastingHero) + 1;
     }
 
     // Spells.PAS:1600
@@ -189,7 +192,7 @@ public class CastSpellAIPlayerAction : AIPlayerAction, IAIPlayerActionClass
                             {
                                 AICastSpellAction action = _castSpellActions[candidateCount];
                                 AICastSpellAction bestAction = _castSpellActions[0];
-                                isNearBest = action.Priority >= bestAction.Priority * 0.75;
+                                isNearBest = action.Priority >= bestAction.Priority * AIPriorities.BestActionPriorityFactor;
                             }
 
                             if (!isNearBest)

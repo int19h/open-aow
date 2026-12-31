@@ -42,7 +42,7 @@ public sealed class CompressStream : MemoryStream
                 int count = -1;
                 while (count != 0)
                 {
-                    count = d.Read(buffer.AsSpan(0, length: 8_096));
+                    count = d.Read(buffer.AsSpan(0, length: buffer.Length));
                     if (count != 0)
                     {
                         if (Length + count > byteLimit)

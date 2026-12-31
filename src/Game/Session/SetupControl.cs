@@ -733,7 +733,7 @@ public sealed class SetupControl : Component
             Player? mapPlayer = _engine.StrategicMap.Players[(sbyte)PlayerIdExtensions.ToOriginal(settingForPlayerId.PlayerId)];
             mapPlayer.PlayerType = (PlayerType)Settings[i].Behavior.PlayerType;
             mapPlayer.Behavior = (PlayerBehavior)Settings[i].BehaviorMode;
-            if (Settings.ConnectionType == 2)
+            if (Settings.ConnectionType == (int)PlayerConnectionType.Email)
             {
                 if (CompareText(b: _engine.Registry.ReadLocalEmailAddress(), a: Settings[i].EmailAddress) != 0)
                 {
@@ -959,7 +959,7 @@ public sealed class SetupControl : Component
     public void SetPreferredRace(int raceIndex)
     {
         // The combo stores any race as -1, and TruncateToByte of that value is the stored 255.
-        int? race = raceIndex is < 0 or 255 ? null : raceIndex;
+        int? race = raceIndex is < 0 or byte.MaxValue ? null : raceIndex;
         if (race != RemotePlayer.PreferredRace)
         {
             RemotePlayer.PreferredRace = race;
@@ -1048,28 +1048,28 @@ public sealed class SetupControl : Component
     {
         if (IsRemote)
         {
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[5]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Free]));
             for (int i = 0, last = Settings.RemotePlayers.Count - 1; i <= last; i++)
             {
                 _ = list.Add(Settings.RemotePlayers[i].Name);
             }
 
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[1]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[2]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[3]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[6]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[7]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[4]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu1]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu2]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu3]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu4]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu5]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Independent]));
         }
         else
         {
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[0]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[1]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[2]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[3]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[6]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[7]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[4]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Human]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu1]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu2]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu3]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu4]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu5]));
+            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Independent]));
         }
     }
 
@@ -1093,8 +1093,8 @@ public sealed class SetupControl : Component
             if (!isUnique)
             {
                 // An empty name takes the no-digit arm and gains the shipped suffix 2 (deviations.md section 106).
-                result = result.Length != 0 && Cp1252.Byte(result[^1]) is >= 49 and <= 56
-                    ? Copy(result, index: 1, count: result.Length - 1) + (Cp1252.Byte(result[^1]) + 1 - 48).ToString(CultureInfo.InvariantCulture)
+                result = result.Length != 0 && result[^1] is >= '1' and <= '8'
+                    ? Copy(result, index: 1, count: result.Length - 1) + (Cp1252.Byte(result[^1]) + 1 - Cp1252.Byte('0')).ToString(CultureInfo.InvariantCulture)
                     : $"{result}2";
             }
             else
@@ -1118,7 +1118,7 @@ public sealed class SetupControl : Component
             }
         }
 
-        for (byte playerType = 0; playerType <= 7; playerType++)
+        for (byte playerType = 0; playerType <= (byte)PlayerType.Cpu5; playerType++)
         {
             if (CompareText(name, _engine.TranslateResourceString(GameTables.PlayerTypeTexts[playerType])) == 0)
             {
@@ -1139,7 +1139,7 @@ public sealed class SetupControl : Component
         while (result && settingsIndex != 0)
         {
             settingsIndex -= 1;
-            result = Settings[settingsIndex].Behavior.PlayerType != 5;
+            result = Settings[settingsIndex].Behavior.PlayerType != (byte)PlayerType.Free;
             PlayerSetupSettings settingForBehavior = Settings[settingsIndex];
             if (settingForBehavior.Behavior.PlayerType is (>= (byte)PlayerType.Human and <= (byte)PlayerType.Cpu3) or (byte)PlayerType.Cpu4 or (byte)PlayerType.Cpu5)
             {
@@ -1337,7 +1337,7 @@ public sealed class SetupControl : Component
             }
 
             int settingsIndex;
-            if (!IsRemote && Settings.PlayMode == 2 && behavior.PlayerType == 0)
+            if (!IsRemote && Settings.PlayMode == (int)PlayMode.Simultaneous && behavior.PlayerType == 0)
             {
                 settingsIndex = 0;
                 int last = Settings.Count - 1;
@@ -1361,7 +1361,7 @@ public sealed class SetupControl : Component
 
             ResetPlayerSettings(PlayerId.FromInt32(playerIndex));
             Settings[playerIndex].Behavior = behavior;
-            if (isForced && behavior.PlayerType != 5)
+            if (isForced && behavior.PlayerType != (byte)PlayerType.Free)
             {
                 PlayerSetupSettings setting = Settings[playerIndex];
                 Settings[playerIndex].Status = setting.Status | PlayerSetupStatuses.Forced;
@@ -1383,7 +1383,7 @@ public sealed class SetupControl : Component
         if (IsHost && playMode != Settings.PlayMode)
         {
             Settings.PlayMode = playMode;
-            if (!IsRemote && playMode == 2)
+            if (!IsRemote && playMode == (int)PlayMode.Simultaneous)
             {
                 bool isFirst = true;
                 for (int index = 0, last = Settings.Count - 1; index <= last; index++)
@@ -1492,8 +1492,8 @@ public sealed class SetupControl : Component
 
                         if (IsRemote && !player.Participating)
                         {
-                            settings.Behavior = settings.Behavior with { PlayerType = 5 };
-                            settings.OriginalBehavior = settings.OriginalBehavior with { PlayerType = 5 };
+                            settings.Behavior = settings.Behavior with { PlayerType = (byte)PlayerType.Free };
+                            settings.OriginalBehavior = settings.OriginalBehavior with { PlayerType = (byte)PlayerType.Free };
                         }
                         else
                         {
@@ -1557,8 +1557,8 @@ public sealed class SetupControl : Component
         Settings.ConnectionType = mode.TruncateToByte();
         Settings.PlayMode = mode switch
         {
-            2 => 1,
-            _ => 2,
+            (int)PlayerConnectionType.Email => (int)PlayMode.Turn,
+            _ => (int)PlayMode.Simultaneous,
         };
         string validatePlayerName = ValidatePlayerName(name);
         RemotePlayer.Name = validatePlayerName;
@@ -1592,7 +1592,7 @@ public sealed class SetupControl : Component
 
     private static readonly SetupPlayerBehavior s_cpuBehavior = new(PlayerType: 1, Flags: 0);
 
-    private static readonly SetupPlayerBehavior s_freeBehavior = new(PlayerType: 5, Flags: 0);
+    private static readonly SetupPlayerBehavior s_freeBehavior = new(PlayerType: (byte)PlayerType.Free, Flags: 0);
 
     public enum SetupPhase : byte
     {

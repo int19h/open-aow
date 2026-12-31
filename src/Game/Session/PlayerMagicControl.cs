@@ -22,6 +22,14 @@ namespace Aow.Game.Session;
 // sets, changed events)
 public sealed class PlayerMagicControl : EngineObject, ITurnCycle
 {
+    internal const int DefaultResearchPercentage = 50;
+    private const int UnavailableResearchTurns = 999;
+    private const int SpellLevelCount = 4;
+    private const double Cpu2ManaConversionFactor = 1.25;
+    private const double Cpu3ManaConversionFactor = 1.5;
+    private const double Cpu4ManaConversionFactor = 1.75;
+    private const int Cpu5ManaConversionFactor = 2;
+
     // Spells.PAS:1908
     // next enchantment ID, cheat, player, update count, external mana, external power, external
     // source, mana, spheres, research percentage, spells, research spell, points, enchantments,
@@ -37,7 +45,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         _ = PowerSources.AddChild(source);
         ResearchPointsLeft = 0;
         ResearchSpellId = null;
-        ResearchPercentage = 50;
+        ResearchPercentage = DefaultResearchPercentage;
         _nextEnchantmentId = 1;
     }
 
@@ -118,7 +126,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     {
         base.PersistFields(persister);
         Mana = persister.Int32("Mana", value: Mana);
-        ResearchPercentage = persister.Int32("ResearchPercentage", value: ResearchPercentage, fallback: 50);
+        ResearchPercentage = persister.Int32("ResearchPercentage", value: ResearchPercentage, fallback: DefaultResearchPercentage);
         SpellsDefault = persister.IdList(name: "Spells", list: Spells, defaultValue: SpellsDefault);
         ResearchSpellId = persister.OptionalId("ResearchSpellId", value: ResearchSpellId, width: IdWidth.Int32, fallback: 0);
         ResearchPointsLeft = persister.Int32("ResearchPointsLeft", value: ResearchPointsLeft);
@@ -432,13 +440,13 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         switch (Player.PlayerType)
         {
             case PlayerType.Cpu2:
-                return Round(result * 1.25);
+                return Round(result * Cpu2ManaConversionFactor);
             case PlayerType.Cpu3:
-                return Round(result * 1.5);
+                return Round(result * Cpu3ManaConversionFactor);
             case PlayerType.Cpu4:
-                return Round(result * 1.75);
+                return Round(result * Cpu4ManaConversionFactor);
             case PlayerType.Cpu5:
-                return Round((double)result * 2);
+                return Round((double)result * Cpu5ManaConversionFactor);
             case PlayerType.Human:
             case PlayerType.Cpu1:
             case PlayerType.Independent:
@@ -451,7 +459,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     }
 
     // Spells.PAS:2161
-    public int GetNetPowerToResearch() => Round(GetNetPower() * ResearchPercentage * 0.01);
+    public int GetNetPowerToResearch() => Round(GetNetPower() * ResearchPercentage * Percent.Factor);
 
     // Spells.PAS:2163
     public int ResearchTurns(int power, int points)
@@ -467,7 +475,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
         }
         else
         {
-            return 999;
+            return UnavailableResearchTurns;
         }
 
         return result;
@@ -479,7 +487,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     // Spells.PAS:2176
     public bool ValidResearchSpell(Spell spell)
     {
-        Span<int> counts = stackalloc int[4];
+        Span<int> counts = stackalloc int[SpellLevelCount];
         // ValidateLeader gives the player a leader, and a player whose leader dies is out of the game.
         if (Player.Leader!.GetSpherePicks(spell.MagicSphere) >= spell.SpellLevel && Spells.IndexOf(spell.SpellId) == -1)
         {
@@ -494,7 +502,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
             }
 
             int level = 1;
-            while (counts[level - 1] >= 2 && level < 4)
+            while (counts[level - 1] >= 2 && level < counts.Length)
             {
                 level += 1;
             }

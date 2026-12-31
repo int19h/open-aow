@@ -14,7 +14,7 @@ namespace Aow.Game.Events;
 // reason, disconnected player
 public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : MessageEventLog(owner, holder)
 {
-    private int _reason;
+    private PlayerConnectionReason _reason;
     private PlayerId? _disconnectedPlayer = PlayerId.Independent;
 
     // PlayerC.PAS:1714
@@ -38,7 +38,7 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
     }
 
     // PlayerC.PAS:1671
-    public void Setup(PlayerId? player, int reason)
+    public void Setup(PlayerId? player, PlayerConnectionReason reason)
     {
         // The game ends, so the question does not wait for the end of a battle.
         ShowsDuringBattle = true;
@@ -46,14 +46,14 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
         _disconnectedPlayer = player;
         switch (_reason)
         {
-            case 3:
+            case PlayerConnectionReason.OutOfSync:
                 Buttons = MessageEventLogButtons.YesNo;
                 string outOfSync = AbilityRules.TranslateResourceString(Engine, text: s_outOfSyncText);
                 Message.Text = outOfSync;
                 string translatedText = AbilityRules.TranslateResourceString(Engine, text: s_terminateGameSaveText);
                 _ = Message.Add(translatedText);
                 break;
-            case 1:
+            case PlayerConnectionReason.TimedOut:
                 Buttons = MessageEventLogButtons.YesNo;
                 string name = Engine.StrategicMap.Players[_disconnectedPlayer].GetName();
                 string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_connectionTimeOutFormat), arguments: [name]);
@@ -62,7 +62,7 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
                 string terminateGameSave = AbilityRules.TranslateResourceString(Engine, text: s_terminateGameSaveText);
                 _ = Message.Add(terminateGameSave);
                 break;
-            case 2:
+            case PlayerConnectionReason.Lost:
                 Buttons = MessageEventLogButtons.YesNo;
                 if (_disconnectedPlayer is not null)
                 {
@@ -112,6 +112,13 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
 
         // Cancel reaches this exit once. The original calls it twice (deviations.md section 104).
         Engine.StrategicMap.ExecuteExitGame();
+    }
+
+    public enum PlayerConnectionReason
+    {
+        TimedOut = 1,
+        Lost = 2,
+        OutOfSync = 3
     }
 
     private static readonly string s_connectionLostText = "Connection Lost!";

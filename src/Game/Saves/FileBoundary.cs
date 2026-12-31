@@ -535,7 +535,7 @@ public static class FileBoundary
     private static List<string> FindNames(string mask)
     {
         List<string> names = [];
-        foreach (RtlFileEntry entry in RtlHost.Files.FindEntries(mask, attributes: 0b0011_1111 & ~0b0001_0000))
+        foreach (RtlFileEntry entry in RtlHost.Files.FindEntries(mask, attributes: DelphiFiles.FileAttributeAnyFile & ~DelphiFiles.FileAttributeDirectory))
         {
             names.Add(entry.Name);
         }

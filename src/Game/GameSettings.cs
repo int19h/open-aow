@@ -10,6 +10,12 @@ namespace Aow.Game;
 // inherited TRegistry fields
 public sealed partial class GameSettings : DelphiRegistry
 {
+    private const int DefaultDisplayWidth = 640;
+    private const int DefaultDisplayHeight = 480;
+    private const int DefaultSoundQuality = 3;
+    private const int DefaultAudioVolume = 50;
+    private const int PasswordCharacterOffset = 5;
+
     // AoWReg.pas:128
     public void AssociateMapFiles(string executable)
         /* TODO: Implement Registry.RootKey in the platform or editor service. */
@@ -222,7 +228,7 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:351
     public int ReadDisplayWidth()
     {
-        int result = 640;
+        int result = DefaultDisplayWidth;
         Int32("Video", "Display Width", ref result, mode: ReadWriteMode.Read);
         return result;
     }
@@ -233,7 +239,7 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:362
     public int ReadDisplayHeight()
     {
-        int result = 480;
+        int result = DefaultDisplayHeight;
         Int32("Video", "Display Height", ref result, mode: ReadWriteMode.Read);
         return result;
     }
@@ -273,7 +279,7 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:436
     public int ReadSoundQuality()
     {
-        int result = 3;
+        int result = DefaultSoundQuality;
         Int32("Sound", "Sound Quality", ref result, mode: ReadWriteMode.Read);
         return result;
     }
@@ -284,7 +290,7 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:447
     public int ReadMusicVolume()
     {
-        int result = 50;
+        int result = DefaultAudioVolume;
         Int32("Sound", "Music Volume", ref result, mode: ReadWriteMode.Read);
         return result;
     }
@@ -295,7 +301,7 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:458
     public int ReadSfxVolume()
     {
-        int result = 50;
+        int result = DefaultAudioVolume;
         Int32("Sound", "SFX Volume", ref result, mode: ReadWriteMode.Read);
         return result;
     }
@@ -365,7 +371,7 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:552
     public DetailLevel ReadDetailLevel()
     {
-        int detailLevelOrdinal = 2;
+        int detailLevelOrdinal = (int)DetailLevel.High;
         Int32("Workspace", "Detail Level", ref detailLevelOrdinal, mode: ReadWriteMode.Read);
         return (DetailLevel)detailLevelOrdinal;
     }
@@ -514,7 +520,7 @@ public sealed partial class GameSettings : DelphiRegistry
     // AoWReg.pas:740
     public void WriteAttachmentDirectory(string directory)
     {
-        if (directory.Length > 0 && directory[^1] != 92)
+        if (directory.Length > 0 && directory[^1] != '\\')
         {
             directory += "\\";
         }
@@ -581,7 +587,7 @@ public sealed partial class GameSettings : DelphiRegistry
     {
         int languageOrdinal = 0;
         Int32("General", "Language", ref languageOrdinal, mode: ReadWriteMode.Read);
-        return languageOrdinal is >= 2 and <= 5 ? (Language)languageOrdinal : Language.English;
+        return languageOrdinal is >= (int)Language.German and <= (int)Language.Italian ? (Language)languageOrdinal : Language.English;
     }
 
     private static Rect StringToRectangle(string rectangleText)
@@ -645,7 +651,7 @@ public sealed partial class GameSettings : DelphiRegistry
         string text = "";
         for (int characterNumber = 1; characterNumber <= password.Length; characterNumber++)
         {
-            text += Cp1252.Text((byte)((password.Length + characterNumber + 5).TruncateToByte() ^ Cp1252.Byte(password[characterNumber - 1])));
+            text += Cp1252.Text((byte)((password.Length + characterNumber + PasswordCharacterOffset).TruncateToByte() ^ Cp1252.Byte(password[characterNumber - 1])));
         }
         return text;
     }
@@ -661,7 +667,7 @@ public sealed partial class GameSettings : DelphiRegistry
         for (int digitIndex = 0; digitIndex <= digitCount - 1; digitIndex++)
         {
             int character = Cp1252.Byte(hexText[digitCount - digitIndex - 1]);
-            int digitValue = (character is not (>= 48 and <= 57)) ? ((character is not (>= 65 and <= 70)) ? (character is >= 97 and <= 102 ? (character - 97 + 10) : 0) : (character - 65 + 10)) : (character - 48);
+            int digitValue = (character is not (>= '0' and <= '9')) ? ((character is not (>= 'A' and <= 'F')) ? (character is >= 'a' and <= 'f' ? (character - 'a' + 10) : 0) : (character - 'A' + 10)) : (character - '0');
             result |= digitValue << (digitIndex * 4);
         }
         return result;

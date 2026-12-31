@@ -1,6 +1,7 @@
 using System.Globalization;
 using Aow.Formats;
 using Aow.Formats.Tree;
+using Aow.Game.Magic.Abilities;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 
@@ -38,7 +39,7 @@ internal static class CountDomain
 
     internal const int HeroLevelMinimum = 1;
 
-    internal const int HeroLevelMaximum = 30;
+    internal const int HeroLevelMaximum = Hero.LevelMaximum;
 
     internal const int AltarRechargeMinimum = 0;
 

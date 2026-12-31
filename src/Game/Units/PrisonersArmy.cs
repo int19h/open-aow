@@ -3,6 +3,7 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 
 using Aow.Game.Magic.Abilities;
+using Aow.Game.World.Map;
 
 namespace Aow.Game.Units;
 
@@ -31,7 +32,7 @@ public sealed class PrisonersArmy : Army
     public override bool CanAddUnit(Troop troop)
     {
         bool result = base.CanAddUnit(troop);
-        return result && !troop.IsTransporter() && troop.ValidTerrain(1, overlayType: 4);
+        return result && !troop.IsTransporter() && troop.ValidTerrain(terrainType: TerrainType.Grass.ToOriginal(), overlayType: (int)OverlayType.Road);
     }
 
     // An empty list is not state. A load still reads the member, and absence leaves the list empty.

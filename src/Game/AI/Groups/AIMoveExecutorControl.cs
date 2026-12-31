@@ -56,12 +56,12 @@ public partial class AIMoveExecutorControl : EngineObject
     }
 
     // AIGroup.pas:4738
-    public virtual (AIMoveExecutorMove?, byte MoveResult) CreateMove(AIMoveExecutorArmy army, TroopSelection units, int x, int y, int mapLevel, CreateMoveModes mode)
+    public virtual (AIMoveExecutorMove?, AIMoveResult MoveResult) CreateMove(AIMoveExecutorArmy army, TroopSelection units, int x, int y, int mapLevel, CreateMoveModes mode)
     {
         AIMoveExecutorMove? move = null;
         // The units of the executor stand on the field that their entries name, so the field has their army.
         (ArmyHexSprite? armyHexSprite, TroopSelection armySelection) = army.RetrieveArmy(units);
-        byte moveResult = 0;
+        AIMoveResult moveResult = AIMoveResult.CanMove;
         using MoveControlSettings settings = new(null) { Holder = CreationHolder() };
         int points;
         if (mode.Contains(CreateMoveModes.SurroundNearest))
@@ -113,10 +113,10 @@ public partial class AIMoveExecutorControl : EngineObject
             int position = settings.Path.MovePointsToPosition(points);
             if (!mode.Contains(CreateMoveModes.Surround) && settings.Path[position].Location.X == Executor.Destination.X && settings.Path[position].Location.Y == Executor.Destination.Y && settings.Path[position].Location.MapLevel == Executor.Destination.MapLevel)
             {
-                army.SetMoveResult(units, moveResult: 2);
+                army.SetMoveResult(units, moveResult: AIMoveResult.AtDestination);
             }
 
-            moveResult = position == 0 ? (byte)2 : (byte)0;
+            moveResult = position == 0 ? AIMoveResult.AtDestination : AIMoveResult.CanMove;
 
             if (mode.Contains(CreateMoveModes.Surround) && position == 0)
             {
@@ -141,9 +141,9 @@ public partial class AIMoveExecutorControl : EngineObject
                     }
 
                     position += 1;
-                    if (moveResult == 2)
+                    if (moveResult == AIMoveResult.AtDestination)
                     {
-                        moveResult = 1;
+                        moveResult = AIMoveResult.Blocked;
                     }
                 }
 
@@ -171,11 +171,11 @@ public partial class AIMoveExecutorControl : EngineObject
         }
         else
         {
-            moveResult = army.Location.X == x && army.Location.Y == y && army.Location.MapLevel == mapLevel ? (byte)2 : (byte)3;
+            moveResult = army.Location.X == x && army.Location.Y == y && army.Location.MapLevel == mapLevel ? AIMoveResult.AtDestination : AIMoveResult.NoPath;
 
             if (Executor.Destination.X == settings.Source.X && Executor.Destination.Y == settings.Source.Y && Executor.Destination.MapLevel == settings.Source.MapLevel)
             {
-                army.SetMoveResult(units, moveResult: 2);
+                army.SetMoveResult(units, moveResult: AIMoveResult.AtDestination);
                 army.SetStatus(units, status: AIMoveExecutorUnitStatus.Done);
             }
         }
@@ -188,7 +188,7 @@ public partial class AIMoveExecutorControl : EngineObject
     {
         int unitCount = 0;
         int transporterCount = 0;
-        int capacity = 8;
+        int capacity = Army.MaximumUnitsPerArmy;
         bool isAllowed = true;
         MapField mapField = Engine.StrategicMap.MapContainer.GetField(x, y, mapLevel);
         ArmyHexSprite? armyHexSprite = mapField.FindArmyHexSprite();
@@ -311,7 +311,7 @@ public partial class AIMoveExecutorControl : EngineObject
     // AIGroup.pas:4962
     public virtual bool Process()
     {
-        int timeLeft = 5;
+        int timeLeft = AIGroupControl.ProcessTimeBudget;
         if (MoveControl.Status == AIMoveControlStatus.Processing)
         {
             _ = MoveControl.Process();

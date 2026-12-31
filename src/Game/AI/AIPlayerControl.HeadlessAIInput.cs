@@ -10,6 +10,8 @@ namespace Aow.Game.AI;
 
 public sealed partial class AIPlayerControl
 {
+    private const int SeedStepSearchLimit = 1_024;
+
     private static bool IsGroupAction(AIPlayerAction? action)
         => action is GroupControlAIPlayerAction or GroupControlLoopAIPlayerAction;
 
@@ -25,7 +27,7 @@ public sealed partial class AIPlayerControl
 
         uint seed = unchecked((uint)beforeSeed);
         uint target = unchecked((uint)afterSeed);
-        for (int step = 1; step <= 1_024; step++)
+        for (int step = 1; step <= SeedStepSearchLimit; step++)
         {
             seed = unchecked((seed * 0x0808_8405u) + 1u);
             if (seed == target)

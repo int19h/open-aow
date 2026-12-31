@@ -13,6 +13,8 @@ namespace Aow.Game.AI.Groups;
 
 public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 {
+    private const int TargetPriorityBase = 1_000;
+
     public new HuntAIGroup Group => GetGroup<HuntAIGroup>();
 
     // AIGroup.pas:1479
@@ -34,7 +36,7 @@ public class HuntAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
                     {
                         if (CombatPredictor.GetEfficiency() != 0)
                         {
-                            target.Data = target.Data with { Priority = 1_000 - target.MovePoints };
+                            target.Data = target.Data with { Priority = TargetPriorityBase - target.MovePoints };
                             base.TargetFoundEvent(sender, target);
                         }
                     }

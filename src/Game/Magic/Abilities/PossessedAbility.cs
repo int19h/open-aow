@@ -68,7 +68,7 @@ public class PossessedAbility : PossessAbility
 
             combatUnit.SetStatus(combatUnit.Status & ~CombatObjectStatuses.Destroyed);
             Unit newUnit = new(null) { Holder = CreationHolder() };
-            newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(152));
+            newUnit.SetUnitResource(Engine.GamePack.UnitResources.GetUnitResourceOrNull(Army.IncarnateUnitResourceIndex));
             PossessedAbilityData? data = GetData(combatUnit.Troop);
             if (data is not null)
             {

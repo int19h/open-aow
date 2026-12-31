@@ -6,6 +6,10 @@ namespace Aow.Game.Session;
 // Kind 9: the source asks the target to declare war on the other player.
 public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferProposal(Gold, Mana)
 {
+    private const int AcceptanceGateRolls = 5;
+    private const int AcceptanceRollRange = 550;
+    private const int AcceptanceRollBase = 250;
+
     public const byte Kind = 9;
 
     public override (byte Kind, int Gold, int Mana) ToFields() => (Kind, Gold, Mana);
@@ -61,7 +65,7 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
             ? action.Accept()
             : action.OtherPlayer is { } otherPlayer && idealWar.Contains(otherPlayer)
                 ? action.Engine.StrategicMap.Players[action.Target].AIControl.CanDeclareWar(action.OtherPlayer)
-                    ? action.Engine.StrategicMap.Random(5) == 1 && action.Engine.StrategicMap.Random(550) + 250 < action.EscrowGold + action.EscrowMana
+                    ? action.Engine.StrategicMap.Random(AcceptanceGateRolls) == 1 && action.Engine.StrategicMap.Random(AcceptanceRollRange) + AcceptanceRollBase < action.EscrowGold + action.EscrowMana
                         ? action.Accept()
                         : action.Reject()
                     : action.Reject()
@@ -72,8 +76,8 @@ public sealed record SuggestWarDeclaration(int Gold = 0, int Mana = 0) : OfferPr
     {
         return player == action.Target && Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) != DiplomaticRelation.War
 ? RaceModifier(modifier: Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) == DiplomaticRelation.Alliance
-                ? -60
-                : -20, other: action.OtherPlayer, raceIndex: raceIndex, engine: action.Engine)
+                ? AllianceBreakToWarModifier
+                : WarDeclarationModifier, other: action.OtherPlayer, raceIndex: raceIndex, engine: action.Engine)
             : 0;
     }
 

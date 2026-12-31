@@ -16,6 +16,17 @@ namespace Aow.Game.AI;
 // player, actions, action, action index, cycles, move executer, phase, progress
 public sealed partial class AIPlayerControl : EngineObject, IMapRelease
 {
+    private const int EarlyDefenseStrengthDays = 10;
+    private const int SkirmishStartDay = 5;
+    private const int SkirmishGroupsPerExistingGroup = 6;
+    private const int SkirmishGroupLimit = 4;
+    private const int SkirmishExtraGroupDayMask = 0b0001_0000;
+    private const int SkirmishFallbackGroupCount = 2;
+    private const int SkirmishPriorityFactor = -10;
+    private const int IdealPeaceWarDayLimit = 30;
+    private const int AllianceProposalStartDay = 10;
+    private const int AllianceProposalCooldownDays = 8;
+
     // AI.pas:84
     public AIPlayerControl(CustomNode? owner) : base(owner)
     {
@@ -137,7 +148,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
     {
         Reset();
         StrategicMap strategicMap = Engine.StrategicMap;
-        DefenseStrengthMultiplier = strategicMap.Day < 10 ? (float)(strategicMap.Day * 0.1) : 1;
+        DefenseStrengthMultiplier = strategicMap.Day < EarlyDefenseStrengthDays ? (float)(strategicMap.Day * AIPriorities.EarlyDayStrengthFraction) : 1;
 
         SetupProcessPhase(AIPlayerProcessPhase.Main);
         switch (Player.PlayerType)
@@ -207,22 +218,22 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
 
         int wantedCount;
         StrategicMap strategicMap = Engine.StrategicMap;
-        if (strategicMap.Day > 5)
+        if (strategicMap.Day > SkirmishStartDay)
         {
-            wantedCount = Player.AIGroups.Count / 6;
-            if (wantedCount > 4)
+            wantedCount = Player.AIGroups.Count / SkirmishGroupsPerExistingGroup;
+            if (wantedCount > SkirmishGroupLimit)
             {
-                wantedCount = 4;
+                wantedCount = SkirmishGroupLimit;
             }
 
-            if (wantedCount == 0 && (strategicMap.Day & 0b0001_0000) == 0b0001_0000)
+            if (wantedCount == 0 && (strategicMap.Day & SkirmishExtraGroupDayMask) == SkirmishExtraGroupDayMask)
             {
                 wantedCount = 1;
             }
         }
         else
         {
-            wantedCount = 2;
+            wantedCount = SkirmishFallbackGroupCount;
         }
 
         if (skirmishCount < wantedCount)
@@ -234,7 +245,7 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                 group = Player.AIGroups[i];
                 if (group.TargetType != AIGroupTargetStatus.Execute && group.EngineClass.ClassId != FortifyAIGroup.ClassId && group.EngineClass.ClassId != SkirmishAIGroup.ClassId && group.EngineClass.ClassId != GuardAreaAIGroup.ClassId && group.EngineClass.ClassId != GuardAIGroup.ClassId && group.EngineClass.ClassId != TransportAIGroup.ClassId)
                 {
-                    int groupPriority = group.GetProcessPriority() * -10;
+                    int groupPriority = group.GetProcessPriority() * SkirmishPriorityFactor;
                     for (int j = group.Units.Count - 1; j >= 0; j--)
                     {
                         Troop? troop = group.Units[j];
@@ -370,9 +381,9 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
                 if (action is not null)
                 {
                     int days = Engine.StrategicMap.Day - action.Day;
-                    if (days < 30)
+                    if (days < IdealPeaceWarDayLimit)
                     {
-                        priority = days + (priority - 30);
+                        priority = days + (priority - IdealPeaceWarDayLimit);
                     }
                 }
 
@@ -579,9 +590,9 @@ public sealed partial class AIPlayerControl : EngineObject, IMapRelease
         if (CanOfferPeace(player) && Player.DiplomaticRelations.GetDiplomaticRelation(player) == DiplomaticRelation.Peace)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
-            result = strategicMap.Day > 10;
+            result = strategicMap.Day > AllianceProposalStartDay;
             int lastModifiedOnDay = Player.DiplomaticRelations.GetHistory(player).LastModifiedOnDay;
-            if (strategicMap.Day - lastModifiedOnDay < 8)
+            if (strategicMap.Day - lastModifiedOnDay < AllianceProposalCooldownDays)
             {
                 result = false;
             }

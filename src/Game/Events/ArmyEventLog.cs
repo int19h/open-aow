@@ -73,7 +73,7 @@ public partial class ArmyEventLog : EventLog
     public override string GetText() => ArmyText;
 
     // Army.PAS:174
-    public override int? LeftIcon => PlayerIdExtensions.ToOriginal(ArmyView.Player) > 0 ? Engine.StrategicMap.Players[ArmyView.Player].PlayerRace : 12;
+    public override int? LeftIcon => PlayerIdExtensions.ToOriginal(ArmyView.Player) > 0 ? Engine.StrategicMap.Players[ArmyView.Player].PlayerRace : RaceNumber.Independents;
 
     // Army.PAS:218
     public override bool Execute(bool isImmediate, ExecuteTrigger trigger, ExecuteDoneEvent? done)

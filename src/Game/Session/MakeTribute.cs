@@ -6,6 +6,9 @@ namespace Aow.Game.Session;
 // Kind 5: the source pays the target a tribute.
 public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gold, Mana)
 {
+    private const int AcceptanceRollRange = 200;
+    private const int AcceptanceRollBase = 50;
+
     public const byte Kind = 5;
 
     public override (byte Kind, int Gold, int Mana) ToFields() => (Kind, Gold, Mana);
@@ -40,7 +43,7 @@ public sealed record MakeTribute(int Gold = 0, int Mana = 0) : OfferProposal(Gol
     {
         _ = relation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance
             ? action.Accept()
-            : action.Engine.StrategicMap.Random(200) + 50 < Gold + Mana ? action.Accept() : action.Reject();
+            : action.Engine.StrategicMap.Random(AcceptanceRollRange) + AcceptanceRollBase < Gold + Mana ? action.Accept() : action.Reject();
     }
 
     internal static string MakeTributeText { get; } = "Make tribute";

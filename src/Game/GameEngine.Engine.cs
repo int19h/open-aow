@@ -178,7 +178,7 @@ public partial class GameEngine : OwningNode
         // An empty startup directory stays empty on this path and on the bare
         // engine path above. A lone backslash names the root, not the current
         // directory, and no caller earns it from an empty name.
-        if (StartupDirectory.Length > 0 && StartupDirectory[^1] != 92)
+        if (StartupDirectory.Length > 0 && StartupDirectory[^1] != '\\')
         {
             StartupDirectory = $"{StartupDirectory}\\";
         }
