@@ -114,6 +114,9 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // LeaderSetupWinCreate sets it.
     public Leader Leader { get; set; } = null!;
 
+    // Loaded sets it.
+    private PointSelection _points = null!;
+
     // AoWLeaderSetup.pas:1050
     public void Execute(LeaderSetupControl control)
     {
@@ -147,6 +150,8 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         RightShield.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign);
         LoadLeader();
         SaveLeader();
+        _points.ForgetValue();
+        PlaceNameAndRace();
         if (Setup.Mode.Contains(LeaderSetupModes.Look))
         {
             SetPhase(Phase.Look);
@@ -350,6 +355,10 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         return gamePack.AbilityControl[abilityId].CanExpand(Leader) && gamePack.AbilityControl[abilityId].ExpandCost(Leader) <= Leader.GetSkillPoints();
     }
 
+    // A leader keeps the abilities of the hero that it is made from.
+    private bool CanRemoveAbility(AbilityId abilityId)
+        => !Leader.HeroResource.Abilities.HasOwnAbility(abilityId) || Leader.HeroResource.Abilities.GetOwnAbilityLevel(abilityId) != Leader.GetAbilityLevel(abilityId);
+
     // AoWLeaderSetup.pas:913
     private void SetPhase(Phase phase)
     {
@@ -363,6 +372,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         StatisticsPanel.Visible = phase > Phase.Settings;
         AbilityPanel.Visible = phase > Phase.Settings;
         LeaderNameLabel.Visible = phase > Phase.Look;
+        ShowLeaderPane();
         LeaderLabel.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign);
         SideNameLabel.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign);
         LeftShield.Visible = !Setup.Mode.Contains(LeaderSetupModes.Campaign) || phase > Phase.Look;
@@ -495,6 +505,11 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:279
     public void AddAbilityClick()
     {
+        if (_points.Raise())
+        {
+            return;
+        }
+
         UI.General.PlayButtonSound(ButtonSound.Click);
         if (AvailableAbilitiesList.Selected != -1)
         {
@@ -511,11 +526,16 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     // AoWLeaderSetup.pas:296
     public void RemoveAbilityClick()
     {
+        if (_points.Lower())
+        {
+            return;
+        }
+
         UI.General.PlayButtonSound(ButtonSound.Click);
         if (SelectedAbilitiesList.Selected != -1)
         {
             int abilityId = ObjectToInt(SelectedAbilitiesList.Items.Objects[SelectedAbilitiesList.Selected]);
-            if (Leader.HeroResource.Abilities.HasOwnAbility(AbilityId.FromInt32(abilityId)) && Leader.HeroResource.Abilities.GetOwnAbilityLevel(AbilityId.FromInt32(abilityId)) == Leader.GetAbilityLevel(AbilityId.FromInt32(abilityId)))
+            if (!CanRemoveAbility(AbilityId.FromInt32(abilityId)))
             {
                 return;
             }
