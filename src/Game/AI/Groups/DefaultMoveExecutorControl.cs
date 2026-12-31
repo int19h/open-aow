@@ -13,7 +13,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
     {
         AIMoveExecutorArmyList armies;
         AIMoveExecutorMove? move;
-        byte moveResult;
+        AIMoveResult moveResult;
         switch (_step)
         {
             case Step.CreateMoves:
@@ -27,7 +27,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                     (move, moveResult) = CreateMove(armies[0], units: armies[0].AllUnits(), Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode);
                     if (move is not null)
                     {
-                        if (!Executor.Mode.Contains(AIMoveExecutorModes.Simultaneous) || (Executor.Mode.Contains(AIMoveExecutorModes.Attack) && moveResult == 2))
+                        if (!Executor.Mode.Contains(AIMoveExecutorModes.Simultaneous) || (Executor.Mode.Contains(AIMoveExecutorModes.Attack) && moveResult == AIMoveResult.AtDestination))
                         {
                             Executor.ExecuteMoves();
                         }
@@ -66,7 +66,7 @@ public class DefaultMoveExecutorControl(CustomNode? owner) : AIMoveExecutorContr
                 while (cannotMove && index != armies.Count)
                 {
                     (_, moveResult) = CreateMove(armies[index], units: armies[index].AllUnits(), Executor.Destination.X, Executor.Destination.Y, Executor.Destination.MapLevel, mode: CreateMoveModes.DoNotQueue | CreateMoveModes.Surround);
-                    cannotMove = moveResult != 0;
+                    cannotMove = moveResult != AIMoveResult.CanMove;
 
                     index += 1;
                 }

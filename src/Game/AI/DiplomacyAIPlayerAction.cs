@@ -10,6 +10,12 @@ namespace Aow.Game.AI;
 
 public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIPlayerActionClass
 {
+    private const int DiplomacyActionChance = 30;
+    private const int DiplomacyActionCooldownDays = 12;
+    private const int PeaceRelationWeight = 5;
+    private const int AllianceRelationWeight = 10;
+    private const int WarMajorityMargin = 2;
+
     private readonly record struct PeaceCandidate(PlayerId Player, int Score);
 
     private PlayerId? _nextPlayer = PlayerId.Independent;
@@ -126,7 +132,7 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                     {
                         StrategicMap engineStrategicMap = Engine.StrategicMap;
                         Engine.Random.Seed = (engineStrategicMap.InitialRandomSeed + engineStrategicMap.Day + source) >>> 2;
-                        if (Engine.Random.Next(100) < 30)
+                        if (Engine.Random.Next(Percent.Whole) < DiplomacyActionChance)
                         {
                             action = CreateDA(new ProposeAlliance(), target: player, other: -1, minDays: 10);
                         }
@@ -159,12 +165,12 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                         if (war.IndexOf(candidate) != -1 && Control.CanOfferPeace(candidate))
                         {
                             action = Engine.StrategicMap.Players[source].DiplomaticActions.FindLastAction(OfferPeace.Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(source), target: candidate, otherPlayerNumber: -1);
-                            if (action is null || Engine.StrategicMap.Day - action.Day > 12)
+                            if (action is null || Engine.StrategicMap.Day - action.Day > DiplomacyActionCooldownDays)
                             {
                                 score = -i;
                                 StrategicMap getDiplomaticRelationCountStrategicMap = Engine.StrategicMap;
-                                score -= getDiplomaticRelationCountStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Peace) * 5;
-                                score -= getDiplomaticRelationCountStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Alliance) * 10;
+                                score -= getDiplomaticRelationCountStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Peace) * PeaceRelationWeight;
+                                score -= getDiplomaticRelationCountStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Alliance) * AllianceRelationWeight;
                                 candidates.Add(new PeaceCandidate(candidate, Score: score));
                             }
 
@@ -172,7 +178,7 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                         }
                     }
 
-                    if (candidates.Count == 0 && war.Count - peace.Count > 2)
+                    if (candidates.Count == 0 && war.Count - peace.Count > WarMajorityMargin)
                     {
                         for (int j = 0, last = idealWar.Count - 1; j <= last; j++)
                         {
@@ -180,12 +186,12 @@ public class DiplomacyAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner),
                             if (war.IndexOf(candidate) != -1)
                             {
                                 action = Engine.StrategicMap.Players[source].DiplomaticActions.FindLastAction(OfferPeace.Kind, reaction: DiplomaticActionReaction.None, source: PlayerId.FromOriginal(source), target: candidate, otherPlayerNumber: -1);
-                                if (action is null || Engine.StrategicMap.Day - action.Day > 12)
+                                if (action is null || Engine.StrategicMap.Day - action.Day > DiplomacyActionCooldownDays)
                                 {
                                     score = j;
                                     StrategicMap playersStrategicMap = Engine.StrategicMap;
-                                    score -= playersStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Peace) * 5;
-                                    score -= playersStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Alliance) * 10;
+                                    score -= playersStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Peace) * PeaceRelationWeight;
+                                    score -= playersStrategicMap.Players.GetDiplomaticRelationCount(candidate, relations: DiplomaticRelations.Alliance) * AllianceRelationWeight;
                                     candidates.Add(new PeaceCandidate(candidate, Score: score));
                                 }
 

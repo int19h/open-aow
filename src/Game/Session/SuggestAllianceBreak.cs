@@ -58,7 +58,7 @@ public sealed record SuggestAllianceBreak(int Gold = 0, int Mana = 0) : OfferPro
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)
         => player == action.Target && Relation(action.Target, second: action.OtherPlayer, engine: action.Engine) == DiplomaticRelation.Alliance
-            ? RaceModifier(action.OtherPlayer, raceIndex: raceIndex, modifier: -40, engine: action.Engine)
+            ? RaceModifier(action.OtherPlayer, raceIndex: raceIndex, modifier: AllianceBreakModifier, engine: action.Engine)
             : 0;
 
     private static readonly string s_suggestAllianceBreakFormat = "Suggest alliance break with %s";

@@ -120,7 +120,7 @@ public sealed class ItemLibrary(CustomNode? owner) : ObservableNode(owner), IChi
         do
         {
             _lastId += 1;
-            if (_lastId > 268435455)
+            if (_lastId > LibraryId.MaxValue)
             {
                 _lastId = 0;
             }

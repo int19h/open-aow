@@ -134,7 +134,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
         do
         {
             _lastId += 1;
-            if (_lastId > 268435455)
+            if (_lastId > ItemId.MaxValue)
             {
                 _lastId = 0;
             }

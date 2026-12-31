@@ -8,6 +8,9 @@ namespace Aow.Game.Units;
 /// </summary>
 internal static class RandomUnits
 {
+    private const int UnitDrawAttempts = 50;
+    private const int BestValueDrawAttempts = 20;
+
     // PlayerC.PAS:2263
     internal static int FillWithRandomUnits(UnitIndexList indexes, UnitCollection units, int level, int budget, UnitTypes types) => FillWithRandomUnits(indexes, units, level, budget: budget, types, scratchEnded: null);
 
@@ -34,7 +37,7 @@ internal static class RandomUnits
         using (units.Holder.BeginUpdate())
         {
             DelphiRandomGenerator generator = units.Holder.Engine.Random;
-            int tries = 50;
+            int tries = UnitDrawAttempts;
             while (result < budget && tries != 0)
             {
                 tries -= 1;
@@ -48,7 +51,7 @@ internal static class RandomUnits
                         if (testUnit.GetObtainValue() + result > budget)
                         {
                             int bestIndex = index;
-                            int attemptsLeft = 20;
+                            int attemptsLeft = BestValueDrawAttempts;
                             int bestDifference = Math.Abs(testUnit.GetObtainValue() - (budget - result));
                             do
                             {
@@ -78,7 +81,7 @@ internal static class RandomUnits
                         unit.SetUnitResource(gamePack.UnitResources.GetUnitResourceOrNull(index));
                         _ = units.AddUnit(unit);
                         result += unit.GetObtainValue();
-                        tries = 50;
+                        tries = UnitDrawAttempts;
                         unit.EndCreationHold();
                     }
                 }

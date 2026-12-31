@@ -18,15 +18,15 @@ public sealed class SfxManager(Component? owner) : Component(owner)
     {
         void Search(string directory)
         {
-            foreach (RtlFileEntry entry in Files.FindEntries($"{SearchPath}{directory}*.{s_sfxExtension}", attributes: 0b0011_1111 & ~0b0001_0000))
+            foreach (RtlFileEntry entry in Files.FindEntries($"{SearchPath}{directory}*.{s_sfxExtension}", attributes: DelphiFiles.FileAttributeAnyFile & ~DelphiFiles.FileAttributeDirectory))
             {
                 _ = Sfx.Add(UpperCase(directory + entry.Name));
             }
 
             DelphiStringList directories = [];
-            foreach (RtlFileEntry entry in Files.FindEntries($"{directory}*.*", attributes: 16))
+            foreach (RtlFileEntry entry in Files.FindEntries($"{directory}*.*", attributes: DelphiFiles.FileAttributeDirectory))
             {
-                if ((entry.Attribute & 0b0001_0000) != 0 && entry.Name != "." && entry.Name != "..")
+                if ((entry.Attribute & DelphiFiles.FileAttributeDirectory) != 0 && entry.Name != "." && entry.Name != "..")
                 {
                     _ = directories.Add($"{directory}{UpperCase(entry.Name)}\\");
                 }
@@ -46,7 +46,7 @@ public sealed class SfxManager(Component? owner) : Component(owner)
 
         Sfx.Clear();
         SearchPath = UpperCase(path);
-        if (SearchPath[^1] != 92)
+        if (SearchPath[^1] != '\\')
         {
             SearchPath += "\\";
         }

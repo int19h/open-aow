@@ -4,6 +4,7 @@ using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
 using Aow.Game.World.Map;
 using Aow.Rtl;
+using PlayModeEnum = Aow.Game.Session.PlayMode;
 
 namespace Aow.Game.Session;
 
@@ -95,7 +96,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
         CustomizeLeaders = false;
         TurnTime = 0;
         DayLimit = 0;
-        PlayMode = 2;
+        PlayMode = (int)PlayModeEnum.Simultaneous;
         ExplorationEnabled = true;
         LeadersOnMap = true;
         RemotePlayers.Clear();

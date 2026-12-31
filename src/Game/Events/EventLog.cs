@@ -75,7 +75,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
                 isPlayerValid = PlayerIdExtensions.ToOriginal(Player) < count;
             }
 
-            int index = isPlayerValid ? Engine.StrategicMap.Players[Player].RequiredRace : 12;
+            int index = isPlayerValid ? Engine.StrategicMap.Players[Player].RequiredRace : RaceNumber.Independents;
 
             return AbilityRules.RaceColors[index];
         }
@@ -93,7 +93,7 @@ public partial class EventLog : EngineObject, IOwned<EventLogList>, IOwnedSink<E
                 isPlayerValid = PlayerIdExtensions.ToOriginal(Player) < count;
             }
 
-            return isPlayerValid ? Engine.StrategicMap.Players[Player].PlayerRace : 12;
+            return isPlayerValid ? Engine.StrategicMap.Players[Player].PlayerRace : RaceNumber.Independents;
         }
     }
 

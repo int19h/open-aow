@@ -21,6 +21,7 @@ namespace Aow.Game.Session;
 // settings. current ID. next ID. difficulty. play mode
 public class Campaign : EngineObject
 {
+    private const int ScenariosPerSpellLevel = 4;
 
     // Diplomacy.pas:2246
     public Campaign(CustomNode? owner) : base(owner)
@@ -171,7 +172,7 @@ public class Campaign : EngineObject
             humanPlayerNumber = (sbyte)(humanPlayerNumber - 1);
         }
 
-        int level = 1 + (CompletedScenarios.Count / 4);
+        int level = 1 + (CompletedScenarios.Count / ScenariosPerSpellLevel);
         for (int playerNumber = 1, last = Engine.StrategicMap.Players.Count - 1; playerNumber <= last; playerNumber++)
         {
             if (playerNumber != humanPlayerNumber)
@@ -265,7 +266,7 @@ public class Campaign : EngineObject
                 Race? race = getRaceStrategicMap.Races.FindRace(raceIndex);
                 if (race is not null)
                 {
-                    for (int otherRaceIndex = 0; otherRaceIndex <= 11; otherRaceIndex++)
+                    for (int otherRaceIndex = 0; otherRaceIndex < RaceNumber.Independents; otherRaceIndex++)
                     {
                         if (((RaceHistory.IndexOf((byte)otherRaceIndex) != -1 || otherRaceIndex == Engine.StrategicMap.Players[humanPlayerNumber].PlayerRace) && Engine.StrategicMap.Players[humanPlayerNumber].PlayerRace == raceIndex) || ((RaceHistory.IndexOf((byte)raceIndex) != -1 || Engine.StrategicMap.Players[humanPlayerNumber].PlayerRace == raceIndex) && otherRaceIndex == Engine.StrategicMap.Players[humanPlayerNumber].PlayerRace))
                         {
@@ -273,17 +274,17 @@ public class Campaign : EngineObject
                             int relation = race.DefaultRelations.ItemOrDefault(otherRaceIndex, defaultValue: race.DefaultRelationsDefault);
                             switch (relation)
                             {
-                                case 0:
-                                    relation = 3;
+                                case (int)Status.Hostile:
+                                    relation = (int)Status.Polite;
                                     break;
-                                case 1:
-                                    relation = 3;
+                                case (int)Status.Wary:
+                                    relation = (int)Status.Polite;
                                     break;
-                                case 2:
-                                    relation = 4;
+                                case (int)Status.Neutral:
+                                    relation = (int)Status.Friendly;
                                     break;
-                                case 3:
-                                    relation = 4;
+                                case (int)Status.Polite:
+                                    relation = (int)Status.Friendly;
                                     break;
                                 default:
                                     break;

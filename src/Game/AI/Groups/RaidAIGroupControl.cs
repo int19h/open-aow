@@ -7,6 +7,7 @@ namespace Aow.Game.AI.Groups;
 
 public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
 {
+    private const int EfficiencyDivisor = 10;
 
     // IndependentAG.pas:589
     public override void MoveExecutorDone(object sender)
@@ -54,7 +55,7 @@ public class RaidAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             if (CombatPredictor.GetEfficiency() > 0)
             {
                 int efficiency = CombatPredictor.GetEfficiency();
-                target.Data = target.Data with { Priority = (efficiency / 10) + ((target.Data.Priority * 100) - (target.MovePoints * 5)) };
+                target.Data = target.Data with { Priority = (efficiency / EfficiencyDivisor) + ((target.Data.Priority * TargetPriorityFactor) - (target.MovePoints * MovePointTargetPenaltyFactor)) };
                 base.TargetFoundEvent(sender, target);
             }
         }

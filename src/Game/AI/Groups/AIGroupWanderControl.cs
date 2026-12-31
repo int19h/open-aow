@@ -12,6 +12,9 @@ namespace Aow.Game.AI.Groups;
 // mode, move limit, move settings, control
 public class AIGroupWanderControl : AIGroupTask
 {
+    private const int WanderFieldHistoryLimit = 40;
+    private const double WanderSelectionFraction = 0.1;
+
     // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
     private readonly record struct WanderField(MapField Field, int MovePoints)
     {
@@ -85,7 +88,7 @@ public class AIGroupWanderControl : AIGroupTask
                 List<WanderField> fields = [];
                 MapField? field;
                 int index;
-                if (settings.ProcessedMapFields.Count > 40)
+                if (settings.ProcessedMapFields.Count > WanderFieldHistoryLimit)
                 {
                     index = settings.ProcessedMapFields.Count - 1;
                     for (; index >= 0; index -= 1)
@@ -122,7 +125,7 @@ public class AIGroupWanderControl : AIGroupTask
                     index = 0;
                     while (fields.Count != 0 && field is null)
                     {
-                        index = Engine.StrategicMap.Random(Round(fields.Count * 0.1) + 1);
+                        index = Engine.StrategicMap.Random(Round(fields.Count * WanderSelectionFraction) + 1);
                         field = fields[index].Field;
                         if (field.GetPlayer() is not null)
                         {

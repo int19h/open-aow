@@ -68,7 +68,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
             if (CombatPredictor.GetEfficiency() > 0)
             {
                 int efficiency = CombatPredictor.GetEfficiency();
-                target.Data = target.Data with { Priority = efficiency + ((target.Data.Priority * 100) - (target.MovePoints * 5)) };
+                target.Data = target.Data with { Priority = efficiency + ((target.Data.Priority * TargetPriorityFactor) - (target.MovePoints * MovePointTargetPenaltyFactor)) };
                 base.TargetFoundEvent(sender, target);
             }
         }

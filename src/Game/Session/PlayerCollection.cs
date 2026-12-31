@@ -12,7 +12,9 @@ namespace Aow.Game.Session;
 // active, local, human, local human lists
 public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IChildSlotLimit
 {
-    public int MaximumSlot => 12;
+    private const int MinimumPlayerCount = 2;
+
+    public int MaximumSlot => PlayerId.Ids.Count - 1;
 
     // The child in slot index, read as the original reads the list, without a range check.
     // AcceptsChild admits only a Player, so the cast never fails.
@@ -55,7 +57,7 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
     public PlayerCollection(CustomNode? owner) : base(owner)
     {
         SetControlStyle(ControlStyles.SaveLoad | ControlStyles.FixedChild | ControlStyles.ArrayMode);
-        SetNumberOfPlayers(2);
+        SetNumberOfPlayers(MinimumPlayerCount);
         _localControlledPlayers = [];
         LocalHumanPlayers = [];
         ActivePlayers = [];
@@ -285,14 +287,14 @@ public partial class PlayerCollection : ControlStyleNode, IChildList<Player>, IC
     // Player.PAS:1636
     public void SetNumberOfPlayers(byte playerCount)
     {
-        if (playerCount < 2)
+        if (playerCount < MinimumPlayerCount)
         {
-            playerCount = 2;
+            playerCount = MinimumPlayerCount;
         }
 
-        if (playerCount > 12)
+        if (playerCount > MaximumSlot)
         {
-            playerCount = 12;
+            playerCount = MaximumSlot.TruncateToByte();
         }
 
         while (Count <= playerCount)
