@@ -299,7 +299,7 @@ public sealed partial class ProductionScreen
 
         // AoWProdScreen.pas:250
         public override void Draw(in Rect slotRectangle, LockedSurface lockedSurface)
-            => ImageDraw.Required(Screen.UI.Graphics.CityWindow, index: 46).Show(slotRectangle.Left + 2, slotRectangle.Top + 2, lockedSurface);
+            => ImageDraw.Required(Screen.UI.Graphics.CityWindow, index: UIGraphics.RazePicture).Show(slotRectangle.Left + 2, slotRectangle.Top + 2, lockedSurface);
 
         // AoWProdScreen.pas:299
         public override void Start()

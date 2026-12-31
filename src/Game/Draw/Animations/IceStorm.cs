@@ -14,60 +14,29 @@ public class IceStorm(CustomNode? owner) : BlastStorm(owner)
     // Storms.pas:363
     public new const int ClassId = 135_738;
 
-    // Storms.pas lines 395 and 412. The roll covers eleven values and the division maps it onto one day either side of the base.
-    private const int BaseFreezeDays = 3;
-    private const int FreezeRollSpan = 11;
-    private const int FreezeRollCenter = 5;
-    private const int FreezeDayBand = 5;
-
     // Storms.pas:390
     public override TerrainType? ChangeStormTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
     {
-        // { Original sends terrain 13 to the default branch before the ice refresh test. }
         if (terrainType == TerrainType.Water)
         {
-            terrainType = TerrainType.Ice;
-        }
-        else
-        {
-            if (terrainType != TerrainType.Ice)
-            {
-                terrainType = TerrainType.Snow;
-            }
-            else
-            {
-                if (terrainType is TerrainType.Ice or TerrainType.UndergroundIce)
-                {
-                    FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
-                    if (ice is not null)
-                    {
-                        ice.DaysRemaining = CountDomain.FitSignedDuration(BaseFreezeDays + ((Engine.StrategicMap.Random(FreezeRollSpan) - FreezeRollCenter) / FreezeDayBand));
-                        ice.CasterPlayer = Player;
-                    }
-                }
-            }
+            return TerrainType.Ice;
         }
 
+        // The storm makes snow of everything but ice. That holds for the ice and the water below the surface too, as in
+        // the original.
+        if (terrainType != TerrainType.Ice)
+        {
+            return TerrainType.Snow;
+        }
+
+        mapField.FindOwnedHexSprite<FrozenWaterHexSprite>()?.Renew(days: FrozenWaterHexSprite.RollSpellDays(Engine.StrategicMap), caster: Player);
         return terrainType;
     }
 
     // Storms.pas:373
     public override void StormTerrainChanged(MapField mapField, TerrainType? originalTerrainType, OverlayType? originalOverlayType)
-    {
-        if (mapField.TryGetTerrain() is TerrainType.Ice or TerrainType.UndergroundIce && originalTerrainType is not (TerrainType.Ice or TerrainType.UndergroundIce))
-        {
-            FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
-            GameEngine engine = Engine;
-            if (ice is null)
-            {
-                ice = new FrozenWaterHexSprite(null) { Holder = CreationHolder() };
-                _ = engine.StrategicMap.PlaceHex(ice, mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel);
-            }
-
-            ice.DaysRemaining = CountDomain.FitSignedDuration(BaseFreezeDays + ((engine.StrategicMap.Random(FreezeRollSpan) - FreezeRollCenter) / FreezeDayBand));
-            ice.CasterPlayer = Player;
-        }
-    }
+        => FrozenWaterHexSprite.OfNewIce(mapField, originalTerrain: originalTerrainType, creator: this)
+            ?.Renew(days: FrozenWaterHexSprite.RollSpellDays(Engine.StrategicMap), caster: Player);
 
     // Storms.pas:409
     public override string StormFileName() => "EFFECTS\\STORM1.ILB";

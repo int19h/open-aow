@@ -605,7 +605,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     // FastCombatWin.pas:544
     public void FCWinKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is VirtualKey.Escape or VirtualKey.Space)
+        if (key.DismissesReport)
         {
             MainWindow.Visible = false;
         }

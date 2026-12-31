@@ -46,7 +46,7 @@ public class SuicidalAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
     {
         SetupCP(target);
         CombatResult execute = CombatPredictor.Execute();
-        if (execute is CombatResult.Victory or CombatResult.Defeat or CombatResult.NoDefenders)
+        if (execute.HasWinner)
         {
             if (CombatPredictor.GetEfficiency() > 0)
             {

@@ -484,7 +484,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             Status relation = player != PlayerId.Independent ? Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(player) : Session.Status.Friendly;
 
             // { Original condition makes this neutral-player adjustment unreachable. }
-            if (relation is >= Session.Status.Hostile and <= Session.Status.Neutral && player == Player && Player == PlayerId.Independent)
+            if (!relation.IsWellDisposed && player == Player && Player == PlayerId.Independent)
             {
                 maximum = Round(maximum) + 7_500;
                 minimum = maximum;
@@ -523,7 +523,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             if (condition)
             {
                 Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
-                condition = playerRelation is Session.Status.Hostile or Session.Status.Wary;
+                condition = playerRelation.IsIllDisposed;
             }
 
             if (condition)
@@ -704,7 +704,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                             if (Player == PlayerId.Independent)
                             {
                                 Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(info.Player);
-                                if (playerRelation is Session.Status.Polite or Session.Status.Friendly)
+                                if (playerRelation.IsWellDisposed)
                                 {
                                     if (JoinAmount(info.Player) is { } amount)
                                     {
@@ -749,7 +749,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     if (condition)
                     {
                         Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(info.Player);
-                        condition = playerRelation is Session.Status.Polite or Session.Status.Friendly;
+                        condition = playerRelation.IsWellDisposed;
                     }
 
                     if (condition && ActiveAction != CityAction.Migrate)
@@ -866,7 +866,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     // City.pas:2225
     public override void FinalizeCombat(Battle combat)
     {
-        if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
+        if (combat.CombatResult.IsWonByAttacker)
         {
             CombatData combatData = combat.CombatData;
             SetPlayer(combatData.Players.GetPlayers(combatData.AttackerPlayer).Player);
@@ -880,7 +880,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     {
         if (!IsRazed)
         {
-            if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
+            if (combat.CombatResult.IsWonByAttacker)
             {
                 string cityBattleWon = AbilityRules.TranslateResourceString(Engine, text: s_cityBattleWonFormat);
                 string name = GetName();
@@ -1013,7 +1013,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         if (!IsRazed && ActiveAction != CityAction.Migrate && !Building)
         {
             SetIncome(CountDomain.FitByte(checked((GetCropCount() * 2) + (Size * 5))));
-            if (ActiveAction is CityAction.None or CityAction.Trade)
+            if (ProducesMerchandise)
             {
                 SetIncome(CountDomain.FitByte(checked(Income + Round(Income * 0.25))));
             }
@@ -1085,6 +1085,12 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
     // City.pas:857
     public CityAction ActiveAction => ActiveOrder?.CityAction ?? CityAction.None;
+
+    /// <summary>
+    /// The city makes goods for its income. A city without an order does it too, and so does one with an order that
+    /// names no action.
+    /// </summary>
+    public bool ProducesMerchandise => ActiveAction is CityAction.None or CityAction.Trade;
 
     // The order the city carries out, null when it produces nothing.
     public ProductionOrder? ActiveOrder => Production.Status == ProductionControlStatus.Producing ? Production.Queue[0].Order : null;
@@ -1298,15 +1304,14 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 bool condition = strategicMap.Players[Player].PlayerType != PlayerType.Human && ((Modes.WarMode | Modes.Razed) & Mode) == Modes.None;
                 if (condition)
                 {
-                    CityAction activeAction = ActiveAction;
-                    condition = activeAction is CityAction.None or CityAction.Trade;
+                    condition = ProducesMerchandise;
                 }
 
                 bool test = condition;
                 if (test)
                 {
                     Status playerRelation = strategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
-                    test = playerRelation is >= Session.Status.Hostile and <= Session.Status.Neutral;
+                    test = !playerRelation.IsWellDisposed;
                 }
 
                 if (test)
@@ -1318,7 +1323,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                     {
                         MigrationItem itemRelation = selection[itemIndex];
                         int candidateValue;
-                        if (itemRelation.Relation is Session.Status.Polite or Session.Status.Friendly)
+                        if (itemRelation.Relation.IsWellDisposed)
                         {
                             MigrationItem itemRace = selection[itemIndex];
                             bool passed = Engine.StrategicMap.Players.RaceToPlayer(itemRace.Race) is null;
@@ -1382,22 +1387,21 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         bool condition = PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType != PlayerType.Human && ((Modes.WarMode | Modes.Razed) & Mode) == Modes.None;
         if (condition)
         {
-            CityAction activeAction = ActiveAction;
-            condition = activeAction is not (CityAction.None or CityAction.Trade);
+            condition = !ProducesMerchandise;
         }
 
         if (condition)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
             Status playerRelation = strategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
-            bool contains = playerRelation is >= Session.Status.Hostile and <= Session.Status.Neutral;
+            bool contains = !playerRelation.IsWellDisposed;
             if (contains)
             {
                 bool test = false;
                 if (ActiveOrder is Migrate migrate)
                 {
                     Status migrationRelation = strategicMap.Races.GetRace(migrate.Race).GetPlayerRelation(Player);
-                    test = migrationRelation is Session.Status.Polite or Session.Status.Friendly;
+                    test = migrationRelation.IsWellDisposed;
                 }
 
                 contains = !test;
@@ -1703,7 +1707,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             if (Engine.StrategicMap.Races.GetRace(raceNumber).Enabled)
             {
                 MigrationItem? item = CreateMigrationItem(raceNumber.TruncateToSByte());
-                if (item is not null && item.Relation is >= Session.Status.Neutral and <= Session.Status.Friendly)
+                if (item is not null && !item.Relation.IsIllDisposed)
                 {
                     item.Owner = result;
                 }
@@ -1806,7 +1810,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         int cropCount = GetCropCount();
         _ = names.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_cropFieldsFormat), args: [cropCount.ToString(CultureInfo.InvariantCulture)]));
         _ = values.Add((GetCropCount() * 2).ToString(CultureInfo.InvariantCulture));
-        if (ActiveAction is CityAction.None or CityAction.Trade)
+        if (ProducesMerchandise)
         {
             _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingMerchandiseText));
             _ = values.Add(Round(income * 0.25).ToString(CultureInfo.InvariantCulture));
@@ -1970,7 +1974,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
                 armies.Dispose();
                 UnitList? units = null;
-                if (relation is Session.Status.Hostile or Session.Status.Wary)
+                if (relation.IsIllDisposed)
                 {
                     units = new(null) { Holder = CreationHolder() };
                     GenerateRebelUnits(units);
@@ -1999,7 +2003,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 }
                 else
                 {
-                    if (relation is Session.Status.Polite or Session.Status.Friendly)
+                    if (relation.IsWellDisposed)
                     {
                         armyValue /= Size * 10;
                         if (armyValue > 10)
@@ -2021,10 +2025,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                         : score < 10
                             ? CivilStatus.Stable
                             : score < 30
-? relation is Session.Status.Hostile or Session.Status.Wary
+? relation.IsIllDisposed
                                     ? CivilStatus.Oppressed
                                     : CivilStatus.Content
-: relation is Session.Status.Hostile or Session.Status.Wary
+: relation.IsIllDisposed
                                     ? CivilStatus.Slavery
                                     : CivilStatus.Cheerful;
             }
@@ -2173,7 +2177,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         else
         {
             Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(player);
-            result = playerRelation is Session.Status.Polite or Session.Status.Friendly ? 0 : null;
+            result = playerRelation.IsWellDisposed ? 0 : null;
         }
 
         armies.Dispose();
@@ -2324,7 +2328,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         {
             int strengthPenalty = 5_000;
             Status playerRelation = Engine.StrategicMap.Races.GetRace(Race).GetPlayerRelation(Player);
-            if (playerRelation is Session.Status.Hostile or Session.Status.Wary)
+            if (playerRelation.IsIllDisposed)
             {
                 strengthPenalty *= 2;
             }

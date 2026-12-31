@@ -18,5 +18,8 @@ public static class UnitTypeConversions
     {
         /// <summary>The flag of the value. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public UnitTypes ToFlag() => value is >= UnitType.Humanoid and <= UnitType.Machine ? (UnitTypes)(1U << (int)value) : UnitTypes.None;
+
+        /// <summary>A being with a body, alive or undead, and not a thing that somebody built.</summary>
+        internal bool IsBeing => value is UnitType.Humanoid or UnitType.Creature;
     }
 }

@@ -14,7 +14,6 @@ using Aow.Game.UI.Windows;
 using Aow.Game.Units;
 using Aow.Game.World;
 using Aow.Game.World.Map;
-using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Graphics;
 using Aow.Rtl;
@@ -117,6 +116,9 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     private City City { get; set; }
 
     private City? CityOrNull => City;
+
+    // A city without an order makes goods, so its picture is the one of this order.
+    private static readonly Trade s_merchandise = new(0);
 
     private CombatMap? _preview;
     private int _viewX;
@@ -350,23 +352,6 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         HeldRow.Show(index, bar: MigrationScrollBar, list: MigrationRaceList, intoView: intoView, linked: [MigrationTurnsList, MigrationRelationList]);
     }
 
-    // AoWCityScreen.pas:904
-    public int ActivityImage(CityAction action)
-    {
-        return action switch
-        {
-            CityAction.Trade => 40,
-            CityAction.Upgrade => 43,
-            CityAction.Fortify => City.WallType == (int)WallType.None ? 41 : 42,
-            CityAction.Migrate => 44,
-            CityAction.Loot => 45,
-            CityAction.Raze => 46,
-            CityAction.Produce => 4,
-            CityAction.Research => 5,
-            CityAction.None or _ => 40,
-        };
-    }
-
     // AoWCityScreen.pas:919
     public void SelectDefaultAction()
     {
@@ -453,199 +438,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         UpgradeInfoLabel.Text = "";
         CityButton1.Visible = false;
         CityButton2.Visible = false;
-        switch (_action)
-        {
-            case CityAction.Trade:
-                CityButton1.Visible = true;
-                string produceMerchandise = UI.Engine.TranslateResourceString(GameText.ProduceMerchandiseText);
-                CityButton1.Text = produceMerchandise;
-                bool queueLocked = City.Production.IsQueueLocked();
-                CityButton2.Visible = !queueLocked;
-                string queue = UI.Engine.TranslateResourceString(GameText.QueueText);
-                CityButton2.Text = queue;
-                string cityTrade = UI.Engine.TranslateResourceString(s_cityTradeText);
-                UpgradeMemo.Items.Text = cityTrade;
-                UpgradePanel.Visible = true;
-                UpgradePicture.CurrentImage = 20;
-                string produceMerchandiseText = UI.Engine.TranslateResourceString(GameText.ProduceMerchandiseText);
-                UpgradeLabel.Text = produceMerchandiseText;
-                break;
-            case CityAction.Upgrade:
-                CityButton1.Visible = true;
-                string upgrade = UI.Engine.TranslateResourceString(GameText.UpgradeText);
-                CityButton1.Text = upgrade;
-                bool fProductionQueueLocked = City.Production.IsQueueLocked();
-                CityButton2.Visible = !fProductionQueueLocked;
-                string queueText = UI.Engine.TranslateResourceString(GameText.QueueText);
-                CityButton2.Text = queueText;
-                string cityUpgrade = UI.Engine.TranslateResourceString(s_cityUpgradeText);
-                UpgradeMemo.Items.Text = cityUpgrade;
-                UpgradePanel.Visible = true;
-                UpgradePicture.CurrentImage = 23;
-                int upgradeCost = City.UpgradeCost();
-                UpgradeCostLabel.Text = upgradeCost.ToString(CultureInfo.InvariantCulture);
-                int upgradeTime = City.UpgradeTime();
-                UpgradeTurnsLabel.Text = upgradeTime.ToString(CultureInfo.InvariantCulture);
-                string upgradeText = UI.Engine.TranslateResourceString(GameText.UpgradeText);
-                UpgradeLabel.Text = upgradeText;
-                string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[City.Race]);
-                string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_relationPlusFormat), arguments: [raceNamesPlural, 5]);
-                UpgradeInfoLabel.Text = format;
-                break;
-            case CityAction.Fortify:
-                CityButton1.Visible = true;
-                string fortify = UI.Engine.TranslateResourceString(GameText.FortifyText);
-                CityButton1.Text = fortify;
-                bool queueLocked2 = City.Production.IsQueueLocked();
-                CityButton2.Visible = !queueLocked2;
-                string queue3 = UI.Engine.TranslateResourceString(GameText.QueueText);
-                CityButton2.Text = queue3;
-                string cityFortify = UI.Engine.TranslateResourceString(s_cityFortifyText);
-                UpgradeMemo.Items.Text = cityFortify;
-                UpgradePanel.Visible = true;
-                UpgradePicture.CurrentImage = City.WallType == (int)WallType.None ? 21 : 22;
-
-                if (City.FortifyCost() is { } fortifyCost && fortifyCost > 0)
-                {
-                    UpgradeCostLabel.Text = fortifyCost.ToString(CultureInfo.InvariantCulture);
-                    int fortifyTime = City.FortifyTime();
-                    UpgradeTurnsLabel.Text = fortifyTime.ToString(CultureInfo.InvariantCulture);
-                }
-                else
-                {
-                    UpgradeCostLabel.Text = "-";
-                    UpgradeTurnsLabel.Text = "-";
-                }
-
-                string fortifyText = UI.Engine.TranslateResourceString(GameText.FortifyText);
-                UpgradeLabel.Text = fortifyText;
-                string raceNames = UI.Engine.TranslateResourceString(GameTables.RaceNames[City.Race]);
-                string formattedText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_relationPlusFormat), arguments: [raceNames, 5]);
-                UpgradeInfoLabel.Text = formattedText;
-                break;
-            case CityAction.Migrate:
-                MigratePanel.Visible = true;
-                if (rebuilding && !GateSwitches.EmulateOriginalBugs)
-                {
-                    bool inView = HeldRow.IsInView(index: MigrationRaceList.Selected, list: MigrationRaceList);
-                    int index = _heldMigrationRace is null
-                        ? -1
-                        : HeldRow.IndexOf(MigrationRaceList.Items, holds: item => item is MigrationItem migration && migration.Race == _heldMigrationRace);
-                    SelectMigration(index);
-                    HeldRow.Show(index, bar: MigrationScrollBar, list: MigrationRaceList, intoView: inView, linked: [MigrationTurnsList, MigrationRelationList]);
-                }
-                else
-                {
-                    SelectMigration(0);
-                }
-
-                break;
-            case CityAction.Loot:
-                CityButton1.Visible = true;
-                string loot = UI.Engine.TranslateResourceString(GameText.LootText);
-                CityButton1.Text = loot;
-                string cityLoot = UI.Engine.TranslateResourceString(s_cityLootText);
-                UpgradeMemo.Items.Text = cityLoot;
-                UpgradePanel.Visible = true;
-                UpgradePicture.CurrentImage = 25;
-                string lootText = UI.Engine.TranslateResourceString(GameText.LootText);
-                UpgradeLabel.Text = lootText;
-                string raceNamesText = UI.Engine.TranslateResourceString(GameTables.RaceNames[City.Race]);
-                string format2 = AbilityRules.Format(UI.Engine.TranslateResourceString(s_relationMinusFormat), arguments: [raceNamesText, -30]);
-                UpgradeInfoLabel.Text = format2;
-                break;
-            case CityAction.Raze:
-                CityButton1.Visible = true;
-                string raze = UI.Engine.TranslateResourceString(GameText.RazeText);
-                CityButton1.Text = $"{raze}!";
-                string cityRaze = UI.Engine.TranslateResourceString(s_cityRazeText);
-                UpgradeMemo.Items.Text = cityRaze;
-                UpgradePanel.Visible = true;
-                UpgradePicture.CurrentImage = 26;
-                string razeText = UI.Engine.TranslateResourceString(GameText.RazeText);
-                UpgradeLabel.Text = razeText;
-                string raceNames3 = UI.Engine.TranslateResourceString(GameTables.RaceNames[City.Race]);
-                string format3 = AbilityRules.Format(UI.Engine.TranslateResourceString(s_relationMinusFormat), arguments: [raceNames3, -30]);
-                UpgradeInfoLabel.Text = format3;
-                break;
-            case CityAction.Research:
-            case CityAction.Produce:
-                // SelectProduction chose a slot that holds a unit. A migration that ends while the screen is open can shorten the list (#636).
-                Unit u = City.Production.CreateUnitProduction(_productionIndex)!;
-                UnitPanel.Visible = true;
-                int attack = u.GetAttack();
-                UnitAttackLabel.Text = attack.ToString(CultureInfo.InvariantCulture);
-                int defense = u.GetDefense();
-                UnitDefenseLabel.Text = defense.ToString(CultureInfo.InvariantCulture);
-                int resistance = u.GetResistance();
-                UnitResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
-                int damage = u.GetDamage();
-                UnitDamageLabel.Text = damage.ToString(CultureInfo.InvariantCulture);
-                int hits = u.Hits;
-                UnitHitsLabel.Text = hits.ToString(CultureInfo.InvariantCulture);
-                int moves = u.Moves;
-                UnitMovesLabel.Text = moves.ToString(CultureInfo.InvariantCulture);
-                MoveTypes moveTypes = u.MoveTypes;
-                int moveTypesToInt32 = UI.General.MoveTypesToInt32(moveTypes);
-                UnitMovesIcon.CurrentImage = moveTypesToInt32;
-                Units.Alignment alignment = u.GetAlignment();
-                string alignmentText = UI.Engine.TranslateResourceString(GameText.AlignmentTexts[(int)alignment]);
-                string format4 = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [alignmentText]);
-                UnitAlignmentLabel.Text = format4;
-                int unitLevel = u.UnitLevel;
-                string format5 = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [unitLevel.ToString(CultureInfo.InvariantCulture)]);
-                int upkeep = u.GetUpkeep();
-                string format6 = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.UpkeepFormat), arguments: [upkeep]);
-                UnitLevelLabel.Text = $"{format5} / {format6}";
-                if (UI.Engine.Debug)
-                {
-                    int unitIndexAIPriority = RosterTables.GetUnitIndexAIPriority(u.UnitResource.UnitResourceIndex(), City.Player, relation: 0, engine: UI.Engine) ?? RosterTables.NoPriority;
-                    UI.Engine.StrategicMap.ShowMessage($"AI Prio:{unitIndexAIPriority.ToString(CultureInfo.InvariantCulture)}");
-                }
-
-                UnitAbilitiesList.Items.Clear();
-                u.ListAbilities(UnitAbilitiesList.Items);
-                if (_action == CityAction.Produce)
-                {
-                    CityButton1.Visible = true;
-                    string produce = UI.Engine.TranslateResourceString(GameText.ProduceText);
-                    CityButton1.Text = produce;
-                    bool queueLocked3 = City.Production.IsQueueLocked();
-                    CityButton2.Visible = !queueLocked3;
-                    string queue4 = UI.Engine.TranslateResourceString(GameText.QueueText);
-                    CityButton2.Text = queue4;
-                    string name = u.GetName();
-                    string format7 = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.ProduceFormat), arguments: [name]);
-                    UnitLabel.Text = format7;
-                    int unitProductionGold = City.Production.UnitProductionGold(_productionIndex);
-                    UnitCostLabel.Text = unitProductionGold.ToString(CultureInfo.InvariantCulture);
-                    int unitProductionTime = City.Production.UnitProductionTime(_productionIndex);
-                    UnitTurnsLabel.Text = unitProductionTime.ToString(CultureInfo.InvariantCulture);
-                }
-                else
-                {
-                    CityButton1.Visible = true;
-                    string install = UI.Engine.TranslateResourceString(GameText.InstallText);
-                    CityButton1.Text = install;
-                    bool queueLocked3 = City.Production.IsQueueLocked();
-                    CityButton2.Visible = !queueLocked3;
-                    string queue4 = UI.Engine.TranslateResourceString(GameText.QueueText);
-                    CityButton2.Text = queue4;
-                    string name = u.GetName();
-                    string format7 = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.InstallFormat), arguments: [name]);
-                    UnitLabel.Text = format7;
-                    int unitResearchGold = City.Production.UnitResearchGold(_productionIndex);
-                    UnitCostLabel.Text = unitResearchGold.ToString(CultureInfo.InvariantCulture);
-                    int unitResearchTime = City.Production.UnitResearchTime(_productionIndex);
-                    UnitTurnsLabel.Text = unitResearchTime.ToString(CultureInfo.InvariantCulture);
-                }
-
-                u.Dispose();
-                break;
-            case CityAction.None:
-            default:
-                break;
-        }
+        ActivityOf(_action)?.Show(rebuilding);
 
         PreviousCityButton.Visible = false;
         NextCityButton.Visible = false;
@@ -778,8 +571,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 ActiveActionTurnsLabel.Text = $"({LowerCase(defaultText)})";
                 ActiveActionTurnsLabel.TextColor = new Color(118, 131, 103);
                 ActiveActionTurnsBar.Visible = false;
-                int activityImage = ActivityImage(CityAction.None);
-                CurrentActionImage.CurrentImage = activityImage;
+                CurrentActionImage.CurrentImage = s_merchandise.ActivityImage(City);
             }
             else
             {
@@ -884,6 +676,18 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         Window.Visible = true;
     }
 
+    // The action of each of the six slots below the units.
+    private static CityAction ActionOf(int slot) => slot switch
+    {
+        0 => CityAction.Trade,
+        1 => CityAction.Upgrade,
+        2 => CityAction.Fortify,
+        3 => CityAction.Migrate,
+        4 => CityAction.Loot,
+        5 => CityAction.Raze,
+        _ => CityAction.None,
+    };
+
     // AoWCityScreen.pas:302
     public void ActivityChange(CheckBox sender, int slot)
     {
@@ -891,7 +695,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         if (sender.Checked)
         {
             ResetChecks();
-            SelectAction((CityAction)((byte)slot + 1));
+            SelectAction(ActionOf(slot));
             sender.Checked = true;
         }
     }
@@ -899,10 +703,10 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:313
     public void ActivityDoubleClick(CheckBox sender, int slot)
     {
-        if ((CityAction)((byte)slot + 1) != CityAction.Migrate)
+        if (ActionOf(slot) != CityAction.Migrate)
         {
             ResetChecks();
-            SelectAction((CityAction)((byte)slot + 1));
+            SelectAction(ActionOf(slot));
             sender.Checked = true;
             CityBtn1Click();
         }
@@ -939,8 +743,10 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:348
     public void ActivityPreDraw(CheckBox sender, LockedSurface lockedSurface, int slot)
     {
-        int image = ActivityImage((CityAction)((byte)slot + 1));
-        ImageDraw.Required(UI.Graphics.CityWindow, index: image).Show(ActivityPanel2.AbsoluteLeft + sender.WinLeft + 2, ActivityPanel2.AbsoluteTop + sender.WinTop + 2, lockedSurface);
+        if (ActivityOf(ActionOf(slot)) is SlotActivity activity)
+        {
+            ImageDraw.Required(UI.Graphics.CityWindow, index: activity.Picture).Show(ActivityPanel2.AbsoluteLeft + sender.WinLeft + 2, ActivityPanel2.AbsoluteTop + sender.WinTop + 2, lockedSurface);
+        }
     }
 
     // AoWCityScreen.pas:354
@@ -954,81 +760,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 UI.Engine.StrategicMap.TutorialControl.ShowMessage(57, immediate: true, onceOnly: true);
                 break;
             case CityPage.Activity:
-                switch (_action)
-                {
-                    case CityAction.Trade:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanTrade(false)))
-                        {
-                            _ = City.Trade(false);
-                            SetMode(CityPage.Info);
-                        }
-
-                        break;
-                    case CityAction.Loot:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanLoot()))
-                        {
-                            _ = City.Loot();
-                            SetMode(CityPage.Info);
-                        }
-
-                        break;
-                    case CityAction.Raze:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanRaze(UI.Engine.StrategicMap.SeatedPlayer)))
-                        {
-                            _ = City.Raze(UI.Engine.StrategicMap.SeatedPlayer);
-                            Window.Visible = false;
-                        }
-
-                        break;
-                    case CityAction.Upgrade:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanUpgrade(false)))
-                        {
-                            _ = City.Upgrade(false);
-                            SetMode(CityPage.Info);
-                        }
-
-                        break;
-                    case CityAction.Fortify:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanFortify(false)))
-                        {
-                            _ = City.Fortify(false);
-                            SetMode(CityPage.Info);
-                        }
-
-                        break;
-                    case CityAction.Produce:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanProduce(_productionIndex, queue: false)))
-                        {
-                            UI.Engine.StrategicMap.TutorialControl.ShowMessage(59, immediate: true, onceOnly: true);
-                            _ = City.Produce(_productionIndex, queue: false);
-                            SetMode(CityPage.Info);
-                        }
-
-                        break;
-                    case CityAction.Research:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanResearch(_productionIndex, queue: false)))
-                        {
-                            _ = City.Research(_productionIndex, queue: false);
-                            SetMode(CityPage.Info);
-                        }
-
-                        break;
-                    case CityAction.Migrate:
-                        // Every row of the list holds its race.
-                        int race = MigrationRaceList.Items.Objects[MigrationRaceList.Selected]!.Race;
-                        if (City.CanMigrate(race).IsAllowed)
-                        {
-                            UI.Engine.StrategicMap.TutorialControl.ShowMessage(66, immediate: true, onceOnly: true);
-                            _ = City.Migrate(race);
-                            SetMode(CityPage.Info);
-                        }
-
-                        break;
-                    case CityAction.None:
-                    default:
-                        break;
-                }
-
+                ActivityOf(_action)?.Start();
                 break;
             case CityPage.Queue:
                 if (_queueIndex != -1)
@@ -1048,51 +780,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         switch (_mode)
         {
             case CityPage.Activity:
-                switch (_action)
-                {
-                    case CityAction.Trade:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanTrade(true)))
-                        {
-                            _ = City.Trade(true);
-                        }
-
-                        break;
-                    case CityAction.Upgrade:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanUpgrade(true)))
-                        {
-                            _ = City.Upgrade(true);
-                        }
-
-                        break;
-                    case CityAction.Fortify:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanFortify(true)))
-                        {
-                            _ = City.Fortify(true);
-                        }
-
-                        break;
-                    case CityAction.Produce:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanProduce(_productionIndex, queue: true)))
-                        {
-                            _ = City.Produce(_productionIndex, queue: true);
-                        }
-
-                        break;
-                    case CityAction.Research:
-                        if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanResearch(_productionIndex, queue: true)))
-                        {
-                            _ = City.Research(_productionIndex, queue: true);
-                        }
-
-                        break;
-                    case CityAction.None:
-                    case CityAction.Migrate:
-                    case CityAction.Loot:
-                    case CityAction.Raze:
-                    default:
-                        break;
-                }
-
+                ActivityOf(_action)?.Enqueue();
                 break;
             case CityPage.Queue:
                 if (_queueIndex == 0)

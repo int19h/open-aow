@@ -41,34 +41,31 @@ public class FreezeWaterTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
         return false;
     }
 
+    // The original stores the player as a signed byte.
+    private PlayerId? Caster => PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(EventPlayerIndex));
+
     // GlobalTargetSpells.pas:641
     public TerrainType? ChangeTerrain(MapField mapField, TerrainType? terrainType, OverlayType? overlayType)
     {
-        if (mapField.FindArmyHexSprite() is null)
+        // Water under an army stays water.
+        if (mapField.FindArmyHexSprite() is not null)
         {
-            if (terrainType == TerrainType.Water)
-            {
-                terrainType = TerrainType.Ice;
-            }
-            else
-            {
-                if (terrainType == TerrainType.UndergroundWater)
-                {
-                    terrainType = TerrainType.UndergroundIce;
-                }
-                else
-                {
-                    if (terrainType is TerrainType.Ice or TerrainType.UndergroundIce)
-                    {
-                        FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
-                        if (ice is not null)
-                        {
-                            ice.DaysRemaining = CountDomain.FitSignedDuration(((Engine.StrategicMap.Random(11) - 5) / 5) + 3);
-                            ice.CasterPlayer = PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(EventPlayerIndex));
-                        }
-                    }
-                }
-            }
+            return terrainType;
+        }
+
+        if (terrainType == TerrainType.Water)
+        {
+            return TerrainType.Ice;
+        }
+
+        if (terrainType == TerrainType.UndergroundWater)
+        {
+            return TerrainType.UndergroundIce;
+        }
+
+        if (terrainType.IsFrozenWater)
+        {
+            mapField.FindOwnedHexSprite<FrozenWaterHexSprite>()?.Renew(days: FrozenWaterHexSprite.RollSpellDays(Engine.StrategicMap), caster: Caster);
         }
 
         return terrainType;
@@ -76,18 +73,6 @@ public class FreezeWaterTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEv
 
     // GlobalTargetSpells.pas:661
     public void TerrainChanged(MapField mapField, TerrainType? originalTerrainType, OverlayType? originalOverlayType)
-    {
-        if (mapField.TryGetTerrain() is TerrainType.Ice or TerrainType.UndergroundIce && originalTerrainType is not (TerrainType.Ice or TerrainType.UndergroundIce))
-        {
-            FrozenWaterHexSprite? ice = mapField.FindOwnedHexSprite<FrozenWaterHexSprite>();
-            if (ice is null)
-            {
-                ice = new FrozenWaterHexSprite(null) { Holder = CreationHolder() };
-                _ = Engine.StrategicMap.PlaceHex(ice, mapField.HexX, mapField.HexY, mapLevel: mapField.HexLevel);
-            }
-
-            ice.DaysRemaining = CountDomain.FitSignedDuration(((Engine.StrategicMap.Random(11) - 5) / 5) + 3);
-            ice.CasterPlayer = PlayerId.FromOriginal((sbyte)PlayerIdExtensions.ToOriginal(EventPlayerIndex));
-        }
-    }
+        => FrozenWaterHexSprite.OfNewIce(mapField, originalTerrain: originalTerrainType, creator: this)
+            ?.Renew(days: FrozenWaterHexSprite.RollSpellDays(Engine.StrategicMap), caster: Caster);
 }

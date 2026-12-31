@@ -51,5 +51,8 @@ public static class TerrainTypeConversions
     {
         /// <summary>The original terrain number: -1 for no terrain.</summary>
         public sbyte ToOriginal() => value is { } terrain ? (sbyte)terrain : (sbyte)-1;
+
+        /// <summary>Water that is frozen now, on the surface or below it. False for no terrain.</summary>
+        internal bool IsFrozenWater => value is TerrainType.Ice or TerrainType.UndergroundIce;
     }
 }

@@ -12,12 +12,20 @@ public enum DiplomaticRelations : byte
     Unknown = 1 << 3,
 }
 
-/// <summary>The conversions between a single <see cref="DiplomaticRelation"/> and its flag in <see cref="DiplomaticRelations"/>.</summary>
+/// <summary>The flag of a <see cref="DiplomaticRelation"/> in <see cref="DiplomaticRelations"/>, and what the relation permits.</summary>
 public static class DiplomaticRelationConversions
 {
     extension(DiplomaticRelation relation)
     {
         /// <summary>The flag of the relation. A value outside the members' ordinals has no flag, as it is in no Delphi set.</summary>
         public DiplomaticRelations ToFlag() => relation is >= DiplomaticRelation.Peace and <= DiplomaticRelation.Unknown ? (DiplomaticRelations)(1U << (int)relation) : DiplomaticRelations.None;
+
+        /// <summary>
+        /// An attack needs no declaration of war: the players are at war, or they have no treaty yet.
+        /// </summary>
+        internal bool AllowsAttack => relation is DiplomaticRelation.War or DiplomaticRelation.Unknown;
+
+        /// <summary>A treaty holds between the players: peace, or an alliance.</summary>
+        internal bool HasTreaty => relation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance;
     }
 }

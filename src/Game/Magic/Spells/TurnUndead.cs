@@ -41,7 +41,7 @@ public class TurnUndead : CombatSpell
             action.ManaCost = CastingManaWithOriginalSlip;
         }
 
-        if (target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == RaceNumber.Undead || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated)))
+        if (target is CombatUnit targetUnit && targetUnit.Troop.UnitType.IsBeing && (targetUnit.Troop.GetRace() == RaceNumber.Undead || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated)))
         {
             action.Generate(source, target, CombatInfo.Attack, CombatInfo.Damage, CombatInfo.DamageTypes, DamageMode);
         }
@@ -52,7 +52,7 @@ public class TurnUndead : CombatSpell
     // CombatSpells.pas:922
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values)
     {
-        return target is CombatUnit targetUnit && targetUnit.Troop.UnitType is UnitType.Humanoid or UnitType.Creature && (targetUnit.Troop.GetRace() == RaceNumber.Undead || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
+        return target is CombatUnit targetUnit && targetUnit.Troop.UnitType.IsBeing && (targetUnit.Troop.GetRace() == RaceNumber.Undead || targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated))
             ? base.FastBattleGetDamageValues(source, target, wallSituation, values)
             : default;
     }

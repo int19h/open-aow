@@ -63,7 +63,7 @@ public class GuardAreaAIGroupControl(CustomNode? owner) : AIGroupControl(owner)
         SetupCP(target);
         // { Original also accepts crDefeat when the subsequent efficiency tests pass. }
         CombatResult execute = CombatPredictor.Execute();
-        if (execute is CombatResult.Victory or CombatResult.Defeat or CombatResult.NoDefenders)
+        if (execute.HasWinner)
         {
             if (CombatPredictor.GetEfficiency() > 0)
             {

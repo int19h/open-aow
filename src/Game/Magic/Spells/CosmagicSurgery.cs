@@ -29,7 +29,7 @@ public class CosmagicSurgery : UnitSpell
     public override bool ValidTargetUnit(Troop source, Troop target)
     {
         bool result = base.ValidTargetUnit(source, target);
-        return result && target.UnitType is UnitType.Humanoid or UnitType.Creature;
+        return result && target.UnitType.IsBeing;
     }
 
     // UnitSpells.pas:946

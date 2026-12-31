@@ -330,6 +330,12 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         }
     }
 
+    /// <summary>
+    /// The place makes goods for its income. A place without an order does it too. An order that names no action does
+    /// not count here, and it counts in a city (<see cref="City.ProducesMerchandise"/>).
+    /// </summary>
+    private bool ProducesMerchandise => ProductionControl.Status != ProductionControlStatus.Producing || ProductionControl.Queue[0].Order is Trade;
+
     // PrdPlace.pas:375. A place with a magic sphere has no income source, so it pays no gold. The
     // original answers its base income, and only the window reads that (deviations.md section 172).
     public override int GetIncome()
@@ -337,7 +343,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         int income = BaseIncome;
         if (MagicSphere == MagicSphere.None)
         {
-            if (ProductionControl.Status != ProductionControlStatus.Producing || ProductionControl.Queue[0].Order is Trade)
+            if (ProducesMerchandise)
             {
                 income += Round(income * 0.25);
             }
@@ -452,7 +458,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
             {
                 _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.BaseIncomeText));
                 _ = values.Add(BaseIncome.ToString(CultureInfo.InvariantCulture));
-                if (ProductionControl.Status != ProductionControlStatus.Producing || (ProductionControl.Queue[0].Order is Trade && BaseIncome > 0))
+                if (ProducesMerchandise)
                 {
                     _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducingMerchandiseText));
                     _ = values.Add(Round(BaseIncome * 0.25).ToString(CultureInfo.InvariantCulture));
@@ -480,7 +486,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
                 _ = names.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_sphereCountFormat), args: [picks.ToString(CultureInfo.InvariantCulture), LowerCase(magicSphereText)]));
                 int spherePower = hasPower || GateSwitches.EmulateOriginalBugs ? picks * PowerPerSpherePick : 0;
                 _ = values.Add(spherePower.ToString(CultureInfo.InvariantCulture));
-                if (GateSwitches.EmulateOriginalBugs && (ProductionControl.Status != ProductionControlStatus.Producing || ProductionControl.Queue[0].Order is Trade))
+                if (GateSwitches.EmulateOriginalBugs && ProducesMerchandise)
                 {
                     _ = names.Add(AbilityRules.TranslateResourceString(Engine, text: s_extraPowerText));
                     _ = values.Add(Round(picks * PowerPerSpherePick * 0.25).ToString(CultureInfo.InvariantCulture));

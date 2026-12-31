@@ -174,7 +174,7 @@ public partial class ArmyCombatMoveTokenEvent(CustomNode? owner) : MoveArmyToken
         if (isFriendlyTarget)
         {
             DiplomaticRelation diplomaticRelation = Engine.StrategicMap.Players[armyHexSprite.Army.Player].DiplomaticRelations.GetDiplomaticRelation(TargetPlayer);
-            isFriendlyTarget = diplomaticRelation is DiplomaticRelation.Peace or DiplomaticRelation.Alliance;
+            isFriendlyTarget = diplomaticRelation.HasTreaty;
         }
 
         return !isFriendlyTarget && result;

@@ -994,7 +994,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
             }
 
             _ = predictor.Execute();
-            bool isEnough = predictor.Result is CombatResult.Victory or CombatResult.Defeat or CombatResult.NoDefenders && predictor.GetSuperiority() > 50;
+            bool isEnough = predictor.Result.HasWinner && predictor.GetSuperiority() > 50;
 
             // The predictor borrows the scope defenders, so it lets go before the list discards them.
             predictor.Dispose();

@@ -82,7 +82,7 @@ public class ItemExplorationSite : ExplorationSite
     // ItemExpS.pas:152
     public override void ExecuteSearchDone(CombatType combatType, CombatResult combatResult)
     {
-        if (combatResult is CombatResult.Victory or CombatResult.NoDefenders)
+        if (combatResult.IsWonByAttacker)
         {
             // The army that searched the site stands on it.
             ArmyHexSprite armyHexSprite = Owner.FindArmyHexSprite()!;

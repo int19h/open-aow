@@ -553,7 +553,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     // Structur.PAS:2124
     public virtual void FinalizeCombat(Battle combat)
     {
-        if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
+        if (combat.CombatResult.IsWonByAttacker)
         {
             SetPlayer(combat.CombatData.Players.GetPlayers(combat.CombatData.AttackerPlayer).Player);
         }
@@ -565,7 +565,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (!IsRazed)
         {
-            if (combat.CombatResult is CombatResult.Victory or CombatResult.NoDefenders)
+            if (combat.CombatResult.IsWonByAttacker)
             {
                 string editName = EditName();
                 return AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.StructureCapturedFormat), arguments: [editName]);
