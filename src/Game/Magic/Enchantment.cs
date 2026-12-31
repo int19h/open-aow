@@ -25,6 +25,13 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
     public int Upkeep { get; set; } = 1;
     public int DispelResistance { get; set; } = 10;
 
+    // Spells.pas:1813. Each point of resistance removes ten chance points from a base of 50,
+    // and the result stays between 10 and 90. The default resistance above is a different ten.
+    private const int DispelChancePerResistance = 10;
+    private const int DispelChanceBase = 50;
+    private const int DispelChanceMinimum = 10;
+    private const int DispelChanceMaximum = 90;
+
     // Spells.PAS:1726
     public override void PersistFields(IPersister persister)
     {
@@ -122,12 +129,12 @@ public class Enchantment(CustomNode? owner) : EngineObject(owner)
     // Spells.PAS:1753
     public int DispelChance(int mana)
     {
-        int result = mana - (DispelResistance * 10) + 50;
-        if (result < 10)
+        int result = mana - (DispelResistance * DispelChancePerResistance) + DispelChanceBase;
+        if (result < DispelChanceMinimum)
         {
-            result = 10;
+            result = DispelChanceMinimum;
         }
 
-        return result > 90 ? 90 : result;
+        return result > DispelChanceMaximum ? DispelChanceMaximum : result;
     }
 }

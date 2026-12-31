@@ -31,7 +31,7 @@ public sealed class AbilityControl : EngineObject
 
     public List<Ability?> Abilities { get; }
 
-    public List<Ability>[] AbilitiesByType { get; } = new List<Ability>[5];
+    public List<Ability>[] AbilitiesByType { get; } = new List<Ability>[(int)AbilityType.Enchantment + 1];
 
     // Ability.PAS:2044
     public override void Dispose()

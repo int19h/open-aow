@@ -6,6 +6,7 @@ using Aow.Game.Combat.Actions;
 
 using Aow.Game.Magic.Abilities;
 
+using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Rtl.Host;
 
@@ -49,7 +50,7 @@ public class MindDecay : CombatSpell
 
         // A possessed body has no will of its own, so the spell finds nothing to consume (deviations.md section 233).
         bool isPossessed = !GateSwitches.EmulateOriginalBugs && target.GetAbilityEnabled(AbilityId.Possessed);
-        if (!isPossessed && target is CombatUnit targetUnit && targetUnit.Troop.UnitType != UnitType.Machine && targetUnit.Troop.GetRace() != 11 && !targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated) && targetUnit.Troop is not Leader)
+        if (!isPossessed && target is CombatUnit targetUnit && targetUnit.Troop.UnitType != UnitType.Machine && targetUnit.Troop.GetRace() != RaceNumber.Undead && !targetUnit.Troop.GetAbilityEnabled(AbilityId.Animated) && targetUnit.Troop is not Leader)
         {
             int resistance = target.GetResistance();
             action.Succeeded = HitChance.HitRole(CombatInfo.Attack - resistance, engine: Engine);

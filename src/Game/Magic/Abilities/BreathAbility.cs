@@ -98,12 +98,12 @@ public class BreathAbility : RangedAttackAbility
 
             if (count != 0)
             {
-                if (count > 3)
+                if (count > AbilityRules.SplashTargetLimit)
                 {
-                    count = 3;
+                    count = AbilityRules.SplashTargetLimit;
                 }
 
-                return damageValues with { SourceDamage = damageValues.SourceDamage + Round((double)(damageValues.SourceDamage * count) / 3) };
+                return damageValues with { SourceDamage = damageValues.SourceDamage + Round((double)(damageValues.SourceDamage * count) / AbilityRules.SplashTargetLimit) };
             }
         }
 

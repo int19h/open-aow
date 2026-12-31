@@ -15,6 +15,9 @@ namespace Aow.Game.Magic.Abilities;
 // (commanded ability ID)
 public class CommandAbility : TouchAbility
 {
+    // AoWAb.PAS:5400. The attack is multiplied by this factor in the offensive strength.
+    private const int CommandStrengthFactor = 5;
+
     // AoWAb.PAS:5091. AoWEPACK.dpl 0x5576FDF4 holds 0x0201 (Unit | Editor).
     public CommandAbility(CustomNode? owner, EngineObject holder, AbilityId abilityId) : base(owner, holder: holder, abilityId: abilityId) => SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.Editor;
 
@@ -28,9 +31,9 @@ public class CommandAbility : TouchAbility
     {
         AbilityDamageValues values = default;
         int distance = commands.Combat.RoundDistance;
-        if (commands.Source.Moves >= 32)
+        if (commands.Source.Moves >= RoundDistanceBonusMoveMinimum)
         {
-            distance += 2;
+            distance += RoundDistanceMoveBonus;
         }
 
         for (int i = 0, last = commands.TargetSide.Count - 1; i <= last; i++)
@@ -94,7 +97,7 @@ public class CommandAbility : TouchAbility
         if (CanTouchUnit(attacker, target: defender))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
-            return Round((double)(defender.GetHitPoints() * 200) * probability);
+            return Round((double)(defender.GetHitPoints() * AbilityRules.TakenHitValue) * probability);
         }
         else
         {
@@ -114,7 +117,7 @@ public class CommandAbility : TouchAbility
             // { Original leaves DamageTypes unchanged on this path. }
             return damageValues with
             {
-                SourceDamage = Round((double)(hitPoints * 200) * probability),
+                SourceDamage = Round((double)(hitPoints * AbilityRules.TakenHitValue) * probability),
                 SourceCost = defenderHitPoints * 2,
                 TargetDamage = Round(unitStrikeDamageValue * ((double)1 - probability)),
                 TargetCost = defender.GetDamage()
@@ -128,7 +131,7 @@ public class CommandAbility : TouchAbility
 
     // AoWAb.PAS:5205
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(GetTouchAttack(GetLevel(troop)) * (troop.GetAttack() * 5) * 0.1), DamageTypes: DamageTypes.NonSpecific) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(GetTouchAttack(GetLevel(troop)) * (troop.GetAttack() * CommandStrengthFactor) * AbilityRules.OffensiveStrengthScale), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:5237
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
@@ -142,7 +145,7 @@ public class CommandAbility : TouchAbility
             // { Original leaves DamageTypes unchanged on this path. }
             return damageValues with
             {
-                SourceDamage = Round((double)(hitPoints * 200) * probability),
+                SourceDamage = Round((double)(hitPoints * AbilityRules.TakenHitValue) * probability),
                 SourceCost = defenderHitPoints * 2,
                 TargetDamage = Round(strikeDamageValue * ((double)1 - probability)),
                 TargetCost = defender.GetDamage()

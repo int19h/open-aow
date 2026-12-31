@@ -12,6 +12,16 @@ namespace Aow.Game.Magic.Spells;
 // combat statistics (attack, damage, types, repeats, range, radius, targets). damage mode
 public class CombatSpell : Spell
 {
+    // CombatSpells.pas:780. How far a spell reaches past the round, by its range.
+    private const int LongSpellRange = 12;
+    private const int LongSpellDistanceBonus = 4;
+    private const int MediumSpellRange = 8;
+    private const int MediumSpellDistanceBonus = 2;
+    private const int UnlimitedSpellDistanceBonus = 8;
+
+    // CombatSpells.pas:716. At this range or farther a wall does not count.
+    private const int WallIgnoredRange = 8;
+
     public SpellCombatInfo CombatInfo { get; protected init; }
 
     public int DamageMode { get; protected init; }
@@ -81,19 +91,19 @@ public class CombatSpell : Spell
             int distance = commands.Combat.RoundDistance;
             if (CombatInfo.Range == SpellCombatInfo.UnlimitedRange)
             {
-                distance += 8;
+                distance += UnlimitedSpellDistanceBonus;
             }
             else
             {
-                if (CombatInfo.Range >= 12)
+                if (CombatInfo.Range >= LongSpellRange)
                 {
-                    distance += 4;
+                    distance += LongSpellDistanceBonus;
                 }
                 else
                 {
-                    if (CombatInfo.Range >= 8)
+                    if (CombatInfo.Range >= MediumSpellRange)
                     {
-                        distance += 2;
+                        distance += MediumSpellDistanceBonus;
                     }
                 }
             }
@@ -143,19 +153,19 @@ public class CombatSpell : Spell
             int distance = combat.RoundDistance;
             if (CombatInfo.Range == SpellCombatInfo.UnlimitedRange)
             {
-                distance += 8;
+                distance += UnlimitedSpellDistanceBonus;
             }
             else
             {
-                if (CombatInfo.Range >= 12)
+                if (CombatInfo.Range >= LongSpellRange)
                 {
-                    distance += 4;
+                    distance += LongSpellDistanceBonus;
                 }
                 else
                 {
-                    if (CombatInfo.Range >= 8)
+                    if (CombatInfo.Range >= MediumSpellRange)
                     {
-                        distance += 2;
+                        distance += MediumSpellDistanceBonus;
                     }
                 }
             }
@@ -204,7 +214,7 @@ public class CombatSpell : Spell
     // CombatSpells.pas:693
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values)
     {
-        if (wallSituation == WallSituation.None || CombatInfo.Range is SpellCombatInfo.UnlimitedRange or >= 8)
+        if (wallSituation == WallSituation.None || CombatInfo.Range is SpellCombatInfo.UnlimitedRange or >= WallIgnoredRange)
         {
             DamageTypes protection = target.ProtectionTypes;
             DamageTypes immunity = target.ImmunityTypes;
@@ -213,7 +223,7 @@ public class CombatSpell : Spell
             int defense = target.GetDefense();
             if (wallSituation == WallSituation.Target && ((DamageTypes.Magic | DamageTypes.Death | DamageTypes.Holy) & CombatInfo.DamageTypes) == DamageTypes.None)
             {
-                defense += 2;
+                defense += AbilityRules.WallCover;
             }
 
             int hitPoints = target.HitPoints;
@@ -233,19 +243,19 @@ public class CombatSpell : Spell
                 int distance = combat.RoundDistance;
                 if (CombatInfo.Range == SpellCombatInfo.UnlimitedRange)
                 {
-                    distance += 8;
+                    distance += UnlimitedSpellDistanceBonus;
                 }
                 else
                 {
-                    if (CombatInfo.Range >= 12)
+                    if (CombatInfo.Range >= LongSpellRange)
                     {
-                        distance += 4;
+                        distance += LongSpellDistanceBonus;
                     }
                     else
                     {
-                        if (CombatInfo.Range >= 8)
+                        if (CombatInfo.Range >= MediumSpellRange)
                         {
-                            distance += 2;
+                            distance += MediumSpellDistanceBonus;
                         }
                     }
                 }

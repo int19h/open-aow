@@ -34,6 +34,57 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 {
     public new const int ClassId = 131_632;
 
+    // Hero.PAS GetLevelMax. The highest level a hero reaches. LevelMax starts here.
+    internal const int LevelMaximum = 30;
+
+    // Hero.PAS:931. Gold for each level, plus a base.
+    private const int UpkeepPerLevel = 2;
+    private const int UpkeepBase = 5;
+
+    // Hero.PAS:1442. Attack, defense, damage and resistance share this ceiling.
+    private const int CombatStatMaximum = 10;
+
+    // Hero.PAS:1506 and Hero.PAS:1513.
+    private const int HitMaximum = 30;
+    private const int MoveMaximum = 50;
+
+    // Hero.PAS:1518. A leader adds a base of its own on top of this, Hero.PAS:2888.
+    internal const int PowerPerSpellcastingLevel = 5;
+    private const int CastingPointsPerSpellcastingLevel = 10;
+
+    // Hero.PAS:727.
+    private const int ObtainValuePerLevel = 50;
+    private const int ObtainValueBase = 75;
+
+    // Hero.PAS:754. Attack, defense, resistance and hits share the first cost.
+    // The damage cost and the points a level grants are different tens.
+    private const int BasicStatPointCost = 5;
+    private const int DamagePointCost = 10;
+    private const int MoveStatPointCost = 2;
+
+    // Hero.PAS:1009. Dropping a level spends the points that level granted.
+    private const int SkillPointsPerLevel = 10;
+    private const int SkillPointsBase = 15;
+
+    // Hero.PAS:1045. Levels in one band share a row of the experience table.
+    private const int ExperienceBandLevels = 5;
+
+    // Hero.PAS:1246. A ready spellcasting upgrade outweighs every other choice.
+    private const int SpellCastingReadyWeight = 9_999;
+    private const int SpellCastingSavingWeight = 100;
+
+    // Hero.PAS:1283. Extra daily experience for the harder computer players.
+    private const int Cpu2DailyExperienceBonus = 1;
+    private const int Cpu3DailyExperienceBonus = 2;
+    private const int Cpu4DailyExperienceBonus = 3;
+    private const int Cpu5DailyExperienceBonus = 4;
+
+    // Hero.PAS:807. The join roll spreads heroes by this many seeds.
+    private const int JoinSeedUnitStride = 16;
+
+    // Hero.PAS:776. A resurrected hero waits this many days before rejoining the player who lost them.
+    private const int ResurrectedRejoinDelayDays = 2;
+
     public int FaceIndex { get; set; }
 
     // SetHeroResourceIndex or the load sets it before the hero is read. A reader that runs for a
@@ -290,7 +341,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:930
-    public override int GetUpkeep() => CountDomain.FitByte(checked((GetLevel() * 2) + 5));
+    public override int GetUpkeep() => CountDomain.FitByte(checked((GetLevel() * UpkeepPerLevel) + UpkeepBase));
 
     // Hero.PAS:680
     public override int UnitLevel => Level;
@@ -320,7 +371,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             result = 1;
         }
 
-        return result > 10 ? 10 : result;
+        return result > CombatStatMaximum ? CombatStatMaximum : result;
     }
 
     // Hero.PAS:1448
@@ -336,7 +387,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             result = 1;
         }
 
-        return result > 10 ? 10 : result;
+        return result > CombatStatMaximum ? CombatStatMaximum : result;
     }
 
     // Hero.PAS:1467
@@ -349,7 +400,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             result = 1;
         }
 
-        return result > 10 ? 10 : result;
+        return result > CombatStatMaximum ? CombatStatMaximum : result;
     }
 
     // Hero.PAS:1486
@@ -365,7 +416,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             result = 1;
         }
 
-        return result > 10 ? 10 : result;
+        return result > CombatStatMaximum ? CombatStatMaximum : result;
     }
 
     // Hero.PAS:1502
@@ -379,7 +430,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 result = 1;
             }
 
-            return result > 30 ? 30 : result;
+            return result > HitMaximum ? HitMaximum : result;
         }
     }
 
@@ -394,7 +445,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 result = 1;
             }
 
-            return result > 50 ? 50 : result;
+            return result > MoveMaximum ? MoveMaximum : result;
         }
     }
 
@@ -519,7 +570,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:1522
-    public override int GetCastingPointsMax() => GetAbilityEnabled(AbilityId.SpellCasting) ? (GetAbilityLevel(AbilityId.SpellCasting) * 10).TruncateToSByte() : 0;
+    public override int GetCastingPointsMax() => GetAbilityEnabled(AbilityId.SpellCasting) ? (GetAbilityLevel(AbilityId.SpellCasting) * CastingPointsPerSpellcastingLevel).TruncateToSByte() : 0;
 
     // Hero.PAS:1531
     public override void SetCastingPoints(int value)
@@ -534,7 +585,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:1516
-    public override int GetPowerGeneration() => GetAbilityEnabled(AbilityId.SpellCasting) ? GetAbilityLevel(AbilityId.SpellCasting) * 5 : 0;
+    public override int GetPowerGeneration() => GetAbilityEnabled(AbilityId.SpellCasting) ? GetAbilityLevel(AbilityId.SpellCasting) * PowerPerSpellcastingLevel : 0;
 
     // Hero.PAS:738
     public override void NewDay()
@@ -689,7 +740,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     }
 
     // Hero.PAS:726
-    public override int GetObtainValue() => (GetLevel() * 50) + 75;
+    public override int GetObtainValue() => (GetLevel() * ObtainValuePerLevel) + ObtainValueBase;
 
     // Hero.PAS:914
     public override bool CanActivate()
@@ -820,7 +871,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                     if (!test)
                     {
                         Player players = strategicMap.Players[player];
-                        test = _deathDay + 2 < players.Day;
+                        test = _deathDay + ResurrectedRejoinDelayDays < players.Day;
                     }
 
                     condition = test;
@@ -855,7 +906,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                     int chance = playerLocal.GetHeroJoinChance(GetLevel());
                     int seed = Engine.Random.Seed;
                     StrategicMap strategicMap = Engine.StrategicMap;
-                    Engine.Random.Seed = (strategicMap.InitialRandomSeed + strategicMap.Day + (UnitId * 16)) & 0b1111_1111_1000;
+                    Engine.Random.Seed = (strategicMap.InitialRandomSeed + strategicMap.Day + (UnitId * JoinSeedUnitStride)) & 0b1111_1111_1000;
                     result = Engine.Random.Next(100) < chance;
                     Engine.Random.Seed = seed;
                 }
@@ -1032,7 +1083,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     // Hero.PAS:751
     public int UsedSkillPoints()
     {
-        int result = (UnitAttack * 5) + (UnitDefense * 5) + (UnitDamage * 10) + (UnitResistance * 5) + (UnitHits * 5) + (UnitMoves * 2);
+        int result = (UnitAttack * BasicStatPointCost) + (UnitDefense * BasicStatPointCost) + (UnitDamage * DamagePointCost) + (UnitResistance * BasicStatPointCost) + (UnitHits * BasicStatPointCost) + (UnitMoves * MoveStatPointCost);
         foreach (Ability ability in OwnAbilities)
         {
             result += ability.GetSkillPoints(this);
@@ -1103,24 +1154,24 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         if (strategicMap is not null && !strategicMap.Status.Contains(HexSpriteMapStatuses.Editting))
         {
             int usedSkillPoints = UsedSkillPoints();
-            return (Level * 10) + 15 - usedSkillPoints - _usedSkillPoints;
+            return (Level * SkillPointsPerLevel) + SkillPointsBase - usedSkillPoints - _usedSkillPoints;
         }
         else
         {
             int usedSkillPoints = UsedSkillPoints();
-            return (Level * 10) + 15 - usedSkillPoints;
+            return (Level * SkillPointsPerLevel) + SkillPointsBase - usedSkillPoints;
         }
     }
 
     // Hero.PAS:1013
-    public int SkillPointsMax => (Level * 10) + 15 - _usedSkillPoints;
+    public int SkillPointsMax => (Level * SkillPointsPerLevel) + SkillPointsBase - _usedSkillPoints;
 
     // Hero.PAS:1016
     public int LevelMax
     {
         get
         {
-            int result = 30;
+            int result = LevelMaximum;
             StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
             if (strategicMap is not null && strategicMap.CampaignSettings?.HeroLevelMax is { } maximum and > 0)
             {
@@ -1140,8 +1191,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         int total = 0;
         for (int priorLevel = 1; priorLevel <= level - 1; priorLevel++)
         {
-            int quotient = priorLevel / 5;
-            if (quotient <= 5)
+            int quotient = priorLevel / ExperienceBandLevels;
+            if (quotient < s_heroExperienceTable.Length)
             {
                 total += s_heroExperienceTable[quotient].Experience;
             }
@@ -1158,7 +1209,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         int maximum = LevelMax;
         do
         {
-            total += s_heroExperienceTable[level / 5].Experience;
+            total += s_heroExperienceTable[level / ExperienceBandLevels].Experience;
             if (experience < total)
             {
                 break;
@@ -1191,10 +1242,10 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         if (level > value)
         {
             int points = GetSkillPoints();
-            while (points >= 10 && level != value)
+            while (points >= SkillPointsPerLevel && level != value)
             {
                 level -= 1;
-                points -= 10;
+                points -= SkillPointsPerLevel;
             }
 
             value = level;
@@ -1215,18 +1266,18 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Attack > 10)
+        if (value + HeroResource.Attack > CombatStatMaximum)
         {
-            value = (10 - HeroResource.Attack).TruncateToSByte();
+            value = (CombatStatMaximum - HeroResource.Attack).TruncateToSByte();
         }
 
         if (value > UnitAttack)
         {
             int points = GetSkillPoints();
-            while (points >= 5 && value != UnitAttack)
+            while (points >= BasicStatPointCost && value != UnitAttack)
             {
                 UnitAttack = (UnitAttack + 1).TruncateToSByte();
-                points -= 5;
+                points -= BasicStatPointCost;
             }
         }
         else
@@ -1243,18 +1294,18 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Defense > 10)
+        if (value + HeroResource.Defense > CombatStatMaximum)
         {
-            value = (10 - HeroResource.Defense).TruncateToSByte();
+            value = (CombatStatMaximum - HeroResource.Defense).TruncateToSByte();
         }
 
         if (value > UnitDefense)
         {
             int points = GetSkillPoints();
-            while (points >= 5 && value != UnitDefense)
+            while (points >= BasicStatPointCost && value != UnitDefense)
             {
                 UnitDefense = (UnitDefense + 1).TruncateToSByte();
-                points -= 5;
+                points -= BasicStatPointCost;
             }
         }
         else
@@ -1271,18 +1322,18 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Damage > 10)
+        if (value + HeroResource.Damage > CombatStatMaximum)
         {
-            value = (10 - HeroResource.Damage).TruncateToSByte();
+            value = (CombatStatMaximum - HeroResource.Damage).TruncateToSByte();
         }
 
         if (value > UnitDamage)
         {
             int points = GetSkillPoints();
-            while (points >= 10 && value != UnitDamage)
+            while (points >= DamagePointCost && value != UnitDamage)
             {
                 UnitDamage = (UnitDamage + 1).TruncateToSByte();
-                points -= 10;
+                points -= DamagePointCost;
             }
         }
         else
@@ -1299,18 +1350,18 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Hits > 30)
+        if (value + HeroResource.Hits > HitMaximum)
         {
-            value = (30 - HeroResource.Hits).TruncateToSByte();
+            value = (HitMaximum - HeroResource.Hits).TruncateToSByte();
         }
 
         if (value > UnitHits)
         {
             int points = GetSkillPoints();
-            while (points >= 5 && value != UnitHits)
+            while (points >= BasicStatPointCost && value != UnitHits)
             {
                 UnitHits = (UnitHits + 1).TruncateToSByte();
-                points -= 5;
+                points -= BasicStatPointCost;
             }
         }
         else
@@ -1327,18 +1378,18 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Moves > 50)
+        if (value + HeroResource.Moves > MoveMaximum)
         {
-            value = (50 - HeroResource.Moves).TruncateToSByte();
+            value = (MoveMaximum - HeroResource.Moves).TruncateToSByte();
         }
 
         if (value > UnitMoves)
         {
             int points = GetSkillPoints();
-            while (points >= 2 && value != UnitMoves)
+            while (points >= MoveStatPointCost && value != UnitMoves)
             {
                 UnitMoves = (UnitMoves + 1).TruncateToSByte();
-                points -= 2;
+                points -= MoveStatPointCost;
             }
         }
         else
@@ -1355,18 +1406,18 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Resistance > 10)
+        if (value + HeroResource.Resistance > CombatStatMaximum)
         {
-            value = (10 - HeroResource.Resistance).TruncateToSByte();
+            value = (CombatStatMaximum - HeroResource.Resistance).TruncateToSByte();
         }
 
         if (value > UnitResistance)
         {
             int points = GetSkillPoints();
-            while (points >= 5 && value != UnitResistance)
+            while (points >= BasicStatPointCost && value != UnitResistance)
             {
                 UnitResistance = (UnitResistance + 1).TruncateToSByte();
-                points -= 5;
+                points -= BasicStatPointCost;
             }
         }
         else
@@ -1415,27 +1466,27 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         {
             choices.Clear();
             int points = GetSkillPoints();
-            if (points >= 5 && UnitAttack + HeroResource.Attack < 10)
+            if (points >= BasicStatPointCost && UnitAttack + HeroResource.Attack < CombatStatMaximum)
             {
                 choices.Add(new UpgradeOption(HeroUpgradeKind.Attack, Weight: 10));
             }
 
-            if (points >= 5 && UnitDefense + HeroResource.Defense < 10)
+            if (points >= BasicStatPointCost && UnitDefense + HeroResource.Defense < CombatStatMaximum)
             {
                 choices.Add(new UpgradeOption(HeroUpgradeKind.Defense, Weight: 25));
             }
 
-            if (points >= 5 && UnitResistance + HeroResource.Resistance < 10)
+            if (points >= BasicStatPointCost && UnitResistance + HeroResource.Resistance < CombatStatMaximum)
             {
                 choices.Add(new UpgradeOption(HeroUpgradeKind.Resistance, Weight: 10));
             }
 
-            if (points >= 10 && UnitDamage + HeroResource.Damage < 10)
+            if (points >= DamagePointCost && UnitDamage + HeroResource.Damage < CombatStatMaximum)
             {
                 choices.Add(new UpgradeOption(HeroUpgradeKind.Damage, Weight: 10));
             }
 
-            if (points >= 5 && UnitHits + HeroResource.Hits < 30)
+            if (points >= BasicStatPointCost && UnitHits + HeroResource.Hits < HitMaximum)
             {
                 choices.Add(new UpgradeOption(HeroUpgradeKind.Hits, Weight: 10));
             }
@@ -1453,7 +1504,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
             if (gamePack.AbilityControl[AbilityId.SpellCasting].CanExpand(this))
             {
-                int spellWeight = points >= gamePack.AbilityControl[AbilityId.SpellCasting].ExpandCost(this) ? 9_999 : 100;
+                int spellWeight = points >= gamePack.AbilityControl[AbilityId.SpellCasting].ExpandCost(this) ? SpellCastingReadyWeight : SpellCastingSavingWeight;
                 choices.Add(new UpgradeOption(HeroUpgradeKind.SpellCasting, Weight: spellWeight));
             }
 
@@ -1523,29 +1574,29 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             {
                 if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu2)
                 {
-                    SetExperience(GetExperience() + s_heroExperienceTable[level / 5].DailyExperience + 1);
+                    SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience + Cpu2DailyExperienceBonus);
                 }
                 else
                 {
                     if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu3)
                     {
-                        SetExperience(GetExperience() + s_heroExperienceTable[level / 5].DailyExperience + 2);
+                        SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience + Cpu3DailyExperienceBonus);
                     }
                     else
                     {
                         if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu4)
                         {
-                            SetExperience(GetExperience() + s_heroExperienceTable[level / 5].DailyExperience + 3);
+                            SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience + Cpu4DailyExperienceBonus);
                         }
                         else
                         {
                             if (PlayerIdExtensions.ToOriginal(Player) > 0 && Engine.StrategicMap.Players[Player].PlayerType == PlayerType.Cpu5)
                             {
-                                SetExperience(GetExperience() + s_heroExperienceTable[level / 5].DailyExperience + 4);
+                                SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience + Cpu5DailyExperienceBonus);
                             }
                             else
                             {
-                                SetExperience(GetExperience() + s_heroExperienceTable[level / 5].DailyExperience);
+                                SetExperience(GetExperience() + s_heroExperienceTable[level / ExperienceBandLevels].DailyExperience);
                             }
                         }
                     }
@@ -1903,7 +1954,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
                 case HeroItemPosition.InventorySlot6:
                 case HeroItemPosition.InventorySlot7:
                 case HeroItemPosition.InventorySlot8:
-                    item.SetArrayOwner(Inventory, index: (int)position - 6);
+                    item.SetArrayOwner(Inventory, index: (int)position - (int)HeroItemPosition.InventorySlot1);
                     Changed();
                     break;
                 case HeroItemPosition.None:

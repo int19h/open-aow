@@ -7,6 +7,9 @@ namespace Aow.Game.Magic.Abilities.Passive;
 // inherited name, ability ID, selection types, ability type, duration mode
 public class BurningAbility : DurationAbility
 {
+    // PassiveAb.pas:802. The attack of the burn, before resistance.
+    private const int BurningAttack = 4;
+
     // PassiveAb.pas:756
     public BurningAbility(CustomNode? owner, EngineObject holder) : base(owner, holder: holder, abilityId: AbilityId.Burning)
     {
@@ -34,7 +37,7 @@ public class BurningAbility : DurationAbility
 
                 if (combatObject.AbilityOwner is Troop troop)
                 {
-                    if (HitChance.HitRole(4 - troop.GetResistance(), engine: Engine))
+                    if (HitChance.HitRole(BurningAttack - troop.GetResistance(), engine: Engine))
                     {
                         _ = combatObject.ExecuteDamage(1);
                     }

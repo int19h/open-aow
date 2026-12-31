@@ -12,6 +12,9 @@ namespace Aow.Game.Magic.Abilities;
 
 public class PossessAbility : TouchAbility
 {
+    // AoWAb.PAS:2872. The attack is multiplied by this factor in the offensive strength. The touch attack is a different number.
+    private const int PossessStrengthFactor = 25;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
     public override bool ScaleCombatDamage => false;
     public override TouchMoveKind TouchMoveKind => TouchMoveKind.Possession;
@@ -53,7 +56,7 @@ public class PossessAbility : TouchAbility
         if (CanTouchUnit(attacker, target: defender) && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             float probability = TouchRoleProbability(attacker, target: defender);
-            return Round((double)((double)defender.GetHitPoints() * probability) * 200);
+            return Round((double)((double)defender.GetHitPoints() * probability) * AbilityRules.TakenHitValue);
         }
         else
         {
@@ -72,7 +75,7 @@ public class PossessAbility : TouchAbility
             // { Original leaves both cost fields untouched on success. }
             return damageValues with
             {
-                SourceDamage = Round((double)((double)hitPoints * probability) * 200),
+                SourceDamage = Round((double)((double)hitPoints * probability) * AbilityRules.TakenHitValue),
                 TargetDamage = attacker.GetAbilityEnabled(AbilityId.Possess) ? 0 : Round((double)((double)attacker.GetHitPoints() * probability) * 100),
                 DamageTypes = DamageTypes.None
             };
@@ -85,7 +88,7 @@ public class PossessAbility : TouchAbility
 
     // AoWAb.PAS:2664
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * 25 * 0.1), DamageTypes: DamageTypes.NonSpecific) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * PossessStrengthFactor * AbilityRules.OffensiveStrengthScale), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:2711
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)
@@ -95,7 +98,7 @@ public class PossessAbility : TouchAbility
             float probability = CombatTouchRoleProbability(attackerUnit, target: defender);
             int hitPoints = defender.HitPoints;
             return new AbilityDamageValues(
-                SourceDamage: Round((double)((double)hitPoints * probability) * 200),
+                SourceDamage: Round((double)((double)hitPoints * probability) * AbilityRules.TakenHitValue),
                 SourceCost: hitPoints * 2,
                 TargetDamage: attacker.GetAbilityEnabled(AbilityId.Possess) ? 0 : Round((double)((double)attacker.HitPoints * probability) * 100),
                 TargetCost: defender.GetDamage(),
