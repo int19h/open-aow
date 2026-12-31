@@ -101,18 +101,22 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     /// <summary>The UnitWindow cell of the frame that pulses on a slot.</summary>
     private const int SlotHighlightPicture = 24;
 
-    /// <summary>The ground panel shows this many items.</summary>
+    /// <summary>The ground shows this many items on a full image.</summary>
     private const int GroundSlotCount = 5;
 
-    /// <summary>The tabs in the order in which ShowUnit adds them. Only a hero that the player leads has the items.</summary>
+    /// <summary>
+    /// The tabs in the order in which <see cref="ListTabs"/> adds them. Only a hero that the player leads has the
+    /// items, and only a small image shows the details apart from the information.
+    /// </summary>
     internal enum UnitTab
     {
         Abilities,
         Information,
+        Details,
         Items,
     }
 
-    internal void SelectTab(UnitTab tab) => UnitTabs.Selected = (int)tab;
+    internal void SelectTab(UnitTab tab) => UnitTabs.Selected = _tabs.IndexOf(tab);
 
     private ItemType _itemType;
     private int _highlightStep;
@@ -120,76 +124,30 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     private int _blinkDelay;
     private LibraryImage? _cursorImage;
     private int _groundOffset;
-    private int _groundCount;
     private UnitShowInfo _showInfo;
 
     // AoWUnitWindow.pas:985
     public void UpdateGround(int offset)
     {
-        Ground1CheckBox.Tag = -1;
-        Ground2CheckBox.Tag = -1;
-        Ground3CheckBox.Tag = -1;
-        Ground4CheckBox.Tag = -1;
-        Ground5CheckBox.Tag = -1;
-        Ground1CheckBox.Checked = false;
-        Ground2CheckBox.Checked = false;
-        Ground3CheckBox.Checked = false;
-        Ground4CheckBox.Checked = false;
-        Ground5CheckBox.Checked = false;
-        Troop? unit = UI.General.SelectedUnit;
-        if (unit is not null)
+        foreach (CheckBox slot in _groundSlots)
         {
-            if (unit is Hero hero)
+            slot.Tag = -1;
+            slot.Checked = false;
+        }
+
+        if (UI.General.SelectedUnit is Hero hero && hero.GetItemsOnGround() is { } items)
+        {
+            // The last page keeps a free slot, where the player can put an item down.
+            int itemCount = items.Count;
+            int hiddenCount = itemCount + 1 - ShownGroundSlotCount;
+            int lastOffset = Math.Max(0, val2: (hiddenCount + GroundStep - 1) / GroundStep * GroundStep);
+            _groundOffset = Math.Clamp(offset / GroundStep * GroundStep, min: 0, max: lastOffset);
+            GroundPreviousButton.Visible = _groundOffset > 0;
+            GroundNextButton.Visible = _groundOffset < lastOffset;
+            for (int i = 0; i < ShownGroundSlotCount && _groundOffset + i < itemCount; i++)
             {
-                if (hero.GetItemsOnGround() is not null)
-                {
-                    // The hero stands on the ground that the test above read, and each index is below its count.
-                    _groundCount = hero.GetItemsOnGround()!.Count;
-                    _groundOffset = offset;
-                    // { Original last-page clamp leaves only four items visible. }
-                    if (_groundCount < offset + GroundSlotCount)
-                    {
-                        _groundOffset = _groundCount - (GroundSlotCount - 1);
-                    }
-
-                    if (_groundOffset < 0)
-                    {
-                        _groundOffset = 0;
-                    }
-
-                    GroundPreviousButton.Visible = _groundOffset > 0;
-                    GroundNextButton.Visible = _groundOffset + GroundSlotCount <= _groundCount;
-                    int count = hero.GetItemsOnGround()!.Count;
-                    if (_groundOffset < count)
-                    {
-                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset)!;
-                        Ground1CheckBox.Tag = item.ItemId;
-                    }
-
-                    if (_groundOffset + 1 < count)
-                    {
-                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset + 1)!;
-                        Ground2CheckBox.Tag = item.ItemId;
-                    }
-
-                    if (_groundOffset + 2 < count)
-                    {
-                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset + 2)!;
-                        Ground3CheckBox.Tag = item.ItemId;
-                    }
-
-                    if (_groundOffset + 3 < count)
-                    {
-                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset + 3)!;
-                        Ground4CheckBox.Tag = item.ItemId;
-                    }
-
-                    if (_groundOffset + 4 < count)
-                    {
-                        Item item = hero.GetItemsOnGround()!.ItemOrNull(_groundOffset + 4)!;
-                        Ground5CheckBox.Tag = item.ItemId;
-                    }
-                }
+                // The index is below the count.
+                _groundSlots[i].Tag = items.ItemOrNull(_groundOffset + i)!.ItemId;
             }
         }
     }
@@ -484,7 +442,14 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitWindow.pas:688
-    public void UnitTabChange() => UI.General.PlayButtonSound(ButtonSound.Click);
+    public void UnitTabChange()
+    {
+        // A tab that only gets another number with the layout makes no sound.
+        if (!_isFollowingLayout)
+        {
+            UI.General.PlayButtonSound(ButtonSound.Click);
+        }
+    }
 
     // AoWUnitWindow.pas:693
     public void UnitWinMouseDown(MouseButton button, ShiftStates shift, int x, int y)
@@ -496,10 +461,10 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWUnitWindow.pas:714
-    public void GroundRClick() => UpdateGround(_groundOffset + 1);
+    public void GroundRClick() => UpdateGround(_groundOffset + GroundStep);
 
     // AoWUnitWindow.pas:719
-    public void GroundLClick() => UpdateGround(_groundOffset - 1);
+    public void GroundLClick() => UpdateGround(_groundOffset - GroundStep);
 
     // AoWUnitWindow.pas:724
     public void CloseClick()
@@ -753,6 +718,9 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     private static readonly string s_noLeaderText = "Hero has no Leader";
     private static readonly string s_leaderSpheresText = "Leaders magic spheres";
     private static readonly string s_itemsText = "Items";
+    // The original has no such tabs, so no language has these two texts.
+    private const string DescriptionTabText = "Description";
+    private const string SpheresTabText = "Spheres";
     private static readonly string s_levelText = "Level";
     private static readonly string s_experienceText = "Exp";
     private static readonly string s_disbandUnitText = "Disband this unit?";

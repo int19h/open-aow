@@ -3658,3 +3658,24 @@ From 480 rows on nothing changes, so there is no emulation switch.
 | product tests | `SmallBattleWindowTests` watches battles of two, five and seven parties, with and without walls. `SmallRelationWindowTests` opens the relations of two, seven and twelve leaders and goes through an offer. Both press the buttons at four sizes and compare the full layout before and after |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
+
+## 351. The windows of the places and of a unit on an image lower than 480 rows (issue 778)
+
+**Original.** The screens of a city and of the other production places have 432 rows, and the unit window has 417. The unit window has the tabs Abilities, Info and Items. Info shows the type, the alignment and the race relation above the description of a unit or the spheres of a hero. Items shows the body between two columns of the backpack above one row of five items on the ground.
+
+**Port.** The windows use the small layout of section 347. From 480 rows on nothing changes, so there is no emulation switch.
+
+| window | on an image lower than 480 rows |
+|---|---|
+| City (`CityScreen`), shipyard, builders guild and node (`ProductionScreen`) | the picture of the place loses the rows that the image does not have, and the panels below it move up. The two pillars are hidden. The picture shows a part 66 rows lower than its new middle, so the town and its wall stay in it. The scroll position of the game stays the same on every image, and only the drawing adds these rows |
+| Unit (`UnitWindow`) | the window is 680 columns wide, or as wide as the image, and as high as the image. The player cannot drag it |
+| Unit, tabs | a fourth tab before Items shows the description of a unit ("Description") or the spheres of a hero ("Spheres"). Info keeps the three facts side by side. The open tab stays open when the unit or the image changes. A tab that the new case does not have gives way to Info (the fourth tab) or to Abilities (Items) |
+| Unit, items | the backpack is a block of three columns at the left of the body, and the ground a block of nine slots at the right. The items on the ground fill the columns from top to bottom. One press of an arrow moves the block by one column of three items, and the last page keeps a free slot. The slots 6 to 9 (`Gnd6` to `Gnd9`) exist only in the port |
+
+The two new texts are English in every language until issue 536 decides where the port keeps translations of its own texts. A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallPlaceScreenTests` checks every page of a city and of each kind of place at four sizes, and the scroll position. `SmallUnitWindowTests` checks every tab for a unit, a hero and a leader at four sizes, the open tab, the moves of an item between body, backpack and ground, and an item in the hand while the image changes |
+| oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
+| persistence | unaffected |
