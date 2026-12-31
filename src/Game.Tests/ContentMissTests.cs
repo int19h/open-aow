@@ -1,7 +1,11 @@
 using System.Collections.Concurrent;
 using Aow.Game.Audio;
+using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
+using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
+using Aow.Graphics;
+using Aow.Rtl.Localize;
 using Microsoft.Extensions.Logging;
 
 namespace Aow.Game.Tests;
@@ -491,6 +495,340 @@ public sealed class ContentMissTests
         _ = font.GetTextWidth("·");
         string line = Assert.Single(Warnings(logs));
         Assert.Equal("glyph-miss-dot.ilb has no glyph for U+00B7 (code 183) in \"·\".", line);
+    }
+
+    [Fact]
+    public void AMissingTypographicByteMatchesItsPlainForm()
+    {
+        using EmulatedOriginalBugs emulation = new(isOn: false);
+        using CollectingLoggerFactory logs = new();
+        using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
+        ImageLibraryFont font = PlainFont("glyph-plain-form.ilb");
+        (string Fancy, string Plain)[] pairs =
+        [
+            ("Oracle\u2019s Eye", "Oracle's Eye"),
+            ("\u2018", "'"),
+            ("\u2019", "'"),
+            ("\u201C", "\""),
+            ("\u201D", "\""),
+            ("\u2013", "-"),
+            ("\u2014", "-"),
+            ("\u2026", "..."),
+            ("Spiel speichern unter\u2026", "Spiel speichern unter..."),
+        ];
+        foreach ((string fancy, string plain) in pairs)
+        {
+            string stored = fancy;
+            AssertSameDraw(font, fancy, plain);
+            Assert.Same(stored, fancy);
+        }
+
+        font.CharacterDistance = -2;
+        AssertSameDraw(font, fancy: "Oracle\u2019s Eye", plain: "Oracle's Eye");
+        AssertSameDraw(font, fancy: "\u2026", plain: "...");
+        AssertSameDraw(font, fancy: "Spiel speichern unter\u2026", plain: "Spiel speichern unter...");
+        Assert.Empty(Warnings(logs));
+    }
+
+    [Fact]
+    public void AMissingTypographicByteKeepsTheGapWhileOriginalBugsAreEmulated()
+    {
+        using EmulatedOriginalBugs emulation = new(isOn: true);
+        using CollectingLoggerFactory logs = new();
+        using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
+        ImageLibraryFont font = PlainFont("glyph-emulated-gap.ilb");
+        (string Fancy, string Plain, int Code)[] singles =
+        [
+            ("\u2018", "'", 145),
+            ("\u2019", "'", 146),
+            ("\u201C", "\"", 147),
+            ("\u201D", "\"", 148),
+            ("\u2013", "-", 150),
+            ("\u2014", "-", 151),
+            ("\u2026", "...", 133),
+        ];
+        foreach ((string fancy, string plain, int code) in singles)
+        {
+            Assert.Equal(5 + font.CharacterDistance, font.GetTextWidth(fancy));
+            Assert.NotEqual(font.GetTextWidth(plain), font.GetTextWidth(fancy));
+            byte[] pixels = Pixels(64, 16, lockedSurface => font.ShowText(4, 4, text: fancy, lockedSurface));
+            Assert.All(pixels, value => Assert.Equal(0, value));
+            string line = Assert.Single(Warnings(logs), candidate => candidate.Contains(value: $"code {code}", comparisonType: StringComparison.Ordinal));
+            Assert.Contains($"code {code}", line, comparisonType: StringComparison.Ordinal);
+        }
+
+        const string eye = "Oracle\u2019s Eye";
+        Assert.Equal(font.GetTextWidth("Oracle") + 5 + font.CharacterDistance + font.GetTextWidth("s Eye"), font.GetTextWidth(eye));
+        Assert.NotEqual(font.GetTextWidth("Oracle's Eye"), font.GetTextWidth(eye));
+        const string title = "Spiel speichern unter\u2026";
+        const string periods = "Spiel speichern unter...";
+        Assert.Equal(font.GetTextWidth("Spiel speichern unter") + 5 + font.CharacterDistance, font.GetTextWidth(title));
+        Assert.NotEqual(font.GetTextWidth(periods), font.GetTextWidth(title));
+        byte[] titlePixels = Pixels(320, 24, lockedSurface => font.ShowText(4, 4, text: title, lockedSurface));
+        byte[] periodPixels = Pixels(320, 24, lockedSurface => font.ShowText(4, 4, text: periods, lockedSurface));
+        Assert.NotEqual(periodPixels, titlePixels);
+        Assert.Equal(7, Warnings(logs).Length);
+    }
+
+    [Fact]
+    public void APlainFormAllocatesNothing()
+    {
+        ImageLibraryFont font = PlainFont("glyph-plain-alloc.ilb");
+        const string text = "Oracle\u2019s Eye\u2026";
+        for (int i = 0; i < 10_000; i++)
+        {
+            _ = font.GetTextWidth(text);
+        }
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1_000_000; i++)
+        {
+            _ = font.GetTextWidth(text);
+        }
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Dib16Surface surface = new(320, 24, pixelFormatId: PixelFormat.Rgb555);
+        LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
+        try
+        {
+            for (int i = 0; i < 10_000; i++)
+            {
+                font.ShowText(4, 4, text, lockedSurface);
+            }
+
+            before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1_000_000; i++)
+            {
+                font.ShowText(4, 4, text, lockedSurface);
+            }
+
+            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+        finally
+        {
+            _ = surface.Unlock();
+        }
+    }
+
+    [Fact]
+    public void AHeldGlyph146IsItsOwnAndAStrangerKeepsTheGap()
+    {
+        using CollectingLoggerFactory ownLogs = new();
+        using IDisposable ownScope = RtlHost.IsolateLoggerFactory(ownLogs);
+        ImageLibraryFont own = PlainFont("glyph-own-146.ilb");
+        own.SetImage(146, image: new InkGlyph(own, ink: 900) { Width = 11, Height = 9 });
+        Assert.Equal(11 + own.CharacterDistance, own.GetTextWidth("\u2019"));
+        Assert.NotEqual(own.GetTextWidth("'"), own.GetTextWidth("\u2019"));
+        byte[] ownPixels = Pixels(64, 16, lockedSurface => own.ShowText(4, 4, text: "\u2019", lockedSurface));
+        byte[] apostrophePixels = Pixels(64, 16, lockedSurface => own.ShowText(4, 4, text: "'", lockedSurface));
+        Assert.NotEqual(apostrophePixels, ownPixels);
+        Assert.Empty(Warnings(ownLogs));
+
+        using CollectingLoggerFactory gapLogs = new();
+        using IDisposable gapScope = RtlHost.IsolateLoggerFactory(gapLogs);
+        ImageLibraryFont gap = PlainFont("glyph-stranger.ilb");
+        gap.SetImage(index: 'Z', image: null);
+        Assert.Equal(5 + gap.CharacterDistance, gap.GetTextWidth("Z"));
+        byte[] blank = Pixels(64, 16, lockedSurface => gap.ShowText(4, 4, text: "Z", lockedSurface));
+        Assert.All(blank, value => Assert.Equal(0, value));
+        _ = gap.GetTextWidth("Z");
+        string gapLine = Assert.Single(Warnings(gapLogs));
+        Assert.Contains("U+005A 'Z' (code 90)", gapLine, comparisonType: StringComparison.Ordinal);
+
+        using CollectingLoggerFactory ellipsisLogs = new();
+        using IDisposable ellipsisScope = RtlHost.IsolateLoggerFactory(ellipsisLogs);
+        ImageLibraryFont ellipsis = PlainFont("glyph-ellipsis-gap.ilb");
+        ellipsis.SetImage(46, image: null);
+        Assert.Equal(5 + ellipsis.CharacterDistance, ellipsis.GetTextWidth("\u2026"));
+        Assert.NotEqual(3 * (5 + ellipsis.CharacterDistance), ellipsis.GetTextWidth("\u2026"));
+        byte[] ellipsisPixels = Pixels(64, 16, lockedSurface => ellipsis.ShowText(4, 4, text: "\u2026", lockedSurface));
+        Assert.All(ellipsisPixels, value => Assert.Equal(0, value));
+        _ = ellipsis.GetTextWidth("\u2026");
+        string ellipsisLine = Assert.Single(Warnings(ellipsisLogs));
+        Assert.Contains("U+2026 (code 133)", ellipsisLine, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("code 46", ellipsisLine, comparisonType: StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheTitlePagesDrawTheirPicturesWithoutAGlyphWarning()
+    {
+        using CollectingLoggerFactory logs = new();
+        using IDisposable scope = RtlHost.IsolateLoggerFactory(logs);
+        GameEngine engine = EngineFixture.Engine;
+        string developed = engine.TranslateResourceString("Co-developed by:");
+        ImageLibraryFont font = PlainFont("glyph-title.ilb");
+        font.CharacterDistance = 0;
+        StampText(font, text: developed);
+        StampText(font, text: "Copyright (C) 1999,2000 Triumph Studios");
+        ImageLibrary images = new(null);
+        InkGlyph left = new(images, ink: 0x7C00) { Width = 4, Height = 4 };
+        InkGlyph right = new(images, ink: 0x03E0) { Width = 4, Height = 4 };
+        InkGlyph credits = new(images, ink: 0x001F) { Width = 4, Height = 4 };
+        InkGlyph creditsRight = new(images, ink: 0x7FFF) { Width = 4, Height = 4 };
+        images.SetImage(4, image: left);
+        images.SetImage(5, image: right);
+        images.SetImage(6, image: credits);
+        images.SetImage(2, image: creditsRight);
+        UIContext ui = new(engine);
+        TitleScene title = ui.Add(new TitleScene(ui));
+        MemberNames.Field(typeof(TitleScene), name: nameof(TitleScene.TitleSceneImages))!.SetValue(title, value: images);
+        MemberNames.Field(typeof(TitleScene), name: "_creditsFont")!.SetValue(title, value: font);
+        MemberNames.Field(typeof(TitleScene), name: "_showIntro")!.SetValue(title, value: true);
+        Dib16Surface surface = new(400, 240, pixelFormatId: PixelFormat.Rgb555);
+        _ = surface.Clear(Color.Black);
+        LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
+        try
+        {
+            for (int call = 0; call < 390; call++)
+            {
+                title.DrawIntro(ref lockedSurface);
+            }
+
+            int x = lockedSurface.Width / 2;
+            int y = lockedSurface.Height / 2;
+            Assert.Equal(0x7C00, PixelAt(lockedSurface, x: x - 75 - (left.Width / 2), y: y - (left.Height / 2)));
+            Assert.Equal(0x03E0, PixelAt(lockedSurface, x: x + 75 - (right.Width / 2), y: y - (right.Height / 2)));
+            Assert.Equal(0x001F, PixelAt(lockedSurface, x: x - 75 - (credits.Width / 2), y: y - (credits.Height / 2) + 20));
+            Assert.Equal(0x7FFF, PixelAt(lockedSurface, x: x + 75 + 15 - (creditsRight.Width / 2), y: y - (creditsRight.Height / 2) + 20));
+        }
+        finally
+        {
+            _ = surface.Unlock();
+        }
+
+        Assert.Equal(84, left.Shows);
+        Assert.Equal(84, right.Shows);
+        Assert.Equal(84, credits.Shows);
+        Assert.Equal(84, creditsRight.Shows);
+        Assert.Equal(390, MemberNames.Field(typeof(TitleScene), name: "_introFrame")!.GetValue(title));
+        Assert.False((bool)MemberNames.Field(typeof(TitleScene), name: "_showIntro")!.GetValue(title)!);
+        Assert.Empty(Warnings(logs));
+    }
+
+    [Fact]
+    public void AnEmptyResourceStringStaysEmptyWithAndWithoutADictionary()
+    {
+        GameEngine engine = EngineFixture.Engine;
+        IvBinaryDictionary previous = engine.Dictionary;
+        IvBinaryDictionary bare = new();
+        try
+        {
+            Assert.Equal("", engine.TranslateResourceString(""));
+            engine.Dictionary = bare;
+            bare.SetLanguage(2);
+            Assert.Equal("", engine.TranslateResourceString(""));
+            bare.SetLanguage(0);
+            Assert.Equal("", engine.TranslateResourceString(""));
+            engine.Dictionary = null;
+            Assert.Equal("", engine.TranslateResourceString(""));
+        }
+        finally
+        {
+            engine.Dictionary = previous;
+            bare.Dispose();
+        }
+    }
+
+    private static void AssertSameDraw(ImageLibraryFont font, string fancy, string plain)
+    {
+        Assert.Equal(font.TextWidth(plain), font.TextWidth(fancy));
+        Assert.Equal(font.GetTextWidth(plain), font.GetTextWidth(fancy));
+        Assert.Equal(font.GetTextHeight(plain), font.GetTextHeight(fancy));
+        byte[] fancyPixels = Pixels(320, 24, lockedSurface => font.ShowText(4, 4, text: fancy, lockedSurface));
+        byte[] plainPixels = Pixels(320, 24, lockedSurface => font.ShowText(4, 4, text: plain, lockedSurface));
+        Assert.Equal(plainPixels, fancyPixels);
+        byte[] setPixels = Pixels(320, 24, lockedSurface => font.SetText(4, 4, text: fancy, lockedSurface));
+        Assert.Equal(plainPixels, setPixels);
+        ShowInfo info = default;
+        byte[] infoPixels = Pixels(320, 24, lockedSurface => font.SetText(4, 4, text: fancy, lockedSurface, mode: SetTextModes.None, showInfo: info));
+        Assert.Equal(plainPixels, infoPixels);
+        byte[] centered = Pixels(320, 24, lockedSurface => font.SetTextCentered(160, 4, text: fancy, lockedSurface));
+        byte[] centeredPlain = Pixels(320, 24, lockedSurface => font.SetTextCentered(160, 4, text: plain, lockedSurface));
+        Assert.Equal(centeredPlain, centered);
+    }
+
+    private static ImageLibraryFont PlainFont(string fileName)
+    {
+        ImageLibraryFont font = Font(fileName, count: 160);
+        for (int code = 32; code <= 126; code++)
+        {
+            font.SetImage(code, image: new InkGlyph(font, ink: (ushort)code) { Width = 3 + (code % 5), Height = 4 + (code % 3) });
+        }
+
+        return font;
+    }
+
+    private static void StampText(ImageLibraryFont font, string text)
+    {
+        foreach (char character in text)
+        {
+            int code = Cp1252.Byte(character);
+            if (font.GetSafe(code) is null)
+            {
+                font.SetImage(code, image: new InkGlyph(font, ink: (ushort)(code + 1)) { Width = 3, Height = 5 });
+            }
+        }
+    }
+
+    private static byte[] Pixels(int width, int height, Action<LockedSurface> draw)
+    {
+        Dib16Surface surface = new(width, height, pixelFormatId: PixelFormat.Rgb555);
+        _ = surface.Clear(Color.Black);
+        LockedSurface lockedSurface = surface.Lock().SurfaceOrDefault;
+        try
+        {
+            draw(lockedSurface);
+            return lockedSurface.Data.AsSpan(lockedSurface.DataIndex, length: Math.Abs(lockedSurface.Pitch) * height).ToArray();
+        }
+        finally
+        {
+            _ = surface.Unlock();
+        }
+    }
+
+    private static int PixelAt(in LockedSurface surface, int x, int y)
+    {
+        int index = surface.DataIndex + (y * surface.Pitch) + (x * 2);
+        return surface.Data![index] | (surface.Data[index + 1] << 8);
+    }
+
+    private sealed class InkGlyph(CustomImageLibrary? owner, ushort ink) : LibraryImage(owner)
+    {
+        public int Shows { get; private set; }
+
+        public override void Show(int x, int y, in LockedSurface lockedSurface)
+        {
+            Shows += 1;
+            Paint(x, y, lockedSurface);
+        }
+
+        public override void Show(int x, int y, in LockedSurface lockedSurface, in ShowInfo showInfo)
+        {
+            _ = showInfo;
+            Shows += 1;
+            Paint(x, y, lockedSurface);
+        }
+
+        private void Paint(int x, int y, in LockedSurface lockedSurface)
+        {
+            if (lockedSurface.Data is null || y < 0 || y >= lockedSurface.Height)
+            {
+                return;
+            }
+
+            for (int column = 0; column < Width; column++)
+            {
+                int pixelX = x + column;
+                if ((uint)pixelX >= (uint)lockedSurface.Width)
+                {
+                    continue;
+                }
+
+                int index = lockedSurface.DataIndex + (y * lockedSurface.Pitch) + (pixelX * 2);
+                lockedSurface.Data[index] = (byte)ink;
+                lockedSurface.Data[index + 1] = (byte)(ink >> 8);
+            }
+        }
     }
 
     private static ImageLibraryFont Font(string fileName, int count)
