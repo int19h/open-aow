@@ -12,7 +12,9 @@ using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
+using Aow.Game.World.Terrain;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.IntegerObjects;
 
@@ -191,8 +193,25 @@ public partial class TacticalBattleUnitHexSprite(CustomNode? owner) : UnitHexSpr
     public virtual PlayerId? GetFieldPlayer(MapFieldVisit visit)
         => visit.HexNumber == 0 ? Unit.Player.NormalizeOptional() : null;
 
-    // AoWTC.pas:3370
+    /// <summary>
+    /// Whether this unit has Wall Crushing chosen and <paramref name="target"/> is an enemy on a standing wall or gate.
+    /// The hex is then an empty wall hex for the choice of the target (deviations.md section 336).
+    /// </summary>
+    internal bool CanCrushWallUnder(TacticalBattleUnitHexSprite target)
+        => !GateSwitches.EmulateOriginalBugs && SelectedAbility == AbilityId.WallCrushing.Value && target.Unit.Side != Unit.Side
+            && (target.Owner.FindOwnedChild<CityWall>(CityWall.ClassId) ?? target.Owner.FindOwnedChild(CityWallDoor.ClassId) as CityWall) is { HitPoints: > 0 };
+
     public override HexSpriteMoveOnResult CanMoveOn(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
+        => IsOnCrushedWall(info) ? moveResult : CanMoveOnUnit(info, moveResult: moveResult);
+
+    // The wall below this unit answers for a wall that is crushed. Only the target of the path is asked so.
+    private bool IsOnCrushedWall(in HexSpriteMoveOnInfo info)
+        => info.HexNumber == 0 && info.Sender is CombatMoveControl control
+            && HexX == control.Destination.X && HexY == control.Destination.Y
+            && control.MoveFlags.Contains(CombatMoveModes.WallCrushing) && control.UnitHexSprite.CanCrushWallUnder(this);
+
+    // AoWTC.pas:3370
+    private HexSpriteMoveOnResult CanMoveOnUnit(in HexSpriteMoveOnInfo info, HexSpriteMoveOnResult moveResult)
     {
         MovementHexSprite? movement;
         GameEngine engine = Engine;

@@ -3513,13 +3513,15 @@ The search is for a step in a window that needs a living player and fails when t
 
 ## 336. Wall Crushing strikes the wall under a unit (issue 515)
 
-**Original.** The start step of `TCombatAbilityTouchMoveTE` stores the unit on the target hex. It then takes the wall as the target when the ability is Wall Crushing, but the strike looks at the stored unit first. The wall takes no damage, the unit takes no damage and can strike back, and the move points of the attacker are gone. `TWallCrushing.CanTouch` refuses a unit as its target, so the unit is never what the ability means. The move onto a hex with a unit is impassable for this ability, and a click on an enemy there does nothing, so neither a player nor the battle AI starts the event today.
+**Original.** The start step of `TCombatAbilityTouchMoveTE` stores the unit on the target hex. It then takes the wall as the target when the ability is Wall Crushing, but the strike looks at the stored unit first. The wall takes no damage, the unit takes no damage and can strike back, and the move points of the attacker are gone. `TWallCrushing.CanTouch` refuses a unit as its target, so the unit is never what the ability means. The move onto a hex with a unit is impassable for this ability, and a click on an enemy there does nothing, so neither a player nor the battle AI starts the event there.
 
-**Port.** The event stores no unit for Wall Crushing. The wall takes the damage of an empty wall hex. The unit on it keeps its hit points, does not strike back, and stands in the rubble when the wall falls, as after other damage to its wall. The choice of the target is as in the original: a wall under a unit cannot be chosen.
+**Port.** The event stores no unit for Wall Crushing. The wall takes the damage of an empty wall hex. The unit on it keeps its hit points, does not strike back, and stands in the rubble when the wall falls, as after other damage to its wall.
+
+The owner of the project decided on 2026-12-31 that a unit with Wall Crushing can choose a wall that an enemy stands on. This is a rule of the port. With the ability selected, a standing wall or gate with an enemy on it is an empty wall hex for the pointer, the path, the cost, the click and the search of the battle AI (`TacticalBattleUnitHexSprite.CanCrushWallUnder`). Only the target of the path is allowed, and no path leads through a held hex. Everything else is as in the original. Without the ability a click there is an attack on the unit. A unit of the own side or of an ally on the wall keeps the wall from being chosen. Rubble under an enemy cannot be chosen. Self Destruct strikes the unit on the wall. The battle AI has no new plan. It planned Wall Crushing on held walls before, and the search for the way then failed. With `EmulateOriginalBugs` the event and the choice are the ones of the original.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalBugs515Tests.WallCrushingStrikesTheWallUnderAUnit` runs the event twenty times against an empty and a held wall hex in both modes, and checks that the original search finds no path to the held one |
+| product tests | `OriginalBugs515Tests.WallCrushingStrikesTheWallUnderAUnit` runs the event twenty times against an empty and a held wall hex in both modes. `HeldWall515Tests` clicks twice on a wall and on a gate, empty and held, and compares the pointer, the path, the cost and the damage. It searches the way to a wall that is empty, under an enemy, under a friend and rubble, with Wall Crushing, with Self Destruct and without an ability. It runs turns of the battle AI at an empty and a held wall. All of it in both modes |
 | oracle, scenarios, frames | unaffected. They run with `EmulateOriginalBugs` |
 | persistence | unaffected |
 
@@ -3549,15 +3551,15 @@ The search is for a step in a window that needs a living player and fails when t
 
 ## 339. The heroes of a library have different library ids (issue 515)
 
-**Original.** `THeroLibrary.AddChild` looks for the library id of a new hero among the unit ids of the library. Two heroes can share a library id, and a hero whose id matches a unit id gets another one. After `$0FFFFFFF` the counters of the hero and the item library start again at 0, and 0 means no id.
+**Original.** `THeroLibrary.AddChild` looks for the library id of a new hero among the unit ids of the library. Two heroes can share a library id, and a hero whose id matches a unit id gets another one. After `$0FFFFFFF` the counters of the hero and the item library start again at 0, and 0 means no id. The counters of the items (`TItemControl`, `Army.PAS` 4761) and of the structures (`TStructureControl`, `Structur.PAS` 3252) of a map do the same.
 
-**Port.** The library id is looked for among the library ids, as in section 3 for items. A hero without a library id gets one. Both counters start again at 1. No compared run adds a second hero with the same id, and the 50 heroes of the shipped library have different ids, so there is no emulation switch.
+**Port.** The library id is looked for among the library ids, as in section 3 for items. A hero without a library id gets one. All four counters start again at 1, as the ones of the units, the events and the AI groups do. No compared run comes near the end of a counter or adds a second hero with the same id, and the 50 heroes of the shipped library have different ids, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
-| product tests | `OriginalBugs515Tests.AHeroLibraryNumbersALaterHeroWithTheSameLibraryId`, `AHeroLibraryKeepsALibraryIdThatOnlyMatchesAUnitId` and `TheIdsOfALibraryStartAgainAtOne` |
+| product tests | `OriginalBugs515Tests.AHeroLibraryNumbersALaterHeroWithTheSameLibraryId`, `AHeroLibraryKeepsALibraryIdThatOnlyMatchesAUnitId`, `TheIdsOfALibraryStartAgainAtOne`, `TheIdsOfItemsAndStructuresOfAMapStartAgainAtOne`, and `ALibraryFileWithTwoEqualIdsLoadsWithDifferentOnes`, which writes and loads a file of each kind |
 | oracle, scenarios, frames | unaffected |
-| persistence | the form is unaffected. A library file with two equal ids gets a new id for the second hero |
+| persistence | the form is unaffected. A library file with two equal ids gives the second hero or item a new id at the load |
 
 ## 340. A new library is written where the game reads it (issue 515)
 

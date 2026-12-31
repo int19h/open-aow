@@ -235,7 +235,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                                             }
                                         }
 
-                                        if (unitHexSprite is null)
+                                        if (unitHexSprite is null || TacticalBattleUnitHexSprite.CanCrushWallUnder(unitHexSprite))
                                         {
                                             ExecuteMoveSelection();
                                         }
@@ -455,7 +455,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 targets = abilityInfo.TargetTypes;
             }
 
-            if (targetHexSprite is null || (targetHexSprite == unitHexSprite && !targets.Contains(CombatTargetTypes.Friend)))
+            if (targetHexSprite is null || unitHexSprite.CanCrushWallUnder(targetHexSprite) || (targetHexSprite == unitHexSprite && !targets.Contains(CombatTargetTypes.Friend)))
             {
                 if (_cursorImage is < 85 or > 88)
                 {

@@ -92,8 +92,8 @@ public sealed class OriginalBugs515Tests(ITestOutputHelper output)
             MapField home = defender.UnitHexSprite.Owner;
             BattleRules683Tests.PlaceAt(crusher, field: outside);
             BattleRules683Tests.PlaceAt(defender, field: isWallHeld ? wall.Owner : home);
-            // The original finds no path to a wall that a unit stands on, so nobody can choose it (section 336).
-            Assert.Equal(isWallHeld ? 0 : 2, actual: CrushingPathLength(map, crusher: crusher, wall: wall));
+            // The original finds no path to a wall that a unit stands on (section 336, HeldWall515Tests).
+            Assert.Equal(emulatesOriginalBugs && isWallHeld ? 0 : 2, actual: CrushingPathLength(map, crusher: crusher, wall: wall));
             int wallDamage = 0;
             int strikesBack = 0;
             for (int seed = 1; seed <= WallCrushingSeeds; seed++)
@@ -246,6 +246,59 @@ public sealed class OriginalBugs515Tests(ITestOutputHelper output)
         MemberNames.Field(typeof(ItemLibrary), name: "_lastId")!.SetValue(items, value: LibraryId.MaxValue);
         Assert.Equal(new LibraryId(1), actual: heroes.CreateUniqueLibraryId());
         Assert.Equal(new LibraryId(1), actual: items.CreateUniqueLibraryId());
+    }
+
+    [Fact]
+    public void TheIdsOfItemsAndStructuresOfAMapStartAgainAtOne()
+    {
+        ItemControl items = new(null) { Holder = EngineFixture.Engine };
+        StructureControl structures = new(null) { Holder = EngineFixture.Engine };
+        MemberNames.Field(typeof(ItemControl), name: "_lastId")!.SetValue(items, value: ItemId.MaxValue);
+        MemberNames.Field(typeof(StructureControl), name: "_nextId")!.SetValue(structures, value: StructureId.MaxValue);
+        Assert.Equal(1, actual: items.CreateUniqueId());
+        Assert.Equal(1, actual: structures.CreateUniqueId());
+    }
+
+    // The game of the original writes such files. The first entry keeps the id, and the second gets a new one.
+    [Fact]
+    public void ALibraryFileWithTwoEqualIdsLoadsWithDifferentOnes()
+    {
+        DirectoryInfo directory = Directory.CreateTempSubdirectory("openaow-library-ids-");
+        IFileSystem previousFiles = RtlHost.Files;
+        try
+        {
+            string root = directory.CreateSubdirectory("root").FullName;
+            RtlHost.Files = new LayeredFileSystem(root, userDirectory: directory.CreateSubdirectory("user").FullName);
+            string heroFile = Path.Combine(root, "heroes.oahl");
+            string itemFile = Path.Combine(root, "items.oail");
+            using HeroLibrary savedHeroes = new(null) { Holder = EngineFixture.Engine, LibraryName = "Heroes" };
+            _ = AddHero(savedHeroes, libraryId: 7);
+            AddHero(savedHeroes, libraryId: 8).LibraryId = new LibraryId(7);
+            using ItemLibrary savedItems = new(null) { Holder = EngineFixture.Engine, Name = "Items" };
+            new Item(null) { Holder = EngineFixture.Engine, Name = "Sword", LibraryId = new(7) }.SetOwner(savedItems);
+            Item shield = new(null) { Holder = EngineFixture.Engine, Name = "Shield", LibraryId = new(8) };
+            shield.SetOwner(savedItems);
+            shield.LibraryId = new LibraryId(7);
+            savedHeroes.SaveToFile(heroFile);
+            savedItems.SaveToFile(itemFile);
+
+            using HeroLibrary heroes = new(null) { Holder = EngineFixture.Engine };
+            using ItemLibrary items = new(null) { Holder = EngineFixture.Engine };
+            heroes.LoadFromFile(heroFile);
+            items.LoadFromFile(itemFile);
+
+            List<LibraryId?> heroIds = [.. heroes.Heroes.Select(static hero => hero.LibraryId)];
+            List<LibraryId?> itemIds = [.. items.Items.Select(static item => item.LibraryId)];
+            output.WriteLine($"heroes {string.Join(" ", values: heroIds)}, items {string.Join(" ", values: itemIds)}");
+            Assert.Equal((2, 2), actual: (heroIds.Count, itemIds.Count));
+            Assert.Equal((new LibraryId(7), new LibraryId(7)), actual: (heroIds[0]!.Value, itemIds[0]!.Value));
+            Assert.True(heroIds[1] is { Value: > 0 and not 7 } && itemIds[1] is { Value: > 0 and not 7 });
+        }
+        finally
+        {
+            RtlHost.Files = previousFiles;
+            directory.Delete(recursive: true);
+        }
     }
 
     // A new library is written where the next start reads it, under its name without the extension.
