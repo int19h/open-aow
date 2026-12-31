@@ -5,20 +5,6 @@ public sealed partial class SmallWindowSurveyTests
     // One line for each control: the module, the window, the panels, the control, the fault, and the sizes that have
     // it. No line is ever added. A later item of issue 778 removes the lines of the windows that it repairs.
     private const string KnownFaults = """
-        CampaignTransferDialog/TransBookWin/PnlL/LItemPnl/LItem1 covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlL/LItemPnl/LItem2 covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlL/LItemPnl/LItem3 covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlL/LItemPnl/LItem4 covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlL/LItemPnl/LItemLB covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlL/LItemPnl/LItemRB covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlL/LUnitPnl/LUnitLB covered: 734x372 852x393 720x360
-        CampaignTransferDialog/TransBookWin/PnlL/LUnitPnl/LUnitRB covered: 734x372 852x393 720x360
-        CampaignTransferDialog/TransBookWin/PnlR/RItemPnl/RItem1 covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlR/RItemPnl/RItem2 covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlR/RItemPnl/RItem3 covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlR/RItemPnl/RItem4 covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlR/RItemPnl/RItemLB covered: 734x372 720x360
-        CampaignTransferDialog/TransBookWin/PnlR/RItemPnl/RItemRB covered: 734x372 720x360
         CityScreen/Dlg/ActivityPnl/UnitPnl/UCostPnl/CostFr/CostLbl outside: 720x360
         CityScreen/Dlg/ActivityPnl/UnitPnl/UCostPnl/CostFr/UCost outside: 734x372 852x393 720x360
         CityScreen/Dlg/ActivityPnl/UnitPnl/UCostPnl/TurnsFr/TurnsLbl outside: 720x360
@@ -80,11 +66,6 @@ public sealed partial class SmallWindowSurveyTests
         RelationWindow/RelWin/RelPnl/ActionPnl/RSBribePnl/SBGold/SBGoldV covered: 734x372 720x360
         RelationWindow/RelWin/RelPnl/ActionPnl/RSBribePnl/SBMana/SBManaSlid covered: 734x372 720x360
         RelationWindow/RelWin/RelPnl/ActionPnl/RSBribePnl/SBMana/SBManaV covered: 734x372 720x360
-        SpellBook/Dlg/Cancel covered: 734x372 852x393 720x360
-        SpellBook/Dlg/CombatBtn outside: 734x372 852x393 720x360
-        SpellBook/Dlg/GlobalBtn outside: 734x372 852x393 720x360
-        SpellBook/Dlg/InfoBtn outside: 734x372 852x393 720x360
-        SpellBook/Dlg/UnitBtn outside: 734x372 852x393 720x360
         TitleWindow/TitleWin/CharGenPnl/LeaderTypePnl/CustomBtn outside: 720x360
         TitleWindow/TitleWin/CharGenPnl/LeaderTypePnl/DefaultBtn outside: 720x360
         TitleWindow/TitleWin/CharGenPnl/ScrollTextDB outside: 734x372 852x393 720x360

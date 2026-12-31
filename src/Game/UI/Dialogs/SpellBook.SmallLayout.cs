@@ -43,7 +43,16 @@ public sealed partial class SpellBook
     {
         Book.SetBookmarks(left: [[InfoButton], [GlobalButton, UnitButton, CombatButton]], right: [[(Button)NamedControl("Cancel")]]);
         Book.SmallLayout += ArrangeSmall;
-        Book.LayoutSwitched += (_, _) => UpdateSpellPages();
+        Book.LayoutSwitched += (_, _) => RefillPages();
+    }
+
+    // A book that was not opened for a hero has no spells.
+    private void RefillPages()
+    {
+        if (HeroOrNull is not null)
+        {
+            UpdateSpellPages();
+        }
     }
 
     private void ArrangeSmall()
