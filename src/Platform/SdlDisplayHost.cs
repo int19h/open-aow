@@ -153,9 +153,11 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
             if (!IsMobile)
             {
-                Check(SDL_SetWindowSize(_window, w: ToPoints(checked(width * Scale)), h: ToPoints(checked(height * Scale))));
+                int pointWidth = ToPoints(checked(width * Scale));
+                int pointHeight = ToPoints(checked(height * Scale));
+                Check(SDL_SetWindowSize(_window, w: pointWidth, h: pointHeight));
                 SetMinimumWindowSize();
-                PlaceWindow();
+                PlaceWindow(pointWidth, pointHeight);
             }
 
             if (OperatingSystem.IsAndroid())
@@ -274,28 +276,55 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         return scale;
     }
 
-    // A resize keeps the window's top left corner, so the start centers the framed window in the
-    // usable area of the display the scale was fitted to, after it took its size.
-    private void PlaceWindow()
+    // A resize keeps the window's top left corner, so only the start centers the framed window in
+    // the usable area of the display the scale was fitted to.
+    // On X11 a size request stays pending, and SDL_GetWindowSize returns the size already applied.
+    // That size is still the 640 by 480 the window was created at, so a place read from it is the
+    // center of that small window, and the real size then hangs past the usable area. SDL_SyncWindow
+    // applies the pending size before the place is chosen. A hidden window on X11 keeps a new place
+    // until it is shown. The size configure is already finished, so it does not put the create-size
+    // place back. The second SDL_SyncWindow finishes a place the driver applies at once. On X11
+    // each of these calls returns within a tenth of a second, and neither runs after this start.
+    // A driver that does not finish is logged. The place then uses the size the run asked for, and
+    // the second wait is skipped. That second wait applies the pending size and puts the place of
+    // the create size back.
+    private void PlaceWindow(int requestedWidth, int requestedHeight)
     {
         if (IsMobile)
         {
             return;
         }
 
-        SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
-        SDL_Rect usable;
-        int width, height;
-        Check(SDL_GetWindowSize(_window, w: &width, h: &height));
-        if (!SDL_GetDisplayUsableBounds(display, rect: &usable))
+        int width = requestedWidth;
+        int height = requestedHeight;
+        bool sizeApplied = SDL_SyncWindow(_window);
+        if (sizeApplied)
         {
-            Check(SDL_SetWindowPosition(_window, x: SDL_WINDOWPOS_CENTERED_DISPLAY(display), y: SDL_WINDOWPOS_CENTERED_DISPLAY(display)));
-            return;
+            Check(SDL_GetWindowSize(_window, w: &width, h: &height));
+        }
+        else
+        {
+            HostLog.Information(RtlHost.Logger, text: $"SDL: the window size was not applied before placement ({SDL_GetError()}), the place uses {requestedWidth} by {requestedHeight}");
         }
 
-        (int top, int left, int bottom, int right, _) = WindowFrame();
-        int x = usable.x + left + ((usable.w - left - right - width) / 2), y = usable.y + top + ((usable.h - top - bottom - height) / 2);
-        Check(SDL_SetWindowPosition(_window, x, y));
+        SDL_DisplayID display = SDL_GetDisplayForWindow(_window);
+        SDL_Rect usable;
+        if (!SDL_GetDisplayUsableBounds(display, rect: &usable))
+        {
+            HostLog.Information(RtlHost.Logger, text: $"SDL: desktop usable area unknown ({SDL_GetError()}), the window is centered on display {display}");
+            Check(SDL_SetWindowPosition(_window, x: SDL_WINDOWPOS_CENTERED_DISPLAY(display), y: SDL_WINDOWPOS_CENTERED_DISPLAY(display)));
+        }
+        else
+        {
+            (int top, int left, int bottom, int right, _) = WindowFrame();
+            int x = usable.x + left + ((usable.w - left - right - width) / 2), y = usable.y + top + ((usable.h - top - bottom - height) / 2);
+            Check(SDL_SetWindowPosition(_window, x, y));
+        }
+
+        if (sizeApplied && !SDL_SyncWindow(_window))
+        {
+            HostLog.Information(RtlHost.Logger, text: $"SDL: the window place was not applied ({SDL_GetError()})");
+        }
     }
 
     /// <summary>The frame SDL allows for top, sides and bottom when it cannot measure the window's

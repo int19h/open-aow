@@ -130,6 +130,30 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         return (width, height);
     }
 
+    private static unsafe (int X, int Y, int Width, int Height) WindowPlace()
+    {
+        int x, y, width, height;
+        Assert.True(SDL_GetWindowPosition(SdlWindow(), x: &x, y: &y));
+        Assert.True(SDL_GetWindowSize(SdlWindow(), w: &width, h: &height));
+        return (x, y, width, height);
+    }
+
+    // The place the host computes: the framed window centered in the usable area.
+    private static unsafe (int X, int Y) FramedCenter(int width, int height)
+    {
+        SDL_Rect usable;
+        Assert.True(SDL_GetDisplayUsableBounds(SDL_GetDisplayForWindow(SdlWindow()), rect: &usable), userMessage: SDL_GetError());
+        int top, left, bottom, right;
+        if (!SDL_GetWindowBordersSize(SdlWindow(), top: &top, left: &left, bottom: &bottom, right: &right))
+        {
+            (top, left, bottom, right) = (SdlDisplayHost.FrameAllowanceTop, SdlDisplayHost.FrameAllowanceEdge, SdlDisplayHost.FrameAllowanceEdge, SdlDisplayHost.FrameAllowanceEdge);
+        }
+
+        int x = usable.x + left + ((usable.w - left - right - width) / 2);
+        int y = usable.y + top + ((usable.h - top - bottom - height) / 2);
+        return (x, y);
+    }
+
     [SdlWindowFact]
     public void AWindowResizeSetsTheBackSurfacesToTheWindowPixelsOverTheScale()
     {
@@ -342,6 +366,7 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         Assert.True(windowX - left >= usable.x && windowY - top >= usable.y
             && windowX + windowWidth + right <= usable.x + usable.w && windowY + windowHeight + bottom <= usable.y + usable.h,
             userMessage: $"framed window {windowX - left}, {windowY - top} to {windowX + windowWidth + right}, {windowY + windowHeight + bottom} past usable {usable.x}, {usable.y} to {usable.x + usable.w}, {usable.y + usable.h}");
+        Assert.Equal(FramedCenter(windowWidth, windowHeight), (windowX, windowY));
         Assert.Equal((ToPoints(640 * scale), ToPoints(480 * scale)), (minimumWidth, minimumHeight));
         Assert.Equal((640 * scale, 480 * scale), WindowPixels());
         Assert.Equal((640, 480), window.Host.ClientSize);
@@ -446,6 +471,81 @@ public sealed class DesktopWindowTests(ITestOutputHelper output)
         Assert.Equal((1_000, 700), WindowPixels());
         Assert.Equal((1_000, 700), window.BackSurface);
         Assert.Equal(1, window.Host.Scale);
+    }
+
+    // Issue 781. A scale the desktop holds still changes the 640 by 480 the window was created at.
+    // The framed window is centered on that size.
+    [SdlWindowFact]
+    public void AScaleAboveOneStartsCenteredInTheUsableArea()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(AScaleAboveOneStartsCenteredInTheUsableArea), output: _output))
+        {
+            return;
+        }
+
+        const int requested = 2;
+        using Window window = new(scale: requested);
+        int scale = window.Host.Scale;
+        LogScale("scale 2", requested: requested, scale: scale);
+        Assert.InRange(scale, low: 1, high: requested);
+        (int x, int y, int width, int height) = WindowPlace();
+        _output.WriteLine($"window at {x}, {y}, {width} by {height} points");
+        Assert.Equal((ToPoints(640 * scale), ToPoints(480 * scale)), (width, height));
+        Assert.Equal(FramedCenter(width, height), (x, y));
+    }
+
+    // Issue 781. Full screen entered while the window is still hidden stores the windowed place.
+    // A scale above 1 is required. At scale 1 the create size and the placed size are the same,
+    // and the old place is already the right one.
+    [SdlWindowFact]
+    public void FullScreenAtAFittedScaleReturnsToTheCenteredPlace()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(FullScreenAtAFittedScaleReturnsToTheCenteredPlace), output: _output))
+        {
+            return;
+        }
+
+        const int requested = 1_000;
+        using Window window = new(scale: requested);
+        int scale = window.Host.Scale;
+        LogScale("fullscreen place", requested: requested, scale: scale);
+        Assert.True(scale > 1, userMessage: "this desktop fits only scale 1, so the create size and the placed size match");
+        (int x, int y, int width, int height) = WindowPlace();
+        _output.WriteLine($"before full screen at {x}, {y}, {width} by {height} points");
+        Assert.Equal(FramedCenter(width, height), (x, y));
+        Assert.Equal((ToPoints(640 * scale), ToPoints(480 * scale)), (width, height));
+
+        window.Host.Fullscreen = true;
+        window.Pump();
+        Assert.True(window.Host.Fullscreen);
+        window.Host.Fullscreen = false;
+        window.Pump();
+        Assert.False(window.Host.Fullscreen);
+        (int backX, int backY, int backWidth, int backHeight) = WindowPlace();
+        _output.WriteLine($"after full screen at {backX}, {backY}, {backWidth} by {backHeight} points");
+        Assert.Equal((x, y, width, height), (backX, backY, backWidth, backHeight));
+    }
+
+    // Issue 781. A resize of the open window keeps the top left. The start is the only place that centers.
+    [SdlWindowFact]
+    public void AResizeOfTheOpenWindowKeepsItsTopLeft()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(DesktopWindowTests), methodName: nameof(AResizeOfTheOpenWindowKeepsItsTopLeft), output: _output))
+        {
+            return;
+        }
+
+        using Window window = new(scale: 1);
+        (int x, int y, int width, int height) = WindowPlace();
+        _output.WriteLine($"start at {x}, {y}, {width} by {height} points");
+        Assert.Equal(FramedCenter(width, height), (x, y));
+        (int pixelWidth, int pixelHeight) = WindowPixels();
+        ResizeWindow(pixelWidth + 80, pixelHeight + 40);
+        window.Pump();
+        (int nextX, int nextY, int nextWidth, int nextHeight) = WindowPlace();
+        _output.WriteLine($"resized at {nextX}, {nextY}, {nextWidth} by {nextHeight} points");
+        Assert.Equal((x, y), (nextX, nextY));
+        Assert.True(nextWidth > width && nextHeight > height);
     }
 
     private sealed class Dialogs : IDialogService
