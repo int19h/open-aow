@@ -340,13 +340,15 @@ internal static class Verification
         Equal("x2345", Read(files, name: "images/copy.dat"), label: "copy on write keeps tail");
         Equal("12345", File.ReadAllText(Path.Combine(root, "Images", "Copy.dat")), label: "copy on write protects install");
         Check(files.DeleteFile(@"Images\Scenes\Intro.avi"), label: "delete overlay");
-        Equal("root", Read(files, name: @"Images\Scenes\Intro.avi"), label: "delete reveals root");
-        Check(!files.DeleteFile(@"Images\Scenes\Intro.avi"), label: "root delete refused");
+        Check(!files.FileExists(@"Images\Scenes\Intro.avi"), label: "delete hides the installed file");
+        Check(!files.DeleteFile(@"Images\Scenes\Intro.avi"), label: "delete of a hidden name fails");
+        Equal("root", File.ReadAllText(Path.Combine(root, "Images", "Scenes", "Intro.avi")), label: "delete leaves the install alone");
         Write(files, "Images/Z.ilb", "Z");
         Check(files.Enumerate("Images").Select(e => e.Name.ToUpperInvariant()).SequenceEqual(new[] { "A.ILB", "B.ILB", "COPY.DAT", "SCENES", "Z.ILB" }), label: "merged NTFS order");
         Write(files, @"Save\a.asg", "save");
         Check(files.RenameFile(@"save\A.ASG", target: @"Save\nested\b.asg"), label: "rename in user layer");
-        Check(!files.RenameFile("Images/B.ilb", target: "Images/c.ilb"), label: "root rename refused");
+        Check(files.RenameFile("Images/B.ilb", target: "Images/c.ilb"), label: "installed file rename is a copy and a delete");
+        Check(!files.FileExists("Images/B.ilb") && files.FileExists("Images/c.ilb"), label: "rename hides the old installed name");
         Check(files.FileExists(@"SAVE/nested/B.ASG"), label: "rename lookup invalidation");
         string processDirectory = Directory.GetCurrentDirectory();
         foreach (string directory in new[] { @"Scenario\Custom", "..", "Campaign", "..", "..", @"Int\Scenes", "..", "..", "Songs", ".." })

@@ -5,6 +5,7 @@ using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
+using Aow.Platform;
 
 namespace Aow.Game.Tests;
 
@@ -956,6 +957,8 @@ public sealed class PbemCheckEmailTests
         Assert.True(File.Exists(Path.Combine(check.User, "EmailIn", moved)), userMessage: $"no turn file in {Path.Combine(check.User, "EmailIn")}");
         Assert.False(File.Exists(check.Attachment));
         Assert.Equal([moved], check.EmailInFiles());
+        // The attachment and the staged copy are files of the user layer, so their deletes make no marker.
+        Assert.False(Directory.Exists(Path.Combine(check.User, LayeredFileSystem.DeletedFolderName)));
 
         // Nothing is left to move, and the list keeps its one entry.
         Assert.Equal(0, check.Dialog.CheckAttachments());
