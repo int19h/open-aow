@@ -1,6 +1,7 @@
 using System.Reflection;
 using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
 using Aow.Graphics;
@@ -283,7 +284,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
                 Step(form);
                 displayHost.DesktopSize = (1_280, 720);
                 form.DesktopChanged();
-                form.KeyDown(13, shift: ShiftStates.Alt);
+                form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
                 Step(form);
                 Log(form, displayHost, label: "play after windowed shrink and alt-enter");
                 Assert.True(displayHost.Fullscreen);
@@ -552,7 +553,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
     private void ToggleFullScreen(MainForm form, HeadlessDisplayHost displayHost, string label)
     {
         bool wasFullscreen = displayHost.Fullscreen;
-        form.KeyDown(13, shift: ShiftStates.Alt);
+        form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
         Step(form);
         Log(form, displayHost, label: label);
         Assert.Equal(!wasFullscreen, actual: displayHost.Fullscreen);
@@ -565,7 +566,7 @@ public sealed class TitleSceneSizeTests(ITestOutputHelper output)
         AssertSurface(form, expectedWidth: 800, expectedHeight: 600, label: "windowed before desktop change");
         displayHost.DesktopSize = (newWidth, newHeight);
         Assert.Equal((ruleWidth, ruleHeight), actual: form.UI.VideoDialog.FullscreenTitleSize());
-        form.KeyDown(13, shift: ShiftStates.Alt);
+        form.KeyDown(VirtualKey.Enter, shift: ShiftStates.Alt);
         Step(form);
         Log(form, displayHost, label: "after desktop change");
         Assert.True(displayHost.Fullscreen);

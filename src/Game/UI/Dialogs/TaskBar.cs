@@ -71,14 +71,14 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     // AoWTBWindow.pas:128
     public void WMButtonClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.ScannerWindow.MainWindow.Visible = !UI.ScannerWindow.MainWindow.Visible;
     }
 
     // AoWTBWindow.pas:134
     public void OVButtonClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.RealmWindow.Window.Visible = !UI.RealmWindow.Window.Visible;
         if (UI.RealmWindow.Window.Visible)
         {
@@ -89,14 +89,14 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     // AoWTBWindow.pas:141
     public void ConButtonClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.ControlWindow.MainWindow.Visible = !UI.ControlWindow.MainWindow.Visible;
     }
 
     // AoWTBWindow.pas:147
     public void StructButtonClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.InfoWindow.MainWindow.Visible = !UI.InfoWindow.MainWindow.Visible;
     }
 
@@ -108,14 +108,14 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             return;
         }
 
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         _ = UI.Engine.StrategicMap.SelectNextArmy();
     }
 
     // AoWTBWindow.pas:165
     public void InfoBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (UI.PlayerInfoWindow.MainWindow.Visible)
         {
             UI.PlayerInfoWindow.MainWindow.Visible = false;
@@ -129,7 +129,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     // AoWTBWindow.pas:182
     public void ChatBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.ChatWindow.MainWindow.Visible = !UI.ChatWindow.MainWindow.Visible;
     }
 
@@ -272,14 +272,14 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     // AoWTBWindow.pas:273
     public void TCScannerBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.CombatScanner.CombatScannerWindow.Visible = !UI.CombatScanner.CombatScannerWindow.Visible;
     }
 
     // AoWTBWindow.pas:279
     public void TCNextBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.Engine.CombatMap.SelectNextUnit(true);
     }
 
@@ -374,7 +374,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     {
         if (UI.MagicWindow.Window.Visible)
         {
-            UI.General.PlayButtonSound(0);
+            UI.General.PlayButtonSound(ButtonSound.Click);
             MagicWindow.HideMagic(UI.MagicWindow);
             return;
         }
@@ -384,19 +384,19 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             return;
         }
 
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         ShowMagicWindow(UI.MagicWindow);
     }
 
     // AoWTBWindow.pas:344
     public void TCUnitBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         UI.CombatUnitInfo.MainWindow.Visible = !UI.CombatUnitInfo.MainWindow.Visible;
     }
 
     // AoWTBWindow.pas:350
-    public void StartMenuBarChange() => UI.General.PlayButtonSound(3);
+    public void StartMenuBarChange() => UI.General.PlayButtonSound(ButtonSound.Menu);
 
     // AoWTBWindow.pas:355
     public void RelationsBtnClick()
@@ -404,7 +404,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
         RelationWindow relationWindow = UI.RelationWindow;
         if (relationWindow.MainWindow.Visible)
         {
-            UI.General.PlayButtonSound(0);
+            UI.General.PlayButtonSound(ButtonSound.Click);
             relationWindow.MainWindow.Visible = false;
             return;
         }
@@ -414,7 +414,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             return;
         }
 
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         relationWindow.ShowRelations(UI.Engine.StrategicMap.SeatedPlayer);
     }
 

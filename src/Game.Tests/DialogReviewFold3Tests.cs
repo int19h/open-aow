@@ -115,7 +115,7 @@ public sealed class DialogReviewFold3Tests
         game.Engine.NewCampaign(WorldMapCampaign.ClassId);
         Assert.NotNull(game.Engine.Campaign);
         Assert.True(RtlHost.Files.SetCurrentDirectory(game.SaveDirectory));
-        game.FileDialog.Mode = 0;
+        game.FileDialog.Mode = FileDialogMode.Load;
         game.FileDialog.SaveFileNameEdit.Text = "picked.oasg";
 
         game.FileDialog.OpenbutClick();
@@ -244,13 +244,13 @@ public sealed class DialogReviewFold3Tests
         game.Engine.Debug = true;
         LegacyApplication.Application.ExeName = Path.Combine(game.User, "AoW.exe");
 
-        game.General.ManagerKeyDown(122, shift: ShiftStates.None);
+        game.General.ManagerKeyDown(VirtualKey.F11, shift: ShiftStates.None);
 
         AssertClosed(game, playStarted: true);
         Assert.Equal(1, game.Probe.FadeCount);
         ShowMagicAndRelation(game);
 
-        game.General.ManagerKeyDown(123, shift: ShiftStates.None);
+        game.General.ManagerKeyDown(VirtualKey.F12, shift: ShiftStates.None);
 
         Assert.Equal(2, game.Closing);
         Assert.False(game.Magic.Visible);
@@ -275,7 +275,7 @@ public sealed class DialogReviewFold3Tests
         started.ScenarioStarted = true;
         Assert.True(RtlHost.Files.SetCurrentDirectory(game.SaveDirectory));
         game.Engine.SaveCampaign("started.oacg");
-        game.FileDialog.Mode = 0;
+        game.FileDialog.Mode = FileDialogMode.Load;
         game.FileDialog.SaveFileNameEdit.Text = "started.oacg";
 
         game.FileDialog.OpenbutClick();
@@ -349,7 +349,7 @@ public sealed class DialogReviewFold3Tests
         using RunningGame game = RunningGame.Open();
         _ = game.WriteSave("bad.oasg");
         Assert.True(RtlHost.Files.SetCurrentDirectory(game.SaveDirectory));
-        game.FileDialog.Mode = 0;
+        game.FileDialog.Mode = FileDialogMode.Load;
         game.FileDialog.SaveFileNameEdit.Text = "bad.oasg";
         bool sawExit = false;
         game.Engine.FailMapActivation = _ =>
@@ -511,7 +511,7 @@ public sealed class DialogReviewFold3Tests
         game.Message.Window.SetOwner(game.General.Manager);
         game.Message.Window.Visible = false;
         Assert.True(RtlHost.Files.SetCurrentDirectory(game.SaveDirectory));
-        game.FileDialog.Mode = 0;
+        game.FileDialog.Mode = FileDialogMode.Load;
         game.FileDialog.SaveFileNameEdit.Text = "dropped.oasg";
 
         game.FileDialog.OpenbutClick();
@@ -539,7 +539,7 @@ public sealed class DialogReviewFold3Tests
         game.Message.Window.SetOwner(game.General.Manager);
         game.Message.Window.Visible = false;
         game.FileDialog.Window.Visible = true;
-        game.FileDialog.Mode = 0;
+        game.FileDialog.Mode = FileDialogMode.Load;
         game.FileDialog.SaveFileNameEdit.Text = "started.oacg";
         bool saw = false;
         game.Engine.FailMapActivation = _ =>
@@ -955,7 +955,7 @@ public sealed class DialogReviewFold3Tests
         public void AskByLoading(string fileName)
         {
             Assert.True(RtlHost.Files.SetCurrentDirectory(SaveDirectory));
-            FileDialog.Mode = 0;
+            FileDialog.Mode = FileDialogMode.Load;
             FileDialog.SaveFileNameEdit.Text = fileName;
             FileDialog.OpenbutClick();
         }

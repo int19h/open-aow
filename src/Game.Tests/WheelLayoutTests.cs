@@ -394,7 +394,7 @@ public sealed class WheelLayoutTests(WheelLayoutTests.Host host) : IClassFixture
             RtlHost.Settings = new JsonSettingsStore(settingsDirectory);
             EngineFixture.Engine.Registry = new GameSettings();
             EngineFixture.Engine.Registry.WriteFileDialogSortByDate(true);
-            dialog.Mode = 2;
+            dialog.Mode = FileDialogMode.SelectMap;
             dialog.FileNameEdit.Text = "valley.map";
             dialog.SaveFileNameEdit.Text = "stale.asg";
             Assert.True(RtlHost.Files.SetCurrentDirectory("one"));

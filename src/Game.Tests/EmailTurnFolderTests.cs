@@ -116,7 +116,7 @@ public sealed class EmailTurnFolderTests : IDisposable
         EngineFixture.Engine.StartupDirectory = GameStartup();
         fixture.Dialog.FindFiles();
         Assert.True(fixture.Dialog.Files.Count > 0);
-        fixture.Dialog.Mode = 2;
+        fixture.Dialog.Mode = FileDialogMode.SelectMap;
         fixture.Dialog.LastFileName = "";
 
         fixture.Dialog.FileDialogShow();
@@ -149,7 +149,7 @@ public sealed class EmailTurnFolderTests : IDisposable
         Assert.Equal(0, fixture.Dialog.Files.Count);
         Assert.Equal(0, fixture.Dialog.Directories.Count);
         string directory = fixture.Dialog.Directory;
-        fixture.Dialog.Mode = 0;
+        fixture.Dialog.Mode = FileDialogMode.Load;
         fixture.Dialog.OpenbutClick();
         Assert.Equal("", fixture.Dialog.SaveFileNameEdit.Text);
         Assert.Equal(directory, fixture.Dialog.Directory);

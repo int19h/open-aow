@@ -71,7 +71,7 @@ public sealed partial class EventWindowBattle670Tests
                 Check(label, isRight: OpenWindows(ui) is [TurnWindow], text: "the turn window is open after the second battle");
                 Check(label, isRight: map.SeatedPlayer is null, text: "nobody is seated");
                 Check(label, isRight: messages.Count == 0, text: $"no error [{string.Join(" | ", values: messages)}]");
-                ui.NewTurnDialog.NewTDlgKeyPress(32);
+                ui.NewTurnDialog.NewTDlgKeyPress(Cp1252.Byte(' '));
                 Run(form, count: 5);
                 Check(label, isRight: map.SeatedPlayer == human, text: "the key seats the player");
                 Check(label, isRight: !OpenWindows(ui).Contains(TurnWindow), text: "the turn window opens once");

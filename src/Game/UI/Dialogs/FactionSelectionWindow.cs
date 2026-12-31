@@ -1,4 +1,5 @@
 
+using System.Diagnostics.CodeAnalysis;
 using Aow.Formats;
 using Aow.Game.Draw.Images;
 using Aow.Game.Saves;
@@ -28,6 +29,18 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     public Label DarkNameLabel { get; private set; } = null!;
     public Image DarkSphereImage { get; private set; } = null!;
 
+    /// <summary>The fade starts here and steps down until the side text is gone.</summary>
+    private const int FullFade = 100;
+
+    /// <summary>The fade loses this much on each update.</summary>
+    private const int FadeStep = 6;
+
+    /// <summary>The faction panel cell of the Keepers.</summary>
+    private const int DarkFactionTexture = 1;
+
+    /// <summary>The faction panel cell of the Cult of Storms.</summary>
+    private const int LightFactionTexture = 2;
+
     public int Fade { get; set; }
     public int FadeImage { get; private set; }
     public int FadeDirection { get; private set; }
@@ -47,7 +60,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     // AoWSelFactionWin.pas:72
     public void LStartClick(int side)
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (StartCampaignJoin(UI.CampaignJoinDialog, faction: side))
         {
             UI.Graphics.FactionWindow.ReleaseDiscardableImageData();
@@ -68,8 +81,8 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             DarkBackButton.CaptureInput = true;
             DarkStartButton.CaptureInput = true;
             TopLabel.Visible = false;
-            Fade = 100;
-            FactionPanel.ImageLibraryIndexTexture = 2;
+            Fade = FullFade;
+            FactionPanel.ImageLibraryIndexTexture = LightFactionTexture;
             FadeImage = 0;
             FadeDirection = 1;
         }
@@ -87,8 +100,8 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             LightBackButton.CaptureInput = true;
             LightStartButton.CaptureInput = true;
             TopLabel.Visible = false;
-            Fade = 100;
-            FactionPanel.ImageLibraryIndexTexture = 1;
+            Fade = FullFade;
+            FactionPanel.ImageLibraryIndexTexture = DarkFactionTexture;
             FadeImage = 0;
             FadeDirection = 1;
         }
@@ -97,10 +110,10 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     // AoWSelFactionWin.pas:118
     public void LBackClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         LightBackButton.CaptureInput = false;
         LightStartButton.CaptureInput = false;
-        Fade = 100;
+        Fade = FullFade;
         FadeImage = 0;
         FadeDirection = 0;
     }
@@ -108,10 +121,10 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     // AoWSelFactionWin.pas:128
     public void DBackClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         DarkBackButton.CaptureInput = false;
         DarkStartButton.CaptureInput = false;
-        Fade = 100;
+        Fade = FullFade;
         FadeImage = 0;
         FadeDirection = 0;
     }
@@ -157,8 +170,8 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     {
         if (UI.FactionSelectionWindow.Fade >= 0)
         {
-            UI.FactionSelectionWindow.Fade -= 6;
-            if (Fade < 6)
+            UI.FactionSelectionWindow.Fade -= FadeStep;
+            if (Fade < FadeStep)
             {
                 if (LightStartButton.Visible && !LightStartButton.CaptureInput)
                 {
@@ -196,11 +209,12 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWSelFactionWin.pas:210
-    public void FactionPnlKeyDown(in int key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public void FactionPnlKeyDown(in VirtualKey key, ShiftStates shift)
     {
         switch (key)
         {
-            case 27:
+            case VirtualKey.Escape:
                 CloseSelection();
                 break;
             default:
@@ -222,7 +236,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
                     return false;
                 }
 
-                texture = 10;
+                texture = UIGraphics.FactionTextureBase;
                 loadedSide = true;
                 break;
             case 1:
@@ -231,7 +245,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
                     return false;
                 }
 
-                texture = 11;
+                texture = UIGraphics.FactionTextureBase + 1;
                 loadedSide = true;
                 break;
             default:
@@ -280,7 +294,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
         hexSpriteMap.Dispose();
         dialog.ResetCampaignJoin();
         dialog.Faction = faction;
-        dialog.Stage = 0;
+        dialog.Stage = CampaignJoinStage.Introduction;
         DelphiStringList value = [];
         if (loadedSide)
         {
@@ -328,12 +342,22 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
         int wordLength;
         for (int length = text.Length; characterIndex <= length; characterIndex += wordLength)
         {
-            if (Cp1252.Byte(text[characterIndex - 1]) is 13 or 32)
+            byte lead = Cp1252.Byte(text[characterIndex - 1]);
+            if (lead == Cp1252.Byte('\r') || lead == Cp1252.Byte(' '))
             {
                 characterIndex++;
             }
-            for (wordLength = 0; characterIndex + wordLength <= length && Cp1252.Byte(text[characterIndex + wordLength - 1]) is not (10 or 13 or 32); wordLength++)
+
+            wordLength = 0;
+            while (characterIndex + wordLength <= length)
             {
+                byte current = Cp1252.Byte(text[characterIndex + wordLength - 1]);
+                if (current == Cp1252.Byte('\n') || current == Cp1252.Byte('\r') || current == Cp1252.Byte(' '))
+                {
+                    break;
+                }
+
+                wordLength++;
             }
             string word = DelphiStrings.Copy(text, index: characterIndex, count: wordLength);
             int textWidth = font.GetTextWidth(word);

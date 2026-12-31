@@ -72,7 +72,7 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
     // AoWPowerDlg.pas:61
     public void CancelBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -82,7 +82,7 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
     // AoWPowerDlg.pas:108
     public void SetBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ChangePowerSettings(PowerSlider.Position))
         {
@@ -109,9 +109,9 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWPowerDlg.pas:141
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

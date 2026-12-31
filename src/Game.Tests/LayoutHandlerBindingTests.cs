@@ -103,11 +103,11 @@ public sealed class LayoutHandlerBindingTests(LayoutHandlerBindingTests.Host hos
         WindowControl control = new(owner);
         control.SetVisibleWithoutUpdate(true);
         control.KeyPressed += (_, e) => e.Key = 0;
-        ushort key = 13;
+        VirtualKey key = VirtualKey.Enter;
 
         key = control.CheckKeyDown(key, shift: default);
 
-        Assert.Equal((ushort)0, key);
+        Assert.Equal(default, key);
     }
 
     // The events, raised the way their declaring classes raise them: the control is the sender.

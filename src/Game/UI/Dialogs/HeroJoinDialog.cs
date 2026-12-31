@@ -104,7 +104,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
             _ = _units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
             if (!_selection.Contains(_units[index]))
             {
-                LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: 7);
+                LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
                 image.ShowClipped(x - (image.Width / 2), y - (image.Height / 2), lockedSurface: surface);
             }
 
@@ -124,7 +124,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     {
         if (ValidateJoin())
         {
-            UI.General.PlayButtonSound(0);
+            UI.General.PlayButtonSound(ButtonSound.Click);
             if (UI.Engine.StrategicMap.WarnUnlessAllowed(JoinEvent.Accept()))
             {
                 Window.Visible = false;
@@ -137,7 +137,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     {
         if (ValidateJoin())
         {
-            UI.General.PlayButtonSound(0);
+            UI.General.PlayButtonSound(ButtonSound.Click);
             if (UI.Engine.StrategicMap.WarnUnlessAllowed(JoinEvent.Reject()))
             {
                 Window.Visible = false;
@@ -150,7 +150,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     {
         if (ValidateJoin())
         {
-            UI.General.PlayButtonSound(0);
+            UI.General.PlayButtonSound(ButtonSound.Click);
             Window.Visible = false;
         }
     }
@@ -208,9 +208,9 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     public void DlgHide() => FinishDialog();
 
     // AoWHeroJoinDlg.pas:216
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

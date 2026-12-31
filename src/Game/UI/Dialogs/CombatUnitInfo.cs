@@ -56,7 +56,7 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
     // AoWTCUnit.pas:116
     public void MinClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 
@@ -159,7 +159,7 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
     // AoWTCUnit.pas:194
     public void CenterClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         // The combat unit window is open only while a unit is selected.
         int hexLevel = UI.General.CombatUnit!.HexLevel;
         int hexY = UI.General.CombatUnit.HexY;
@@ -174,7 +174,7 @@ public sealed partial class CombatUnitInfo(UIContext ui) : UIModule(ui)
     // AoWTCUnit.pas:195
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 }

@@ -1,5 +1,6 @@
 // Translated from AoWGamePlayDlg.pas.
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -83,11 +84,12 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
     }
 
     // AoWGamePlayDlg.pas:95
-    public void WindowKeyDown(in int key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public void WindowKeyDown(in VirtualKey key, ShiftStates shift)
     {
         switch (key)
         {
-            case 27:
+            case VirtualKey.Escape:
                 CancelClick();
                 break;
             default:
@@ -160,7 +162,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
     // AoWGamePlayDlg.pas:147
     public void OKBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap?.SeatedPlayer is not null && strategicMap.Players[strategicMap.SeatedPlayer].Settings != PasswordEdit.Text)
         {
@@ -277,7 +279,7 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
     // AoWGamePlayDlg.pas:194
     public void CancelClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using Aow.Game.Draw;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.Video;
 using Aow.Platform;
@@ -78,14 +79,14 @@ public sealed class IntroFilmTests(ITestOutputHelper output)
             Assert.Equal(0, LitPixels(form, area: new Rect(0, 60, 80, 540)));
 
             // Only Escape, the space bar and the mouse skip the film.
-            form.KeyDown('A', shift: default);
-            form.KeyDown(13, shift: default);
+            form.KeyDown(VirtualKey.A, shift: default);
+            form.KeyDown(VirtualKey.Enter, shift: default);
             RunFrame(form);
             Assert.True(intro.Window.Visible);
             Action[] skips =
             [
-                () => form.KeyDown(27, shift: default),
-                () => form.KeyDown(32, shift: default),
+                () => form.KeyDown(VirtualKey.Escape, shift: default),
+                () => form.KeyDown(VirtualKey.Space, shift: default),
                 () => form.MouseDown(MouseButton.Left, shift: default, x: 10, y: 10),
                 () => form.MouseDown(MouseButton.Right, shift: default, x: 10, y: 10),
                 () =>
@@ -106,7 +107,7 @@ public sealed class IntroFilmTests(ITestOutputHelper output)
                 Assert.True(intro.Window.Visible);
             }
 
-            form.KeyDown(27, shift: default);
+            form.KeyDown(VirtualKey.Escape, shift: default);
             title.Window.Visible = false;
 
             // In full screen with resolution switches the film has the whole surface, and the title takes its
@@ -116,7 +117,7 @@ public sealed class IntroFilmTests(ITestOutputHelper output)
             display.Fullscreen = true;
             intro.Execute();
             Assert.Equal((640, 480), (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight));
-            form.KeyDown(27, shift: default);
+            form.KeyDown(VirtualKey.Escape, shift: default);
             Assert.Equal((853, 480), (form.Display.BackSurfaceWidth, form.Display.BackSurfaceHeight));
             title.Window.Visible = false;
             Assert.DoesNotContain(log.Texts, static text => text.Contains("film", comparisonType: StringComparison.Ordinal));

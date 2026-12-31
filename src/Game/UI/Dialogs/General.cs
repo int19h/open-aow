@@ -1,4 +1,5 @@
 // Translated from AoWWinMan.pas.
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Aow.Formats;
 using Aow.Formats.Tree;
@@ -28,6 +29,15 @@ namespace Aow.Game.UI.Dialogs;
 // unit. combat sprite
 public sealed partial class General(UIContext ui) : UIModule(ui)
 {
+    /// <summary>The full scale of a load or save progress bar.</summary>
+    internal const int ProgressBarScale = 100;
+
+    /// <summary>The map level of the caverns. A count above it adds the caverns tab.</summary>
+    private const int CavernsLevelIndex = 1;
+
+    /// <summary>The map level of the depths. A count above it adds the depths tab.</summary>
+    private const int DepthsLevelIndex = 2;
+
     // InitializeComponent sets every layout member before the module runs.
     public WindowManager Manager { get; set; } = null!;
     public ToolTip ToolTip { get; private set; } = null!;
@@ -173,99 +183,99 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     {
         // { Read the saved rectangle through the window pointer cell. }
         Rect playerInfoRectangle = new(UI.PlayerInfoWindow.MainWindow.Alignment.RightOffset, UI.PlayerInfoWindow.MainWindow.Alignment.BottomOffset, UI.PlayerInfoWindow.MainWindow.WinWidth, UI.PlayerInfoWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.WriteRectangle(0, rectangle: playerInfoRectangle);
+        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.PlayerInfo, rectangle: playerInfoRectangle);
         Rect controlWindowRectangle = new(UI.ControlWindow.MainWindow.Alignment.RightOffset, UI.ControlWindow.MainWindow.Alignment.TopOffset, UI.ControlWindow.MainWindow.WinWidth, UI.ControlWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.WriteRectangle(1, rectangle: controlWindowRectangle);
+        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Control, rectangle: controlWindowRectangle);
         if (UI.UnitWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Center)
         {
             Rect unitWindowRectangle = new(UI.UnitWindow.MainWindow.Alignment.LeftOffset, UI.UnitWindow.MainWindow.Alignment.TopOffset, UI.UnitWindow.MainWindow.WinWidth, UI.UnitWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.WriteRectangle(2, rectangle: unitWindowRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Unit, rectangle: unitWindowRectangle);
         }
         else
         {
             Rect unitWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle(2, rectangle: unitWindowRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Unit, rectangle: unitWindowRectangle);
         }
 
         if (UI.RealmWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect realmWindowRectangle = new(UI.RealmWindow.Window.Alignment.LeftOffset, UI.RealmWindow.Window.Alignment.TopOffset, UI.RealmWindow.Window.WinWidth, UI.RealmWindow.Window.WinHeight);
-            UI.Engine.Registry.WriteRectangle(5, rectangle: realmWindowRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Realm, rectangle: realmWindowRectangle);
         }
         else
         {
             Rect realmWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle(5, rectangle: realmWindowRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Realm, rectangle: realmWindowRectangle);
         }
 
         if (UI.MagicWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
         {
             Rect magicWindowRectangle = new(UI.MagicWindow.Window.Alignment.LeftOffset, UI.MagicWindow.Window.Alignment.TopOffset, UI.MagicWindow.Window.WinWidth, UI.MagicWindow.Window.WinHeight);
-            UI.Engine.Registry.WriteRectangle(13, rectangle: magicWindowRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Magic, rectangle: magicWindowRectangle);
         }
         else
         {
             Rect magicWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle(13, rectangle: magicWindowRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Magic, rectangle: magicWindowRectangle);
         }
 
         Rect scannerWindowRectangle = new(UI.ScannerWindow.MainWindow.Alignment.RightOffset, UI.ScannerWindow.MainWindow.Alignment.TopOffset, UI.ScannerWindow.MainWindow.WinWidth, UI.ScannerWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.WriteRectangle(6, rectangle: scannerWindowRectangle);
+        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Scanner, rectangle: scannerWindowRectangle);
         Rect infoWindowRectangle = new(UI.InfoWindow.MainWindow.Alignment.RightOffset, UI.InfoWindow.MainWindow.Alignment.TopOffset, UI.InfoWindow.MainWindow.WinWidth, UI.InfoWindow.MainWindow.WinHeight);
-        UI.Engine.Registry.WriteRectangle(7, rectangle: infoWindowRectangle);
+        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Info, rectangle: infoWindowRectangle);
         if (UI.ChatWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
             int chatWindowHeight = UI.MapWindow.IsAtBattlePlace ? UI.CombatMapEvents.ChatHeightBeforeBattle : UI.ChatWindow.MainWindow.WinHeight;
             Rect chatWindowRectangle = new(UI.ChatWindow.MainWindow.Alignment.LeftOffset, UI.ChatWindow.MainWindow.Alignment.BottomOffset, UI.ChatWindow.MainWindow.WinWidth, chatWindowHeight);
-            UI.Engine.Registry.WriteRectangle(8, rectangle: chatWindowRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Chat, rectangle: chatWindowRectangle);
         }
         else
         {
             Rect chatWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle(8, rectangle: chatWindowRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Chat, rectangle: chatWindowRectangle);
         }
 
         // The way to the background saves the layout during a battle too, and the map window then stands at its battle place.
         (AlignWidth worldAlignWidth, Rect mapWindowRectangle) = UI.MapWindow.WorldPlace;
         if (worldAlignWidth != AlignWidth.Both)
         {
-            UI.Engine.Registry.WriteRectangle(9, rectangle: mapWindowRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.WorldMap, rectangle: mapWindowRectangle);
         }
         else
         {
-            UI.Engine.Registry.WriteRectangle(9, rectangle: default);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.WorldMap, rectangle: default);
         }
 
         Rect combatScannerRectangle = new(UI.CombatScanner.CombatScannerWindow.Alignment.RightOffset, UI.CombatScanner.CombatScannerWindow.Alignment.TopOffset, UI.CombatScanner.CombatScannerWindow.WinWidth, UI.CombatScanner.CombatScannerWindow.WinHeight);
-        UI.Engine.Registry.WriteRectangle(12, rectangle: combatScannerRectangle);
+        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.CombatScanner, rectangle: combatScannerRectangle);
         Rect combatUnitInfoRectangle = new(UI.CombatUnitInfo.MainWindow.Alignment.RightOffset, UI.CombatUnitInfo.MainWindow.Alignment.BottomOffset, UI.CombatUnitInfo.MainWindow.WinWidth, UI.CombatUnitInfo.MainWindow.WinHeight);
-        UI.Engine.Registry.WriteRectangle(10, rectangle: combatUnitInfoRectangle);
+        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.CombatUnit, rectangle: combatUnitInfoRectangle);
         (AlignWidth battleAlignWidth, Rect mapViewRectangle) = UI.MapWindow.BattlePlace;
         if (battleAlignWidth != AlignWidth.Both)
         {
-            UI.Engine.Registry.WriteRectangle(11, rectangle: mapViewRectangle);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.BattleMap, rectangle: mapViewRectangle);
         }
         else
         {
-            UI.Engine.Registry.WriteRectangle(11, rectangle: default);
+            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.BattleMap, rectangle: default);
         }
     }
 
     // AoWWinMan.pas:79
-    public void PlayButtonSound(int kind)
+    public void PlayButtonSound(ButtonSound kind)
     {
         switch (kind)
         {
-            case 0:
+            case ButtonSound.Click:
                 _ = AudioPlayback.PlaySample("Sfx\\Int\\Btn1.wav");
                 break;
-            case 3:
+            case ButtonSound.Menu:
                 _ = AudioPlayback.PlaySample("Sfx\\Int\\Btn3.wav");
                 break;
-            case 1:
+            case ButtonSound.Check:
                 _ = AudioPlayback.PlaySample("Sfx\\Int\\Btn5.wav");
                 break;
-            case 2:
+            case ButtonSound.Uncheck:
                 _ = AudioPlayback.PlaySample("Sfx\\Int\\Btn6.wav");
                 break;
             default:
@@ -274,7 +284,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     }
 
     // AoWWinMan.pas:123
-    public void SortLists(List<ListBox> lists, int order)
+    public void SortLists(List<ListBox> lists, ListSortOrder order)
     {
         // The caller fills the list with the columns of its page.
         ListBox sortedColumn = lists[0];
@@ -288,7 +298,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                 int valueJ;
                 switch (order)
                 {
-                    case 0:
+                    case ListSortOrder.NameAscending:
                         string ascendingItem = sortedColumn.Items[placedIndex];
                         if (CompareStr(UpperCase(sortedColumn.Items[itemIndex]), UpperCase(ascendingItem)) < 0)
                         {
@@ -296,7 +306,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                         }
 
                         break;
-                    case 1:
+                    case ListSortOrder.NameDescending:
                         string descendingItem = sortedColumn.Items[placedIndex];
                         if (CompareStr(UpperCase(sortedColumn.Items[itemIndex]), UpperCase(descendingItem)) > 0)
                         {
@@ -304,7 +314,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                         }
 
                         break;
-                    case 2:
+                    case ListSortOrder.NumberDescending:
                         try
                         {
                             valueI = StrToInt(sortedColumn.Items[itemIndex]);
@@ -320,7 +330,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
                         }
 
                         break;
-                    case 3:
+                    case ListSortOrder.NumberAscending:
                         try
                         {
                             valueI = StrToInt(sortedColumn.Items[itemIndex]);
@@ -396,7 +406,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         int foundSlot = -1;
         if (SelectedUnits[0] > -1 && UnitList is not null)
         {
-            for (int slotIndex = 0; slotIndex <= 7; slotIndex++)
+            for (int slotIndex = 0; slotIndex < SelectedUnits.Length; slotIndex++)
             {
                 if (SelectedUnits[slotIndex] > -1 && slotIndex < UnitList.Units.Count)
                 {
@@ -492,12 +502,13 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     {
         return sphere switch
         {
-            MagicSphere.Life => 27,
-            MagicSphere.Death => 30,
-            MagicSphere.Earth => 33,
-            MagicSphere.Air => 36,
-            MagicSphere.Water => 39,
-            MagicSphere.Cosmos or MagicSphere.Fire or MagicSphere.Secret or MagicSphere.None or _ => 42,
+            MagicSphere.Life => UIGraphics.LifeSphereButton,
+            MagicSphere.Death => UIGraphics.DeathSphereButton,
+            MagicSphere.Earth => UIGraphics.EarthSphereButton,
+            MagicSphere.Air => UIGraphics.AirSphereButton,
+            MagicSphere.Water => UIGraphics.WaterSphereButton,
+            // AoWWinMan.pas:103 draws Cosmos, Fire, Secret and None as the fire cell.
+            MagicSphere.Cosmos or MagicSphere.Fire or MagicSphere.Secret or MagicSphere.None or _ => UIGraphics.FireSphereButton,
         };
     }
 
@@ -673,18 +684,19 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     public void ManagerDebugMessage(string text) => UI.DebugWindow.AddMessage(text);
 
     // AoWWinMan.pas:351
-    public void ManagerKeyDown(in int key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public void ManagerKeyDown(in VirtualKey key, ShiftStates shift)
     {
         if (UI.Engine.Debug)
         {
             StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
-            if (strategicMap is not null && (strategicMap.PlayMode != PlayMode.Simultaneous || strategicMap.Players.HumanPlayers.Count == 1) && (byte)key is >= 49 and <= 57 && UI.Engine.CombatMapOrNull is null && strategicMap.Players.Count > key - 48 && UI.Engine.Registry.ReadDebugMode())
+            if (strategicMap is not null && (strategicMap.PlayMode != PlayMode.Simultaneous || strategicMap.Players.HumanPlayers.Count == 1) && (byte)key is >= (byte)VirtualKey.D1 and <= (byte)VirtualKey.D9 && UI.Engine.CombatMapOrNull is null && strategicMap.Players.Count > (int)key - (int)VirtualKey.D0 && UI.Engine.Registry.ReadDebugMode())
             {
-                Player? player = strategicMap.Players[key - 48];
+                Player? player = strategicMap.Players[(int)key - (int)VirtualKey.D0];
                 player.PlayerType = player.PlayerType == PlayerType.Cpu5 ? PlayerType.Human : (PlayerType)((int)player.PlayerType + 1);
 
                 string playerType = UI.Engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)player.PlayerType]);
-                string statusLine = $"Player {(key - 48).ToString(CultureInfo.InvariantCulture)} set to: {playerType}";
+                string statusLine = $"Player {((int)key - (int)VirtualKey.D0).ToString(CultureInfo.InvariantCulture)} set to: {playerType}";
                 UI.Engine.StrategicMap.ShowMessage(statusLine);
                 StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
                 engineStrategicMap.Players.Update();
@@ -693,7 +705,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
             switch (key)
             {
-                case 122:
+                case VirtualKey.F11:
                     {
                         string scenarioDirectory = ExtractFileDir(LegacyApplication.Application.ExeName);
                         scenarioDirectory += "\\Scenario\\Custom";
@@ -711,7 +723,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
                         break;
                     }
-                case 123:
+                case VirtualKey.F12:
                     {
                         string scenarioDirectory = ExtractFileDir(LegacyApplication.Application.ExeName);
                         scenarioDirectory += "\\Scenario\\Custom";
@@ -892,11 +904,11 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         progress.TitleLabel.Text = $"{loading}: {fileName}...";
         progress.StatusLabel.Text = "";
         progress.ProgressBar.Position = 0;
-        progress.ProgressBar.Max = 100;
+        progress.ProgressBar.Max = ProgressBarScale;
         progress.Window.Visible = true;
         if (!controller.UI.TitleScene.Window.Visible)
         {
-            controller.Manager.OverlayPriority = 5_000;
+            controller.Manager.OverlayPriority = WindowManager.LoadOverlayPriority;
         }
     }
 
@@ -960,12 +972,12 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         TabPanel tabs = controller.UI.ScannerWindow.ScannerTabs;
         tabs.Items.Clear();
         _ = tabs.Items.Add(controller.UI.Engine.TranslateResourceString(LayerText.SurfaceText));
-        if (controller.UI.Engine.StrategicMap.MapContainer.LevelCount > 1)
+        if (controller.UI.Engine.StrategicMap.MapContainer.LevelCount > CavernsLevelIndex)
         {
             _ = tabs.Items.Add(controller.UI.Engine.TranslateResourceString(LayerText.CavernsText));
         }
 
-        if (controller.UI.Engine.StrategicMap.MapContainer.LevelCount > 2)
+        if (controller.UI.Engine.StrategicMap.MapContainer.LevelCount > DepthsLevelIndex)
         {
             _ = tabs.Items.Add(controller.UI.Engine.TranslateResourceString(LayerText.DepthsText));
         }
@@ -1007,7 +1019,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             }
             else
             {
-                turn.CurrentPlayer = 12;
+                turn.CurrentPlayer = RaceNumber.Independents;
                 turn.LastPlayer = turn.CurrentPlayer;
                 turn.AnimationFrame = turn.CurrentPlayer * 7;
                 controller.UI.TaskBar.CurrentPlayerImage.Visible = false;

@@ -1,5 +1,6 @@
 // Translated from AoWE.pas.
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Aow.Engine.Nodes;
 using Aow.Formats;
@@ -9,6 +10,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 using Aow.Rtl;
 using static Aow.Rtl.DelphiTextCompare;
 
@@ -24,7 +26,8 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
     public int LockCount { get; private set; }
 
     // AoWHSMap.PAS:946
-    public void KeyDown(in int key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public void KeyDown(in VirtualKey key, ShiftStates shift)
     {
         if (LockCount != 0)
         {
@@ -36,26 +39,26 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
         switch (Mode)
         {
             case HexSpriteMapKeyboardMode.Default:
-                int translatedKey = key;
+                VirtualKey translatedKey = key;
                 switch (Engine.Language)
                 {
                     case (byte)GameSettings.Language.French:
                         switch (key)
                         {
-                            case 'S':
-                                translatedKey = 'N';
+                            case VirtualKey.S:
+                                translatedKey = VirtualKey.N;
                                 break;
-                            case 'C':
-                                translatedKey = 'L';
+                            case VirtualKey.C:
+                                translatedKey = VirtualKey.L;
                                 break;
-                            case 'T':
-                                translatedKey = 'D';
+                            case VirtualKey.T:
+                                translatedKey = VirtualKey.D;
                                 break;
-                            case 'V':
-                                translatedKey = 'C';
+                            case VirtualKey.V:
+                                translatedKey = VirtualKey.C;
                                 break;
-                            case 'D':
-                                translatedKey = 'M';
+                            case VirtualKey.D:
+                                translatedKey = VirtualKey.M;
                                 break;
                             default:
                                 break;
@@ -65,23 +68,23 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                     case (byte)GameSettings.Language.Italian:
                         switch (key)
                         {
-                            case 'V':
-                                translatedKey = 'N';
+                            case VirtualKey.V:
+                                translatedKey = VirtualKey.N;
                                 break;
-                            case 'E':
-                                translatedKey = 'H';
+                            case VirtualKey.E:
+                                translatedKey = VirtualKey.H;
                                 break;
-                            case 'C':
-                                translatedKey = 'L';
+                            case VirtualKey.C:
+                                translatedKey = VirtualKey.L;
                                 break;
-                            case 'F':
-                                translatedKey = 'D';
+                            case VirtualKey.F:
+                                translatedKey = VirtualKey.D;
                                 break;
-                            case 'S':
-                                translatedKey = 'G';
+                            case VirtualKey.S:
+                                translatedKey = VirtualKey.G;
                                 break;
-                            case 'T':
-                                translatedKey = 'C';
+                            case VirtualKey.T:
+                                translatedKey = VirtualKey.C;
                                 break;
                             default:
                                 break;
@@ -89,9 +92,9 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
 
                         break;
                     case (byte)GameSettings.Language.Spanish:
-                        if (key is 'A')
+                        if (key is VirtualKey.A)
                         {
-                            translatedKey = 'D';
+                            translatedKey = VirtualKey.D;
                         }
 
                         break;
@@ -103,7 +106,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                 {
                     switch (translatedKey)
                     {
-                        case 'O':
+                        case VirtualKey.O:
                             Engine.StrategicMap.ShowIndependentMoves = !Engine.StrategicMap.ShowIndependentMoves;
                             if (Engine.StrategicMap.ShowIndependentMoves)
                             {
@@ -117,51 +120,51 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                             }
 
                             break;
-                        case 'N':
-                        case 0xBC:
+                        case VirtualKey.N:
+                        case VirtualKey.Oemcomma:
                             _ = Engine.StrategicMap.SelectNextArmy();
                             break;
-                        case 'P':
-                        case 0xBE:
+                        case VirtualKey.P:
+                        case VirtualKey.OemPeriod:
                             _ = Engine.StrategicMap.SelectPreviousArmy();
                             break;
-                        case 'H':
+                        case VirtualKey.H:
                             _ = Engine.StrategicMap.SelectNextHero();
                             break;
-                        case 'M':
+                        case VirtualKey.M:
                             Engine.StrategicMap.SelectedArmy.ExecuteMove();
                             break;
-                        case 'D':
+                        case VirtualKey.D:
                             Engine.StrategicMap.SelectedArmy.TurnDone();
                             break;
-                        case 'G':
+                        case VirtualKey.G:
                             Engine.StrategicMap.SelectedArmy.ToggleGuard();
                             break;
-                        case 'L':
+                        case VirtualKey.L:
                             Engine.StrategicMap.CenterOnLeader(Engine.StrategicMap.SeatedPlayer, select: true, animate: false);
                             break;
-                        case 'C':
+                        case VirtualKey.C:
                             if (!shift.Contains(ShiftStates.Control))
                             {
                                 Engine.StrategicMap.SelectedArmy.Center();
                             }
 
                             break;
-                        case 'R':
+                        case VirtualKey.R:
                             if (Engine.Debug)
                             {
                                 Engine.OutputDebugString($"Random Seed: {Engine.StrategicMap.DefendersSeed.ToString(CultureInfo.InvariantCulture)}");
                             }
 
                             break;
-                        case 'S':
+                        case VirtualKey.S:
                             if (!shift.Contains(ShiftStates.Control) && Engine.Registry.ReadDebugMode())
                             {
                                 RunDefaultTest();
                             }
 
                             break;
-                        case 'A':
+                        case VirtualKey.A:
                             if (Engine.Registry.Developer && Engine.StrategicMap.Players[Engine.StrategicMap.SeatedPlayer].PlayerType != PlayerType.Human)
                             {
                                 StrategicMap strategicMap = Engine.StrategicMap;
@@ -169,7 +172,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
                             }
 
                             break;
-                        case 'I':
+                        case VirtualKey.I:
                             if (Engine.Debug)
                             {
                                 HeapStatus heapStatus = new(unchecked((int)GC.GetTotalMemory(false)));
@@ -229,7 +232,7 @@ public sealed class HexSpriteMapKeyboard(CustomNode? owner) : EngineObject(owner
         }
 
         string[] commandLine = Environment.GetCommandLineArgs();
-        if (key == 67 && ((ShiftStates.Shift | ShiftStates.Control) & shift) == (ShiftStates.Shift | ShiftStates.Control) && commandLine.Length > 1 && CompareText(commandLine[1], "beatrix") == 0 && Engine.StrategicMap.ConnectionType is not PlayerConnectionType.Network and not PlayerConnectionType.Email && !Engine.Demo)
+        if (key == VirtualKey.C && ((ShiftStates.Shift | ShiftStates.Control) & shift) == (ShiftStates.Shift | ShiftStates.Control) && commandLine.Length > 1 && CompareText(commandLine[1], "beatrix") == 0 && Engine.StrategicMap.ConnectionType is not PlayerConnectionType.Network and not PlayerConnectionType.Email && !Engine.Demo)
         {
             _ = AudioPlayback.PlaySample("SFX\\ATTACK\\MAGICB02.WAV");
             Mode = HexSpriteMapKeyboardMode.Cheat;

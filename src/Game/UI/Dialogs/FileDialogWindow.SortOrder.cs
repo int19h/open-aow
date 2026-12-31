@@ -7,11 +7,11 @@ public sealed partial class FileDialogWindow
 {
     private void RememberSortByDate(bool byDate) => UI.Engine.Registry.WriteFileDialogSortByDate(byDate);
 
-    // The sort buttons sit on the open and save pages. Mode 2 is the map picker, which has no
+    // The sort buttons sit on the open and save pages. Select map is the map picker, which has no
     // sort buttons. Restoring date order there rewrites the map name the dialog already filled in.
     private void RestoreSortOrder()
     {
-        if (Mode is not 0 and not 1)
+        if (Mode is not FileDialogMode.Load and not FileDialogMode.Save)
         {
             return;
         }

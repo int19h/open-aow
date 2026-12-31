@@ -42,7 +42,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     // AoWSoundDlg.pas:108
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -55,7 +55,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     // AoWSoundDlg.pas:124
     public void RemoveBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         AudioHost.SongPlayer.Songs.Delete(PlayList.Selected);
         if (AudioHost.SongPlayer.CurrentIndex == -1)
         {
@@ -117,7 +117,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     // AoWSoundDlg.pas:165
     public void PlayBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         PlayList.IsDrawn = false;
         _ = AudioHost.SongPlayer.Play(PlayList.Selected);
     }
@@ -187,7 +187,7 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
     // AoWSoundDlg.pas:211
     public void AddBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         string songFile = _songFiles[SongList.Selected];
         _ = AudioHost.SongPlayer.Songs.Add(songFile);
         SoundSetup();
@@ -220,11 +220,11 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
 
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -258,11 +258,11 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
 
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -296,11 +296,11 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
 
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -334,11 +334,11 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
 
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -365,11 +365,11 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
 
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -382,11 +382,11 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
         _ = SetSfxEnabled(Settings.SfxEnabled);
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -403,21 +403,21 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
 
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
     // AoWSoundDlg.pas:347
-    public void SoundTabChange() => UI.General.PlayButtonSound(0);
+    public void SoundTabChange() => UI.General.PlayButtonSound(ButtonSound.Click);
 
     // AoWSoundDlg.pas:352
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

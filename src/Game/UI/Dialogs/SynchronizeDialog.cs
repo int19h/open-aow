@@ -72,8 +72,8 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
 
             string day = UI.Engine.TranslateResourceString(GameText.DayText);
             TurnLabel.Text = $"{day} {dayNumber.ToString(CultureInfo.InvariantCulture)}";
-            LeftShield.CurrentImage = settings.Race + 26;
-            RightShield.CurrentImage = settings.Race + 26;
+            LeftShield.CurrentImage = settings.Race + UIGraphics.ShieldListRaceBase;
+            RightShield.CurrentImage = settings.Race + UIGraphics.ShieldListRaceBase;
         }
     }
 }

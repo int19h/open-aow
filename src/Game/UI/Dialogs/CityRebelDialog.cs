@@ -37,14 +37,14 @@ public sealed partial class CityRebelDialog(UIContext ui) : UIModule(ui)
     // AoWCityRebelDlg.pas:60
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         RebelWindow.Visible = false;
     }
 
     // AoWCityRebelDlg.pas:66
     public void CenterButClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         CityRebellionEventLog cityRebellionEventLog = Event;
         UI.Engine.StrategicMap.CenterViewTo(cityRebellionEventLog.Location.X, cityRebellionEventLog.Location.Y, cityRebellionEventLog.Location.MapLevel);
     }
@@ -53,9 +53,9 @@ public sealed partial class CityRebelDialog(UIContext ui) : UIModule(ui)
     public void RebelWinHide() => ClearEvent();
 
     // AoWCityRebelDlg.pas:77
-    public void RebelWinKeyDown(in int key, ShiftStates shift)
+    public void RebelWinKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is 27 or 32)
+        if (key is VirtualKey.Escape or VirtualKey.Space)
         {
             RebelWindow.Visible = false;
         }

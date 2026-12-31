@@ -6,6 +6,7 @@ using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
 using Microsoft.Extensions.Logging;
@@ -517,7 +518,7 @@ public sealed class HeldLock623Tests
     private static void AssertKeyWorks(StrategicMap map)
     {
         bool isShown = map.ShowIndependentMoves;
-        map.Keyboard.KeyDown(79, shift: default);
+        map.Keyboard.KeyDown(VirtualKey.O, shift: default);
         Assert.Equal(!isShown, actual: map.ShowIndependentMoves);
     }
 

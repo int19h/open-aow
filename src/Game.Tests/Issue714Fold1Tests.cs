@@ -176,7 +176,7 @@ public sealed class Issue714Fold1WindowTests
         map.SetModified();
         Assert.True(RtlHost.Files.SetCurrentDirectory(saveDirectory));
         FileDialogWindow dialog = form.UI.FileDialogWindow;
-        dialog.Mode = 0;
+        dialog.Mode = FileDialogMode.Load;
         dialog.SaveFileNameEdit.Text = "chosen.oasg";
         dialog.OpenbutClick();
 

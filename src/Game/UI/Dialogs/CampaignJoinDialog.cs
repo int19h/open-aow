@@ -18,7 +18,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     public Panel DefaultFacePanel { get; private set; } = null!;
     public UserDrawBox ScrollTextView { get; private set; } = null!;
 
-    public int Stage { get; set; }
+    public CampaignJoinStage Stage { get; set; }
     public int Faction { get; set; }
     // CampaignJoinDialogCreate sets it.
     public Leader Leader { get; private set; } = null!;
@@ -32,7 +32,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignJoin.pas:160
     public void CustomizeLeader()
     {
-        Stage = 2;
+        Stage = CampaignJoinStage.Customize;
         CharacterGenerationPanel.Visible = false;
         LeaderSetupControl control = new(null, done: LeaderCustomized) { Holder = UI.Engine };
         control.Leader.Assign(Leader, UI.Engine);
@@ -62,7 +62,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
 
         UI.LeaderSetupWindow.Execute(control);
         UI.LeaderSetupWindow.LeaderPanel.ImageLibraryTexture = UI.Graphics.FactionWindow;
-        UI.LeaderSetupWindow.LeaderPanel.ImageLibraryIndexTexture = Faction + 10;
+        UI.LeaderSetupWindow.LeaderPanel.ImageLibraryIndexTexture = Faction + UIGraphics.FactionTextureBase;
     }
 
     // AoWCampaignJoin.pas:145
@@ -104,7 +104,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignJoin.pas:137
     public void ShowLeaderChoices()
     {
-        Stage = 1;
+        Stage = CampaignJoinStage.LeaderChoice;
         LeaderTypePanel.Visible = true;
         ScrollTextView.Visible = false;
         CharacterGenerationPanel.Visible = true;
@@ -132,7 +132,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignJoin.pas:71
     public void CharGenPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (Stage == 0)
+        if (Stage == CampaignJoinStage.Introduction)
         {
             ShowLeaderChoices();
         }
@@ -172,7 +172,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignJoin.pas:97
     public void ScrollTextDBUpdate()
     {
-        if (Stage == 0)
+        if (Stage == CampaignJoinStage.Introduction)
         {
             int count = ScrollText.Count;
             if (_scrollPosition < (count * 20) + ScrollTextView.WinHeight)

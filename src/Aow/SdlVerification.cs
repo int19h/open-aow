@@ -1,5 +1,6 @@
 using Aow.Game.Draw;
 using Aow.Game.Host;
+using Aow.Game.UI.Controls;
 using Aow.Platform;
 using Aow.Rtl;
 using SDL;
@@ -148,9 +149,9 @@ internal static unsafe class SdlVerification
 
         public void Reset() => Keys = KeyUps = FocusChanges = CloseQueries = 0;
 
-        public void KeyDown(ushort key, ShiftStates shift)
+        public void KeyDown(VirtualKey key, ShiftStates shift)
         {
-            if (key != 'A')
+            if (key != VirtualKey.A)
             {
                 throw new InvalidOperationException("Expected virtual key A.");
             }
@@ -158,7 +159,7 @@ internal static unsafe class SdlVerification
             Keys++;
         }
 
-        public void KeyUp(int key, ShiftStates shift) => KeyUps++;
+        public void KeyUp(VirtualKey key, ShiftStates shift) => KeyUps++;
         public void FocusChanged(bool active) => FocusChanges++;
 
         public bool CloseRequested()

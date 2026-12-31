@@ -109,14 +109,14 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
     // AOWControlWin.pas:312
     public void CWMinIconClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 
     // AOWControlWin.pas:318
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
         UI.TaskBar.PartyButton.Visible = false;
     }
@@ -150,11 +150,11 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         CheckEnd();
         if (sender.Checked)
         {
-            UI.General.PlayButtonSound(1);
+            UI.General.PlayButtonSound(ButtonSound.Check);
         }
         else
         {
-            UI.General.PlayButtonSound(2);
+            UI.General.PlayButtonSound(ButtonSound.Uncheck);
         }
     }
 
@@ -185,21 +185,21 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
         {
             checks[i].Checked = SelectedUnitAt(i) is { } troop && !_selection.Contains(troop);
         }
-        Unit1Frame.ImageLibraryIndexFrame = Unit1CheckBox.Checked ? 26 : 12;
+        Unit1Frame.ImageLibraryIndexFrame = Unit1CheckBox.Checked ? UnitFrameChecked : UnitFrameClear;
 
-        Unit2Frame.ImageLibraryIndexFrame = Unit2CheckBox.Checked ? 26 : 12;
+        Unit2Frame.ImageLibraryIndexFrame = Unit2CheckBox.Checked ? UnitFrameChecked : UnitFrameClear;
 
-        Unit3Frame.ImageLibraryIndexFrame = Unit3CheckBox.Checked ? 26 : 12;
+        Unit3Frame.ImageLibraryIndexFrame = Unit3CheckBox.Checked ? UnitFrameChecked : UnitFrameClear;
 
-        Unit4Frame.ImageLibraryIndexFrame = Unit4CheckBox.Checked ? 26 : 12;
+        Unit4Frame.ImageLibraryIndexFrame = Unit4CheckBox.Checked ? UnitFrameChecked : UnitFrameClear;
 
-        Unit5Frame.ImageLibraryIndexFrame = Unit5CheckBox.Checked ? 26 : 12;
+        Unit5Frame.ImageLibraryIndexFrame = Unit5CheckBox.Checked ? UnitFrameChecked : UnitFrameClear;
 
-        Unit6Frame.ImageLibraryIndexFrame = Unit6CheckBox.Checked ? 26 : 12;
+        Unit6Frame.ImageLibraryIndexFrame = Unit6CheckBox.Checked ? UnitFrameChecked : UnitFrameClear;
 
-        Unit7Frame.ImageLibraryIndexFrame = Unit7CheckBox.Checked ? 26 : 12;
+        Unit7Frame.ImageLibraryIndexFrame = Unit7CheckBox.Checked ? UnitFrameChecked : UnitFrameClear;
 
-        Unit8Frame.ImageLibraryIndexFrame = Unit8CheckBox.Checked ? 26 : 12;
+        Unit8Frame.ImageLibraryIndexFrame = Unit8CheckBox.Checked ? UnitFrameChecked : UnitFrameClear;
 
         if (UI.General.UnitList is { } unitList)
         {
@@ -245,7 +245,7 @@ public sealed partial class ControlWindow(UIContext ui) : UIModule(ui)
     // AOWControlWin.pas:415
     public void CenterClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         // The party window is open only while an army is selected.
         Army army = UI.General.UnitList!;
         UI.Engine.StrategicMap.CenterViewTo(army.Location.X, army.Location.Y, army.Location.MapLevel);

@@ -34,7 +34,7 @@ public sealed partial class CombatScanner(UIContext ui) : UIModule(ui)
     // AoWTCScanner.pas:60
     public void SMinIconClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         CombatScannerWindow.Visible = false;
     }
 }

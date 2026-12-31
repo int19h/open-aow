@@ -64,9 +64,9 @@ public sealed class TypedNameRoundTripTests
     {
         public void KeyPress(byte value) => _ = edit.CheckKeyPress(value);
 
-        public void KeyDown(ushort key, ShiftStates shift) { }
+        public void KeyDown(VirtualKey key, ShiftStates shift) { }
 
-        public void KeyUp(int key, ShiftStates shift) { }
+        public void KeyUp(VirtualKey key, ShiftStates shift) { }
 
         public void MouseMove(ShiftStates shift, int x, int y) { }
 

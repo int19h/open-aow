@@ -91,7 +91,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     public event EventHandler<KeyEventArgs>? KeyPressed;
 
     // Raises the event and returns the key that the handlers leave.
-    protected ushort RaiseKeyDown(ushort key, ShiftStates shift)
+    protected VirtualKey RaiseKeyDown(VirtualKey key, ShiftStates shift)
     {
         if (KeyPressed is null)
         {
@@ -1061,7 +1061,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
     // AoWComp.pas:673
     // Gives the pressed key to this component and returns the key that goes on to the next one.
-    public virtual ushort CheckKeyDown(ushort key, ShiftStates shift)
+    public virtual VirtualKey CheckKeyDown(VirtualKey key, ShiftStates shift)
     {
         Handled = false;
         return key;

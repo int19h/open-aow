@@ -8,6 +8,9 @@ namespace Aow.Game.UI.Dialogs;
 
 public sealed partial class CombatMapEvents
 {
+    /// <summary>The combat songs Defend, Outnumber and Races. The pick is an int, so the cases stay indexes.</summary>
+    private const int CombatSongCount = 3;
+
     public void CombatMapActivateMap()
     {
         _ = AudioHost.SongPlayer.Pause(false);
@@ -18,7 +21,7 @@ public sealed partial class CombatMapEvents
         else
         {
             // The song is presentation: it comes from the sound generator (issue 417).
-            switch (SoundRandom.Pick(3))
+            switch (SoundRandom.Pick(CombatSongCount))
             {
                 case 0:
                     _ = AudioPlayback.PlaySong("Songs\\Combat\\Defend.IT", fadeOut: 2, fadeIn: 0, loop: true);

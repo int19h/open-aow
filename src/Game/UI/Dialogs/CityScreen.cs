@@ -124,9 +124,27 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     private CityAction _action;
     private int _productionIndex;
     private int _queueIndex;
-    private int _mode;
+
+    private enum CityPage : byte
+    {
+        Info = 0,
+        Activity = 1,
+        Queue = 2,
+    }
+
+    private enum MigrationColumnSort : byte
+    {
+        TurnsAscending = 0,
+        TurnsDescending = 1,
+        RaceAscending = 2,
+        RaceDescending = 3,
+        RelationAscending = 4,
+        RelationDescending = 5,
+    }
+
+    private CityPage _mode;
     private MigrationList? _migrations;
-    private int _migrationSort;
+    private MigrationColumnSort _migrationSort;
     private int? _heldMigrationRace;
 
     // AoWCityScreen.pas:748
@@ -171,7 +189,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:797
     public void Reset()
     {
-        _mode = 0;
+        _mode = CityPage.Info;
         InfoPanel.Visible = true;
         InfoPanel2.Visible = true;
         ActivityPanel.Visible = false;
@@ -188,7 +206,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         LeftShadow.Visible = UI.Engine.AnimationDetail != 0;
         RightShadow.Visible = UI.Engine.AnimationDetail != 0;
         Oval.Visible = UI.Engine.AnimationDetail != 0;
-        _migrationSort = 0;
+        _migrationSort = MigrationColumnSort.TurnsAscending;
         _heldMigrationRace = null;
         _productionIndex = 0;
         QueueList.Selected = -1;
@@ -219,12 +237,12 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     }
 
     // AoWCityScreen.pas:836
-    public void SetMode(int mode)
+    private void SetMode(CityPage mode)
     {
         _mode = mode;
         switch (_mode)
         {
-            case 0:
+            case CityPage.Info:
                 InfoPanel.Visible = true;
                 InfoPanel2.Visible = true;
                 ActivityPanel.Visible = false;
@@ -242,7 +260,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 RightPillar.Visible = true;
                 MapView.WinHeight = InfoPanel.WinTop - MapView.WinTop;
                 break;
-            case 1:
+            case CityPage.Activity:
                 QueueList.Selected = -1;
                 InfoPanel.Visible = false;
                 InfoPanel2.Visible = false;
@@ -259,7 +277,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 MigrationTurnsList.CaptureInput = true;
                 MigrationRelationList.CaptureInput = true;
                 break;
-            case 2:
+            case CityPage.Queue:
                 ResetChecks();
                 QueueList.Selected = -1;
                 InfoPanel.Visible = false;
@@ -296,22 +314,22 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     {
         switch (_migrationSort)
         {
-            case 0:
+            case MigrationColumnSort.TurnsAscending:
                 MigrationTurnsList.Items.SortStringsNumericalAscending(linkedStrings: [MigrationRaceList.Items, MigrationRelationList.Items]);
                 break;
-            case 1:
+            case MigrationColumnSort.TurnsDescending:
                 MigrationTurnsList.Items.SortStringsNumericalDescending(linkedStrings: [MigrationRaceList.Items, MigrationRelationList.Items]);
                 break;
-            case 2:
+            case MigrationColumnSort.RaceAscending:
                 MigrationRaceList.Items.SortStringsAscending(linkedStrings: [MigrationTurnsList.Items, MigrationRelationList.Items]);
                 break;
-            case 3:
+            case MigrationColumnSort.RaceDescending:
                 MigrationRaceList.Items.SortStringsDescending(linkedStrings: [MigrationTurnsList.Items, MigrationRelationList.Items]);
                 break;
-            case 4:
+            case MigrationColumnSort.RelationAscending:
                 MigrationRelationList.Items.SortStringsAscending(linkedStrings: [MigrationTurnsList.Items, MigrationRaceList.Items]);
                 break;
-            case 5:
+            case MigrationColumnSort.RelationDescending:
                 MigrationRelationList.Items.SortStringsDescending(linkedStrings: [MigrationTurnsList.Items, MigrationRaceList.Items]);
                 break;
             default:
@@ -339,7 +357,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         {
             CityAction.Trade => 40,
             CityAction.Upgrade => 43,
-            CityAction.Fortify => City.WallType == 0 ? 41 : 42,
+            CityAction.Fortify => City.WallType == (int)WallType.None ? 41 : 42,
             CityAction.Migrate => 44,
             CityAction.Loot => 45,
             CityAction.Raze => 46,
@@ -416,9 +434,9 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // A rebuild chooses the held race after the button is hidden. Every other call chooses the first race (deviations.md section 160).
     public void SelectAction(CityAction action, bool rebuilding = false)
     {
-        if (_mode != 1)
+        if (_mode != CityPage.Activity)
         {
-            SetMode(1);
+            SetMode(CityPage.Activity);
         }
 
         _action = action;
@@ -485,7 +503,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 string cityFortify = UI.Engine.TranslateResourceString(s_cityFortifyText);
                 UpgradeMemo.Items.Text = cityFortify;
                 UpgradePanel.Visible = true;
-                UpgradePicture.CurrentImage = City.WallType == 0 ? 21 : 22;
+                UpgradePicture.CurrentImage = City.WallType == (int)WallType.None ? 21 : 22;
 
                 if (City.FortifyCost() is { } fortifyCost && fortifyCost > 0)
                 {
@@ -709,7 +727,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {name2}");
         }
 
-        for (int i = City.Production.Queue.Count; i <= 4; i++)
+        for (int i = City.Production.Queue.Count; i < UIGraphics.MinimumShownQueueLines; i++)
         {
             string emptyQueue = UI.Engine.TranslateResourceString(GameText.EmptyQueueText);
             _ = QueueList.Items.Add($"{(i + 1).ToString(CultureInfo.InvariantCulture)}. {emptyQueue}");
@@ -776,7 +794,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             }
         }
 
-        if (_mode == 1 && _action != CityAction.None)
+        if (_mode == CityPage.Activity && _action != CityAction.None)
         {
             SelectAction(_action, rebuilding: true);
         }
@@ -789,7 +807,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     {
         // The log opens the screen in the call that tested its city.
         ShowCity(eventValue.GetCity()!);
-        SetMode(1);
+        SetMode(CityPage.Activity);
         SelectDefaultAction();
     }
 
@@ -816,7 +834,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         City = city;
         BindCitySubject();
         UpdateInfo();
-        SetMode(0);
+        SetMode(CityPage.Info);
         FreePreview();
         RandomBattleMapGenerator generator = new(UI.Engine);
         _preview = generator.BuildGuardedPreview(hexX: City.HexX, hexY: City.HexY, hexLevel: City.HexLevel);
@@ -862,14 +880,14 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         }
 
         UI.Engine.StrategicMap.TutorialControl.ShowMessage(56, immediate: true, onceOnly: true);
-        UI.General.Manager.OverlayPriority = 49;
+        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         Window.Visible = true;
     }
 
     // AoWCityScreen.pas:302
     public void ActivityChange(CheckBox sender, int slot)
     {
-        UI.General.PlayButtonSound(1);
+        UI.General.PlayButtonSound(ButtonSound.Check);
         if (sender.Checked)
         {
             ResetChecks();
@@ -893,7 +911,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:324
     public void ProductionChange(CheckBox sender, int slot)
     {
-        UI.General.PlayButtonSound(1);
+        UI.General.PlayButtonSound(ButtonSound.Check);
         if (sender.Checked)
         {
             ResetChecks();
@@ -930,19 +948,19 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     {
         switch (_mode)
         {
-            case 0:
-                SetMode(1);
+            case CityPage.Info:
+                SetMode(CityPage.Activity);
                 SelectDefaultAction();
                 UI.Engine.StrategicMap.TutorialControl.ShowMessage(57, immediate: true, onceOnly: true);
                 break;
-            case 1:
+            case CityPage.Activity:
                 switch (_action)
                 {
                     case CityAction.Trade:
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanTrade(false)))
                         {
                             _ = City.Trade(false);
-                            SetMode(0);
+                            SetMode(CityPage.Info);
                         }
 
                         break;
@@ -950,7 +968,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanLoot()))
                         {
                             _ = City.Loot();
-                            SetMode(0);
+                            SetMode(CityPage.Info);
                         }
 
                         break;
@@ -966,7 +984,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanUpgrade(false)))
                         {
                             _ = City.Upgrade(false);
-                            SetMode(0);
+                            SetMode(CityPage.Info);
                         }
 
                         break;
@@ -974,7 +992,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanFortify(false)))
                         {
                             _ = City.Fortify(false);
-                            SetMode(0);
+                            SetMode(CityPage.Info);
                         }
 
                         break;
@@ -983,7 +1001,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                         {
                             UI.Engine.StrategicMap.TutorialControl.ShowMessage(59, immediate: true, onceOnly: true);
                             _ = City.Produce(_productionIndex, queue: false);
-                            SetMode(0);
+                            SetMode(CityPage.Info);
                         }
 
                         break;
@@ -991,7 +1009,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                         if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.CanResearch(_productionIndex, queue: false)))
                         {
                             _ = City.Research(_productionIndex, queue: false);
-                            SetMode(0);
+                            SetMode(CityPage.Info);
                         }
 
                         break;
@@ -1002,7 +1020,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                         {
                             UI.Engine.StrategicMap.TutorialControl.ShowMessage(66, immediate: true, onceOnly: true);
                             _ = City.Migrate(race);
-                            SetMode(0);
+                            SetMode(CityPage.Info);
                         }
 
                         break;
@@ -1012,7 +1030,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 2:
+            case CityPage.Queue:
                 if (_queueIndex != -1)
                 {
                     _ = City.Production.DeleteProduction(_queueIndex);
@@ -1029,7 +1047,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     {
         switch (_mode)
         {
-            case 1:
+            case CityPage.Activity:
                 switch (_action)
                 {
                     case CityAction.Trade:
@@ -1076,16 +1094,17 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                 }
 
                 break;
-            case 2:
+            case CityPage.Queue:
                 if (_queueIndex == 0)
                 {
                     if (UI.Engine.StrategicMap.WarnUnlessAllowed(City.Production.RetryProductionExecution()))
                     {
-                        SetMode(0);
+                        SetMode(CityPage.Info);
                     }
                 }
 
                 break;
+            case CityPage.Info:
             default:
                 break;
         }
@@ -1094,14 +1113,14 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:465
     public void CityBtn3Click()
     {
-        UI.General.PlayButtonSound(0);
-        if (_mode == 0)
+        UI.General.PlayButtonSound(ButtonSound.Click);
+        if (_mode == CityPage.Info)
         {
             Window.Visible = false;
         }
         else
         {
-            SetMode(0);
+            SetMode(CityPage.Info);
         }
 
         UI.Engine.StrategicMap.TutorialControl.ShowMessage(60, immediate: true, onceOnly: true);
@@ -1124,16 +1143,16 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             info.Looped = false;
             if (!p.Researched)
             {
-                ImageDraw.Required(UI.Graphics.CityWindow, index: 5).Show(r.Left + 2, r.Top + 2, lockedSurface);
+                ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
                 info.Direction = 5;
                 _ = (u?.Show(r.Left - 4, r.Top, lockedSurface, info));
 
-                BlendTable lookupTable = GraphicsState.AlphaBlendTable.GetLookupTables(45);
-                ImageDraw.Required(UI.Graphics.CityWindow, index: 5).ShowBlended(r.Left + 2, r.Top + 2, lockedSurface, table: lookupTable);
+                BlendTable lookupTable = GraphicsState.AlphaBlendTable.GetLookupTables(UIGraphics.UnresearchedProductionOpacity);
+                ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).ShowBlended(r.Left + 2, r.Top + 2, lockedSurface, table: lookupTable);
             }
             else
             {
-                ImageDraw.Required(UI.Graphics.CityWindow, index: 4).Show(r.Left + 2, r.Top + 2, lockedSurface);
+                ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.CitySlotPicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
                 _ = (u?.Show(r.Left - 4, r.Top, lockedSurface, info));
             }
 
@@ -1141,14 +1160,14 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
         }
         else
         {
-            ImageDraw.Required(UI.Graphics.CityWindow, index: 62).Show(r.Left + 2, r.Top + 2, lockedSurface);
+            ImageDraw.Required(UI.Graphics.CityWindow, index: UIGraphics.EmptyProductionPicture).Show(r.Left + 2, r.Top + 2, lockedSurface);
         }
     }
 
     // AoWCityScreen.pas:508
     public void SortMigrationRacesClick()
     {
-        _migrationSort = _migrationSort == 2 ? 3 : 2;
+        _migrationSort = _migrationSort == MigrationColumnSort.RaceAscending ? MigrationColumnSort.RaceDescending : MigrationColumnSort.RaceAscending;
 
         SortMigration();
     }
@@ -1156,7 +1175,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:515
     public void SortMigrationTurnsClick()
     {
-        _migrationSort = _migrationSort == 0 ? 1 : 0;
+        _migrationSort = _migrationSort == MigrationColumnSort.TurnsAscending ? MigrationColumnSort.TurnsDescending : MigrationColumnSort.TurnsAscending;
 
         SortMigration();
     }
@@ -1164,7 +1183,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:522
     public void SortMigrationRelationClick()
     {
-        _migrationSort = _migrationSort == 4 ? 5 : 4;
+        _migrationSort = _migrationSort == MigrationColumnSort.RelationAscending ? MigrationColumnSort.RelationDescending : MigrationColumnSort.RelationAscending;
 
         SortMigration();
     }
@@ -1172,7 +1191,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     // AoWCityScreen.pas:529
     public void MigrationChange(ListBox sender)
     {
-        if (_mode != 2)
+        if (_mode != CityPage.Queue)
         {
             SelectMigration(sender.Selected);
         }
@@ -1202,7 +1221,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     public void QueueLBChange(ListBox sender)
     {
         int count = City.Production.Queue.Count;
-        if (QueueList.Selected < count && _mode != 0)
+        if (QueueList.Selected < count && _mode != CityPage.Info)
         {
             if (QueueList.Selected != -1)
             {
@@ -1237,7 +1256,7 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
                     }
                 }
 
-                SetMode(2);
+                SetMode(CityPage.Queue);
                 QueueList.Selected = _queueIndex;
                 CityButton1.Visible = true;
                 string delete = UI.Engine.TranslateResourceString(GameText.DeleteText);
@@ -1258,13 +1277,13 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
             }
             else
             {
-                SetMode(1);
+                SetMode(CityPage.Activity);
                 SelectDefaultAction();
             }
         }
         else
         {
-            sender.Selected = _mode == 2 ? _queueIndex : -1;
+            sender.Selected = _mode == CityPage.Queue ? _queueIndex : -1;
         }
     }
 
@@ -1351,27 +1370,28 @@ public sealed partial class CityScreen(UIContext ui) : UIModule(ui)
     }
 
     // AoWCityScreen.pas:668
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    [SuppressMessage("Style", "IDE0010:Populate switch", Justification = "A key this method does not read does nothing.")]
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
         switch (key)
         {
-            case 37:
+            case VirtualKey.Left:
                 _viewX -= 16;
                 MapView.IsDrawn = false;
                 break;
-            case 39:
+            case VirtualKey.Right:
                 _viewX += 16;
                 MapView.IsDrawn = false;
                 break;
-            case 38:
+            case VirtualKey.Up:
                 _viewY -= 16;
                 MapView.IsDrawn = false;
                 break;
-            case 40:
+            case VirtualKey.Down:
                 _viewY += 16;
                 MapView.IsDrawn = false;
                 break;
-            case 27:
+            case VirtualKey.Escape:
                 Window.Visible = false;
                 break;
             default:

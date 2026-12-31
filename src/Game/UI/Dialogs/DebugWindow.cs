@@ -9,6 +9,9 @@ namespace Aow.Game.UI.Dialogs;
 // the layout hands its components and its UI context to this type.
 public sealed class DebugWindow(UIContext ui, Window window, Label frameRateLabel, Memo memo, VerticalScrollBar memoScrollBar)
 {
+    /// <summary>AddMessage deletes the oldest line once the memo is past this many lines.</summary>
+    private const int DebugMessageLimit = 99;
+
     public void Show() => window.Visible = true;
 
     public void ShowFrameRate(int frameRate) => frameRateLabel.Text = frameRate.ToString(CultureInfo.InvariantCulture);
@@ -17,7 +20,8 @@ public sealed class DebugWindow(UIContext ui, Window window, Label frameRateLabe
     public void AddMessage(string text)
     {
         _ = memo.Items.Add(text);
-        if (memo.Items.Count > 99)
+        // The class comment says the last 100 lines. This check keeps 99. The original does the same.
+        if (memo.Items.Count > DebugMessageLimit)
         {
             memo.Items.Delete(0);
         }
@@ -29,7 +33,7 @@ public sealed class DebugWindow(UIContext ui, Window window, Label frameRateLabe
     // AOWDialogWin.pas:67, the Close button.
     public void Close()
     {
-        ui.General.PlayButtonSound(0);
+        ui.General.PlayButtonSound(ButtonSound.Click);
         window.Visible = false;
     }
 }

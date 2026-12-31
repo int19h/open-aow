@@ -44,7 +44,7 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCityJoinDlg.pas:69
     public void AcceptBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (UI.Engine.StrategicMap.WarnUnlessAllowed(Event.Accept()))
         {
             Window.Visible = false;
@@ -54,7 +54,7 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCityJoinDlg.pas:78
     public void AttackBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (UI.Engine.StrategicMap.WarnUnlessAllowed(Event.Reject()))
         {
             Window.Visible = false;
@@ -64,7 +64,7 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCityJoinDlg.pas:87
     public void CancelBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -81,14 +81,14 @@ public sealed partial class CityJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCityJoinDlg.pas:107
     public void CloseBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
     // AoWCityJoinDlg.pas:113
-    public void DlgKeyDown(in int key, ShiftStates shift)
+    public void DlgKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key == 27)
+        if (key == VirtualKey.Escape)
         {
             Window.Visible = false;
         }

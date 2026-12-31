@@ -35,6 +35,55 @@ public sealed partial class UIGraphics : DataModule
     public InterfaceImageLibrary BookWindow { get; private set; } = null!;
     public InterfaceImageLibrary TitleScreen { get; private set; } = null!;
     public InterfaceImageLibrary Shields { get; private set; } = null!;
+
+    /// <summary>The ShieldsM.ILB index of race 0 for the image controls that add a race number.
+    /// The fast-battle shields use the race number itself, and that is a different cell of the same file.</summary>
+    internal const int RaceShieldPictureBase = 13;
+
+    /// <summary>The up cell of a sphere button. The down cell is the next index.
+    /// The lit cell is <see cref="SphereButtonLitOffset"/> past the up cell.
+    /// AoWWinMan.pas:95 and AoWLeaderSetup.pas:877 use the same cells.
+    /// Cosmos, Secret and None have no button, and SphereToImage draws those as <see cref="FireSphereButton"/>.</summary>
+    internal const int LifeSphereButton = 27;
+    internal const int DeathSphereButton = 30;
+    internal const int EarthSphereButton = 33;
+    internal const int AirSphereButton = 36;
+    internal const int WaterSphereButton = 39;
+    internal const int FireSphereButton = 42;
+
+    /// <summary>The lit cell of a sphere button, past its up cell.</summary>
+    internal const int SphereButtonLitOffset = 2;
+
+    /// <summary>The UnitBGs cell drawn over a unit the dialog is not offering. Alignments occupy 0 through 6.</summary>
+    internal const int InactiveUnitBackground = 7;
+
+    /// <summary>The clear slot of the city window sheet. A researched production and a transfer candidate use it.</summary>
+    internal const int CitySlotPicture = 4;
+
+    /// <summary>The shaded slot of the city window sheet. An unresearched production and a selected transfer candidate use it.</summary>
+    internal const int CitySlotShadePicture = 5;
+
+    /// <summary>The empty production cell of the city window sheet.</summary>
+    internal const int EmptyProductionPicture = 62;
+
+    /// <summary>The alpha of the shade drawn over a production that is not researched.</summary>
+    internal const int UnresearchedProductionOpacity = 45;
+
+    /// <summary>The FactionWindow and character-generation cell of the Keepers. The Cult of Storms is the next cell.</summary>
+    internal const int FactionTextureBase = 10;
+
+    /// <summary>The shield control's picture of race 0. <see cref="RaceShieldPictureBase"/> is a different cell of ShieldsM.ILB.</summary>
+    internal const int ShieldListRaceBase = 26;
+
+    /// <summary>The relation-icon cell of Hostile. Wary, Neutral, Polite and Friendly are the next cells.</summary>
+    internal const int RelationIconBase = 11;
+
+    /// <summary>The cast-image cell the spell lists draw as the spell picture.</summary>
+    internal const int SpellCastIcon = 10;
+
+    /// <summary>The city and production windows list at least this many queue lines. Empty lines fill the rest.</summary>
+    internal const int MinimumShownQueueLines = 5;
+
     public InterfaceImageLibrary ProductionWindow { get; private set; } = null!;
     public InterfaceImageLibrary MiscArt { get; private set; } = null!;
     public InterfaceImageLibrary Units { get; private set; } = null!;

@@ -44,7 +44,46 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     public UserDrawBox LeftShieldView { get; private set; } = null!;
     public UserDrawBox RightShieldView { get; private set; } = null!;
 
-    private int _phase;
+    private enum Phase : byte
+    {
+        GlowIn = 0,
+        Playback = 1,
+        GlowOut = 2,
+        Result = 3,
+    }
+
+    // The glow frames are cells 0 to 9 of a sheet that starts at cell 20. The fade runs while the
+    // frame is 0 to 20. The dead-party glow is another sheet. These are not the same 20.
+    private const int GlowFrameLast = 9;
+
+    /// <summary>One glow picture lasts this many phase frames.</summary>
+    private const int PhaseFramesPerGlowPicture = 2;
+
+    private const int GlowPictureBase = 20;
+    private const int GlowFadeLastFrame = 20;
+    private const int DeadPartyGlowPictureBase = 100;
+
+    // Stone uses one wall sheet and every other wall kind uses the wood sheet. A breach steps
+    // ten cells into that sheet. CombatData.WallType stays an int. The names are WallType.
+    private const int WoodWallPictureBase = 60;
+    private const int StoneWallPictureBase = 80;
+    private const int BreachedWallPictureOffset = 10;
+
+    // The inactive side is dim. A full shield is drawn with no blend table.
+    private const int OtherSideShieldOpacity = 60;
+    private const int FullShieldOpacity = 100;
+
+    // The dead-party glow rises to this cell and falls, and the period is the whole trip.
+    private const int GlowPulsePeak = 7;
+    private const int GlowPulsePeriod = 15;
+
+    // Party backgrounds are race pictures in the fast-battle sheet. The race number is added.
+    private const int PartyBackgroundPictureBase = 21;
+
+    // Parties are slots 0 to this index. Slot 7 shares slot 1's panel.
+    private const int LastPartyIndex = 7;
+
+    private Phase _phase;
     private int _phaseFrame;
     private int _animationFrame;
     private CombatLogbook? _logbook;
@@ -64,7 +103,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         Panel? panel = index switch
         {
             0 => Party1Panel,
-            1 or 7 => Party2Panel,
+            1 or LastPartyIndex => Party2Panel,
             2 => Party3Panel,
             3 => Party4Panel,
             4 => Party5Panel,
@@ -86,7 +125,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             for (int i = 0, last = combat.CombatData.Count - 1; i <= last; i++)
             {
                 CombatObject objectValue = combat.CombatData[i];
-                if (objectValue.Position != 128)
+                if (objectValue.Position != CombatObject.PositionOffParty)
                 {
                     // A position without a panel goes on from the place of the object before it.
                     if (GetPartyPosition(objectValue.Position >>> 4) is { } panelPosition)
@@ -123,11 +162,11 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         }
 
         originY -= 19;
-        int image = _viewer.Combat.CombatData.WallType == 2 ? 80 : 60;
+        int image = _viewer.Combat.CombatData.WallType == (int)WallType.Stone ? StoneWallPictureBase : WoodWallPictureBase;
 
         if (_viewer.Combat.CombatData.WallBreached)
         {
-            image += 10;
+            image += BreachedWallPictureOffset;
         }
 
         if (HasWall(1, secondPartyIndex: 6))
@@ -191,7 +230,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         }
 
         CombatData combatData = _viewer.Combat.CombatData;
-        if (combatData.WallType != 0)
+        if (combatData.WallType != (int)WallType.None)
         {
             CombatWall? wall = combatData.Wall;
             if (wall is not null)
@@ -219,15 +258,15 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         }
 
         DrawParties(originX, originY + 20, surface);
-        if (combat.CombatData.WallType != 0)
+        if (combat.CombatData.WallType != (int)WallType.None)
         {
             DrawWalls(originX, originY + 20, surface);
         }
 
         _viewer.ShowFightingObjects(_animationFrame, originX + 234, originY + 15, surface);
-        if (_phase is 2 or 3)
+        if (_phase is Phase.GlowOut or Phase.Result)
         {
-            for (int partyIndex = 0; partyIndex <= 7; partyIndex++)
+            for (int partyIndex = 0; partyIndex <= LastPartyIndex; partyIndex++)
             {
                 if (combat.CombatData.Parties.ItemOrNull((byte)partyIndex) is not null)
                 {
@@ -236,11 +275,11 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                     {
                         if (_viewer.Logbook.FinalData.CombatResult is not ((byte)CombatResult.CannotInflictDamage or (byte)CombatResult.Undecided or (byte)CombatResult.CannotBreachWall))
                         {
-                            int glow = _phaseFrame / 2;
-                            glow = Math.Abs(((glow + 7) % 15) - 7);
+                            int glow = _phaseFrame / PhaseFramesPerGlowPicture;
+                            glow = Math.Abs(((glow + GlowPulsePeak) % GlowPulsePeriod) - GlowPulsePeak);
                             // The parties have the numbers 0 to 7, and each of them has a panel.
                             (int pixelX, int pixelY) = GetPartyPosition(partyIndex)!.Value;
-                            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: glow + 100).ShowClipped(pixelX + originX - 10, pixelY + originY - 9, lockedSurface: surface);
+                            ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: glow + DeadPartyGlowPictureBase).ShowClipped(pixelX + originX - 10, pixelY + originY - 9, lockedSurface: surface);
                         }
                     }
                 }
@@ -255,7 +294,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         int left;
         if (data.Players.GetPlayers(data.AttackerPlayer).Player == PlayerId.Independent)
         {
-            left = 12;
+            left = RaceNumber.Independents;
         }
         else
         {
@@ -263,17 +302,17 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             left = RaceNumber.ToOriginal(UI.Engine.StrategicMap.Players[player.Player].PlayerRace);
         }
 
-        int leftOpacity = data.Players.GetPlayers(data.CurrentPlayer).SideIndex != 0 ? 60 : 100;
+        int leftOpacity = data.Players.GetPlayers(data.CurrentPlayer).SideIndex != 0 ? OtherSideShieldOpacity : FullShieldOpacity;
 
-        if (_phase == 3)
+        if (_phase == Phase.Result)
         {
-            leftOpacity = 100;
+            leftOpacity = FullShieldOpacity;
         }
 
         int right;
         if (data.Players.GetPlayers(data.DefenderPlayer).Player == PlayerId.Independent)
         {
-            right = 12;
+            right = RaceNumber.Independents;
         }
         else
         {
@@ -281,11 +320,11 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             right = RaceNumber.ToOriginal(UI.Engine.StrategicMap.Players[player.Player].PlayerRace);
         }
 
-        int rightOpacity = data.Players.GetPlayers(data.CurrentPlayer).SideIndex != 1 ? 60 : 100;
+        int rightOpacity = data.Players.GetPlayers(data.CurrentPlayer).SideIndex != 1 ? OtherSideShieldOpacity : FullShieldOpacity;
 
-        if (_phase == 3)
+        if (_phase == Phase.Result)
         {
-            rightOpacity = 100;
+            rightOpacity = FullShieldOpacity;
         }
 
         if (left != _leftShield || leftOpacity != _leftOpacity)
@@ -317,7 +356,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     }
 
     // FastCombatWin.pas:549
-    public void SetPhase(int phase)
+    private void SetPhase(Phase phase)
     {
         _phase = phase;
         _phaseFrame = 0;
@@ -332,7 +371,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     // FastCombatWin.pas:399
     public void CloseButClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
     }
 
@@ -346,7 +385,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                 _animationFrame += 1;
             }
 
-            if (_phase == 1)
+            if (_phase == Phase.Playback)
             {
                 _viewer.Update();
             }
@@ -382,17 +421,17 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             int image;
             switch (_phase)
             {
-                case 0:
-                    image = _phaseFrame / 2;
-                    if (image > 9)
+                case Phase.GlowIn:
+                    image = _phaseFrame / PhaseFramesPerGlowPicture;
+                    if (image > GlowFrameLast)
                     {
-                        image = 9;
+                        image = GlowFrameLast;
                     }
 
                     {
                         if (image != GlowImage.CurrentImage)
                         {
-                            GlowImage.CurrentImage = image + 20;
+                            GlowImage.CurrentImage = image + GlowPictureBase;
                         }
                     }
 
@@ -401,16 +440,16 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                         GlowImage.Visible = true;
                     }
 
-                    if (_phaseFrame > 20)
+                    if (_phaseFrame > GlowFadeLastFrame)
                     {
-                        SetPhase(1);
+                        SetPhase(Phase.Playback);
                     }
 
                     break;
-                case 1:
-                    if (GlowImage.CurrentImage != 29)
+                case Phase.Playback:
+                    if (GlowImage.CurrentImage != GlowPictureBase + GlowFrameLast)
                     {
-                        GlowImage.CurrentImage = 29;
+                        GlowImage.CurrentImage = GlowPictureBase + GlowFrameLast;
                     }
 
                     if (!GlowImage.Visible)
@@ -422,13 +461,13 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                         int endPosition = _viewer.EndPosition;
                         if (_viewer.Position >= endPosition)
                         {
-                            SetPhase(2);
+                            SetPhase(Phase.GlowOut);
                         }
                     }
 
                     break;
-                case 2:
-                    image = 9 - (_phaseFrame / 2);
+                case Phase.GlowOut:
+                    image = GlowFrameLast - (_phaseFrame / PhaseFramesPerGlowPicture);
                     if (image < 0)
                     {
                         image = 0;
@@ -437,7 +476,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                     {
                         if (image != GlowImage.CurrentImage)
                         {
-                            GlowImage.CurrentImage = image + 20;
+                            GlowImage.CurrentImage = image + GlowPictureBase;
                         }
                     }
 
@@ -446,14 +485,14 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                         GlowImage.Visible = true;
                     }
 
-                    if (_phaseFrame > 20)
+                    if (_phaseFrame > GlowFadeLastFrame)
                     {
-                        SetPhase(3);
-                        _phaseFrame = 21;
+                        SetPhase(Phase.Result);
+                        _phaseFrame = GlowFadeLastFrame + 1;
                     }
 
                     break;
-                case 3:
+                case Phase.Result:
                     if (GlowImage.Visible)
                     {
                         GlowImage.Visible = false;
@@ -479,31 +518,31 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     // FastCombatWin.pas:466
     public void InitialViewClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         CombatViewer viewer = _viewer;
         if (viewer is not null && viewer.Status.Contains(CombatViewerStatuses.Initialized))
         {
             viewer.SetPosition(0);
-            SetPhase(1);
+            SetPhase(Phase.Playback);
         }
     }
 
     // FastCombatWin.pas:479
     public void FinalViewClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         CombatViewer viewer = _viewer;
         if (viewer is not null && viewer.Status.Contains(CombatViewerStatuses.Initialized))
         {
             viewer.SetPosition(viewer.EndPosition + 1);
-            SetPhase(3);
+            SetPhase(Phase.Result);
         }
     }
 
     // FastCombatWin.pas:492
     public void PauseBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (_viewer is not null && _viewer.Status.Contains(CombatViewerStatuses.Initialized))
         {
             _viewer.Pause();
@@ -513,7 +552,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     // FastCombatWin.pas:498
     public void PlayBtnClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         if (_viewer is not null && _viewer.Status.Contains(CombatViewerStatuses.Initialized))
         {
             _viewer.Play();
@@ -527,17 +566,17 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         if (viewer is not null && viewer.Status.Contains(CombatViewerStatuses.Initialized))
         {
             viewer.SetPosition(SequencePositionSlider.Position);
-            SetPhase(1);
+            SetPhase(Phase.Playback);
         }
     }
 
     // FastCombatWin.pas:516
-    public void SequenceSpeedSldChange() => _viewer?.SetSpeed((byte)(20 - SequenceSpeedSlider.Position));
+    public void SequenceSpeedSldChange() => _viewer?.SetSpeed((byte)(SequenceSpeedSlider.Max - SequenceSpeedSlider.Position));
 
     // FastCombatWin.pas:521
     public void LShieldUserDraw(UIComponent sender, LockedSurface surface)
     {
-        if (_leftOpacity == 100)
+        if (_leftOpacity == FullShieldOpacity)
         {
             ImageDraw.Required(UI.Graphics.Shields, index: _leftShield).Show(MainWindow.WinLeft + sender.WinLeft, MainWindow.WinTop + sender.WinTop, lockedSurface: surface);
         }
@@ -550,7 +589,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     // FastCombatWin.pas:530
     public void RShieldUserDraw(UIComponent sender, LockedSurface surface)
     {
-        if (_rightOpacity == 100)
+        if (_rightOpacity == FullShieldOpacity)
         {
             ImageDraw.Required(UI.Graphics.Shields, index: _rightShield).Show(MainWindow.WinLeft + sender.WinLeft, MainWindow.WinTop + sender.WinTop, lockedSurface: surface);
         }
@@ -564,9 +603,9 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     public void FCWinHide() => FinishDialog();
 
     // FastCombatWin.pas:544
-    public void FCWinKeyDown(in int key, ShiftStates shift)
+    public void FCWinKeyDown(in VirtualKey key, ShiftStates shift)
     {
-        if (key is 27 or 32)
+        if (key is VirtualKey.Escape or VirtualKey.Space)
         {
             MainWindow.Visible = false;
         }
@@ -603,7 +642,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
 
     private static void OpenCombatEvent(FastBattleWindow dialog, CombatEventLog eventValue, ExecuteDoneEvent? done)
     {
-        dialog.UI.General.Manager.OverlayPriority = 49;
+        dialog.UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         dialog._event = eventValue;
         dialog._done = done;
         dialog._logbook = eventValue.Logbook;
@@ -616,7 +655,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         dialog._viewer.Initialize(logbook);
         Battle combat = dialog._viewer.Combat;
         dialog._animationFrame = 0;
-        for (int partyIndex = 0; partyIndex <= 7; partyIndex++)
+        for (int partyIndex = 0; partyIndex <= LastPartyIndex; partyIndex++)
         {
             // The loop counts to 7, so the last arm is index 7.
             Image image = partyIndex switch
@@ -634,13 +673,13 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             if (party is not null)
             {
                 PlayerId? partyPlayer = combat.CombatData.Players.GetPlayers(party.PlayerIndex).Player;
-                int partyRace = partyPlayer != PlayerId.Independent ? RaceNumber.ToOriginal(dialog.UI.Engine.StrategicMap.Players[partyPlayer].PlayerRace) : 12;
-                image.CurrentImage = partyRace + 21;
+                int partyRace = partyPlayer != PlayerId.Independent ? RaceNumber.ToOriginal(dialog.UI.Engine.StrategicMap.Players[partyPlayer].PlayerRace) : RaceNumber.Independents;
+                image.CurrentImage = partyRace + PartyBackgroundPictureBase;
                 image.Visible = true;
             }
             else
             {
-                if (partyIndex != 7)
+                if (partyIndex != LastPartyIndex)
                 {
                     image.Visible = false;
                 }
@@ -679,14 +718,14 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         dialog.MainWindow.IsDrawn = false;
         int endPosition = dialog._viewer.EndPosition;
         dialog.SequencePositionSlider.Max = endPosition;
-        dialog.SequenceSpeedSlider.Position = 20 - dialog._viewer.Delay;
+        dialog.SequenceSpeedSlider.Position = dialog.SequenceSpeedSlider.Max - dialog._viewer.Delay;
         if (dialog._viewer.EndPosition != -1)
         {
-            dialog.SetPhase(0);
+            dialog.SetPhase(Phase.GlowIn);
         }
         else
         {
-            dialog.SetPhase(3);
+            dialog.SetPhase(Phase.Result);
         }
     }
 }

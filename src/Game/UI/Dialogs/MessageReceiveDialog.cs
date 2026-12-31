@@ -33,7 +33,7 @@ public sealed partial class MessageReceiveDialog(UIContext ui) : UIModule(ui)
     // AoWMsgReceiveDlg.pas:40
     public void CloseClick()
     {
-        UI.General.PlayButtonSound(0);
+        UI.General.PlayButtonSound(ButtonSound.Click);
         Window.Visible = false;
     }
 
@@ -50,7 +50,7 @@ public sealed partial class MessageReceiveDialog(UIContext ui) : UIModule(ui)
         string fMessageText = eventValue.Message.Text;
         dialog.MessageMemo.Items.Text = fMessageText;
         Player? player = dialog.UI.Engine.StrategicMap.Players[eventValue.Player];
-        dialog.LeftShield.CurrentImage = RaceNumber.ToOriginal(player.PlayerRace) + 13;
+        dialog.LeftShield.CurrentImage = RaceNumber.ToOriginal(player.PlayerRace) + UIGraphics.RaceShieldPictureBase;
         dialog.RightShield.CurrentImage = dialog.LeftShield.CurrentImage;
         dialog.Window.Visible = true;
     }
