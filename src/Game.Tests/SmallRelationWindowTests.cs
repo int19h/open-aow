@@ -144,7 +144,7 @@ public sealed class SmallRelationWindowTests
     }
 
     private static void AssertSameControls(string[] expected, string[] actual)
-        => Assert.Equal(Shown(expected), Shown(actual));
+        => WindowLayoutCheck.AssertSameLayout([.. Shown(expected)], actual: [.. Shown(actual)]);
 
     // A hidden control keeps the text of an earlier selection, and a text gives a label its place and its width.
     private static IEnumerable<string> Shown(string[] layout)
@@ -165,7 +165,7 @@ public sealed class SmallRelationWindowTests
 
     // The players 1 to leaderCount are in the game and know each other. Their relations go through peace, war,
     // alliance and unknown.
-    private static StrategicMap Meet(MainForm form, int leaderCount)
+    internal static StrategicMap Meet(MainForm form, int leaderCount)
     {
         UIContext ui = form.UI;
         for (int i = 0; i < 60 && ui.Engine.StrategicMapOrNull is null; i++)

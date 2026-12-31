@@ -75,7 +75,7 @@ public sealed class SmallBattleWindowTests
 
             WindowLayoutCheck.Resize(form, 640, 480);
             TitleSceneSizeTests.Step(form);
-            Assert.Equal(full, WindowLayoutCheck.Layout(window));
+            WindowLayoutCheck.AssertSameLayout(full, actual: WindowLayoutCheck.Layout(window));
         });
 
     [InstalledFact]
@@ -137,8 +137,8 @@ public sealed class SmallBattleWindowTests
         }
     }
 
-    // The seated player attacks an army that has armies on the hexes around it.
-    private static void Fight(MainForm form, int partyCount)
+    // The seated player attacks an army that has armies on the hexes around it. A unit name is one of the current language.
+    internal static void Fight(MainForm form, int partyCount, string? unitName = null)
     {
         UIContext ui = form.UI;
         for (int i = 0; i < 60 && ui.Engine.StrategicMapOrNull is null; i++)
@@ -156,7 +156,7 @@ public sealed class SmallBattleWindowTests
         map.Players.SetDiplomaticRelation(human, otherPlayer: enemy, relation: DiplomaticRelation.War);
 
         // The attacked army is the first, and the attacker is the second.
-        ArmyHexSprite[] armies = [.. Enumerable.Range(0, count: partyCount).Select(index => Raise(map, player: index % 2 == 0 ? enemy : human, unitCount: index == 0 ? 8 : 1 + index))];
+        ArmyHexSprite[] armies = [.. Enumerable.Range(0, count: partyCount).Select(index => Raise(map, player: index % 2 == 0 ? enemy : human, unitCount: index == 0 ? 8 : 1 + index, unitName: unitName))];
         HexPosition[] hexes = Place(map, armies: armies);
         MovePath path = [];
         _ = path.AddMapCoordinate(hexes[0].X, hexes[0].Y, mapLevel: 0);
@@ -191,13 +191,13 @@ public sealed class SmallBattleWindowTests
         throw new InvalidOperationException("The map has no seven free hexes beside each other.");
     }
 
-    private static ArmyHexSprite Raise(StrategicMap map, PlayerId player, int unitCount)
+    private static ArmyHexSprite Raise(StrategicMap map, PlayerId player, int unitCount, string? unitName)
     {
         ArmyHexSprite army = new(null) { Holder = map };
         army.Army.SetPlayer(player);
         for (int i = 0; i < unitCount; i++)
         {
-            Unit unit = OneArmyPerHex682Tests.NewUnit(map, name: i == 1 ? "Red Dragon" : "Human Swordsman");
+            Unit unit = OneArmyPerHex682Tests.NewUnit(map, name: unitName ?? (i == 1 ? "Red Dragon" : "Human Swordsman"));
             unit.Player = player;
             Assert.True(army.Army.AddUnit(unit));
             unit.MovePoints = unit.Moves;

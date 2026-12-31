@@ -49,7 +49,7 @@ public sealed class SmallUnitWindowTests
                 WindowLayoutCheck.Resize(form, 640, 480);
                 dialog.ShowUnit();
                 CheckTabs(form, name: name, expectedTabs: hasItems ? ["Abilities", "Info", "Items"] : ["Abilities", "Info"], fullFaults: fullFaults);
-                Assert.Equal(full, SortedLayout(dialog));
+                WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(dialog));
                 Assert.Equal(5, GroundSlots(dialog).Count(static slot => slot.Visible));
                 dialog.MainWindow.Visible = false;
             }
@@ -245,7 +245,7 @@ public sealed class SmallUnitWindowTests
         => [.. dialog.InventoryPanel.Children.OfType<CheckBox>().Where(static slot => slot.Name.StartsWith("Gnd", comparisonType: StringComparison.Ordinal)).OrderBy(static slot => slot.Name, comparer: StringComparer.Ordinal)];
 
     // A unit, a hero and the leader of the player, in one army.
-    private static (Troop Unit, Hero Hero, Hero Leader) Subjects(StrategicMap map)
+    internal static (Troop Unit, Hero Hero, Hero Leader) Subjects(StrategicMap map)
     {
         Hero leader = map.Players[map.SeatedPlayer]!.Leader!;
         Army army = (Army)leader.Owner!;
@@ -256,7 +256,7 @@ public sealed class SmallUnitWindowTests
         return (unit, hero, leader);
     }
 
-    private static Item[] PutItemsOnTheGround(StrategicMap map, Hero hero, int count)
+    internal static Item[] PutItemsOnTheGround(StrategicMap map, Hero hero, int count)
     {
         ItemType[] types = [ItemType.Head, ItemType.Torso, ItemType.Attack, ItemType.Defense, ItemType.Ring, ItemType.Ring];
         MapCoordinate location = hero.Location;

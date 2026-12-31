@@ -58,11 +58,15 @@ public sealed partial class LeaderSetupWindow
 
     private int _fullRaceLabelTop;
     private int _fullRaceTop;
+    private ImmutableArray<int> _fullNameAndRaceLefts = [];
+
+    private UIComponent[] NameAndRace => [NamedControl("NameLbl"), NameEdit, RaceLabel, RaceComboBox];
 
     private void PrepareSmallImageAndTouch()
     {
         _fullRaceLabelTop = RaceLabel.Alignment.TopOffset;
         _fullRaceTop = RaceComboBox.Alignment.TopOffset;
+        _fullNameAndRaceLefts = [.. NameAndRace.Select(static control => control.Alignment.LeftOffset)];
         LeaderPanel.SmallLayout = ArrangeSmall;
         LeaderPanel.LayoutSwitched += (_, _) =>
         {
@@ -114,11 +118,17 @@ public sealed partial class LeaderSetupWindow
     {
         bool isBeside = IsSmallImage && RaceComboBox.Visible;
         Label nameLabel = (Label)NamedControl("NameLbl");
+        UIComponent[] controls = NameAndRace;
+        for (int i = 0; i < controls.Length; i++)
+        {
+            controls[i].Alignment.LeftOffset = _fullNameAndRaceLefts[i];
+        }
+
         PlaceColumn(NameEdit, title: nameLabel, left: isBeside ? NameLeft : null);
         PlaceColumn(RaceComboBox, title: RaceLabel, left: isBeside ? RaceLeft : null);
         RaceLabel.Alignment.TopOffset = isBeside ? nameLabel.Alignment.TopOffset : _fullRaceLabelTop;
         RaceComboBox.Alignment.TopOffset = isBeside ? NameEdit.Alignment.TopOffset + RaceBelowNameTop : _fullRaceTop;
-        foreach (UIComponent control in (ReadOnlySpan<UIComponent>)[nameLabel, NameEdit, RaceLabel, RaceComboBox])
+        foreach (UIComponent control in controls)
         {
             control.ReAlign();
         }

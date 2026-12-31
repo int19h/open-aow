@@ -47,7 +47,7 @@ public sealed class SmallWindowTests
             }
 
             WindowLayoutCheck.Resize(form, 640, 480);
-            Assert.Equal(full, SortedLayout(page));
+            WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(page));
             WindowLayoutCheck.Resize(form, 734, 372);
             Tap(form, control: back);
             Assert.False(page.Visible);

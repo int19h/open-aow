@@ -46,7 +46,7 @@ public sealed class SmallCampaignPagesTests
 
             WindowLayoutCheck.Resize(form, 640, 480);
             ShowBothFactions(form, dialog: dialog);
-            Assert.Equal(full, SortedLayout(dialog.FactionPanel));
+            WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(dialog.FactionPanel));
             Assert.False(dialog.FactionPanel.Masked);
             Assert.Null(dialog.FactionPanel.TextureArea);
             WindowLayoutCheck.Draw(form, pictureName: "faction-again");
@@ -72,7 +72,7 @@ public sealed class SmallCampaignPagesTests
 
             WindowLayoutCheck.Resize(form, 640, 480);
             Assert.Null(page.TextureArea);
-            Assert.Equal(full, SortedLayout(page));
+            WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(page));
 
             Click(form, 320, 100);
             Assert.True(dialog.LeaderTypePanel.Visible);
@@ -187,7 +187,8 @@ public sealed class SmallCampaignPagesTests
             }
 
             WindowLayoutCheck.Resize(form, 640, 480);
-            Assert.Equal(full, SortedLayout(map.WorldPanel));
+            // The places glow, picture after picture.
+            WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(map.WorldPanel), "/Path1 CurrentImage=", "/Path2 CurrentImage=", "/Path3 CurrentImage=");
             Assert.Null(map.WorldPanel.TextureArea);
             Tap(form, control: map.ShowButton);
             Check(form, pictureName: "campaign-info");
@@ -279,6 +280,32 @@ public sealed class SmallCampaignPagesTests
             WindowLayoutCheck.Draw(form, pictureName: "campaign-moves");
         });
 
+    [InstalledFact]
+    public void APlaceUnderThePawnOfTheOtherFactionGetsTheTap()
+        => WindowLayoutCheck.Boot(734, 372, body: static (form, displayHost) =>
+        {
+            WorldMap map = OpenCampaignMap(form, side: 0);
+            displayHost.CursorShown = false;
+            Image place = map.Path1Image;
+            Image pawn = map.EnemyPawnImage;
+            string placeText = WorldMapCampaign.GetCampaignScenario(map.Campaign, index: map.Campaign.Scenarios.IndexOfId(WorldMapCampaign.GetCampaignScenario(map.Campaign, index: map.Campaign.CurrentScenarioId).GetPath(0)!.Value)).PathDescription;
+
+            // The right part of the pawn, which shows its name, stands on the middle of the place.
+            (pawn.WinLeft, pawn.WinTop) = (place.WinLeft - 20, place.WinTop - 20);
+            pawn.Priority = place.Priority + 1;
+            map.PlayerPawnImage.Visible = false;
+            Click(form, pawn.AbsoluteLeft + 34, pawn.AbsoluteTop + 10);
+            string pawnText = map.DescriptionLabel.Text;
+            Assert.NotEqual("", pawnText);
+            Assert.NotEqual(placeText, pawnText);
+
+            Assert.True(pawn.ContainsPoint(place.AbsoluteLeft + (PlaceWidth / 2), place.AbsoluteTop + (PlaceHeight / 2)));
+            Tap(form, control: place);
+            Assert.Equal((WorldMapCampaignState.ChoosePath, placeText), (map.Campaign.State, map.DescriptionLabel.Text));
+            Tap(form, control: place);
+            Assert.Equal(WorldMapCampaignState.Intro, map.Campaign.State);
+        });
+
     [InstalledManifestTheory]
     [InlineData(GameOverStatus.Lost)]
     [InlineData(GameOverStatus.Won)]
@@ -328,7 +355,7 @@ public sealed class SmallCampaignPagesTests
             }
 
             WindowLayoutCheck.Resize(form, 640, 480);
-            Assert.Equal(full, SortedLayout(results.ResultsPanel));
+            WindowLayoutCheck.AssertSameLayout(full, actual: SortedLayout(results.ResultsPanel));
             WindowLayoutCheck.Resize(form, 720, 360);
             Tap(form, control: results.ContinueButton);
             Assert.False(results.ResultsPanel.Visible);

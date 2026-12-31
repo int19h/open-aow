@@ -3624,7 +3624,7 @@ The owner of the project decided on 2026-12-31 that a unit with Wall Crushing ca
 
 | layer | handling |
 |---|---|
-| product tests | `SmallLayoutTests` checks the rules with real windows at four sizes. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press. `SmallWindowTests` checks the windows of the table and the lists. `SmallWindowSurveyTests` lays out every window and keeps the list of the controls that a small image still cuts off or covers |
+| product tests | `SmallLayoutTests` checks the rules with real windows at four sizes. `WindowLayoutCheck` checks a window at one size: each control is inside the image and gets its own press. It also compares the controls before and after a small image: place, size, alignment, limits, text, pictures and whether they take a press. `SmallImageStateTests` opens the relations, the battle, the unit window, a city, event texts and the results with the longest names of the loaded data, with English and with German texts. `SmallWindowTests` checks the windows of the table and the lists. `SmallWindowSurveyTests` lays out every window and keeps the list of the controls that a small image still cuts off or covers |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
 
@@ -3666,7 +3666,7 @@ From 480 rows on nothing changes, so there is no emulation switch.
 **Port.** These changes apply on an image lower than 480 rows (section 347):
 
 - Title: the scene still stands in the middle of the image. The spheres go up until their names are on the image, and a press there counts where they stand. The title starts at row 2. The intro stands between the title and the spheres.
-- Player setup: the page has the height of the image. The pane with the network players and the chat is hidden. The options end above the three buttons.
+- Player setup: the page has the height of the image. The pane with the network players and the chat is hidden. The options end above the three buttons. The options that only a network game has (tactical combat, its "always view" and the preferred side) stand in one row below the sides, with white labels. A player who is not the host sees the first two in grey and cannot change them.
 - Leader setup: the page has the height of the image. The race of a campaign leader stands beside the name. Step 2 has three columns: the values, the abilities of the leader and the available abilities. It takes the room of the pane with the portrait. Step 3 has the spheres in two rows, with each opposing pair one above the other. The pairs come from `MagicSphere.Opposite`, which `Leader.CanAddSphere` uses too.
 - Level-up: the window covers the bottom bar, and its two lists are shorter.
 
@@ -3674,7 +3674,7 @@ On an image of any size a finger works in another way than a mouse in step 2 of 
 
 | layer | handling |
 |---|---|
-| product tests | `SmallSetupWindowTests` checks the places at four sizes, the return to the full layout, the presses, and each value from its lowest to its highest number with a finger |
+| product tests | `SmallSetupWindowTests` checks the places at four sizes, the return to the full layout, the presses, and each value from its lowest to its highest number with a finger. `SmallImageStateTests` opens the player setup of a network game as host and as guest and of an e-mail game, and the level-up window for a hero with no ability and with every ability |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more and their presses come from a mouse |
 | persistence | unaffected |
 
@@ -3686,7 +3686,7 @@ On an image of any size a finger works in another way than a mouse in step 2 of 
 
 | window | on an image lower than 480 rows |
 |---|---|
-| City (`CityScreen`), shipyard, builders guild and node (`ProductionScreen`) | the picture of the place loses the rows that the image does not have, and the panels below it move up. The two pillars are hidden. The picture shows a part 66 rows lower than its new middle, so the town and its wall stay in it. The scroll position of the game stays the same on every image, and only the drawing adds these rows |
+| City (`CityScreen`), shipyard, builders guild and node (`ProductionScreen`) | the picture of the place loses the rows that the image does not have, and the panels below it move up. The two pillars are hidden. The picture of a city shows a part 66 rows lower than its new middle, so the town and its wall stay in it. Only the drawing adds these rows, and it leaves the scroll position alone. A picture that the player scrolls to its upper or lower edge is at that edge on an image of any size. The other places have no such rows |
 | Unit (`UnitWindow`) | the window is 680 columns wide, or as wide as the image, and as high as the image. The player cannot drag it |
 | Unit, tabs | a fourth tab before Items shows the description of a unit ("Description") or the spheres of a hero ("Spheres"). Info keeps the three facts side by side. The open tab stays open when the unit or the image changes. A tab that the new case does not have gives way to Info (the fourth tab) or to Abilities (Items) |
 | Unit, items | the backpack is a block of three columns at the left of the body, and the ground a block of nine slots at the right. The items on the ground fill the columns from top to bottom. One press of an arrow moves the block by one column of three items, and the last page keeps a free slot. The slots 6 to 9 (`Gnd6` to `Gnd9`) exist only in the port |
@@ -3695,7 +3695,7 @@ The two new texts are English in every language until issue 536 decides where th
 
 | layer | handling |
 |---|---|
-| product tests | `SmallPlaceScreenTests` checks every page of a city and of each kind of place at four sizes, and the scroll position. `SmallUnitWindowTests` checks every tab for a unit, a hero and a leader at four sizes, the open tab, the moves of an item between body, backpack and ground, and an item in the hand while the image changes |
+| product tests | `SmallPlaceScreenTests` checks every page of a city and of each kind of place at four sizes, the scroll position, and both edges of the picture from a small image to a full one and back. `SmallUnitWindowTests` checks every tab for a unit, a hero and a leader at four sizes, the open tab, the moves of an item between body, backpack and ground, and an item in the hand while the image changes |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more |
 | persistence | unaffected |
 
@@ -3713,10 +3713,10 @@ The two new texts are English in every language until issue 536 decides where th
 | Defeat, victory | the picture goes up together with the text. The victory goes up only as far as its text needs, so that the portrait stays above the rider |
 | Results | the portraits and the button stay at the lower edge |
 
-When the presses come from a finger (`General.IsTouch`), the campaign map works in two steps on an image of any size. The first tap on a place shows its description and puts a red ring on it, and the second tap goes there. A tap on another place marks that one, and a tap beside the places removes the mark. A tap on the pawn of the other faction shows its description. A place that lies partly under the pawn of the player gets the tap. The description stands at the top, where the hand does not cover it. The mouse works as in the original on every image. Nothing else changes from 480 rows on, so there is no emulation switch.
+When the presses come from a finger (`General.IsTouch`), the campaign map works in two steps on an image of any size. The first tap on a place shows its description and puts a red ring on it, and the second tap goes there. A tap on another place marks that one, and a tap beside the places removes the mark. A tap on the pawn of the other faction shows its description where no place lies under it. A place that lies partly under that pawn gets the tap. A place that lies partly under the pawn of the player gets the tap. The description stands at the top, where the hand does not cover it. The mouse works as in the original on every image. Nothing else changes from 480 rows on, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
-| product tests | `SmallCampaignPagesTests` checks each page at three low sizes and at 640 by 480, a tap on all 84 places of both campaigns, and the two steps of a finger at five sizes |
+| product tests | `SmallCampaignPagesTests` checks each page at three low sizes and at 640 by 480, a tap on all 84 places of both campaigns, a place under the pawn of the other faction, and the two steps of a finger at five sizes |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their presses come from a mouse |
 | persistence | unaffected |

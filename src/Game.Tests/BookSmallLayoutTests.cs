@@ -364,7 +364,7 @@ public sealed class BookSmallLayoutTests
 
         WindowLayoutCheck.Resize(form, 640, 480);
         TitleSceneSizeTests.Step(form);
-        Assert.Equal(layout, WindowLayoutCheck.Layout(book));
+        WindowLayoutCheck.AssertSameLayout(layout, actual: WindowLayoutCheck.Layout(book));
         Assert.True(picture.AsSpan().SequenceEqual(Pixels(book.BackSurface!)), userMessage: $"{book.Name} has another picture");
     }
 

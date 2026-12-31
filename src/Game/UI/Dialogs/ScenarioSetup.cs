@@ -621,6 +621,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
             setup.AlwaysViewTacticalCombatCheckBox.Visible = setup.TacticalCombatComboBox.Visible && setup.SetupControl.Settings.TacticalBattleAvailability != TacticalCombatAvailability.Never;
             setup.AlwaysViewTacticalCombatCheckBox.Checked = setup.SetupControl.Settings.AlwaysViewTacticalBattle;
             setup.AlwaysViewTacticalCombatLabel.Visible = setup.AlwaysViewTacticalCombatCheckBox.Visible;
+            setup.LockNetworkOptions();
             bool remote = setup.SetupControl.IsRemote;
             setup.PreferredRaceLabel.Visible = remote;
             bool fSetupControlRemote = setup.SetupControl.IsRemote;
