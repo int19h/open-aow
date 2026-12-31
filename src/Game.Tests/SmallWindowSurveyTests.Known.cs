@@ -30,21 +30,6 @@ public sealed partial class SmallWindowSurveyTests
         CityScreen/Dlg/ActivityPnl/UpgradePnl/UpgradeLbl covered: 734x372 852x393 720x360
         CityScreen/Dlg/ActivityPnl/UpgradePnl/UpgradeMemoFr/UpgradeMemo covered: 720x360
         CityScreen/Dlg/InfoPnl/IPPnl/IPVSB outside: 734x372 720x360
-        FastBattleWindow/FCWin/LCtrlPnl/EndLbl covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/LCtrlPnl/FinalView covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/LCtrlPnl/InitialView covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/LCtrlPnl/PauseBtn covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/LCtrlPnl/PlayBtn covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/LCtrlPnl/SequencePositionSld covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/LCtrlPnl/StartLBl covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/Party1Pnl/Part1Dead covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/Party1Pnl/Party1Bg covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/RCtrlPnl/CloseBut covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/RCtrlPnl/FastLbl covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/RCtrlPnl/NextSeqBtn covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/RCtrlPnl/PrevSeqBtn covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/RCtrlPnl/SequenceSpeedSld covered: 734x372 852x393 720x360
-        FastBattleWindow/FCWin/RCtrlPnl/SlowLbl covered: 734x372 852x393 720x360
         FileDialogWindow/FileDialog/SavePnl/SavedInfo covered: 720x360
         HeroUpgradeDialog/Dlg/UpgradePnl/AvailableAbilitiesSort covered: 734x372 852x393 720x360
         HeroUpgradeDialog/Dlg/UpgradePnl/AvailableAbilityCostSort covered: 734x372 852x393 720x360
@@ -63,23 +48,6 @@ public sealed partial class SmallWindowSurveyTests
         ProductionScreen/Dlg/InfoPnl2/QueueInfo/QueueLbl covered: 734x372
         ProductionScreen/Dlg/QueuePnl/QueueLB covered: 734x372 720x360
         ProductionScreen/Dlg/RightPnl/MainBtn1 covered: 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoPlayerPnl/PIFrame/PIStatPnl/PlStatIcn outside: 734x372 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoPlayerPnl/PIFrame/PIStatPnl/PlStatLbl outside: 734x372 852x393 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoPlayerPnl/PIFrame/PIStatPnl/PlStatV outside: 734x372 852x393 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoPlayerPnl/PIFrame/PTypePnl/APlyrIcon outside: 734x372 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoPlayerPnl/PIFrame/PTypePnl/APlyrType outside: 734x372 852x393 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoRacePnl/RIFrame/RAlignPnl/AAlignment outside: 734x372 852x393 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoRacePnl/RIFrame/RAlignPnl/AAlignmentLbl outside: 734x372 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoRacePnl/RIFrame/RIRelPnl/RIRelLbl outside: 734x372 852x393 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoRacePnl/RIFrame/RIRelPnl/RlRelIcn outside: 734x372 852x393 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/LInfoRacePnl/RIFrame/RIRelPnl/RlRelV outside: 734x372 852x393 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/RNewActionPnl/AExit outside: 734x372 852x393 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/RNewActionPnl/ASelect outside: 734x372 852x393 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/RSBribePnl/RSBribe2 covered: 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/RSBribePnl/SBGold/SBGoldSlid covered: 734x372 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/RSBribePnl/SBGold/SBGoldV covered: 734x372 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/RSBribePnl/SBMana/SBManaSlid covered: 734x372 720x360
-        RelationWindow/RelWin/RelPnl/ActionPnl/RSBribePnl/SBMana/SBManaV covered: 734x372 720x360
         SpellBook/Dlg/Cancel covered: 734x372 852x393 720x360
         SpellBook/Dlg/CombatBtn outside: 734x372 852x393 720x360
         SpellBook/Dlg/GlobalBtn outside: 734x372 852x393 720x360

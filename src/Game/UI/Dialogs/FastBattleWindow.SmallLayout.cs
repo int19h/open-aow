@@ -56,9 +56,9 @@ public sealed partial class FastBattleWindow
         }
 
         GlowImage.Visible = false;
-        // An empty panel in the circle. A window does not place a panel above its own upper edge, so it takes the
-        // presses for the top party if it stays.
-        NamedControl("FightPnl").Visible = false;
+        // An empty panel in the circle. A window does not place a panel above its own upper edge, so with its height it
+        // takes the presses for the top party. It is not hidden, because a panel that is shown again goes to the front.
+        NamedControl("FightPnl").WinHeight = 0;
     }
 
     // The window draws its frame for its own height first. This draws the frame of the full height over it, moved up.

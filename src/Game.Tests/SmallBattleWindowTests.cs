@@ -75,9 +75,7 @@ public sealed class SmallBattleWindowTests
 
             WindowLayoutCheck.Resize(form, 640, 480);
             TitleSceneSizeTests.Step(form);
-
-            // The empty panel in the circle was hidden and comes back as the last one of its priority.
-            Assert.Equal(full.Order(StringComparer.Ordinal), WindowLayoutCheck.Layout(window).Order(StringComparer.Ordinal));
+            Assert.Equal(full, WindowLayoutCheck.Layout(window));
         });
 
     [InstalledFact]

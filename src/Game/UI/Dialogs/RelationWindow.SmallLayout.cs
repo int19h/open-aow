@@ -93,7 +93,9 @@ public partial class RelationWindow
             SlotCheckBoxes[slot + RowSlotCount].Alignment.TopOffset = slot + RaceSlotBase == SelectedIndex ? RaceRowTop - SelectionRowCount : RaceRowTop;
         }
 
-        PlayerGlow.Alignment.TopOffset = SelectedPlayer == UI.Engine.StrategicMap.SeatedPlayer ? SelectedLeaderTop : LeaderRowTop;
+        // The window also takes its place while no game is loaded, and then nobody has the turn.
+        bool isSeatedPlayerSelected = SelectedPlayer is { } player && player == UI.Engine.StrategicMapOrNull?.SeatedPlayer;
+        PlayerGlow.Alignment.TopOffset = isSeatedPlayerSelected ? SelectedLeaderTop : LeaderRowTop;
         ShowSmallToolTips();
         RelationPanel.Aligned = false;
         RelationPanel.Setup();

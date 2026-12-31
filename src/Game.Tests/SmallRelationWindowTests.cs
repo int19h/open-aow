@@ -143,9 +143,8 @@ public sealed class SmallRelationWindowTests
         Assert.DoesNotContain(relations.SlotImages[..12], static image => image.Visible);
     }
 
-    // A control that was hidden comes back as the last one of its priority, so the order does not count.
     private static void AssertSameControls(string[] expected, string[] actual)
-        => Assert.Equal(string.Join('\n', values: Shown(expected).Except(Shown(actual))), string.Join('\n', values: Shown(actual).Except(Shown(expected))));
+        => Assert.Equal(Shown(expected), Shown(actual));
 
     // A hidden control keeps the text of an earlier selection, and a text gives a label its place and its width.
     private static IEnumerable<string> Shown(string[] layout)
