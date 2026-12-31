@@ -46,10 +46,10 @@ public sealed record DeclareWar : DiplomaticProposal
     {
         return player == action.Source && Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.War
 ? RaceModifier(modifier: Relation(action.Source, second: action.Target, engine: action.Engine) == DiplomaticRelation.Alliance
-                ? -60
-                : -20, other: action.Target, raceIndex: raceIndex, engine: action.Engine)
+                ? AllianceBreakToWarModifier
+                : WarDeclarationModifier, other: action.Target, raceIndex: raceIndex, engine: action.Engine)
             : player == action.Target && Relation(action.Source, second: action.Target, engine: action.Engine) != DiplomaticRelation.War && action.Engine.StrategicMap.Players[action.Source].PlayerRace == raceIndex
-            ? -20
+            ? WarDeclarationModifier
             : 0;
     }
 

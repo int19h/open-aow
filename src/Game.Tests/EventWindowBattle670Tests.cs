@@ -174,7 +174,7 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
 
         // A lost connection ends the game, so it opens over the battle.
         PlayerConnectionEventLog lost = new(null, holder: map);
-        lost.Setup(null, reason: 2);
+        lost.Setup(null, reason: PlayerConnectionEventLog.PlayerConnectionReason.Lost);
         Queue(map, log: lost, text: "Over the battle", reported: reported);
         Run(form, count: 5);
         Assert.Equal([MessageWindow], OpenWindows(ui));

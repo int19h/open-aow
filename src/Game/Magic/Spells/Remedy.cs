@@ -7,6 +7,9 @@ namespace Aow.Game.Magic.Spells;
 
 public class Remedy : UnitSpell
 {
+    // UnitSpells.pas:458. The hits this spell restores.
+    private const int RestoredHits = 5;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Effect;
     public override RangedPathKind RangedPathKind => RangedPathKind.TargetOnly;
 
@@ -33,7 +36,7 @@ public class Remedy : UnitSpell
     {
         if (ValidTargetUnit(source, target))
         {
-            int hitPoints = target.GetHitPoints() + HealingAbility.HealHitsPerCast;
+            int hitPoints = target.GetHitPoints() + RestoredHits;
             if (hitPoints > target.Hits)
             {
                 hitPoints = target.Hits;

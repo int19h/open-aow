@@ -77,7 +77,7 @@ public class HeroResource : TroopResource, IStableOrdered<CatalogKey>
     // Hero.PAS:2332
     public int UsedSkillPoints()
     {
-        int result = (Attack * 5) + (Defense * 5) + (Damage * 10) + (Resistance * 5) + (Hits * 5) + (Moves * 2);
+        int result = (Attack * Hero.BasicStatPointCost) + (Defense * Hero.BasicStatPointCost) + (Damage * Hero.DamagePointCost) + (Resistance * Hero.BasicStatPointCost) + (Hits * Hero.BasicStatPointCost) + (Moves * Hero.MoveStatPointCost);
         foreach (Ability ability in Abilities.OwnAbilities)
         {
             result += ability.GetSkillPoints(Abilities);

@@ -34,16 +34,18 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 {
     public new const int ClassId = 131_632;
 
+    // Hero.PAS GetLevelMax. The highest level a hero reaches. LevelMax starts here.
+    internal const int LevelMaximum = 30;
+
     // Hero.PAS:931. Gold for each level, plus a base.
     private const int UpkeepPerLevel = 2;
     private const int UpkeepBase = 5;
 
     // Hero.PAS:1442. Attack, defense, damage and resistance share this ceiling.
-    private const int CombatStatMaximum = 10;
 
     // Hero.PAS:1506 and Hero.PAS:1513.
     private const int HitMaximum = 30;
-    private const int MoveMaximum = 50;
+    internal const int MoveMaximum = 50;
 
     // Hero.PAS:1518. A leader adds a base of its own on top of this, Hero.PAS:2888.
     internal const int PowerPerSpellcastingLevel = 5;
@@ -55,9 +57,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
     // Hero.PAS:754. Attack, defense, resistance and hits share the first cost.
     // The damage cost and the points a level grants are different tens.
-    private const int BasicStatPointCost = 5;
-    private const int DamagePointCost = 10;
-    private const int MoveStatPointCost = 2;
+    internal const int BasicStatPointCost = 5;
+    internal const int DamagePointCost = 10;
+    internal const int MoveStatPointCost = 2;
 
     // Hero.PAS:1009. Dropping a level spends the points that level granted.
     private const int SkillPointsPerLevel = 10;
@@ -368,7 +370,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             result = 1;
         }
 
-        return result > CombatStatMaximum ? CombatStatMaximum : result;
+        return result > Unit.CombatStatMaximum ? Unit.CombatStatMaximum : result;
     }
 
     // Hero.PAS:1448
@@ -384,7 +386,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             result = 1;
         }
 
-        return result > CombatStatMaximum ? CombatStatMaximum : result;
+        return result > Unit.CombatStatMaximum ? Unit.CombatStatMaximum : result;
     }
 
     // Hero.PAS:1467
@@ -397,7 +399,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             result = 1;
         }
 
-        return result > CombatStatMaximum ? CombatStatMaximum : result;
+        return result > Unit.CombatStatMaximum ? Unit.CombatStatMaximum : result;
     }
 
     // Hero.PAS:1486
@@ -413,7 +415,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             result = 1;
         }
 
-        return result > CombatStatMaximum ? CombatStatMaximum : result;
+        return result > Unit.CombatStatMaximum ? Unit.CombatStatMaximum : result;
     }
 
     // Hero.PAS:1502
@@ -1168,7 +1170,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     {
         get
         {
-            int result = CountDomain.HeroLevelMaximum;
+            int result = LevelMaximum;
             StrategicMap? strategicMap = FindEngine()?.StrategicMapOrNull;
             if (strategicMap is not null && strategicMap.CampaignSettings?.HeroLevelMax is { } maximum and > 0)
             {
@@ -1263,9 +1265,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Attack > CombatStatMaximum)
+        if (value + HeroResource.Attack > Unit.CombatStatMaximum)
         {
-            value = (CombatStatMaximum - HeroResource.Attack).TruncateToSByte();
+            value = (Unit.CombatStatMaximum - HeroResource.Attack).TruncateToSByte();
         }
 
         if (value > UnitAttack)
@@ -1291,9 +1293,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Defense > CombatStatMaximum)
+        if (value + HeroResource.Defense > Unit.CombatStatMaximum)
         {
-            value = (CombatStatMaximum - HeroResource.Defense).TruncateToSByte();
+            value = (Unit.CombatStatMaximum - HeroResource.Defense).TruncateToSByte();
         }
 
         if (value > UnitDefense)
@@ -1319,9 +1321,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Damage > CombatStatMaximum)
+        if (value + HeroResource.Damage > Unit.CombatStatMaximum)
         {
-            value = (CombatStatMaximum - HeroResource.Damage).TruncateToSByte();
+            value = (Unit.CombatStatMaximum - HeroResource.Damage).TruncateToSByte();
         }
 
         if (value > UnitDamage)
@@ -1403,9 +1405,9 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             value = 0;
         }
 
-        if (value + HeroResource.Resistance > CombatStatMaximum)
+        if (value + HeroResource.Resistance > Unit.CombatStatMaximum)
         {
-            value = (CombatStatMaximum - HeroResource.Resistance).TruncateToSByte();
+            value = (Unit.CombatStatMaximum - HeroResource.Resistance).TruncateToSByte();
         }
 
         if (value > UnitResistance)
@@ -1463,22 +1465,22 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         {
             choices.Clear();
             int points = GetSkillPoints();
-            if (points >= BasicStatPointCost && UnitAttack + HeroResource.Attack < CombatStatMaximum)
+            if (points >= BasicStatPointCost && UnitAttack + HeroResource.Attack < Unit.CombatStatMaximum)
             {
                 choices.Add(new UpgradeOption(HeroUpgradeKind.Attack, Weight: 10));
             }
 
-            if (points >= BasicStatPointCost && UnitDefense + HeroResource.Defense < CombatStatMaximum)
+            if (points >= BasicStatPointCost && UnitDefense + HeroResource.Defense < Unit.CombatStatMaximum)
             {
                 choices.Add(new UpgradeOption(HeroUpgradeKind.Defense, Weight: 25));
             }
 
-            if (points >= BasicStatPointCost && UnitResistance + HeroResource.Resistance < CombatStatMaximum)
+            if (points >= BasicStatPointCost && UnitResistance + HeroResource.Resistance < Unit.CombatStatMaximum)
             {
                 choices.Add(new UpgradeOption(HeroUpgradeKind.Resistance, Weight: 10));
             }
 
-            if (points >= DamagePointCost && UnitDamage + HeroResource.Damage < CombatStatMaximum)
+            if (points >= DamagePointCost && UnitDamage + HeroResource.Damage < Unit.CombatStatMaximum)
             {
                 choices.Add(new UpgradeOption(HeroUpgradeKind.Damage, Weight: 10));
             }

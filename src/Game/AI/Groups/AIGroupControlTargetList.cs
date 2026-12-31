@@ -39,7 +39,7 @@ public class AIGroupControlTargetList(CustomNode? owner) : OwningNode(owner), IC
     {
         bool result = true;
         int count = Count;
-        Engine.StrategicMap.AIExecutor.UseProcessTime(count * 20);
+        Engine.StrategicMap.AIExecutor.UseProcessTime(count * AIGroupControl.TargetValidationProcessCost);
         for (int i = Count - 1; i >= 0; i--)
         {
             AIGroupControlTarget target = this[i];

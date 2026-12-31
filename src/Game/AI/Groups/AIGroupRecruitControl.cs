@@ -16,6 +16,8 @@ namespace Aow.Game.AI.Groups;
 // damage types, requested strengths, superiority, move types, moves, path-strength factor
 public class AIGroupRecruitControl : AIGroupTask
 {
+    private const int RecruitMovePointMargin = 20;
+
     // AIGroup.pas:2070
     public AIGroupRecruitControl(CustomNode? owner) : base(owner)
         => Units = new UnitUserList(null) { Holder = CreationHolder() };
@@ -28,13 +30,13 @@ public class AIGroupRecruitControl : AIGroupTask
     public bool Complete { get; private set; }
     public UnitUserList Units { get; }
 
-    private readonly int[] _remainingStrengths = new int[10];
+    private readonly int[] _remainingStrengths = new int[(int)DamageType.NonSpecific + 1];
     private int _remainingStrength;
 
     public int RecruitStrength { get; internal set; }
 
     private DamageTypes _damageTypes;
-    private readonly int[] _recruitStrengths = new int[10];
+    private readonly int[] _recruitStrengths = new int[(int)DamageType.NonSpecific + 1];
 
     // The least superiority of the group in percent. Null when only the strength counts.
     public int? Superiority { get; set; } = 0;
@@ -73,7 +75,7 @@ public class AIGroupRecruitControl : AIGroupTask
         switch (_step)
         {
             case Step.Recruit:
-                Engine.StrategicMap.AIExecutor.UseProcessTime(500);
+                Engine.StrategicMap.AIExecutor.UseProcessTime(AIGroupControl.GroupProcessCost);
                 int index = 0;
                 _ = _control.RecruitmentGroups.Validate(_control);
                 while (!Complete && index != _control.RecruitmentGroups.Count)
@@ -208,7 +210,7 @@ public class AIGroupRecruitControl : AIGroupTask
             {
                 return Mode != AIGroupRecruitControlMode.ForceRecruit
                     ? group.Group.MovePointsMin >= group.MovePoints
-                    : group.Group.MovePointsMin + 20 >= group.MovePoints;
+                    : group.Group.MovePointsMin + RecruitMovePointMargin >= group.MovePoints;
             }
         }
         else

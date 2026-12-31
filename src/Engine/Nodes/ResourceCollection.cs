@@ -6,6 +6,8 @@ namespace Aow.Engine.Nodes;
 // resources with unique ids
 public class ResourceCollection(CustomNode? owner) : EngineNode(owner), IChildList<EngineResource>
 {
+    private const int RandomResourceIdAttempts = 10;
+
     public new const int ClassId = 1_025;
 
     // The resource in slot index, read as the original reads the list, without a range check.
@@ -43,7 +45,7 @@ public class ResourceCollection(CustomNode? owner) : EngineNode(owner), IChildLi
 
             if (FindResource(id) is not null)
             {
-                int tries = 10;
+                int tries = RandomResourceIdAttempts;
                 bool found = false;
                 int newId = 0;
                 while (tries > 0 && !found)

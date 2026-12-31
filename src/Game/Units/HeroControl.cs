@@ -272,7 +272,7 @@ public sealed class HeroControl : EngineObject, IEngineAttachment, IMapRelease
     public int GetMinFreeHeroLevel()
         => Heroes.Where(static hero => !hero.HeroStatus.Contains(HeroStatuses.Died) && PlayerIdExtensions.ToOriginal(hero.Player) <= 0)
             .Select(static hero => hero.GetLevel())
-            .Prepend(30)
+            .Prepend(CountDomain.HeroLevelMaximum)
             .Min();
 
     // Hero.PAS:2557

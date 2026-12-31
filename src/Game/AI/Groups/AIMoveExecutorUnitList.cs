@@ -33,7 +33,7 @@ public class AIMoveExecutorUnitList(CustomNode? owner) : OwningNode(owner), IChi
     // AIGroup.pas:4386
     public AIMoveExecutorUnit? Transporter(TroopSelection units)
     {
-        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
+        for (int i = 0, last = Math.Min(Count, Army.MaximumUnitsPerArmy) - 1; i <= last; i++)
         {
             if (units.Contains(this[i].Troop) && this[i].Troop.IsTransporter())
             {
@@ -45,9 +45,9 @@ public class AIMoveExecutorUnitList(CustomNode? owner) : OwningNode(owner), IChi
     }
 
     // AIGroup.pas:4403
-    public void SetMoveResult(TroopSelection units, int moveResult)
+    public void SetMoveResult(TroopSelection units, AIMoveResult moveResult)
     {
-        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
+        for (int i = 0, last = Math.Min(Count, Army.MaximumUnitsPerArmy) - 1; i <= last; i++)
         {
             AIMoveExecutorUnit unit = this[i];
             if (units.Contains(unit.Troop))
@@ -60,7 +60,7 @@ public class AIMoveExecutorUnitList(CustomNode? owner) : OwningNode(owner), IChi
     // AIGroup.pas:4415
     public void SetTransportStatus(TroopSelection units, AIMoveExecutorTransportStatus status)
     {
-        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
+        for (int i = 0, last = Math.Min(Count, Army.MaximumUnitsPerArmy) - 1; i <= last; i++)
         {
             AIMoveExecutorUnit unit = this[i];
             if (units.Contains(unit.Troop))
@@ -73,7 +73,7 @@ public class AIMoveExecutorUnitList(CustomNode? owner) : OwningNode(owner), IChi
     // AIGroup.pas:4428
     public void SetStatus(TroopSelection units, AIMoveExecutorUnitStatus status)
     {
-        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
+        for (int i = 0, last = Math.Min(Count, Army.MaximumUnitsPerArmy) - 1; i <= last; i++)
         {
             AIMoveExecutorUnit unit = this[i];
             if (units.Contains(unit.Troop))
@@ -87,7 +87,7 @@ public class AIMoveExecutorUnitList(CustomNode? owner) : OwningNode(owner), IChi
 
     private sealed class TroopView(AIMoveExecutorUnitList units) : IReadOnlyList<Troop>
     {
-        public int Count => Math.Min(units.Count, 8);
+        public int Count => Math.Min(units.Count, Army.MaximumUnitsPerArmy);
 
         public Troop this[int index] => index < Count ? units[index].Troop : throw new ArgumentOutOfRangeException(nameof(index));
 

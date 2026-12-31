@@ -90,7 +90,7 @@ public class SongList : EngineObject
     // Sound.pas:832
     public void Search(string path, string ext)
     {
-        if (path[^1] != 92)
+        if (path[^1] != '\\')
         {
             path += "\\";
         }
@@ -99,7 +99,7 @@ public class SongList : EngineObject
         Songs.BeginUpdate();
         try
         {
-            foreach (RtlFileEntry entry in Files.FindEntries($"{fullPath}*.{ext}", attributes: 0b0011_1111 & ~0b0001_0000))
+            foreach (RtlFileEntry entry in Files.FindEntries($"{fullPath}*.{ext}", attributes: DelphiFiles.FileAttributeAnyFile & ~DelphiFiles.FileAttributeDirectory))
             {
                 _ = Songs.Add(UpperCase(path + entry.Name));
             }

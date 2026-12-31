@@ -542,8 +542,8 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
             for (int y = topHexY - 1, lastY = bottomHexY + 1; y <= lastY; y++)
             {
                 (int pixelX, int pixelY) = HexGeometry.HexToPixel(x, y);
-                pixelX += 16;
-                pixelY += 16;
+                pixelX += HexGeometry.ColumnPixels / 2;
+                pixelY += HexGeometry.RowPixels / 2;
                 if (x >= 0 && x < level.Width && y > 0 && y < level.Height && pixelX >= selectionRectangle.Left && pixelX < selectionRectangle.Right && pixelY >= selectionRectangle.Top && pixelY < selectionRectangle.Bottom)
                 {
                     ArmyHexSprite? armyHexSprite = level.GetField(x, y).FindArmyHexSprite();
@@ -965,7 +965,7 @@ public sealed class SelectedArmy(EngineObject creator) : MoveSelector(creator)
         {
             unitCount = 0;
             transporters = 0;
-            capacity = 8;
+            capacity = Army.MaximumUnitsPerArmy;
             MoveSettings settingsAtIndex = moves[index];
             AddArmy((ArmyHexSprite)moves[index].MoveObject!, units: settingsAtIndex.SelectedUnits);
             MapCoordinate moveLocation = moves[index].MoveLocation;

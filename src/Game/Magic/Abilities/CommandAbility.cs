@@ -15,6 +15,9 @@ namespace Aow.Game.Magic.Abilities;
 // (commanded ability ID)
 public class CommandAbility : TouchAbility
 {
+    // AoWAb.PAS:5400. The attack is multiplied by this factor in the offensive strength.
+    private const int CommandStrengthFactor = 5;
+
     // AoWAb.PAS:5091. AoWEPACK.dpl 0x5576FDF4 holds 0x0201 (Unit | Editor).
     public CommandAbility(CustomNode? owner, EngineObject holder, AbilityId abilityId) : base(owner, holder: holder, abilityId: abilityId) => SelectionTypes = AbilitySelectionTypes.Unit | AbilitySelectionTypes.Editor;
 
@@ -128,7 +131,7 @@ public class CommandAbility : TouchAbility
 
     // AoWAb.PAS:5205
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(GetTouchAttack(GetLevel(troop)) * (troop.GetAttack() * AbilityRules.ControlStrengthTenths) * AbilityRules.OffensiveStrengthTenth), DamageTypes: DamageTypes.NonSpecific) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(GetTouchAttack(GetLevel(troop)) * (troop.GetAttack() * CommandStrengthFactor) * AbilityRules.OffensiveStrengthScale), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:5237
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)

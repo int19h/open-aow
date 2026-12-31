@@ -19,6 +19,10 @@ namespace Aow.Game.Units;
 /// </summary>
 public readonly struct UnitCollection : IReadOnlyList<Troop>
 {
+    private const int TransporterSortBonus = 500;
+    private const int HeroSortBonus = 50;
+    private const int LeaderSortBonus = 100;
+
     private readonly IUnitHolder _hooks;
 
     // An army, a unit list, a unit user list and an AI group admit only troops (AcceptsChild), so
@@ -131,15 +135,15 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
         int leftRank = troop.UnitLevel;
         if (troop.IsTransporter())
         {
-            leftRank += 500;
+            leftRank += TransporterSortBonus;
         }
 
         if (leftTroop is Hero)
         {
-            leftRank += 50;
+            leftRank += HeroSortBonus;
             if (leftTroop is Leader)
             {
-                leftRank += 100;
+                leftRank += LeaderSortBonus;
             }
         }
 
@@ -147,15 +151,15 @@ public readonly struct UnitCollection : IReadOnlyList<Troop>
         int rightRank = rightTroopForRank.UnitLevel;
         if (rightTroopForRank.IsTransporter())
         {
-            rightRank += 500;
+            rightRank += TransporterSortBonus;
         }
 
         if (rightTroop is Hero)
         {
-            rightRank += 50;
+            rightRank += HeroSortBonus;
             if (rightTroop is Leader)
             {
-                rightRank += 100;
+                rightRank += LeaderSortBonus;
             }
         }
 

@@ -13,6 +13,9 @@ public class EntangleAbility : TouchAbility
     // AoWAb.PAS:3165. The touch attack, also the first factor of the offensive strength.
     private const int EntangleTouchAttack = 7;
 
+    // AoWAb.PAS:3183. The attack is multiplied by this factor in the offensive strength.
+    private const int EntangleStrengthFactor = 5;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
     public override bool ScaleCombatDamage => false;
 
@@ -83,7 +86,7 @@ public class EntangleAbility : TouchAbility
 
     // AoWAb.PAS:2991
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * EntangleTouchAttack * AbilityRules.ControlStrengthTenths * AbilityRules.OffensiveStrengthTenth), DamageTypes: DamageTypes.NonSpecific) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * EntangleTouchAttack * EntangleStrengthFactor * AbilityRules.OffensiveStrengthScale), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:3035
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)

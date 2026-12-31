@@ -58,7 +58,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                     isPlayerValid = PlayerIdExtensions.ToOriginal(Action.OtherPlayer) < count;
                 }
 
-                raceIndex = isPlayerValid ? Engine.StrategicMap.Players[Action.OtherPlayer].RequiredRace : 12;
+                raceIndex = isPlayerValid ? Engine.StrategicMap.Players[Action.OtherPlayer].RequiredRace : RaceNumber.Independents;
 
                 return RaceColors[raceIndex];
             }
@@ -73,7 +73,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                         isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) < count;
                     }
 
-                    raceIndex = isPlayerValid ? Engine.StrategicMap.Players[Action.Target].RequiredRace : 12;
+                    raceIndex = isPlayerValid ? Engine.StrategicMap.Players[Action.Target].RequiredRace : RaceNumber.Independents;
 
                     return RaceColors[raceIndex];
                 }
@@ -89,7 +89,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                             isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Source) < count;
                         }
 
-                        raceIndex = isPlayerValid ? strategicMap.Players[Action.Source].RequiredRace : 12;
+                        raceIndex = isPlayerValid ? strategicMap.Players[Action.Source].RequiredRace : RaceNumber.Independents;
 
                         return RaceColors[raceIndex];
                     }
@@ -102,7 +102,7 @@ public partial class DiplomaticActionEventLog(CustomNode? owner, EngineObject ho
                             isPlayerValid = PlayerIdExtensions.ToOriginal(Action.Target) < count;
                         }
 
-                        raceIndex = isPlayerValid ? strategicMap.Players[Action.Target].RequiredRace : 12;
+                        raceIndex = isPlayerValid ? strategicMap.Players[Action.Target].RequiredRace : RaceNumber.Independents;
 
                         return RaceColors[raceIndex];
                     }

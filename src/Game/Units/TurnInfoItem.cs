@@ -8,6 +8,11 @@ namespace Aow.Game.Units;
 // gold, mana, structures, army strength, heroes
 public sealed class TurnInfoItem(CustomNode? owner) : EngineObject(owner)
 {
+    private const int ArmyStrengthSuperiorityDivisor = 100;
+    private const int StructureSuperiorityWeight = 10;
+    private const int ResourceSuperiorityShift = 3;
+    private const int HeroSuperiorityWeight = 100;
+
     public new const int ClassId = 131_739;
 
     public int Gold { get; set; }
@@ -28,5 +33,5 @@ public sealed class TurnInfoItem(CustomNode? owner) : EngineObject(owner)
     }
 
     // Player.PAS:171
-    public int Superiority => (ArmyStrength / 100) + (Structures * 10) + (Gold >>> 3) + (Mana >>> 3) + (Heroes * 100);
+    public int Superiority => (ArmyStrength / ArmyStrengthSuperiorityDivisor) + (Structures * StructureSuperiorityWeight) + (Gold >>> ResourceSuperiorityShift) + (Mana >>> ResourceSuperiorityShift) + (Heroes * HeroSuperiorityWeight);
 }

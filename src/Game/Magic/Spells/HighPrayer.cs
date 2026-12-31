@@ -11,6 +11,9 @@ namespace Aow.Game.Magic.Spells;
 // inherited combat statistics, damage mode
 public class HighPrayer : CombatSpell
 {
+    // CombatSpells.pas:1094. The healing each ally receives from this spell.
+    private const int HealingPerAlly = 5;
+
     public override BattleEffectType BattleEffect => BattleEffectType.HighPrayer;
     public override bool ScaleCombatDamage => false;
     public override bool ReverseAllTargetDamage => true;
@@ -55,9 +58,9 @@ public class HighPrayer : CombatSpell
     public override AbilityDamageValues TacticalBattleGetDamageValues(CombatObject source, CombatObject target)
     {
         int healing = target.Hits - target.HitPoints;
-        if (healing > HealingAbility.HealHitsPerCast)
+        if (healing > HealingPerAlly)
         {
-            healing = HealingAbility.HealHitsPerCast;
+            healing = HealingPerAlly;
         }
 
         int healingValue = healing * 100;
@@ -111,7 +114,7 @@ public class HighPrayer : CombatSpell
     {
         CombatSideIndex side = source.Side;
         CombatSide combatSide = source.Combat.Sides[(int)side];
-        int healingValue = combatSide.Sum(static ally => ally.CombatValue != 0 && ally is CombatUnit ? Math.Min(ally.Hits - ally.HitPoints, val2: HealingAbility.HealHitsPerCast) * 100 : 0);
+        int healingValue = combatSide.Sum(static ally => ally.CombatValue != 0 && ally is CombatUnit ? Math.Min(ally.Hits - ally.HitPoints, val2: HealingPerAlly) * 100 : 0);
 
         return healingValue != 0 ? new AbilityDamageValues(SourceDamage: healingValue, SourceCost: healingValue / 100, TargetDamage: 0, TargetCost: 0, DamageTypes: DamageTypes.Death) : default;
     }

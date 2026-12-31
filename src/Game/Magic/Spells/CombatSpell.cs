@@ -19,6 +19,9 @@ public class CombatSpell : Spell
     private const int MediumSpellDistanceBonus = 2;
     private const int UnlimitedSpellDistanceBonus = 8;
 
+    // CombatSpells.pas:716. At this range or farther a wall does not count.
+    private const int WallIgnoredRange = 8;
+
     public SpellCombatInfo CombatInfo { get; protected init; }
 
     public int DamageMode { get; protected init; }
@@ -211,7 +214,7 @@ public class CombatSpell : Spell
     // CombatSpells.pas:693
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject source, CombatObject target, WallSituation wallSituation, AbilityDamageValues values)
     {
-        if (wallSituation == WallSituation.None || CombatInfo.Range is SpellCombatInfo.UnlimitedRange or >= MediumSpellRange)
+        if (wallSituation == WallSituation.None || CombatInfo.Range is SpellCombatInfo.UnlimitedRange or >= WallIgnoredRange)
         {
             DamageTypes protection = target.ProtectionTypes;
             DamageTypes immunity = target.ImmunityTypes;

@@ -16,16 +16,17 @@ namespace Aow.Game.Magic.Abilities;
 public class TurnUndeadAbility : TouchAbility
 {
     // AoWAb.PAS:3204. The ability stops at this level. The expand cost below that level is flat.
-    private const int MaximumLevel = 4;
+    private const int MaxLevel = 4;
     private const int ExpandCostBelowMaximum = 5;
 
     // AoWAb.PAS:3213.
     private const int SkillPointsPerLevel = 5;
 
     // AoWAb.PAS:3168. Offensive strength counts at most this much of the level's damage.
-    // The attack factor is the rest of that product. The tenth is AbilityRules.OffensiveStrengthTenth.
     private const int StrengthDamageCap = 5;
-    private const int StrengthAttackFactor = 4;
+
+    // The attack is multiplied by this factor, then scaled by AbilityRules.OffensiveStrengthScale.
+    private const int TurnUndeadStrengthFactor = 4;
 
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
 
@@ -82,13 +83,13 @@ public class TurnUndeadAbility : TouchAbility
     }
 
     // AoWAb.PAS:3204
-    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < MaximumLevel;
+    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < MaxLevel;
 
     // AoWAb.PAS:3199
     public override int ExpandCost(AbilityOwner owner)
     {
         int result = GetLevel(owner);
-        return result < MaximumLevel ? ExpandCostBelowMaximum : 0;
+        return result < MaxLevel ? ExpandCostBelowMaximum : 0;
     }
 
     // AoWAb.PAS:3195
@@ -113,7 +114,7 @@ public class TurnUndeadAbility : TouchAbility
         }
         else
         {
-            if (data.Level != MaximumLevel)
+            if (data.Level != MaxLevel)
             {
                 result = true;
                 data.Level = (byte)(data.Level + 1);
@@ -195,7 +196,7 @@ public class TurnUndeadAbility : TouchAbility
             }
 
             // { Original reports death damage here, although the attack deals holy damage. }
-            return new OffensiveStrength(Round(troop.GetAttack() * StrengthAttackFactor * damage * AbilityRules.OffensiveStrengthTenth), DamageTypes: DamageTypes.Death);
+            return new OffensiveStrength(Round(troop.GetAttack() * TurnUndeadStrengthFactor * damage * AbilityRules.OffensiveStrengthScale), DamageTypes: DamageTypes.Death);
         }
 
         return strength;

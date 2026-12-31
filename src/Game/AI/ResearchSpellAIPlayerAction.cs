@@ -10,6 +10,9 @@ namespace Aow.Game.AI;
 
 public class ResearchSpellAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIPlayerActionClass
 {
+    private const int CastDurationWeightFactor = 100;
+    private const int ResearchEstimateBase = 100;
+
     private readonly record struct ResearchChoice(SpellId Spell, int Value);
 
     // Spells.PAS:1504
@@ -23,7 +26,7 @@ public class ResearchSpellAIPlayerAction(CustomNode? owner) : AIPlayerAction(own
             for (int i = 0, last = spells.Count - 1; i <= last; i++)
             {
                 // The magic control lists only spells.
-                int weight = (spells[i]!.CastDuration * 100) + 100;
+                int weight = (spells[i]!.CastDuration * CastDurationWeightFactor) + ResearchEstimateBase;
                 Spell spell = spells[i]!;
                 int netPowerToResearch = Control.Player.MagicControl.GetNetPowerToResearch();
                 weight -= Control.Player.MagicControl.ResearchTurns(netPowerToResearch, points: spell.ResearchCost);

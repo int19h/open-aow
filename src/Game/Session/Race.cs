@@ -14,6 +14,15 @@ namespace Aow.Game.Session;
 // race, defaults, player relations, enabled
 public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceList>, IOwnedSink<RaceList>, ITurnCycle
 {
+    internal const int HostileRelationValue = 10;
+    internal const int WaryRelationValue = 30;
+    internal const int NeutralRelationValue = 50;
+    internal const int PoliteRelationValue = 70;
+    internal const int FriendlyRelationValue = 90;
+    private const int HostileRelationUpperBound = 20;
+    private const int WaryRelationUpperBound = 40;
+    private const int NeutralRelationUpperBound = 60;
+    private const int PoliteRelationUpperBound = 80;
 
     // The race list the race belongs to. AcceptsOwner admits only a RaceList, so the cast never fails.
     public new RaceList Owner => GetOwner<RaceList>();
@@ -109,7 +118,7 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     }
 
     // Ability.PAS:259. A player without a stored relation reads the stored default, as TIntegerList.Get does.
-    public int GetPlayerRelationValue(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 ? _playerRelations.ItemOrDefault(PlayerIdExtensions.ToOriginal(player) - 1, defaultValue: _playerRelationsDefault) + Engine.StrategicMap.Races.RelationOffset : 50;
+    public int GetPlayerRelationValue(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 ? _playerRelations.ItemOrDefault(PlayerIdExtensions.ToOriginal(player) - 1, defaultValue: _playerRelationsDefault) + Engine.StrategicMap.Races.RelationOffset : NeutralRelationValue;
 
     // Ability.PAS:265. A player without a stored relation reads the stored default, as TIntegerList.Get does.
     public Status GetPlayerRelation(PlayerId? player) => PlayerIdExtensions.ToOriginal(player) > 0 ? StatusValueToStatus(_playerRelations.ItemOrDefault(PlayerIdExtensions.ToOriginal(player) - 1, defaultValue: _playerRelationsDefault) + Engine.StrategicMap.Races.RelationOffset) : Status.Neutral;
@@ -162,9 +171,9 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
     public void ResetDefaultRaceRelations()
     {
         DefaultRelations.Clear();
-        if (RaceIndex is >= 0 and <= 11)
+        if (RaceIndex is >= 0 and < RaceNumber.Independents)
         {
-            for (int i = 0; i <= 11; i++)
+            for (int i = 0; i < RaceNumber.Independents; i++)
             {
                 DefaultRelations.Add(((int)s_defaultRaceRelations[RaceIndex][i]).TruncateToByte());
             }
@@ -201,30 +210,30 @@ public sealed class Race(CustomNode? owner) : EngineObject(owner), IOwned<RaceLi
         switch (status)
         {
             case Status.Hostile:
-                return 10;
+                return HostileRelationValue;
             case Status.Wary:
-                return 30;
+                return WaryRelationValue;
             case Status.Neutral:
-                return 50;
+                return NeutralRelationValue;
             case Status.Polite:
-                return 70;
+                return PoliteRelationValue;
             case Status.Friendly:
-                return 90;
+                return FriendlyRelationValue;
             default:
                 _ = new ArgumentException("Invalid TStatus Value");
                 break;
         }
 
-        return 50;
+        return NeutralRelationValue;
     }
 
     // 21 to 40 are wary, 41 to 60 neutral, 61 to 80 polite. The sides are hostile and friendly.
     internal static Status StatusValueToStatus(int statusValue) => statusValue switch
     {
-        <= 20 => Status.Hostile,
-        <= 40 => Status.Wary,
-        <= 60 => Status.Neutral,
-        <= 80 => Status.Polite,
+        <= HostileRelationUpperBound => Status.Hostile,
+        <= WaryRelationUpperBound => Status.Wary,
+        <= NeutralRelationUpperBound => Status.Neutral,
+        <= PoliteRelationUpperBound => Status.Polite,
         _ => Status.Friendly,
     };
 }

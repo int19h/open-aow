@@ -36,7 +36,7 @@ public sealed record BreakAlliance : DiplomaticProposal
 
     public override int RelationModifier(DiplomaticAction action, PlayerId? player, int raceIndex)
         => player == action.Source && Relation(action.Source, second: action.Target, engine: action.Engine) == DiplomaticRelation.Alliance
-            ? RaceModifier(action.Target, raceIndex: raceIndex, modifier: -40, engine: action.Engine)
+            ? RaceModifier(action.Target, raceIndex: raceIndex, modifier: AllianceBreakModifier, engine: action.Engine)
             : 0;
 
     internal static string AllianceBrokenText { get; } = "Alliance broken";

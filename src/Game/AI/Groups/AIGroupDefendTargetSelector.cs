@@ -13,6 +13,8 @@ namespace Aow.Game.AI.Groups;
 // control, selector, targets, mode, path step, radius, damage, factor
 public class AIGroupDefendTargetSelector : AIGroupTask
 {
+    private const int BattlePathSampleStride = 7;
+
     // Activate sets it before the task runs.
     private AIGroupControl _control = null!;
     private readonly AIMoveTargetSelector _selector;
@@ -115,7 +117,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
         targetInfo.Mode = AITargetMode.Defend;
         _selector.TargetInfo = targetInfo;
 
-        _pathStep = 7;
+        _pathStep = BattlePathSampleStride;
         _damageTypes = AbilityRules.AllDamageTypes & ~DamageTypes.Wall;
         _battleFieldRadius = 10;
         _movePointsFactor = -1;

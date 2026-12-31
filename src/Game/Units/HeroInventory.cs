@@ -92,7 +92,7 @@ public sealed partial class HeroInventory : ObservableNode, IChildList<Item>, II
     public int GetFreeSlot()
     {
         int result = 0;
-        while (result < Items.Count && result != 8)
+        while (result < Items.Count && result != MaximumSlot)
         {
             if (GetChild(result) is null)
             {

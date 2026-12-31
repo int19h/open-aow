@@ -16,7 +16,8 @@ internal static class RosterTables
     // PlayerC.PAS:2511. A unit is considered only when the relation is at least this.
     private const int MinimumBuildRelation = 50;
 
-    // PlayerC.PAS:2517. Priority for each move point, beside the level weight of 100.
+    // PlayerC.PAS:2517. Weight of one level in the build priority, beside the weight of a move.
+    private const int PriorityPerLevel = 100;
     private const int PriorityPerMove = 10;
 
     // PlayerC.PAS:2518. Javelins, and the later bonus for a magic strike after the day below.
@@ -67,7 +68,7 @@ internal static class RosterTables
                 defaultUnit.MakeDefaultLevelUnit(1);
                 if (unit.GetCombatValue(defaultUnit, mode: 0) > 0)
                 {
-                    result = (unit.GetStrengthMax(AbilityRules.AllDamageTypes & ~DamageTypes.Wall) / 100) + (resource.Level * 100) + (resource.Moves * PriorityPerMove) + (relationValue / 2);
+                    result = (unit.GetStrengthMax(AbilityRules.AllDamageTypes & ~DamageTypes.Wall) / 100) + (resource.Level * PriorityPerLevel) + (resource.Moves * PriorityPerMove) + (relationValue / 2);
                     AbilitySet abilities = resource.Abilities[(int)Unit.Rank.None].OwnAbilities;
                     if (abilities.Contains(AbilityId.ShootJavelin) || abilities.Contains(AbilityId.ShootBlackJavelin))
                     {

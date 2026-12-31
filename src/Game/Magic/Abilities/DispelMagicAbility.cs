@@ -15,8 +15,11 @@ namespace Aow.Game.Magic.Abilities;
 
 public class DispelMagicAbility : TouchAbility
 {
-    // AoWAb.PAS:4139. This ability stops at level three. Turn Undead stops at four.
-    private const int MaximumLevel = 3;
+    // AoWAb.PAS:4139. This ability stops at level three.
+    private const int MaxLevel = 3;
+
+    // The original values a dispel with a copy of the healing formula.
+    private const int DispelHitCap = 5;
 
     // AoWAb.PAS:4148.
     private const int SkillPointsPerLevel = 5;
@@ -187,7 +190,7 @@ public class DispelMagicAbility : TouchAbility
     }
 
     // AoWAb.PAS:4139
-    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < MaximumLevel;
+    public override bool CanExpand(AbilityOwner owner) => (owner.AbilitySelectionTypes & SelectionTypes) != AbilitySelectionTypes.None && GetLevel(owner) < MaxLevel;
 
     // AoWAb.PAS:4135
     public override int ExpandCost(AbilityOwner owner) => ExpandCostAmount;
@@ -214,7 +217,7 @@ public class DispelMagicAbility : TouchAbility
         }
         else
         {
-            if (data.Level != MaximumLevel)
+            if (data.Level != MaxLevel)
             {
                 result = true;
                 data.Level = (data.Level + 1).TruncateToByte();
@@ -261,9 +264,9 @@ public class DispelMagicAbility : TouchAbility
         if (!defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
             int result = defender.Hits - defender.GetHitPoints();
-            if (result > HealingAbility.HealHitsPerCast)
+            if (result > DispelHitCap)
             {
-                result = HealingAbility.HealHitsPerCast;
+                result = DispelHitCap;
             }
 
             return result * 100;
@@ -278,7 +281,7 @@ public class DispelMagicAbility : TouchAbility
         // { Original evaluates dispelling with the healing hit-point formula. }
         if (wallSituation == WallSituation.None && !defender.ImmunityTypes.Contains(DamageTypes.NonSpecific))
         {
-            int lostHitPoints = Math.Min(defender.Hits - defender.GetHitPoints(), val2: HealingAbility.HealHitsPerCast);
+            int lostHitPoints = Math.Min(defender.Hits - defender.GetHitPoints(), val2: DispelHitCap);
             return new AbilityDamageValues(
                 SourceDamage: lostHitPoints * 100,
                 SourceCost: lostHitPoints,

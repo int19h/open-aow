@@ -15,6 +15,9 @@ public class InvokeDeathAbility : TouchAbility
     // AoWAb.PAS:3642. The touch attack, also the first factor of the offensive strength.
     private const int InvokeDeathTouchAttack = 6;
 
+    // AoWAb.PAS:3648. The attack is multiplied by this factor in the offensive strength.
+    private const int InvokeDeathStrengthFactor = 5;
+
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
 
     // AoWAb.PAS:3437
@@ -81,7 +84,7 @@ public class InvokeDeathAbility : TouchAbility
 
     // AoWAb.PAS:3456
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * InvokeDeathTouchAttack * AbilityRules.ControlStrengthTenths * AbilityRules.OffensiveStrengthTenth), DamageTypes: DamageTypes.Death) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * InvokeDeathTouchAttack * InvokeDeathStrengthFactor * AbilityRules.OffensiveStrengthScale), DamageTypes: DamageTypes.Death) : strength;
 
     // AoWAb.PAS:3502
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)

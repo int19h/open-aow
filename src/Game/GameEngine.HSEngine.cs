@@ -312,7 +312,7 @@ public partial class GameEngine : OwningNode
         DelphiStringList files;
         void Search(string directory)
         {
-            foreach (RtlFileEntry entry in Files.FindEntries(directory + mask, attributes: 0b0011_1111 & ~0b0001_0000))
+            foreach (RtlFileEntry entry in Files.FindEntries(directory + mask, attributes: DelphiFiles.FileAttributeAnyFile & ~DelphiFiles.FileAttributeDirectory))
             {
                 HssHeader header = default;
                 // An own scenario set lists the 52-byte header of its validated image, or the header
@@ -342,9 +342,9 @@ public partial class GameEngine : OwningNode
             }
 
             DelphiStringList directories = [];
-            foreach (RtlFileEntry entry in Files.FindEntries($"{directory}*.*", attributes: 16))
+            foreach (RtlFileEntry entry in Files.FindEntries($"{directory}*.*", attributes: DelphiFiles.FileAttributeDirectory))
             {
-                if ((entry.Attribute & 0b0001_0000) != 0 && entry.Name != "." && entry.Name != "..")
+                if ((entry.Attribute & DelphiFiles.FileAttributeDirectory) != 0 && entry.Name != "." && entry.Name != "..")
                 {
                     _ = directories.Add($"{directory}{entry.Name}\\");
                 }

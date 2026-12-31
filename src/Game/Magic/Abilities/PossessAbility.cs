@@ -12,8 +12,8 @@ namespace Aow.Game.Magic.Abilities;
 
 public class PossessAbility : TouchAbility
 {
-    // AoWAb.PAS:2872. Tenths of the attack in the offensive strength. The touch attack is a different number.
-    private const int PossessStrengthTenths = 25;
+    // AoWAb.PAS:2872. The attack is multiplied by this factor in the offensive strength. The touch attack is a different number.
+    private const int PossessStrengthFactor = 25;
 
     public override BattleEffectType BattleEffect => BattleEffectType.Touch;
     public override bool ScaleCombatDamage => false;
@@ -88,7 +88,7 @@ public class PossessAbility : TouchAbility
 
     // AoWAb.PAS:2664
     public override OffensiveStrength GetOffensiveStrength(AbilityOwner? owner, OffensiveStrength strength)
-        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * PossessStrengthTenths * AbilityRules.OffensiveStrengthTenth), DamageTypes: DamageTypes.NonSpecific) : strength;
+        => owner is Troop troop ? new OffensiveStrength(Round(troop.GetAttack() * PossessStrengthFactor * AbilityRules.OffensiveStrengthScale), DamageTypes: DamageTypes.NonSpecific) : strength;
 
     // AoWAb.PAS:2711
     public override AbilityDamageValues FastBattleGetDamageValues(CombatObject attacker, CombatObject defender, WallSituation wallSituation, AbilityDamageValues damageValues)

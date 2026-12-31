@@ -12,6 +12,8 @@ namespace Aow.Game.AI.Groups;
 // location, destination, transport status, transport points, player, grouped
 public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitList(owner)
 {
+    private const int NoTroopMovePoints = 65_535;
+
     public MapCoordinate Location { get; private set; }
 
     private MapCoordinate _destination;
@@ -59,7 +61,7 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
         ArmyHexSprite? sprite = Engine.StrategicMap.MapContainer.GetField(Location.X, Location.Y, Location.MapLevel).FindArmyHexSprite();
         if (sprite is not null)
         {
-            for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
+            for (int i = 0, last = Math.Min(Count, Army.MaximumUnitsPerArmy) - 1; i <= last; i++)
             {
                 AIMoveExecutorUnit unit = this[i];
                 if (units.Contains(unit.Troop))
@@ -85,8 +87,8 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
     // AIGroup.pas:4613
     public int MovePoints(TroopSelection units)
     {
-        int result = 65_535;
-        for (int i = 0, last = Math.Min(Count, 8) - 1; i <= last; i++)
+        int result = NoTroopMovePoints;
+        for (int i = 0, last = Math.Min(Count, Army.MaximumUnitsPerArmy) - 1; i <= last; i++)
         {
             AIMoveExecutorUnit unit = this[i];
             if (units.Contains(unit.Troop) && result > unit.Troop.MovePoints)
@@ -95,6 +97,6 @@ public sealed class AIMoveExecutorArmy(CustomNode? owner) : AIMoveExecutorUnitLi
             }
         }
 
-        return result == 65_535 ? -1 : result;
+        return result == NoTroopMovePoints ? -1 : result;
     }
 }

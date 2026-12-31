@@ -9,6 +9,9 @@ internal static class RaceNumber
     /// <summary>The number of the original for no race.</summary>
     public const int None = -1;
 
+    /// <summary>The place of the halflings in the lists of race names, shields and colors.</summary>
+    public const int Halfling = 5;
+
     /// <summary>The place of the undead in the lists of race names, shields and colors. It is the last of the twelve races.</summary>
     public const int Undead = 11;
 
