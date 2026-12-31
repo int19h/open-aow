@@ -178,8 +178,8 @@ public class UnitList(CustomNode? owner) : ObservableNode(owner), IChildList<Tro
             {
                 Troop troop = units[unitIndex];
                 Alignment alignmentAlignment = troop.GetAlignment();
-                isEvil = isEvil && AlignmentTables.EvilAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment is Alignment.Evil or Alignment.PureEvil);
-                isGood = isGood && AlignmentTables.GoodAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment is Alignment.PureGood or Alignment.Good);
+                isEvil = isEvil && AlignmentTables.EvilAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment.IsEvil);
+                isGood = isGood && AlignmentTables.GoodAlignments.Contains(alignmentAlignment.ToFlag()) && (troop.GetRace() is null || alignmentAlignment.IsGood);
                 isNeutral = isNeutral && AlignmentTables.NeutralAlignments.Contains(alignmentAlignment.ToFlag());
             }
 

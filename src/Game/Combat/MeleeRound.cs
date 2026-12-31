@@ -122,7 +122,7 @@ public sealed class MeleeRound(EngineObject creator)
             if (isHolyStrike)
             {
                 Alignment alignment = target.GetAlignment();
-                isHolyStrike = alignment is Alignment.Evil or Alignment.PureEvil;
+                isHolyStrike = alignment.IsEvil;
             }
 
             if (isHolyStrike)
@@ -135,7 +135,7 @@ public sealed class MeleeRound(EngineObject creator)
             if (isUnholyStrike)
             {
                 Alignment alignment = target.GetAlignment();
-                isUnholyStrike = alignment is Alignment.PureGood or Alignment.Good;
+                isUnholyStrike = alignment.IsGood;
             }
 
             if (isUnholyStrike)
@@ -271,7 +271,7 @@ public sealed class MeleeRound(EngineObject creator)
             if (isHolyStrike)
             {
                 Alignment alignment = target.GetAlignment();
-                isHolyStrike = alignment is Alignment.Evil or Alignment.PureEvil;
+                isHolyStrike = alignment.IsEvil;
             }
 
             if (isHolyStrike)
@@ -284,7 +284,7 @@ public sealed class MeleeRound(EngineObject creator)
             if (isUnholyStrike)
             {
                 Alignment alignment = target.GetAlignment();
-                isUnholyStrike = alignment is Alignment.PureGood or Alignment.Good;
+                isUnholyStrike = alignment.IsGood;
             }
 
             if (isUnholyStrike)

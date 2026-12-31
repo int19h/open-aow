@@ -2,9 +2,9 @@ using Aow.Rtl;
 
 namespace Aow.Game.Audio;
 
-internal class NullSample : Sample
+internal sealed class NullSample : Sample
 {
-    private protected NullSample(ConstructionContext context, SampleData data) : base(context, sampleData: data)
+    private NullSample(ConstructionContext context, SampleData data) : base(context, sampleData: data)
     { }
 
     public static new NullSample Create(SampleData data)

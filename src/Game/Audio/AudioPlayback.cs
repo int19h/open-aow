@@ -62,10 +62,6 @@ public static class AudioPlayback
 
     internal static void SetSfxVolume(int volume) => AudioHost.SoundSystem?.SetSfxVolume(volume);
 
-    internal static bool SfxEnabled => AudioHost.SoundSystem is not null && AudioHost.SoundSystem.SfxEnabled;
-
-    internal static SoundSettings SoundSettings => AudioHost.SoundSystem is not null ? AudioHost.SoundSystem.SoundSettings : default;
-
     internal static SongStatus? BackupSongStatus() => AudioHost.SoundSystem?.BackupSongStatus();
 
     internal static string GetSongName(string fileName)
@@ -126,10 +122,6 @@ public static class AudioPlayback
     }
 
     internal static void SetMusicVolume(int volume) => AudioHost.SoundSystem?.SetMusicVolume(volume);
-
-    internal static int MusicVolume => AudioHost.SoundSystem is not null ? AudioHost.SoundSystem.MusicVolume : -1;
-
-    internal static bool MusicEnabled => AudioHost.SoundSystem is not null && AudioHost.SoundSystem.MusicEnabled;
 
     // Samples of the same file that play at the same time share its data. The next one after them reads the file again.
     private static Sample CreateSample(SoundSystem soundSystem, string name)

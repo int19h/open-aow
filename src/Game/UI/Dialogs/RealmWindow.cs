@@ -10,7 +10,7 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Rtl;
-using static Aow.Rtl.DelphiStrings;
+using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -89,7 +89,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             _ = IncomeValueMemo.Items.Add(baseIncome.ToString(CultureInfo.InvariantCulture));
         }
 
-        int cityIncome = CityIncome(UI.Engine.StrategicMap.SeatedPlayer);
+        int cityIncome = StructureIncome(City.ClassId, player: UI.Engine.StrategicMap.SeatedPlayer);
         if (cityIncome != 0)
         {
             string cities = UI.Engine.TranslateResourceString(s_citiesText);
@@ -97,7 +97,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             _ = IncomeValueMemo.Items.Add(cityIncome.ToString(CultureInfo.InvariantCulture));
         }
 
-        int farmIncome = FarmIncome(UI.Engine.StrategicMap.SeatedPlayer);
+        int farmIncome = StructureIncome(Farm.ClassId, player: UI.Engine.StrategicMap.SeatedPlayer);
         if (farmIncome != 0)
         {
             string farms = UI.Engine.TranslateResourceString(s_farmsText);
@@ -105,7 +105,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             _ = IncomeValueMemo.Items.Add(farmIncome.ToString(CultureInfo.InvariantCulture));
         }
 
-        int mineIncome = MineIncome(UI.Engine.StrategicMap.SeatedPlayer);
+        int mineIncome = StructureIncome(Mine.ClassId, player: UI.Engine.StrategicMap.SeatedPlayer);
         if (mineIncome != 0)
         {
             string mines = UI.Engine.TranslateResourceString(s_minesText);
@@ -113,7 +113,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
             _ = IncomeValueMemo.Items.Add(mineIncome.ToString(CultureInfo.InvariantCulture));
         }
 
-        int builderIncome = BuildersGuildIncome(UI.Engine.StrategicMap.SeatedPlayer);
+        int builderIncome = StructureIncome(BuildersGuild.ClassId, player: UI.Engine.StrategicMap.SeatedPlayer);
         if (builderIncome != 0)
         {
             string buildersGuilds = UI.Engine.TranslateResourceString(s_buildersGuildsText);
@@ -152,37 +152,36 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                 _ = CityRaceList.Items.Add(raceNamesPlural);
                 _ = CityIncomeList.Items.Add(city.Income.ToString(CultureInfo.InvariantCulture));
                 _ = CityLevelList.Items.Add(city.UpgradeLevel.ToString(CultureInfo.InvariantCulture));
-                _ = city.WallType switch
-                {
-                    (int)Combat.WallType.Wood => CityWallList.Items.Add("1"),
-                    (int)Combat.WallType.Stone => CityWallList.Items.Add("2"),
-                    _ => CityWallList.Items.Add("-"),
-                };
-                _ = city.GetCivilStatus() switch
-                {
-                    City.CivilStatus.Unrest => CityMoraleList.Items.Add("1"),
-                    City.CivilStatus.Stable => CityMoraleList.Items.Add("2"),
-                    City.CivilStatus.Content => CityMoraleList.Items.Add("3"),
-                    City.CivilStatus.Cheerful => CityMoraleList.Items.Add("4"),
-                    City.CivilStatus.Unruly or City.CivilStatus.Oppressed or City.CivilStatus.Slavery or _ => CityMoraleList.Items.Add("-"),
-                };
+                bool hasWall = city.WallType is (int)Combat.WallType.Wood or (int)Combat.WallType.Stone;
+                AddPictureRow(CityWallList, number: hasWall ? city.WallType : null, picture: hasWall ? city.WallType + WallIconOffset : null);
+                City.CivilStatus civilStatus = city.GetCivilStatus();
+                bool hasMoralePicture = civilStatus is City.CivilStatus.Unrest or City.CivilStatus.Stable or City.CivilStatus.Content or City.CivilStatus.Cheerful;
+                AddPictureRow(CityMoraleList, number: hasMoralePicture ? (int)civilStatus : null, picture: hasMoralePicture ? (int)civilStatus + MoraleIconBase : NoMoraleIcon);
                 StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
-                _ = ((int)engineStrategicMap.Races.GetRace(city.Race).GetPlayerRelation(engineStrategicMap.SeatedPlayer) & 0b0111_1111) switch
-                {
-                    (int)Status.Hostile => CityRelationList.Items.Add("0"),
-                    (int)Status.Wary => CityRelationList.Items.Add("1"),
-                    (int)Status.Neutral => CityRelationList.Items.Add("2"),
-                    (int)Status.Polite => CityRelationList.Items.Add("3"),
-                    (int)Status.Friendly => CityRelationList.Items.Add("4"),
-                    _ => CityRelationList.Items.Add("-"),
-                };
-                ProductionOrder? activeOrder = city.ActiveOrder;
-                _ = CityActionList.Items.Add(activeOrder != null ? activeOrder.RealmActivity(city) : "-");
+                Status relation = engineStrategicMap.Races.GetRace(city.Race).GetPlayerRelation(engineStrategicMap.SeatedPlayer);
+                AddPictureRow(CityRelationList, number: (int)relation, picture: (int)relation + RelationIconBase);
+                int? activity = city.ActiveOrder?.RealmActivity(city);
+                AddPictureRow(CityActionList, number: activity, picture: activity + ActivityIconBase);
 
                 _ = CityEnchantmentList.Items.Add("-");
                 int size = city.Size;
                 _ = CitySizeList.Items.Add(size.ToString(CultureInfo.InvariantCulture));
             }
+        }
+    }
+
+    // The text of the row is the number, or a dash, because the list sorts by it. The row carries the picture that is
+    // drawn over the text. The original reads the number back from the text to find the picture.
+    private static void AddPictureRow(ListBox list, int? number, int? picture)
+        => _ = list.Items.AddObject(number?.ToString(CultureInfo.InvariantCulture) ?? "-", item: IntToObject(picture ?? NoPicture));
+
+    private void DrawPictureRow(ListBox list, in Rect drawRectangle, int drawItem, in LockedSurface lockedSurface)
+    {
+        int picture = ObjectToInt(list.Items.Objects[drawItem]);
+        if (picture != NoPicture)
+        {
+            LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: picture);
+            listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
         }
     }
 
@@ -351,26 +350,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
 
     // AoWRealm.pas:388
     public void T2WallLBDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
-    {
-        string text = CityWallList.Items[drawItem];
-        switch (IsEmpty(text) ? '\0' : text[0])
-        {
-            case '1':
-                {
-                    LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: 7);
-                    listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
-                    break;
-                }
-            case '2':
-                {
-                    LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: 8);
-                    listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
-                    break;
-                }
-            default:
-                break;
-        }
-    }
+        => DrawPictureRow(CityWallList, drawRectangle, drawItem, in lockedSurface);
 
     // AoWRealm.pas:398
     public void Unit1LBDrawItem(in Rect drawRectangle, int drawItem, ref LockedSurface lockedSurface, int slot) => DrawArmyUnit(slot, drawRectangle, drawItem, ref lockedSurface);
@@ -427,12 +407,7 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
 
     // AoWRealm.pas:448
     public void T2MorLBDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
-    {
-        string text = CityMoraleList.Items[drawItem];
-        int icon = (IsEmpty(text) ? (byte)0 : Cp1252.Byte(text[0])) - Cp1252.Byte('0');
-        LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon + MoraleIconBase);
-        listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
-    }
+        => DrawPictureRow(CityMoraleList, drawRectangle, drawItem, in lockedSurface);
 
     // AoWRealm.pas:457
     public void CityListMouseDown(ListBox sender, MouseButton button, ShiftStates shift, int mouseX, int mouseY)
@@ -574,24 +549,11 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
 
     // AoWRealm.pas:567
     public void T2ActLBDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
-    {
-        string text = CityActionList.Items[drawItem];
-        int icon = IsEmpty(text) ? 0 : Cp1252.Byte(text[0]);
-        if (icon != Cp1252.Byte('-'))
-        {
-            LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon - Cp1252.Byte('0') + ActivityIconBase);
-            listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
-        }
-    }
+        => DrawPictureRow(CityActionList, drawRectangle, drawItem, in lockedSurface);
 
     // AoWRealm.pas:583
     public void T2RelLBDrawItem(in Rect drawRectangle, int drawItem, ref readonly LockedSurface lockedSurface)
-    {
-        string text = CityRelationList.Items[drawItem];
-        int icon = (IsEmpty(text) ? (byte)0 : Cp1252.Byte(text[0])) - Cp1252.Byte('0');
-        LibraryImage listBoxIcon = ImageDraw.Required(UI.Graphics.ListIcons, index: icon + RelationIconBase);
-        listBoxIcon.ShowClipped(drawRectangle.Left + ((drawRectangle.Right - drawRectangle.Left) / 2) - (listBoxIcon.Width / 2), drawRectangle.Top, lockedSurface);
-    }
+        => DrawPictureRow(CityRelationList, drawRectangle, drawItem, in lockedSurface);
 
     // AoWRealm.pas:592
     public void OverWindowResize()
@@ -926,113 +888,46 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
     private static readonly string s_farmsText = "Farms";
     private static readonly string s_minesText = "Mines";
 
-    private int BuildersGuildIncome(PlayerId? player)
+    // The original has a copy of this loop for each of the four classes. The other structures with an income have no
+    // line in the list, and the total counts them.
+    private int StructureIncome(int classId, PlayerId? player)
     {
-        int income;
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
-        if (strategicMap is not null)
+        if (strategicMap is null)
         {
-            Player? players = strategicMap.Players[player];
-            income = 0;
-            int structureIndex = 0;
-            for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
+            return -1;
+        }
+
+        int income = 0;
+        PlayerStructureList structures = strategicMap.Players[player].Structures;
+        for (int structureIndex = 0, lastStructureIndex = structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
+        {
+            PlayerStructure structure = structures[structureIndex];
+            if (structure.EngineClass.ClassId == classId && structure.Player == player)
             {
-                PlayerStructure structure = players.Structures[structureIndex];
-                if (structure.EngineClass.ClassId == BuildersGuild.ClassId && structure.Player == player)
-                {
-                    income += structure.GetIncome();
-                }
+                income += structure.GetIncome();
             }
         }
-        else
-        {
-            income = -1;
-        }
+
         return income;
     }
 
-    private int CityIncome(PlayerId? player)
-    {
-        int income;
-        StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
-        if (strategicMap is not null)
-        {
-            Player? players = strategicMap.Players[player];
-            income = 0;
-            int structureIndex = 0;
-            for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
-            {
-                PlayerStructure structure = players.Structures[structureIndex];
-                if (structure.EngineClass.ClassId == City.ClassId && structure.Player == player)
-                {
-                    income += structure.GetIncome();
-                }
-            }
-        }
-        else
-        {
-            income = -1;
-        }
-        return income;
-    }
+    /// <summary>What a row without a picture carries. No row draws the first cell of the list icons.</summary>
+    private const int NoPicture = 0;
 
-    private int FarmIncome(PlayerId? player)
-    {
-        int income;
-        StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
-        if (strategicMap is not null)
-        {
-            Player? players = strategicMap.Players[player];
-            income = 0;
-            int structureIndex = 0;
-            for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
-            {
-                PlayerStructure structure = players.Structures[structureIndex];
-                if (structure.EngineClass.ClassId == Farm.ClassId && structure.Player == player)
-                {
-                    income += structure.GetIncome();
-                }
-            }
-        }
-        else
-        {
-            income = -1;
-        }
-        return income;
-    }
+    /// <summary>The list cell of a wall, less its <see cref="Combat.WallType"/>.</summary>
+    private const int WallIconOffset = 6;
 
-    private int MineIncome(PlayerId? player)
-    {
-        int income;
-        StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
-        if (strategicMap is not null)
-        {
-            Player? players = strategicMap.Players[player];
-            income = 0;
-            int structureIndex = 0;
-            for (int lastStructureIndex = players.Structures.Count - 1; structureIndex <= lastStructureIndex; structureIndex++)
-            {
-                PlayerStructure structure = players.Structures[structureIndex];
-                if (structure.EngineClass.ClassId == Mine.ClassId && structure.Player == player)
-                {
-                    income += structure.GetIncome();
-                }
-            }
-        }
-        else
-        {
-            income = -1;
-        }
-        return income;
-    }
+    /// <summary>The list cell of an unruly, oppressed or enslaved city, which the original reads from the dash of the row.</summary>
+    private const int NoMoraleIcon = 6;
 
-    /// <summary>The list cell of the lowest morale. The row text holds the offset, 1 to 4, or a dash.</summary>
+    /// <summary>The list cell of a civil status from Unrest to Cheerful, less its number.</summary>
     private const int MoraleIconBase = 9;
 
-    /// <summary>The list cell of Hostile. The row text holds the relation, 0 to 4.</summary>
+    /// <summary>The list cell of Hostile. The other relations are the next cells.</summary>
     private const int RelationIconBase = 14;
 
-    /// <summary>The list cell of the activity 0, the first wall. The row text holds the number that ProductionOrder.RealmActivity gives.</summary>
+    /// <summary>The list cell of the activity 0, the first wall. ProductionOrder.RealmActivity gives the number.</summary>
     private const int ActivityIconBase = 25;
 
     /// <summary>The tabs of the overview, in the order of the tab strip.</summary>

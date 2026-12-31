@@ -146,17 +146,10 @@ public class DurationAbility(CustomNode? owner, EngineObject holder, AbilityId a
     // AoWAb.PAS:88
     public override void CombatDone(CombatObject combatObject)
     {
-        switch (DurationMode)
+        if (DurationMode.EndsWithCombat)
         {
-            case DurationMode.CombatTurn:
-            case DurationMode.EntireCombat:
-                // The combat object runs its own abilities, so it has an ability owner.
-                _ = combatObject.AbilityOwner!.RemoveAbility(AbilityId);
-                break;
-            case DurationMode.None:
-            case DurationMode.Day:
-            default:
-                break;
+            // The combat object runs its own abilities, so it has an ability owner.
+            _ = combatObject.AbilityOwner!.RemoveAbility(AbilityId);
         }
     }
 

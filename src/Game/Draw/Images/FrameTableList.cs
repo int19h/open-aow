@@ -11,7 +11,7 @@ using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Draw.Images;
 
-public class FrameTableList : Persistent
+public sealed class FrameTableList : Persistent
 {
     // ImageLib.pas line 9440. Past 64 the list grows by a quarter, past 8 by 16, and otherwise by 4.
     private const int QuarterGrowthFrom = 64;
@@ -32,7 +32,7 @@ public class FrameTableList : Persistent
     private int _defaultValue;
 
     // ImageLib.pas:9434
-    protected internal int Get(int index)
+    private int Get(int index)
     {
         if (index < 0 || index >= _count)
         {
@@ -43,7 +43,7 @@ public class FrameTableList : Persistent
     }
 
     // ImageLib.pas:9440
-    protected internal virtual void Grow()
+    private void Grow()
     {
         int delta = _capacity > QuarterGrowthFrom ? _capacity / 4 : _capacity > StepGrowthFrom ? StepGrowth : SmallGrowth;
         SetCapacity(_capacity + delta);
@@ -51,7 +51,7 @@ public class FrameTableList : Persistent
 
     // ImageLib.pas:9486
     // { Unlike TList.Put, an index past the end grows the list }
-    protected internal void Put(int index, int imageIndex)
+    private void Put(int index, int imageIndex)
     {
         if (index < 0)
         {
@@ -67,7 +67,7 @@ public class FrameTableList : Persistent
     }
 
     // ImageLib.pas:9506
-    protected internal void SetCapacity(int newCapacity)
+    private void SetCapacity(int newCapacity)
     {
         if (newCapacity < _count || newCapacity > MaxCapacity)
         {
@@ -82,7 +82,7 @@ public class FrameTableList : Persistent
     }
 
     // ImageLib.pas:9517
-    protected internal void SetCount(int newCount)
+    internal void SetCount(int newCount)
     {
         if (newCount is < 0 or > MaxCapacity)
         {

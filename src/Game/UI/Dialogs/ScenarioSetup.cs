@@ -791,7 +791,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                         }
                         else
                         {
-                            if (settings.Behavior.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5)
+                            if (settings.Behavior.PlayerType.Rules.IsComputerPlayer)
                             {
                                 info.Text = setup.UI.Engine.TranslateResourceString(GameTables.PlayerBehaviorTexts[(int)(PlayerBehavior)settings.BehaviorMode]);
                             }
@@ -800,7 +800,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 }
             }
 
-            behaviorBox.Visible = setup.SetupControl.IsHost && settings.Behavior.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5;
+            behaviorBox.Visible = setup.SetupControl.IsHost && settings.Behavior.PlayerType.Rules.IsComputerPlayer;
             if (behaviorBox.Visible)
             {
                 behaviorBox.Items.BeginUpdate();
@@ -820,18 +820,11 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
                 behaviorBox.Selected = settings.BehaviorMode;
             }
 
-            icon.Visible = settings.Behavior.PlayerType is (>= PlayerType.Human and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5;
-            if (icon.Visible)
+            int? playerTypeIcon = UIGraphics.PlayerTypeIcon(settings.Behavior.PlayerType);
+            icon.Visible = playerTypeIcon is not null;
+            if (playerTypeIcon is not null)
             {
-                icon.CurrentImage = settings.Behavior.PlayerType switch
-                {
-                    PlayerType.Cpu1 => 1,
-                    PlayerType.Cpu2 => 2,
-                    PlayerType.Cpu3 => 3,
-                    PlayerType.Cpu4 => 4,
-                    PlayerType.Cpu5 => 5,
-                    PlayerType.Human or PlayerType.Independent or PlayerType.Free or _ => 0,
-                };
+                icon.CurrentImage = playerTypeIcon.Value;
             }
 
             fog.Visible = settings.Status.Contains(PlayerSetupStatuses.Fixed);

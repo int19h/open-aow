@@ -21,18 +21,16 @@ internal static class AlignmentTables
 
     internal static ImmutableArray<ImmutableArray<sbyte>> AlignmentStatusValues { get; } = [[100, 90, 30, 40, 10, 0, 50], [90, 90, 40, 50, 10, 10, 50], [30, 40, 70, 50, 40, 30, 50], [40, 50, 50, 50, 50, 40, 50], [10, 10, 40, 50, 90, 90, 50], [0, 10, 30, 40, 90, 100, 50], [50, 50, 50, 50, 50, 50, 50]];
 
-    internal static ImmutableArray<ImmutableArray<sbyte>> AlignmentToStatusValue { get; } = [[100, 90, 30, 40, 10, 0, 50], [90, 90, 40, 50, 10, 10, 50], [30, 40, 70, 50, 40, 30, 50], [40, 50, 50, 50, 50, 40, 50], [10, 10, 40, 50, 90, 90, 50], [0, 10, 30, 40, 90, 100, 50], [50, 50, 50, 50, 50, 50, 50]];
-
     internal static DiplomaticRelation AlignmentToDiplomaticRelation(Alignment leftAlignment, Alignment rightAlignment)
     {
-        return leftAlignment is Alignment.PureGood or Alignment.Good
-            ? rightAlignment is Alignment.PureGood or Alignment.Good
+        return leftAlignment.IsGood
+            ? rightAlignment.IsGood
                 ? DiplomaticRelation.Peace
                 : rightAlignment is Alignment.PureNeutral or Alignment.Neutral or Alignment.Unaligned
                     ? DiplomaticRelation.Unknown
                     : DiplomaticRelation.War
-            : leftAlignment is Alignment.Evil or Alignment.PureEvil
-                ? rightAlignment is Alignment.Evil or Alignment.PureEvil
+            : leftAlignment.IsEvil
+                ? rightAlignment.IsEvil
                     ? DiplomaticRelation.Peace
                     : rightAlignment is Alignment.PureNeutral or Alignment.Neutral or Alignment.Unaligned
                         ? DiplomaticRelation.Unknown

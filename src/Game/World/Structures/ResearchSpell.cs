@@ -75,7 +75,7 @@ public sealed record ResearchSpell(int Index) : ProductionOrder
 
     public override int? CitySequence(City city, int row) => NoCityPicture;
 
-    public override string RealmActivity(City city) => "5";
+    public override int? RealmActivity(City city) => 5;
 
     public override void ActivityLines(ProductionControl control, DelphiStringCollection lines)
     {

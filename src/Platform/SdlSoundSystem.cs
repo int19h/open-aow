@@ -402,11 +402,11 @@ internal sealed class SdlSampleData : SampleData
         => new("", wave: WaveData.Decode(format, data: PointerMemory.BufferBytes(data)[..size]));
 }
 
-internal class SdlSample : Sample
+internal sealed class SdlSample : Sample
 {
     private readonly AudioMixer _mixer;
 
-    private protected SdlSample(ConstructionContext context, AudioMixer mixer, SampleData data) : base(context, sampleData: data) => _mixer = mixer;
+    private SdlSample(ConstructionContext context, AudioMixer mixer, SampleData data) : base(context, sampleData: data) => _mixer = mixer;
 
     public static SdlSample Create(AudioMixer mixer, SampleData data)
         => ConstructionContext.Create((mixer, data), static (context, value) => new SdlSample(context, value.mixer, value.data));

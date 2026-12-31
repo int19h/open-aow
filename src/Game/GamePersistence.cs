@@ -14,9 +14,6 @@ namespace Aow.Game;
 /// </summary>
 public static class GamePersistence
 {
-    public static PlayerId Player(this IPersister persister, string name, PlayerId value, IdWidth width, int fallback = 0)
-        => persister.Id(name, value: value, width, fallback: fallback);
-
     public static PlayerId? OptionalPlayer(this IPersister persister, string name, PlayerId? value, IdWidth width, int? fallback = null)
         => persister.OptionalId(name, value: value, width, fallback: fallback);
 

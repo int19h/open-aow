@@ -2,7 +2,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Aow.Engine.Collections;
-using Aow.Engine.Nodes;
 using Aow.Game.Draw;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -111,9 +110,6 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
 
     // AoWLeaderSetup.pas:862 runs the index from 0 to 6.
     private const int SelectedSphereButtonCount = 7;
-
-    // AoWLeaderSetup.pas:877 keeps the low seven bits of the stored sphere.
-    private const int SphereKindMask = 0b0111_1111;
 
     // LeaderSetupWinCreate sets it.
     public Leader Leader { get; set; } = null!;
@@ -275,48 +271,10 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
     }
 
     // AoWLeaderSetup.pas:814
-    public void SortSelectedAbilities()
-    {
-        switch (_selectedSort)
-        {
-            case AbilityListSort.NameAscending:
-                SelectedAbilitiesList.Items.SortStringsAscending(linkedStrings: [SelectedAbilitiesCostList.Items]);
-                break;
-            case AbilityListSort.NameDescending:
-                SelectedAbilitiesList.Items.SortStringsDescending(linkedStrings: [SelectedAbilitiesCostList.Items]);
-                break;
-            case AbilityListSort.CostAscending:
-                SelectedAbilitiesCostList.Items.SortStringsNumericalAscending(linkedStrings: [SelectedAbilitiesList.Items]);
-                break;
-            case AbilityListSort.CostDescending:
-                SelectedAbilitiesCostList.Items.SortStringsNumericalDescending(linkedStrings: [SelectedAbilitiesList.Items]);
-                break;
-            default:
-                break;
-        }
-    }
+    public void SortSelectedAbilities() => _selectedSort.Apply(names: SelectedAbilitiesList, costs: SelectedAbilitiesCostList);
 
     // AoWLeaderSetup.pas:830
-    public void SortAvailableAbilities()
-    {
-        switch (_availableSort)
-        {
-            case AbilityListSort.NameAscending:
-                AvailableAbilitiesList.Items.SortStringsAscending(linkedStrings: [AvailableAbilitiesCostList.Items]);
-                break;
-            case AbilityListSort.NameDescending:
-                AvailableAbilitiesList.Items.SortStringsDescending(linkedStrings: [AvailableAbilitiesCostList.Items]);
-                break;
-            case AbilityListSort.CostAscending:
-                AvailableAbilitiesCostList.Items.SortStringsNumericalAscending(linkedStrings: [AvailableAbilitiesList.Items]);
-                break;
-            case AbilityListSort.CostDescending:
-                AvailableAbilitiesCostList.Items.SortStringsNumericalDescending(linkedStrings: [AvailableAbilitiesList.Items]);
-                break;
-            default:
-                break;
-        }
-    }
+    public void SortAvailableAbilities() => _availableSort.Apply(names: AvailableAbilitiesList, costs: AvailableAbilitiesCostList);
 
     // AoWLeaderSetup.pas:852
     public void UpdateAbilities()
@@ -481,29 +439,7 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
             if (sphereIndex < Leader.SphereCount)
             {
                 button.Visible = true;
-                switch ((int)Leader.GetSpheres(sphereIndex) & SphereKindMask)
-                {
-                    case (int)MagicSphere.Life:
-                        ShowSphere(button, up: UIGraphics.LifeSphereButton);
-                        break;
-                    case (int)MagicSphere.Fire:
-                        ShowSphere(button, up: UIGraphics.FireSphereButton);
-                        break;
-                    case (int)MagicSphere.Earth:
-                        ShowSphere(button, up: UIGraphics.EarthSphereButton);
-                        break;
-                    case (int)MagicSphere.Air:
-                        ShowSphere(button, up: UIGraphics.AirSphereButton);
-                        break;
-                    case (int)MagicSphere.Water:
-                        ShowSphere(button, up: UIGraphics.WaterSphereButton);
-                        break;
-                    case (int)MagicSphere.Death:
-                        ShowSphere(button, up: UIGraphics.DeathSphereButton);
-                        break;
-                    default:
-                        break;
-                }
+                UIGraphics.ShowSphere(button, sphere: Leader.GetSpheres(sphereIndex));
             }
             else
             {
@@ -524,71 +460,12 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         int sphereCount = Leader.SphereCount;
         string selectedSpheres = UI.Engine.TranslateResourceString(s_selectedSpheresText);
         SelectedSpheresLabel.Text = $"{selectedSpheres} ({sphereCount.ToString(CultureInfo.InvariantCulture)}/{Leader.SpherePicksMax.ToString(CultureInfo.InvariantCulture)})";
-        if (Leader.CanAddSphere(MagicSphere.Life))
-        {
-            SelectLifeButton.ImageLibraryIndexUp = UIGraphics.LifeSphereButton;
-            SelectLifeButton.CaptureInput = true;
-        }
-        else
-        {
-            SelectLifeButton.ImageLibraryIndexUp = UIGraphics.LifeSphereButton + 1;
-            SelectLifeButton.CaptureInput = false;
-        }
-
-        if (Leader.CanAddSphere(MagicSphere.Death))
-        {
-            SelectDeathButton.ImageLibraryIndexUp = UIGraphics.DeathSphereButton;
-            SelectDeathButton.CaptureInput = true;
-        }
-        else
-        {
-            SelectDeathButton.ImageLibraryIndexUp = UIGraphics.DeathSphereButton + 1;
-            SelectDeathButton.CaptureInput = false;
-        }
-
-        if (Leader.CanAddSphere(MagicSphere.Fire))
-        {
-            SelectFireButton.ImageLibraryIndexUp = UIGraphics.FireSphereButton;
-            SelectFireButton.CaptureInput = true;
-        }
-        else
-        {
-            SelectFireButton.ImageLibraryIndexUp = UIGraphics.FireSphereButton + 1;
-            SelectFireButton.CaptureInput = false;
-        }
-
-        if (Leader.CanAddSphere(MagicSphere.Water))
-        {
-            SelectWaterButton.ImageLibraryIndexUp = UIGraphics.WaterSphereButton;
-            SelectWaterButton.CaptureInput = true;
-        }
-        else
-        {
-            SelectWaterButton.ImageLibraryIndexUp = UIGraphics.WaterSphereButton + 1;
-            SelectWaterButton.CaptureInput = false;
-        }
-
-        if (Leader.CanAddSphere(MagicSphere.Earth))
-        {
-            SelectEarthButton.ImageLibraryIndexUp = UIGraphics.EarthSphereButton;
-            SelectEarthButton.CaptureInput = true;
-        }
-        else
-        {
-            SelectEarthButton.ImageLibraryIndexUp = UIGraphics.EarthSphereButton + 1;
-            SelectEarthButton.CaptureInput = false;
-        }
-
-        if (Leader.CanAddSphere(MagicSphere.Air))
-        {
-            SelectAirButton.ImageLibraryIndexUp = UIGraphics.AirSphereButton;
-            SelectAirButton.CaptureInput = true;
-        }
-        else
-        {
-            SelectAirButton.ImageLibraryIndexUp = UIGraphics.AirSphereButton + 1;
-            SelectAirButton.CaptureInput = false;
-        }
+        UpdateSelectButton(SelectLifeButton, sphere: MagicSphere.Life);
+        UpdateSelectButton(SelectDeathButton, sphere: MagicSphere.Death);
+        UpdateSelectButton(SelectFireButton, sphere: MagicSphere.Fire);
+        UpdateSelectButton(SelectWaterButton, sphere: MagicSphere.Water);
+        UpdateSelectButton(SelectEarthButton, sphere: MagicSphere.Earth);
+        UpdateSelectButton(SelectAirButton, sphere: MagicSphere.Air);
 
         SelectLifeButton.IsDrawn = false;
         SelectDeathButton.IsDrawn = false;
@@ -598,11 +475,13 @@ public sealed partial class LeaderSetupWindow(UIContext ui) : UIModule(ui)
         SelectAirButton.IsDrawn = false;
 
         // The down cell is the next index. A sphere the leader cannot add shows that cell.
-        static void ShowSphere(Button button, int up)
+        void UpdateSelectButton(Button button, MagicSphere sphere)
         {
-            button.ImageLibraryIndexDown = up + 1;
-            button.ImageLibraryIndexLit = up + UIGraphics.SphereButtonLitOffset;
-            button.ImageLibraryIndexUp = up;
+            bool canAdd = Leader.CanAddSphere(sphere);
+            // Each of the six spheres to select has a button.
+            int up = UIGraphics.SphereButton(sphere)!.Value;
+            button.ImageLibraryIndexUp = canAdd ? up : up + 1;
+            button.CaptureInput = canAdd;
         }
     }
 

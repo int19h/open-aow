@@ -6,7 +6,7 @@ using Aow.Game.Magic.Spells;
 namespace Aow.Game.Combat;
 
 // { ot=1 }
-public class CombatAbilityRef
+public sealed class CombatAbilityRef
 {
     public AbilityId Ability { get; set; }
     public SpellId? Spell { get; set; } = null;

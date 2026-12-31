@@ -1,7 +1,6 @@
 // Translated from AoWHeroUpgradeDlg.pas.
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using Aow.Engine.Nodes;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
@@ -145,48 +144,10 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
     public void RefreshStatistics() => UpdateStatistics();
 
     // AoWHeroUpgradeDlg.pas:242
-    public void SortSelected()
-    {
-        switch (_selectedSort)
-        {
-            case AbilityListSort.NameAscending:
-                SelectedAbilitiesList.Items.SortStringsAscending(linkedStrings: [SelectedAbilitiesCostList.Items]);
-                break;
-            case AbilityListSort.NameDescending:
-                SelectedAbilitiesList.Items.SortStringsDescending(linkedStrings: [SelectedAbilitiesCostList.Items]);
-                break;
-            case AbilityListSort.CostAscending:
-                SelectedAbilitiesCostList.Items.SortStringsNumericalAscending(linkedStrings: [SelectedAbilitiesList.Items]);
-                break;
-            case AbilityListSort.CostDescending:
-                SelectedAbilitiesCostList.Items.SortStringsNumericalDescending(linkedStrings: [SelectedAbilitiesList.Items]);
-                break;
-            default:
-                break;
-        }
-    }
+    public void SortSelected() => _selectedSort.Apply(names: SelectedAbilitiesList, costs: SelectedAbilitiesCostList);
 
     // AoWHeroUpgradeDlg.pas:232
-    public void SortAvailable()
-    {
-        switch (_availableSort)
-        {
-            case AbilityListSort.NameAscending:
-                AvailableAbilitiesList.Items.SortStringsAscending(linkedStrings: [AvailableAbilitiesCostList.Items]);
-                break;
-            case AbilityListSort.NameDescending:
-                AvailableAbilitiesList.Items.SortStringsDescending(linkedStrings: [AvailableAbilitiesCostList.Items]);
-                break;
-            case AbilityListSort.CostAscending:
-                AvailableAbilitiesCostList.Items.SortStringsNumericalAscending(linkedStrings: [AvailableAbilitiesList.Items]);
-                break;
-            case AbilityListSort.CostDescending:
-                AvailableAbilitiesCostList.Items.SortStringsNumericalDescending(linkedStrings: [AvailableAbilitiesList.Items]);
-                break;
-            default:
-                break;
-        }
-    }
+    public void SortAvailable() => _availableSort.Apply(names: AvailableAbilitiesList, costs: AvailableAbilitiesCostList);
 
     // AoWHeroUpgradeDlg.pas:170
     public void RefreshAbilities()

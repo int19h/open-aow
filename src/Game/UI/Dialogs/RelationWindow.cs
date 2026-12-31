@@ -7,6 +7,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
+using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Rtl;
@@ -356,23 +357,13 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         PlayerRaceLabel.Text = raceNamesPlural;
         StrategicMap getPlayersStrategicMap = UI.Engine.StrategicMap;
         Player? playerPlayerType = getPlayersStrategicMap.Players[player];
-        if (playerPlayerType.PlayerType is (>= PlayerType.Human and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5)
+        int? playerTypeIcon = UIGraphics.PlayerTypeIcon(playerPlayerType.PlayerType);
+        if (playerTypeIcon is not null)
         {
-            PlayerTypeIcon.CurrentImage = getPlayersStrategicMap.Players[player].PlayerType switch
-            {
-                PlayerType.Cpu1 => 1,
-                PlayerType.Cpu2 => 2,
-                PlayerType.Cpu3 => 3,
-                PlayerType.Cpu4 => 4,
-                PlayerType.Cpu5 => 5,
-                PlayerType.Human or PlayerType.Independent or PlayerType.Free or _ => 0,
-            };
-            PlayerTypeIcon.Visible = true;
+            PlayerTypeIcon.CurrentImage = playerTypeIcon.Value;
         }
-        else
-        {
-            PlayerTypeIcon.Visible = false;
-        }
+
+        PlayerTypeIcon.Visible = playerTypeIcon is not null;
 
         string playerType = UI.Engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)playerPlayerType.PlayerType]);
         PlayerTypeLabel.Text = playerType;
@@ -485,28 +476,20 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         RaceRelationValueLabel.Text = status;
         string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[(sbyte)race]);
         RaceNameLabel.Text = raceNamesPlural;
-        switch (race)
+        // The original asks for ranges of race numbers. The alignment of each shipped race gives the same answer.
+        Units.Alignment alignment = UI.Engine.GamePack.RaceResources.GetRaceResource(race).Alignment;
+        (string alignmentText, int? alignmentIcon) = alignment.IsGood
+            ? (GameText.GoodText, UIGraphics.PureGoodAlignmentIcon)
+            : alignment.IsEvil
+                ? (GameText.EvilText, UIGraphics.PureEvilAlignmentIcon)
+                : alignment == Units.Alignment.Unaligned
+                    ? (GameText.NoneText, (int?)null)
+                    : (GameText.NeutralText, UIGraphics.NeutralAlignmentIcon);
+        AlignmentLabel.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [UI.Engine.TranslateResourceString(alignmentText)]);
+        AlignmentImage.Visible = alignmentIcon is not null;
+        if (alignmentIcon is not null)
         {
-            case >= 0 and <= 3:
-                string neutral = UI.Engine.TranslateResourceString(GameText.NeutralText);
-                string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [neutral]);
-                AlignmentLabel.Text = format;
-                AlignmentImage.CurrentImage = UIGraphics.NeutralAlignmentIcon;
-                break;
-            case >= 4 and <= 7:
-                string good = UI.Engine.TranslateResourceString(GameText.GoodText);
-                string formattedText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [good]);
-                AlignmentLabel.Text = formattedText;
-                AlignmentImage.CurrentImage = UIGraphics.PureGoodAlignmentIcon;
-                break;
-            case >= 8 and <= 11:
-                string evil = UI.Engine.TranslateResourceString(GameText.EvilText);
-                string evilAlignmentText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [evil]);
-                AlignmentLabel.Text = evilAlignmentText;
-                AlignmentImage.CurrentImage = UIGraphics.PureEvilAlignmentIcon;
-                break;
-            default:
-                break;
+            AlignmentImage.CurrentImage = alignmentIcon.Value;
         }
     }
 

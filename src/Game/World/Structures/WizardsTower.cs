@@ -82,7 +82,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     {
         base.ArmyPlaced(placedArmySprite);
         Player? player = Engine.StrategicMap.Players[placedArmySprite.Army.Player];
-        if (player.PlayerType is (>= PlayerType.Cpu1 and <= PlayerType.Cpu3) or PlayerType.Cpu4 or PlayerType.Cpu5 && ValidAITarget(placedArmySprite.Army.Player))
+        if (player.PlayerType.Rules.IsComputerPlayer && ValidAITarget(placedArmySprite.Army.Player))
         {
             if (BuyCost() is { } cost)
             {

@@ -880,13 +880,7 @@ public class AIGroupTargetSelector : AIGroupTask
     public bool Setup(AIGroupControl control)
     {
         Reset();
-        _validTargetLimit = (int)Engine.StrategicMap.Players[control.Group.Player].PlayerType switch
-        {
-            (int)PlayerType.Cpu1 => 5,
-            (int)PlayerType.Cpu2 => 7,
-            (int)PlayerType.Cpu3 or (int)PlayerType.Cpu4 or (int)PlayerType.Cpu5 => 10,
-            _ => 5,
-        };
+        _validTargetLimit = Engine.StrategicMap.Players[control.Group.Player].PlayerType.Rules.ValidTargetLimit;
         return true;
     }
 
