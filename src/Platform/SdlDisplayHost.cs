@@ -72,6 +72,9 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     /// </summary>
     internal Action? Suspending { get; set; }
 
+    /// <summary>Runs before a message box opens, on the window thread. The iOS host finishes the turn of the screen in it.</summary>
+    public Action? MessageBoxOpening { get; set; }
+
     // The event watch reaches this host through it. It is allocated while the watch is registered.
     private GCHandle _watchHandle;
 
@@ -616,6 +619,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     public int ShowMessageBox(DialogRequest request)
     {
         OnThread();
+        MessageBoxOpening?.Invoke();
         (int Id, string Label)[] buttons = (request.Flags & 0xF) switch
         {
             1 => [(1, "OK"), (2, "Cancel")],

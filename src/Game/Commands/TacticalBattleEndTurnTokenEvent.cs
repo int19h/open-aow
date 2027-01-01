@@ -20,7 +20,7 @@ public class TacticalBattleEndTurnTokenEvent(CustomNode? owner) : TokenEvent(own
     public override ExecuteResult Execute(TokenExecutor executor)
     {
         _ = base.Execute(executor);
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         CombatMap combatMap = Engine.CombatMap;
         int turnIndex = combatMap.Combat.CombatData.TurnOrder.IndexOf(combatMap.CurrentCombatPlayer);
         bool found = false;

@@ -41,7 +41,7 @@ public static class ImportScreenText
 
     /// <summary>The desktop sentence after the engine is up and a game file from this start did not read.</summary>
     public static string DamagedFiles()
-        => PortMessage.Format(HostText.GameFilesDamaged, arguments: [GameReadFailures.StartText]);
+        => PortMessage.Format(HostText.GameFilesDamaged, arguments: [string.Join(", ", values: GameReadFailures.NotedNames(playerFolder: false, startOnly: true).Select(PlayerFiles.ShownName))]);
 
     /// <summary>The desktop message when this start recorded a file, or null when it recorded none.</summary>
     public static string? DesktopDamagedFiles()
@@ -130,11 +130,11 @@ public static class ImportScreenText
         return FailedStartMessage();
     }
 
-    public static string Failure(Exception error) => error is GameImportException refusal ? refusal.PlayerMessage : $"{PortMessage.Translate(ImportText.Failed)}\n\n{error.Message}";
+    public static string Failure(Exception error) => error is GameImportException refusal ? refusal.PlayerMessage : $"{PortMessage.Translate(ImportText.Failed)}\n\n{FileErrorText.Reason(error)}";
 
     private static string DidNotStart(Exception error)
     {
-        string detail = error is GameFileErrorException fileError ? FileDetail(fileError) : error.Message;
+        string detail = error is GameFileErrorException fileError ? FileDetail(fileError) : FileErrorText.Reason(error);
         return PortMessage.Translate(HostText.NotStarted) + "\n\n" + detail;
     }
 

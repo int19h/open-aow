@@ -135,7 +135,7 @@ internal sealed class LanguageFolder(IEnumerable<LanguageFile> files)
             string target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
             string? side = Path.GetDirectoryName(target) is { } parent ? Directory.EnumerateDirectories(parent, searchPattern: $"{Path.GetFileName(target)}{Unfinished}*").Order(StringComparer.Ordinal).FirstOrDefault() : null;
             throw new ToolException(side is null ? $"The output folder {folder} is not empty."
-                : $"The output folder {folder} is not empty. An earlier run stopped while it filled the folder, and the rest of its files is in {side}. Delete both folders and run the command again.");
+                : $"The output folder {folder} is not empty. An earlier run stopped while it filled the folder, and the rest of its files is in {side}. Look first whether one of them holds a file of yours. Then delete both folders and run the command again.");
         }
     }
 }

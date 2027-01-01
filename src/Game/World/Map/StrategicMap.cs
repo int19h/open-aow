@@ -1059,14 +1059,14 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:3130
     public override int ChangeTerrain(EngineObject? mapObject, int x, int y, int mapLevel, int radius, TerrainType? terrainType)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         return base.ChangeTerrain(mapObject, x, y, mapLevel, radius, terrainType);
     }
 
     // AoWHSMap.PAS:3137
     public override int ChangeTerrain(EngineObject? mapObject, int x, int y, int mapLevel, int radius, ChangeTerrainProc changeTerrain, TerrainChangedProc? terrainChanged)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         return base.ChangeTerrain(mapObject, x, y, mapLevel, radius, changeTerrain, terrainChanged);
     }
 
@@ -2780,7 +2780,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
     // AoWHSMap.PAS:3167
     public void PlaceTerrain(int x, int y, int mapLevel, TerrainType? terrainType, OverlayType overlayType)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         MapObjectResourceList resources = Engine.GamePack.MapObjectResourceList;
         if (overlayType is not (OverlayType.Road or OverlayType.Bridge))
         {

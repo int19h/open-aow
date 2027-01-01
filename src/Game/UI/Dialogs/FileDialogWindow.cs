@@ -277,12 +277,12 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
     // A save replaces a file of its name, and the player sees that file in the list. A file that the list cannot show is
     // never replaced: the text says why nothing was saved. Null is a name that the save can take.
-    private static string? UnseenFileText(string fileName)
+    internal static string? UnseenFileText(string fileName)
     {
         IFileSystem files = RtlHost.Files;
         string folder = ExtractFilePath(fileName);
         return files.PresenceOf(folder) == NamePresence.Unreadable
-            ? $"{PortMessage.Translate(PortText.SaveFolderUnreadable)}\n{files.HostPath(folder)}"
+            ? $"{PortMessage.Translate(PortText.SaveFolderUnreadable)}\n{PlayerFiles.HostName(folder)}"
             : files.PresenceOf(fileName) == NamePresence.Unreadable
                 ? $"{PortMessage.Translate(PortText.SaveNameUnreadable)}\n{ExtractFileName(fileName)}"
                 : null;
@@ -348,18 +348,20 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
     private void ShowDroppedPreview(string fileName, DroppedObject dropped)
     {
-        string message = dropped.Error is ConversionException conversion
-            ? Text.FileErrorText.Sentence(conversion.Diagnostic)
-            : dropped.Message.Length > 0 ? dropped.Message : PortMessage.Translate(PortText.DroppedObject);
+        string message = Text.FileErrorText.Reason(dropped);
+        if (message.Length == 0)
+        {
+            message = PortMessage.Translate(PortText.DroppedObject);
+        }
+
         if (dropped.ClassName.Length > 0 && Pos(dropped.ClassName, haystack: message) == 0)
         {
             message = message.Length == 0 ? dropped.ClassName : $"{dropped.ClassName}: {message}";
         }
 
-        if (dropped.Error is ConversionException logged)
-        {
-            HostLog.Error(RtlHost.Logger, text: logged.Diagnostic.ToString());
-        }
+        HostLog.Error(RtlHost.Logger, text: dropped.Error is ConversionException conversion
+            ? conversion.Diagnostic.ToString()
+            : $"{dropped.ClassName} at {dropped.Path} in {fileName}: {dropped.Message}");
 
         ShowInline(message, fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
     }

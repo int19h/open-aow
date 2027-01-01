@@ -49,7 +49,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                 : ability.StrikeReach.HasFlag(StrikeTargets.StoneWalls)))
         {
             AbilityCombatInfo abilityInfo = ability.GetCombatInfo(strike.Attacker.Troop, info: default);
-            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
+            Engine.SeedFromStrategicMap();
             int defense = GetDefense();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(abilityInfo.Damage, attackDefense: abilityInfo.Attack - defense, engine: Engine);
             SetHitPoints(HitPoints - executeDamageRole);
@@ -70,7 +70,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
             }
 
             SpellCombatInfo spellInfo = spell.GetCombatInfo(strike.Attacker.Troop);
-            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
+            Engine.SeedFromStrategicMap();
             int defense = GetDefense();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(spellInfo.Damage, attackDefense: spellInfo.Attack - defense, engine: Engine);
             SetHitPoints(HitPoints - executeDamageRole);
@@ -86,7 +86,7 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
     {
         if (visit.HexNumber == 0 && WallType == (int)CombatWall.Wood)
         {
-            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
+            Engine.SeedFromStrategicMap();
             int defense = GetDefense();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(TacticalTables.TacticalBattleDamage[1], attackDefense: TacticalTables.TacticalBattleAttack[1] - defense, engine: Engine);
             SetHitPoints(HitPoints - executeDamageRole);

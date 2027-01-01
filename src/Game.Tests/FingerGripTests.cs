@@ -46,7 +46,7 @@ public sealed class FingerGripTests
             // The finger is far away from the slider and outside the window when it lifts.
             finger.Drag((slider.AbsoluteLeft + 30, y), (right + 300, y + 150));
             Assert.Equal(slider.Max, slider.Position);
-            Assert.Equal(0, slider.HeldPart);
+            Assert.Equal(ScrollPart.None, slider.HeldPart);
         });
 
     [InstalledFact]
@@ -212,11 +212,11 @@ public sealed class FingerGripTests
             int y = slider.AbsoluteTop + (slider.WinHeight / 2);
             slider.Position = 50;
             form.MouseDown(MouseButton.Left, shift: ShiftStates.Left | ShiftStates.Finger, slider.AbsoluteLeft + 20, y);
-            Assert.Equal(5, slider.HeldPart);
+            Assert.Equal(ScrollPart.Tab, slider.HeldPart);
             Reopen(form, dialog);
             int position = slider.Position;
             form.MouseMove(ShiftStates.None, slider.AbsoluteLeft + 60, y);
-            Assert.Equal((0, position), (slider.HeldPart, slider.Position));
+            Assert.Equal((ScrollPart.None, position), (slider.HeldPart, slider.Position));
 
             Button button = WindowLayoutCheck.Walk(dialog.Window).OfType<Button>().First(static button => button.Visible);
             int clicks = 0;
@@ -240,13 +240,13 @@ public sealed class FingerGripTests
             SmallWindowTests.Steps(form, count: 2);
             VerticalScrollBar bar = dialog.SongScrollBar;
             form.MouseDown(MouseButton.Left, shift: ShiftStates.Left, bar.AbsoluteLeft + 5, bar.AbsoluteTop + bar.WinHeight - 5);
-            Assert.Equal(4, bar.HeldPart);
+            Assert.Equal(ScrollPart.IncrementButton, bar.HeldPart);
             dialog.Window.Visible = false;
             TitleSceneSizeTests.Step(form);
             dialog.Window.Visible = true;
             int position = bar.Position;
             SmallWindowTests.Steps(form, count: 20);
-            Assert.Equal((0, position), (bar.HeldPart, bar.Position));
+            Assert.Equal((ScrollPart.None, position), (bar.HeldPart, bar.Position));
         });
 
     private static void Reopen(MainForm form, PowerDialog dialog)

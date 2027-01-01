@@ -716,8 +716,7 @@ public sealed class SetupControl : Component
                     player.Armies[j].SetPlayer(PlayerId.Independent);
                 }
 
-                // ValidateLeader gave the player a leader when the map was read.
-                player.Leader!.SetOwner(null);
+                player.Leader?.SetOwner(null);
                 player.Status = PlayerStatus.Terminated;
             }
         }
@@ -749,10 +748,10 @@ public sealed class SetupControl : Component
                 }
             }
 
-            if (Settings.MapDay == 0)
+            // A player for whom the map names no leader plays without one.
+            if (Settings.MapDay == 0 && mapPlayer.Leader is not null)
             {
-                // ValidateLeader gave the player a leader when the map was read.
-                mapPlayer.Leader!.UpdateFromLibraryBegin();
+                mapPlayer.Leader.UpdateFromLibraryBegin();
                 try
                 {
                     PlayerSetupSettings setting = Settings[i];
@@ -774,8 +773,7 @@ public sealed class SetupControl : Component
                     if (index != -1)
                     {
                         RemotePlayer player = Settings.RemotePlayers[index];
-                        // ValidateLeader gave the player a leader when the map was read.
-                        mapPlayer.Leader!.HeroName = player.Name;
+                        mapPlayer.Leader?.HeroName = player.Name;
                     }
                 }
             }

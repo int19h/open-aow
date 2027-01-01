@@ -119,7 +119,7 @@ public sealed class WatcherHexSprite : SingleHexSprite, IFieldViewer, ISeatedPla
                 for (int i = 0; i <= 300; i++)
                 {
                     int radius = PresentationRandom.Draw(VisibilityRange() << HexGeometry.PixelShift);
-                    int angle = PresentationRandom.Draw(360);
+                    int angle = PresentationRandom.Draw(EffectPaths.FullCircleDegrees);
                     int delay = PresentationRandom.Draw(80);
                     if (advanced - delay >= 0)
                     {

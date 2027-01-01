@@ -114,16 +114,46 @@ public sealed class SeatPlayGroupTests(ITestOutputHelper output) : SeatPlayTestB
         _ = stops[0].Start(scout, units: []);
         Assert.Same(second, actual: Assert.Single(scout.Journeys).Group);
 
-        // A record from the middle of a walk has the field behind the units. Without a walk another order moved them.
+        // A record from the middle of a walk has the field behind the units. The field of a journey always comes from its units.
         MapCoordinate behind = new SeatLand(scout).NeighborsOf(army.Location).First();
         SeatSightings record = scout.Sightings with { Journeys = [JourneyOf(first, name: "the north") with { Place = behind, IsUnderWay = true }, JourneyOf(second, name: "the south") with { Place = behind }] };
         SeatScout loaded = new(map, seat: s_seat, previous: JsonSerializer.Deserialize<SeatSightings>(JsonSerializer.Serialize(record)));
-        Assert.Equal([army.Location, behind], loaded.Journeys.Select(static journey => journey.Place));
+        Assert.Equal([army.Location, army.Location], loaded.Journeys.Select(static journey => journey.Place));
         loaded.RestWalkers();
         Assert.Contains(Facts(loaded), line => line.Contains($"{first.Name}.stop ends that", comparisonType: StringComparison.Ordinal));
 
+        // The units go to another field without an order of the seat. Their lines, their handles and their goals go along.
+        Put(map, sprite: army.FindArmyHexSprite()!, place: behind);
+        string[] facts = Facts(loaded);
+        Assert.Equal([behind, behind], loaded.Journeys.Select(static journey => journey.Place));
+        Assert.All(new[] { first, second }, group => Assert.Contains(facts, line => line.Contains($"{group.Name}.stop ends that", comparisonType: StringComparison.Ordinal)));
+
+        // A group in two armies is at the largest part, and its journey stops with that reason.
+        ArmyHexSprite part = new(null) { Holder = map };
+        part.Army.SetPlayer(s_seat);
+        Assert.True(part.Army.AddUnit(army.Units.First(unit => unit.UnitId == units[0].Id)));
+        Put(map, sprite: part, place: new SeatLand(loaded).NeighborsOf(behind).First(field => map.MapContainer[0].GetField(field.X, field.Y).FindNoneTransparentHexSprite<Structure>() is null && SeatUnits.FindArmy(map, location: field) is null && part.Army.CanPlace(field.X, field.Y, mapLevel: 0)));
+        facts = Facts(loaded);
+        Assert.Equal(SeatText.UnitsAreApart, actual: loaded.Journeys[0].StopReason);
+        Assert.Contains(facts, static line => line.Contains(SeatText.UnitsAreApart, comparisonType: StringComparison.Ordinal));
+        Assert.Null(loaded.Journeys[1].StopReason);
+
+        // Without a living unit there is no journey.
+        _ = army.RemoveChild(army.Units.First(unit => unit.UnitId == units[1].Id));
+        loaded.Observe();
+        Assert.Equal(first.Name, actual: Assert.Single(loaded.Journeys).Group.Name);
+
         SeatJourney JourneyOf(SeatGroup group, string name) => new() { Group = group, Target = new SeatTarget(name, Place: army.Location), Place = army.Location, ArrivalDay = 4, KnownArmies = scout.KnownArmies() };
     });
+
+    [Fact]
+    public void AGroupKeepsItsOwnList()
+    {
+        List<SeatUnit> units = [new SeatUnit(4, Name: "a"), new SeatUnit(7, Name: "b")];
+        SeatGroup group = new(units);
+        units.Clear();
+        Assert.Equal([4, 7], group.Units.Select(static unit => unit.Id));
+    }
 
     [InstalledCreateFact]
     public Task AJourneyOutlivesATakeOverInTheMiddleOfTheEndOfATurn() => RunAlone(static (form, rival) =>

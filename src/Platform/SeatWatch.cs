@@ -33,7 +33,7 @@ internal sealed class SeatWatch(SeatRequest request, UIContext ui, LayoutSession
         if (Play is null && map.Status.Contains(HexSpriteMapStatuses.Activated))
         {
             // The first reply waits for Step or Resume, so the player sees the orders before they run.
-            Play = new SeatPlay(map, seat: request.Seat, exchange: _exchange, store: _store, isPaused: true, waitLimit: request.WaitLimit);
+            Play = new SeatPlay(map, seat: request.Seat, exchange: _exchange, store: _store, isPaused: true, waitLimit: request.WaitLimit, lastDay: request.LastDay);
             Panel.Watch(Play);
         }
 

@@ -202,7 +202,7 @@ public static class GameBoundary
     private static FormatDiagnostic ReadFailure(string subject, string? fileName, Exception error)
     {
         string reason = FormatDiagnostic.WithoutPath(error, fileName: fileName ?? "");
-        return new FormatDiagnostic(Codes.Corrupt, Message: $"{subject}: {reason}") { File = fileName, Failure = FileFailure.Reading, Reason = reason };
+        return new FormatDiagnostic(Codes.Corrupt, Message: $"{subject}: {reason}") { File = fileName, Failure = FileFailure.Reading, Reason = reason, SystemFailure = SystemFailures.Of(error) };
     }
 
     /// <summary>True when <paramref name="error"/> is an error of the program, including one wrapped inside another.</summary>
@@ -230,6 +230,7 @@ public static class GameBoundary
 
     private static FormatDiagnostic ProgramReadFailure(string? fileName, Exception error)
     {
+        string[] damaged = GameReadFailures.LoadBlameNames;
         string blame = GameReadFailures.LoadBlameText;
         string message = blame.Length > 0
             ? $"The game files are damaged or incomplete: {blame}. The save was not read."
@@ -239,6 +240,8 @@ public static class GameBoundary
             File = fileName,
             Failure = blame.Length > 0 ? FileFailure.GameFiles : FileFailure.Program,
             Reason = blame.Length > 0 ? blame : error.Message,
+            SystemFailure = blame.Length > 0 ? SystemFailure.None : SystemFailures.Of(error),
+            DamagedFiles = [.. damaged],
         };
     }
 

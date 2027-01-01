@@ -375,8 +375,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         if (PlayerIdExtensions.ToOriginal(Player) > 0 && MagicSphere != MagicSphere.Cosmos && !IsRazed && !Building)
         {
             MagicSphere magicSphere = MagicSphere;
-            // Every player above the independents has a leader.
-            int result = Engine.StrategicMap.Players[Player].Leader!.GetSpherePicks(magicSphere);
+            int result = Engine.StrategicMap.Players[Player].GetSpherePicks(magicSphere);
             return result != 0 ? (result * PowerPerSpherePick) + BaseNodePower : 0;
         }
         else
@@ -475,8 +474,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
             if (PlayerIdExtensions.ToOriginal(Player) > 0)
             {
                 MagicSphere magicSphere = MagicSphere;
-                // Every player above the independents has a leader.
-                int picks = Engine.StrategicMap.Players[Player].Leader!.GetSpherePicks(magicSphere);
+                int picks = Engine.StrategicMap.Players[Player].GetSpherePicks(magicSphere);
                 // The rows add up to GetPower. The original leaves out the base and shows extra power for a
                 // place that produces nothing, which GetPower does not give (deviations.md section 172).
                 bool hasPower = GetPower() != 0;
@@ -564,13 +562,9 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
     public Verdict CanTrade(bool isQueued)
     {
         MagicSphere magicSphere = MagicSphere;
-        if (magicSphere == MagicSphere.None)
-        {
-            return BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(PortText.PlaceProducesNoMerchandise));
-        }
-
-        // The owner asks this for its own node, and an owner has a leader.
-        return Engine.StrategicMap.Players[Player].Leader!.GetSpherePicks(magicSphere) > 0
+        return magicSphere == MagicSphere.None
+            ? BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(PortText.PlaceProducesNoMerchandise))
+            : Engine.StrategicMap.Players[Player].GetSpherePicks(magicSphere) > 0
             ? Verdict.Allow
             : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_youCannotChannelPowerFromThisNodeText));
     }

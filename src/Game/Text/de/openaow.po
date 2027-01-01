@@ -628,3 +628,103 @@ msgstr "%0:s öffnet diese Datei nicht."
 #: OpenAoW/ImportText.Failed
 msgid "The import failed."
 msgstr "Der Import ist fehlgeschlagen."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.SettingsUnreadClosed
+msgid "The settings file cannot be read. The game starts with the standard settings, and changes of the settings are not kept this time."
+msgstr "Die Einstellungsdatei kann nicht gelesen werden. Das Spiel startet mit den Standardeinstellungen, und Änderungen der Einstellungen bleiben diesmal nicht erhalten."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.SettingsRefusedClosed
+msgid "The settings file was damaged. The game starts with the standard settings."
+msgstr "Die Einstellungsdatei wurde beschädigt. Das Spiel startet mit den Standardeinstellungen."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.FoldersNotCreatedClosed
+msgid "The game folders cannot be created. The game cannot start."
+msgstr "Die Ordner des Spiels können nicht angelegt werden. Das Spiel kann nicht starten."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.StagedCopyClosed
+msgid "Check E-mail skipped a turn file because an earlier copy is still in EmailIn. Move that file out of EmailIn to receive the turn."
+msgstr "Eine frühere Kopie liegt noch in EmailIn, deshalb wurde eine Rundendatei übersprungen. Verschieben Sie diese Kopie aus EmailIn, um die Runde zu empfangen."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexUnreadClosed
+msgid "The list of your e-mail games cannot be read. The game does not write over this file, so it forgets e-mail games that you start now. Make the file readable and start the game again."
+msgstr "Die Liste Ihrer E-Mail-Spiele kann nicht gelesen werden. Das Spiel überschreibt diese Datei nicht und vergisst deshalb E-Mail-Spiele, die Sie jetzt beginnen. Machen Sie die Datei lesbar und starten Sie das Spiel neu."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexWithoutSettingsClosed
+msgid "The list of your e-mail games was not loaded, because the settings file cannot be read. The game does not write over this list, so it forgets e-mail games that you start now."
+msgstr "Die Liste Ihrer E-Mail-Spiele wurde nicht geladen, weil die Einstellungsdatei nicht gelesen werden kann. Das Spiel überschreibt diese Liste nicht und vergisst deshalb E-Mail-Spiele, die Sie jetzt beginnen."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexForeignClosed
+msgid "The list of your e-mail games comes from another installation of the game, so it starts empty."
+msgstr "Die Liste Ihrer E-Mail-Spiele stammt aus einer anderen Installation des Spiels und beginnt deshalb leer."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexDamagedClosed
+msgid "The list of your e-mail games is damaged or comes from another installation of the game, so it starts empty."
+msgstr "Die Liste Ihrer E-Mail-Spiele ist beschädigt oder stammt aus einer anderen Installation des Spiels und beginnt deshalb leer."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexNotWrittenClosed
+msgid "The list of your e-mail games cannot be written. The game tries it again at the next change and at the exit. If that fails too, it forgets the e-mail games that you started in this run."
+msgstr "Die Liste Ihrer E-Mail-Spiele kann nicht geschrieben werden. Das Spiel versucht es bei der nächsten Änderung und beim Beenden noch einmal. Gelingt auch das nicht, vergisst es die E-Mail-Spiele, die Sie in dieser Sitzung begonnen haben."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.AttachmentFolderClosed
+msgid "Check E-mail reads turn files only from a folder inside the folder of the game in the Files app. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
+msgstr "Rundendateien werden nur aus einem Ordner im Ordner des Spiels in der App Dateien gelesen. Wählen Sie in den E-Mail-Einstellungen als Anhangsverzeichnis einen Ordner darin, zum Beispiel Attachments, und lassen Sie Ihr E-Mail-Programm die Anhänge mit den Runden dort speichern."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.AttachmentDirectoryClosed
+msgid "Attachment directory: a folder inside the folder of the game in the Files app."
+msgstr "Anhangsverzeichnis: ein Ordner im Ordner des Spiels in der App Dateien."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.KeptTurnClosed
+msgid "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game in the Files app."
+msgstr "Die Rundendatei konnte nicht vollständig verschoben werden. Die Kopie liegt noch im Ordner des Spiels in der App Dateien."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.PicturesNotLoaded
+msgid "Error loading: %0:s"
+msgstr "Die Bilder aus der Datei %0:s wurden nicht geladen."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.ReadFailed
+msgid "The file cannot be read."
+msgstr "Die Datei kann nicht gelesen werden."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.WriteFailed
+msgid "The file cannot be written."
+msgstr "Die Datei kann nicht geschrieben werden."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.ProgramReadFailed
+msgid "The program failed to read the file."
+msgstr "Das Programm konnte die Datei nicht lesen."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NoSpace
+msgid "The device has no free space."
+msgstr "Auf dem Gerät ist kein Speicherplatz frei."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NoRight
+msgid "The system does not let the game use the file."
+msgstr "Das System lässt das Spiel die Datei nicht benutzen."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NotThere
+msgid "The file is not there."
+msgstr "Die Datei ist nicht vorhanden."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NotReadOrWritten
+msgid "A file cannot be read or written."
+msgstr "Eine Datei kann nicht gelesen oder geschrieben werden."

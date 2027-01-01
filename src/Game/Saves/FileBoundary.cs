@@ -639,7 +639,7 @@ public static class FileBoundary
     {
         string reason = FormatDiagnostic.WithoutPath(error, fileName: fileName);
         string subject = failure == FileFailure.Reading ? "The file cannot be read" : "The file cannot be written";
-        return new FormatDiagnostic(Codes.Output, Message: $"{subject}: {reason}") { File = fileName, Failure = failure, Reason = reason };
+        return new FormatDiagnostic(Codes.Output, Message: $"{subject}: {reason}") { File = fileName, Failure = failure, Reason = reason, SystemFailure = SystemFailures.Of(error) };
     }
 
     /// <summary>
@@ -701,6 +701,7 @@ public static class FileBoundary
             {
                 File = fileName,
                 Path = dropped.Path,
+                SystemFailure = SystemFailures.Of(dropped.Error),
             };
         return Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
         {

@@ -44,6 +44,7 @@ public sealed class ImportActivity : Activity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        GameFolders.ChooseWhatThePlayerSees(this);
         ImportScreenText.UseDeviceLanguage(Java.Util.Locale.Default.ToLanguageTag());
         if (!OpenLog())
         {

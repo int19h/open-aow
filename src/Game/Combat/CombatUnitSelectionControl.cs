@@ -366,7 +366,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                 {
                     PathStep otherWallStepForY = MoveControlSettings.Path[i];
                     PathStep otherWallStepForX = MoveControlSettings.Path[i];
-                    isWall = combatMap.MapContainer.MapLevels[0].Field[otherWallStepForX.Location.X, otherWallStepForY.Location.Y].FindOwnedChild(2_229_510) is not null;
+                    isWall = combatMap.MapContainer.MapLevels[0].Field[otherWallStepForX.Location.X, otherWallStepForY.Location.Y].FindOwnedChild(CombatStructure.ClassId) is not null;
                 }
 
                 if (isWall)
@@ -555,7 +555,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
             }
             else
             {
-                wall = field.FindOwnedChild<CityWall>(CityWall.ClassId) ?? field.FindOwnedChild(2_229_510) as CityWall;
+                wall = field.FindOwnedChild<CityWall>(CityWall.ClassId) ?? field.FindOwnedChild(CombatStructure.ClassId) as CityWall;
                 if (wall is not null)
                 {
                     if (wall is not CityWallDoor || unitHexSprite.Unit.Side == CombatSideIndex.Attacker)
@@ -812,7 +812,7 @@ public sealed class CombatUnitSelectionControl : MoveSelector
                         {
                             PathStep wallStepForY = moveSettings.Path[0];
                             PathStep wallStepForX = moveSettings.Path[0];
-                            target = combatMap.MapContainer.MapLevels[0].Field[wallStepForX.Location.X, wallStepForY.Location.Y].FindOwnedChild(2_229_510);
+                            target = combatMap.MapContainer.MapLevels[0].Field[wallStepForX.Location.X, wallStepForY.Location.Y].FindOwnedChild(CombatStructure.ClassId);
                         }
                     }
 

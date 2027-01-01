@@ -13,7 +13,7 @@ namespace Aow.Headless;
 /// game from <see cref="SeatQuestions"/>. A window without a clear answer ends the run with its name in the error. With
 /// a recorded journal in the place of the program the run needs nobody.
 /// </summary>
-internal sealed class SeatRun(StrategicMap map, int seat, ISeatExchange exchange, ISeatStore store, TimeSpan? waitLimit, ILogger logger) : IDisposable
+internal sealed class SeatRun(StrategicMap map, int seat, ISeatExchange exchange, ISeatStore store, TimeSpan? waitLimit, int? lastDay, ILogger logger) : IDisposable
 {
     private static readonly TimeSpan s_replyPollDelay = TimeSpan.FromMilliseconds(20);
 
@@ -36,6 +36,8 @@ internal sealed class SeatRun(StrategicMap map, int seat, ISeatExchange exchange
         orders_done = _play?.DoneCount,
         stage = _play?.Stage.Name,
         answers = _answerCounts,
+        outcome = _play?.Result?.Outcome.ToString().ToLowerInvariant(),
+        score = _play?.Result?.Score,
     };
 
     public override string ToString() => $"seat {seat} is {_play?.Stage.Name}: {_play?.StageText}";
@@ -54,7 +56,7 @@ internal sealed class SeatRun(StrategicMap map, int seat, ISeatExchange exchange
             throw new ArgumentException(refusal);
         }
 
-        _play = new SeatPlay(map, seat: seat, exchange: exchange, store: store, isPaused: false, waitLimit: waitLimit);
+        _play = new SeatPlay(map, seat: seat, exchange: exchange, store: store, isPaused: false, waitLimit: waitLimit, lastDay: lastDay);
         _firstDecisionCount = _play.DecisionCount;
     }
 
@@ -104,6 +106,8 @@ internal sealed class SeatRun(StrategicMap map, int seat, ISeatExchange exchange
             throw new InvalidOperationException(_openQuestion);
         }
     }
+
+    public void WriteResult() => _play?.WriteResult();
 
     public void Dispose() => _play?.Dispose();
 }

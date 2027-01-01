@@ -1,5 +1,7 @@
+using System.Collections.Immutable;
 using System.Text;
 using System.Text.RegularExpressions;
+using Aow.Rtl.Host;
 
 namespace Aow.Formats;
 
@@ -42,8 +44,14 @@ public sealed record FormatDiagnostic(string Code, string Message)
     /// <summary>With <see cref="Reason"/>, for a host that makes the sentence in the language of the player.</summary>
     public FileFailure Failure { get; init; }
 
-    /// <summary>The damaged game files, or the message of the system or the program. The message holds it too.</summary>
+    /// <summary>The damaged game files, or the message of the system or the program. The message holds it too. Without it the message is the reason.</summary>
     public string? Reason { get; init; }
+
+    /// <summary>The kind of the system error behind <see cref="Reason"/>, for a host that does not show the message of the system.</summary>
+    public SystemFailure SystemFailure { get; init; }
+
+    /// <summary>The paths in <see cref="Reason"/> for <see cref="FileFailure.GameFiles"/>, one by one.</summary>
+    public ImmutableArray<string> DamagedFiles { get; init; } = [];
 
     public override string ToString()
     {
@@ -101,7 +109,12 @@ public sealed record FormatDiagnostic(string Code, string Message)
             sentence = $"{sentence} {path}.";
         }
 
-        return Value is { Length: > 0 } value ? $"{sentence} Value: {value}." : sentence;
+        if (Value is { Length: > 0 } value)
+        {
+            sentence = $"{sentence} Value: {value}.";
+        }
+
+        return sentence;
     }
 
     /// <summary>

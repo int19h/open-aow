@@ -628,3 +628,103 @@ msgstr "%0:s non apre questo file."
 #: OpenAoW/ImportText.Failed
 msgid "The import failed."
 msgstr "L'importazione non è riuscita."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.SettingsUnreadClosed
+msgid "The settings file cannot be read. The game starts with the standard settings, and changes of the settings are not kept this time."
+msgstr "Il file delle impostazioni non può essere letto. Il gioco parte con le impostazioni standard, e le modifiche delle impostazioni non restano questa volta."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.SettingsRefusedClosed
+msgid "The settings file was damaged. The game starts with the standard settings."
+msgstr "Il file delle impostazioni è stato danneggiato. Il gioco parte con le impostazioni standard."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.FoldersNotCreatedClosed
+msgid "The game folders cannot be created. The game cannot start."
+msgstr "Le cartelle del gioco non possono essere create. Il gioco non può partire."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.StagedCopyClosed
+msgid "Check E-mail skipped a turn file because an earlier copy is still in EmailIn. Move that file out of EmailIn to receive the turn."
+msgstr "Un file di turno è stato ignorato perché esiste ancora una copia precedente in EmailIn. Spostate quella copia fuori da EmailIn per ricevere il turno."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexUnreadClosed
+msgid "The list of your e-mail games cannot be read. The game does not write over this file, so it forgets e-mail games that you start now. Make the file readable and start the game again."
+msgstr "L'elenco delle vostre partite via e-mail non può essere letto. Il gioco non sovrascrive questo file e quindi dimentica le partite via e-mail che iniziate adesso. Rendete leggibile il file e riavviate il gioco."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexWithoutSettingsClosed
+msgid "The list of your e-mail games was not loaded, because the settings file cannot be read. The game does not write over this list, so it forgets e-mail games that you start now."
+msgstr "L'elenco delle vostre partite via e-mail non è stato caricato, perché il file delle impostazioni non può essere letto. Il gioco non sovrascrive questo elenco e quindi dimentica le partite via e-mail che iniziate adesso."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexForeignClosed
+msgid "The list of your e-mail games comes from another installation of the game, so it starts empty."
+msgstr "L'elenco delle vostre partite via e-mail viene da un'altra installazione del gioco e quindi comincia vuoto."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexDamagedClosed
+msgid "The list of your e-mail games is damaged or comes from another installation of the game, so it starts empty."
+msgstr "L'elenco delle vostre partite via e-mail è danneggiato o viene da un'altra installazione del gioco e quindi comincia vuoto."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexNotWrittenClosed
+msgid "The list of your e-mail games cannot be written. The game tries it again at the next change and at the exit. If that fails too, it forgets the e-mail games that you started in this run."
+msgstr "L'elenco delle vostre partite via e-mail non può essere scritto. Il gioco riprova alla prossima modifica e all'uscita. Se anche questo non riesce, dimentica le partite via e-mail che avete iniziato in questa sessione."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.AttachmentFolderClosed
+msgid "Check E-mail reads turn files only from a folder inside the folder of the game in the Files app. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
+msgstr "I file dei turni vengono letti solo da una cartella dentro la cartella del gioco nell'app File. Nelle impostazioni e-mail scegliete come directory allegato una cartella al suo interno, per esempio Attachments, e fate salvare lì gli allegati dei turni dal vostro programma e-mail."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.AttachmentDirectoryClosed
+msgid "Attachment directory: a folder inside the folder of the game in the Files app."
+msgstr "Directory allegato: una cartella dentro la cartella del gioco nell'app File."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.KeptTurnClosed
+msgid "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game in the Files app."
+msgstr "Lo spostamento del file del turno non è stato completato. La copia è ancora nella cartella del gioco nell'app File."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.PicturesNotLoaded
+msgid "Error loading: %0:s"
+msgstr "Le immagini del file %0:s non sono state caricate."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.ReadFailed
+msgid "The file cannot be read."
+msgstr "Il file non può essere letto."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.WriteFailed
+msgid "The file cannot be written."
+msgstr "Il file non può essere scritto."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.ProgramReadFailed
+msgid "The program failed to read the file."
+msgstr "Il programma non è riuscito a leggere il file."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NoSpace
+msgid "The device has no free space."
+msgstr "Il dispositivo non ha spazio libero."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NoRight
+msgid "The system does not let the game use the file."
+msgstr "Il sistema non permette al gioco di usare il file."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NotThere
+msgid "The file is not there."
+msgstr "Il file non esiste."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NotReadOrWritten
+msgid "A file cannot be read or written."
+msgstr "Un file non può essere letto o scritto."

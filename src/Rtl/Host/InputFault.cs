@@ -123,12 +123,10 @@ public static class InputFault
     }
 
     public static string DrawMessage(string? logPath)
-        => RtlHost.PlayerSeesFiles
-            ? PortMessage.Format(InputFaultText.DrawLeftOutWithLog, arguments: [string.IsNullOrEmpty(logPath) ? DrawLogName : logPath])
-            : PortMessage.Translate(InputFaultText.DrawLeftOut);
+        => PlayerFiles.Sentence(InputFaultText.DrawLeftOutWithLog, closed: InputFaultText.DrawLeftOut, paths: [string.IsNullOrEmpty(logPath) ? DrawLogName : logPath], isLogged: true);
 
-    // The log line keeps the full path. The player message uses the name the host's player can open.
-    private static string ContinuedMessage(string saved)
+    // The log line keeps the full path. The Files list shows this save under Postmortem, so the phone names that folder.
+    internal static string ContinuedMessage(string saved)
     {
         string shown = RtlHost.PlayerSeesFiles ? saved : "Postmortem/" + Path.GetFileName(saved);
         return PortMessage.Format(InputFaultText.ContinuedWithSave, arguments: [shown]);

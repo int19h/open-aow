@@ -485,15 +485,7 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         {
             if (!UI.Engine.StrategicMap.Players[Hero.Player].IsBusy)
             {
-                HeroUpgradeTokenEvent tokenEvent = new(null) { Holder = UI.Engine };
-                tokenEvent.Setup(Hero);
-                tokenEvent.Attack = (EditedHero.UnitAttack - Hero.UnitAttack).TruncateToSByte();
-                tokenEvent.Defense = (EditedHero.UnitDefense - Hero.UnitDefense).TruncateToSByte();
-                tokenEvent.Damage = (EditedHero.UnitDamage - Hero.UnitDamage).TruncateToSByte();
-                tokenEvent.Resistance = (EditedHero.UnitResistance - Hero.UnitResistance).TruncateToSByte();
-                tokenEvent.Hits = (EditedHero.UnitHits - Hero.UnitHits).TruncateToSByte();
-                tokenEvent.Moves = (EditedHero.UnitMoves - Hero.UnitMoves).TruncateToSByte();
-                tokenEvent.Abilities.AssignAbility(EditedHero);
+                HeroUpgradeTokenEvent tokenEvent = HeroUpgradeTokenEvent.Between(Hero, edited: EditedHero);
                 TokenControl eventValueControl = UI.Engine.StrategicMap.TokenManager.GetTokenControl(Hero.Player);
                 eventValueControl.AddEvent(tokenEvent);
                 Window.Visible = false;

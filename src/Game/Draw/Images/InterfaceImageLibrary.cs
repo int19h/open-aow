@@ -41,9 +41,8 @@ public sealed partial class InterfaceImageLibrary(Component? owner) : ImageLibra
     }
 
     // AOWInterfaceImgLib.pas:58
-    // { DrawILF draws a frame of 8 images: Index the top left corner, +1 the top edge, +2 the top right
-    //   corner, +3 the left edge, +4 the right edge, +5 the bottom left corner, +6 the bottom edge, +7
-    //   the bottom right corner }
+    // { DrawILF draws a frame of eight images. FramePiece names each image from the place this
+    //   method draws it }
     public void DrawFrame(int index, in SizedRectangle area, ref LockedSurface lockedSurface)
     {
         Rect oldClip = lockedSurface.ClipRectangle;
@@ -52,13 +51,13 @@ public sealed partial class InterfaceImageLibrary(Component? owner) : ImageLibra
         int clipBottom = area.Top + area.Height > lockedSurface.ClipRectangle.Bottom ? lockedSurface.ClipRectangle.Bottom : area.Top + area.Height;
 
         LibraryImage topLeft = ImageDraw.Required(this, index: index);
-        LibraryImage topEdge = ImageDraw.Required(this, index: index + 1);
-        LibraryImage topRight = ImageDraw.Required(this, index: index + 2);
-        LibraryImage leftEdge = ImageDraw.Required(this, index: index + 3);
-        LibraryImage rightEdge = ImageDraw.Required(this, index: index + 4);
-        LibraryImage bottomLeft = ImageDraw.Required(this, index: index + 5);
-        LibraryImage bottomEdge = ImageDraw.Required(this, index: index + 6);
-        LibraryImage bottomRight = ImageDraw.Required(this, index: index + 7);
+        LibraryImage topEdge = ImageDraw.Required(this, index: index + FramePiece.TopEdge);
+        LibraryImage topRight = ImageDraw.Required(this, index: index + FramePiece.TopRight);
+        LibraryImage leftEdge = ImageDraw.Required(this, index: index + FramePiece.LeftEdge);
+        LibraryImage rightEdge = ImageDraw.Required(this, index: index + FramePiece.RightEdge);
+        LibraryImage bottomLeft = ImageDraw.Required(this, index: index + FramePiece.BottomLeft);
+        LibraryImage bottomEdge = ImageDraw.Required(this, index: index + FramePiece.BottomEdge);
+        LibraryImage bottomRight = ImageDraw.Required(this, index: index + FramePiece.BottomRight);
         Rect areaClipForLeft = new(lockedSurface.ClipRectangle.Left, lockedSurface.ClipRectangle.Top, clipRight, clipBottom);
         lockedSurface.ClipRectangle = areaClipForLeft;
         topLeft.ShowClipped(area.Left, area.Top, lockedSurface);

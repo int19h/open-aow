@@ -204,7 +204,7 @@ public sealed class SidePanelStackTests : SidePanelTestBase
         Assert.True(ui.TaskBar.CombatUnitButton.Visible && ui.TaskBar.CombatScannerButton.Visible);
         Assert.Equal((170, 262), (battleMap.WinHeight, unit.WinHeight));
         WindowLayoutCheck.Resize(form, 734, 372);
-        EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
+        EventWindowBattleTestBase.EndBattle(form, report: new StringBuilder());
         AssertStack(form, panels: [ui.ScannerWindow.MainWindow, ui.PlayerInfoWindow.MainWindow], openPanel: 0, width: WorldWidth);
     });
 
@@ -362,14 +362,14 @@ public sealed class SidePanelStackTests : SidePanelTestBase
         SelectArmy(form, army);
         AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
         StartBattle(form);
-        EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
+        EventWindowBattleTestBase.EndBattle(form, report: new StringBuilder());
         AssertStack(form, panels: [worldMap, events], openPanel: 1, width: WorldWidth);
 
         // The image becomes small during the battle, while the panels of the world are hidden.
         WindowLayoutCheck.Resize(form, 640, 480);
         StartBattle(form);
         WindowLayoutCheck.Resize(form, 734, 372);
-        EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
+        EventWindowBattleTestBase.EndBattle(form, report: new StringBuilder());
         AssertStack(form, panels: [worldMap, events], openPanel: 0, width: WorldWidth);
 
         // The same with a selection that is there when the battle ends.
@@ -377,7 +377,7 @@ public sealed class SidePanelStackTests : SidePanelTestBase
         StartBattle(form);
         selection.SelectLocationHexSprite(army);
         WindowLayoutCheck.Resize(form, 734, 372);
-        EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
+        EventWindowBattleTestBase.EndBattle(form, report: new StringBuilder());
         AssertStack(form, panels: [worldMap, party, events], openPanel: 1, width: WorldWidth);
     });
 
@@ -823,7 +823,7 @@ public abstract partial class SidePanelTestBase
 
     private protected static void StartBattle(MainForm form)
     {
-        EventWindowBattle670Tests.StartBattle(form, report: new StringBuilder());
+        EventWindowBattleTestBase.StartBattle(form, report: new StringBuilder());
         // The turn button does this when its animation at the start of a turn ends.
         form.UI.General.Manager.OverlayPriority = 0;
         TitleSceneSizeTests.Step(form);

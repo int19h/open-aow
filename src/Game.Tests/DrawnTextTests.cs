@@ -24,7 +24,7 @@ public sealed partial class DrawnTextTests(ITestOutputHelper output)
     // The kinds of text that stay as they are in every language. docs/specs/texts.md section 12 has the reasons.
     private static readonly ImmutableArray<(Regex Kind, string Reason)> s_named =
     [
-        (FileDates(), "The time of a file has the form of the computer."),
+        (FileDates(), "The game writes the time of a file in one form, in every language and on every computer."),
         (Drives(), "The label of a drive is the one of the computer."),
         (Paths(), "A path and the name of a file name something on the disk."),
         (Resolutions(), "The sign between width and height is not a word."),
@@ -103,6 +103,7 @@ public sealed partial class DrawnTextTests(ITestOutputHelper output)
     [InlineData("II", true)]
     [InlineData("Receiving File", false)]
     [InlineData("0k of 12k", false)]
+    [InlineData("19 Oct 2026 6:48", false)]
     public void OnlyTheNamedKindsStayAsTheyAre(string text, bool isNamed) => Assert.Equal(isNamed, actual: IsNamed(text, names: []));
 
     private static bool IsNamed(string text, IReadOnlyList<string> names)
@@ -121,7 +122,7 @@ public sealed partial class DrawnTextTests(ITestOutputHelper output)
         return !text.Any(char.IsAsciiLetter);
     }
 
-    [GeneratedRegex(@"\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4} \d{1,2}:\d\d(:\d\d)?( [AP]M)?")]
+    [GeneratedRegex(@"\d{1,2}/\d{1,2}/\d{4} \d{1,2}(:\d\d){2} [AP]M")]
     private static partial Regex FileDates();
 
     [GeneratedRegex(@"^[^\n]*\([A-Z]:\\?\)$")]
@@ -296,9 +297,10 @@ public sealed partial class DrawnTextTests(ITestOutputHelper output)
             {
                 Steps(form, drawn, count: 2);
             }
-            catch (Exception exception) when (exception is NullReferenceException or InvalidOperationException)
+            catch (Exception exception) when (exception is NullReferenceException or InvalidOperationException or IndexOutOfRangeException)
             {
-                // A window of a unit or a battle cannot draw without one. Pages shows those that matter.
+                // A window of a unit or a battle cannot draw without one, and the glow of the window for relations starts
+                // when that window opens. Pages shows those that matter.
             }
 
             foreach (UIComponent control in shown)

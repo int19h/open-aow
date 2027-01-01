@@ -347,17 +347,20 @@ Every other text that the player sees passes a lookup. `DrawnTextTests` and `Pla
 text without a lookup fails them. Put such a text into `PortText`, show it with `PortMessage`, and add an entry to the four
 files in `src/Game/Text`. When it belongs to this list, add its kind and the reason to the test.
 
+`PlainTextSourceTests` does not see a text that goes through a variable or a constant to an error box or to a screen of a phone.
+`DrawnTextTests` does not see a window, or a state of a window, that its run does not open.
+
 | text | reason |
 |---|---|
 | names of players, and what they write in the chat | a person typed them |
 | names of maps, heroes, cities and items, and the lines of the event history | a save and a map keep them in the language that wrote them (section 9) |
 | names of files, folders, drives and songs | they name something on the disk |
-| the time of a file, the size of an image, Roman numerals | they are not words |
+| the time of a file (one form for every language), the size of an image, Roman numerals | they are not words |
 | names of persons and companies in the credits, the legal notices | they are names, and a notice has legal force as it is |
 | "Exception occurred during ..." and other reports of a fault of the program | they name an event of the code, and a report to the authors has to match it |
 | the answers to the debug keys | they are for the work on the game |
 | the log, the command line and its errors | they are for the authors and for scripts |
-| the reason that the system or the program gives behind a sentence for a file | the system chooses its language |
+| the reason that the system or the program gives behind a sentence for a file | the system chooses its language. A phone has a translated sentence for the kind of a system error (deviations.md section 373) |
 | texts in pictures | they are pixels |
 | the window for a model at play (`src/Game/Seats`) | it has its own texts |
 | the button "OK" on Android | the word is the same in every language |

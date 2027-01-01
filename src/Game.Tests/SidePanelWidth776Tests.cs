@@ -67,7 +67,7 @@ public sealed class SidePanelWidth776Tests(ITestOutputHelper output)
         }
 
         Resize(form, 734, 372);
-        EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
+        EventWindowBattleTestBase.EndBattle(form, report: new StringBuilder());
         _ = AssertWorld(form, panelWidth: WorldPanelMinimum);
     });
 
@@ -81,7 +81,7 @@ public sealed class SidePanelWidth776Tests(ITestOutputHelper output)
 
     private static void StartBattle(MainForm form)
     {
-        EventWindowBattle670Tests.StartBattle(form, report: new StringBuilder());
+        EventWindowBattleTestBase.StartBattle(form, report: new StringBuilder());
 
         // The turn button does this when its animation at the start of a turn ends. Until then no click reaches the map.
         form.UI.General.Manager.OverlayPriority = 0;

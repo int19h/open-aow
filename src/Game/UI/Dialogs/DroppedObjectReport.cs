@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using Aow.Formats;
 using Aow.Formats.Tree;
 using Aow.Game.Text;
 using Aow.Rtl;
@@ -95,9 +94,7 @@ public sealed class DroppedObjectReport(string fileName)
         {
             // A conversion already logged its path and its code. The line names the object path, so the
             // sentence leaves that path out and keeps the refused value.
-            string detail = dropped.Error is ConversionException conversion
-                ? FileErrorText.Sentence(conversion.Diagnostic with { Path = null })
-                : dropped.Message;
+            string detail = FileErrorText.Reason(dropped, hasPlace: false);
             lines.Add(Cp1252.Normalize(Short(PortMessage.Format(PortText.DroppedObjectLine, arguments: [dropped.ClassName, dropped.Path, FirstLine(detail)]))));
         }
 
@@ -106,7 +103,12 @@ public sealed class DroppedObjectReport(string fileName)
             lines.Add(PortMessage.Format(PortText.MoreDroppedObjects, arguments: [Dropped.Count - ListedCount]));
         }
 
-        lines.Add(PortMessage.Translate(PortText.FullDroppedList));
+        // The log has the full list. A phone cannot open that file.
+        if (RtlHost.PlayerSeesFiles)
+        {
+            lines.Add(PortMessage.Translate(PortText.FullDroppedList));
+        }
+
         return lines.ToImmutable();
     }
 

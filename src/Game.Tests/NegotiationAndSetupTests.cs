@@ -162,10 +162,16 @@ public sealed class NegotiationAndSetupTests
         using WorldMapCampaign campaign = new(null) { Holder = engine };
         SetCampaign(engine, campaign: campaign);
         map.Players[PlayerId.Player1].PlayerType = PlayerType.Human;
-        map.Players[PlayerId.Player1].Leader = null;
         try
         {
+            // A player without a leader is no failure.
+            map.Players[PlayerId.Player1].Leader = null;
             CampaignTransferSettings settings = new(null) { Holder = engine };
+            settings.ExecuteSelection();
+            Assert.False(map.Synchronized);
+
+            // A transfer outside a campaign fails after the bracket opened.
+            SetCampaign(engine, campaign: null);
             _ = Assert.Throws<NullReferenceException>(settings.ExecuteSelection);
             Assert.False(map.Synchronized);
         }

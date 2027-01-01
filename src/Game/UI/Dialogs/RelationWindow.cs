@@ -860,7 +860,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     // AoWRelations.pas:763
     public void PlyrGlowDraw(LockedSurface surface) => ImageDraw.Required(UI.Graphics.RelationWindow, index: 44).ShowBlended(PlayerGlow.WinLeft, PlayerGlow.WinTop, lockedSurface: surface, table: GraphicsState.IntensityBlendTable.LookupTables[_glowIntensity]);
 
-    // AoWRelations.pas:768
+    // AoWRelations.pas:768. A player without a leader has no face, and the frame stays empty.
     public void FaceFrPreDraw(LockedSurface surface)
     {
         Rect faceRectangle = new(FaceFrame.WinLeft + 1, FaceFrame.WinTop, FaceFrame.WinLeft + FaceFrame.WinWidth, FaceFrame.WinTop + FaceFrame.WinHeight);
@@ -871,8 +871,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
                 if (strategicMap.Players[strategicMap.SeatedPlayer].GetFirstDaySeen(SelectedPlayer) is not null)
                 {
-                    // Every player above the independents has a leader, and a leader that fell stays with his player.
-                    strategicMap.Players[SelectedPlayer].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
+                    strategicMap.Players[SelectedPlayer].Leader?.ShowFace(faceRectangle, lockedSurface: surface);
                 }
             }
             else
@@ -885,28 +884,24 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         {
             if (_event is not null && _event.Action.Proposal.SignedAsOtherPlayer)
             {
-                // Every player above the independents has a leader, and a leader that fell stays with his player.
-                UI.Engine.StrategicMap.Players[_event.Action.OtherPlayer].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
+                UI.Engine.StrategicMap.Players[_event.Action.OtherPlayer].Leader?.ShowFace(faceRectangle, lockedSurface: surface);
             }
             else
             {
                 StrategicMap engineStrategicMap = UI.Engine.StrategicMap;
                 if (_action.Source == engineStrategicMap.SeatedPlayer)
                 {
-                    // Every player above the independents has a leader, and a leader that fell stays with his player.
-                    engineStrategicMap.Players[_action.Target].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
+                    engineStrategicMap.Players[_action.Target].Leader?.ShowFace(faceRectangle, lockedSurface: surface);
                 }
                 else
                 {
                     if (_action.Reaction == DiplomaticActionReaction.None)
                     {
-                        // Every player above the independents has a leader, and a leader that fell stays with his player.
-                        UI.Engine.StrategicMap.Players[_action.Source].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
+                        UI.Engine.StrategicMap.Players[_action.Source].Leader?.ShowFace(faceRectangle, lockedSurface: surface);
                     }
                     else
                     {
-                        // Every player above the independents has a leader, and a leader that fell stays with his player.
-                        UI.Engine.StrategicMap.Players[_action.Target].Leader!.ShowFace(faceRectangle, lockedSurface: surface);
+                        UI.Engine.StrategicMap.Players[_action.Target].Leader?.ShowFace(faceRectangle, lockedSurface: surface);
                     }
                 }
             }

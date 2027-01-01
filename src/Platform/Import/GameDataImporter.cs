@@ -263,7 +263,7 @@ public static class GameDataImporter
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             RemoveQuietly(unfinished);
-            throw new GameImportException(ImportText.CannotBeWritten, innerException: error, reason: error.Message);
+            throw new GameImportException(ImportText.CannotBeWritten, innerException: error, showsReason: true);
         }
         catch
         {

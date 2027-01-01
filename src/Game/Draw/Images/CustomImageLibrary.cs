@@ -1,7 +1,9 @@
 // Translated from ImageLib.pas.
 using System.Diagnostics.CodeAnalysis;
+using Aow.Game.Text;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiMemory;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiStreams;
@@ -23,6 +25,10 @@ public partial class CustomImageLibrary : Component
     private const double PaletteVersion = 1.5;
     private const float InlineIndexVersion = 2;
     private const float ReferenceIndexVersion = 3;
+
+    // The caller writes the full path to the log. A desktop names the path of the game.
+    internal static string LoadErrorText(string fullName)
+        => PortMessage.Format(PortText.PicturesNotLoaded, arguments: [RtlHost.PlayerSeesFiles ? fullName : PlayerFiles.ShownName(RtlHost.Files.HostPath(fullName))]);
 
     public event EventHandler? Changed;
     private byte _changeLock;
@@ -114,9 +120,8 @@ public partial class CustomImageLibrary : Component
                     string fullName = GetFullFileName();
                     if (GameReadFailures.IsPlayerFile(fullName))
                     {
-                        string text = $"Error loading: {fullName}";
-                        HostLog.CaughtFailureAtSite(RtlHost.Logger, error: error, text: text);
-                        ShowMessage(text);
+                        HostLog.CaughtFailureAtSite(RtlHost.Logger, error: error, text: $"Error loading: {fullName}");
+                        ShowMessage(LoadErrorText(fullName));
                     }
                     else
                     {

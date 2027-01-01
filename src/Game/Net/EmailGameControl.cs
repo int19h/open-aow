@@ -9,7 +9,6 @@ using Aow.Game.Text;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
-using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStreams;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
@@ -140,8 +139,20 @@ public sealed class EmailGameControl : EngineObject
     {
         _indexState = EmailIndexState.Unread;
         HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. {reason}");
-        Engine.DeferUserMessage(PortMessage.Format(message, arguments: [RtlHost.Files.HostPath(fileName)]));
+        Engine.DeferUserMessage(IndexMessage(message, path: RtlHost.Files.HostPath(fileName)));
     }
+
+    internal static string IndexMessage(string text, string path) => PlayerFiles.Sentence(text, closed: IndexClosed(text), paths: [path]);
+
+    private static string IndexClosed(string text) => text switch
+    {
+        PortText.EmailIndexUnread => PortText.EmailIndexUnreadClosed,
+        PortText.EmailIndexWithoutSettings => PortText.EmailIndexWithoutSettingsClosed,
+        PortText.EmailIndexForeign => PortText.EmailIndexForeignClosed,
+        PortText.EmailIndexDamaged => PortText.EmailIndexDamagedClosed,
+        PortText.EmailIndexNotWritten => PortText.EmailIndexNotWrittenClosed,
+        _ => throw new InvalidOperationException("An e-mail index message has no phone sentence."),
+    };
 
     private void RefuseIndex(string fileName, string reason, string message)
     {
@@ -179,7 +190,7 @@ public sealed class EmailGameControl : EngineObject
         }
 
         _indexState = EmailIndexState.Loaded;
-        Engine.DeferUserMessage(PortMessage.Format(_refusalText, arguments: [files.HostPath(copy)]));
+        Engine.DeferUserMessage(IndexMessage(_refusalText, path: files.HostPath(copy)));
         return true;
     }
 
@@ -250,7 +261,7 @@ public sealed class EmailGameControl : EngineObject
         if (!_isUnsaved)
         {
             _isUnsaved = true;
-            Engine.DeferUserMessage(PortMessage.Format(PortText.EmailIndexNotWritten, arguments: [RtlHost.Files.HostPath(fileName)]));
+            Engine.DeferUserMessage(IndexMessage(PortText.EmailIndexNotWritten, path: RtlHost.Files.HostPath(fileName)));
         }
     }
 

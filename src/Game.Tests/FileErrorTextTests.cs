@@ -1,7 +1,9 @@
 using System.Reflection;
 using Aow.Formats;
+using Aow.Formats.Tree;
 using Aow.Game.Saves;
 using Aow.Game.Text;
+using Aow.Platform;
 using Aow.Platform.Import;
 using Aow.Rtl.Localize;
 
@@ -39,6 +41,17 @@ public sealed class FileErrorTextTests
         FormatDiagnostic error = FileBoundary.RecordRefusedWrite("one.oasg", profile: GameProfile.WorldMap, error: new IOException("The disk is full.")).Report.Error!;
         Assert.Equal("The file cannot be written: The disk is full.", error.Message);
         Assert.Equal("Die Datei kann nicht geschrieben werden: The disk is full.", FileErrorText.Sentence(error));
+    }
+
+    [Fact]
+    public void AFaultOfTheProgramDoesNotBlameTheFile()
+    {
+        using SavedLanguage german = new(GameSettings.Language.German);
+        ConversionException missing = Assert.Throws<ConversionException>(static () => EnumCatalog.Require("NoSuchEnum", file: "one.oasg", path: "root.Kind"));
+        Assert.Equal("Das Programm konnte die Datei nicht lesen: The enum NoSuchEnum is not in the catalog. root.Kind.", FileErrorText.Sentence(missing.Diagnostic));
+        missing = Assert.Throws<ConversionException>(static () => RecordCatalog.Require("NoSuchRecord", file: "one.oasg", path: "root.Kind"));
+        Assert.Equal("Das Programm konnte die Datei nicht lesen: The record NoSuchRecord is not in the catalog. root.Kind.", FileErrorText.Sentence(missing.Diagnostic));
+        Assert.Equal("Das Programm konnte die Datei nicht lesen: No mapping. root.Kind.", FileErrorText.Sentence(new(Codes.Mapping, Message: "No mapping.") { Path = "root.Kind" }));
     }
 
     /// <summary>A code without a group gives the sentence that says the least.</summary>
@@ -82,9 +95,22 @@ public sealed class FileErrorTextTests
     public void ARefusedImportHasAnEnglishMessageAndASentenceForThePlayer()
     {
         using SavedLanguage german = new(GameSettings.Language.German);
-        GameImportException error = new(ImportText.CannotBeWritten, reason: "The disk is full.");
+        GameImportException error = new(ImportText.CannotBeWritten, innerException: new IOException("The disk is full."), showsReason: true);
         Assert.Equal($"{ImportText.CannotBeWritten}\n\nThe disk is full.", error.Message);
         Assert.Equal("Die Spieldateien k\u00F6nnen nicht geschrieben werden. Das Ger\u00E4t braucht etwa 400 MB freien Speicher.\n\nThe disk is full.", ImportScreenText.Failure(error));
         Assert.Equal("Android \u00F6ffnet diese Datei nicht.", GameImportException.NotOpened("Android").PlayerMessage);
+    }
+
+    [Fact]
+    public void APhoneShowsTheKindOfASystemErrorInTheLanguageOfThePlayer()
+    {
+        using SavedLanguage german = new(GameSettings.Language.German);
+        using IDisposable seen = RtlHost.IsolatePlayerSeesFiles(sees: false);
+        UnauthorizedAccessException error = new("Access to the path '/var/mobile/Library/a.oasg' is denied.");
+        const string Reason = "Das System l\u00E4sst das Spiel die Datei nicht benutzen.";
+        Assert.Equal($"Der Import ist fehlgeschlagen.\n\n{Reason}", ImportScreenText.Failure(error));
+        Assert.Equal($"OpenAoW wurde beendet.\n\n{Reason}", HostSentences.Stopped(error));
+        Assert.Equal($"Die Datei kann nicht gelesen werden: {Reason}", FileErrorText.Sentence(GameBoundary.UnexpectedFileError(error, fileName: "a.oasg").Diagnostic));
+        Assert.Equal("Die Datei kann nicht gelesen werden.", FileErrorText.Sentence(GameBoundary.UnexpectedFileError(new IOException("Input/output error : '/var/mobile/a.oasg'", hresult: 5), fileName: "a.oasg").Diagnostic));
     }
 }

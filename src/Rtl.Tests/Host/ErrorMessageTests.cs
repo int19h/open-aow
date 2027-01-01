@@ -39,13 +39,13 @@ public sealed class ErrorMessageTests
     }
 
     [Fact]
-    public void OnlyTheIosEntrySaysThePlayerDoesNotSeeTheFiles()
+    public void IosSaysThePlayerDoesNotSeeTheFilesAndAndroidAsksTheDevice()
     {
         string ios = Read("src", "Ios", "Program.cs");
         string android = Read("src", "Android", "GameStart.cs");
         string desktop = Read("src", "Aow", "Program.cs");
         Assert.Contains("playerSeesFiles: false", ios, comparisonType: StringComparison.Ordinal);
-        Assert.DoesNotContain("playerSeesFiles:", android, comparisonType: StringComparison.Ordinal);
+        Assert.Contains("playerSeesFiles: RtlHost.PlayerSeesFiles", android, comparisonType: StringComparison.Ordinal);
         Assert.DoesNotContain("playerSeesFiles:", desktop, comparisonType: StringComparison.Ordinal);
         Assert.DoesNotContain("OperatingSystem.IsIOS", ios, comparisonType: StringComparison.Ordinal);
         Assert.DoesNotContain("OperatingSystem.IsAndroid", android, comparisonType: StringComparison.Ordinal);

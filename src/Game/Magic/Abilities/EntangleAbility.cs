@@ -118,7 +118,7 @@ public class EntangleAbility : TouchAbility
     // AoWAb.PAS:2979. Draws the random value the touch event used to draw, then builds the action.
     public override CombatAction CreateTouchMoveCombatAction(CombatUnit source, CombatUnit target)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         return CreateEntangleCombatAction(source, target: target);
     }
 

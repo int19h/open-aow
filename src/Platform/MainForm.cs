@@ -144,7 +144,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         sampleVoiceSettings.SampleVoices = 16;
         UI.SoundDialog.Settings = sampleVoiceSettings;
         SoundSettings sampleRateSettings = UI.SoundDialog.Settings;
-        sampleRateSettings.SampleRate = UI.SoundDialog.SoundQuality == SoundDialog.LowSoundQuality ? 22_050 : 44_100;
+        sampleRateSettings.SampleRate = UI.SoundDialog.SoundQuality == SoundDialog.LowSoundQuality ? SoundSettings.LowSampleRate : SoundSettings.FullSampleRate;
         UI.SoundDialog.Settings = sampleRateSettings;
         SoundSettings outputModeSettings = UI.SoundDialog.Settings;
         outputModeSettings.OutputMode = UI.SoundDialog.SoundQuality switch
@@ -491,12 +491,12 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         {
             if (RtlHost.Settings?.TakeUnreadFile() is { } unread)
             {
-                LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsUnread, arguments: [unread]));
+                LegacyApplication.ShowMessage(PlayerFiles.Sentence(HostText.SettingsUnread, closed: HostText.SettingsUnreadClosed, paths: [unread], isLogged: true));
             }
 
             if (RtlHost.Settings?.TakeRefusedFile() is var (file, copy))
             {
-                LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsRefused, arguments: [file, copy]));
+                LegacyApplication.ShowMessage(PlayerFiles.Sentence(HostText.SettingsRefused, closed: HostText.SettingsRefusedClosed, paths: [file, copy], isLogged: true));
             }
         }
         catch (Exception error)

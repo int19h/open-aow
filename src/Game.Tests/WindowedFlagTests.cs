@@ -254,8 +254,15 @@ public sealed class WindowedFlagRunTests
                 play: (_, host) =>
                 {
                     Assert.True(host.Display.Fullscreen);
+                    int openings = 0;
+                    host.Display.MessageBoxOpening = () =>
+                    {
+                        openings++;
+                        Assert.True(host.Display.Fullscreen);
+                    };
                     int pressed = host.Display.ShowMessageBox(new DialogRequest("Saved", Caption: "Age of Wonders", Flags: 0, DefaultResult: 1));
                     Assert.Equal(1, pressed);
+                    Assert.Equal(1, openings);
                     Assert.True(host.Display.Fullscreen);
                 },
                 check: directory =>

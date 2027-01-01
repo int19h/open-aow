@@ -342,7 +342,7 @@ msgstr "No se pueden leer los archivos del juego Age of Wonders."
 #. not checked by a native speaker
 #: OpenAoW/HostText.OpenAgain
 msgid "Open OpenAoW again to add the game files again. Your saved games are kept."
-msgstr "Abra OpenAoW otra vez para añadir de nuevo los archivos del juego. Sus partidas guardadas se conservan."
+msgstr "Abre OpenAoW otra vez para añadir de nuevo los archivos del juego. Tus partidas guardadas se conservan."
 
 #. not checked by a native speaker
 #: OpenAoW/FileErrorText.NotRead
@@ -628,3 +628,103 @@ msgstr "%0:s no abre este archivo."
 #: OpenAoW/ImportText.Failed
 msgid "The import failed."
 msgstr "La importación ha fallado."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.SettingsUnreadClosed
+msgid "The settings file cannot be read. The game starts with the standard settings, and changes of the settings are not kept this time."
+msgstr "El archivo de ajustes no se puede leer. El juego empieza con los ajustes estándar, y los cambios de los ajustes no se guardan esta vez."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.SettingsRefusedClosed
+msgid "The settings file was damaged. The game starts with the standard settings."
+msgstr "El archivo de ajustes se dañó. El juego empieza con los ajustes estándar."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.FoldersNotCreatedClosed
+msgid "The game folders cannot be created. The game cannot start."
+msgstr "Las carpetas del juego no se pueden crear. El juego no puede empezar."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.StagedCopyClosed
+msgid "Check E-mail skipped a turn file because an earlier copy is still in EmailIn. Move that file out of EmailIn to receive the turn."
+msgstr "Se ha omitido un archivo de turno porque todavía hay una copia anterior en EmailIn. Mueve esa copia fuera de EmailIn para recibir el turno."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexUnreadClosed
+msgid "The list of your e-mail games cannot be read. The game does not write over this file, so it forgets e-mail games that you start now. Make the file readable and start the game again."
+msgstr "No se puede leer la lista de tus partidas por correo electrónico. El juego no sobrescribe este archivo y por eso olvida las partidas por correo electrónico que empieces ahora. Haz que el archivo se pueda leer y reinicia el juego."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexWithoutSettingsClosed
+msgid "The list of your e-mail games was not loaded, because the settings file cannot be read. The game does not write over this list, so it forgets e-mail games that you start now."
+msgstr "La lista de tus partidas por correo electrónico no se ha cargado, porque no se puede leer el archivo de ajustes. El juego no sobrescribe esta lista y por eso olvida las partidas por correo electrónico que empieces ahora."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexForeignClosed
+msgid "The list of your e-mail games comes from another installation of the game, so it starts empty."
+msgstr "La lista de tus partidas por correo electrónico viene de otra instalación del juego y por eso empieza vacía."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexDamagedClosed
+msgid "The list of your e-mail games is damaged or comes from another installation of the game, so it starts empty."
+msgstr "La lista de tus partidas por correo electrónico está dañada o viene de otra instalación del juego y por eso empieza vacía."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexNotWrittenClosed
+msgid "The list of your e-mail games cannot be written. The game tries it again at the next change and at the exit. If that fails too, it forgets the e-mail games that you started in this run."
+msgstr "No se puede escribir la lista de tus partidas por correo electrónico. El juego lo intenta de nuevo con el próximo cambio y al salir. Si eso también falla, olvida las partidas por correo electrónico que has empezado en esta sesión."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.AttachmentFolderClosed
+msgid "Check E-mail reads turn files only from a folder inside the folder of the game in the Files app. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
+msgstr "Los archivos de turno sólo se leen de una carpeta dentro de la carpeta del juego en la app Archivos. En la configuración del correo-e, elige como directorio para archivos adjuntos una carpeta que esté allí, por ejemplo Attachments, y haz que tu programa de correo-e guarde en ella los archivos adjuntos de los turnos."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.AttachmentDirectoryClosed
+msgid "Attachment directory: a folder inside the folder of the game in the Files app."
+msgstr "Directorio para archivos adjuntos: una carpeta dentro de la carpeta del juego en la app Archivos."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.KeptTurnClosed
+msgid "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game in the Files app."
+msgstr "El archivo de turno no se ha terminado de mover. La copia sigue en la carpeta del juego en la app Archivos."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.PicturesNotLoaded
+msgid "Error loading: %0:s"
+msgstr "No se han cargado las imágenes del archivo %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.ReadFailed
+msgid "The file cannot be read."
+msgstr "No se puede leer el archivo."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.WriteFailed
+msgid "The file cannot be written."
+msgstr "No se puede escribir el archivo."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.ProgramReadFailed
+msgid "The program failed to read the file."
+msgstr "El programa no ha podido leer el archivo."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NoSpace
+msgid "The device has no free space."
+msgstr "El dispositivo no tiene espacio libre."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NoRight
+msgid "The system does not let the game use the file."
+msgstr "El sistema no permite que el juego use el archivo."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NotThere
+msgid "The file is not there."
+msgstr "El archivo no existe."
+
+#. not checked by a native speaker
+#: OpenAoW/PlayerFilesText.NotReadOrWritten
+msgid "A file cannot be read or written."
+msgstr "No se puede leer o escribir un archivo."
