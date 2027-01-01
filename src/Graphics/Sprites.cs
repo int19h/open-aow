@@ -275,7 +275,11 @@ public static partial class Blit
             if (left != 0)
             {
                 bits <<= left;
-                maskPosition += 4;
+                // deviations.md section 369. The original advances here and again after the word, so the next mask word is skipped.
+                if (!shadow || GateSwitches.EmulateOriginalBugs)
+                {
+                    maskPosition += 4;
+                }
             }
             else if (!shadow)
             {

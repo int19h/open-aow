@@ -13,7 +13,9 @@ namespace Aow.Game.Tests;
 // blended and stretched into test surfaces of both 16 bit formats (and the 8 bit images into an
 // 8 bit surface). A second pass loads each library on demand and shows every image once, the
 // path that reads the data at the first draw. The hashes per library were recorded at main
-// cff6832, before GP-3 moved the image buffers off Delphi-style pointers, and stay unchanged.
+// cff6832, before GP-3 moved the image buffers off Delphi-style pointers. Issue 804 draws a
+// clipped shadow on the pixel of the set bit. A library whose shadow crosses the clip has a new
+// hash, and so does a grab taken from that draw.
 // Set AOW_RECORD_IMAGE_DECODE to a folder to write the hashes there in place of comparing.
 public sealed class ImageDecodeTests(ITestOutputHelper output)
 {

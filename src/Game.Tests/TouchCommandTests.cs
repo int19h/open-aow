@@ -274,6 +274,68 @@ public sealed class TouchCommandTests
             Assert.Equal(selected, actual: sprite.SelectedAbility);
         });
 
+    [InstalledManifestFact(playedSave: true)]
+    public void ASwipeKeepsTheArmedAbilityAndMovesTheHighlight()
+        => InGame(battle: true, press: Press.Swipe, test: form =>
+        {
+            CombatMap combat = form.UI.Engine.CombatMap;
+            TacticalBattleUnit unit = BattleRules683Tests.Units(combat).Single(candidate => candidate.CombatPlayer == combat.SeatedCombatPlayer);
+            unit.Troop.AddOwnAbility(combat.Engine.GamePack.AbilityControl[AbilityId.RoundAttack]);
+            combat.Selection.UnselectLocation();
+            combat.Selection.SelectLocationHexSprite(unit.UnitHexSprite);
+            TacticalBattleUnitHexSprite sprite = unit.UnitHexSprite;
+            ListBox list = form.UI.CombatUnitInfo.UnitAbilityList;
+            int armed = RowOf(list, ability: AbilityId.RoundAttack.Value);
+            int other = -1;
+            for (int i = 0; i < sprite.CombatAbilityCount && i < list.Items.Count; i++)
+            {
+                if (i != armed)
+                {
+                    other = i;
+                    break;
+                }
+            }
+
+            Assert.InRange(armed, low: 0, high: sprite.CombatAbilityCount - 1);
+            Assert.InRange(other, low: 0, high: sprite.CombatAbilityCount - 1);
+            int x = list.Window.AbsoluteLeft + list.WinLeft + 20;
+            int yArmed = RowY(list, row: armed);
+            int yOther = RowY(list, row: other);
+            Assert.NotEqual(yArmed, actual: yOther);
+            Assert.Equal(FingerDragTarget.Mouse, actual: form.DragAt(x, yArmed).Target);
+            Assert.Equal(FingerDragTarget.Mouse, actual: form.DragAt(x, yOther).Target);
+            TouchInput input = new(form);
+            input.Tap(x, yArmed);
+            Assert.Equal(AbilityId.RoundAttack.Value, actual: sprite.SelectedAbility);
+            Assert.Equal(armed, actual: list.Selected);
+            // Arming the ability hides the unit list, so this drag does not move the highlight.
+            Assert.False(form.UI.CombatUnitInfo.CombatUnitPanel.Visible);
+            Assert.True(form.UI.CombatUnitInfo.CombatAbilityPanel.Visible);
+            input.Drag((x, yArmed), (x, yOther));
+            Assert.Equal(AbilityId.RoundAttack.Value, actual: sprite.SelectedAbility);
+            Assert.Equal(armed, actual: list.HoverItem);
+            Assert.Equal(armed, actual: list.Selected);
+        });
+
+    private static int RowOf(ListBox list, int ability)
+    {
+        for (int i = 0; i < list.Items.Count; i++)
+        {
+            if (ObjectToInt(list.Items.Objects[i]) == ability)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static int RowY(ListBox list, int row)
+    {
+        int frameTop = ImageDraw.Required(list.ImageLibraryFrame, index: list.ImageLibraryIndexFrame + 1).Height;
+        return list.Window.AbsoluteTop + list.WinTop + frameTop + (row * list.ItemHeight) + (list.ItemHeight / 2);
+    }
+
     private static void Show(MainForm form, Menu menu)
     {
         menu.WinLeft = 200;
