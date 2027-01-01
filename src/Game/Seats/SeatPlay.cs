@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Aow.Game.Commands;
 using Aow.Game.Host;
 using Aow.Game.Net;
 using Aow.Game.Session;
@@ -11,14 +13,21 @@ namespace Aow.Game.Seats;
 /// <summary>
 /// Plays one human seat of a map with the replies of another program (deviations.md section 363). The host calls
 /// <see cref="Exchange"/> and then <see cref="Advance"/> before each frame of the map. Advance returns false while
-/// the seat has to decide, and the host leaves that frame out, so the wait changes nothing in the game.
+/// the seat has to decide, and the host leaves that frame out, so the wait changes nothing in the game. The journal
+/// holds each decision. A play of a loaded game goes on from the journal that lies beside the save.
 /// </summary>
 public sealed class SeatPlay : IDisposable
 {
+    // The first reply that does not fit leaves one more try.
+    private const int UnusableReplyLimit = 2;
+
     private readonly StrategicMap _map;
     private readonly EngineHooks _hooks;
     private readonly PlayerId _seat;
     private readonly ISeatExchange _exchange;
+    private readonly ISeatStore _store;
+    private readonly TimeSpan? _waitLimit;
+    private readonly List<SeatJournalEntry> _journal = [];
     private readonly int _number;
     private readonly string? _unsupported;
     private bool _isReplyPlaceEmpty;
@@ -28,6 +37,15 @@ public sealed class SeatPlay : IDisposable
     private SeatReply? _reply;
     private int _nextOrder;
     private bool _isStepRequested;
+    private int _unusableReplyCount;
+
+    // A loaded game keeps this until its first decision, when the game stands where the save was made.
+    private SeatClock? _savedClock;
+
+    // The time that the seat waited on one day. It runs only while the player lets the orders run.
+    private TimeSpan _waitedTime;
+    private int _waitDay;
+    private long? _waitTimestamp;
 
     // An order that the game carries out goes to its end, also when the player drops the rest of its reply.
     private SeatOrder? _running;
@@ -36,18 +54,37 @@ public sealed class SeatPlay : IDisposable
     private bool _isDisposed;
 
     /// <summary>Starts to play a seat.</summary>
+    /// <param name="store">Keeps the journal, and the play beside each save.</param>
     /// <param name="isPaused">Whether the player starts each order of the first reply with Step.</param>
-    public SeatPlay(StrategicMap map, int seat, ISeatExchange exchange, bool isPaused)
+    /// <param name="waitLimit">How long the seat waits for replies on one day before the game ends its turn. Null waits without an end. A paused play has no limit.</param>
+    public SeatPlay(StrategicMap map, int seat, ISeatExchange exchange, ISeatStore store, bool isPaused, TimeSpan? waitLimit)
     {
         _map = map;
         _hooks = map.Engine.Hooks;
         _seat = PlayerId.FromInt32(seat);
         _exchange = exchange;
-        _number = exchange.StartPlay();
+        _store = store;
+        _waitLimit = waitLimit;
         IsPaused = isPaused;
         _unsupported = Refusal(map, seat: seat);
         Stage = _unsupported is null ? SeatStage.Watching : SeatStage.Unsupported;
+        SeatCheckpoint? checkpoint = _unsupported is null ? LoadCheckpoint() : null;
+        _number = exchange.StartPlay(checkpoint?.Journal.OfType<SeatJournalEntry.Started>().LastOrDefault()?.Play ?? 0);
+        if (_unsupported is not null)
+        {
+            return;
+        }
+
+        _journal.AddRange(checkpoint?.Journal ?? []);
+        _store.StartJournal(_journal);
+        Record(new SeatJournalEntry.Started(_number, Seat: seat, Day: map.Day, IsLoaded: map.IsContinued));
+        if (checkpoint is not null)
+        {
+            Restore(checkpoint);
+        }
+
         _hooks.TokenEventAdded += TokenEventAdded;
+        _hooks.GameSaved += GameSaved;
     }
 
     /// <summary>The state of the play changed. The window draws it again.</summary>
@@ -71,6 +108,9 @@ public sealed class SeatPlay : IDisposable
     /// <summary>The newest accepted reply, with the state of each order.</summary>
     public SeatReply? LastReply { get; private set; }
 
+    /// <summary>Everything that the seat decided, in order, with what a loaded game brought.</summary>
+    public IReadOnlyList<SeatJournalEntry> Journal => _journal;
+
     /// <summary>Why the newest reply since the last view was refused, or null.</summary>
     public string? RefusedReply { get; private set; }
 
@@ -93,9 +133,9 @@ public sealed class SeatPlay : IDisposable
     public void Exchange()
     {
         _exchange.Send();
-        if (DecisionCount == 0)
+        if (!_isReplyPlaceEmpty || _unsupported is not null)
         {
-            // Before the first view no reply can fit. One that lies there is for another game.
+            // A reply that lies there from the start is for another game or for the time before the load.
             _isReplyPlaceEmpty = _exchange.DropReply();
             return;
         }
@@ -107,10 +147,11 @@ public sealed class SeatPlay : IDisposable
 
         (SeatReplyDocument? document, string? refusal) = SeatReplyDocument.Read(text);
         SeatReply? reply = null;
+        bool isForOpenRequest = _view is not null && _reply is null && (document is null || document.Request == _view.Id);
         if (document is not null)
         {
             (reply, refusal) = document.Request == LastReply?.Request
-                ? (null, Text(SeatText.ReplyIsSecond, document.Request))
+                ? (null, Text(LastReply.IsDefault ? SeatText.ReplyIsLate : SeatText.ReplyIsSecond, document.Request))
                 : _view is { } view && _reply is null && document.Request == view.Id
                 ? document.Bind(view)
                 : (null, Text(SeatText.ReplyIsStale, document.Request, _view?.Id ?? SeatText.NoOpenRequest));
@@ -119,13 +160,14 @@ public sealed class SeatPlay : IDisposable
         RefusedReply = refusal;
         if (reply is not null)
         {
-            _reply = reply;
-            LastReply = reply;
-            Log($"reply {reply.Request}: {reply.Why}");
+            Accept(reply);
         }
         else
         {
+            // A player who watches step by step gives the program as many tries as it needs.
+            _unusableReplyCount += isForOpenRequest && !IsPaused ? 1 : 0;
             Log($"reply refused: {refusal}");
+            Record(new SeatJournalEntry.Refused(_view?.Id, Reason: refusal!));
         }
 
         _hasNews = true;
@@ -178,6 +220,7 @@ public sealed class SeatPlay : IDisposable
 
         _isDisposed = true;
         _hooks.TokenEventAdded -= TokenEventAdded;
+        _hooks.GameSaved -= GameSaved;
         DropOrders(SeatText.CancelledByLeaving);
         if (_running is { } running)
         {
@@ -247,7 +290,13 @@ public sealed class SeatPlay : IDisposable
             EndDecision();
         }
 
-        if (_view is null)
+        if (_savedClock is { } clock)
+        {
+            _savedClock = null;
+            clock.Restore(_map);
+        }
+
+        if (_view is null && _reply is null)
         {
             if (!_isReplyPlaceEmpty)
             {
@@ -260,14 +309,22 @@ public sealed class SeatPlay : IDisposable
             RefusedReply = null;
             _hasNews = true;
             Log($"request {_view.Id} on day {_view.Day} with {_view.Offers.Count} offers");
+            Record(new SeatJournalEntry.Requested(_view.Id, Decision: DecisionCount, Day: _view.Day, View: _view.Lines));
         }
 
-        if (_reply is not { } reply)
+        if (_reply is null)
         {
             Enter(SeatStage.Waiting);
-            return false;
+            if (CountWait(_view!.Day) is not { } silenceReason)
+            {
+                return false;
+            }
+
+            Accept(new SeatReply(_view.Id, why: silenceReason, orders: [new SeatOrder(_view.FindOffer(SeatEndOffer.EndHandle)!, units: [])], isDefault: true));
         }
 
+        SeatReply reply = _reply!;
+        _waitTimestamp = null;
         if (IsPaused && !_isStepRequested)
         {
             Enter(SeatStage.Paused);
@@ -277,6 +334,40 @@ public sealed class SeatPlay : IDisposable
         _isStepRequested = false;
         Enter(SeatStage.Running);
         return StartNextOrder(reply);
+    }
+
+    // Counts the time of this wait and says why the game goes on without a reply, or null while it waits on.
+    private string? CountWait(int day)
+    {
+        if (day != _waitDay)
+        {
+            _waitDay = day;
+            _waitedTime = TimeSpan.Zero;
+        }
+
+        long now = Stopwatch.GetTimestamp();
+        _waitedTime += _waitTimestamp is { } earlier ? Stopwatch.GetElapsedTime(earlier, endingTimestamp: now) : TimeSpan.Zero;
+        _waitTimestamp = IsPaused ? null : now;
+        return IsPaused
+            ? null
+            : _exchange.SilenceReason is { } reason
+            ? reason
+            : _unusableReplyCount >= UnusableReplyLimit
+            ? Text(SeatText.NoUsableReply, UnusableReplyLimit)
+            : _waitLimit is { } limit && _waitedTime >= limit ? Text(SeatText.NoReplyInTime, limit.TotalSeconds) : null;
+    }
+
+    private void Accept(SeatReply reply)
+    {
+        _reply = reply;
+        LastReply = reply;
+        _hasNews = true;
+        Log($"{(reply.IsDefault ? "default" : "reply")} {reply.Request}: {reply.Why}");
+        Record(new SeatJournalEntry.Replied(
+            reply.Request,
+            IsDefault: reply.IsDefault,
+            Why: reply.Why,
+            Orders: [.. reply.Orders.Select(static order => new SeatJournalEntry.PlannedOrder { Offer = order.Offer, Units = order.Units })]));
     }
 
     // True when the order reached the game and needs frames.
@@ -310,7 +401,7 @@ public sealed class SeatPlay : IDisposable
             _startsOrder = false;
         }
 
-        order.Set(SeatOrderState.Running);
+        SetState(order, state: SeatOrderState.Running);
         _running = order;
         _hasNews = true;
         return true;
@@ -318,18 +409,112 @@ public sealed class SeatPlay : IDisposable
 
     private void Finish(SeatOrder order, SeatOrderState state, string? reason)
     {
-        order.Set(state, reason: reason);
+        SetState(order, state: state, reason: reason);
         DoneCount += state == SeatOrderState.Done ? 1 : 0;
         _hasNews = true;
         Log($"{order.Offer.Handle} {order.Offer.Describe(order.Units)}: {state}{(reason is null ? "" : $", {reason}")}");
     }
 
+    // Only orders of the newest reply change their state.
+    private void SetState(SeatOrder order, SeatOrderState state, string? reason = null)
+    {
+        order.Set(state, reason: reason);
+        Record(new SeatJournalEntry.Receipt(LastReply!.Request, Offer: order.Offer.Handle, State: state, Reason: reason));
+    }
+
+    private void Record(SeatJournalEntry entry)
+    {
+        _journal.Add(entry);
+        _store.Append(entry);
+    }
+
+    // A map that starts a new game has no play beside it, also when its name is the one of an older save.
+    private SeatCheckpoint? LoadCheckpoint()
+    {
+        string? saveName = !_map.IsContinued ? null : _map.FileName.Length != 0 ? _map.FileName : _map.Engine.Campaign?.FileName;
+        return saveName is { Length: > 0 } && _store.Load(saveName) is { } checkpoint && checkpoint.Seat == _seat.Index ? checkpoint : null;
+    }
+
+    private void GameSaved(object? sender, GameSavedEventArgs e)
+    {
+        if (_map.Engine.StrategicMapOrNull == _map)
+        {
+            _store.Save(e.FileName, checkpoint: new SeatCheckpoint { Seat = _seat.Index, IsTakenOver = IsTakenOver, Clock = _savedClock ?? SeatClock.Read(_map), Journal = [.. _journal] });
+        }
+    }
+
+    // Brings back the decision that was open when the game was saved. The save itself says whether an order that ran at
+    // that moment had its effect, so no order runs twice and none is lost.
+    private void Restore(SeatCheckpoint checkpoint)
+    {
+        IsTakenOver = checkpoint.IsTakenOver;
+        bool isOpen = false;
+        foreach (SeatJournalEntry entry in checkpoint.Journal)
+        {
+            switch (entry)
+            {
+                case SeatJournalEntry.Requested request:
+                    DecisionCount = request.Decision;
+                    isOpen = true;
+                    _reply = null;
+                    break;
+                case SeatJournalEntry.Replied reply:
+                    _reply = new SeatReply(reply.Request, why: reply.Why, orders: [.. reply.Orders.Select(static order => new SeatOrder(order.Offer, units: order.Units))], isDefault: reply.IsDefault);
+                    LastReply = _reply;
+                    break;
+                case SeatJournalEntry.Receipt receipt:
+                    LastReply!.Orders.First(order => order.Offer.Handle == receipt.Offer).Set(receipt.State, reason: receipt.Reason);
+                    DoneCount += receipt.State == SeatOrderState.Done ? 1 : 0;
+                    break;
+                case SeatJournalEntry.Dropped:
+                    isOpen = false;
+                    _reply = null;
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        if (LastReply?.Orders.FirstOrDefault(static order => order.State == SeatOrderState.Running) is { } interrupted)
+        {
+            if (interrupted.Offer.HasTakenEffect(_map, seat: _seat, units: interrupted.Units))
+            {
+                Finish(interrupted, state: SeatOrderState.Done, reason: null);
+            }
+            else if (_reply is null)
+            {
+                Finish(interrupted, state: SeatOrderState.Cancelled, reason: SeatText.CancelledByLeaving);
+            }
+            else
+            {
+                SetState(interrupted, state: SeatOrderState.Accepted);
+            }
+        }
+
+        _nextOrder = _reply?.Orders.TakeWhile(static order => order.State != SeatOrderState.Accepted).Count() ?? 0;
+        checkpoint.Clock.Restore(_map);
+        if (isOpen && _reply is null)
+        {
+            // Nobody answered this request. It is asked again with a new id.
+            DecisionCount--;
+        }
+
+        if (isOpen && (_reply is null || _nextOrder < _reply.Orders.Count))
+        {
+            _savedClock = checkpoint.Clock;
+        }
+
+        Log($"the save goes on after decision {DecisionCount} with {(_reply?.Orders.Count ?? 0) - _nextOrder} orders left");
+    }
+
     // An order of the player is a token event of the seat that this play did not add and that no other event caused.
+    // A save changes nothing in the game, so the orders stay.
     private void TokenEventAdded(object? sender, TokenEventAddedEventArgs e)
     {
-        if (!_startsOrder && e.Queue == TokenEventQueue.Player && e.Player == _seat && _view is not null
+        if (!_startsOrder && e.Queue == TokenEventQueue.Player && e.Player == _seat && e.TokenEvent is not SaveGameTokenEvent
             && sender is TokenExecutor { Executing: false } executor && executor == _map.TokenManagerOrNull?.TokenExecutor)
         {
+            _savedClock = null;
             DropOrders(SeatText.CancelledByPlayer);
         }
     }
@@ -337,6 +522,7 @@ public sealed class SeatPlay : IDisposable
     // The running order goes to its end. The next decision starts with a new view.
     private void DropOrders(string reason)
     {
+        string? droppedRequest = _reply is null ? _view?.Id : _nextOrder < _reply.Orders.Count ? _reply.Request : null;
         if (_reply is { } reply)
         {
             foreach (SeatOrder order in reply.Orders.Where(static order => order.State == SeatOrderState.Accepted))
@@ -345,7 +531,12 @@ public sealed class SeatPlay : IDisposable
             }
         }
 
-        if (_view is not null)
+        if (droppedRequest is not null)
+        {
+            Record(new SeatJournalEntry.Dropped(droppedRequest, Reason: reason));
+        }
+
+        if (_view is not null || _reply is not null)
         {
             EndDecision();
             _hasNews = true;
@@ -358,6 +549,8 @@ public sealed class SeatPlay : IDisposable
         _reply = null;
         _nextOrder = 0;
         _isStepRequested = false;
+        _unusableReplyCount = 0;
+        _waitTimestamp = null;
         RefusedReply = null;
     }
 

@@ -3,7 +3,6 @@ using Aow.Game.Events;
 using Aow.Game.Seats;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Platform;
 using Aow.Rtl;
 using Microsoft.Extensions.Logging;
 
@@ -11,9 +10,10 @@ namespace Aow.Headless;
 
 /// <summary>
 /// A seat that another program plays in a headless run (deviations.md section 363). It answers the windows of the
-/// game from <see cref="SeatQuestions"/>. A window without a clear answer ends the run with its name in the error.
+/// game from <see cref="SeatQuestions"/>. A window without a clear answer ends the run with its name in the error. With
+/// a recorded journal in the place of the program the run needs nobody.
 /// </summary>
-internal sealed class SeatRun(StrategicMap map, SeatRequest request, ILogger logger) : IDisposable
+internal sealed class SeatRun(StrategicMap map, int seat, ISeatExchange exchange, ISeatStore store, TimeSpan? waitLimit, ILogger logger) : IDisposable
 {
     private static readonly TimeSpan s_replyPollDelay = TimeSpan.FromMilliseconds(20);
 
@@ -26,24 +26,26 @@ internal sealed class SeatRun(StrategicMap map, SeatRequest request, ILogger log
 
     public bool IsOver => _play?.Stage == SeatStage.Over;
 
+    public bool IsWaiting => _play?.Stage == SeatStage.Waiting;
+
     public object Record => new
     {
-        seat = request.Seat,
+        seat,
         decisions = _play?.DecisionCount,
         orders_done = _play?.DoneCount,
         stage = _play?.Stage.Name,
         answers = _answerCounts,
     };
 
-    public override string ToString() => $"seat {request.Seat} is {_play?.Stage.Name}: {_play?.StageText}";
+    public override string ToString() => $"seat {seat} is {_play?.Stage.Name}: {_play?.StageText}";
 
     /// <summary>Starts the play after the activation of the map.</summary>
     public void Start()
     {
-        string? refusal = SeatPlay.Refusal(map, seat: request.Seat);
-        foreach (PlayerId seat in map.Players.LocalHumanPlayers)
+        string? refusal = SeatPlay.Refusal(map, seat: seat);
+        foreach (PlayerId human in map.Players.LocalHumanPlayers)
         {
-            refusal ??= seat.Index == request.Seat ? null : string.Format(CultureInfo.InvariantCulture, format: SeatText.OtherHumanSeat, arg0: seat);
+            refusal ??= human.Index == seat ? null : string.Format(CultureInfo.InvariantCulture, format: SeatText.OtherHumanSeat, arg0: human);
         }
 
         if (refusal is not null)
@@ -51,7 +53,7 @@ internal sealed class SeatRun(StrategicMap map, SeatRequest request, ILogger log
             throw new ArgumentException(refusal);
         }
 
-        _play = new SeatPlay(map, seat: request.Seat, exchange: request.CreateExchange(), isPaused: false);
+        _play = new SeatPlay(map, seat: seat, exchange: exchange, store: store, isPaused: false, waitLimit: waitLimit);
     }
 
     /// <summary>Writes the status and reads a reply. It raises and handles exceptions, and it changes nothing in the game.</summary>
@@ -65,7 +67,7 @@ internal sealed class SeatRun(StrategicMap map, SeatRequest request, ILogger log
             return true;
         }
 
-        if (_play.Stage == SeatStage.Waiting)
+        if (IsWaiting)
         {
             Thread.Sleep(s_replyPollDelay);
         }

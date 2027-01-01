@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
@@ -11,8 +12,13 @@ namespace Aow.Game.Seats;
 
 /// <summary>
 /// One order that a view offers to its seat. It holds ids and places and no game object, so a reply that arrives
-/// late finds the game as it is then. <see cref="Refusal"/> asks the rules again when the order runs.
+/// late finds the game as it is then. <see cref="Refusal"/> asks the rules again when the order runs. The journal
+/// stores the offer, so each constructor parameter has a public property.
 /// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "kind")]
+[JsonDerivedType(typeof(SeatBuildOffer), typeDiscriminator: "build")]
+[JsonDerivedType(typeof(SeatStepOffer), typeDiscriminator: "step")]
+[JsonDerivedType(typeof(SeatEndOffer), typeDiscriminator: "end")]
 public abstract class SeatOffer(string handle)
 {
     public string Handle => handle;
@@ -20,10 +26,11 @@ public abstract class SeatOffer(string handle)
     /// <summary>The units that an order on this offer chooses from, in the order of the view.</summary>
     public virtual IReadOnlyList<SeatUnit> Units => [];
 
+    [JsonIgnore]
     public virtual bool EndsTurn => false;
 
     /// <summary>The city or the army that the order is about.</summary>
-    protected abstract string Subject { get; }
+    public abstract string Subject { get; }
 
     /// <summary>Whether this order makes no sense after <paramref name="earlier"/> failed.</summary>
     public virtual bool DependsOn(SeatOffer earlier) => earlier.Subject == Subject;
@@ -48,7 +55,17 @@ public readonly record struct SeatUnit(int Id, string Name);
 /// <summary>Starts to build one unit in an idle city.</summary>
 internal sealed class SeatBuildOffer(string handle, string subject, MapCoordinate city, string cityName, int slot, int unitIndex, string unitName) : SeatOffer(handle)
 {
-    protected override string Subject => subject;
+    public override string Subject => subject;
+
+    public MapCoordinate City => city;
+
+    public string CityName => cityName;
+
+    public int Slot => slot;
+
+    public int UnitIndex => unitIndex;
+
+    public string UnitName => unitName;
 
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.BuildDescription, unitName, cityName);
 
@@ -85,13 +102,17 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
 
     public override IReadOnlyList<SeatUnit> Units => units;
 
-    protected override string Subject => subject;
+    public override string Subject => subject;
+
+    public MapCoordinate Source => source;
+
+    public MapCoordinate Target => target;
 
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.StepDescription, string.Join(", ", values: units.Select(static unit => unit.Name)), target.X, target.Y);
 
     internal override string? Refusal(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units)
     {
-        if (FindUnits(map, seat: seat, location: source, units: units) is not { } selection)
+        if (FindUnits(map, seat: seat, units: units) is not (var sprite, var selection))
         {
             return SeatText.UnitsAreGone;
         }
@@ -108,7 +129,6 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
             return SeatText.TargetIsTaken;
         }
 
-        ArmyHexSprite sprite = FindArmy(map, location: source)!;
         if (action == MoveAction.Combine && !field.FindArmyHexSprite()!.Army.CanCombine(sprite.Army, units: selection))
         {
             return SeatText.TargetIsFull;
@@ -121,28 +141,26 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
     }
 
     internal override bool Start(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units)
-        => ArmyHexSprite.MoveArmyMapCoordinate(
-            FindArmy(map, location: source)!,
-            units: FindUnits(map, seat: seat, location: source, units: units)!.Value,
-            target.X,
-            target.Y,
-            mapLevel: target.MapLevel,
-            force: false);
+        => FindUnits(map, seat: seat, units: units) is (var sprite, var selection)
+            && ArmyHexSprite.MoveArmyMapCoordinate(sprite, units: selection, target.X, target.Y, mapLevel: target.MapLevel, force: false);
 
-    internal override bool HasTakenEffect(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units) => FindUnits(map, seat: seat, location: target, units: units) is not null;
+    internal override bool HasTakenEffect(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units)
+        => FindUnits(map, seat: seat, units: units) is (var sprite, _) && new MapCoordinate(sprite.HexX, Y: sprite.HexY, MapLevel: sprite.HexLevel) == target;
 
-    private static ArmyHexSprite? FindArmy(StrategicMap map, MapCoordinate location) => map.MapContainer.GetField(location.X, location.Y, location.MapLevel).FindArmyHexSprite();
-
-    // Null when one of the units is not in the army of the seat at the location.
-    private static TroopSelection? FindUnits(StrategicMap map, PlayerId seat, MapCoordinate location, IReadOnlyList<SeatUnit> units)
+    // Null when the units are not together in one army of the seat. A save in the middle of a step can put them on
+    // another field beside their army (deviations.md section 220), so the units say where the step starts.
+    private static (ArmyHexSprite Sprite, TroopSelection Units)? FindUnits(StrategicMap map, PlayerId seat, IReadOnlyList<SeatUnit> units)
     {
-        if (FindArmy(map, location: location)?.Army is not { } army || army.Player != seat)
+        foreach (Army army in map.Players[seat].Armies)
         {
-            return null;
+            TroopSelection selection = TroopSelection.Of(army.Units, selected: army.Units.Where(troop => units.Any(unit => unit.Id == troop.UnitId)));
+            if (selection.Count == units.Count && army.FindArmyHexSprite() is { } sprite)
+            {
+                return (sprite, selection);
+            }
         }
 
-        TroopSelection selection = TroopSelection.Of(army.Units, selected: army.Units.Where(troop => units.Any(unit => unit.Id == troop.UnitId)));
-        return selection.Count == units.Count ? selection : null;
+        return null;
     }
 }
 
@@ -151,9 +169,12 @@ internal sealed class SeatEndOffer(int day) : SeatOffer(EndHandle)
 {
     public const string EndHandle = "END";
 
+    [JsonIgnore]
     public override bool EndsTurn => true;
 
-    protected override string Subject => EndHandle;
+    public override string Subject => EndHandle;
+
+    public int Day => day;
 
     public override bool DependsOn(SeatOffer earlier) => true;
 

@@ -1,0 +1,348 @@
+using System.Diagnostics;
+using System.Text.Json;
+using Aow.Formats;
+using Aow.Game.Seats;
+using Aow.Game.World.Map;
+using Aow.Platform;
+
+namespace Aow.Game.Tests;
+
+/// <summary>The journal of a seat: saves and loads in the middle of a turn, a program that stops, and a replay without it.</summary>
+public sealed partial class SeatPlayTests
+{
+    private const string StepButton = "Seat01Btn";
+    private const string ResumeButton = "Seat00Btn";
+    private const string TakeOverButton = "Seat10Btn";
+    private const string EndReply = """{"offer":"END"}""";
+
+    [InstalledCreateFact]
+    public Task ASaveAroundEachOrderGoesOnToTheSameNextDay() => RunAlone(static (form, rival) =>
+    {
+        // The turn without a break.
+        _ = rival.WaitForRequest(form);
+        rival.Send(form, reply: RecordedReply);
+        (string View, int Seed, byte[] Save) expected = Finish("whole");
+        Assert.Contains("Day 2 objective None gold 238", expected.View);
+
+        // Before the reply, after it, and after each order. The last one is the next day.
+        for (int doneCount = -1; doneCount <= 3; doneCount++)
+        {
+            Load(form, save: rival.SavePath(TestData.PlayedSaveName));
+            string request = rival.WaitForRequest(form);
+            if (doneCount >= 0)
+            {
+                rival.Send(form, reply: RecordedReply.Replace("1-1-27c749dc", newValue: request, comparisonType: StringComparison.Ordinal));
+            }
+
+            for (int i = 0; i < doneCount; i++)
+            {
+                Press(form, button: StepButton);
+                int count = i + 1;
+                RunUntilQuiet(form, () => rival.States.Count(static state => state == SeatOrderState.Done) == count && rival.Status.State is "paused" or "waiting");
+            }
+
+            SeatStatus before = rival.Status;
+            string save = SaveAs(form, rival: rival, name: $"break{doneCount + 1}.oasg");
+            SeatStatus after = rival.Status;
+            Assert.Equal((before.State, before.Request, before.Day), actual: (after.State, after.Request, after.Day));
+            Assert.Equal(before.LastOrders.Select(static order => order.State), after.LastOrders.Select(static order => order.State));
+
+            Load(form, save: save);
+            string? oldRequest = before.Request;
+            SeatOrderState[] states = [.. Enumerable.Range(0, count: 3).Select(index => index < doneCount ? SeatOrderState.Done : SeatOrderState.Accepted)];
+            Assert.Equal(doneCount < 0 ? [] : states, rival.States);
+            if (doneCount is -1 or 3)
+            {
+                // The open request is asked again, and a late reply for the time before the load stays out.
+                string open = rival.WaitForRequest(form);
+                Assert.NotEqual(oldRequest, actual: open);
+                Assert.Equal(oldRequest!.Split('-')[1..], open.Split('-')[1..]);
+                rival.Send(form, reply: Reply(oldRequest, orders: EndReply));
+                Assert.Equal((open, "waiting"), actual: (rival.Status.Request, rival.Status.State));
+                if (doneCount == -1)
+                {
+                    rival.Send(form, reply: RecordedReply.Replace("1-1-27c749dc", newValue: open, comparisonType: StringComparison.Ordinal));
+                }
+            }
+            else
+            {
+                // The player still decides when the orders go on, and a second reply changes nothing.
+                RunUntilQuiet(form, () => rival.Status.State == "paused");
+                rival.Send(form, reply: Reply(request, orders: EndReply));
+                Assert.Contains("already has a reply", rival.Status.RefusedReply);
+                Assert.Equal(states, rival.States);
+            }
+
+            (string View, int Seed, byte[] Save) actual = Finish($"end{doneCount + 1}");
+            Assert.Equal(expected.View, actual: actual.View);
+            Assert.Equal(expected.Seed, actual: actual.Seed);
+            Assert.Equal(expected.Save, actual: actual.Save);
+
+            // Each order started once and was done once over the two plays.
+            IReadOnlyList<SeatJournalEntry> journal = form.SeatWatch!.Play!.Journal;
+            foreach (string handle in new[] { "S0.1", "A0.6", "END" })
+            {
+                Assert.Equal([SeatOrderState.Running, SeatOrderState.Done], [.. journal.OfType<SeatJournalEntry.Receipt>().Where(receipt => receipt.Offer == handle).Select(static receipt => receipt.State)]);
+            }
+        }
+
+        (string View, int Seed, byte[] Save) Finish(string name)
+        {
+            Press(form, button: ResumeButton);
+            RunUntilQuiet(form, () => rival.Status is { Day: 2, Request: not null });
+            StrategicMap map = form.UI.Engine.StrategicMap;
+            string save = rival.SavePath($"{name}.oasg");
+            int seed = map.DefendersSeed;
+            map.Engine.SaveHsm(save, progress: null, profile: GameProfile.WorldMap);
+            return (string.Join('\n', values: rival.Status.View), seed, File.ReadAllBytes(save));
+        }
+    });
+
+    [InstalledCreateFact]
+    public Task ASaveWhileAnOrderRunsKeepsItOnce() => RunAlone(static (form, rival) =>
+    {
+        // The save of a player who leaves comes at any moment: in the frame that gives the order, and in each frame until it is done.
+        foreach ((string order, string handle) in new[] { ("""{"offer":"S0.1"}""", "S0.1"), ("""{"offer":"A0.6","units":[1]}""", "A0.6") })
+        {
+            string? expected = null;
+            int interruptedCount = 0;
+            for (int frameCount = 0; expected is null || interruptedCount == frameCount; frameCount++)
+            {
+                Load(form, save: rival.SavePath(TestData.PlayedSaveName));
+                string request = rival.WaitForRequest(form);
+                rival.Send(form, reply: Reply(request, orders: order));
+                SeatPlay play = form.SeatWatch!.Play!;
+                play.Step();
+                _ = play.Advance();
+                Assert.Equal(SeatOrderState.Running, play.LastReply!.Orders[0].State);
+                Run(form, count: frameCount);
+                if (play.LastReply.Orders[0].State != SeatOrderState.Running)
+                {
+                    break;
+                }
+
+                interruptedCount++;
+                string save = rival.SavePath($"{handle}-{frameCount}.oasg");
+                form.UI.Engine.SaveHsm(save, progress: null, profile: GameProfile.WorldMap);
+                string whole = Finish(play);
+                expected ??= whole;
+                Assert.Equal(expected, actual: whole);
+                Load(form, save: save);
+                SeatPlay loaded = form.SeatWatch.Play!;
+                loaded.Step();
+                string resumed = Finish(loaded);
+                Assert.True(expected == resumed, userMessage: $"{handle} after {frameCount} frames:\n{expected}\n{resumed}");
+            }
+
+            Assert.True(interruptedCount > 1, userMessage: $"{handle}: {interruptedCount}");
+        }
+
+        string Finish(SeatPlay play)
+        {
+            RunUntilQuiet(form, () => play.Stage == SeatStage.Waiting && play.LastReply!.Orders[0].State != SeatOrderState.Running);
+            Assert.Equal(SeatOrderState.Done, play.LastReply!.Orders[0].State);
+
+            // A load puts units that left their army on a field beside it, and they see more from there (deviations.md section 220).
+            return string.Join('\n', values: play.Journal.OfType<SeatJournalEntry.Requested>().Last().View.Where(static line => !line.StartsWith("Map ", comparisonType: StringComparison.Ordinal)));
+        }
+    });
+
+    [InstalledCreateFact]
+    public Task ASaveWithoutItsCompanionAndANewGameStartAFreshPlay() => RunAlone(static (form, rival) =>
+    {
+        string request = rival.WaitForRequest(form);
+        rival.Send(form, reply: RecordedReply);
+        string save = SaveAs(form, rival: rival, name: "kept.oasg");
+        string bare = rival.SavePath("bare.oasg");
+        File.Copy(save, destFileName: bare);
+        Load(form, save: bare);
+        Assert.False(form.SeatWatch!.Play!.Journal.OfType<SeatJournalEntry.Replied>().Any());
+        Assert.Equal(request.Split('-')[1..], rival.WaitForRequest(form).Split('-')[1..]);
+
+        // Another game took the name of the save, and the companion stayed.
+        File.Copy(rival.SavePath(TestData.PlayedSaveName), destFileName: save, overwrite: true);
+        Load(form, save: save);
+        Assert.Empty(rival.States);
+        _ = rival.WaitForRequest(form);
+
+        // A new game in the same session, and then the save with its plan again.
+        rival.Send(form, reply: Reply(rival.Status.Request!, orders: """{"offer":"S0.1"},{"offer":"END"}"""));
+        string planned = SaveAs(form, rival: rival, name: "planned.oasg");
+        Load(form, save: Path.Combine(InstalledSave.Root, "Scenario", "Custom", "After the Fall.HSM"));
+        Assert.Equal(1, form.UI.Engine.StrategicMap.Day);
+        Assert.Empty(rival.States);
+        SeatJournalEntry.Started started = Assert.IsType<SeatJournalEntry.Started>(form.SeatWatch.Play!.Journal[0]);
+        Assert.False(started.IsLoaded);
+        Load(form, save: planned);
+        Assert.Equal([SeatOrderState.Accepted, SeatOrderState.Accepted], rival.States);
+
+        // A player who took over finds the seat in the same hands.
+        Press(form, button: TakeOverButton);
+        string taken = SaveAs(form, rival: rival, name: "taken.oasg");
+        Load(form, save: taken);
+        Assert.Equal("taken over", rival.Status.State);
+        Assert.Equal([SeatOrderState.Cancelled, SeatOrderState.Cancelled], rival.States);
+        Assert.Equal(1, form.UI.Engine.StrategicMap.Day);
+    });
+
+    [InstalledCreateFact]
+    public Task AProgramThatStopsLeavesAGameThatGoesOn() => RunAlone(static (form, rival) =>
+    {
+        // A player who watches step by step is never cut off.
+        string request = rival.WaitForRequest(form);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        WaitLonger(form);
+        Assert.Equal(("waiting", request), actual: (rival.Status.State, rival.Status.Request));
+
+        // No reply at all: the turn ends, and the reply that comes then is late.
+        Press(form, button: ResumeButton);
+        RunUntilQuiet(form, () => map.Day == 2);
+        form.SeatWatch!.Play!.Pause();
+        Assert.Equal(request, actual: rival.Status.LastRequest);
+        Assert.Equal("No orders came in 0.3 seconds. The game ends the turn of this seat.", rival.Status.LastWhy);
+        Assert.Contains(rival.Status.LastWhy, collection: form.SeatWatch.Panel.Lines);
+        rival.Send(form, reply: RecordedReply);
+        Assert.Equal($"The reply for request {request} came too late. The game already went on without it.", rival.Status.RefusedReply);
+        SeatJournalEntry.Replied entry = Assert.Single(form.SeatWatch.Play.Journal.OfType<SeatJournalEntry.Replied>());
+        Assert.True(entry.IsDefault);
+        Assert.Contains(form.SeatWatch.Play.Journal, filter: static item => item is SeatJournalEntry.Refused { Reason: var reason } && reason.Contains("too late", comparisonType: StringComparison.Ordinal));
+
+        // The program stops after its reply: every accepted order runs, and the next day ends by itself. The same holds
+        // when the game is saved and loaded after any of the orders.
+        for (int doneCount = 0; doneCount < 3; doneCount++)
+        {
+            Load(form, save: rival.SavePath(TestData.PlayedSaveName));
+            string open = rival.WaitForRequest(form);
+            rival.Send(form, reply: RecordedReply.Replace("1-1-27c749dc", newValue: open, comparisonType: StringComparison.Ordinal));
+            for (int i = 0; i < doneCount; i++)
+            {
+                Press(form, button: StepButton);
+                int count = i + 1;
+                RunUntilQuiet(form, () => rival.States.Count(static state => state == SeatOrderState.Done) == count && rival.Status.State == "paused");
+            }
+
+            Load(form, save: SaveAs(form, rival: rival, name: $"stop{doneCount}.oasg"));
+            StrategicMap loaded = form.UI.Engine.StrategicMap;
+            Press(form, button: ResumeButton);
+            RunUntilQuiet(form, () => loaded.Day == 3);
+            IReadOnlyList<SeatJournalEntry> journal = form.SeatWatch.Play!.Journal;
+            Assert.Equal([false, true], [.. journal.OfType<SeatJournalEntry.Replied>().Select(static reply => reply.IsDefault)]);
+            Assert.Equal(["S0.1", "A0.6", "END", "END"], [.. journal.OfType<SeatJournalEntry.Receipt>().Where(static receipt => receipt.State == SeatOrderState.Done).Select(static receipt => receipt.Offer)]);
+        }
+    }, waitLimit: TimeSpan.FromSeconds(0.3));
+
+    [InstalledCreateFact]
+    public Task TwoRepliesThatDoNotFitEndTheTurn() => RunAlone(static (form, rival) =>
+    {
+        string request = rival.WaitForRequest(form);
+        StrategicMap map = form.UI.Engine.StrategicMap;
+        Press(form, button: ResumeButton);
+
+        // A reply for another request is no try for this one.
+        rival.Send(form, reply: Reply("7-00000000", orders: EndReply));
+        rival.Send(form, reply: Reply(request, orders: """{"offer":"S9.9"}"""));
+        Assert.Equal(request, actual: rival.Status.Request);
+        rival.Send(form, reply: """{"request": """);
+        Assert.Equal(request, actual: rival.Status.LastRequest);
+        Assert.Equal("2 replies did not fit. The game ends the turn of this seat.", rival.Status.LastWhy);
+        RunUntilQuiet(form, () => map.Day == 2 && rival.Status.Request is not null);
+
+        // The next request has its two tries again.
+        rival.Send(form, reply: "no reply");
+        Assert.Equal("waiting", rival.Status.State);
+    });
+
+    [InstalledCreateFact]
+    public async Task ARecordedRunGoesTheSameWayWithoutTheProgram()
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("openaow-seat-");
+        try
+        {
+            string first = Path.Combine(folder.FullName, "first"), replay = Path.Combine(folder.FullName, "replay"), changed = Path.Combine(folder.FullName, "changed");
+            _ = Directory.CreateDirectory(first);
+            _ = await RunHeadless(first);
+            string journal = Path.Combine(first, "run", "seat-journal.jsonl");
+            string log = await Replay(replay, source: journal, isComplete: true);
+            Assert.DoesNotContain("refused", log);
+            foreach (string name in new[] { "day-01.asg", "day-02.asg", "day-03.asg", "day-03.asg.seat.json", "events.jsonl", "trace.jsonl", "segments.jsonl", "seat-journal.jsonl" })
+            {
+                Assert.True(File.ReadAllBytes(Path.Combine(first, "run", name)).AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(replay, "run", name))), userMessage: name);
+            }
+
+            // A record that ends too early stops the run with the request that has no decision.
+            string part = Path.Combine(folder.FullName, "part.jsonl");
+            await File.WriteAllLinesAsync(part, contents: File.ReadLines(journal).Where(static line => !line.Contains("\"day\":2", comparisonType: StringComparison.Ordinal)));
+            Assert.Contains("The recorded decisions have no reply for request 1-2-", await Replay(changed, source: part, isComplete: false));
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+
+        static async Task<string> Replay(string folder, string source, bool isComplete)
+        {
+            _ = Directory.CreateDirectory(folder);
+            using Process process = StartHeadless(folder, seatArguments: ["--model-replay", source]);
+            Task<string> stderr = process.StandardError.ReadToEndAsync();
+            string log = await process.StandardOutput.ReadToEndAsync() + await stderr;
+            await process.WaitForExitAsync();
+            Assert.True(process.ExitCode == 0 == isComplete, userMessage: log);
+            Assert.False(Directory.Exists(Path.Combine(folder, "seat")));
+            return log;
+        }
+    }
+
+    [Fact]
+    public void AJournalEntryReadsBackAsItWasWritten()
+    {
+        SeatUnit scout = new(94, Name: "Elven Scout");
+        SeatJournalEntry[] entries =
+        [
+            new SeatJournalEntry.Started(Play: 2, Seat: 1, Day: 3, IsLoaded: true),
+            new SeatJournalEntry.Requested("2-7-00c0ffee", Decision: 7, Day: 3, View: ["Day 3", "END"]),
+            new SeatJournalEntry.Refused("2-7-00c0ffee", Reason: "No."),
+            new SeatJournalEntry.Replied("2-7-00c0ffee", IsDefault: false, Why: "Go \u2192 north.", Orders:
+            [
+                new SeatJournalEntry.PlannedOrder { Offer = new SeatBuildOffer("S0.1", subject: "S0", city: new MapCoordinate(1, Y: 2, MapLevel: 0), cityName: "Toadwood", slot: 1, unitIndex: 5, unitName: "Elf Swordsman") },
+                new SeatJournalEntry.PlannedOrder { Offer = new SeatStepOffer("A0.6", subject: "A0", source: new MapCoordinate(3, Y: 4, MapLevel: 1), target: new MapCoordinate(3, Y: 3, MapLevel: 1), units: [new SeatUnit(7, Name: "Lundar"), scout]), Units = [scout] },
+                new SeatJournalEntry.PlannedOrder { Offer = new SeatEndOffer(3) },
+            ]),
+            new SeatJournalEntry.Receipt("2-7-00c0ffee", Offer: "S0.1", State: SeatOrderState.Refused, Reason: "Not enough gold."),
+            new SeatJournalEntry.Dropped("2-7-00c0ffee", Reason: SeatText.CancelledByPlayer),
+        ];
+        string[] lines = [.. entries.Select(static entry => JsonSerializer.Serialize(entry, options: SeatJson.LineOptions))];
+        SeatJournalEntry[] read = [.. lines.Select(static line => JsonSerializer.Deserialize<SeatJournalEntry>(line, options: SeatJson.LineOptions)!)];
+        Assert.Equal(lines, read.Select(static entry => JsonSerializer.Serialize(entry, options: SeatJson.LineOptions)));
+        SeatJournalEntry.Replied reply = Assert.IsType<SeatJournalEntry.Replied>(read[3]);
+        Assert.Equal("Build Elf Swordsman in Toadwood", reply.Orders[0].Offer.Describe([]));
+        Assert.Equal("Move Elven Scout to 3,3", reply.Orders[1].Offer.Describe(reply.Orders[1].Units));
+        Assert.Equal(94, reply.Orders[1].Units[0].Id);
+        Assert.True(reply.Orders[2].Offer.EndsTurn);
+    }
+
+    // The player saves through the game, which writes the file in one of the next frames.
+    private static string SaveAs(MainForm form, Rival rival, string name)
+    {
+        string save = rival.SavePath(name);
+        Assert.True(form.UI.Engine.StrategicMap.SaveGame(save));
+        RunUntil(form, () => File.Exists(FileSeatStore.CompanionOf(save)));
+        Run(form, count: 2);
+        return save;
+    }
+
+    // The notice of a new turn belongs to the player, and it holds the game.
+    private static void RunUntilQuiet(MainForm form, Func<bool> isReached) => RunUntil(form, () =>
+    {
+        form.UI.NewTurnDialog.Window.Visible = false;
+        return isReached();
+    });
+
+    private static void WaitLonger(MainForm form)
+    {
+        long started = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(0.6))
+        {
+            Run(form, count: 1);
+        }
+    }
+}

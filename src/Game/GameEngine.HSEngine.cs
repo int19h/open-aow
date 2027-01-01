@@ -317,6 +317,8 @@ public partial class GameEngine : OwningNode
             {
                 Status &= ~HexSpriteEngineStatuses.SavingHsm;
             }
+
+            Hooks.RaiseGameSaved(fileName);
         }
     }
 

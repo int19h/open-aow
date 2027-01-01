@@ -18,7 +18,10 @@ public sealed class FileSeatExchange(string directory) : ISeatExchange
     private bool _hasUnreadReply;
     private int _playCount;
 
-    public int StartPlay() => ++_playCount;
+    /// <summary>The program behind the files tells nobody that it stopped. The limit of the play covers that.</summary>
+    public string? SilenceReason => null;
+
+    public int StartPlay(int previousNumber) => _playCount = Math.Max(_playCount, previousNumber) + 1;
 
     public void Publish(SeatStatus status) => _unsent = status.ToJson();
 
