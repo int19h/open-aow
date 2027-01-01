@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- aowmod, the tool for translators and mod authors (texts.md section 11). It opens no window and plays no sound. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Aow.ModTool</RootNamespace>
+    <AssemblyName>aowmod</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Aow.Game.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rtl/Aow.Rtl.csproj" />
+    <ProjectReference Include="../Formats/Aow.Formats.csproj" />
+    <ProjectReference Include="../Game/Aow.Game.csproj" />
+    <ProjectReference Include="../Platform/Aow.Platform.csproj" />
+  </ItemGroup>
+</Project>

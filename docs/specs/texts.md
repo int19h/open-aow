@@ -54,6 +54,7 @@ msgstr "Sluiten"
 | `#` and `#.` | notes. The game does not read them |
 | `#:` | the places of the text, with blanks between them (section 3). An entry has any number of these lines |
 | `#,` | flags. An entry with the flag `fuzzy` is not finished, and the game does not use it |
+| `#\|` | the earlier English text of an entry whose text changed. The game does not read it |
 | `#~` | an old entry. The game does not read it |
 | `msgctxt` | a free label for people and translation programs. The game never chooses by it (section 3) |
 | `msgid` | the English text, letter by letter |
@@ -61,8 +62,8 @@ msgstr "Sluiten"
 
 - A long text goes on in more lines, each in quotes. `\n` is a line break, `\"` a quote, `\\` a backslash and `\t` a
   tab. The dictionaries of the original write `<eol>` for a line break, and the files write `\n`.
-- The first entry has an empty `msgid` and holds the header. A file without a header works. The game reads two lines of
-  it. `Content-Type` is `text/plain; charset=UTF-8`, in any letter case and with or without quotes around the character
+- The first entry has an empty `msgid` and holds the header. A file without a header works. The game reads three lines of
+  it. `X-OpenAoW-Form` marks a file that is passed on (section 11). `Content-Type` is `text/plain; charset=UTF-8`, in any letter case and with or without quotes around the character
   set, and a file with another value is not used. `Language` names the language of the folder (section 7).
 - `%s`, `%d` and `%0:s` stand for a name or a number that the game puts in. A translation has the same ones. A number
   before the colon names the position, so `%1:s` before `%0:s` turns the order around. A wrong placeholder does not
@@ -203,8 +204,50 @@ language of the running game. So a save opens in every language.
 | the one lookup of a text of the port, with the values of a message | `src/Rtl/Host/Localize/PortMessage.cs` |
 | the permanent name of a rules text | `ICatalogText` in `src/Engine/Storage` |
 | the texts of the port in the five languages | `src/Game/Text` |
+| the code of an English text | `src/Rtl/Host/Localize/TextCode.cs` |
+| the writer of PO files | `src/Formats/Texts/PoDocument.cs` |
+| the tool `aowmod` | `src/ModTool` |
 
 Tests: `LanguageFolderTests` needs no installed game and reads the invented language in `testdata/language/zz`.
 `LanguageRunTests` makes a language from the dictionaries of the installed game, with each text in brackets, and checks
 every control of every form, every message, the rules and the first day of a map. It also checks the picker and its
 layout at every size of the image.
+
+`LanguageToolTests` checks the tool with invented texts.
+
+## 11. The tool for language files
+
+`aowmod` writes the files, carries the translations into a new version, and makes the form that is passed on. It is a
+program for a desktop computer. It reads its input folders and never changes them. Each command writes one new or empty
+folder.
+
+| command | work |
+|---|---|
+| `aowmod text export --game <folder> --out <folder> [--language <tag>]` | writes a language folder with every text of the installed game and no translation |
+| `aowmod text merge --old <folder> --new <folder> --out <folder>` | carries the translations of the old folder into a new export |
+| `aowmod text publish --in <folder> --out <folder>` | writes the form that is passed on |
+| `aowmod text open --in <folder> --game <folder> --out <folder>` | makes a working folder from a published one, with the texts of the own game |
+
+**Export.** The tool starts the game without a window and without sound, and it notes each text that the game looks up. It
+reads the campaigns and the maps too. So the places are those of the game. The official translations stand in the notes
+`#.`. A text that the original translates in different ways has one entry for each way. The seven files have a fixed
+order, and a second export of the same game is the same byte for byte.
+
+**Merge.** The order of the entries, the places and the notes `#.` come from the export. The translations, the notes `#`,
+the labels and the header come from the old folder.
+
+- A text takes the entry that the game takes for its place (section 4).
+- A translation that the old folder has for another place only is marked `fuzzy`.
+- A changed English text is found by its place. It keeps the old translation with the mark `fuzzy`, and `#|` has the
+  earlier text. The translator checks the entry and removes the mark.
+- A translation whose text is gone stays as an old entry `#~` at the end of the file. When the text comes back, so does
+  the translation.
+- A merge of the result with the same export changes nothing.
+
+**The two forms.** A working folder has the English texts of the original game, so it stays with the translator. The
+published folder has a code in place of each English text, and the game reads both. The code is `#` and the first 16
+hexadecimal digits of the SHA-256 hash of the text in UTF-8 and Unicode form C, with a line feed for each line break. The
+header has the line `X-OpenAoW-Form: public`. The notes `#.` are left out, because they have the official translations.
+The places, the translations, the marks `fuzzy`, the labels and the notes `#` stay. The tool warns about a note, a label
+or a translation that has an English sentence of the game in it, and it names the place. `open` makes the working folder
+again. An English text that the own game does not have stays a code.

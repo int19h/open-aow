@@ -15,6 +15,12 @@ public static class LocalizationRuntime
     private static Running? s_running;
     private static ITextSource? s_source;
 
+    /// <summary>
+    /// Receives each text and its place before the lookup, in English and with a line feed for each line break. The tool
+    /// for language files collects the texts of a game with it, so its places are those of the game.
+    /// </summary>
+    internal static Action<string, TextPlace>? Recorder { get; set; }
+
     // The texts of another source replace the ones that are read.
     internal static void Install(ITextSource source)
     {
