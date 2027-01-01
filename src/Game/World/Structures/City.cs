@@ -21,6 +21,7 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiFormat;
 using static Aow.Rtl.DelphiRounding;
 using static Aow.Rtl.DelphiStrings;
@@ -1211,22 +1212,22 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
 
         if (Enchantments.Contains(CityEnchantmentIds.FountainOfLife))
         {
-            _ = list.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.FountainOfLifeText)} {AbilityRules.TranslateResourceString(Engine, text: GameTables.EnchantmentText)}");
+            _ = list.Add(PortMessage.Format(PortText.CityEnchantment, arguments: [AbilityRules.TranslateResourceString(Engine, text: GameText.FountainOfLifeText)]));
         }
 
         if (Enchantments.Contains(CityEnchantmentIds.GoldRush))
         {
-            _ = list.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.GoldRushText)} {AbilityRules.TranslateResourceString(Engine, text: GameTables.EnchantmentText)}");
+            _ = list.Add(PortMessage.Format(PortText.CityEnchantment, arguments: [AbilityRules.TranslateResourceString(Engine, text: GameText.GoldRushText)]));
         }
 
         if (Enchantments.Contains(CityEnchantmentIds.AntiMagicShell))
         {
-            _ = list.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.AntiMagicShellText)} {AbilityRules.TranslateResourceString(Engine, text: GameTables.EnchantmentText)}");
+            _ = list.Add(PortMessage.Format(PortText.CityEnchantment, arguments: [AbilityRules.TranslateResourceString(Engine, text: GameText.AntiMagicShellText)]));
         }
 
         if (Enchantments.Contains(CityEnchantmentIds.Warmonger))
         {
-            _ = list.Add($"{AbilityRules.TranslateResourceString(Engine, text: GameText.WarmongerText)} {AbilityRules.TranslateResourceString(Engine, text: GameTables.EnchantmentText)}");
+            _ = list.Add(PortMessage.Format(PortText.CityEnchantment, arguments: [AbilityRules.TranslateResourceString(Engine, text: GameText.WarmongerText)]));
         }
     }
 
@@ -1801,7 +1802,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         _ = values.Add(income.ToString(CultureInfo.InvariantCulture));
         income += GetCropCount() * 2;
         int cropCount = GetCropCount();
-        _ = names.Add(Format(AbilityRules.TranslateResourceString(Engine, text: s_cropFieldsFormat), args: [cropCount.ToString(CultureInfo.InvariantCulture)]));
+        _ = names.Add(Format(AbilityRules.TranslatePlural(Engine, text: s_cropFieldsFormat, count: cropCount), args: [cropCount.ToString(CultureInfo.InvariantCulture)]));
         _ = values.Add((GetCropCount() * 2).ToString(CultureInfo.InvariantCulture));
         if (ProducesMerchandise)
         {
@@ -2201,7 +2202,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
                 }
                 else
                 {
-                    string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_cityTributeJoinFormat), args: [request.Gold.ToString(CultureInfo.InvariantCulture)]);
+                    string message = Format(AbilityRules.TranslatePlural(Engine, text: s_cityTributeJoinFormat, count: request.Gold), args: [request.Gold.ToString(CultureInfo.InvariantCulture)]);
                     request.JoinMessage.Text = message;
                 }
 
@@ -2408,7 +2409,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     private static readonly string s_cityBattleWonFormat = "%s captured";
     private static readonly string s_cityFreeJoinText = "The city council eagerly vows its loyalty and awaits your orders.";
     private static readonly string s_cityJoinHeaderFormat = "A herald from %s:";
-    private static readonly string s_cityTributeJoinFormat = "The city council offers its allegiance for %s pieces of gold.";
+    private static readonly PluralText s_cityTributeJoinFormat = new("The city council offers its allegiance for %s pieces of gold.");
 
     internal static string MaxFortifyLevelReachedText { get; } = "Max. fortify level reached.";
 
@@ -2422,7 +2423,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     private static readonly string s_terrainPenaltyFormat = "Terrain Penalty: %s";
     private static readonly string s_upgradeLevelFormat = "Upgrade Level: %s";
     private static readonly string s_weakText = "Weak";
-    private static readonly string s_cropFieldsFormat = "%s Crop Fields";
+    private static readonly PluralText s_cropFieldsFormat = new("%s Crop Fields");
     private static readonly string s_overthrownFormat = "%s overthrown";
 
     internal static ImmutableArray<RaceTerrainInfo> RaceTerrain { get; } =

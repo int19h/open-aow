@@ -1,6 +1,7 @@
 // Translated from AoWE.pas.
 using System.Globalization;
 using Aow.Engine.Nodes;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Magic.Abilities;
 
@@ -14,7 +15,7 @@ public class TransportAbility : MultiLevelAbility
     }
 
     // AoWAb.PAS:947
-    public override string GetLevelName(int level) => AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_transportUnitsFormat), arguments: [level.ToString(CultureInfo.InvariantCulture)]);
+    public override string GetLevelName(int level) => AbilityRules.Format(AbilityRules.TranslatePlural(Engine, text: s_transportUnitsFormat, count: level), arguments: [level.ToString(CultureInfo.InvariantCulture)]);
 
-    private static readonly string s_transportUnitsFormat = "Transport (%s units)";
+    private static readonly PluralText s_transportUnitsFormat = new("Transport (%s units)");
 }

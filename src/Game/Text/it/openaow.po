@@ -3,6 +3,7 @@ msgid ""
 msgstr ""
 "Language: it\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. not checked by a native speaker
 #: AoW/TPopupWindows/EndMenu
@@ -80,14 +81,11 @@ msgid "The game hit an error while drawing and left that part out."
 msgstr "Si è verificato un errore durante la visualizzazione. Quella parte dell'immagine manca."
 
 #. not checked by a native speaker
-#: OpenAoW/PortText.DroppedObject
-msgid "The game loaded with 1 object that could not be read:"
-msgstr "La partita è stata caricata. Impossibile leggere 1 oggetto:"
-
-#. not checked by a native speaker
 #: OpenAoW/PortText.DroppedObjects
-msgid "The game loaded with %0:d objects that could not be read:"
-msgstr "La partita è stata caricata. Impossibile leggere %0:d oggetti:"
+msgid "The game loaded with 1 object that could not be read:"
+msgid_plural "The game loaded with %0:d objects that could not be read:"
+msgstr[0] "La partita è stata caricata. Impossibile leggere %0:d oggetto:"
+msgstr[1] "La partita è stata caricata. Impossibile leggere %0:d oggetti:"
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.DroppedObjectLine
@@ -728,3 +726,164 @@ msgstr "Il file non esiste."
 #: OpenAoW/PlayerFilesText.NotReadOrWritten
 msgid "A file cannot be read or written."
 msgstr "Un file non può essere letto o scritto."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceBeginsRound
+msgid "%0:s begin their round."
+msgstr "%0:s iniziano il loro round."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceFinishedTurn
+msgid "%0:s finished their turn"
+msgstr "%0:s hanno finito il turno"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.FireDamage
+msgid "Fire Damage"
+msgstr "Danni di fuoco"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ColdDamage
+msgid "Cold Damage"
+msgstr "Danni di freddo"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LightningDamage
+msgid "Lightning Damage"
+msgstr "Danni di fulmine"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MagicDamage
+msgid "Magic Damage"
+msgstr "Danni magici"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.PoisonDamage
+msgid "Poison Damage"
+msgstr "Danni di veleno"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.DeathDamage
+msgid "Death Damage"
+msgstr "Danni di morte"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.HolyDamage
+msgid "Holy Damage"
+msgstr "Danni sacri"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.PhysicalDamage
+msgid "Physical Damage"
+msgstr "Danni fisici"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.WallDamage
+msgid "Wall Damage"
+msgstr "Danni alle mura"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndCreature
+msgid "%0:s Creature"
+msgstr "Creatura (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndMachine
+msgid "%0:s Machine"
+msgstr "Macchina (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndUnit
+msgid "%0:s Unit"
+msgstr "Unità (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndLeader
+msgid "%0:s Leader"
+msgstr "Capo (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndHero
+msgid "%0:s Hero"
+msgstr "Eroe (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CityEnchantment
+msgid "%0:s Enchantment"
+msgstr "Incantamento: %0:s"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.UnitsJoinedForces
+msgid "A unit joined the forces of %1:s"
+msgid_plural "%0:d units joined the forces of %1:s"
+msgstr[0] "%0:d unità si è unita alle forze di %1:s"
+msgstr[1] "%0:d unità si sono unite alle forze di %1:s"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LiberatedUnitsJoinedForces
+msgid "After liberation 1 unit joined the forces of %1:s"
+msgid_plural "After liberation %0:d units joined the forces of %1:s"
+msgstr[0] "Dopo la liberazione, %0:d unità si è unita alle forze di %1:s"
+msgstr[1] "Dopo la liberazione, %0:d unità si sono unite alle forze di %1:s"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s spell(s) dispelled"
+msgid_plural "%s spell(s) dispelled"
+msgstr[0] "%s incantesimo dissolto"
+msgstr[1] "%s incantesimi dissolti"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s in %d day(s)"
+msgid_plural "%s in %d day(s)"
+msgstr[0] "%s tra %d giorno"
+msgstr[1] "%s tra %d giorni"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "(%s/%s days)"
+msgid_plural "(%s/%s days)"
+msgstr[0] "(%s/%s giorno)"
+msgstr[1] "(%s/%s giorni)"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "(%s/%s turns)"
+msgid_plural "(%s/%s turns)"
+msgstr[0] "(%s/%s turno)"
+msgstr[1] "(%s/%s turni)"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s Crop Fields"
+msgid_plural "%s Crop Fields"
+msgstr[0] "%s campo coltivato"
+msgstr[1] "%s campi coltivati"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s minutes"
+msgid_plural "%s minutes"
+msgstr[0] "%s minuto"
+msgstr[1] "%s minuti"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s leader"
+msgstr "Capo %s"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "Build %s"
+msgstr "Costruire %s"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "Recipient: %s"
+msgstr "Destinatario: %s"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "Turn mode: %s"
+msgstr "Modalità turno: %s"

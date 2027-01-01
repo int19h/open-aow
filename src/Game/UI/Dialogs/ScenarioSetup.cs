@@ -13,6 +13,7 @@ using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Graphics;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
 using static Aow.Rtl.IntegerObjects;
@@ -516,7 +517,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         }
         else
         {
-            string minutesText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_minutesFormat), arguments: [TurnTimeSlider.Position.ToString(CultureInfo.InvariantCulture)]);
+            string minutesText = AbilityRules.Format(UI.Engine.TranslatePlural(s_minutesFormat, count: TurnTimeSlider.Position), arguments: [TurnTimeSlider.Position.ToString(CultureInfo.InvariantCulture)]);
             TurnTimeValueLabel.Text = minutesText;
         }
     }
@@ -534,7 +535,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
         }
         else
         {
-            string turnsText = AbilityRules.Format(LowerCase(UI.Engine.TranslateResourceString(GameText.TurnsFormat)), arguments: [(TurnsSlider.Position * TurnsPerLimitStep).ToString(CultureInfo.InvariantCulture)]);
+            string turnsText = DurationText.FormatTurnsString(UI.Engine, turns: TurnsSlider.Position * TurnsPerLimitStep);
             TurnsValueLabel.Text = turnsText;
         }
     }
@@ -570,7 +571,7 @@ public sealed partial class ScenarioSetup(UIContext ui) : UIModule(ui)
 
     private static readonly string s_noTimerText = "No Timer";
 
-    private static readonly string s_minutesFormat = "%s minutes";
+    private static readonly PluralText s_minutesFormat = new("%s minutes");
 
     internal static void UpdateScenarioSetup(ScenarioSetup setup)
     {

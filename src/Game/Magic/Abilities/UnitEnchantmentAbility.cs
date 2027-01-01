@@ -37,7 +37,7 @@ public class UnitEnchantmentAbility : AdjustableAbility
                     // the stored number, as in the original.
                     int turnCount = CountDomain.WholeOrByte(GetDuration(owner) ?? CountDomain.StoredForEver);
                     int totalTurnCount = TotalDuration ?? CountDomain.StoredForEver;
-                    string durationText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.DurationCombatTurnFormat), arguments: [turnCount.ToString(CultureInfo.InvariantCulture), totalTurnCount.ToString(CultureInfo.InvariantCulture)]);
+                    string durationText = AbilityRules.Format(AbilityRules.TranslatePlural(Engine, text: GameText.DurationCombatTurnFormat, count: totalTurnCount), arguments: [turnCount.ToString(CultureInfo.InvariantCulture), totalTurnCount.ToString(CultureInfo.InvariantCulture)]);
                     return $"{base.GetName(owner)} {durationText}";
                 case DurationMode.EntireCombat:
                     string name = base.GetName(owner);

@@ -4233,3 +4233,17 @@ Android shows full paths. Its folder is `Android/data/io.github.int19h.openaow/f
 | product tests | `PlayerPathMessageTests` compares every kind of message on a desktop and on a phone, and gives it reasons with a slash that is no path. `FileErrorTextTests` checks the German sentences of a phone |
 | oracle, scenarios, frames | unaffected, they run as a desktop |
 | persistence | unaffected |
+
+## 374. Whole sentences in place of joined words (issue 536)
+
+**Original.** The code joins two translated texts with a blank in the order of English: "Elves" and "begin their round.", "Fire" and "Damage", "Orc" and "Hero", "Gold Rush" and "Enchantment". German, French, Italian and Spanish then show words in a wrong order or form, such as "Feuer Schaden" and "Elfen haben Runde beendet". The code chooses between two texts for 1 and for every other number, and other languages have more forms. Some translations of a message lost their value, such as "Nächster Spieler" for "Next Player: %s".
+
+**Port.** Each of these sentences is one text with its values, and a text with a number has a form for each kind of number of the language (`texts.md` section 2). The four languages have translations of the port for the sentences that were joined, for the texts with "(s)" and some others with a number, and for eight messages with a lost value. The duration of a global enchantment and the turn limit in the setup keep the capital letters of the language. An English game shows what it showed before, so there is no emulation switch. Two more messages with a lost value, "%s Spells" and "Leader of the %s", have no place in the code of the port.
+
+A message that goes into the logbook or a save is a finished sentence as before, and nothing translates it again. The line of an exploration site with the result of its battle is one of them, and the code still joins it.
+
+| layer | handling |
+|---|---|
+| product tests | `PluralTextTests` checks the rules, a language with three forms in the running game, the sentences in the five languages, and their width |
+| oracle, scenarios, frames | unaffected in English |
+| persistence | unaffected |

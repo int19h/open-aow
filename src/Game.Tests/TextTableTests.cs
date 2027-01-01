@@ -40,7 +40,7 @@ namespace Aow.Game.Tests;
 /// a type parameter is unknown. The census skips values on generic definitions and
 /// compiler-generated types and reports unread text as unknown in the guard. Unknown fails the walk
 /// until a pin or an exemption names the member. The one exception to the rule is a single string
-/// as the whole member, which is not a table and answers no text. A null,
+/// as the whole member, or one text with a number (<see cref="Rtl.Localize.PluralText"/>), which is not a table and answers no text. A null,
 /// default, empty or whitespace entry fails, and each filled table is pinned to the original text
 /// and order.
 /// </summary>

@@ -69,7 +69,30 @@ msgstr "Sluiten"
   before the colon names the position, so `%1:s` before `%0:s` turns the order around. A wrong placeholder does not
   stop the game. The player sees the sentence without its values. In a message that the port added (`OpenAoW`) the
   player sees the English sentence with its values.
-- An entry with `msgid_plural` is read and not used yet.
+- `Plural-Forms` in the header says how many forms a text with a number has, and which number takes which form. An entry
+  with `msgid_plural` has one line for each form. A language with three of them writes:
+
+```
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: ResStr
+msgid "%s turn left"
+msgid_plural "%s turns left"
+msgstr[0] "ostao je %s krug"
+msgstr[1] "ostala su %s kruga"
+msgstr[2] "ostalo je %s krugova"
+```
+
+- A form that also serves other numbers than 1 needs the number in it, here `msgstr[0]` for 21. The game gives the number
+  to every form, also where the English text for 1 has none. English has one text for every number in some places, such as
+  `%s spell(s) dispelled`, and then `msgid` and `msgid_plural` are the same.
+- A file without a usable line `Plural-Forms` takes the rule that the game knows for its language, or else one form for 1
+  and one for all else. The log and `aowmod text check` say so. A number that the game does not know takes the last form.
+- An entry with forms serves only a text with a number. Two entries without forms, one for each English text, serve it
+  too, and so do the two rows of the dictionary of the original. The rule of the language that answers chooses: each number
+  with the form of 1 takes the first text, such as 0 in French, and every other number takes the second. A text that says "1"
+  in words and not with a value serves only 1. A number that the game does not know takes the second text. An entry with forms
+  comes before the single ones, and both come before the dictionary. A form that is empty counts as missing.
 
 ## 3. Places
 
@@ -170,6 +193,7 @@ The log has these lines:
   game uses, the first in the order of the letters with capitals first, and the one that it ignores
 - one line for each text with two different translations for one place in one file, with both lines of the file and the
   one that counts
+- one line for each file that has texts with forms and no usable line `Plural-Forms`, with the rule that the game takes
 
 ## 7. A broken file
 
@@ -211,6 +235,7 @@ language of the running game. So a save opens in every language.
 | part | place |
 |---|---|
 | one catalog for each language, with the order of section 4 | `src/Rtl/Host/Localize/TextCatalog.cs` |
+| the rule for the forms of a text with a number, and the rules of the known languages | `src/Rtl/Host/Localize/PluralRule.cs` |
 | the running language and its tag | `src/Rtl/Host/Localize/LocalizationRuntime.cs` |
 | the reader of PO files | `src/Formats/Texts/PoFile.cs` |
 | the folders and the sentences for a broken file | `src/Game/Text/LanguageFiles.cs` |
@@ -225,6 +250,13 @@ language of the running game. So a save opens in every language.
 | the code of an English text | `src/Rtl/Host/Localize/TextCode.cs` |
 | the writer of PO files | `src/Formats/Texts/PoDocument.cs` |
 | the tool `aowmod` | `src/ModTool` |
+
+A text of the original with a number is a `PluralText` in a static field, and the game asks with
+`GameEngine.TranslatePlural`. A text of the port with a number is one in `PortText`, and `PortMessage.FormatPlural` shows it.
+A sentence is one text. A name or a number goes into it as a value, and the code does not join translated words.
+
+The files of the port repair some texts of the original, each in the language that needs it. Such an entry has the place
+`ResStr` alone.
 
 Tests: `LanguageFolderTests` needs no installed game and reads the invented language in `testdata/language/zz`.
 `LanguageRunTests` makes a language from the dictionaries of the installed game, with each text in brackets, and checks
@@ -270,6 +302,8 @@ byte.
   dictionary, and no form, no message of the program, no rule and no map asked for them while the export ran. Most are
   names of countries, texts of Windows dialogs and texts of the editor. They stay in the files, because the tool does not
   see a text that the game puts together later.
+- A text with a number is one entry with `msgid_plural`. A note shows both official translations with a slash between them. With
+  the tag of a language that the game knows, the header has its `Plural-Forms`, and the entry has a line for each form.
 - A damaged map gives a message, and the export goes on.
 - Two damaged rows of the original dictionary have zero characters, and the export leaves them out.
 - Texts that the game shows without a lookup, such as the lines of the credits, are not in the export. A translation has no
@@ -279,6 +313,8 @@ byte.
 the labels and the header come from the old folder.
 
 - A text takes the entry that the game takes for its place (section 4).
+- A text with a number takes the two translations of an older folder without forms as its first form and its others. It is
+  marked `fuzzy` when one of them is missing, or when the language has more than two forms and the two are different.
 - A translation that the old folder has for another place only is marked `fuzzy`.
 - A changed English text is found by its place, or by its likeness when only a small part of it changed. At one place both
   texts share half of their pairs of neighbouring letters, and without a place three quarters. A changed text keeps the old
@@ -327,6 +363,8 @@ person to decide and do not change that. A long list stops after 50 lines withou
 | look at this: a value that stands in the translation less often | |
 | look at this: another number of paragraphs in a text outside the forms | |
 | English texts in a file for passing on | |
+| a missing or broken line `Plural-Forms`, and an entry with an empty form or another number of forms | |
+| look at this: a form that serves other numbers than 1 and does not have the number | |
 
 An entry that is empty, old or marked `fuzzy` is counted for each file and not checked. Each form `msgstr[0]`, `msgstr[1]` and
 so on is checked like a translation, and it can have the values of `msgid` or those of `msgid_plural`. A published folder needs `--game` for

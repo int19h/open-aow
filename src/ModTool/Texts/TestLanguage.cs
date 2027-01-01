@@ -32,7 +32,7 @@ internal static class TestLanguage
 
             if (entries.Any(entry => entry.Text.Plural is not null) && LanguageHeader.Field(file.Document, name: LanguageHeader.PluralForms) is null or "")
             {
-                LanguageHeader.SetField(file.Document, name: LanguageHeader.PluralForms, value: "nplurals=2; plural=(n != 1);");
+                LanguageHeader.SetField(file.Document, name: LanguageHeader.PluralForms, value: PluralRule.OneAndMany.Text);
             }
         }
     }

@@ -9,6 +9,7 @@ using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiFormat;
 
 namespace Aow.Game.World.Terrain;
@@ -150,7 +151,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
             LocationTextEventLog log = new(null, holder: CreationHolder());
             StrategicMap eventLogMap = Engine.StrategicMap;
             log.Player = armyHexSprite.Army.Player;
-            log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_goldFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
+            log.Text = Format(AbilityRules.TranslatePlural(Engine, text: s_goldFoundFormat, count: _amount), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
             log.SetLocation(level: HexLevel, y: HexY, x: HexX);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             EventLogbook logbook = eventLogMap.Players[armyHexSprite.Army.Player].EventLogbook;
@@ -159,7 +160,7 @@ public class Gems(CustomNode? owner) : ImageLibraryTerrainMapObject(owner), IAIT
         }
     }
 
-    private static readonly string s_goldFoundFormat = "%s gold pieces found";
+    private static readonly PluralText s_goldFoundFormat = new("%s gold pieces found");
 
     public new class Resource(CustomNode? owner) : ImageLibraryTerrainMapObjectResource(owner)
     {

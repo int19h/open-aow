@@ -62,7 +62,7 @@ public sealed class PortMessageFitTests(ITestOutputHelper output)
                     }
 
                     Assert.True(report.Report(form.UI));
-                    Assert.Equal(PortMessage.Format(PortText.DroppedObjects, arguments: [10]), form.UI.MessageDialog.MessageMemo.Items[0]);
+                    Assert.Equal(PortMessage.FormatPlural(PortText.DroppedObjects, count: 10, arguments: [10]), form.UI.MessageDialog.MessageMemo.Items[0]);
                     Assert.Equal(PortMessage.Translate(PortText.FullDroppedList), form.UI.MessageDialog.MessageMemo.Items[^1]);
                     CheckMemo(form, language: language, picture: "dropped", scrolls: true);
                     CheckStrip(form, language: language);
