@@ -42,4 +42,8 @@ Tests read these files through the shared accessor `Aow.Rtl.Host.TestData`.
 - `TheRiverlandWars.hsm`. SHA-256 `cf3e8f12e57738979782894dacf82b0ba318e0e38e98317075c87f7f292c2c39`.
 - `World of Paradise.hsm`. SHA-256 `9d32882aa9aa1b5d0c012799543f200bf5929d918910f7f99eb8eb27b33cff20`.
 
+## language
+
+`language/zz/` holds seven text files of an invented language for the tests of `docs/specs/texts.md`. They have the shapes of a complete translation: a text that occurs in several files, labels, line breaks, notes, an entry that waits for a check and an entry without a translation. Its words mean nothing.
+
 `seats/after-the-fall-day-1.json` is a recorded reply of another program that plays human seat 1 of `saves/After the Fall.asg` with seed 229 (`docs/specs/deviations.md` section 363). It trains an Elf Swordsman, sends the Elven Scout up the road and ends the turn. Its request id names the first game of a program run and the exact text of the first view, so a change of that text needs the new id from `request.json`.

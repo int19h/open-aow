@@ -10171,6 +10171,7 @@
             "GamePlayDialog.Classic7CheckBox": null,
             "GamePlayDialog.Classic8CheckBox": null,
             "GamePlayDialog.CombatResolveModeComboBox": null,
+            "GamePlayDialog.LanguageComboBox": null,
             "GamePlayDialog.MovementSpeedComboBox": null,
             "GamePlayDialog.PasswordEdit": null,
             "GamePlayDialog.Simultaneous1CheckBox": null,
@@ -10183,6 +10184,7 @@
             "GamePlayDialog.Simultaneous8CheckBox": null,
             "GamePlayDialog.SkipIntroCheckBox": null,
             "GamePlayDialog.Window": null,
+            "GamePlayDialog._languages": [],
             "GamePlayDialog._newPassword": "",
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"
           }
@@ -10218,10 +10220,12 @@
             "Component._freeNotifies": null,
             "General.Abilities": null,
             "General.ActiveAbilityCount": 0,
+            "General.BattlePanels": null,
             "General.ChatVisible": false,
             "General.City": null,
             "General.CombatUnit": null,
             "General.ControlVisible": false,
+            "General.FreeWindows": null,
             "General.InfoVisible": false,
             "General.MagicVisible": false,
             "General.Manager": null,
@@ -10257,7 +10261,6 @@
             },
             "General.UnitVisible": false,
             "General.WindowsHidden": false,
-            "General._battlePanels": null,
             "General._wasGoneWhenSelected": false,
             "General._worldPanels": null,
             "UIModule.UI": "Aow.Game.UI.Dialogs.UIContext"

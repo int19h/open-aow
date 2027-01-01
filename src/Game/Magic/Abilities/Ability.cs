@@ -4,6 +4,7 @@ using System.Globalization;
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Combat;
@@ -20,7 +21,7 @@ namespace Aow.Game.Magic.Abilities;
 
 // name, ID, description, cost, Sfx library, image sequences, selection types. Procedure
 // return-ABI adapters preserve unmarked overrides in other packages
-public partial class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>, IStableOrdered<CatalogPosition>
+public partial class Ability(AbilityId abilityId, CustomNode? owner) : EngineObject(owner), IStableOrdered<CatalogKey>, IStableOrdered<CatalogPosition>, ICatalogText
 {
     // Ability.PAS:1298. Moves at or above this add the bonus to the round distance.
     // CommandAbility.FastBattlePrefetchCombatCommands uses the same pair (AoWAb.PAS:5488).
@@ -43,6 +44,8 @@ public partial class Ability(AbilityId abilityId, CustomNode? owner) : EngineObj
     public AbilityId AbilityId { get; } = abilityId;
 
     /// <summary>The catalog key. The mod half is <see cref="CatalogKey.BaseModId"/> until milestone 10.5. The name half is the member name.</summary>
+    string? ICatalogText.TextEntry => AbilityId.ToName(AbilityId.Value) is { } name ? $"abilities.{name}" : null;
+
     public CatalogKey StableKey
     {
         get

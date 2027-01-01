@@ -205,14 +205,15 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     // Army.PAS:5660
     public void TranslateEngineObjectFromFile(EngineObject engineObject, string fileName)
     {
-        if (RtlHost.Files.FileExists(fileName))
+        // The files of a language need no dictionary of the original.
+        if (RtlHost.Files.FileExists(fileName) || LocalizationRuntime.HasLanguageFolder)
         {
             IvBinaryDictionary dictionary = new();
             try
             {
                 dictionary.FileName = fileName;
                 dictionary.Open();
-                dictionary.SetLanguage(LocalizationLanguage.Column((int)Registry.ReadLanguage()));
+                dictionary.SetLanguage(LocalizationRuntime.RunningColumn);
 
                 TranslateEngineObject(engineObject, dictionary);
                 dictionary.Close();

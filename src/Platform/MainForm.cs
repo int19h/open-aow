@@ -12,6 +12,7 @@ using Aow.Game.UI.Dialogs;
 using Aow.Game.World.Map;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 
 namespace Aow.Platform;
 
@@ -475,11 +476,31 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
-    /// <summary>Named files come first. A draw message that is still waiting follows them.</summary>
+    /// <summary>Named files come first, then the language files. A draw message that is still waiting follows them.</summary>
     internal static void ShowPendingMessages()
     {
         GameReadFailures.ShowPending();
+        ShowLanguageFaults();
         DrawFault.ShowPending();
+    }
+
+    // The game goes on without the files, so one message names them all.
+    private static void ShowLanguageFaults()
+    {
+        IReadOnlyList<string> faults = LocalizationRuntime.TakeFaults();
+        if (faults.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            LegacyApplication.ShowMessage(string.Join(separator: "\n\n", values: faults));
+        }
+        catch (Exception error)
+        {
+            HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.ShowLanguageFaults");
+        }
     }
 
     private int CursorIndex => FCursor == MapWindow.MapMouseCursor && UI.Engine.StrategicMapOrNull is not null ? UI.Engine.StrategicMap.Mouse.Cursor : FCursor;

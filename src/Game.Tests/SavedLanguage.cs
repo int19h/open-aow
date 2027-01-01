@@ -13,7 +13,13 @@ internal sealed class SavedLanguage : IDisposable
 
     private sealed class Store(ISettingsStore settings, GameSettings.Language language) : ISettingsStore
     {
-        public object? Read(string key) => key == LocalizationRuntime.LanguageKey ? (int)language : settings.Read(key);
+        // The tag of the settings is stronger than the number, so the store answers for both.
+        public object? Read(string key) => key switch
+        {
+            LocalizationRuntime.LanguageKey => (int)language,
+            LocalizationRuntime.LanguageTagKey => LocalizationLanguage.Tag((int)language),
+            _ => settings.Read(key),
+        };
 
         public void Write(string key, object value) => settings.Write(key, value: value);
     }

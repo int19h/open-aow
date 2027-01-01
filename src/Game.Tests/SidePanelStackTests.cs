@@ -236,7 +236,8 @@ public sealed partial class SidePanelStackTests
             WindowLayoutCheck.Resize(form, width, height);
             AssertStack(form, panels: [worldMap, events], openPanel: 1, width: WorldWidth);
             WindowLayoutCheck.Resize(form, 640, 480);
-            worldMap.Visible = true;
+            Press(form, control: Child(ui.TaskBar.TaskWindow, name: "WMButton"));
+            Assert.True(worldMap.Visible);
 
             SelectArmy(form, army);
             WindowLayoutCheck.Resize(form, width, height);
@@ -661,7 +662,7 @@ public sealed partial class SidePanelStackTests
 
         // The first layout that the player asks for on a small image holds on the full one.
         WindowLayoutCheck.Resize(form, 734, 372);
-        ui.General.ForgetSidePanelPlaces();
+        ui.General.ForgetPlacesOfPlayer();
         ui.General.ResetLayout();
         WindowLayoutCheck.Resize(form, 640, 480);
         Assert.Equal((0, 0, 216), (events.Alignment.RightOffset, events.Alignment.BottomOffset, events.WinHeight));

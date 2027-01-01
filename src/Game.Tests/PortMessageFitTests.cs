@@ -41,6 +41,9 @@ public sealed class PortMessageFitTests(ITestOutputHelper output)
                         CheckMemo(form, language: language, picture: $"message-{text.Length}", scrolls: false);
                     }
 
+                    MessageDialog.ShowNotice(form.UI.MessageDialog, "", PortMessage.Translate(PortText.LanguageNextStart));
+                    CheckMemo(form, language: language, picture: "language", scrolls: false);
+
                     DroppedObjectReport report = new("dropped.oacg");
                     for (int i = 0; i < 10; i++)
                     {

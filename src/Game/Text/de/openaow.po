@@ -44,6 +44,21 @@ msgstr "Zeigt die vorherigen Gegenstände auf dem Boden."
 msgid "Shows the next items on the ground."
 msgstr "Zeigt die nächsten Gegenstände auf dem Boden."
 
+#. the name of this language in the language itself
+#: OpenAoW/PortText.LanguageName
+msgid "English"
+msgstr "Deutsch"
+
+#. not checked by a native speaker
+#: AoW/TGamePlayDlg/LanguageLbl
+msgid "Language"
+msgstr "Sprache"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LanguageNextStart
+msgid "The new language starts with the next start of the game."
+msgstr "Die neue Sprache gilt ab dem nächsten Start des Spiels."
+
 #. not checked by a native speaker
 #: OpenAoW/InputFaultText.ContinuedWithSave
 msgid "The game hit an error and continued. A postmortem save was written to %0:s."

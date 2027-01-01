@@ -6,7 +6,6 @@ using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
-using Aow.Rtl;
 using Aow.Rtl.Host;
 
 namespace Aow.Game.World.Structures;
@@ -65,7 +64,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
             log.Player = city.Player;
             string unitName = Settings.Unit!.GetName();
             string cityName = City.GetName();
-            log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducedFormat), args: [unitName, cityName]);
+            log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.ProducedFormat), arguments: [unitName, cityName]);
             log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
             // The log reads the day and player of its creator engine, so it lands on that engine's map too.
             EventLogbook logbook = strategicMap.Players[log.Player].EventLogbook;
@@ -86,7 +85,7 @@ public sealed partial class CityProductionControl(CustomNode? owner) : Productio
         UnitProduction? unitProduction = UnitProductions[Settings.UnitProductionIndex];
         string unitName = Engine.GamePack.UnitResources[unitProduction.UnitIndex].GetUnitName();
         string cityName = City.GetName();
-        log.Text = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.InstalledFormat), args: [unitName, cityName]);
+        log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.InstalledFormat), arguments: [unitName, cityName]);
         log.SetLocation(level: city.HexLevel, y: city.HexY, x: city.HexX);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
         EventLogbook logbook = strategicMap.Players[log.Player].EventLogbook;

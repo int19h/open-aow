@@ -6,7 +6,6 @@ using Aow.Game.Draw.Images;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Rtl;
 namespace Aow.Game.Magic.Spells;
 
 // FCasterID, FCasterPlayer, FAboveGroundOnly CanActivate/Activate and the target predicates
@@ -96,7 +95,7 @@ public class GlobalTargetSpell : Spell
         targetSelection.Range = 12;
         targetSelection.Changed += TargetSelection_Changed;
         targetSelection.SetShowHandler(ShowTargetSelection);
-        string message = DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), args: [SpellName]);
+        string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), arguments: [SpellName]);
         targetSelection.Text.Text = message;
         targetSelection.Title = SpellName;
         targetSelection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);

@@ -70,8 +70,8 @@ public partial class TacticalBattleUnitHexSprite
                             }
                             else
                             {
-                                int descent = TacticalArithmetic.Multiply(moveSteps - step, right: HexGeometry.RowPixels, procedure: "TTacticalCombatUnitHS.Show");
-                                TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: descent / moveSteps, procedure: "TTacticalCombatUnitHS.Show");
+                                int descent = TacticalArithmetic.Multiply(moveSteps - step, right: HexGeometry.RowPixels, procedure: "TTacticalCombatUnitHS.Show") / moveSteps;
+                                TacticalArithmetic.SubtractFrom(ref pixelYSurface, amount: descent, procedure: "TTacticalCombatUnitHS.Show");
                             }
                         }
                     }

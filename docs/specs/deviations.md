@@ -3398,11 +3398,11 @@ The search is for a step in a window that needs a living player and fails when t
 
 **Original.** The save and e-mail dialogs change to `Save`, `EmailIn` and `EmailOut` and ignore a failed directory change. A missing folder then offers a name in the previous directory, and a sent turn takes the own extension.
 
-**Port.** `PlayerFolders` creates the three folders on the first start on iOS and on Android. The file dialog reads `Save`, `EmailIn` and `EmailOut` with `DelphiPaths.ExtractFileName`, creates a missing one of those three, and offers a name only after the directory has opened. A folder that does not open shows an empty list and an empty path, in the save event, in the dialog show and in the e-mail load. It also clears the save name and the file name. Opening that empty name does not load a file and leaves the directory and the list unchanged. The campaign folder that does not open shows the message that the folder did not open. The sound search clears its song list and returns when `Songs` does not open. A restore of a directory the process had already opened stays a restore.
+**Port.** `PlayerFolders` creates the three folders on the first start on iOS and on Android, and the folder `Text` for the languages of section 364. The file dialog reads `Save`, `EmailIn` and `EmailOut` with `DelphiPaths.ExtractFileName`, creates a missing one of those three, and offers a name only after the directory has opened. A folder that does not open shows an empty list and an empty path, in the save event, in the dialog show and in the e-mail load. It also clears the save name and the file name. Opening that empty name does not load a file and leaves the directory and the list unchanged. The campaign folder that does not open shows the message that the folder did not open. The sound search clears its song list and returns when `Songs` does not open. A restore of a directory the process had already opened stays a restore.
 
 | layer | handling |
 |---|---|
-| product tests | `PlayerFoldersTests.TheFirstUseMakesTheSaveAndEmailFolders`, `EmailTurnFolderTests.ATurnGoesToEmailOutAndTheReceiverFindsIt`, `ASaveOffersNoNameWhenTheFolderDoesNotOpen`, `AClosedFolderShowsNoListAndNoPath`, `AClosedCustomFolderShowsNoListAndNoPath` and `AClosedEmailInShowsNoListAndNoPath`. `WorldMapLoadFailureTests.AClosedCampaignFolderShowsItsMessage` |
+| product tests | `PlayerFoldersTests.TheFirstUseMakesTheFoldersOfSavesEmailAndLanguages`, `EmailTurnFolderTests.ATurnGoesToEmailOutAndTheReceiverFindsIt`, `ASaveOffersNoNameWhenTheFolderDoesNotOpen`, `AClosedFolderShowsNoListAndNoPath`, `AClosedCustomFolderShowsNoListAndNoPath` and `AClosedEmailInShowsNoListAndNoPath`. `WorldMapLoadFailureTests.AClosedCampaignFolderShowsItsMessage` |
 | oracle, scenarios, frames | unaffected |
 | persistence | unaffected. The turn file keeps the `.asg` name |
 
@@ -3769,7 +3769,7 @@ When the presses come from a finger (`General.IsTouch`), the campaign map works 
 
 | event | open panel |
 |---|---|
-| a new game, a loaded one or a new battle | the first one, World Map or Battle Map. When something is selected already, Party, Structure or Unit |
+| a new game, a loaded one or a new battle | Party, Structure or Unit when something is selected already. Otherwise the first panel from the top that the player did not close on a full image, and the first one when all are closed |
 | the image becomes small | the first of these that has content: Target Selector while the player aims, then Party, Structure or Unit, then the first panel from the top that is visible on the full image |
 | a selection on the map | Party or Structure |
 | a selection in a battle | Unit |
@@ -3779,7 +3779,7 @@ When the presses come from a finger (`General.IsTouch`), the campaign map works 
 | the selected party, structure or unit changes, or a new day starts | no change |
 | the map comes back after a battle or a story | no change. The start of a battle ends the selection |
 
-The buttons to minimize and close a panel are gone, and the help and center buttons stay. The buttons of the bottom bar that only show and hide a panel are gone too, and the others move together. A closed panel is a window with `Window.CutRows`: only its title bar is there, and its controls keep the places of the open panel. A window that lost rows in this way is as high as the one that cut them wants, so its smallest height (`MinHeight`) counts only for a whole window. An open panel has no smallest height in the stack either, because the stack shares out the rows of the image (issue 788). The two small maps keep the proportions that they have on an image of 480 rows (`ScannerField`). They are in the middle of their panel, and paper fills the rows above and below. The list of events shows its newest entry whatever height the panel gets, and a list that the player scrolled back keeps its place (`ListBox.KeepsEnd`, issue 784). A place, a size and a minimized or closed state from a full image comes back with the next full image. One change of the display resets the layout more than once before the next frame. Each of these resets ends with the places of the player, so the way to full screen, the video dialog and a larger window keep them (issue 786). A reset that the player asks for forgets them. While the image is small the registry keeps the places of the full image and never one of the stack. It keeps only the places that the player chose. The other panels have zeros there, which are the first layout, because its places fit one size of the image only. A place that the registry gives back after a start on a small image counts as chosen by the player. From 480 rows on nothing changes, so there is no emulation switch.
+The buttons to minimize and close a panel are gone, and the help and center buttons stay. The buttons of the bottom bar that only show and hide a panel are gone too, and the others move together. A closed panel is a window with `Window.CutRows`: only its title bar is there, and its controls keep the places of the open panel. A window that lost rows in this way is as high as the one that cut them wants, so its smallest height (`MinHeight`) counts only for a whole window. An open panel has no smallest height in the stack either, because the stack shares out the rows of the image (issue 788). The two small maps keep the proportions that they have on an image of 480 rows (`ScannerField`). They are in the middle of their panel, and paper fills the rows above and below. The list of events shows its newest entry whatever height the panel gets, and a list that the player scrolled back keeps its place (`ListBox.KeepsEnd`, issue 784). A place, a size and a minimized or closed state from a full image comes back with the next full image, in the same run or after a restart (section 365). One change of the display resets the layout more than once before the next frame. Each of these resets ends with the places of the player, so the way to full screen, the video dialog and a larger window keep them (issue 786). A reset that the player asks for forgets them. While the image is small the registry keeps the places of the full image and never one of the stack. It keeps only the places that the player chose. The other panels have zeros there, which are the first layout, because its places fit one size of the image only. From 480 rows on nothing changes, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
@@ -3921,9 +3921,7 @@ The same files translate "Website" on both Help menus (section 346), "Decrease" 
 "Increase" on the touch buttons (section 350), "Description" and "Spheres" on the
 unit tabs (section 351), and the tooltips of the two arrows of the ground (section 359).
 
-The game first tries the exact place, then any translation in the same dictionary
-domain. Next it tries the installed dictionary, the English file in the same order
-of place and domain, and finally the source text. The English
+`texts.md` section 4 has the order in which the game looks for a text. The English
 file gives the resource string `Undead(plural)` its display text "Undead" even when the
 dictionary is closed. No rule reads these labels, so there is no emulation switch.
 
@@ -4007,3 +4005,47 @@ The headless host (`SeatRun`) has nobody at its windows. It answers each window 
 | product tests | `SeatPlayTests` plays the recorded reply `testdata/seats/after-the-fall-day-1.json` in the window host and in the headless host, each twice, to the same view of day 2. It checks refused replies, a reply that was left for another game, a Step that outlives its reply, Step, Pause and Take over, an order that became illegal, an order of the player in the middle, the view against changes under fog and a concealed unit, and the panel at 640x480 and 1280x720 |
 | oracle, scenarios, frames | unaffected. The option is off |
 | persistence | unaffected. A save holds nothing of the play |
+
+## 364. Any language from text files, and a row for the language in the settings (issue 536)
+
+**Original.** The language is a number in the registry, and the game knows five of them. `AoWUnit.pas` 497 picks the column of the dictionary for it. No window of the game changes it. A text without a translation stays English.
+
+**Port.** A folder of PO files in `Text` of the user directory or of the installed game adds a language or corrects one of the five (`texts.md`). The lookup asks the exact place, an entry for the whole domain, the dictionary of the original, another place of the domain, any other place, and then the next language down to English.
+
+- `GamePlayDialog` has a third row "Language" under "Combat" and "Movement". The controls below it move down by 30 rows, and the window is 320 rows high instead of 290. The list shows each language by its own name and scrolls after six. "OK" saves the choice, and the running game keeps its language until the next start. A message says so when the chosen language is not the running one.
+- A language that does not name itself in its files has its name from a list of the port (`LanguageNames`), or else its tag.
+- On a phone and a tablet the first start makes the empty folder `Text` beside `Save`, so the player sees where a language goes.
+- The setting `Language Tag` names the language. `Language` keeps the number of the original beside it, with 1 for a language that the original does not know.
+- A text of the rules has the permanent name of its catalog entry as its place. So two units with one English name have two translations, which the dictionary of the original cannot give.
+- A broken file is not used. The game names the file and the line in one sentence when it starts, and goes on. A file whose header names another language is used, and one sentence says so.
+- Two translations of one text for one place in one file give one line in the log. The last one counts.
+- A character outside Windows code page 1252 shows as a question mark, and the log names it once.
+- A translated sentence with a wrong placeholder shows without its values. `Format` of Delphi raises an error there. A message of the port with a wrong placeholder shows in English (section 361).
+- The check boxes "Auto" in the bar of a battle and "Guard" in the side panel follow the language. The original translates them from `AoW.mld`, and the port left them English in every language.
+
+There is no emulation switch. English has the same texts and pixels as before, except in `GamePlayDialog`.
+
+| layer | handling |
+|---|---|
+| product tests | `LanguageFolderTests` reads the invented language of `testdata/language/zz`. `LanguageRunTests` checks every form, every message, the rules, the first day of a map, the picker and its layout at every size of the image |
+| forms | the recovered form keeps its controls. The row, the two moved groups and the height are a declared change of the form, and the layout has them |
+| oracle, scenarios, frames | unaffected. They run in English and do not open the settings |
+| persistence | the two settings. A save keeps what it kept |
+
+## 365. The windows come back to the places of the player at the next start (issue 792)
+
+**Original.** `TGeneral.SaveLayout` writes the places of the windows to the registry at the end and when a game closes (`AoWWinMan.pas:829`), and `RestoreWindowLayout` reads them at the start (`AoWWinMan.pas:613`). Then the display becomes active, its back surface gets its size, and `DisplayResizeBackSurface` resets the layout for it (`AoWUnit.pas:377`). So the saved places are lost at every start, although the original reads them. The registry also gets the first layout of every panel that the player left alone. The original does not save that a panel is minimized or closed. A new game, a battle and the turn of another seated player show the panels again. The Magic window notes a new place only when its size changes (`MagicWin.txt`).
+
+**Port.** A reset of the layout that the player did not ask for ends with the places of the player. This is true for World Map, Party, Structure, Events, Battle Map, the Unit panel of a battle, and the windows Unit, Realm, Magic and Chat. A place that does not fit the image moves and shrinks until the whole window is on it. The registry keeps the place as the player chose it, so a larger image gives it back whole. When the player moves the window or changes its size on the smaller image, the new place counts, also on a small image and after a restart there. A move that the game makes to fit the image does not count. The small layouts of the side panels and of Unit fix their places, so the player moves only Realm, Magic and Chat there. Magic notes every move.
+
+World Map, Events and Battle Map stay closed when the player closed or minimized them, in the next game, the next battle and the next run, until the player opens them. There are two ways: their button in the bottom bar on a full image, and a press on their title bar in the stack on a small one (section 353). A panel that the stack opens by itself stays closed for the next full image. The game opens the other panels at each selection as before. "Reset Layout" in the settings menu forgets the places and the closed state.
+
+The registry holds zeros for a panel without a choice of the player, and the setting `Panel Places Are Chosen` says so. Without this setting the places come from an older version or from the original. When two or more of the six panels have exactly the first layout of one image height, they are no choices, and the panels with another place are. A single match counts as a choice. So an older choice gets lost when two panels lie by hand exactly as in one first layout, and a single panel that the player left alone keeps the first layout of its old image.
+
+The places of the map window in the world and in a battle still get lost at each start, as in the original. There is no emulation switch, because no place of a window reaches the state of the game.
+
+| layer | handling |
+|---|---|
+| product tests | `SidePanelStackTests.Restart.cs` starts the game again with the settings of the first run: each panel on a full and on a small image, a smaller image and the larger one after it, full screen, closed panels, the reset of the player, the values of an older version at four image heights, and the four other windows. It also moves Realm, Magic and Chat on a small image, and opens closed panels by their title bars in the stack |
+| oracle, scenarios, frames | unaffected. Their runs start without saved places |
+| persistence | unaffected. A save holds no place of a window |

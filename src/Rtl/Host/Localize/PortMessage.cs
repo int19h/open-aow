@@ -1,7 +1,7 @@
 namespace Aow.Rtl.Localize;
 
 /// <summary>
-/// A message of the port in the language of the player. A lookup that fails and a translation with a broken
+/// A text of the port in the language of the running game. Every text of the port comes from here. A lookup that fails and a translation with a broken
 /// placeholder give the English text, so a report of a fault can use it before the catalog exists and in a
 /// start that failed. The caller writes its log lines from the English text.
 /// </summary>
@@ -11,7 +11,7 @@ public static class PortMessage
     {
         try
         {
-            return LocalizationRuntime.TranslatePortText(text);
+            return LocalizationRuntime.Catalog(LocalizationRuntime.RunningTag).Translate(text, place: new(TextPlace.PortDomain));
         }
         catch (Exception error)
         {

@@ -7,8 +7,6 @@ using Aow.Game.Session;
 
 using Aow.Game.World.Map;
 
-using Aow.Rtl;
-
 namespace Aow.Game.Magic.Spells;
 
 public class EarthMasteryEnchantment : GlobalEnchantment
@@ -54,7 +52,7 @@ public class EarthMasteryEnchantment : GlobalEnchantment
     {
         Verdict verdict = base.CanActivate(player);
         return verdict.IsAllowed && Engine.StrategicMap.Players[player].MagicControl.ActiveEnchantments.Contains(PlayerEnchantmentTypes.EarthMastery)
-            ? new Verdict.Refused(DelphiFormat.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), args: [Name]))
+            ? new Verdict.Refused(AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.IsAlreadyActiveFormat), arguments: [Name]))
             : verdict;
     }
 

@@ -557,7 +557,7 @@ public static class PersistSupport
     {
         if (persister is TranslatePersister translate)
         {
-            translate.Lines(lines);
+            translate.Lines(name, strings: lines);
             return;
         }
 
@@ -588,7 +588,7 @@ public static class PersistSupport
     {
         if (persister is TranslatePersister translate)
         {
-            translate.Lines(lines);
+            translate.Lines(name, strings: lines);
             return;
         }
 

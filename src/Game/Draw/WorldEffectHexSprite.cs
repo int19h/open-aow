@@ -368,15 +368,15 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
         double radians = Frame * 360 * 0.005 * Math.PI / 180;
         int fountainX = 50 + (Round(Math.Cos(radians) * Frame) / 4);
         int fountainY = 50 + (Round(Math.Sin(radians) * Frame) / 8);
-        int dropCount = PresentationRandom.Draw(3) + 7;
-        for (int drop = 1; drop <= dropCount - 1; drop++)
+        int angleCount = PresentationRandom.Draw(3) + 7;
+        for (int drop = 1; drop < angleCount; drop++)
         {
             WorldEffectHexSprite particle = Engine.StrategicMap.AddEffect(WorldEffectType.WMParticle);
             particle.X = opposite ? 100 - fountainX : fountainX;
             particle.Y = opposite ? 100 - fountainY : fountainY;
             float speed = (float)((PresentationRandom.Draw(10) + 30) * 0.1);
             float verticalSpeed = (float)((PresentationRandom.Draw(50) + (Frame / 2)) * 0.1);
-            EffectPaths.MakeArcPath(0, 0, angle: drop * 360 / dropCount, z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: particle.Path);
+            EffectPaths.MakeArcPath(0, 0, angle: drop * 360 / angleCount, z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: particle.Path);
         }
     }
 

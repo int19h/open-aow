@@ -208,7 +208,7 @@ internal static class Verification
             [
                 ("General","boolean",["Debug Mode","Skip Intro","Auto Save","Auto Debug Save","Fast Movement Enabled","Log Token Events"]),
                 ("General","integer",["Language"]),
-                ("General","string",["Root Directory","Startup Directory","Serial number","D"]),
+                ("General","string",["Language Tag","Root Directory","Startup Directory","Serial number","D"]),
                 ("General","bytes",["Classic Window Popup Events","Simultaneous Window Popup Events","Combat Resolve Mode","Movement Speed"]),
                 ("Video","integer",["Display Mode","Display Width","Display Height"]),
                 ("Video","boolean",["Allow Resolution Switches","Shadows Enabled","Surface In VMem"]),

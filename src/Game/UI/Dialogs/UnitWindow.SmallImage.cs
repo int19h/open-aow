@@ -329,7 +329,7 @@ public sealed partial class UnitWindow
     private string TextOf(UnitTab tab) => tab switch
     {
         UnitTab.Information => UI.Engine.TranslateResourceString(s_infoText),
-        UnitTab.Details => LocalizationRuntime.TranslatePortText(UI.General.SelectedUnit is Hero ? PortText.Spheres : PortText.Description),
+        UnitTab.Details => PortMessage.Translate(UI.General.SelectedUnit is Hero ? PortText.Spheres : PortText.Description),
         UnitTab.Items => UI.Engine.TranslateResourceString(s_itemsText),
         UnitTab.Abilities or _ => UI.Engine.TranslateResourceString(s_abilitiesText),
     };

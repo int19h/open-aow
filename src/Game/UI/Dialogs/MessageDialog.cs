@@ -162,6 +162,19 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         UI.MessageDialog.Window.Visible = true;
     }
 
+    /// <summary>Shows lines with the button OK. No event waits for it, so OK only hides the dialog.</summary>
+    internal static void ShowNotice(MessageDialog dialog, params ReadOnlySpan<string> lines)
+    {
+        ResetMessageDialog(dialog);
+        foreach (string line in lines)
+        {
+            _ = dialog.MessageMemo.Items.Add(line);
+        }
+
+        dialog.OKPanel.Visible = true;
+        dialog.Window.Visible = true;
+    }
+
     internal static void ResetMessageDialog(MessageDialog dialog)
     {
         dialog.YesNoPanel.Visible = false;

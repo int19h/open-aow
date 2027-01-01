@@ -2,7 +2,9 @@
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
+using Aow.Game.Catalog;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic;
 using Aow.Game.Magic.Abilities;
@@ -16,7 +18,7 @@ namespace Aow.Game.Session;
 // { Interface declaration run owned by P1. }
 // face library, city library, library name, name, race name, description, alignments,
 // units, hero unit, special units, hero names
-public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEngineAttachment, IStableOrdered<CatalogKey>
+public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEngineAttachment, IStableOrdered<CatalogKey>, ICatalogText
 {
 
     public new const int ClassId = 131_585;
@@ -28,6 +30,8 @@ public sealed class RaceResource(CustomNode? owner) : EngineResource(owner), IEn
     public CustomImageLibrary ImageLibrary => _imageLibrary.Open(this)!;
 
     public string Name { get; private set; } = "";
+
+    string? ICatalogText.TextEntry => Owner is RaceResourceList catalog && CatalogMaps.Races.NameOf(catalog.FindChildIndex(this)) is { } name ? $"races.{name}" : null;
 
     public CatalogKey StableKey => Owner is RaceResourceList catalog
         ? catalog.KeyOf(this)

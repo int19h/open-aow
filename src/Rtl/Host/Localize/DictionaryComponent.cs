@@ -10,7 +10,7 @@ public partial class IvDictionary
     {
         if (language == 1 && DictionaryName == "ResourceStringDictionary")
         {
-            language = LocalizationRuntime.ReadLanguage(RtlHost.Settings);
+            language = LocalizationRuntime.RunningColumn;
         }
 
         Reader.SetLanguage(language);

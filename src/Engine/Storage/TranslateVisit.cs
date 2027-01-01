@@ -58,7 +58,8 @@ public class TranslateVisit(GameEngine engine)
     }
 
     // Engine.pas:10901
-    public virtual void TranslateStrings(DelphiStringCollection lines)
+    // The member of the holder is the place of the text in a translation.
+    public virtual void TranslateStrings(EngineObject holder, string member, DelphiStringCollection lines)
     {
     }
 
@@ -72,7 +73,7 @@ public class TranslateVisit(GameEngine engine)
     internal virtual (int X, int Y, int Level) Place(EngineObject holder, string member, (int X, int Y, int Level) place) => place;
 
     // Engine.pas:10905
-    public virtual void TranslateString(ref string value)
+    public virtual void TranslateString(EngineObject holder, string member, ref string value)
     {
     }
 }

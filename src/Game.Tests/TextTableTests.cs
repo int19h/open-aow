@@ -60,6 +60,9 @@ public sealed partial class TextTableTests
         ["Aow.Game.Saves.FormatMapping.Validators"] = "This property returns the validators registered at startup. Their names identify rules, not game text.",
         ["Aow.Game.Draw.Images.ImageDraw.s_seen"] = "ImageDraw adds a file name and an index when a draw asks for an image that is not there.",
         ["Aow.Game.Audio.AudioPlayback.s_unreadableSamples"] = "AudioPlayback adds a file name when a sample does not play. The set holds run time names, not fixed text.",
+        ["Aow.Game.Text.EmbeddedTexts.s_entries"] = "The entries of the PO files of the port. TextCatalogTests checks each file, and an entry without a label or a plural is complete.",
+        ["Aow.Game.Text.LanguageList.s_originalTags"] = "The tags of the languages of the original. A tag is the name of a folder, not game text.",
+        ["Aow.Game.Text.LanguageNames.s_names"] = "The names of languages that the original does not have, so there is no original text to pin. LanguageFolderTests reads them.",
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     // Members of an unknown shape whose value is not a text table. Each entry names one member.

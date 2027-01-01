@@ -2,7 +2,7 @@ using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
-// Issue 631. A stored language keeps the name of GameSettings.Language. There is no language list on a settings screen.
+// Issue 631. A stored language keeps the name of GameSettings.Language.
 [Collection("Engine")]
 public sealed class LanguageSetting631Tests
 {

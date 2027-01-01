@@ -99,10 +99,12 @@ public sealed partial class EventWindowBattle670Tests
         Assert.True(chatWidth > chat.MinWidth && chatHeight > chat.MinHeight);
         CombatMapEvents events = form.UI.CombatMapEvents;
         GameSettings settings = form.UI.Engine.Registry;
-        chat.Alignment.AlignWidth = AlignWidth.Left;
-        chat.Alignment.LeftOffset = 20;
+        chat.WinLeft = 20;
         chat.WinWidth = chatWidth;
         chat.WinHeight = chatHeight;
+
+        // The window tells in this way that the player moved it.
+        chat.RaiseChange();
         AssertSaved();
 
         // The game turns the sounds off for a battle that the player does not see. The battle window

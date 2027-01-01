@@ -1,0 +1,32 @@
+# An invented language for the tests. Its words mean nothing.
+msgid ""
+msgstr ""
+"Language: zz\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. the button of many windows
+#: AoW/TArmyEventDlg/CloseBut AoW/THelpWindow/BCloseBut AoW/TWorldMap/Cancel ResStr
+msgid "Close"
+msgstr "Zolu"
+
+# The same word for one window.
+#: AoW/TIWindow/Close
+msgctxt "the income window"
+msgid "Close"
+msgstr "Zolibu"
+
+#: AoW/TWorldMap/Undead
+msgid "Undead"
+msgstr "Umoru"
+
+#: OpenAoW/PortText.LanguageName
+msgid "English"
+msgstr "Zuzuri"
+
+#: AoW/TGamePlayDlg/LanguageLbl
+msgid "Language"
+msgstr "Zungo"
+
+#: OpenAoW/PortText.LanguageNextStart
+msgid "The new language starts with the next start of the game."
+msgstr "Zungo novu estu poste."

@@ -33,7 +33,7 @@ public sealed partial class PopupWindows(UIContext ui) : UIModule(ui)
                 UI.GamePlayDialog.Window.Visible = true;
                 break;
             case 3:
-                UI.General.ForgetSidePanelPlaces();
+                UI.General.ForgetPlacesOfPlayer();
                 UI.General.ResetLayout();
                 break;
             case 4:

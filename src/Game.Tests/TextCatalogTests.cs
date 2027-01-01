@@ -14,7 +14,7 @@ namespace Aow.Game.Tests;
 public sealed class TextCatalogTests(ITestOutputHelper output)
 {
     [Fact]
-    public void ExactThenDomainThenDictionaryThenEnglishThenSource()
+    public void ExactThenDomainThenDictionaryThenNeighborThenElsewhereThenEnglishThenSource()
     {
         TextPlace place = new("AoW", Form: "TMenu", Component: "Close");
         TextCatalog english = new([
@@ -23,26 +23,38 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
         ]);
         TextCatalog catalog = new([
             new("Close", Translation: "Exact", References: ["Release", "AoW/TMenu/Close"], Flags: [], Label: "one"),
-            new("Close", Translation: "Domain", References: ["AoW/TMenu/Other"], Flags: [], Label: "two"),
+            new("Close", Translation: "Domain", References: ["AoW"], Flags: [], Label: "two"),
+            new("Close", Translation: "Neighbor", References: ["AoW/TMenu/Other"], Flags: [], Label: "three"),
             new("Close", Translation: "Draft", References: ["AoW/TMenu/Close"], Flags: ["fuzzy"]),
             new("Close", Translation: "", References: ["AoW/TMenu/Close"], Flags: []),
-        ], english: english);
+        ], next: english);
         MldDictionary dictionary = FormListLanguage780Tests.SampleDictionary(("Close", "Dictionary"));
         Assert.Equal("Exact", catalog.Translate("Close", place: place, dictionary: dictionary));
         TextPlace another = place with { Component = "Back" };
         Assert.Equal("Domain", catalog.Translate("Close", place: another, dictionary: dictionary));
+        // An entry for one control serves another one only when the dictionary has nothing.
+        TextCatalog neighbor = new([
+            new("Close", Translation: "Neighbor", References: ["AoW/TMenu/Other"], Flags: []),
+            new("Close", Translation: "Other domain", References: ["Release"], Flags: []),
+        ], next: english);
+        Assert.Equal("Dictionary", neighbor.Translate("Close", place: another, dictionary: dictionary));
+        Assert.Equal("Neighbor", neighbor.Translate("Close", place: another));
+        Assert.Equal("Neighbor", neighbor.Translate("Close", place: place with { Component = "Other" }, dictionary: dictionary));
         TextCatalog fallback = new([
             new("Close", Translation: "Other domain", References: ["Release"], Flags: []),
             new("Close", Translation: "", References: [], Flags: []),
             new("Close", Translation: "Draft", References: [], Flags: ["fuzzy"]),
-        ], english: english);
+        ], next: english);
         Assert.Equal("Dictionary", fallback.Translate("Close", place: place, dictionary: dictionary));
         MldDictionary same = FormListLanguage780Tests.SampleDictionary(("Close", "Close"));
         Assert.Equal("Close", fallback.Translate("Close", place: place, dictionary: same));
         dictionary.SetLanguage(0);
-        Assert.Equal("English exact", fallback.Translate("Close", place: place, dictionary: dictionary));
-        Assert.Equal("English domain", fallback.Translate("Close", place: another));
-        Assert.Equal("Close", fallback.Translate("Close", place: new("CustMaps")));
+        Assert.Equal("Other domain", fallback.Translate("Close", place: place, dictionary: dictionary));
+        TextCatalog empty = new([], next: english, tag: "jbo");
+        Assert.Equal("English exact", empty.Translate("Close", place: place));
+        Assert.Equal("English domain", empty.Translate("Close", place: another));
+        Assert.Equal("Open", empty.Translate("Open", place: place));
+        Assert.Equal("Other domain", fallback.Translate("Close", place: new("CustMaps")));
     }
 
     [Fact]
@@ -60,7 +72,7 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void EnglishUndeadComesFromTheResourceDomainEvenWithoutAnOpenDictionary()
+    public void EnglishUndeadComesFromTheResourceDomainForEveryDomainAndWithoutAnOpenDictionary()
     {
         using IvBinaryDictionary dictionary = new() { FileName = Path.Combine("Dict", "ResStr.mld") };
         foreach (int column in new[] { 0, 1, 2 })
@@ -70,7 +82,7 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
         }
 
         dictionary.FileName = Path.Combine("Dict", "Release.mld");
-        Assert.Equal("Undead(plural)", dictionary.Translate("Undead(plural)"));
+        Assert.Equal("Undead", dictionary.Translate("Undead(plural)"));
     }
 
     internal static Dictionary<string, string> PortConstants()
@@ -142,10 +154,10 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
         {
             WindowLayoutCheck.Boot(width: 640, height: 480, language: language, body: (form, host) =>
             {
-                Assert.Equal(description, LocalizationRuntime.TranslatePortText(PortText.Description));
-                Assert.Equal(spheres, LocalizationRuntime.TranslatePortText(PortText.Spheres));
-                Assert.Equal(decrease, LocalizationRuntime.TranslatePortText(PortText.Decrease));
-                Assert.Equal(increase, LocalizationRuntime.TranslatePortText(PortText.Increase));
+                Assert.Equal(description, PortMessage.Translate(PortText.Description));
+                Assert.Equal(spheres, PortMessage.Translate(PortText.Spheres));
+                Assert.Equal(decrease, PortMessage.Translate(PortText.Decrease));
+                Assert.Equal(increase, PortMessage.Translate(PortText.Increase));
                 CheckMenus(form, language: language);
                 WindowLayoutCheck.Resize(form, 640, 480);
                 LeaderSetupWindow dialog = SmallSetupWindowTests.OpenLeader(form);

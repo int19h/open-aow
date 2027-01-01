@@ -325,7 +325,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     SpawnParticle(BattleEffectType.Frost, particleThrow: s_frostBeamShatter, source: Path[i]);
                                 }
 
-                                SpawnBurst(leastCount: 100, source: Path.Last);
+                                SpawnBurst(leastCount: 101, source: Path.Last);
                                 Done = true;
                                 Target = null;
                                 break;
@@ -432,10 +432,10 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                     _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(0);
                                 }
 
-                                int flameCount = engine.Random.Next(6) + 10;
+                                int angleCount = engine.Random.Next(6) + 10;
                                 // The flame burns on its target.
                                 Point3D targetCenter = GetUnitCenter(Target!);
-                                SpawnFlameRing(flameCount, particleThrow: new(LeastSpeed: 25, SpeedSpread: 25, LeastRise: Frame, RiseSpread: 50, Gravity: 0.5f), source: targetCenter);
+                                SpawnFlameRing(angleCount, particleThrow: new(LeastSpeed: 25, SpeedSpread: 25, LeastRise: Frame, RiseSpread: 50, Gravity: 0.5f), source: targetCenter);
                                 switch (Frame)
                                 {
                                     case 0:
@@ -453,7 +453,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                             _ = (AbilityIndex == AbilityId.SpellCasting ? engine.GamePack.SpellControl[SpellId.FromRawOrNull(SpellIndex)].CastSounds : engine.GamePack.AbilityControl[AbilityIndex].SfxLibrary).Play(1);
                                         }
 
-                                        SpawnBurst(leastCount: 100, source: targetCenter);
+                                        SpawnBurst(leastCount: 101, source: targetCenter);
                                         break;
                                     default:
                                         break;
@@ -670,13 +670,13 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
                                 Frame = -1;
                                 break;
                             case >= 1 and <= CloudFullSize - 1:
-                                MakeCloud(Frame, radius: Frame);
+                                MakeCloud(Frame - 1, width: Frame);
                                 break;
                             case >= CloudFullSize and <= CloudShrinkFirstFrame - 1:
-                                MakeCloud(CloudFullSize, radius: CloudFullSize);
+                                MakeCloud(CloudFullSize - 1, width: CloudFullSize);
                                 break;
                             case >= CloudShrinkFirstFrame and <= CloudEndFrame - 1:
-                                MakeCloud((CloudEndFrame - Frame) * 3, radius: CloudFullSize);
+                                MakeCloud(((CloudEndFrame - Frame) * 3) - 1, width: CloudFullSize);
                                 break;
                             default:
                                 break;
@@ -897,31 +897,31 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
     // The frost beam and the sacred flame burst in every direction.
     private void SpawnBurst(int leastCount, Point3D source)
     {
-        for (int particle = 0, last = Engine.Random.Next(10) + leastCount; particle <= last; particle++)
+        for (int particle = 0, count = Engine.Random.Next(10) + leastCount; particle < count; particle++)
         {
             SpawnParticle(BattleEffectType.Frost, particleThrow: s_burst, source: source);
         }
     }
 
-    // The ring has one flame less than the count, because the first angle is left out.
-    private void SpawnFlameRing(int flameCount, ParticleThrow particleThrow, Point3D source)
+    // The angles divide the circle into equal parts. The ring has one flame less, because the first angle is left out.
+    private void SpawnFlameRing(int angleCount, ParticleThrow particleThrow, Point3D source)
     {
-        for (int flame = 1; flame <= flameCount - 1; flame++)
+        for (int flame = 1; flame < angleCount; flame++)
         {
-            SpawnParticle(BattleEffectType.Frost, particleThrow: particleThrow, source: source, angle: flame * FullCircleDegrees / flameCount);
+            SpawnParticle(BattleEffectType.Frost, particleThrow: particleThrow, source: source, angle: flame * FullCircleDegrees / angleCount);
         }
     }
 
     private void SpawnFlameRain()
     {
-        int flameCount = Engine.Random.Next(6) + 10;
+        int angleCount = Engine.Random.Next(6) + 10;
         int shiftX = PresentationRandom.Draw(160) - 80;
-        int landingX = TacticalArithmetic.Add(Path[0].X, right: shiftX, procedure: "TfxHS.NewFrame");
+        int startX = TacticalArithmetic.Add(Path[0].X, right: shiftX, procedure: "TfxHS.NewFrame");
         int shiftY = PresentationRandom.Draw(80) - 40;
-        int landingY = TacticalArithmetic.Add(Path[0].Y, right: shiftY, procedure: "TfxHS.NewFrame");
-        Point3D landingPoint = new() { X = landingX, Y = landingY };
-        SpawnFlameRing(flameCount, particleThrow: s_flameRain, source: landingPoint);
-        SpawnBurst(leastCount: 50, source: landingPoint);
+        int startY = TacticalArithmetic.Add(Path[0].Y, right: shiftY, procedure: "TfxHS.NewFrame");
+        Point3D startPoint = new() { X = startX, Y = startY };
+        SpawnFlameRing(angleCount, particleThrow: s_flameRain, source: startPoint);
+        SpawnBurst(leastCount: 51, source: startPoint);
     }
 
     // The beam comes from a place up and left of the target hex. Jets of water go with it to the hex,
@@ -954,14 +954,14 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
         }
     }
 
-    private void SpawnShockWaveSwarm(int radius)
+    private void SpawnShockWaveSwarm(int leastRadius)
     {
         for (int spoke = 1; spoke <= 20; spoke++)
         {
             BattleEffectSprite effect = SpawnEffect(BattleEffectType.GeyserWater);
             int angle = PresentationRandom.Draw(FullCircleDegrees);
             SwarmDirection direction = PresentationRandom.Draw(2) == 0 ? SwarmDirection.Forward : SwarmDirection.Backward;
-            int swarmRadius = PresentationRandom.Draw(10) + radius;
+            int swarmRadius = PresentationRandom.Draw(10) + leastRadius;
             int step = Engine.Random.Next(10) + 10;
             int phase = (spoke % ShockWaveSpokeCount * (FullCircleDegrees / ShockWaveSpokeCount)) + Frame;
             EffectPaths.MakeSwarmPath(step, radius: swarmRadius, phase: phase, angle: angle, Path[0].X, Path[0].Y, direction: direction, list: effect.Path);
@@ -1182,16 +1182,16 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
         combatMap.ChangeViewTo(viewX, viewY, mapLevel: combatMap.ViewMapLevel);
     }
 
-    private void MakeCloud(int count, int radius)
+    private void MakeCloud(int puffCount, int width)
     {
-        for (int puff = 1; puff <= count - 1; puff++)
+        for (int puff = 1; puff <= puffCount; puff++)
         {
             Point3D puffPoint = new();
             SpawnEffect(BattleEffectType.CloudPuff).Path.Add(puffPoint);
             double radians = (PresentationRandom.Draw(70) + 10) * Math.PI / 180;
-            int distanceX = PresentationRandom.Draw(radius) - (radius / 2);
+            int distanceX = PresentationRandom.Draw(width) - (width / 2);
             puffPoint.X = TacticalArithmetic.Add(Path[0].X, right: Round(Math.Cos(radians) * distanceX), procedure: "NewFrame.MakeCloud");
-            int distanceY = PresentationRandom.Draw(radius) - (radius / 2);
+            int distanceY = PresentationRandom.Draw(width) - (width / 2);
             puffPoint.Y = TacticalArithmetic.Add(Path[0].Y, right: Round(Math.Sin(radians) * distanceY) / 2, procedure: "NewFrame.MakeCloud");
         }
     }
@@ -1258,17 +1258,17 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
         }
     }
 
-    // The ring has one drop less than the count. The water rises higher in each frame.
+    // The ring has one drop less than it has angles. The water rises higher in each frame.
     private void SpawnGeyserFountain()
     {
         GameEngine engine = Engine;
-        int dropCount = engine.Random.Next(6) + 20;
-        for (int drop = 1; drop <= dropCount - 1; drop++)
+        int angleCount = engine.Random.Next(6) + 20;
+        for (int drop = 1; drop < angleCount; drop++)
         {
             BattleEffectSprite effect = SpawnEffect(BattleEffectType.GeyserWater);
             float speed = (float)((double)(PresentationRandom.Draw(10) + 10) / 10);
             float verticalSpeed = (float)((engine.Random.Next(50) + (Frame * 3 * 0.5)) / 10);
-            EffectPaths.MakeArcPath(Path[0].X, Path[0].Y, angle: drop * FullCircleDegrees / dropCount, z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: effect.Path);
+            EffectPaths.MakeArcPath(Path[0].X, Path[0].Y, angle: drop * FullCircleDegrees / angleCount, z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: effect.Path);
         }
     }
 
