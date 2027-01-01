@@ -38,48 +38,12 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                     TrackLength = 1;
                 }
 
-                ThumbLength = TrackLength * NumberVisible / PositionCount;
-                switch (ThumbStyle)
-                {
-                    case ScrollBarThumbStyle.Icon:
-                        ThumbLength = ImageDraw.Required(ThumbImage, index: ThumbImageIndex).Height;
-                        break;
-                    case ScrollBarThumbStyle.Bar:
-                        LibraryImage thumbTop = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex);
-                        LibraryImage thumbBottom = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex + 2);
-                        if (ThumbLength < thumbTop.Height + thumbBottom.Height)
-                        {
-                            ThumbLength = thumbTop.Height + thumbBottom.Height;
-                        }
-
-                        break;
-                    default:
-                        break;
-                }
-
+                SetThumbLength();
                 break;
             case Style.Slider:
                 SetWinWidthWithoutInvalidate(ImageDraw.Required(ImageLibraryLineBack, index: ImageLibraryIndexBack).Width);
                 TrackLength = WinHeight;
-                ThumbLength = TrackLength * NumberVisible / PositionCount;
-                switch (ThumbStyle)
-                {
-                    case ScrollBarThumbStyle.Icon:
-                        ThumbLength = ImageDraw.Required(ThumbImage, index: ThumbImageIndex).Height;
-                        break;
-                    case ScrollBarThumbStyle.Bar:
-                        LibraryImage thumbTop = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex);
-                        LibraryImage thumbBottom = ImageDraw.Required(ThumbStrip, index: ThumbImageIndex + 2);
-                        if (ThumbLength < thumbTop.Height + thumbBottom.Height)
-                        {
-                            ThumbLength = thumbTop.Height + thumbBottom.Height;
-                        }
-
-                        break;
-                    default:
-                        break;
-                }
-
+                SetThumbLength();
                 break;
             case Style.IncrementDecrement:
                 LibraryImage decrementButton = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
@@ -98,6 +62,9 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
 
         base.SetSize();
     }
+
+    private void SetThumbLength()
+        => ThumbLength = Math.Max(TrackLength * NumberVisible / PositionCount, val2: ImageDraw.Required(ThumbStrip, index: ThumbImageIndex).Height + ImageDraw.Required(ThumbStrip, index: ThumbImageIndex + 2).Height);
 
     // AoWVScroll.pas:457
     // { Draw draws the buttons (pressed while held), the background and the tab. The top of the
@@ -152,20 +119,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                             thumbPosition = TrackLength - ThumbLength;
                         }
 
-                        switch (ThumbStyle)
-                        {
-                            case ScrollBarThumbStyle.Icon:
-                                SizedRectangle iconRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + decrementUpFace.Height + thumbPosition, WinWidth, ThumbLength);
-                                ThumbImage!.DrawTiled(ThumbImageIndex, area: iconRectangle, ref lockedSurface);
-                                break;
-                            case ScrollBarThumbStyle.Bar:
-                                SizedRectangle thumbRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + decrementUpFace.Height + thumbPosition, WinWidth, ThumbLength);
-                                ThumbStrip!.DrawVerticalStrip(ThumbImageIndex, area: thumbRectangle, ref lockedSurface);
-                                break;
-                            default:
-                                break;
-                        }
-
+                        ThumbStrip!.DrawVerticalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + decrementUpFace.Height + thumbPosition, WinWidth, ThumbLength), ref lockedSurface);
                         break;
                     case Style.Slider:
                         SizedRectangle sliderTrackRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
@@ -176,20 +130,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                             thumbPosition = TrackLength - ThumbLength;
                         }
 
-                        switch (ThumbStyle)
-                        {
-                            case ScrollBarThumbStyle.Icon:
-                                SizedRectangle iconRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + thumbPosition, WinWidth, ThumbLength);
-                                ThumbImage!.DrawTiled(ThumbImageIndex, area: iconRectangle, ref lockedSurface);
-                                break;
-                            case ScrollBarThumbStyle.Bar:
-                                SizedRectangle thumbRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + thumbPosition, WinWidth, ThumbLength);
-                                ThumbStrip!.DrawVerticalStrip(ThumbImageIndex, area: thumbRectangle, ref lockedSurface);
-                                break;
-                            default:
-                                break;
-                        }
-
+                        ThumbStrip!.DrawVerticalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + thumbPosition, WinWidth, ThumbLength), ref lockedSurface);
                         break;
                     case Style.IncrementDecrement:
                         if (HeldPart == 4 && HeldUpdateCount > 0)

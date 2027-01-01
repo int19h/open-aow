@@ -228,28 +228,28 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         Enchantment? held = HeldEnchantment();
         SortEnchantments();
-        KeepEnchantment(held, rebuilt: false, intoView: true);
+        KeepEnchantment(held, isRebuilt: false, scrollsIntoView: true);
     }
 
     private void FinishGlobalSort()
     {
         GlobalEnchantment? held = HeldGlobalEnchantment();
         SortGlobalEnchantments();
-        KeepGlobalEnchantment(held, rebuilt: false, intoView: true);
+        KeepGlobalEnchantment(held, isRebuilt: false, scrollsIntoView: true);
     }
 
     private void FinishPowerSort()
     {
         PowerSource? held = HeldPowerSource();
         SortPowerSources();
-        KeepPowerSource(held, intoView: true);
+        KeepPowerSource(held, scrollsIntoView: true);
     }
 
-    private void KeepEnchantment(Enchantment? held, bool rebuilt, bool intoView)
+    private void KeepEnchantment(Enchantment? held, bool isRebuilt, bool scrollsIntoView)
     {
         if (GateSwitches.EmulateOriginalBugs)
         {
-            if (rebuilt)
+            if (isRebuilt)
             {
                 SelectEnchantment(EnchantmentList.Selected);
             }
@@ -259,14 +259,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
 
         int index = held is null ? -1 : HeldRow.IndexOf(EnchantmentList.Items, holds: item => ReferenceEquals(item, held));
         SelectEnchantment(index);
-        HeldRow.Show(index, bar: EnchantmentScrollBar, list: EnchantmentList, intoView: intoView, linked: [BindingList, UpkeepList]);
+        HeldRow.Show(index, bar: EnchantmentScrollBar, list: EnchantmentList, scrollsIntoView: scrollsIntoView, linked: [BindingList, UpkeepList]);
     }
 
-    private void KeepGlobalEnchantment(GlobalEnchantment? held, bool rebuilt, bool intoView)
+    private void KeepGlobalEnchantment(GlobalEnchantment? held, bool isRebuilt, bool scrollsIntoView)
     {
         if (GateSwitches.EmulateOriginalBugs)
         {
-            if (rebuilt)
+            if (isRebuilt)
             {
                 SelectGlobalEnchantment(GlobalEnchantmentList.Selected);
             }
@@ -276,10 +276,10 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
 
         int index = held is null ? -1 : HeldRow.IndexOf(GlobalEnchantmentList.Items, holds: item => ReferenceEquals(item, held));
         SelectGlobalEnchantment(index);
-        HeldRow.Show(index, bar: GlobalEnchantmentScrollBar, list: GlobalEnchantmentList, intoView: intoView, linked: [GlobalNameList, GlobalUpkeepList]);
+        HeldRow.Show(index, bar: GlobalEnchantmentScrollBar, list: GlobalEnchantmentList, scrollsIntoView: scrollsIntoView, linked: [GlobalNameList, GlobalUpkeepList]);
     }
 
-    private void KeepPowerSource(PowerSource? held, bool intoView)
+    private void KeepPowerSource(PowerSource? held, bool scrollsIntoView)
     {
         if (GateSwitches.EmulateOriginalBugs)
         {
@@ -288,7 +288,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
 
         int index = held is null ? -1 : HeldRow.IndexOf(PowerSourceList.Items, holds: item => ReferenceEquals(item, held));
         SelectPowerSource(index);
-        HeldRow.Show(index, bar: PowerScrollBar, list: PowerSourceList, intoView: intoView, linked: [PowerValueList]);
+        HeldRow.Show(index, bar: PowerScrollBar, list: PowerSourceList, scrollsIntoView: scrollsIntoView, linked: [PowerValueList]);
     }
 
     // AoWMagic.pas:203
@@ -607,15 +607,15 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void RestoreMagic(MagicWindow window, bool visible)
+    internal static void RestoreMagic(MagicWindow window, bool isVisible)
     {
-        if (visible && window.UI.Engine.StrategicMapOrNull is not null && window.UI.Engine.StrategicMap.GlobalMagicControlOrNull is not null)
+        if (isVisible && window.UI.Engine.StrategicMapOrNull is not null && window.UI.Engine.StrategicMap.GlobalMagicControlOrNull is not null)
         {
             RefreshMagicWindow(window);
             RefreshGlobalMagic(window);
         }
 
-        window.Window.Visible = visible;
+        window.Window.Visible = isVisible;
     }
 
     internal static void HideMagic(MagicWindow window)
@@ -634,8 +634,8 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
             PlayerMagicControl control = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl;
             Enchantment? heldEnchantment = window.HeldEnchantment();
             PowerSource? heldPower = window.HeldPowerSource();
-            bool enchantmentInView = HeldRow.IsInView(index: window.EnchantmentList.Selected, list: window.EnchantmentList);
-            bool powerInView = HeldRow.IsInView(index: window.PowerSourceList.Selected, list: window.PowerSourceList);
+            bool isEnchantmentInView = HeldRow.IsInView(index: window.EnchantmentList.Selected, list: window.EnchantmentList);
+            bool isPowerInView = HeldRow.IsInView(index: window.PowerSourceList.Selected, list: window.PowerSourceList);
             window.EnchantmentList.Items.Clear();
             window.BindingList.Items.Clear();
             window.UpkeepList.Items.Clear();
@@ -687,13 +687,13 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
                 int turns = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].MagicControl.GetResearchTurnsLeft();
                 if (turns < PlayerMagicControl.UnavailableResearchTurns)
                 {
-                    string formatTurnsLeftString = DurationText.FormatTurnsLeftString(window.UI.Engine, turns: turns);
-                    window.ResearchTurnsLeftLabel.Text = formatTurnsLeftString;
+                    string turnsLeftText = DurationText.FormatTurnsLeftString(window.UI.Engine, turns: turns);
+                    window.ResearchTurnsLeftLabel.Text = turnsLeftText;
                 }
                 else
                 {
-                    string format = AbilityRules.Format(window.UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
-                    window.ResearchTurnsLeftLabel.Text = format;
+                    string turnsLeftText = AbilityRules.Format(window.UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
+                    window.ResearchTurnsLeftLabel.Text = turnsLeftText;
                 }
 
                 window.SpellPanel.Visible = true;
@@ -704,8 +704,8 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
             }
 
             window.SortEnchantments();
-            window.KeepEnchantment(heldEnchantment, rebuilt: true, intoView: enchantmentInView);
-            window.KeepPowerSource(heldPower, intoView: powerInView);
+            window.KeepEnchantment(heldEnchantment, isRebuilt: true, scrollsIntoView: isEnchantmentInView);
+            window.KeepPowerSource(heldPower, scrollsIntoView: isPowerInView);
         }
 
         window.Window.IsDrawn = false;
@@ -715,7 +715,7 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         GlobalMagicControl? control = window.UI.Engine.StrategicMap.GlobalMagicControl;
         GlobalEnchantment? held = window.HeldGlobalEnchantment();
-        bool inView = HeldRow.IsInView(index: window.GlobalEnchantmentList.Selected, list: window.GlobalEnchantmentList);
+        bool isInView = HeldRow.IsInView(index: window.GlobalEnchantmentList.Selected, list: window.GlobalEnchantmentList);
         window.GlobalEnchantmentList.Items.Clear();
         window.GlobalNameList.Items.Clear();
         window.GlobalUpkeepList.Items.Clear();
@@ -736,13 +736,13 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
         }
 
         window.SortGlobalEnchantments();
-        window.KeepGlobalEnchantment(held, rebuilt: true, intoView: inView);
+        window.KeepGlobalEnchantment(held, isRebuilt: true, scrollsIntoView: isInView);
         window.Window.IsDrawn = false;
     }
 
-    internal static void ShowMagicEvent(MagicWindow window, PlayerMagicEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowMagicEvent(MagicWindow window, PlayerMagicEventLog eventLog, ExecuteDoneEvent? done)
     {
         TaskBar.ShowMagicWindow(window);
-        done?.Invoke(eventValue);
+        done?.Invoke(eventLog);
     }
 }

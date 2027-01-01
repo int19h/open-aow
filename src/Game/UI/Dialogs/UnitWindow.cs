@@ -126,30 +126,37 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     private int _groundOffset;
     private UnitShowInfo _showInfo;
 
+    // The item that the player holds. The ground can scroll away from it, so the hand keeps the item and not its slot.
+    private Item? _heldItem;
+
+    private CheckBox[] ItemSlots => [
+        Backpack1CheckBox, Backpack2CheckBox, Backpack3CheckBox, Backpack4CheckBox, Backpack5CheckBox, Backpack6CheckBox, Backpack7CheckBox, Backpack8CheckBox,
+        HeadSlotCheckBox, TorsoSlotCheckBox, AttackSlotCheckBox, DefendSlotCheckBox, LeftRingCheckBox, RightRingCheckBox,
+        .. GroundSlots,
+    ];
+
+    /// <summary>The slot that shows the item in the hand, or null when the hand is empty or the ground scrolled away from the item.</summary>
+    internal CheckBox? HeldSlot => _heldItem is { } held ? ItemSlots.FirstOrDefault(slot => slot.Tag == held.ItemId) : null;
+
     // AoWUnitWindow.pas:985
     public void UpdateGround(int offset)
     {
-        CheckBox[] slots = GroundSlots;
-        foreach (CheckBox slot in slots)
-        {
-            slot.Tag = -1;
-            slot.Checked = false;
-        }
+        ItemList? items = (UI.General.SelectedUnit as Hero)?.GetItemsOnGround();
+        int itemCount = items?.Count ?? 0;
 
-        if (UI.General.SelectedUnit is Hero hero && hero.GetItemsOnGround() is { } items)
+        // The last page keeps a free slot, where the player can put an item down.
+        int hiddenCount = itemCount + 1 - ShownGroundSlotCount;
+        int lastOffset = Math.Max(0, val2: (hiddenCount + GroundStep - 1) / GroundStep * GroundStep);
+        _groundOffset = Math.Clamp(offset / GroundStep * GroundStep, min: 0, max: lastOffset);
+        GroundPreviousButton.Visible = _groundOffset > 0;
+        GroundNextButton.Visible = _groundOffset < lastOffset;
+        CheckBox[] slots = GroundSlots;
+        for (int i = 0; i < slots.Length; i++)
         {
-            // The last page keeps a free slot, where the player can put an item down.
-            int itemCount = items.Count;
-            int hiddenCount = itemCount + 1 - ShownGroundSlotCount;
-            int lastOffset = Math.Max(0, val2: (hiddenCount + GroundStep - 1) / GroundStep * GroundStep);
-            _groundOffset = Math.Clamp(offset / GroundStep * GroundStep, min: 0, max: lastOffset);
-            GroundPreviousButton.Visible = _groundOffset > 0;
-            GroundNextButton.Visible = _groundOffset < lastOffset;
-            for (int i = 0; i < ShownGroundSlotCount && _groundOffset + i < itemCount; i++)
-            {
-                // The index is below the count.
-                slots[i].Tag = items.ItemOrNull(_groundOffset + i)!.ItemId;
-            }
+            CheckBox slot = slots[i];
+            Item? item = i < ShownGroundSlotCount ? items?.ItemOrNull(_groundOffset + i) : null;
+            slot.Tag = item?.ItemId ?? -1;
+            slot.Checked = item is not null && item == _heldItem;
         }
     }
 
@@ -158,11 +165,11 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     {
         object? objectValue = AbilityAbilityList.Items.Objects[drawItem];
         Ability? ability = UI.Engine.GamePack.AbilityControl.FindAbility(AbilityId.FromInt32(ObjectToInt(objectValue)));
-        bool enabled;
+        bool isEnabled;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.CombatMap is null)
         {
-            enabled = ability is not null && UI.General.SelectedUnit is not null && UI.General.SelectedUnit.Player == strategicMap.SeatedPlayer && ability.GetControlType(UI.General.SelectedUnit).Contains(AbilityControlTypes.Action);
+            isEnabled = ability is not null && UI.General.SelectedUnit is not null && UI.General.SelectedUnit.Player == strategicMap.SeatedPlayer && ability.GetControlType(UI.General.SelectedUnit).Contains(AbilityControlTypes.Action);
         }
         else
         {
@@ -180,10 +187,10 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                 canActNow = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || AbilityId.FromInt32(ObjectToInt(objectValue)) == AbilityId.SpellCasting) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
             }
 
-            enabled = canActNow;
+            isEnabled = canActNow;
         }
 
-        sender.TextColor = enabled ? new Color(255, 254, 223) : new Color(160, 169, 143);
+        sender.TextColor = isEnabled ? new Color(255, 254, 223) : new Color(160, 169, 143);
     }
 
     // AoWUnitWindow.pas:502
@@ -231,8 +238,8 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                     if (AbilityUseButton.Visible)
                     {
                         string name = ability.GetName(UI.General.SelectedUnit);
-                        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_useFormat), arguments: [name]);
-                        AbilityUseButton.Text = format;
+                        string useText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_useFormat), arguments: [name]);
+                        AbilityUseButton.Text = useText;
                     }
                 }
                 else
@@ -268,8 +275,8 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                 AbilityUseButton.Visible = true;
                 object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
                 string name = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetName(UI.General.CombatUnit!.Unit.Troop);
-                string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_useFormat), arguments: [name]);
-                AbilityUseButton.Text = format;
+                string useText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_useFormat), arguments: [name]);
+                AbilityUseButton.Text = useText;
             }
             else
             {
@@ -337,7 +344,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                     break;
             }
 
-            if (_selectedItem is not null)
+            if (_heldItem is not null)
             {
                 _blinkDelay -= 1;
                 if (_blinkDelay < 0)
@@ -433,11 +440,11 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void UseItemClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        if (_selectedItem is not null && UI.General.SelectedUnit is Hero hero)
+        if (_heldItem is { } held && UI.General.SelectedUnit is Hero hero)
         {
-            if (UI.Engine.StrategicMap.WarnUnlessAllowed(hero.CanUseItem(_selectedItem.Tag)))
+            if (UI.Engine.StrategicMap.WarnUnlessAllowed(hero.CanUseItem(held.ItemId)))
             {
-                _ = hero.UseItem(_selectedItem.Tag);
+                _ = hero.UseItem(held.ItemId);
             }
         }
     }
@@ -455,9 +462,9 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     // AoWUnitWindow.pas:693
     public void UnitWinMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (button == MouseButton.Right && _selectedItem is not null)
+        if (button == MouseButton.Right && _heldItem is not null && ItemMover() is not null)
         {
-            Gnd1Change(_selectedItem);
+            EmptyHand();
         }
     }
 
@@ -551,9 +558,9 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                 }
                 else
                 {
-                    if (sender == _selectedItem)
+                    if (sender == HeldSlot)
                     {
-                        _selectedItem.Checked = false;
+                        sender.Checked = false;
                     }
                 }
             }
@@ -564,7 +571,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void HeadDraw(UIComponent sender, LockedSurface lockedSurface)
     {
         Gnd1Draw(sender, lockedSurface);
-        if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Head)
+        if (_heldItem is { } held && sender.Tag != held.ItemId && _itemType == ItemType.Head)
         {
             UIComponent checkBox = sender;
             ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
@@ -575,7 +582,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void TorsoDraw(UIComponent sender, LockedSurface lockedSurface)
     {
         Gnd1Draw(sender, lockedSurface);
-        if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Torso)
+        if (_heldItem is { } held && sender.Tag != held.ItemId && _itemType == ItemType.Torso)
         {
             UIComponent checkBox = sender;
             ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
@@ -586,7 +593,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void AttackDraw(UIComponent sender, LockedSurface lockedSurface)
     {
         Gnd1Draw(sender, lockedSurface);
-        if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Attack)
+        if (_heldItem is { } held && sender.Tag != held.ItemId && _itemType == ItemType.Attack)
         {
             UIComponent checkBox = sender;
             ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
@@ -597,7 +604,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void DefendDraw(UIComponent sender, LockedSurface lockedSurface)
     {
         Gnd1Draw(sender, lockedSurface);
-        if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Defense)
+        if (_heldItem is { } held && sender.Tag != held.ItemId && _itemType == ItemType.Defense)
         {
             UIComponent checkBox = sender;
             ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
@@ -608,7 +615,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void RingLDraw(UIComponent sender, LockedSurface lockedSurface)
     {
         Gnd1Draw(sender, lockedSurface);
-        if (_selectedItem is not null && sender != _selectedItem && _itemType == ItemType.Ring)
+        if (_heldItem is { } held && sender.Tag != held.ItemId && _itemType == ItemType.Ring)
         {
             UIComponent checkBox = sender;
             ImageDraw.Required(UI.Graphics.UnitWindow, index: SlotHighlightPicture).ShowBlended(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface, table: GraphicsState.IntensityBlendTable.LookupTables[_highlight]);
@@ -713,7 +720,6 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     private static readonly string s_moraleFormat = "Morale: %s";
     private static readonly string s_useFormat = "Use %s";
     private static readonly ImmutableArray<string> s_moraleTexts = ["Terrible", "Poor", "Okay", GameText.GoodText, "High"];
-    private CheckBox? _selectedItem;
     private static readonly string s_abilitiesText = "Abilities";
     private static readonly string s_infoText = "Info";
     private static readonly string s_noneText = "None";

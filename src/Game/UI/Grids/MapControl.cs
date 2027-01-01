@@ -469,7 +469,7 @@ public sealed class MapControl : Component
                 // The event comes from the engine that the control listens to.
                 Player? listed = _engine!.StrategicMap.Players.FindPlayer(e.PlayerIndex);
                 // A player of the map ends the turn.
-                TurnEnded(e.PlayerIndex, automatic: !listed!.SingleProcessCycle);
+                TurnEnded(e.PlayerIndex, isAutomatic: !listed!.SingleProcessCycle);
             }
         }
         catch (Exception error)
@@ -751,7 +751,7 @@ public sealed class MapControl : Component
     {
         try
         {
-            ExecutingEventLog?.Invoke(e.Info.Log, e.Info.Immediate, e.Info.Done);
+            ExecutingEventLog?.Invoke(e.Info.Log, isImmediate: e.Info.Immediate, e.Info.Done);
         }
         catch (Exception error)
         {
@@ -869,7 +869,7 @@ public sealed class MapControl : Component
     public delegate void MapDayEvent(int dayNumber);
     public delegate void MapObjectEvent<in TSender>(TSender sender);
     public delegate void MapRefEvent<TInfo>(ref readonly TInfo info);
-    public delegate void MapEndTurnEvent(sbyte playerNumber, bool automatic);
-    public delegate void MapExecuteLogEvent(EventLog eventLog, bool immediate, ExecuteDoneEvent? done);
+    public delegate void MapEndTurnEvent(sbyte playerNumber, bool isAutomatic);
+    public delegate void MapExecuteLogEvent(EventLog eventLog, bool isImmediate, ExecuteDoneEvent? done);
     public delegate void MapTargetEvent(TargetSelectionControl selectionControl, TargetSelectionChange selectionChange);
 }

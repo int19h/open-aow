@@ -205,7 +205,7 @@ public sealed class OriginalDialogBugTests
         HeroUpgradeEventLog eventValue = new(null, holder: EngineFixture.Engine) { UnitId = 99 };
         int completions = 0;
 
-        HeroUpgradeDialog.ShowHeroUpgrade(dialog, eventValue: eventValue, completed: _ => completions++);
+        HeroUpgradeDialog.ShowHeroUpgrade(dialog, eventLog: eventValue, completed: _ => completions++);
 
         Assert.False(dialog.Window.Visible);
         Assert.Equal(1, completions);
@@ -227,7 +227,7 @@ public sealed class OriginalDialogBugTests
         NegotiateRequestEventLog eventValue = new(null, holder: EngineFixture.Engine) { Hex = new MapCoordinate(0, 0, 0) };
         int completions = 0;
 
-        CityJoinDialog.ShowCityNegotiation(dialog, eventValue: eventValue, done: _ => completions++);
+        CityJoinDialog.ShowCityNegotiation(dialog, eventLog: eventValue, done: _ => completions++);
 
         Assert.False(dialog.Window.Visible);
         Assert.Equal(1, completions);
@@ -315,9 +315,9 @@ public sealed class OriginalDialogBugTests
         EnterWizardsTowerEventLog second = new(null, holder: EngineFixture.Engine) { Tower = secondTower };
         int firstCompletions = 0;
         int secondCompletions = 0;
-        WizardsTowerDialog.ShowTower(dialog, eventValue: first, done: _ => firstCompletions++);
+        WizardsTowerDialog.ShowTower(dialog, eventLog: first, done: _ => firstCompletions++);
 
-        WizardsTowerDialog.ShowTower(dialog, eventValue: second, done: _ => secondCompletions++);
+        WizardsTowerDialog.ShowTower(dialog, eventLog: second, done: _ => secondCompletions++);
 
         Assert.Equal(replacedCompletions, firstCompletions);
         Assert.Equal(0, secondCompletions);
@@ -357,7 +357,7 @@ public sealed class OriginalDialogBugTests
             Spell spell = spellControl[spellId]!;
             EngineFixture.Engine.StrategicMap.GlobalMagicControl.IncrementDoubleSphereManaCount(spell.MagicSphere);
 
-            WizardsTowerDialog.ShowTower(dialog, eventValue: visit, done: static _ => { });
+            WizardsTowerDialog.ShowTower(dialog, eventLog: visit, done: static _ => { });
 
             Assert.Contains($": {manaFactor * spell.BaseManaCost} ", actualString: dialog.SpellCostLabel.Text, comparisonType: StringComparison.Ordinal);
             Assert.EndsWith("gold" + mark, actualString: dialog.PriceLabel.Text, comparisonType: StringComparison.Ordinal);
@@ -386,7 +386,7 @@ public sealed class OriginalDialogBugTests
         dialog.Window.Visible = true;
         HeroJoinEventLog eventValue = new(null, holder: EngineFixture.Engine) { FirstUnitId = 99 };
 
-        HeroJoinDialog.ShowHeroJoin(dialog, eventValue, done: static _ => { });
+        HeroJoinDialog.ShowHeroJoin(dialog, eventLog: eventValue, done: static _ => { });
 
         Assert.False(dialog.Window.Visible);
         dialog.HeroJoinDialogDestroy();

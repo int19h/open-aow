@@ -39,7 +39,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
         UnitShowInfo info;
         if (index < Event.ArmyView.Units.Count)
         {
-            Rect saveRectangle = lockedSurface.ClipRectangle;
+            Rect oldClip = lockedSurface.ClipRectangle;
             if (!lockedSurface.TryNarrowClip(unitRectangle))
             {
                 return;
@@ -66,7 +66,7 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
                 image.ShowClipped(x - (image.Width / 2), y - (image.Height / 2), lockedSurface);
             }
 
-            lockedSurface.ClipRectangle = saveRectangle;
+            lockedSurface.ClipRectangle = oldClip;
         }
     }
 
@@ -81,11 +81,11 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
         }
 
         ExecuteDoneEvent? notify = _close;
-        ArmyInfoEventLog? eventValue = EventOrNull;
+        ArmyInfoEventLog? eventLog = EventOrNull;
         _close = null;
         Event = null;
         // The Show method sets the callback and the log together.
-        notify?.Invoke(eventValue!);
+        notify?.Invoke(eventLog!);
     }
 
     // AoWArmyInfoDlg.pas:109
@@ -154,15 +154,15 @@ public sealed partial class ArmyInfoDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void ShowArmyInfo(ArmyInfoDialog dialog, ArmyInfoEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowArmyInfo(ArmyInfoDialog dialog, ArmyInfoEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.EventOrNull is not null, finish: dialog.ClearEvent);
         dialog._close = done;
-        dialog.Event = eventValue;
-        string text = eventValue.Messages.Text;
+        dialog.Event = eventLog;
+        string text = eventLog.Messages.Text;
         dialog.MessageMemo.Items.Text = text;
-        dialog.TitleLabel.Text = eventValue.Title;
-        dialog.HeaderLabel.Text = eventValue.Description;
+        dialog.TitleLabel.Text = eventLog.Title;
+        dialog.HeaderLabel.Text = eventLog.Description;
         dialog.Window.Visible = true;
         dialog._unitInfoShown = false;
     }

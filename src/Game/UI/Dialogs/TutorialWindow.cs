@@ -45,21 +45,21 @@ public sealed partial class TutorialWindow(UIContext ui) : UIModule(ui)
     }
 
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Delphi signature keeps unused on purpose.")]
-    internal static void ShowTutorialEvent(TutorialWindow dialog, TutorialMessageEventLog eventValue, bool unused, ExecuteDoneEvent? done)
+    internal static void ShowTutorialEvent(TutorialWindow dialog, TutorialMessageEventLog eventLog, bool unused, ExecuteDoneEvent? done)
     {
         dialog.AbilityScrollBar.Position = 0;
         dialog.FinishDialog();
-        dialog._event = eventValue;
+        dialog._event = eventLog;
         dialog._done = done;
         dialog.HeaderMemo.Items.Clear();
-        if (eventValue.Message.Count > 0)
+        if (eventLog.Message.Count > 0)
         {
-            string message = eventValue.Message[0];
+            string message = eventLog.Message[0];
             _ = dialog.HeaderMemo.Items.Add(message);
         }
 
         dialog.MessageMemo.Items.Clear();
-        dialog.MessageMemo.Items.AddStrings(eventValue.Message);
+        dialog.MessageMemo.Items.AddStrings(eventLog.Message);
         if (dialog.MessageMemo.Items.Count > 0)
         {
             dialog.MessageMemo.Items.Delete(0);
@@ -74,16 +74,16 @@ public sealed partial class TutorialWindow(UIContext ui) : UIModule(ui)
     }
 
     [SuppressMessage("Style", "IDE0060:Remove unused parameter", Justification = "The Delphi signature keeps unused on purpose.")]
-    internal static void ShowFlagMessage(TutorialWindow dialog, FlagMessageEventLog eventValue, bool unused, ExecuteDoneEvent? done)
+    internal static void ShowFlagMessage(TutorialWindow dialog, FlagMessageEventLog eventLog, bool unused, ExecuteDoneEvent? done)
     {
         dialog.AbilityScrollBar.Position = 0;
         dialog.FinishDialog();
-        dialog._event = eventValue;
+        dialog._event = eventLog;
         dialog._done = done;
         dialog.HeaderMemo.Items.Clear();
-        _ = dialog.HeaderMemo.Items.Add(eventValue.HelpFileName);
+        _ = dialog.HeaderMemo.Items.Add(eventLog.HelpFileName);
         dialog.MessageMemo.Items.Clear();
-        dialog.MessageMemo.Items.AddStrings(eventValue.Message);
+        dialog.MessageMemo.Items.AddStrings(eventLog.Message);
         dialog.Window.Visible = true;
     }
 }

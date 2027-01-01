@@ -8,14 +8,14 @@ namespace Aow.Game.UI.Controls;
 
 // Fields: FVanishWhenFull, FILIInc (the increment button: down or right), FILIDec (the
 // decrement button), FILTBack (the background of a scroll bar), FILLBack (the background line
-// of a slider), FILITab (an icon tab), FILLTab (a line tab), F130 (the length of the track the
+// of a slider), FILLTab (a line tab), F130 (the length of the track the
 // tab moves in), F134 (the length of the tab), FMin, FMax, FSmallChange, FLargeChange,
 // FPosition, F14C (the number of positions, FMax - FMin + 1), F150 (the updates the mouse
 // button has been held. 0 when it is up), F151 (the part that was clicked: 1 the decrement
 // button, 2 the track before the tab, 3 the track after it, 4 the increment button, 5 the tab),
 // FDelay (the updates before a held button repeats), F154 (the position a click in the track
 // pages to. the mouse offset into the tab while the tab is dragged), FNumberVisible, F15C
-// (unused), ScrollType, ThumbStyle, _imageLibraryIndexIncrementUp, _imageLibraryIndexIncrementDown, _imageLibraryIndexDecrementUp,
+// (unused), ScrollType, _imageLibraryIndexIncrementUp, _imageLibraryIndexIncrementDown, _imageLibraryIndexDecrementUp,
 // _imageLibraryIndexDecrementDown, _imageLibraryIndexBack, _thumbImageIndex
 public partial class ScrollBar(Rtl.Component owner) : Control(owner)
 {
@@ -24,7 +24,6 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     private InterfaceImageLibrary? _imageLibraryImageDecrement;
     private InterfaceImageLibrary? _imageLibraryTileBack;
     private InterfaceImageLibrary? _imageLibraryLineBack;
-    private InterfaceImageLibrary? _thumbImage;
     private InterfaceImageLibrary? _thumbStrip;
 
     public int TrackLength { get; protected set; }
@@ -45,7 +44,6 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     private int _numberVisible = 1;
 
     public Style ScrollType { get; private set; }
-    public ScrollBarThumbStyle ThumbStyle { get; private set; }
 
     private int _imageLibraryIndexIncrementUp;
     private int _imageLibraryIndexIncrementDown;
@@ -90,26 +88,19 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
             _imageLibraryLineBack = _imageLibraryLineBack.CheckImageLibrary(_imageLibraryIndexBack, count: 3, sender: this);
         }
 
-        if (_thumbImage is not null)
-        {
-            _thumbImage = _thumbImage.CheckImageLibrary(_thumbImageIndex, count: 3, sender: this);
-        }
-
         if (_thumbStrip is not null)
         {
             _thumbStrip = _thumbStrip.CheckImageLibrary(_thumbImageIndex, count: 3, sender: this);
         }
 
-        ThumbStyle = _thumbImage is not null ? ScrollBarThumbStyle.Icon : ScrollBarThumbStyle.Bar;
-
         if (_imageLibraryImageIncrement is not null && _imageLibraryImageDecrement is not null)
         {
             Valid = true;
-            ScrollType = _imageLibraryTileBack is not null && (_thumbImage is not null || _thumbStrip is not null) ? Style.Scroll : Style.IncrementDecrement;
+            ScrollType = _imageLibraryTileBack is not null && _thumbStrip is not null ? Style.Scroll : Style.IncrementDecrement;
         }
         else
         {
-            if (_imageLibraryLineBack is not null && (_thumbImage is not null || _thumbStrip is not null))
+            if (_imageLibraryLineBack is not null && _thumbStrip is not null)
             {
                 Valid = true;
                 ScrollType = Style.Slider;
@@ -416,20 +407,6 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     }
 
     [Published]
-    public virtual InterfaceImageLibrary? ThumbImage
-    {
-        get => _thumbImage;
-        set
-        {
-            if (value != _thumbImage)
-            {
-                Valid = false;
-                _thumbImage = value;
-            }
-        }
-    }
-
-    [Published]
     public virtual InterfaceImageLibrary? ThumbStrip
     {
         get => _thumbStrip;
@@ -465,9 +442,4 @@ public partial class ScrollBar(Rtl.Component owner) : Control(owner)
     {
         Scroll = 0, Slider = 1, IncrementDecrement = 2
     }
-}
-
-public enum ScrollBarThumbStyle : byte
-{
-    Icon = 0, Bar = 1
 }

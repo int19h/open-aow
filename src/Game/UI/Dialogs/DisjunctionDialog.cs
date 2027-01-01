@@ -71,8 +71,8 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
                     {
                         string name = magic.Enchantments[i].GetName();
                         _ = EnchantmentList.Items.AddObject(name, item: magic.Enchantments[i]);
-                        GlobalEnchantment enchantmentPlayerIndex = magic.Enchantments[i];
-                        Player? player = UI.Engine.StrategicMap.Players[enchantmentPlayerIndex.PlayerIndex];
+                        GlobalEnchantment enchantment = magic.Enchantments[i];
+                        Player? player = UI.Engine.StrategicMap.Players[enchantment.PlayerIndex];
                         // A map with fixed leaders can have a player without one.
                         _ = OwnerList.Items.Add(player.Leader?.HeroName ?? UI.Engine.TranslateResourceString(GameTables.UnknownText));
                     }
@@ -112,12 +112,12 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         DisjunctionManaLabel.TextColor = Caster.HasEnoughMana() ? Color.Silver : Color.Red;
 
         Spell? spell = UI.Engine.GamePack.SpellControl[SpellId.Disjunction];
-        int? mana = Caster.GetMana();
+        int? enchantmentMana = Caster.GetMana();
         int spellMana = spell.CastingManaWithOriginalSlip;
         // A missing enchantment has no mana. The line shows the spell cost alone (deviations.md section 160).
         // The original-bug switch still draws the old "-1" total, which is the spell cost minus one.
-        int total = mana is { } present ? spellMana + present : spellMana - 1;
-        string manaText = mana is { } shown ? shown.ToString(CultureInfo.InvariantCulture) : "-1";
+        int total = spellMana + (enchantmentMana ?? -1);
+        string manaText = (enchantmentMana ?? -1).ToString(CultureInfo.InvariantCulture);
         DisjunctionManaLabel.Text = Caster.SelectedEnchantment() is null && !GateSwitches.EmulateOriginalBugs
             ? spellMana.ToString(CultureInfo.InvariantCulture)
             : $"{spellMana.ToString(CultureInfo.InvariantCulture)} + {manaText} = {total.ToString(CultureInfo.InvariantCulture)}";
@@ -226,7 +226,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
             : EnchantmentColumnSort.EnchantmentAscending;
 
         SortEnchantments();
-        KeepHeldEnchantment(intoView: true);
+        KeepHeldEnchantment(scrollsIntoView: true);
     }
 
     // AoWDisjunctionDlg.pas:128
@@ -238,7 +238,7 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
             : EnchantmentColumnSort.OwnerAscending;
 
         SortEnchantments();
-        KeepHeldEnchantment(intoView: true);
+        KeepHeldEnchantment(scrollsIntoView: true);
     }
 
     // The list changes while the window is open. MapEvents calls this from the global magic event.
@@ -250,13 +250,13 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        bool intoView = HeldRow.IsInView(index: EnchantmentList.Selected, list: EnchantmentList);
+        bool isInView = HeldRow.IsInView(index: EnchantmentList.Selected, list: EnchantmentList);
         UpdateEnchantments();
-        KeepHeldEnchantment(intoView: intoView);
+        KeepHeldEnchantment(scrollsIntoView: isInView);
     }
 
     // The original leaves the highlight on the index after a sort (deviations.md section 160).
-    private void KeepHeldEnchantment(bool intoView)
+    private void KeepHeldEnchantment(bool scrollsIntoView)
     {
         if (GateSwitches.EmulateOriginalBugs || CasterOrNull is null)
         {
@@ -268,14 +268,14 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         if (index >= 0)
         {
             SelectEnchantment(index);
-            HeldRow.Show(index, bar: EnchantmentsScrollBar, list: EnchantmentList, intoView: intoView, linked: [OwnerList]);
+            HeldRow.Show(index, bar: EnchantmentsScrollBar, list: EnchantmentList, scrollsIntoView: scrollsIntoView, linked: [OwnerList]);
             return;
         }
 
         Caster.Enchantment = null;
         SelectEnchantment(-1);
         UpdateChance();
-        HeldRow.Show(index: -1, bar: EnchantmentsScrollBar, list: EnchantmentList, intoView: false, linked: [OwnerList]);
+        HeldRow.Show(index: -1, bar: EnchantmentsScrollBar, list: EnchantmentList, scrollsIntoView: false, linked: [OwnerList]);
     }
 
     // AoWDisjunctionDlg.pas:136
@@ -296,25 +296,16 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         Rect viewRectangle = new(Window.WinLeft + sender.WinLeft + 1, Window.WinTop + sender.WinTop + 1, Window.WinLeft + sender.WinLeft + sender.WinWidth - 2, Window.WinTop + sender.WinTop + sender.WinHeight - 2);
         int viewWidth = viewRectangle.Right - viewRectangle.Left;
         int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
-        (int x, int y) = HexGeometry.HexToPixel(Location.X, Location.Y);
-        x = x + (HexGeometry.ColumnPixels / 2) - (viewWidth >>> 1);
-        y = y + (HexGeometry.RowPixels / 2) - (viewHeight >>> 1);
-        if (x < MapPicture.HiddenEdge)
-        {
-            x = MapPicture.HiddenEdge;
-        }
+        (int pixelX, int pixelY) = HexGeometry.HexToPixel(Location.X, Location.Y);
+        int sceneX = Math.Max(MapPicture.HiddenEdge, val2: pixelX + (HexGeometry.ColumnPixels / 2) - (viewWidth >>> 1));
+        int sceneY = Math.Max(MapPicture.HiddenEdge, val2: pixelY + (HexGeometry.RowPixels / 2) - (viewHeight >>> 1));
 
-        if (y < MapPicture.HiddenEdge)
-        {
-            y = MapPicture.HiddenEdge;
-        }
-
-        LockedSurface mapSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
-        _ = UI.Engine.StrategicMap.SetViewPort(x, y, mapLevel: Location.MapLevel, viewRectangle.Right - viewRectangle.Left, viewRectangle.Bottom - viewRectangle.Top);
+        LockedSurface mapSurface = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);
+        _ = UI.Engine.StrategicMap.SetViewPort(sceneX, sceneY, mapLevel: Location.MapLevel, viewWidth, viewHeight);
         UI.Engine.StrategicMap.UpdateStaticScene();
         UI.Engine.StrategicMap.UpdateDynamicScene();
-        UI.Engine.StrategicMap.DrawStaticScene(in mapSurfaceDescription);
-        UI.Engine.StrategicMap.DrawDynamicScene(mapSurfaceDescription);
+        UI.Engine.StrategicMap.DrawStaticScene(in mapSurface);
+        UI.Engine.StrategicMap.DrawDynamicScene(mapSurface);
     }
 
     // AoWDisjunctionDlg.pas:170

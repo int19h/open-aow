@@ -7,10 +7,10 @@ namespace Aow.Game.UI.Dialogs;
 
 public sealed partial class TitleScene
 {
-    public void ShowScene(bool playMusic)
+    public void ShowScene(bool playsMusic)
     {
         SongPlayer? player = AudioHost.SongPlayer;
-        if (playMusic && !(player.CurrentIndex >= 0 && player.CurrentIndex < player.Songs.Count && player.Songs[player.CurrentIndex] == "SONGS\\TITLE.IT"))
+        if (playsMusic && !(player.CurrentIndex >= 0 && player.CurrentIndex < player.Songs.Count && player.Songs[player.CurrentIndex] == "SONGS\\TITLE.IT"))
         {
             player.Songs.Clear();
             _ = player.Songs.Add("SONGS\\TITLE.IT");

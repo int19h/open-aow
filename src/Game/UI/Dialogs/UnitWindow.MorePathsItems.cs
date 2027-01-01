@@ -8,81 +8,74 @@ namespace Aow.Game.UI.Dialogs;
 
 public sealed partial class UnitWindow
 {
+    // The hero whose items the player can move now. A dead hero has no player, and nobody moves his items.
+    private Hero? ItemMover() => UI.General.SelectedUnit is Hero { Player: not null } hero && !UI.Engine.StrategicMap.Players[hero.Player].IsBusy ? hero : null;
+
     // AoWUnitWindow.pas:773. The cursor belongs to the rewritten main form.
     public void Gnd1Change(CheckBox check)
     {
-        // A dead hero has no player, and nobody moves his items.
-        if (UI.General.SelectedUnit is not Hero { Player: not null } hero || UI.Engine.StrategicMap.Players[hero.Player].IsBusy || !check.Checked)
+        if (!check.Checked || ItemMover() is not { } hero)
         {
             return;
         }
 
-        _cursorImage = null;
-        CheckBox? selected = _selectedItem;
-        if (check != selected)
+        if (_heldItem is { } held)
         {
-            if (selected is not null)
+            if (check.Tag != held.ItemId)
             {
                 _ = AudioPlayback.PlaySample("SFX\\Events\\NewEvent.Wav");
                 _ = check.Tag != -1
-                    ? hero.SwapItem(selected.Tag, check.Tag)
+                    ? hero.SwapItem(held.ItemId, check.Tag)
                     : hero.PlaceItem(position: check == HeadSlotCheckBox ? HeroItemPosition.HeadSlot :
-                        check == TorsoSlotCheckBox ? HeroItemPosition.TorsoSlot :
-                        check == AttackSlotCheckBox ? HeroItemPosition.AttackSlot :
-                        check == DefendSlotCheckBox ? HeroItemPosition.DefenseSlot :
-                        check == RightRingCheckBox ? HeroItemPosition.RightRingSlot :
-                        check == LeftRingCheckBox ? HeroItemPosition.LeftRingSlot :
-                        check == Backpack1CheckBox ? HeroItemPosition.InventorySlot1 :
-                        check == Backpack2CheckBox ? HeroItemPosition.InventorySlot2 :
-                        check == Backpack3CheckBox ? HeroItemPosition.InventorySlot3 :
-                        check == Backpack4CheckBox ? HeroItemPosition.InventorySlot4 :
-                        check == Backpack5CheckBox ? HeroItemPosition.InventorySlot5 :
-                        check == Backpack6CheckBox ? HeroItemPosition.InventorySlot6 :
-                        check == Backpack7CheckBox ? HeroItemPosition.InventorySlot7 :
-                        check == Backpack8CheckBox ? HeroItemPosition.InventorySlot8 : HeroItemPosition.Ground, itemId: selected.Tag);
-                check.Checked = false;
-                selected.Checked = false;
-                ClearItemSelection();
-            }
-            else if (check.Tag != -1)
-            {
-                _selectedItem = check;
-                _highlight = LowestHighlightIntensity;
-                _highlightStep = HighlightChangePerUpdate;
-                Item? item = hero.Inventory.Items.FindItem(check.Tag) ?? hero.HeroItems.Items.FindItem(check.Tag) ?? hero.GetItemsOnGround()?.FindItem(check.Tag);
-                if (item is not null)
-                {
-                    _cursorImage = item.GetImage();
-                    _itemType = item.ItemType;
-                    ItemUseButton.Visible = item.ItemType == ItemType.Scroll;
-                }
-                else
-                {
-                    _itemType = ItemType.Use;
-                    ItemUseButton.Visible = false;
-                }
-                _blinkDelay = 2;
-                _itemVisible = true;
-            }
-            else
-            {
+                    check == TorsoSlotCheckBox ? HeroItemPosition.TorsoSlot :
+                    check == AttackSlotCheckBox ? HeroItemPosition.AttackSlot :
+                    check == DefendSlotCheckBox ? HeroItemPosition.DefenseSlot :
+                    check == RightRingCheckBox ? HeroItemPosition.RightRingSlot :
+                    check == LeftRingCheckBox ? HeroItemPosition.LeftRingSlot :
+                    check == Backpack1CheckBox ? HeroItemPosition.InventorySlot1 :
+                    check == Backpack2CheckBox ? HeroItemPosition.InventorySlot2 :
+                    check == Backpack3CheckBox ? HeroItemPosition.InventorySlot3 :
+                    check == Backpack4CheckBox ? HeroItemPosition.InventorySlot4 :
+                    check == Backpack5CheckBox ? HeroItemPosition.InventorySlot5 :
+                    check == Backpack6CheckBox ? HeroItemPosition.InventorySlot6 :
+                    check == Backpack7CheckBox ? HeroItemPosition.InventorySlot7 :
+                    check == Backpack8CheckBox ? HeroItemPosition.InventorySlot8 : HeroItemPosition.Ground, itemId: held.ItemId);
                 check.Checked = false;
             }
+
+            EmptyHand();
+        }
+        else if (check.Tag != -1 && (hero.Inventory.Items.FindItem(check.Tag) ?? hero.HeroItems.Items.FindItem(check.Tag) ?? hero.GetItemsOnGround()?.FindItem(check.Tag)) is { } item)
+        {
+            _heldItem = item;
+            _highlight = LowestHighlightIntensity;
+            _highlightStep = HighlightChangePerUpdate;
+            _cursorImage = item.GetImage();
+            _itemType = item.ItemType;
+            ItemUseButton.Visible = _itemType == ItemType.Scroll;
+            _blinkDelay = 2;
+            _itemVisible = true;
+            GameHost.MainForm.FCursorImage = _cursorImage;
         }
         else
         {
-            selected.Checked = false;
-            ClearItemSelection();
+            check.Checked = false;
         }
-        GameHost.MainForm.FCursorImage = _cursorImage;
     }
 
-    private void ClearItemSelection()
+    // The item in the hand stays where it lies.
+    private void EmptyHand()
     {
-        _selectedItem = null;
+        HeldSlot?.Checked = false;
+        _heldItem = null;
         MainWindow.Cursor = 0;
         _itemType = ItemType.Use;
         ItemUseButton.Visible = false;
         _itemVisible = false;
+        if (_cursorImage is not null)
+        {
+            _cursorImage = null;
+            GameHost.MainForm.FCursorImage = null;
+        }
     }
 }

@@ -410,7 +410,7 @@ public sealed class SmallSetupWindowTests
             NewLevel = 2,
             Player = map.SeatedPlayer,
         };
-        HeroUpgradeDialog.ShowHeroUpgrade(form.UI.HeroUpgradeDialog, eventValue: log, completed: static _ => { });
+        HeroUpgradeDialog.ShowHeroUpgrade(form.UI.HeroUpgradeDialog, eventLog: log, completed: static _ => { });
         Steps(form, count: 2);
         return form.UI.HeroUpgradeDialog;
     }

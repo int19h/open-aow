@@ -424,8 +424,8 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         // The label names the folder where the player finds it (platform.md section 9).
         string? folder = AttachmentFolder();
         string attachmentDirectory = folder is null ? UI.Engine.Registry.ReadAttachmentDirectory() : RtlHost.Files.HostPath(folder);
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_attachmentDirectoryFormat), arguments: [attachmentDirectory]);
-        AttachmentDirectoryLabel.Text = $"({format})";
+        string directoryText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_attachmentDirectoryFormat), arguments: [attachmentDirectory]);
+        AttachmentDirectoryLabel.Text = $"({directoryText})";
         if (folder is null)
         {
             LegacyApplication.ShowMessage(AttachmentFolderText());
@@ -471,8 +471,8 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
     {
         if (FoundEmailGamesList.Selected != -1)
         {
-            string item = FoundEmailGamesList.Items[FoundEmailGamesList.Selected];
-            string name = $"{UI.Engine.StartupDirectory}EmailIn\\{item}";
+            string selectedName = FoundEmailGamesList.Items[FoundEmailGamesList.Selected];
+            string name = $"{UI.Engine.StartupDirectory}EmailIn\\{selectedName}";
             (bool Loaded, FileLogRecord? Record) loaded = General.LoadGame(UI.General, name);
             if (loaded.Loaded)
             {

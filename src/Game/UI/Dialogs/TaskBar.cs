@@ -156,8 +156,8 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
 
         if (!strategicMap.Players[strategicMap.SeatedPlayer].SingleProcessCycle)
         {
-            bool endTurn = strategicMap.EndTurn();
-            WorldTurnButton.Checked = endTurn;
+            bool endsTurn = strategicMap.EndTurn();
+            WorldTurnButton.Checked = endsTurn;
         }
         else
         {
@@ -224,8 +224,8 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     {
         if (CombatTurnButton.Checked)
         {
-            bool endTurn = UI.Engine.CombatMap.EndTurn(false);
-            CombatTurnButton.Checked = endTurn;
+            bool endsTurn = UI.Engine.CombatMap.EndTurn(false);
+            CombatTurnButton.Checked = endsTurn;
         }
         else
         {

@@ -604,7 +604,7 @@ public sealed partial class EventWindowBattle670Tests
         ui.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         Run(form, count: 2);
         Assert.Equal("49/49", actual: OverlayText(ui));
-        Exception? error = Record.Exception(() => FastBattleWindow.ShowCombatEvent(ui.FastBattleWindow, eventValue: failing, done: static _ => { }));
+        Exception? error = Record.Exception(() => FastBattleWindow.ShowCombatEvent(ui.FastBattleWindow, eventLog: failing, done: static _ => { }));
         Run(form, count: 2);
         Note(failures, label: "second fast battle", isRight: error is not null && OverlayIsClear(ui), text: $"error={error?.GetType().Name} overlay={OverlayText(ui)}");
         Finish(report, failures: failures);

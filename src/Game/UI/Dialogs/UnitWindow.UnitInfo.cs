@@ -18,11 +18,12 @@ public sealed partial class UnitWindow
     {
         if (UI.General.SelectedUnit is not null)
         {
+            EmptyHand();
             UI.General.BuildAbilities();
             Troop selectedUnit = UI.General.SelectedUnit;
             if (selectedUnit is not null && UI.Engine.StrategicMap.SeatedPlayer == selectedUnit.Player)
             {
-                UI.Engine.StrategicMap.TutorialControl.ShowMessage(64, immediate: true, onceOnly: true);
+                UI.Engine.StrategicMap.TutorialControl.ShowMessage(64, isImmediate: true, isShownOnce: true);
             }
 
             Hero? selectedHero = selectedUnit is Hero heroUnit ? heroUnit : null;
@@ -44,8 +45,8 @@ public sealed partial class UnitWindow
             // The method shows the unit that it tests first.
             if (selectedUnit!.GetRace() is >= 0 and int race)
             {
-                string raceNames = UI.Engine.TranslateResourceString(GameTables.RaceNames[race]);
-                UI.UnitWindow.TypeValueLabel.Text = raceNames;
+                string raceName = UI.Engine.TranslateResourceString(GameTables.RaceNames[race]);
+                UI.UnitWindow.TypeValueLabel.Text = raceName;
                 UI.UnitWindow.RelationIcon.Visible = true;
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
                 Status playerRelation = strategicMap.Races.GetRace(race).GetPlayerRelation(strategicMap.SeatedPlayer);
@@ -400,7 +401,6 @@ public sealed partial class UnitWindow
                 }
 
                 UI.UnitWindow.UpdateGround(0);
-                _selectedItem = null;
                 UI.UnitWindow.Backpack1CheckBox.Checked = false;
                 UI.UnitWindow.Backpack2CheckBox.Checked = false;
                 UI.UnitWindow.Backpack3CheckBox.Checked = false;
@@ -495,8 +495,8 @@ public sealed partial class UnitWindow
                 UI.UnitWindow.AbilitySourceList.Items.Clear();
                 Troop.Morale morale = selectedUnit.CurrentMorale;
                 string moraleText = UI.Engine.TranslateResourceString(s_moraleTexts[(int)morale]);
-                string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_moraleFormat), arguments: [moraleText]);
-                MoraleLabel.Text = format;
+                string moraleLine = AbilityRules.Format(UI.Engine.TranslateResourceString(s_moraleFormat), arguments: [moraleText]);
+                MoraleLabel.Text = moraleLine;
                 UnitType unitType = selectedUnit.UnitType;
                 MoraleLabel.Visible = unitType != UnitType.Machine;
                 if (UI.Engine.StrategicMap.CombatMap is null)

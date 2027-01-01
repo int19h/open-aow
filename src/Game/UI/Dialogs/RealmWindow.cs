@@ -164,8 +164,8 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
                 AddPictureRow(CityActionList, number: activity, picture: activity + ActivityIconBase);
 
                 _ = CityEnchantmentList.Items.Add("-");
-                int size = city.Size;
-                _ = CitySizeList.Items.Add(size.ToString(CultureInfo.InvariantCulture));
+                int citySize = city.Size;
+                _ = CitySizeList.Items.Add(citySize.ToString(CultureInfo.InvariantCulture));
             }
         }
     }
@@ -290,10 +290,10 @@ public sealed partial class RealmWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void RestoreOverview(RealmWindow window, bool visible)
+    internal static void RestoreOverview(RealmWindow window, bool isVisible)
     {
-        window.Window.Visible = visible;
-        if (visible && window.UI.Engine.StrategicMapOrNull is not null)
+        window.Window.Visible = isVisible;
+        if (isVisible && window.UI.Engine.StrategicMapOrNull is not null)
         {
             window.UpdateOverview();
         }

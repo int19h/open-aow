@@ -53,8 +53,8 @@ public sealed partial class PowerDialog(UIContext ui) : UIModule(ui)
             int turns = engineStrategicMap.Players[engineStrategicMap.SeatedPlayer].MagicControl.ResearchTurns(researchPower, points: pointsLeft);
             Spell? spell = UI.Engine.GamePack.SpellControl[researchSpellId];
             SpellNameLabel.Text = spell.SpellName;
-            string formatTurnsString = FormatTurnsString(UI.Engine, turns: turns);
-            ResearchLeftLabel.Text = formatTurnsString;
+            string turnsText = FormatTurnsString(UI.Engine, turns: turns);
+            ResearchLeftLabel.Text = turnsText;
         }
         else
         {

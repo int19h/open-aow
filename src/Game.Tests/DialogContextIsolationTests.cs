@@ -1,5 +1,5 @@
 using System.Reflection;
-using Aow.Game.UI.Controls;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.UI.Dialogs;
 
 namespace Aow.Game.Tests;
@@ -77,12 +77,12 @@ public sealed class DialogContextIsolationTests
         UIContext secondUi = new(EngineFixture.Engine);
         UnitWindow first = firstUi.Add(new UnitWindow(firstUi));
         UnitWindow second = secondUi.Add(new UnitWindow(secondUi));
-        CheckBox selected = new(null);
+        Item held = new(null);
 
-        SetField(first, value: selected, names: ["s_selectedItem", "_selectedItem"]);
+        SetField(first, value: held, names: ["_heldItem"]);
 
-        Assert.Same(selected, GetField(first, names: ["s_selectedItem", "_selectedItem"]));
-        Assert.Null(GetField(second, names: ["s_selectedItem", "_selectedItem"]));
+        Assert.Same(held, GetField(first, names: ["_heldItem"]));
+        Assert.Null(GetField(second, names: ["_heldItem"]));
     }
 
     [Fact]

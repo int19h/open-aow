@@ -1,4 +1,5 @@
 using System.Reflection;
+using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
@@ -168,6 +169,120 @@ public sealed class SmallUnitWindowTests
             Assert.Equal((dialog.Backpack5CheckBox, true), (Held(dialog), dialog.Backpack5CheckBox.Checked));
         });
 
+    // Issue 782, on a full image with one item in each step of an arrow and on a small one with a column.
+    [InstalledFact]
+    public void AnItemInTheHandStaysThereWhenTheGroundScrolls()
+        => WindowLayoutCheck.Boot(640, 480, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            (Troop unit, Hero hero, _) = Subjects(map);
+            Item[] items = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            int next = 0;
+            foreach ((int width, int height) in new[] { (640, 480), (734, 372) })
+            {
+                WindowLayoutCheck.Resize(form, width, height);
+                foreach (bool isFinger in new[] { false, true })
+                {
+                    UnitWindow dialog = OpenItems(form, hero: hero);
+                    CheckBox[] ground = GroundSlots(dialog);
+                    Item held = items[next++];
+                    Press(ground[0]);
+                    Assert.Equal((held, ground[0], true), (Hand(dialog), Held(dialog), ground[0].Checked));
+                    Assert.NotNull(form.FCursorImage);
+
+                    // The slot has another item now, and no slot looks chosen.
+                    Press(dialog.GroundNextButton);
+                    Assert.NotEqual(held.ItemId, ground[0].Tag);
+                    Assert.Equal((held, null), (Hand(dialog), Held(dialog)));
+                    Assert.DoesNotContain(ground, filter: static slot => slot.Checked);
+
+                    // The ground scrolls back to the item, and a second press puts it down.
+                    Press(dialog.GroundPreviousButton);
+                    Assert.Equal((ground[0], true), (Held(dialog), ground[0].Checked));
+                    Press(ground[0]);
+                    Assert.Equal((null, false), (Hand(dialog), ground[0].Checked));
+                    Assert.Null(form.FCursorImage);
+
+                    // The press after the scrolling moves the item in the hand.
+                    Press(ground[0]);
+                    Press(dialog.GroundNextButton);
+                    CheckBox free = dialog.Backpack1CheckBox.Tag == -1 ? dialog.Backpack1CheckBox : dialog.Backpack2CheckBox;
+                    CheckBox backpack = new[] { free, dialog.Backpack3CheckBox, dialog.Backpack4CheckBox }.First(static slot => slot.Tag == -1);
+                    int groundCount = hero.GetItemsOnGround()!.Count;
+                    Press(backpack);
+                    Assert.Null(Hand(dialog));
+                    WaitForTheMove(form);
+                    Assert.Same(hero.Inventory, held.Owner);
+                    Assert.Equal(groundCount - 1, hero.GetItemsOnGround()!.Count);
+
+                    // The right button puts back an item that is out of sight.
+                    Press(ground[0]);
+                    Press(dialog.GroundNextButton);
+                    form.MouseDown(MouseButton.Right, shift: default, x: dialog.InventoryPanel.AbsoluteLeft + 2, y: dialog.InventoryPanel.AbsoluteTop + 2);
+                    form.MouseUp(MouseButton.Right, shift: default, x: dialog.InventoryPanel.AbsoluteLeft + 2, y: dialog.InventoryPanel.AbsoluteTop + 2);
+                    Assert.Null(Hand(dialog));
+
+                    // Another unit in the window has an empty hand.
+                    Press(ground[0]);
+                    Assert.NotNull(form.FCursorImage);
+                    form.UI.General.SelectedUnit = unit;
+                    dialog.ShowUnit();
+                    Assert.Null(Hand(dialog));
+                    Assert.Null(form.FCursorImage);
+                    dialog.MainWindow.Visible = false;
+
+                    void Press(UIComponent control)
+                    {
+                        if (isFinger)
+                        {
+                            WindowTouchAreaTests.PressWithFinger(form, host: display, control.AbsoluteLeft + (control.WinWidth / 2), control.AbsoluteTop + (control.WinHeight / 2));
+                        }
+                        else
+                        {
+                            SmallWindowTests.Tap(form, control: control);
+                        }
+                    }
+                }
+            }
+        });
+
+    [InstalledFact]
+    public void TheArrowsOfTheGroundBelongToTheHeroInTheWindow()
+        => WindowLayoutCheck.Boot(640, 480, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            (_, Hero hero, Hero leader) = Subjects(map);
+            _ = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            MapCoordinate origin = hero.Location;
+            ArmyHexSprite sprite = map.MapContainer.GetField(origin.X, origin.Y, origin.MapLevel).FindArmyHexSprite()!;
+            foreach ((int width, int height) in new[] { (640, 480), (734, 372) })
+            {
+                WindowLayoutCheck.Resize(form, width, height);
+                UnitWindow dialog = OpenItems(form, hero: hero);
+                SmallWindowTests.Tap(form, control: dialog.GroundNextButton);
+                Assert.True(dialog.GroundPreviousButton.Visible && dialog.GroundNextButton.Visible);
+                PlaceBeside(map, sprite, origin);
+                Assert.Null(leader.GetItemsOnGround());
+                _ = OpenItems(form, hero: leader);
+                Assert.False(dialog.GroundPreviousButton.Visible || dialog.GroundNextButton.Visible);
+                Assert.All(GroundSlots(dialog), action: static slot => Assert.Equal(-1, slot.Tag));
+                Assert.Equal(["Shows the previous items on the ground."], dialog.GroundPreviousButton.ToolTipText);
+                Assert.Equal(["Shows the next items on the ground."], dialog.GroundNextButton.ToolTipText);
+                dialog.MainWindow.Visible = false;
+                Assert.True(map.PlaceHex(sprite, origin.X, origin.Y, mapLevel: origin.MapLevel));
+            }
+        });
+
+    private static void PlaceBeside(StrategicMap map, ArmyHexSprite sprite, MapCoordinate origin)
+    {
+        MapField field = (from y in Enumerable.Range(origin.Y - 3, count: 7)
+                          from x in Enumerable.Range(origin.X - 3, count: 7)
+                          let candidate = map.MapContainer.GetField(x, y, origin.MapLevel)
+                          where candidate.FindArmyHexSprite() is null && candidate.FindOwnedChild<ItemHexSprite>(ItemHexSprite.ClassId) is null
+                          select candidate).First(candidate => map.PlaceHex(sprite, candidate.HexX, candidate.HexY, mapLevel: origin.MapLevel));
+        Assert.Same(field, sprite.Owner);
+    }
+
     // A new size of the image closes the window. The end of a target selection opens it again like this.
     private static void Resize(MainForm form, int width, int height)
     {
@@ -246,8 +361,10 @@ public sealed class SmallUnitWindowTests
         }
     }
 
-    private static CheckBox? Held(UnitWindow dialog)
-        => (CheckBox?)typeof(UnitWindow).GetField("_selectedItem", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dialog);
+    private static CheckBox? Held(UnitWindow dialog) => dialog.HeldSlot;
+
+    private static Item? Hand(UnitWindow dialog)
+        => (Item?)typeof(UnitWindow).GetField("_heldItem", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(dialog);
 
     private static CheckBox[] GroundSlots(UnitWindow dialog)
         => [.. dialog.InventoryPanel.Children.OfType<CheckBox>().Where(static slot => slot.Name.StartsWith("Gnd", comparisonType: StringComparison.Ordinal)).OrderBy(static slot => slot.Name, comparer: StringComparer.Ordinal)];

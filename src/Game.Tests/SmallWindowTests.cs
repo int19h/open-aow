@@ -90,7 +90,7 @@ public sealed class SmallWindowTests
                 Location = ((Army)leader.Owner!).Location,
             };
             CombatChoice dialog = form.UI.CombatChoice;
-            CombatChoice.ShowCombatType(dialog, eventValue: request, done: static _ => { });
+            CombatChoice.ShowCombatType(dialog, eventLog: request, done: static _ => { });
             WindowLayoutCheck.Check(form, window: dialog.Window, pictureName: "combat-selection");
             foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
             {
@@ -110,7 +110,7 @@ public sealed class SmallWindowTests
             ArmyInfoEventLog log = new(null, holder: form.UI.Engine);
             log.ArmyView.Setup(army, units: TroopSelection.All(army));
             log.SelectCopies(TroopSelection.Of(log.ArmyView.Units, selected: [log.ArmyView.Units[0]]));
-            HeroInfoDialog.ShowHeroInfo(form.UI.HeroInfoDialog, eventValue: log, done: static _ => { });
+            HeroInfoDialog.ShowHeroInfo(form.UI.HeroInfoDialog, eventLog: log, done: static _ => { });
             CheckHeroWindow(form, window: form.UI.HeroInfoDialog.Window, pictureName: "hero-info");
             form.UI.HeroInfoDialog.Window.Visible = false;
 
@@ -118,7 +118,7 @@ public sealed class SmallWindowTests
             int[] unitIds = [.. Enumerable.Range(0, count: army.Units.Count).Select(index => army.Units[index].UnitId)];
             join.SelectUnits(unitIds);
             join.UnitIds.AddRange(unitIds);
-            HeroJoinDialog.ShowHeroJoin(form.UI.HeroJoinDialog, eventValue: join, done: static _ => { });
+            HeroJoinDialog.ShowHeroJoin(form.UI.HeroJoinDialog, eventLog: join, done: static _ => { });
             CheckHeroWindow(form, window: form.UI.HeroJoinDialog.Window, pictureName: "hero-join");
         });
 

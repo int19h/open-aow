@@ -3213,7 +3213,7 @@ public sealed partial class UnitWindow : ILayoutModule
         GroundPreviousButton.WinTop = 170;
         GroundPreviousButton.LayoutToolTipText =
         [
-            "Displays help on this window"
+            "Shows the previous items on the ground."
         ];
         GroundPreviousButton.CaptureInput = true;
         GroundPreviousButton.Alignment.AlignWidth = AlignWidth.Left;
@@ -3248,7 +3248,7 @@ public sealed partial class UnitWindow : ILayoutModule
         GroundNextButton.WinTop = 170;
         GroundNextButton.LayoutToolTipText =
         [
-            "Displays help on this window"
+            "Shows the next items on the ground."
         ];
         GroundNextButton.CaptureInput = true;
         GroundNextButton.Alignment.AlignWidth = AlignWidth.Right;

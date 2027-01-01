@@ -31,10 +31,10 @@ internal static class HeldRow
         return index >= start && index < start + rows;
     }
 
-    internal static void Show(int index, VerticalScrollBar bar, ListBox list, bool intoView, params ListBox[] linked)
+    internal static void Show(int index, VerticalScrollBar bar, ListBox list, bool scrollsIntoView, params ListBox[] linked)
     {
         int start = list.ListOffset;
-        if (intoView && index >= 0)
+        if (scrollsIntoView && index >= 0)
         {
             int rows = list.VisibleRows < 1 ? 1 : list.VisibleRows;
             if (index < start)

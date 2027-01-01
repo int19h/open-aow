@@ -456,8 +456,8 @@ public sealed partial class TitleScene(UIContext ui) : UIModule(ui)
         string registeredTo = UI.Engine.RegisteredTo();
         NameLabel.Text = registeredTo;
         string versionString = UI.Engine.GetVersionString();
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_versionFormat), arguments: [versionString]);
-        VersionLabel.Text = format;
+        string versionText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_versionFormat), arguments: [versionString]);
+        VersionLabel.Text = versionText;
         _credits = [];
         DelphiStringList lines = [];
         _ = lines.Add(UI.Engine.TranslateResourceString(s_designerAndDirectorText));

@@ -22,27 +22,27 @@ public sealed partial class HelpWindow(UIContext ui) : UIModule(ui)
     public void FinishDialog()
     {
         ExecuteDoneEvent? done = _done;
-        HelpMessageEventLog? eventValue = _helpEvent;
+        HelpMessageEventLog? eventLog = _helpEvent;
         _done = null;
         _helpEvent = null;
         // The Show method sets the callback and the log together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // aowHelpWin.pas:66
-    public void ShowHelpEvent(HelpMessageEventLog eventValue, bool unused, ExecuteDoneEvent? done)
+    public void ShowHelpEvent(HelpMessageEventLog eventLog, bool unused, ExecuteDoneEvent? done)
     {
         FinishDialog();
-        _helpEvent = eventValue;
+        _helpEvent = eventLog;
         HeaderMemo.Items.Clear();
-        if (eventValue.Message.Count > 0)
+        if (eventLog.Message.Count > 0)
         {
-            string message = eventValue.Message[0];
+            string message = eventLog.Message[0];
             _ = HeaderMemo.Items.Add(message);
         }
 
         HelpMemo.Items.Clear();
-        HelpMemo.Items.AddStrings(eventValue.Message);
+        HelpMemo.Items.AddStrings(eventLog.Message);
         if (HelpMemo.Items.Count > 0)
         {
             HelpMemo.Items.Delete(0);
@@ -53,7 +53,7 @@ public sealed partial class HelpWindow(UIContext ui) : UIModule(ui)
             HelpMemo.Items.Delete(0);
         }
 
-        if (eventValue.Mode != 0)
+        if (eventLog.Mode != 0)
         {
             _done = done;
         }

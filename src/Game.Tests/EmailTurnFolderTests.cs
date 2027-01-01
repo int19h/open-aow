@@ -50,7 +50,7 @@ public sealed class EmailTurnFolderTests : IDisposable
             Title = "Send the turn",
         };
 
-        FileDialogWindow.ShowSaveGameEvent(fixture.Dialog, eventValue: save, done: null);
+        FileDialogWindow.ShowSaveGameEvent(fixture.Dialog, eventLog: save, done: null);
         fixture.Dialog.OpenbutClick();
 
         Assert.Equal("Duel.asg", save.FileName);
@@ -76,7 +76,7 @@ public sealed class EmailTurnFolderTests : IDisposable
             Title = "Send the turn",
         };
 
-        FileDialogWindow.ShowSaveGameEvent(fixture.Dialog, eventValue: save, done: null);
+        FileDialogWindow.ShowSaveGameEvent(fixture.Dialog, eventLog: save, done: null);
 
         Assert.Equal("", fixture.Dialog.SaveFileNameEdit.Text);
         Assert.Equal("", save.FileName);
@@ -100,7 +100,7 @@ public sealed class EmailTurnFolderTests : IDisposable
             Title = "Send the turn",
         };
 
-        FileDialogWindow.ShowSaveGameEvent(fixture.Dialog, eventValue: save, done: null);
+        FileDialogWindow.ShowSaveGameEvent(fixture.Dialog, eventLog: save, done: null);
 
         Assert.Equal("", fixture.Dialog.PathEdit.Text);
         Assert.Equal(0, fixture.Dialog.Files.Count);

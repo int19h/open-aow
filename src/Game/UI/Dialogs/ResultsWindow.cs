@@ -469,7 +469,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
 
     private static void DrawImageLine(LibraryImage image, int startX, int startY, int endX, int endY, int spacing, in LockedSurface lockedSurface)
     {
-        int number = 0;
+        int stepsToNextImage = 0;
         int currentX;
         int currentY;
         if (startX > endX)
@@ -502,14 +502,14 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                 lineError = twiceDeltaX - deltaY;
                 for (; currentY != endY; currentY++)
                 {
-                    if (number == 0)
+                    if (stepsToNextImage == 0)
                     {
                         image.Show(currentX, currentY, in lockedSurface);
-                        number = spacing;
+                        stepsToNextImage = spacing;
                     }
                     else
                     {
-                        number--;
+                        stepsToNextImage--;
                     }
                     if (lineError >= 0)
                     {
@@ -521,7 +521,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                         lineError += twiceDeltaX;
                     }
                 }
-                if (number == 0)
+                if (stepsToNextImage == 0)
                 {
                     image.Show(currentX, currentY, in lockedSurface);
                 }
@@ -532,14 +532,14 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
             lineError = twiceDeltaY - deltaX;
             for (; currentX != endX; currentX++)
             {
-                if (number == 0)
+                if (stepsToNextImage == 0)
                 {
                     image.Show(currentX, currentY, in lockedSurface);
-                    number = spacing;
+                    stepsToNextImage = spacing;
                 }
                 else
                 {
-                    number--;
+                    stepsToNextImage--;
                 }
                 if (lineError >= 0)
                 {
@@ -551,7 +551,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                     lineError += twiceDeltaY;
                 }
             }
-            if (number == 0)
+            if (stepsToNextImage == 0)
             {
                 image.Show(currentX, currentY, in lockedSurface);
             }
@@ -566,14 +566,14 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
             lineError = twiceDeltaX - deltaY;
             while (currentY != endY)
             {
-                if (number == 0)
+                if (stepsToNextImage == 0)
                 {
                     image.Show(currentX, currentY, in lockedSurface);
-                    number = spacing;
+                    stepsToNextImage = spacing;
                 }
                 else
                 {
-                    number--;
+                    stepsToNextImage--;
                 }
                 if (lineError >= 0)
                 {
@@ -586,7 +586,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                 }
                 currentY--;
             }
-            if (number == 0)
+            if (stepsToNextImage == 0)
             {
                 image.Show(currentX, currentY, in lockedSurface);
             }
@@ -597,14 +597,14 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
         lineError = twiceDeltaY - deltaX;
         for (; currentX != endX; currentX++)
         {
-            if (number == 0)
+            if (stepsToNextImage == 0)
             {
                 image.Show(currentX, currentY, in lockedSurface);
-                number = spacing;
+                stepsToNextImage = spacing;
             }
             else
             {
-                number--;
+                stepsToNextImage--;
             }
             if (lineError >= 0)
             {
@@ -616,7 +616,7 @@ public sealed partial class ResultsWindow(UIContext ui) : UIModule(ui)
                 lineError += twiceDeltaY;
             }
         }
-        if (number == 0)
+        if (stepsToNextImage == 0)
         {
             image.Show(currentX, currentY, in lockedSurface);
         }

@@ -522,7 +522,7 @@ public sealed class Issue666WindowTests
 
         // UpdateInfo orders the list, then tells SelectAction that this call is a rebuild.
         screen.SortMigration();
-        screen.SelectAction(CityAction.Migrate, rebuilding: true);
+        screen.SelectAction(CityAction.Migrate, isRebuilding: true);
 
         MigrationItem selected = screen.MigrationRaceList.Items.Objects[screen.MigrationRaceList.Selected]!;
         Assert.Equal(expected: 2, actual: selected.Race);
@@ -665,7 +665,7 @@ public sealed class Issue666WindowTests
             AddMigration(screen, race: i + 1, time: i + 1);
         }
 
-        screen.SelectAction(CityAction.Migrate, rebuilding: true);
+        screen.SelectAction(CityAction.Migrate, isRebuilding: true);
 
         MigrationItem selected = screen.MigrationRaceList.Items.Objects[screen.MigrationRaceList.Selected]!;
         Assert.Equal(expected: 0, actual: screen.MigrationRaceList.Selected);

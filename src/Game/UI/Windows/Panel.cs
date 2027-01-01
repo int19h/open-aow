@@ -707,7 +707,7 @@ public sealed partial class Panel : BaseWindow
     }
 
     // AoWPanel.pas:228
-    public void SetWindow(BaseWindow? value) => SetOwner(value);
+    public void SetWindow(BaseWindow? window) => SetOwner(window);
 
     // The window the panel lies in. A panel has none until its form gives it one.
     [Published]
