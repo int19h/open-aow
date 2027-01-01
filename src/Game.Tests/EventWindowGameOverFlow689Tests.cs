@@ -1,18 +1,3 @@
-using System.Reflection;
-using System.Text;
-using Aow.Formats;
-using Aow.Game.Audio;
-using Aow.Game.Events;
-using Aow.Game.Net;
-using Aow.Game.Saves;
-using Aow.Game.Session;
-using Aow.Game.UI.Controls;
-using Aow.Game.UI.Dialogs;
-using Aow.Game.UI.Windows;
-using Aow.Game.World.Map;
-using Aow.Platform;
-using Microsoft.Extensions.Logging;
-
 using Xunit.Abstractions;
 namespace Aow.Game.Tests;
 

@@ -1,11 +1,6 @@
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
-using Aow.Engine;
 using Aow.Engine.Collections;
-using Aow.Formats;
-using Aow.Formats.Tree;
-using Aow.Game.Audio;
 using Aow.Game.Combat;
 using Aow.Game.Commands;
 using Aow.Game.Draw;
@@ -23,7 +18,6 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
-using Aow.Game.World.Terrain;
 using Aow.Platform;
 using Xunit.Abstractions;
 

@@ -8,10 +8,9 @@ using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Platform;
+using Xunit.Abstractions;
 using Casualty = Aow.Game.Tests.BattleWindowCopies685Tests.Casualty;
 using Way = Aow.Game.Tests.BattleWindowCopies685Tests.Way;
-
-using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 

@@ -1,17 +1,11 @@
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using System.Text;
-using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
-using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Game.World.Movement;
-using Aow.Game.World.Structures;
 using Aow.Platform;
 using Xunit.Abstractions;
 
