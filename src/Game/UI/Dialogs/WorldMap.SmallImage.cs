@@ -2,6 +2,7 @@ using Aow.Game.Draw;
 using Aow.Game.Draw.Images;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
+using Aow.Rtl;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -64,7 +65,7 @@ public sealed partial class WorldMap
     {
         WorldPanel.SmallLayout = ArrangeSmallMap;
         WorldPanel.LayoutSwitched += (_, _) => MoveMap();
-        WorldPanel.MousePressed += (_, _) => EndTap();
+        WorldPanel.MousePressed += (_, e) => EndTap(e.Shift);
         Image[] places = PlaceImages;
         for (int i = 0; i < places.Length; i++)
         {
@@ -217,9 +218,9 @@ public sealed partial class WorldMap
         }
     }
 
-    private void PressPath(int index)
+    private void PressPath(int index, ShiftStates shift)
     {
-        if (Book.Visible || Campaign.State != WorldMapCampaignState.ChoosePath)
+        if (Book.Visible || Campaign.State != WorldMapCampaignState.ChoosePath || (General.IsTouch && !shift.Contains(ShiftStates.Tap)))
         {
             return;
         }
@@ -265,9 +266,9 @@ public sealed partial class WorldMap
     }
 
     // The map gets each press after the places and the pawns. A tap beside them takes the mark away.
-    private void EndTap()
+    private void EndTap(ShiftStates shift)
     {
-        if (General.IsTouch && !_isPathTapped)
+        if (shift.Contains(ShiftStates.Tap) && !_isPathTapped)
         {
             _markedPath = null;
             // The description of the move of the other faction stays.

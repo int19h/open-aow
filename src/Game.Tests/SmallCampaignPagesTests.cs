@@ -281,6 +281,58 @@ public sealed class SmallCampaignPagesTests
         });
 
     [InstalledFact]
+    public void HoldingAMarkedDestinationKeepsTheCampaignMapOpen()
+        => WindowLayoutCheck.Boot(1_212, 480, body: static (form, host) =>
+        {
+            WorldMap map = OpenCampaignMap(form, side: 0);
+            host.CursorShown = false;
+            TouchInput input = new(form);
+            input.Tap(map.Path1Image);
+            Assert.NotEmpty(map.DescriptionLabel.Text);
+            string description = map.DescriptionLabel.Text;
+            CheckGestures(map.Path1Image.AbsoluteLeft + (PlaceWidth / 2), map.Path1Image.AbsoluteTop + (PlaceHeight / 2));
+            CheckGestures(map.WorldPanel.AbsoluteLeft + 600, 150);
+            CheckGestures(map.PlayerPawnImage.AbsoluteLeft + 34, map.PlayerPawnImage.AbsoluteTop + 10);
+            CheckGestures(map.EnemyPawnImage.AbsoluteLeft + 34, map.EnemyPawnImage.AbsoluteTop + 10);
+
+            // The mark itself survived, so one more tap goes there.
+            input.Tap(map.Path1Image);
+            Assert.Equal(WorldMapCampaignState.Intro, map.Campaign.State);
+
+            void CheckGestures(int x, int y)
+            {
+                input.Hold(x, y);
+                Assert.Equal((WorldMapCampaignState.ChoosePath, description), (map.Campaign.State, map.DescriptionLabel.Text));
+                input.Swipe(x, y);
+                Assert.Equal((WorldMapCampaignState.ChoosePath, description), (map.Campaign.State, map.DescriptionLabel.Text));
+            }
+        });
+
+    [InstalledFact]
+    public void ASecondTapOrAMousePressConfirmsTheDestination()
+        => WindowLayoutCheck.Boot(1_212, 480, body: static (form, host) =>
+        {
+            WorldMap map = OpenCampaignMap(form, side: 0);
+            host.CursorShown = false;
+            TouchInput input = new(form);
+            Image place = map.Path1Image;
+            input.Tap(place);
+            input.Tap(place);
+            Assert.Equal(WorldMapCampaignState.Intro, map.Campaign.State);
+            map.CancelClick();
+            Steps(form, count: 2);
+
+            input.Tap(place);
+            Assert.Equal(WorldMapCampaignState.ChoosePath, map.Campaign.State);
+            host.CursorShown = true;
+            int x = place.AbsoluteLeft + (PlaceWidth / 2);
+            int y = place.AbsoluteTop + (PlaceHeight / 2);
+            form.MouseDown(MouseButton.Right, shift: ShiftStates.Right, x, y);
+            Assert.Equal(WorldMapCampaignState.Intro, map.Campaign.State);
+            form.MouseUp(MouseButton.Right, shift: ShiftStates.None, x, y);
+        });
+
+    [InstalledFact]
     public void APlaceUnderThePawnOfTheOtherFactionGetsTheTap()
         => WindowLayoutCheck.Boot(734, 372, body: static (form, displayHost) =>
         {
@@ -499,7 +551,7 @@ public sealed class SmallCampaignPagesTests
     {
         form.MouseMove(ShiftStates.None, x, y);
         TitleSceneSizeTests.Step(form);
-        form.MouseDown(MouseButton.Left, shift: ShiftStates.Left, x, y);
+        form.MouseDown(MouseButton.Left, shift: General.IsTouch ? ShiftStates.Left | ShiftStates.Tap : ShiftStates.Left, x, y);
         TitleSceneSizeTests.Step(form);
         form.MouseUp(MouseButton.Left, shift: ShiftStates.None, x, y);
         Steps(form, count: 2);

@@ -15,6 +15,8 @@ public enum ShiftStates : byte
     Right = 1 << 4,
     Middle = 1 << 5,
     Double = 1 << 6,
+    // Only on the press sent when a finger lifts after a tap.
+    Tap = 1 << 7,
 }
 
 public enum ConnectionType : byte { None, Unknown, TCP, IPX, Modem, Serial }
