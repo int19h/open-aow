@@ -3702,9 +3702,9 @@ From 480 rows on nothing changes, so there is no emulation switch.
 - Leader setup: the page has the height of the image. The race of a campaign leader stands beside the name. Step 2 has three columns: the values, the abilities of the leader and the available abilities. It takes the room of the pane with the portrait. Step 3 has the spheres in two rows, with each opposing pair one above the other. The pairs come from `MagicSphere.Opposite`, which `Leader.CanAddSphere` uses too.
 - Level-up: the window covers the bottom bar, and its two lists are shorter.
 
-On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A tap on a value selects it with the colors of a list. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two texts are English in every language.
+On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A completed tap on a value selects it with the colors of a list. A hold or the start of a drag leaves the value selection alone. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two texts are English in every language.
 
-For values and lists, as elsewhere, two nearby taps within 500 ms form a pair. The second tap goes to the first tap's place. A third tap starts a new pair at its own place. A hold or a drag ends the wait for a second tap.
+For values and lists, as elsewhere, two nearby taps within 500 ms form a pair. The second tap goes to the first tap's place. A third tap starts a new pair at its own place. A hold, a drag or a contact cancelled by the system ends the wait for a second tap.
 
 | layer | handling |
 |---|---|
@@ -3747,7 +3747,7 @@ The two new texts are English in every language until issue 536 decides where th
 | Defeat, victory | the picture goes up together with the text. The victory goes up only as far as its text needs, so that the portrait stays above the rider |
 | Results | the portraits and the button stay at the lower edge |
 
-When the presses come from a finger (`General.IsTouch`), the campaign map works in two steps on an image of any size. A tap counts when the finger lifts. A hold or a drag on a place, either pawn or the background leaves the choice and the description alone. The first tap on a place shows its description and puts a red ring on it, and the second tap goes there. A tap on another place marks that one, and a tap beside the places removes the mark. A tap on the pawn of the other faction shows its description where no place lies under it. A place that lies partly under that pawn gets the tap. A place that lies partly under the pawn of the player gets the tap. The description stands at the top, where the hand does not cover it. The mouse works as in the original on every image. Nothing else changes from 480 rows on, so there is no emulation switch.
+When the presses come from a finger (`General.IsTouch`), the campaign map works in two steps on an image of any size. A tap counts when the finger lifts (section 362). A hold or a drag on a place, either pawn or the background leaves the choice and the description alone. The first tap on a place shows its description and puts a red ring on it, and the second tap goes there. A tap on another place marks that one, and a tap beside the places removes the mark. A tap on the pawn of the other faction shows its description where no place lies under it. A place that lies partly under that pawn gets the tap. A place that lies partly under the pawn of the player gets the tap. The description stands at the top, where the hand does not cover it. The mouse works as in the original on every image. Nothing else changes from 480 rows on, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
@@ -3808,3 +3808,17 @@ A scroll bar has no such area, because a finger that moves over the list or the 
 | product tests | `SmallDisjunctionWindowTests` and `SmallSoundWindowTests` check the places, the presses and the scroll position at four sizes. `WindowTouchAreaTests` presses beside each slider and arrow with the mouse and with a finger, on a full and on a small image |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their pointer is a mouse |
 | persistence | unaffected |
+
+## 362. A command on a finger press needs a completed tap (issue 789)
+
+A finger sends a left press when a tap ends or a drag starts, and a right press for a hold. The press carries its source (`ShiftStates.Finger`) and the completed tap carries `ShiftStates.Tap` too. A command on press accepts a mouse press or a completed tap (`AllowsCommand`). The second tap of a pair counts. The cursor on the screen does not decide where a press came from.
+
+This covers ending or cancelling a turn on either map, the items of a menu, automatic battle, Guard, repeating a production queue, inventory slots that move or swap items, and an ability on the unit banner. It also covers skipping a splash, the intro, the campaign introduction, the new turn message, the pyre and a page turn in a book.
+
+Ordinary selection, focus, scrolling and sliders still take the press. A hold still opens right-button help and popups. A button that clicks on release keeps that rule.
+
+| layer | handling |
+|---|---|
+| product tests | `TouchCommandTests` sends gestures and mouse clicks to both turn buttons, the End menu, automatic battle and the unit banner. `SmallSetupWindowTests` and `TouchGesturesTests` cover value selection and cancellation |
+| oracle, scenarios, frames | their mouse presses keep the original behavior |
+| persistence | the source travels only with the input event |

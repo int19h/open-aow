@@ -125,7 +125,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
             }
 
             _phase = Phase.Dragging;
-            input.Button(LeftButton, down: true, milliseconds: _start, _startX, _startY, viewport, sink);
+            input.FingerPress(LeftButton, _startX, _startY, viewport: viewport, sink: sink);
         }
 
         if (_phase == Phase.Scrolling)
@@ -172,7 +172,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
                 }
 
                 _phase = Phase.Tapped;
-                input.Tap(_x, _y, twice: twice, viewport: viewport, sink: sink);
+                input.FingerPress(LeftButton, _x, _y, viewport: viewport, sink: sink, tap: true, twice: twice);
                 break;
             case Phase.Dragging:
                 Release(LeftButton, milliseconds, viewport, sink);
@@ -196,6 +196,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         if (finger == _finger && _phase == Phase.Undecided)
         {
             _phase = Phase.Idle;
+            _lastTap = null;
             LeaveEdge(viewport, sink);
             return;
         }
@@ -229,7 +230,7 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         {
             _phase = Phase.Holding;
             _lastTap = null;
-            input.Button(RightButton, down: true, milliseconds: milliseconds, _x, _y, viewport, sink);
+            input.FingerPress(RightButton, _x, _y, viewport: viewport, sink: sink);
         }
     }
 

@@ -22,6 +22,11 @@ public sealed partial class CheckBox(Component? owner) : BaseButton(owner)
         if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight && Valid && Visible)
         {
             Handled = true;
+            if (button == MouseButton.Left && !shift.AllowsCommand && (RequiresTap || Window.RequiresTap))
+            {
+                return;
+            }
+
             RaiseMouseDown(button, shift, x, y);
 
             if (button == MouseButton.Left)

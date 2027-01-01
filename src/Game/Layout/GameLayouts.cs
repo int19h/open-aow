@@ -90,5 +90,12 @@ public static class GameLayouts
         _ = ui.Load(session, module: new TutorialWindow(ui));
         _ = ui.Load(session, module: new CampaignSettingsDialog(ui));
         session.Complete();
+
+        ui.TaskBar.AutoCombatCheckBox.RequiresTap = true;
+        ui.ControlWindow.PartyGuardCheckBox.RequiresTap = true;
+        ui.CityScreen.LoopQueueCheckBox.RequiresTap = true;
+        ui.ProductionScreen.LoopQueueCheckBox.RequiresTap = true;
+        // The inventory panel also owns the ground slots added on a small image.
+        ui.UnitWindow.InventoryPanel.RequiresTap = true;
     }
 }

@@ -134,12 +134,13 @@ public sealed class InputMapper
     }
 
     // The finger has already matched the taps. A drag press must not form a double click with a tap.
-    internal void Tap(float x, float y, bool twice, DisplayViewport viewport, IDisplayEvents sink)
+    internal void FingerPress(byte button, float x, float y, DisplayViewport viewport, IDisplayEvents sink, bool tap = false, bool twice = false)
     {
         _firstPress = null;
-        _buttons |= 1;
+        _buttons |= 1u << (button - 1);
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
-        Press(1, twice: twice && inside, gesture: ShiftStates.Tap, mappedX, mappedY, sink: sink);
+        ShiftStates gesture = tap ? ShiftStates.Finger | ShiftStates.Tap : ShiftStates.Finger;
+        Press(button, twice: twice && inside, gesture: gesture, mappedX, mappedY, sink: sink);
     }
 
     public void Button(byte button, bool down, ulong milliseconds, float x, float y, DisplayViewport viewport, IDisplayEvents sink)

@@ -143,7 +143,7 @@ public sealed partial class TurnButton(Component? owner) : Control(owner)
         if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            if (button == MouseButton.Left && Press())
+            if (button == MouseButton.Left && shift.AllowsCommand && Press())
             {
                 RaiseMouseDown(button, shift, x, y);
             }

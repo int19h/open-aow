@@ -185,6 +185,12 @@ public sealed class SmallSetupWindowTests
         Panel attack = (Panel)Find(pane, name: "AttPnl");
         Panel defense = (Panel)Find(pane, name: "DefPnl");
         int texture = attack.ImageLibraryIndexTexture;
+        int attackX = attack.AbsoluteLeft + (attack.WinWidth / 2);
+        int attackY = attack.AbsoluteTop + (attack.WinHeight / 2);
+        input.Hold(attackX, attackY);
+        Assert.Equal(texture, attack.ImageLibraryIndexTexture);
+        input.Swipe(attackX, attackY);
+        Assert.Equal(texture, attack.ImageLibraryIndexTexture);
         foreach (Panel next in (ReadOnlySpan<Panel>)[attack, defense])
         {
             input.Tap(attack);
@@ -507,7 +513,7 @@ public sealed class SmallSetupWindowTests
     {
         form.MouseMove(ShiftStates.None, x, y);
         TitleSceneSizeTests.Step(form);
-        form.MouseDown(MouseButton.Left, shift: ShiftStates.Left, x, y);
+        form.MouseDown(MouseButton.Left, shift: General.IsTouch ? ShiftStates.Left | ShiftStates.Finger | ShiftStates.Tap : ShiftStates.Left, x, y);
         TitleSceneSizeTests.Step(form);
         form.MouseUp(MouseButton.Left, shift: ShiftStates.None, x, y);
         Steps(form, count: 2);

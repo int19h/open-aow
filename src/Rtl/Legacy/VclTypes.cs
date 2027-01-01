@@ -5,7 +5,7 @@ public enum EditCharCase : byte { Normal, UpperCase, LowerCase }
 public enum MouseButton : byte { Left, Right, Middle }
 
 [Flags]
-public enum ShiftStates : byte
+public enum ShiftStates : ushort
 {
     None = 0,
     Shift = 1 << 0,
@@ -17,6 +17,8 @@ public enum ShiftStates : byte
     Double = 1 << 6,
     // Only on the press sent when a finger lifts after a tap.
     Tap = 1 << 7,
+    // On every press from a finger, including the right button of a hold.
+    Finger = 1 << 8,
 }
 
 public enum ConnectionType : byte { None, Unknown, TCP, IPX, Modem, Serial }

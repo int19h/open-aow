@@ -95,6 +95,17 @@ public sealed class TouchGesturesTests
     }
 
     [Fact]
+    public void ACancelledFingerBreaksThePair()
+    {
+        Tap(1_000);
+        _touch.Down(7, milliseconds: 1_200, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.Cancel(7, milliseconds: 1_250, viewport: s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+        Tap(1_400, x: 440, y: 290);
+        Assert.Equal("move 220,115|down Left 220,115", _recorder.Take());
+    }
+
+    [Fact]
     public void AHoldBreaksThePair()
     {
         _touch.Down(7, milliseconds: 1_000, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
