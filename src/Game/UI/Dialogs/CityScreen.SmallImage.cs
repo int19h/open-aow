@@ -43,14 +43,11 @@ public sealed partial class CityScreen
     // The offset is the top of the panel, and unlike WinTop it is right before the panel is laid out again.
     private void EndPictureAbove(Panel panel) => MapView.WinHeight = panel.Alignment.TopOffset - MapView.WinTop;
 
-    // The rows between the town and the edge of its picture that never show.
-    private const int PictureEdge = 16;
-
-    private int LastPictureRow(CombatMap preview) => preview.MaxPixelY - MapView.WinHeight - PictureEdge;
+    private int LastPictureRow(CombatMap preview) => preview.MaxPixelY - MapView.WinHeight - MapPicture.HiddenEdge;
 
     // The row of the town at the top of the picture.
     private int FirstPictureRow(CombatMap preview)
-        => Math.Max(PictureEdge, val2: Math.Min(_viewY + PictureScroll, val2: LastPictureRow(preview)));
+        => Math.Max(MapPicture.HiddenEdge, val2: Math.Min(_viewY + PictureScroll, val2: LastPictureRow(preview)));
 
     // The lower edge of a small picture is the lower edge of the full one, although the small one shows lower rows
     // than its scroll position says. The upper edge follows by itself, because the full picture starts higher.
@@ -64,6 +61,6 @@ public sealed partial class CityScreen
 
         int row = FirstPictureRow(_preview) + rows;
         int last = LastPictureRow(_preview);
-        _viewY = row >= last ? last - MissingRows : Math.Max(PictureEdge, val2: row) - PictureScroll;
+        _viewY = row >= last ? last - MissingRows : Math.Max(MapPicture.HiddenEdge, val2: row) - PictureScroll;
     }
 }

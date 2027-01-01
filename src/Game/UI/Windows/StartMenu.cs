@@ -9,35 +9,40 @@ namespace Aow.Game.UI.Windows;
 // whole-menu image library
 public sealed class StartMenu(Component? owner) : Menu(owner)
 {
+    // The height with the whole frame, whatever the count of the items is.
+    private const int FullHeight = 377;
+
+    // The menu ends this far above the lower edge of the image.
+    private const int RowsBelowMenu = 16;
 
     // StartMenu.pas:30
     public override void SetSize()
     {
         base.SetSize();
-        SetWinHeightWithoutInvalidate(377);
+        SetWinHeightWithoutInvalidate(FullHeight);
         WindowManager? windowManager = WindowManager;
         if (windowManager is not null && OwnerMenuBar is not null)
         {
-            SetWinTopWithoutInvalidate(windowManager.WinHeight - 393);
+            SetWinTopWithoutInvalidate(windowManager.WinHeight - (FullHeight + RowsBelowMenu));
         }
 
         SetWinLeftWithoutInvalidate(0);
     }
 
     // StartMenu.pas:41
-    public override void SetVisible(bool value)
+    public override void SetVisible(bool isVisible)
     {
-        if (value != Visible)
+        if (isVisible != Visible)
         {
-            SetVisibleWithoutUpdate(value);
+            SetVisibleWithoutUpdate(isVisible);
             if (Visible)
             {
                 Highlighted = -1;
-                SetWinHeightWithoutInvalidate(377);
+                SetWinHeightWithoutInvalidate(FullHeight);
                 WindowManager? windowManager = WindowManager;
                 if (windowManager is not null && OwnerMenuBar is not null)
                 {
-                    SetWinTopWithoutInvalidate(windowManager.WinHeight - 393);
+                    SetWinTopWithoutInvalidate(windowManager.WinHeight - (FullHeight + RowsBelowMenu));
                 }
 
                 SetWinLeftWithoutInvalidate(0);
@@ -106,10 +111,10 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
                                 Font.Color = SelectedColor;
                             }
 
-                            string item = Items[itemIndex];
+                            string itemText = Items[itemIndex];
                             LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
                             LibraryImage frameLeft = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
-                            Font.SetText(WinLeft + BorderWidth + frameLeft.Width, WinTop + BorderHeight + frameCorner.Height + (ItemHeight * itemIndex), text: item, lockedSurface);
+                            Font.SetText(WinLeft + BorderWidth + frameLeft.Width, WinTop + BorderHeight + frameCorner.Height + (ItemHeight * itemIndex), text: itemText, lockedSurface);
                             if (itemIndex == Highlighted)
                             {
                                 Font.Color = Color;
@@ -138,13 +143,13 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
     }
 
     // StartMenu.pas:123
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         if (Valid)
         {
             LibraryImage frameBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
             SetWinHeightWithoutInvalidate(WinHeight - frameBottom.Height);
-            base.CheckMouseDown(button, shift, X, Y);
+            base.CheckMouseDown(button, shift, x, y);
             SetWinHeightWithoutInvalidate(WinHeight + frameBottom.Height);
         }
     }

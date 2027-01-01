@@ -294,14 +294,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:203
     public void EnchantmentListDoubleClick()
     {
-        bool condition = EnchantmentList.Selected >= 0;
-        if (condition)
+        bool hasSelection = EnchantmentList.Selected >= 0;
+        if (hasSelection)
         {
             int count = EnchantmentList.Items.Count;
-            condition = EnchantmentList.Selected < count;
+            hasSelection = EnchantmentList.Selected < count;
         }
 
-        if (condition)
+        if (hasSelection)
         {
             // Each row keeps the object that it shows.
             EnchantmentList.Items.Objects[EnchantmentList.Selected]!.Select();
@@ -313,14 +313,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         if (button == MouseButton.Right)
         {
-            bool condition = EnchantmentList.Selected >= 0;
-            if (condition)
+            bool hasSelection = EnchantmentList.Selected >= 0;
+            if (hasSelection)
             {
                 int count = EnchantmentList.Items.Count;
-                condition = EnchantmentList.Selected < count;
+                hasSelection = EnchantmentList.Selected < count;
             }
 
-            if (condition)
+            if (hasSelection)
             {
                 // Each row keeps the object that it shows.
                 _ = EnchantmentList.Items.Objects[EnchantmentList.Selected]!.CenterToLocation();
@@ -332,14 +332,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void DispelBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        bool condition = EnchantmentList.Selected >= 0;
-        if (condition)
+        bool hasSelection = EnchantmentList.Selected >= 0;
+        if (hasSelection)
         {
             int count = EnchantmentList.Items.Count;
-            condition = EnchantmentList.Selected < count;
+            hasSelection = EnchantmentList.Selected < count;
         }
 
-        if (condition)
+        if (hasSelection)
         {
             Enchantment? enchantment = EnchantmentList.Items.Objects[EnchantmentList.Selected];
             StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -360,14 +360,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     public void GlobalDispelBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
-        bool condition = GlobalEnchantmentList.Selected >= 0;
-        if (condition)
+        bool hasSelection = GlobalEnchantmentList.Selected >= 0;
+        if (hasSelection)
         {
             int count = GlobalEnchantmentList.Items.Count;
-            condition = GlobalEnchantmentList.Selected < count;
+            hasSelection = GlobalEnchantmentList.Selected < count;
         }
 
-        if (condition)
+        if (hasSelection)
         {
             // Each row keeps the object that it shows.
             GlobalEnchantment globalEnchantment = GlobalEnchantmentList.Items.Objects[GlobalEnchantmentList.Selected]!;
@@ -433,14 +433,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     // AoWMagic.pas:316
     public void PowerSourceListDoubleClick()
     {
-        bool condition = PowerSourceList.Selected >= 0;
-        if (condition)
+        bool hasSelection = PowerSourceList.Selected >= 0;
+        if (hasSelection)
         {
             int count = PowerSourceList.Items.Count;
-            condition = PowerSourceList.Selected < count;
+            hasSelection = PowerSourceList.Selected < count;
         }
 
-        if (condition)
+        if (hasSelection)
         {
             // Each row keeps the object that it shows.
             PowerSourceList.Items.Objects[PowerSourceList.Selected]!.Select();
@@ -592,14 +592,14 @@ public sealed partial class MagicWindow(UIContext ui) : UIModule(ui)
     {
         if (button == MouseButton.Right)
         {
-            bool condition = GlobalEnchantmentList.Selected >= 0;
-            if (condition)
+            bool hasSelection = GlobalEnchantmentList.Selected >= 0;
+            if (hasSelection)
             {
                 int count = GlobalEnchantmentList.Items.Count;
-                condition = GlobalEnchantmentList.Selected < count;
+                hasSelection = GlobalEnchantmentList.Selected < count;
             }
 
-            if (condition)
+            if (hasSelection)
             {
                 // Each row keeps the object that it shows.
                 GlobalEnchantmentList.Items.Objects[GlobalEnchantmentList.Selected]!.CenterToLocation();

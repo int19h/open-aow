@@ -82,17 +82,17 @@ public sealed class PageTurnControl
     }
 
     // PageTurnCtrl.pas:67
-    public float GetInverseCosine(float value)
+    public float GetInverseCosine(float cosine)
     {
-        Assert((double)value is >= -1 and <= 1, message: "", file: "PageTurnCtrl.pas", line: 85);
-        if ((double)value >= 0)
+        Assert((double)cosine is >= -1 and <= 1, message: "", file: "PageTurnCtrl.pas", line: 85);
+        if ((double)cosine >= 0)
         {
-            return _inverseCosine[Round((double)value * (InverseCosineCount - 1))];
+            return _inverseCosine[Round((double)cosine * (InverseCosineCount - 1))];
         }
         else
         {
             double pi = Math.PI;
-            return (float)((double)pi - _inverseCosine[Round((double)-value * (InverseCosineCount - 1))]);
+            return (float)((double)pi - _inverseCosine[Round((double)-cosine * (InverseCosineCount - 1))]);
         }
     }
 
@@ -150,9 +150,9 @@ public sealed class PageTurnControl
             {
                 // The pointers of the original are byte indexes into the surfaces' memory.
                 int sourceP = source.DataIndex + (sourceColumn * sizeof(ushort)) + ((sourceTop + sourceY) * source.Pitch);
-                byte[]? destinationLocal = destination.Data;
+                byte[]? destinationPixels = destination.Data;
                 int destinationP = destination.DataIndex + (destinationX * sizeof(ushort)) + (destination.Pitch * y);
-                BlitColumn(source.Data, source: sourceP, sourcePitch: source.Pitch, destinationMemory: destinationLocal, destination: destinationP, destinationPitch: destination.Pitch, height);
+                BlitColumn(source.Data, source: sourceP, sourcePitch: source.Pitch, destinationMemory: destinationPixels, destination: destinationP, destinationPitch: destination.Pitch, height);
             }
         }
     }

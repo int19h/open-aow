@@ -178,20 +178,20 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
                 if (strategicMap.Players[playerIndex].Status == PlayerStatus.Playing)
                 {
                     int race = strategicMap.Players[playerIndex].PlayerRace ?? RaceNumber.Independents;
-                    ImageDraw.Required(UI.Graphics.TaskBar, index: race + RaceFlagBase).ShowClipped(PlayerIndicatorFrame.WinLeft + 3 + (position * 5), PlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
+                    ImageDraw.Required(UI.Graphics.TaskBar, index: race + RaceFlagBase).ShowClipped(PlayerIndicatorFrame.WinLeft + FlagLeft + (position * PlayerColumnWidth), PlayerIndicatorFrame.WinTop + FlagTop, lockedSurface: surface);
                     if (strategicMap.PlayMode == PlayMode.Turn)
                     {
                         if (playerIndex == PlayerIdExtensions.ToOriginal(strategicMap.CurrentPlayer))
                         {
-                            CurrentPlayerImage.WinLeft = PlayerIndicatorFrame.WinLeft + 2 + (position * 5);
-                            CurrentPlayerImage.WinTop = PlayerIndicatorFrame.WinTop + 11;
+                            CurrentPlayerImage.WinLeft = PlayerIndicatorFrame.WinLeft + CurrentPlayerMarkLeft + (position * PlayerColumnWidth);
+                            CurrentPlayerImage.WinTop = PlayerIndicatorFrame.WinTop + CurrentPlayerMarkTop;
                         }
                     }
                     else
                     {
                         if (strategicMap.Players[playerIndex].SingleProcessCycle)
                         {
-                            ImageDraw.Required(UI.Graphics.TaskBar, index: CurrentPlayerPictureBase + LastIndicatorFrame).ShowClipped(PlayerIndicatorFrame.WinLeft + 2 + (position * 5), PlayerIndicatorFrame.WinTop + 11, lockedSurface: surface);
+                            ImageDraw.Required(UI.Graphics.TaskBar, index: CurrentPlayerPictureBase + LastIndicatorFrame).ShowClipped(PlayerIndicatorFrame.WinLeft + CurrentPlayerMarkLeft + (position * PlayerColumnWidth), PlayerIndicatorFrame.WinTop + CurrentPlayerMarkTop, lockedSurface: surface);
                         }
                     }
 
@@ -251,11 +251,11 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
             CombatPlayerId combatPlayer = combatMap.Combat.CombatData.TurnOrder[i];
             TacticalBattlePlayer player = combatMap.Players.GetPlayers(combatPlayer);
             int race = UI.Engine.StrategicMap.Players[player.Player].PlayerRace ?? RaceNumber.Independents;
-            ImageDraw.Required(UI.Graphics.TaskBar, index: race + RaceFlagBase).ShowClipped(CombatPlayerIndicatorFrame.WinLeft + 3 + (position * 5), CombatPlayerIndicatorFrame.WinTop + 2, lockedSurface: surface);
+            ImageDraw.Required(UI.Graphics.TaskBar, index: race + RaceFlagBase).ShowClipped(CombatPlayerIndicatorFrame.WinLeft + FlagLeft + (position * PlayerColumnWidth), CombatPlayerIndicatorFrame.WinTop + FlagTop, lockedSurface: surface);
             if (combatPlayer == combatMap.CurrentCombatPlayer)
             {
-                CombatCurrentPlayerImage.WinLeft = CombatPlayerIndicatorFrame.WinLeft + 2 + (position * 5);
-                CombatCurrentPlayerImage.WinTop = CombatPlayerIndicatorFrame.WinTop + 11;
+                CombatCurrentPlayerImage.WinLeft = CombatPlayerIndicatorFrame.WinLeft + CurrentPlayerMarkLeft + (position * PlayerColumnWidth);
+                CombatCurrentPlayerImage.WinTop = CombatPlayerIndicatorFrame.WinTop + CurrentPlayerMarkTop;
             }
 
             position += 1;

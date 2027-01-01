@@ -4,6 +4,7 @@ using System.Globalization;
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
 using Aow.Game.AI;
 using Aow.Game.AI.Groups;
@@ -490,7 +491,9 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             persister.Skip("Leader");
         }
 
-        if (!persister.Loading && !isTranslating)
+        // A move of the levels visits the stored view of every player. The next save takes the one of the seated
+        // player from the map.
+        if (!persister.Loading && persister is not TranslatePersister)
         {
             StrategicMap strategicMap = Engine.StrategicMap;
             if (strategicMap.SeatedPlayer == PlayerIndex && strategicMap.ConnectionType != PlayerConnectionType.Network)

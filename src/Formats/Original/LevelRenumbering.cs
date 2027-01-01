@@ -102,7 +102,9 @@ internal sealed class LevelRenumbering : TreeMemberVisitor
         string member = $"{property.Owner.Name}.{property.Name}";
         switch (member)
         {
-            // The two views hold the position of the level in the list, as the scroll bars of the original set it.
+            // The two views are positions in the list of the file and no numbers. The original looks the level up by
+            // the position (HSMAP.PAS:677), keeps it below the count of the levels (HSEngine.pas:4705) and copies it
+            // into the view of a player (Player.PAS:1053). So the view shows the same level after the renumbering.
             case "GameMap.ViewMapLevel" when value is IntegerNode view && view.Value >= _numbers.Count:
                 SetInteger(holder, classValue: holderClass, property.Name, value: 0);
                 _findings.Add(string.Create(CultureInfo.InvariantCulture, handler: $"{member} shows the level {view.Value}, which the map does not have. It shows the first level now."));

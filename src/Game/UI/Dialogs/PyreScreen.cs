@@ -199,7 +199,7 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         UI.TitleWindow.TitlePanel.Visible = false;
         PlacePicture();
         UI.PyreScreen.DeadPanel.Visible = true;
-        UI.VideoDialog.SetSceneSize(640, height: 480);
+        UI.VideoDialog.SetSceneSize(WindowManager.FullImageWidth, height: WindowManager.FullImageHeight);
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Title);
         UI.VideoDialog.ApplyMode();
         UI.TitleWindow.MainWindow.Visible = true;
@@ -222,9 +222,9 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         if (strategicMap is not null)
         {
             faceRectangle.Left = DeadPanel.AbsoluteLeft + LeaderFaceFrame.WinLeft + 45;
-            faceRectangle.Right = faceRectangle.Left + 103;
+            faceRectangle.Right = faceRectangle.Left + UIGraphics.FaceWidth;
             faceRectangle.Top = DeadPanel.AbsoluteTop + LeaderFaceFrame.WinTop + 35;
-            faceRectangle.Bottom = faceRectangle.Top + 128;
+            faceRectangle.Bottom = faceRectangle.Top + UIGraphics.FaceHeight;
             // A leader that fell stays with the player.
             strategicMap.Players[strategicMap.SeatedPlayer].Leader!.ShowFace(faceRectangle, lockedSurface);
         }
@@ -321,8 +321,8 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
         for (int controlIndex = 0; controlIndex < window.Controls.Count; controlIndex++)
         {
             window.Controls[controlIndex].Visible = controlIndex < window.Players.Count;
-            bool condition = controlIndex < window.Players.Count && window.Players[controlIndex] == window.UI.Engine.StrategicMap.SeatedPlayer;
-            window.Controls[controlIndex].Checked = condition;
+            bool isSeatedPlayer = controlIndex < window.Players.Count && window.Players[controlIndex] == window.UI.Engine.StrategicMap.SeatedPlayer;
+            window.Controls[controlIndex].Checked = isSeatedPlayer;
         }
 
         if (window.UI.Engine.Campaign is not null && window.UI.Engine.StrategicMap.Players[window.UI.Engine.StrategicMap.SeatedPlayer].GameOverStatus == GameOverStatus.Lost)

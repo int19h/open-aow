@@ -131,7 +131,7 @@ public partial class Arena(CustomNode? owner) : Structure(owner)
             }
 
             return !isTrainable
-                ? new Verdict.Refused()
+                ? new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.CannotTrainUnitText))
                 : Engine.StrategicMap.Players[player].Gems >= totalCost
                     ? Verdict.Allow
                     : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: GameText.NotEnoughGoldText));

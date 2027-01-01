@@ -563,7 +563,7 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         MagicSphere magicSphere = MagicSphere;
         if (magicSphere == MagicSphere.None)
         {
-            return BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused();
+            return BaseIncome != 0 ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.PlaceProducesNoMerchandiseText));
         }
 
         // The owner asks this for its own node, and an owner has a leader.

@@ -136,9 +136,12 @@ public class UnitSpell : Spell
         }
     }
 
-    // Spells.PAS:1379
+    // Spells.PAS:1379. A unit spell of the map only (Concealment, Cosmagic Surgery) has no place in a battle. The book of a
+    // battle still offers one that the hero prepared before the battle.
     public override Verdict CanActivateCombat(Troop source)
-        => SpellControlTypes.Contains(SpellControlTypes.Combat) ? base.CanActivateCombat(source) : new Verdict.Refused();
+        => SpellControlTypes.Contains(SpellControlTypes.Combat)
+            ? base.CanActivateCombat(source)
+            : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.CannotCastSpellInCombatText));
 
     // Spells.PAS:1385
     public override CombatAction? CreateCombatAction(CombatObject source, CombatObject target, bool chargeMana)

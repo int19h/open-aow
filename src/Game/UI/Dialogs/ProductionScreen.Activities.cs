@@ -79,8 +79,8 @@ public sealed partial class ProductionScreen
                 int unitLevel = unit.UnitLevel;
                 string formattedText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [unitLevel.ToString(CultureInfo.InvariantCulture)]);
                 int upkeep = unit.GetUpkeep();
-                string format2 = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.UpkeepFormat), arguments: [upkeep]);
-                Screen.UnitLevelLabel.Text = $"{formattedText} / {format2}";
+                string upkeepText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.UpkeepFormat), arguments: [upkeep]);
+                Screen.UnitLevelLabel.Text = $"{formattedText} / {upkeepText}";
                 Screen.UnitAbilitiesList.Items.Clear();
                 unit.ListAbilities(Screen.UnitAbilitiesList.Items);
                 if (Screen.Place.ProductionControl.UnitProductions[slot].Researched)
@@ -93,8 +93,8 @@ public sealed partial class ProductionScreen
                     string queue = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
                     Screen.MainButton2.Text = queue;
                     string name = unit.GetName();
-                    string format3 = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.ProduceFormat), arguments: [name]);
-                    Screen.UnitLabel.Text = format3;
+                    string unitText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.ProduceFormat), arguments: [name]);
+                    Screen.UnitLabel.Text = unitText;
                     int unitProductionGold = Screen.Place.ProductionControl.UnitProductionGold(slot);
                     Screen.UnitCostLabel.Text = unitProductionGold.ToString(CultureInfo.InvariantCulture);
                     int unitProductionTime = Screen.Place.ProductionControl.UnitProductionTime(slot);
@@ -110,8 +110,8 @@ public sealed partial class ProductionScreen
                     string queue = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
                     Screen.MainButton2.Text = queue;
                     string name = unit.GetName();
-                    string format3 = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.InstallFormat), arguments: [name]);
-                    Screen.UnitLabel.Text = format3;
+                    string unitText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.InstallFormat), arguments: [name]);
+                    Screen.UnitLabel.Text = unitText;
                     int unitResearchGold = Screen.Place.ProductionControl.UnitResearchGold(slot);
                     Screen.UnitCostLabel.Text = unitResearchGold.ToString(CultureInfo.InvariantCulture);
                     int unitResearchTime = Screen.Place.ProductionControl.UnitResearchTime(slot);
@@ -144,7 +144,7 @@ public sealed partial class ProductionScreen
                 {
                     ImageDraw.Required(Screen.UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).Show(slotRectangle.Left + 2, slotRectangle.Top + 2, lockedSurface);
                     info.Direction = 5;
-                    _ = unit.Show(slotRectangle.Left - 4, slotRectangle.Top, lockedSurface, info);
+                    _ = unit.Show(slotRectangle.Left - UIGraphics.CitySlotUnitShift, slotRectangle.Top, lockedSurface, info);
 
                     BlendTable lookupTable = GraphicsState.AlphaBlendTable.GetLookupTables(UIGraphics.UnresearchedProductionOpacity);
                     ImageDraw.Required(Screen.UI.Graphics.CityWindow, index: UIGraphics.CitySlotShadePicture).ShowBlended(slotRectangle.Left + 2, slotRectangle.Top + 2, lockedSurface, table: lookupTable);
@@ -152,7 +152,7 @@ public sealed partial class ProductionScreen
                 else
                 {
                     ImageDraw.Required(Screen.UI.Graphics.CityWindow, index: UIGraphics.CitySlotPicture).Show(slotRectangle.Left + 2, slotRectangle.Top + 2, lockedSurface);
-                    _ = unit.Show(slotRectangle.Left - 4, slotRectangle.Top, lockedSurface, info);
+                    _ = unit.Show(slotRectangle.Left - UIGraphics.CitySlotUnitShift, slotRectangle.Top, lockedSurface, info);
                 }
 
                 unit.Dispose();
@@ -289,8 +289,8 @@ public sealed partial class ProductionScreen
             Screen.PreviousButton.Visible = false;
             Screen.NextButton.Visible = false;
             string placeName = Screen.Place.GetName();
-            string format4 = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(s_productionPlaceRazeFormat), arguments: [placeName]);
-            Screen.UpgradeMemo.Items.Text = format4;
+            string razeDescription = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(s_productionPlaceRazeFormat), arguments: [placeName]);
+            Screen.UpgradeMemo.Items.Text = razeDescription;
             Screen.UpgradePanel.Visible = true;
             Screen.UpgradePicture.CurrentImage = 26;
             string razeText = Screen.UI.Engine.TranslateResourceString(GameText.RazeText);

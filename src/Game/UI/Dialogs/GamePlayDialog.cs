@@ -114,8 +114,8 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
             _ = CombatResolveModeComboBox.Items.AddObject(combatResolveMode, item: IntToObject((int)mode));
         }
 
-        GameSettings.CombatResolveMode fRegistryCombatResolveMode = UI.Engine.Registry.ReadCombatResolveMode();
-        int indexOfObject = CombatResolveModeComboBox.Items.IndexOfObject(IntToObject((int)fRegistryCombatResolveMode));
+        GameSettings.CombatResolveMode savedResolveMode = UI.Engine.Registry.ReadCombatResolveMode();
+        int indexOfObject = CombatResolveModeComboBox.Items.IndexOfObject(IntToObject((int)savedResolveMode));
         CombatResolveModeComboBox.Selected = indexOfObject;
         WindowPopupEvents events = UI.Engine.Registry.ReadClassicWindowPopupEvents();
         Classic1CheckBox.Checked = events.Contains(WindowPopupEvents.Combat);

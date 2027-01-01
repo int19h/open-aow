@@ -34,7 +34,7 @@ public sealed partial class TitleWindow(UIContext ui) : UIModule(ui)
     // AOWTitleWindow.pas:73
     public void InitializeSplash()
     {
-        UI.VideoDialog.SetSceneSize(640, height: 480);
+        UI.VideoDialog.SetSceneSize(WindowManager.FullImageWidth, height: WindowManager.FullImageHeight);
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Title);
         UI.VideoDialog.ApplyMode();
         MainWindow.Visible = true;

@@ -40,7 +40,8 @@ internal sealed class UnitIdVisitor(FormatSchema schema, int limit) : TreeMember
         }
     }
 
-    // The schema says it for each member with a name of a unit in the document. Two members have a number there.
+    // The schema says it for each member with a name of a unit in the document. Two members have a number there, and
+    // the mark in the schema changes how a document writes them.
     private static bool NamesUnit(ObjectNode holder, SchemaProperty property) => property.Names?.Kind == "Unit" || property.ToString() switch
     {
         "UnitEnchantment.UnitId" => true,

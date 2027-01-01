@@ -43,8 +43,9 @@ public class StructureTokenEvent(CustomNode? owner) : TokenEvent(owner)
         _structureClassId = persister.Int32("StructureClassId", value: _structureClassId);
         _razed = persister.Boolean("Razed", value: _razed);
         Param = persister.Int32("Param", value: Param);
-        // The order of an altar has the target of its storm there.
-        if (persister is TranslatePersister visit && Action == 0 && Engine.GetEngineClass(_structureClassId).Type.IsAssignableTo(typeof(Altar)))
+        // The order of an altar has the target of its storm there. A class that this build does not know keeps the number.
+        if (persister is TranslatePersister { Stream.TranslatesText: false } visit && Action == 0
+            && Engine.ClassTable.TryGetValue(_structureClassId, out EngineClass? structureClass) && structureClass?.Type.IsAssignableTo(typeof(Altar)) == true)
         {
             Param = StoredCoordinateImage.From(visit.Moved("Param", place: StoredCoordinateImage.FromInt32(Param).Location)).ToInt32();
         }

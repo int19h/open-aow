@@ -117,9 +117,9 @@ public sealed class Frame(Component? owner) : Control(owner)
                 switch (FrameType)
                 {
                     case FrameType.VertLine:
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
+                        SizedRectangle verticalLineRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
-                        _imageLibraryLine!.DrawVerticalStrip(_imageLibraryIndexLine, area: rectangle, ref lockedSurface);
+                        _imageLibraryLine!.DrawVerticalStrip(_imageLibraryIndexLine, area: verticalLineRectangle, ref lockedSurface);
                         break;
                     case FrameType.HorizontalLine:
                         SizedRectangle horizontalLineRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
@@ -156,44 +156,44 @@ public sealed class Frame(Component? owner) : Control(owner)
     }
 
     // AoWFrame.pas:202
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
-            RaiseMouseDown(button, shift, X, Y);
+            RaiseMouseDown(button, shift, x, y);
 
             if (button == MouseButton.Right && PopupMenu is not null)
             {
                 PopupMenu.SetPopupOwner(this);
-                PopupMenu.WinLeft = X;
-                PopupMenu.WinTop = Y;
+                PopupMenu.WinLeft = x;
+                PopupMenu.WinTop = y;
                 if (PopupMenu.WindowManagerOrNull is not null)
                 {
                     if (PopupMenu.IsHidden)
                     {
                         if (PopupMenu.MenuLeft + PopupMenu.WinWidth > PopupMenu.WindowManager.WinWidth)
                         {
-                            PopupMenu.WinLeft = X - PopupMenu.WinWidth;
+                            PopupMenu.WinLeft = x - PopupMenu.WinWidth;
                         }
 
                         if (PopupMenu.MenuTop + PopupMenu.WinHeight > PopupMenu.WindowManager.WinHeight)
                         {
-                            PopupMenu.WinTop = Y - PopupMenu.WinHeight;
+                            PopupMenu.WinTop = y - PopupMenu.WinHeight;
                         }
                     }
                     else
                     {
                         if (PopupMenu.WinLeft + PopupMenu.WinWidth > PopupMenu.WindowManager.WinWidth)
                         {
-                            PopupMenu.WinLeft = X - PopupMenu.WinWidth;
+                            PopupMenu.WinLeft = x - PopupMenu.WinWidth;
                         }
 
                         if (PopupMenu.WinTop + PopupMenu.WinHeight > PopupMenu.WindowManager.WinHeight)
                         {
-                            PopupMenu.WinTop = Y - PopupMenu.WinHeight;
+                            PopupMenu.WinTop = y - PopupMenu.WinHeight;
                         }
                     }
                 }
@@ -231,31 +231,31 @@ public sealed class Frame(Component? owner) : Control(owner)
     }
 
     // AoWFrame.pas:86
-    public void SetILFIndex(int value)
+    public void SetImageLibraryIndexFrame(int imageIndex)
     {
-        if (value != _imageLibraryIndexFrame)
+        if (imageIndex != _imageLibraryIndexFrame)
         {
-            _imageLibraryIndexFrame = value;
+            _imageLibraryIndexFrame = imageIndex;
             Valid = false;
         }
     }
 
     // AoWFrame.pas:95
-    public void SetImageLibraryLineIndex(int value)
+    public void SetImageLibraryIndexLine(int imageIndex)
     {
-        if (value != _imageLibraryIndexLine)
+        if (imageIndex != _imageLibraryIndexLine)
         {
-            _imageLibraryIndexLine = value;
+            _imageLibraryIndexLine = imageIndex;
             Valid = false;
         }
     }
 
     // AoWFrame.pas:104
-    public void SetImageLibraryTileIndex(int value)
+    public void SetImageLibraryIndexTexture(int imageIndex)
     {
-        if (value != _imageLibraryIndexTexture)
+        if (imageIndex != _imageLibraryIndexTexture)
         {
-            _imageLibraryIndexTexture = value;
+            _imageLibraryIndexTexture = imageIndex;
             Valid = false;
         }
     }
@@ -278,13 +278,13 @@ public sealed class Frame(Component? owner) : Control(owner)
     }
 
     [Published]
-    public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetILFIndex(value); }
+    public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetImageLibraryIndexFrame(value); }
 
     [Published]
-    public int ImageLibraryIndexLine { get => _imageLibraryIndexLine; set => SetImageLibraryLineIndex(value); }
+    public int ImageLibraryIndexLine { get => _imageLibraryIndexLine; set => SetImageLibraryIndexLine(value); }
 
     [Published]
-    public int ImageLibraryIndexTexture { get => _imageLibraryIndexTexture; set => SetImageLibraryTileIndex(value); }
+    public int ImageLibraryIndexTexture { get => _imageLibraryIndexTexture; set => SetImageLibraryIndexTexture(value); }
 
     [Published]
     public InterfaceImageLibrary? ImageLibraryLine

@@ -782,8 +782,9 @@ public partial class GameMap : OwningNode, IEngineAttachment
         }
     }
 
-    // The visit of the places took the map for one that is saved, and it is changed. A view of the level
-    // that is gone shows the first level.
+    // The visit of the places took the map for one that is saved, and it is changed. The view is a position in the
+    // list (HSMAP.PAS:677), here the one from before the removal, which is also the old number of the level. A view
+    // of the level that is gone shows the first level, as the editor does (MDIForm.pas:1696).
     internal void LevelsRenumbered(LevelNumbers numbers)
     {
         ViewMapLevel = numbers.PositionOf(ViewMapLevel) ?? 0;
@@ -1310,18 +1311,42 @@ public partial class GameMap : OwningNode, IEngineAttachment
     }
 
     /// <summary>
-    /// Whether <paramref name="verdict"/> allows the order. A refusal shows its text as a warning, and an empty
-    /// warning when it has none.
+    /// Whether <paramref name="verdict"/> allows the order. A refusal shows its text as a warning
+    /// (<see cref="ShowRefusalWarning"/>).
     /// </summary>
     public bool WarnUnlessAllowed(Verdict verdict)
     {
-        if (!verdict.IsAllowed)
-        {
-            ShowWarning(verdict.Text ?? "");
-        }
-
+        ShowRefusalWarning(verdict);
         return verdict.IsAllowed;
     }
+
+    /// <summary>
+    /// Shows the text of a refusal as a warning. A silent refusal, one with no text, opens no window and leaves the line of
+    /// the map as it is, because an empty line tells the player nothing and clears what was there (issue 733). With
+    /// <see cref="GateSwitches.EmulateOriginalBugs"/> a silent refusal shows the empty warning of the original.
+    /// </summary>
+    public void ShowRefusalWarning(Verdict verdict)
+    {
+        if (RefusalLine(verdict) is { } line)
+        {
+            ShowWarning(line);
+        }
+    }
+
+    /// <summary>
+    /// Shows the text of a refusal as a message, with the rule of <see cref="ShowRefusalWarning"/> for a silent refusal.
+    /// </summary>
+    public void ShowRefusalMessage(Verdict verdict)
+    {
+        if (RefusalLine(verdict) is { } line)
+        {
+            ShowMessage(line);
+        }
+    }
+
+    // The line a refusal shows, or null when it shows none. An allowed order shows nothing.
+    private static string? RefusalLine(Verdict verdict)
+        => verdict.IsAllowed ? null : verdict.HasText ? verdict.Text : GateSwitches.EmulateOriginalBugs ? "" : null;
 
     // AoWHSMap.PAS:420
     public void PlayCenterAnimation(int x, int y, int mapLevel)

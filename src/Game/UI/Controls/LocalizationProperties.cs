@@ -18,5 +18,7 @@ internal static class LocalizationProperties
         TranslatorProperties.RegisterStrings<ListBox>("Items", control => control.Items);
         TranslatorProperties.RegisterStrings<Memo>("Items", control => control.Items);
         TranslatorProperties.RegisterStrings<TabPanel>("Items", control => control.Items);
+        TranslatorProperties.RegisterStrings<Menu>("Items", read: menu => menu.Items);
+        TranslatorProperties.RegisterStrings<MenuBar>("Items", read: bar => bar.Items);
     }
 }

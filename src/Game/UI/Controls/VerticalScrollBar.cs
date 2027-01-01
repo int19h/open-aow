@@ -117,29 +117,29 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                         if (HeldPart == 4 && HeldUpdateCount > 0)
                         {
                             LibraryImage incrementDown = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementDown.Height);
+                            SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementDown.Height);
                             // Validate accepts the control, and picks its style, by the libraries that it has.
-                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementDown, area: rectangle, ref lockedSurface);
+                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementDown, area: incrementRectangle, ref lockedSurface);
                         }
                         else
                         {
                             LibraryImage incrementUp = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp);
                             LibraryImage incrementDown = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementUp.Height);
-                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: rectangle, ref lockedSurface);
+                            SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementUp.Height);
+                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: incrementRectangle, ref lockedSurface);
                         }
 
                         if (HeldPart == 1 && HeldUpdateCount > 0)
                         {
                             LibraryImage decrementDown = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementDown.Height);
-                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementDown, area: rectangle, ref lockedSurface);
+                            SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementDown.Height);
+                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementDown, area: decrementRectangle, ref lockedSurface);
                         }
                         else
                         {
                             LibraryImage decrementUp = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementUp.Height);
-                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementUp, area: rectangle, ref lockedSurface);
+                            SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementUp.Height);
+                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementUp, area: decrementRectangle, ref lockedSurface);
                         }
 
                         LibraryImage tileBack = ImageDraw.Required(ImageLibraryTileBack, index: ImageLibraryIndexBack);
@@ -155,8 +155,8 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                         switch (ThumbStyle)
                         {
                             case ScrollBarThumbStyle.Icon:
-                                SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + decrementUpFace.Height + thumbPosition, WinWidth, ThumbLength);
-                                ThumbImage!.DrawTiled(ThumbImageIndex, area: rectangle, ref lockedSurface);
+                                SizedRectangle iconRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + decrementUpFace.Height + thumbPosition, WinWidth, ThumbLength);
+                                ThumbImage!.DrawTiled(ThumbImageIndex, area: iconRectangle, ref lockedSurface);
                                 break;
                             case ScrollBarThumbStyle.Bar:
                                 SizedRectangle thumbRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + decrementUpFace.Height + thumbPosition, WinWidth, ThumbLength);
@@ -179,8 +179,8 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                         switch (ThumbStyle)
                         {
                             case ScrollBarThumbStyle.Icon:
-                                SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + thumbPosition, WinWidth, ThumbLength);
-                                ThumbImage!.DrawTiled(ThumbImageIndex, area: rectangle, ref lockedSurface);
+                                SizedRectangle iconRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + thumbPosition, WinWidth, ThumbLength);
+                                ThumbImage!.DrawTiled(ThumbImageIndex, area: iconRectangle, ref lockedSurface);
                                 break;
                             case ScrollBarThumbStyle.Bar:
                                 SizedRectangle thumbRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + thumbPosition, WinWidth, ThumbLength);
@@ -195,28 +195,28 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                         if (HeldPart == 4 && HeldUpdateCount > 0)
                         {
                             LibraryImage incrementDown = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementDown.Height);
-                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementDown, area: rectangle, ref lockedSurface);
+                            SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementDown.Height);
+                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementDown, area: incrementRectangle, ref lockedSurface);
                         }
                         else
                         {
                             LibraryImage incrementUp = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp);
                             LibraryImage incrementDown = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementUp.Height);
-                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: rectangle, ref lockedSurface);
+                            SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementUp.Height);
+                            ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: incrementRectangle, ref lockedSurface);
                         }
 
                         if (HeldPart == 1 && HeldUpdateCount > 0)
                         {
                             LibraryImage decrementDown = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementDown);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementDown.Height);
-                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementDown, area: rectangle, ref lockedSurface);
+                            SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementDown.Height);
+                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementDown, area: decrementRectangle, ref lockedSurface);
                         }
                         else
                         {
                             LibraryImage decrementUp = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
-                            SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementUp.Height);
-                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementUp, area: rectangle, ref lockedSurface);
+                            SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementUp.Height);
+                            ImageLibraryImageDecrement!.DrawTiled(ImageLibraryIndexDecrementUp, area: decrementRectangle, ref lockedSurface);
                         }
 
                         break;
@@ -240,11 +240,11 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
     // { CheckMouseDown: a click on a button steps the position, a click in the track pages towards
     //   the click, a click on the tab starts dragging it (F151 stays 5). The track before the tab ends
     //   at the height of the increment button (original) }
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
-        if (Visible && X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (Visible && x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
             if (button == MouseButton.Left)
@@ -260,14 +260,14 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                 if (ScrollType != Style.Slider)
                 {
                     LibraryImage decrementUp = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
-                    if (Y < Window.AbsoluteTop + WinTop + decrementUp.Height - 1)
+                    if (y < Window.AbsoluteTop + WinTop + decrementUp.Height - 1)
                     {
                         HeldPart = 1;
                         ApplySmallStep(true);
                     }
 
                     LibraryImage incrementUp = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp);
-                    if (Y > Window.AbsoluteTop + WinTop + WinHeight - incrementUp.Height)
+                    if (y > Window.AbsoluteTop + WinTop + WinHeight - incrementUp.Height)
                     {
                         HeldPart = 4;
                         ApplySmallStep(false);
@@ -280,15 +280,15 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                     {
                         case Style.Scroll:
                             LibraryImage decrementUp = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
-                            bool condition = Y > Window.AbsoluteTop + WinTop + decrementUp.Height;
-                            if (condition)
+                            bool isOnTrackBeforeThumb = y > Window.AbsoluteTop + WinTop + decrementUp.Height;
+                            if (isOnTrackBeforeThumb)
                             {
-                                condition = Y < Window.AbsoluteTop + WinTop + thumbPosition + ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp).Height;
+                                isOnTrackBeforeThumb = y < Window.AbsoluteTop + WinTop + thumbPosition + ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp).Height;
                             }
 
-                            if (condition)
+                            if (isOnTrackBeforeThumb)
                             {
-                                TrackClickTarget = ((Y - Window.AbsoluteTop - WinTop - decrementUp.Height) * PositionCount / TrackLength) + Min;
+                                TrackClickTarget = ((y - Window.AbsoluteTop - WinTop - decrementUp.Height) * PositionCount / TrackLength) + Min;
                                 HeldPart = 2;
                                 SetPositionUnclamped(Position - LargeChange);
                                 if (Min > Position)
@@ -300,15 +300,15 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                                 RaiseChange();
                             }
 
-                            bool test = Y > Window.AbsoluteTop + WinTop + decrementUp.Height + thumbPosition + ThumbLength;
-                            if (test)
+                            bool isOnTrackAfterThumb = y > Window.AbsoluteTop + WinTop + decrementUp.Height + thumbPosition + ThumbLength;
+                            if (isOnTrackAfterThumb)
                             {
-                                test = Y < Window.AbsoluteTop + WinTop + WinHeight - ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp).Height;
+                                isOnTrackAfterThumb = y < Window.AbsoluteTop + WinTop + WinHeight - ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp).Height;
                             }
 
-                            if (test)
+                            if (isOnTrackAfterThumb)
                             {
-                                TrackClickTarget = ((Y - Window.AbsoluteTop - WinTop - decrementUp.Height) * PositionCount / TrackLength) + Min;
+                                TrackClickTarget = ((y - Window.AbsoluteTop - WinTop - decrementUp.Height) * PositionCount / TrackLength) + Min;
                                 HeldPart = 3;
                                 SetPositionUnclamped(Position + LargeChange);
                                 if (Max + 1 - NumberVisible < Position)
@@ -322,14 +322,14 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
 
                             if (HeldPart == 5)
                             {
-                                TrackClickTarget = Y - thumbPosition;
+                                TrackClickTarget = y - thumbPosition;
                             }
 
                             break;
                         case Style.Slider:
-                            if (Y > Window.AbsoluteTop + WinTop && Y < Window.AbsoluteTop + WinTop + thumbPosition)
+                            if (y > Window.AbsoluteTop + WinTop && y < Window.AbsoluteTop + WinTop + thumbPosition)
                             {
-                                TrackClickTarget = ((Y - Window.AbsoluteTop - WinTop) * PositionCount / TrackLength) + Min;
+                                TrackClickTarget = ((y - Window.AbsoluteTop - WinTop) * PositionCount / TrackLength) + Min;
                                 HeldPart = 2;
                                 SetPositionUnclamped(Position - LargeChange);
                                 if (Min > Position)
@@ -341,9 +341,9 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                                 RaiseChange();
                             }
 
-                            if (Y > Window.AbsoluteTop + WinTop + thumbPosition + ThumbLength && Y < Window.AbsoluteTop + WinTop + WinHeight)
+                            if (y > Window.AbsoluteTop + WinTop + thumbPosition + ThumbLength && y < Window.AbsoluteTop + WinTop + WinHeight)
                             {
-                                TrackClickTarget = ((Y - Window.AbsoluteTop - WinTop) * PositionCount / TrackLength) + Min;
+                                TrackClickTarget = ((y - Window.AbsoluteTop - WinTop) * PositionCount / TrackLength) + Min;
                                 HeldPart = 3;
                                 SetPositionUnclamped(Position + LargeChange);
                                 if (Max + 1 - NumberVisible < Position)
@@ -357,7 +357,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
 
                             if (HeldPart == 5)
                             {
-                                TrackClickTarget = Y - thumbPosition;
+                                TrackClickTarget = y - thumbPosition;
                             }
 
                             break;
@@ -368,7 +368,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                 }
             }
 
-            RaiseMouseDown(button, shift, X, Y);
+            RaiseMouseDown(button, shift, x, y);
         }
     }
 

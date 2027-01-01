@@ -9,7 +9,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
 using Aow.Game.UI.Controls;
-
+using Aow.Game.UI.Grids;
 using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
@@ -20,6 +20,10 @@ namespace Aow.Game.UI.Dialogs;
 public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
 {
     private int _chatHeight;
+
+    // The rows of the frame around the picture of the unit. The gauge with the mana of a hero takes the first of them.
+    private const int UnitFrameRows = 61;
+    private const int ManaGaugeRows = 7;
 
     /// <summary>During a battle, the height of the chat window before it. A battle without sounds stretches the window.</summary>
     internal int ChatHeightBeforeBattle => _chatHeight > 0 ? _chatHeight : UI.ChatWindow.MainWindow.WinHeight;
@@ -121,7 +125,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
     }
 
     // aowTCMapEvents.pas:169
-    public void CombatMapMapChanged(in MapChangedInfo mapChangedInfo) => UI.CombatScanner.Scanner.DrawMap(mapChangedInfo.Bounds.Left - 8, mapChangedInfo.Bounds.Top - 6, mapChangedInfo.Bounds.Right - mapChangedInfo.Bounds.Left, mapChangedInfo.Bounds.Bottom - mapChangedInfo.Bounds.Top);
+    public void CombatMapMapChanged(in MapChangedInfo mapChangedInfo) => UI.CombatScanner.Scanner.DrawMap(mapChangedInfo.Bounds.Left - Scanner.BattlefieldSideBorder, mapChangedInfo.Bounds.Top - MapLevel.BorderWidth, mapChangedInfo.Bounds.Right - mapChangedInfo.Bounds.Left, mapChangedInfo.Bounds.Bottom - mapChangedInfo.Bounds.Top);
 
     // aowTCMapEvents.pas:174
     public void CombatMapMouseOverTarget(HexSprite? hexSprite)
@@ -234,8 +238,8 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
     {
         if (window.UI.General.CombatUnit is not null)
         {
-            Troop? fTroop = window.UI.General.CombatUnit.Unit.TroopOrNull;
-            Hero? hero = fTroop is Hero faceTroop ? faceTroop : null;
+            Troop? troop = window.UI.General.CombatUnit.Unit.TroopOrNull;
+            Hero? hero = troop is Hero faceTroop ? faceTroop : null;
             if (!window.MainWindow.Visible)
             {
                 window.UnitManaGauge.Visible = false;
@@ -252,37 +256,37 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     window.UnitManaGauge.Position = castingPoints;
                 }
                 Panel unitFrame = window.UnitFramePanel;
-                unitFrame.Alignment.TopOffset = 7;
-                unitFrame.WinHeight = 54;
+                unitFrame.Alignment.TopOffset = ManaGaugeRows;
+                unitFrame.WinHeight = UnitFrameRows - ManaGaugeRows;
             }
             else
             {
                 Panel unitFrame = window.UnitFramePanel;
                 unitFrame.Alignment.TopOffset = 0;
-                unitFrame.WinHeight = 61;
+                unitFrame.WinHeight = UnitFrameRows;
             }
             window.UnitFramePanel.Aligned = false;
-            if (fTroop is not null)
+            if (troop is not null)
             {
                 if (window.UI.General.CombatUnit.SelectedAbility == -1)
                 {
                     window.CombatUnitPanel.Visible = true;
                     window.CombatAbilityPanel.Visible = false;
                     window.TargetSelectPanel.Visible = false;
-                    int hitPoints = fTroop.GetHitPoints();
-                    int hits = fTroop.Hits;
+                    int hitPoints = troop.GetHitPoints();
+                    int hits = troop.Hits;
                     window.UnitHitsLabel.Text = $"{hitPoints.ToString(CultureInfo.InvariantCulture)}/{hits.ToString(CultureInfo.InvariantCulture)}";
-                    int moves = fTroop.Moves;
+                    int moves = troop.Moves;
                     window.UnitMovesLabel.Text = $"{window.UI.General.CombatUnit.Unit.MovePoints.ToString(CultureInfo.InvariantCulture)}/{moves.ToString(CultureInfo.InvariantCulture)}";
-                    int attack = fTroop.GetAttack();
+                    int attack = troop.GetAttack();
                     window.UnitAttackLabel.Text = attack.ToString(CultureInfo.InvariantCulture);
-                    int damage = fTroop.GetDamage();
+                    int damage = troop.GetDamage();
                     window.UnitDamageLabel.Text = damage.ToString(CultureInfo.InvariantCulture);
-                    int defense = fTroop.GetDefense();
+                    int defense = troop.GetDefense();
                     window.UnitDefenseLabel.Text = defense.ToString(CultureInfo.InvariantCulture);
-                    int resistance = fTroop.GetResistance();
+                    int resistance = troop.GetResistance();
                     window.UnitResistanceLabel.Text = resistance.ToString(CultureInfo.InvariantCulture);
-                    MoveTypes moveTypes = fTroop.MoveTypes;
+                    MoveTypes moveTypes = troop.MoveTypes;
                     int moveIconIndex = window.UI.General.MoveTypesToInt32(moveTypes);
                     window.UnitMovesIcon.SetCurrent(moveIconIndex);
                     window.UI.General.CombatUnit.ListAbilities((DelphiStringCollection)(object)window.UnitAbilityList.Items, types: null, sources: null);
@@ -425,11 +429,11 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
                     }
                 }
                 window.UnitNameMemo.Items.Clear();
-                string unitName = fTroop.GetName();
+                string unitName = troop.GetName();
                 _ = window.UnitNameMemo.Items.Add(unitName);
-                int maximumHits = fTroop.Hits;
+                int maximumHits = troop.Hits;
                 window.UnitHitsGauge.Max = maximumHits;
-                int currentHitPoints = fTroop.GetHitPoints();
+                int currentHitPoints = troop.GetHitPoints();
                 window.UnitHitsGauge.Position = currentHitPoints;
             }
         }

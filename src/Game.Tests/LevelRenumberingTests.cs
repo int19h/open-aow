@@ -138,14 +138,14 @@ public sealed class LevelRenumberingTests
     {
         SchemaClass classValue = Schema.Get(className);
         SchemaProperty property = classValue.PropertyByName(member)!;
-        // The view of a player holds the position of the level, which the import leaves.
+        // The view of a player is a position in the list and no number, so the import leaves it (TheViewsShowTheSameLevel).
         bool isPosition = property.ToString() == "Player.View";
         (int X, int Y, int Level) lost = className == "Teleport" ? default : s_none;
 
         Assert.Equal((3, 4, isPosition ? 2 : 1), InTree(2));
         Assert.Equal(isPosition ? (3, 4, 1) : lost, InTree(1));
-        // A teleport needs a loaded map (ARemovedLevelOfALoadedMapMovesItsPlaces), and a save takes the
-        // view of the player from the map.
+        // A teleport needs a loaded map (ARemovedLevelOfALoadedMapMovesItsPlaces), and a player needs one for
+        // its view (TheViewsShowTheSameLevel).
         if (className is not ("Teleport" or "Player"))
         {
             Assert.Equal((3, 4, 1), InGame(2));
@@ -178,6 +178,60 @@ public sealed class LevelRenumberingTests
             instance.PersistFields(new Engine.Storage.TranslatePersister(new LevelMove(EngineFixture.Engine, numbers: new LevelNumbers([0, 2])), node: instance));
             return PlaceOf(TreeWriter.Write(instance, factory).Find(member));
         }
+    }
+
+    // A view is a position in the list of the levels: GetMapLevel(FViewL) at HSMAP.PAS:677. The level 2 is at the
+    // position 2 before the removal of the level 1, and at 1 in the list without it. The removal in memory starts
+    // from the first list, and a file has the second one. Both end at the position 1.
+    [Theory]
+    [InlineData(2, 1, 1, true)]
+    [InlineData(0, 0, 0, true)]
+    [InlineData(1, 2, 0, false)]
+    public void TheViewsShowTheSameLevel(int before, int inFile, int expected, bool isKept)
+    {
+        (int X, int Y, int Level) expectedView = isKept ? (3, 4, expected) : s_none;
+        SchemaProperty view = Schema.Get("Player").PropertyByName("View")!;
+        ObjectNode player = new(className: "Player", slot: 0);
+        player.Add("View", Value(view, place: (3, 4, inFile)));
+        ObjectNode root = new(className: null, slot: null);
+        root.Add("ViewMapLevel", new IntegerNode(4, signed: true, value: inFile));
+        root.Add("Children", new ChildListNode([Container(0, 2), player]));
+        IReadOnlyList<string> findings = LevelRenumbering.Apply(root, classValue: Schema.Get("StrategicMap"), Schema);
+        Assert.Equal((expected, expectedView), ((int)((IntegerNode)root.Find("ViewMapLevel")!).Value, PlaceOf(player.Find("View"))));
+        Assert.Equal(isKept ? 1 : 3, findings.Count);
+
+        StrategicMap map = new(null, holder: EngineFixture.Engine);
+        using IDisposable scope = EngineFixture.UseMap(map);
+        MapContainer container = new(null) { Holder = EngineFixture.Engine, Map = map, Width = 4, Height = 4, LevelCount = 3 };
+        map.MapContainer = container;
+        for (int number = 0; number < 3; number++)
+        {
+            MapLevel level = new(container) { HexLevel = number };
+            level.CreateMapFieldList(4, 4);
+            IEngineAttachment.WalkAttachToEngine(level, engine: EngineFixture.Engine);
+        }
+
+        // Nobody is seated, so each player has the view from the end of his last turn.
+        map.SeatedPlayer = null;
+        map.Players[PlayerId.Player2].View = new MapCoordinate(3, 4, before);
+        _ = map.SetViewPort(0, 0, before, 64, 64);
+        map.RemoveMapLevel(1);
+        MapCoordinate moved = map.Players[PlayerId.Player2].View;
+        Assert.Equal((expected, expectedView), (map.ViewMapLevel, (moved.X, moved.Y, moved.MapLevel)));
+    }
+
+    // A save of a build with one more structure can have such an order. It keeps its number, as in the import.
+    [Fact]
+    public void AnOrderOfAnUnknownStructureKeepsItsParameter()
+    {
+        const int UnknownClassId = 999_999;
+        ObjectNode order = new(className: null, slot: null);
+        order.Add("StructureClassId", new IntegerNode(4, signed: true, value: UnknownClassId));
+        order.Add("Param", new IntegerNode(4, signed: true, value: 2 << 16));
+        StructureTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine };
+        TreeReader.Read(order, objectValue: tokenEvent, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        tokenEvent.PersistFields(new Engine.Storage.TranslatePersister(new LevelMove(EngineFixture.Engine, numbers: new LevelNumbers([0, 2])), node: tokenEvent));
+        Assert.Equal(2 << 16, tokenEvent.Param);
     }
 
     // The order of an altar has the target of its storm in a number.

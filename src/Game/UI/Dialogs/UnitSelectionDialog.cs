@@ -48,7 +48,7 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
         if (index < Event.Units.Count)
         {
             Rect saveRectangle = lockedSurface.ClipRectangle;
-            Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);
+            Rect rectangle = new(x + UnitSlot.OpeningLeft, y + UnitSlot.OpeningTop, x + UnitSlot.OpeningRight, y + UnitSlot.OpeningBottom);
             if (!lockedSurface.TryNarrowClip(rectangle))
             {
                 return;
@@ -60,17 +60,17 @@ public sealed partial class UnitSelectionDialog(UIContext ui) : UIModule(ui)
             {
                 // { D3 masks the enum index after the original full-byte guard. }
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
-                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + UnitSlot.CenterX - (image.Width / 2), y + UnitSlot.CenterY - (image.Height / 2), lockedSurface);
             }
 
             info = default;
             info.Direction = 3;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = Event.Units[index].Show(x - 8, y - 5, lockedSurface, info);
+            _ = Event.Units[index].Show(x - UnitSlot.UnitShiftX, y - UnitSlot.UnitShiftY, lockedSurface, info);
             if (!Event.SelectableUnits.Contains(Event.Units[index]))
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
-                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + UnitSlot.CenterX - (image.Width / 2), y + UnitSlot.CenterY - (image.Height / 2), lockedSurface);
             }
 
             lockedSurface.ClipRectangle = saveRectangle;
