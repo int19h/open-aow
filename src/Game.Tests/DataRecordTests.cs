@@ -10,7 +10,6 @@ using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
 using Aow.Graphics;
-using Aow.Rtl;
 
 using Rectangle = Aow.Game.Draw.Rectangle;
 

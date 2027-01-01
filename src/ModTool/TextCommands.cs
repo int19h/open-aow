@@ -67,7 +67,7 @@ internal sealed class TextCommands(TextWriter output)
     private void Merge(LanguageFolder old, LanguageFolder export, string folder)
     {
         LanguageFolder.RequireEmpty(folder);
-        LanguageFolder merged = LanguageMerge.Merge(old, export, out MergeCounts counts);
+        (LanguageFolder merged, MergeCounts counts) = LanguageMerge.Merge(old, export);
         merged.Write(folder);
         output.WriteLine($"{counts.KeptCount} translations kept, {counts.ToCheckCount} to check, {counts.UntranslatedCount} texts without a translation, {counts.OldCount} old entries.");
     }

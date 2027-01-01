@@ -3,7 +3,6 @@ using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
-using Aow.Game.AI;
 using Aow.Game.AI.Groups;
 using Aow.Game.Audio;
 using Aow.Game.Combat;
