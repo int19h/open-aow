@@ -28,6 +28,9 @@ public sealed partial class EventWindowBattle670Tests
     [InstalledCreateFact]
     public Task NothingKeepsAWorldThatIsClosed() => RunAlone(PlayForgottenWorlds);
 
+    [InstalledCreateFact]
+    public Task AModuleThatFailsToForgetAWorldStopsNeitherTheOthersNorTheLoad() => RunAlone(PlayFailingModule);
+
     private static void PlayForgottenBattles(MainForm form, StringBuilder report)
     {
         AssertForgotten(form, objects: FightTacticalBattle(form, report), label: "tactical battle", report: report);
@@ -62,6 +65,52 @@ public sealed partial class EventWindowBattle670Tests
         StartBattle(form, report: report);
         AssertForgotten(form, objects: ReplaceWorld(form, save), label: "another game out of a battle", report: report);
         Assert.NotNull(form.UI.Engine.StrategicMapOrNull);
+    }
+
+    private static void PlayFailingModule(MainForm form, StringBuilder report)
+    {
+        string save = SaveName(form);
+        NameTheWorldInEveryWindow(form);
+        AssertForgotten(form, objects: LoadBesideAFailingModule(form, save), label: "another game", report: report);
+
+        // The control of the battle map hears the end of the world after the modules do.
+        StartBattle(form, report: report);
+        AssertForgotten(form, objects: LoadBesideAFailingModule(form, save), label: "another game out of a battle", report: report);
+    }
+
+    // The failing module stands for the popup menus, before every module that shows the world. Nothing reads the menus
+    // while a game loads.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static List<WeakReference> LoadBesideAFailingModule(MainForm form, string save)
+    {
+        UIContext ui = form.UI;
+        StrategicMap closed = ui.Engine.StrategicMap;
+        List<WeakReference> objects = WeakReferences(WorldObjects(closed));
+        List<DataModule?> modules = (List<DataModule?>)MemberNames.Field(typeof(UIContext), name: "_modules")!.GetValue(ui)!;
+        PopupWindows menus = ui.PopupWindows;
+        int slot = modules.IndexOf(menus);
+        Assert.InRange(slot, low: 0, high: modules.IndexOf(ui.ScannerWindow));
+        WarningLogger warnings = new();
+        using FailingModule failing = new(ui);
+        modules[slot] = failing;
+        try
+        {
+            using IDisposable logger = warnings.Isolate();
+            Assert.True(General.LoadGame(ui.General, name: save).Loaded);
+        }
+        finally
+        {
+            modules[slot] = menus;
+        }
+
+        Assert.NotSame(closed, ui.Engine.StrategicMap);
+        Assert.Equal(1, actual: failing.CallCount);
+        _ = Assert.Single(warnings.Errors, static error => error?.Message == FailingModule.Failure);
+        General.StartGame(ui.General);
+        Run(form, count: 10);
+        ui.NewTurnDialog.Window.Visible = false;
+        Run(form, count: 5);
+        return objects;
     }
 
     // Both sides play with the computer to the end, so units die and every rule of a battle runs.
@@ -316,5 +365,18 @@ public sealed partial class EventWindowBattle670Tests
 
         List<string> ways = HoldingPath.Find(alive, form);
         return ways.Count > 0 ? ways : [$"{alive.Count} objects that no root reaches: {string.Join(", ", values: alive.Take(5).Select(static target => target.GetType().Name))}"];
+    }
+
+    private sealed class FailingModule(UIContext ui) : UIModule(ui)
+    {
+        public const string Failure = "The module fails.";
+
+        public int CallCount { get; private set; }
+
+        internal override void ForgetWorld()
+        {
+            CallCount++;
+            throw new InvalidOperationException(Failure);
+        }
     }
 }

@@ -18,25 +18,29 @@ public sealed class EmptyArmy760Tests
 {
     private const string Failure = "The listener fails.";
 
+    public static TheoryData<WayOut, FailurePlace> Cases()
+    {
+        TheoryData<WayOut, FailurePlace> cases = [];
+        foreach (WayOut way in Enum.GetValues<WayOut>())
+        {
+            foreach (FailurePlace place in Enum.GetValues<FailurePlace>())
+            {
+                cases.Add(way, place);
+            }
+        }
+
+        return cases;
+    }
+
     [Theory]
-    [InlineData(WayOut.Kill, false)]
-    [InlineData(WayOut.Dispose, false)]
-    [InlineData(WayOut.NoOwner, false)]
-    [InlineData(WayOut.Move, false)]
-    [InlineData(WayOut.JoinSelection, false)]
-    [InlineData(WayOut.JoinAll, false)]
-    [InlineData(WayOut.Clear, false)]
-    [InlineData(WayOut.Kill, true)]
-    [InlineData(WayOut.Dispose, true)]
-    [InlineData(WayOut.NoOwner, true)]
-    [InlineData(WayOut.Move, true)]
-    [InlineData(WayOut.JoinSelection, true)]
-    [InlineData(WayOut.JoinAll, true)]
-    [InlineData(WayOut.Clear, true)]
-    public void AnArmyWithoutUnitsLeavesTheMap(WayOut way, bool isUpdateFailing)
+    [MemberData(nameof(Cases))]
+    public void AnArmyWithoutUnitsLeavesTheMap(WayOut way, FailurePlace place)
     {
         using NetworkWorld world = new(PlayMode.Turn, seatedPlayer: PlayerId.Player1, currentPlayer: PlayerId.Player1);
+        world.Map.Status |= HexSpriteMapStatuses.Activated;
+        Player player = world.Map.Players[PlayerId.Player1];
         (Army other, Unit resting) = world.PlaceArmy(x: 1, y: 1, player: PlayerId.Player1);
+        // The other army has no view and no upkeep yet, so the hexes that the army saw go dark.
         Unit unit = new WalkingUnit { Holder = EngineFixture.Engine, UnitResource = resting.UnitResource, Player = PlayerId.Player1, UnitId = 9_000, MoraleValue = 50 };
         // The army comes to the map as in the game, and the sprite activates it.
         ArmyHexSprite sprite = new(null) { Holder = EngineFixture.Engine };
@@ -46,28 +50,52 @@ public sealed class EmptyArmy760Tests
         Assert.True(sprite.PlacePrivate(world.Map.MapContainer, hexX: 3, hexY: 3, hexLevel: 0));
         MapField field = world.Field(3, 3);
         Assert.Same(sprite, field.FindArmyHexSprite());
+        AssertViewAndUpkeep(world, army);
         bool isFailed = false;
-        world.Map.ArmyChanged += (_, e) =>
-        {
-            if (isUpdateFailing && e.Army == army)
-            {
-                isFailed = true;
-                throw new InvalidOperationException(Failure);
-            }
-        };
+        // The view and the upkeep tell a change inside the update of the army, and the map tells it after that update.
+        world.Map.MapChanged += (_, _) => FailOnce(FailurePlace.View);
+        player.UpkeepChanged += (_, _) => FailOnce(FailurePlace.Upkeep);
+        world.Map.ArmyChanged += (_, e) => FailOnce(e.Army == army ? FailurePlace.Listener : FailurePlace.None);
 
         Exception? error = Record.Exception(() => Leave(way, army: army, unit: unit, other: other));
 
         Assert.True(error is null || error.Message == Failure, userMessage: error?.ToString());
-        Assert.Equal(isUpdateFailing, actual: isFailed);
+        Assert.Equal(place != FailurePlace.None, actual: isFailed);
         Assert.Null(field.FindArmyHexSprite());
         Assert.Empty(field.HexSpriteList.OfType<ArmyHexSprite>());
         Assert.Null(sprite.ArmyOrNull);
-        Assert.Same(other, actual: Assert.Single(world.Map.Players[PlayerId.Player1].Armies));
+        Assert.Same(other, actual: Assert.Single(player.Armies));
         if (way is WayOut.Move or WayOut.JoinSelection or WayOut.JoinAll)
         {
             Assert.Same(other, unit.Owner);
             Assert.Equal(2, other.Units.Count);
+        }
+
+        other.Update();
+        AssertViewAndUpkeep(world, other);
+
+        void FailOnce(FailurePlace told)
+        {
+            if (!isFailed && told == place && place != FailurePlace.None && army.Units.Count == 0)
+            {
+                isFailed = true;
+                throw new InvalidOperationException(Failure);
+            }
+        }
+    }
+
+    // The player pays for the units of these armies, and each hex counts the armies that see it.
+    private static void AssertViewAndUpkeep(NetworkWorld world, params Army[] armies)
+    {
+        Assert.Equal(armies.Sum(army => army.Units.Sum(unit => unit.GetUpkeep())), actual: world.Map.Players[PlayerId.Player1].ArmyUpkeep);
+        MapLevel level = world.Map.MapContainer[0];
+        for (int y = 0; y < level.Height; y++)
+        {
+            for (int x = 0; x < level.Width; x++)
+            {
+                int expectedCount = armies.Count(army => HexGeometry.DeltaHexToRadius(army.Location.X, army.Location.Y, x, y) <= army.VisibilityRange());
+                Assert.True(expectedCount == level.GetField(x, y).FogCount, userMessage: $"{x},{y}: {level.GetField(x, y).FogCount} instead of {expectedCount}");
+            }
         }
     }
 
@@ -110,6 +138,14 @@ public sealed class EmptyArmy760Tests
         JoinSelection,
         JoinAll,
         Clear,
+    }
+
+    public enum FailurePlace
+    {
+        None,
+        View,
+        Upkeep,
+        Listener,
     }
 
     private sealed class WalkingUnit() : Unit(null)

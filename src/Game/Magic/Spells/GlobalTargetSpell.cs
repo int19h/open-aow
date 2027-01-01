@@ -131,7 +131,8 @@ public class GlobalTargetSpell : Spell
     public virtual void TargetSelection_Changed(object? sender, TargetSelectionChangedEventArgs e)
     {
         TargetSelectionControl target = (TargetSelectionControl)sender!;
-        // The control names the caster while the choice is open. The spell outlives the world and keeps no unit of it.
+        // The control names the caster until the event that ends the choice is over. The spell outlives the world and
+        // keeps no unit of it.
         if (target.Source is not Troop { IsInPlay: true } caster || e.Change == TargetSelectionChange.Deactivated)
         {
             target.Changed -= TargetSelection_Changed;

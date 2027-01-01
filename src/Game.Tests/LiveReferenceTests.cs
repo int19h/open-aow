@@ -250,6 +250,24 @@ public sealed class LiveReferenceTests
         Assert.Equal(expectedCount, actual: spell.SelectedCount);
     }
 
+    // A spell reads its caster from the control, so the control names it in each event of the choice, the last one too.
+    [Fact]
+    public void AChoiceNamesItsCasterUntilItsLastEventIsOver()
+    {
+        using NetworkTroopHoldTests.NetworkWorld world = new(PlayMode.Turn, seatedPlayer: PlayerId.Player1);
+        (_, Unit caster) = world.PlaceArmy(x: 1, y: 1, player: PlayerId.Player1);
+        TargetSelectionControl selection = world.Map.TargetSelection;
+        List<(TargetSelectionChange Change, object? Source)> events = [];
+        selection.Changed += (_, e) => events.Add((e.Change, selection.Source));
+        selection.Source = caster;
+
+        selection.Activate();
+        selection.Deactivate();
+
+        Assert.Equal([(TargetSelectionChange.Activated, caster), (TargetSelectionChange.Deactivated, caster)], events);
+        Assert.Null(selection.Source);
+    }
+
     // The field that is attacked can lose its owner between the request and the battle. The original keeps -1 for its
     // player and stores it as the byte 255.
     [Fact]

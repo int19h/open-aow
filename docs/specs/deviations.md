@@ -2930,13 +2930,13 @@ These steps run for the battle on the map only. The window of a quick battle sho
 
 **Port.** `Army.Update` and the start of a turn (`Army.GuardWalk`) give the lock back when they fail. So does the new army of units that desert (`Army.MakeIndependent`). When it fails after it got its hex, it stays there and gets its orders. When the units fail before the new armies exist, they go back to their army. The event of a battle for the logbook gives its synchronized section back.
 
-The step that takes an army without units off the map comes after the update. When the update fails at the moment the last unit leaves, the army leaves the map all the same, because no later update comes (issue 760).
+The step that takes an army without units off the map comes after the update. When the update fails at the moment the last unit leaves, the army leaves the map all the same, because no later update comes (issue 760). The army notes its new view and its new upkeep before the map and the player tell them. In the original a failure at that moment made the next update count the change twice.
 
 The lock is not in a save, in the port and by the source of the original. A game of an older version with such an army is repaired when it is saved and loaded.
 
 | layer | handling |
 |---|---|
-| product tests | `ArmyLock685Tests` lets a unit fail in an update, at the start of a turn and at each question while it deserts, and saves and loads an army with a lock. `EmptyArmy760Tests` takes the last unit out of an army in seven ways, with and without an update that fails |
+| product tests | `ArmyLock685Tests` lets a unit fail in an update, at the start of a turn and at each question while it deserts, and saves and loads an army with a lock. `EmptyArmy760Tests` takes the last unit out of an army in seven ways, with an update that works and with one that fails at the view, at the upkeep or at the report of the map |
 | oracle, scenarios, frames | unaffected. No compared run has an update that fails, so there is no emulation |
 
 ## 230. The dice of a battle do not follow the pictures (issue 683)

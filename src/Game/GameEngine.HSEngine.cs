@@ -160,8 +160,25 @@ public partial class GameEngine : OwningNode
                 SetHexSpriteMap(null);
             }
         });
-        teardown.Step("closed event", step: () => HexSpriteMapClosed?.Invoke(this, e: EventArgs.Empty));
+        teardown.Step("closed event", step: RaiseMapClosed);
         teardown.Finish();
+    }
+
+    // The world is gone and its listeners only let go of it. A failure of one is logged and refuses no load: the next
+    // map is good, and a window that keeps an old object costs memory only.
+    private void RaiseMapClosed()
+    {
+        foreach (EventHandler handler in Delegate.EnumerateInvocationList(HexSpriteMapClosed))
+        {
+            try
+            {
+                handler(this, e: EventArgs.Empty);
+            }
+            catch (Exception error) when (error is not (OutOfMemoryException or AccessViolationException))
+            {
+                HostLog.FallbackAtCallSite(Logger, error: error);
+            }
+        }
     }
 
     // The caller's list owns the player text. A null list is this load's own, and its first entry

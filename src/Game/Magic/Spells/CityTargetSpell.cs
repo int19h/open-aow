@@ -41,7 +41,8 @@ public class CityTargetSpell : Spell
     public virtual void TargetSelection_Changed(object? sender, TargetSelectionChangedEventArgs e)
     {
         TargetSelectionControl targetSelection = (TargetSelectionControl)sender!;
-        // The control names the caster while the choice is open. The spell outlives the world and keeps no unit of it.
+        // The control names the caster until the event that ends the choice is over. The spell outlives the world and
+        // keeps no unit of it.
         if (targetSelection.Source is Troop { IsInPlay: true } source)
         {
             switch (e.Change)
