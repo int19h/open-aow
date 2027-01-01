@@ -127,21 +127,21 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
         ResistanceAddedLabel.Text = (EditedHero.UnitResistance - Hero.UnitResistance).ToString(CultureInfo.InvariantCulture);
         HitsAddedLabel.Text = (EditedHero.UnitHits - Hero.UnitHits).ToString(CultureInfo.InvariantCulture);
         MovesAddedLabel.Text = (EditedHero.UnitMoves - Hero.UnitMoves).ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentAttack = EditedHero.InherentAttack;
-        AttackValueLabel.Text = fEditedHeroInherentAttack.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentDefense = EditedHero.InherentDefense;
-        DefenseValueLabel.Text = fEditedHeroInherentDefense.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentDamage = EditedHero.InherentDamage;
-        DamageValueLabel.Text = fEditedHeroInherentDamage.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroInherentResistance = EditedHero.InherentResistance;
-        ResistanceValueLabel.Text = fEditedHeroInherentResistance.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroHits = EditedHero.Hits;
-        HitsValueLabel.Text = fEditedHeroHits.ToString(CultureInfo.InvariantCulture);
-        int fEditedHeroMoves = EditedHero.Moves;
-        MovesValueLabel.Text = fEditedHeroMoves.ToString(CultureInfo.InvariantCulture);
+        int editedAttack = EditedHero.InherentAttack;
+        AttackValueLabel.Text = editedAttack.ToString(CultureInfo.InvariantCulture);
+        int editedDefense = EditedHero.InherentDefense;
+        DefenseValueLabel.Text = editedDefense.ToString(CultureInfo.InvariantCulture);
+        int editedDamage = EditedHero.InherentDamage;
+        DamageValueLabel.Text = editedDamage.ToString(CultureInfo.InvariantCulture);
+        int editedResistance = EditedHero.InherentResistance;
+        ResistanceValueLabel.Text = editedResistance.ToString(CultureInfo.InvariantCulture);
+        int editedHits = EditedHero.Hits;
+        HitsValueLabel.Text = editedHits.ToString(CultureInfo.InvariantCulture);
+        int editedMoves = EditedHero.Moves;
+        MovesValueLabel.Text = editedMoves.ToString(CultureInfo.InvariantCulture);
         int skillPoints = EditedHero.GetSkillPoints();
-        int fHeroSkillPoints = Hero.GetSkillPoints();
-        SkillPointsLabel.Text = $"{skillPoints.ToString(CultureInfo.InvariantCulture)}/{fHeroSkillPoints.ToString(CultureInfo.InvariantCulture)}";
+        int heroSkillPoints = Hero.GetSkillPoints();
+        SkillPointsLabel.Text = $"{skillPoints.ToString(CultureInfo.InvariantCulture)}/{heroSkillPoints.ToString(CultureInfo.InvariantCulture)}";
     }
 
     // AoWHeroUpgradeDlg.pas:252

@@ -35,14 +35,14 @@ public sealed partial class WindowManager : UIComponent
     private readonly int _defaultCursor;
     [Published]
     public event EventHandler? CursorChanged;
-    private int _imageLibraryIndexTBack;
-    private int _imageLibraryIndexTFore;
+    private int _imageLibraryIndexTextureBack;
+    private int _imageLibraryIndexTextureFore;
 
     // AOWWinManager.pas:81
     public WindowManager(Component? owner) : base(owner)
     {
-        SetWinHeightWithoutInvalidate(480);
-        SetWinWidthWithoutInvalidate(640);
+        SetWinHeightWithoutInvalidate(FullImageHeight);
+        SetWinWidthWithoutInvalidate(FullImageWidth);
         _oldCursor = -2;
         _defaultCursor = -2;
         DrawOverlay = true;
@@ -53,12 +53,12 @@ public sealed partial class WindowManager : UIComponent
     {
         if (_backgroundTexture is not null)
         {
-            _backgroundTexture = _backgroundTexture.CheckImageLibrary(_imageLibraryIndexTBack, count: 1, sender: this);
+            _backgroundTexture = _backgroundTexture.CheckImageLibrary(_imageLibraryIndexTextureBack, count: 1, sender: this);
         }
 
         if (_foregroundTexture is not null)
         {
-            _foregroundTexture = _foregroundTexture.CheckImageLibrary(_imageLibraryIndexTFore, count: 1, sender: this);
+            _foregroundTexture = _foregroundTexture.CheckImageLibrary(_imageLibraryIndexTextureFore, count: 1, sender: this);
         }
 
         if (_backgroundTexture is not null)
@@ -280,9 +280,9 @@ public sealed partial class WindowManager : UIComponent
                     Draw(lockedSurface);
                     if (DrawOverlay && _overlayPriority > 0)
                     {
-                        SizedRectangle rectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
+                        SizedRectangle clipRectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
                         // The layout of the general screen sets the overlay texture.
-                        _foregroundTexture!.DrawTiled(_imageLibraryIndexTFore, area: rectangle, ref lockedSurface);
+                        _foregroundTexture!.DrawTiled(_imageLibraryIndexTextureFore, area: clipRectangle, ref lockedSurface);
                     }
 
                     _ = surface.Unlock();
@@ -331,14 +331,14 @@ public sealed partial class WindowManager : UIComponent
                             entry.Rectangle = drawRectangleBottomClipped;
                         }
 
-                        Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right, entry.Rectangle.Bottom);
-                        lockedSurface.ClipRectangle = rectangle;
+                        Rect clipRectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right, entry.Rectangle.Bottom);
+                        lockedSurface.ClipRectangle = clipRectangle;
                         Draw(lockedSurface);
                         if (DrawOverlay && _overlayPriority > 0)
                         {
                             SizedRectangle overlayRectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
                             // The layout of the general screen sets the overlay texture.
-                            _foregroundTexture!.DrawTiled(_imageLibraryIndexTFore, area: overlayRectangle, ref lockedSurface);
+                            _foregroundTexture!.DrawTiled(_imageLibraryIndexTextureFore, area: overlayRectangle, ref lockedSurface);
                         }
 
                         entry.Rectangle = InvalidateRectangle(0, entry.Rectangle, sender: null);
@@ -430,11 +430,11 @@ public sealed partial class WindowManager : UIComponent
                                     entry.Rectangle = drawRectangleBottomClipped;
                                 }
 
-                                Rect rectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right, entry.Rectangle.Bottom);
-                                lockedSurface.ClipRectangle = rectangle;
+                                Rect clipRectangle = new(entry.Rectangle.Left, entry.Rectangle.Top, entry.Rectangle.Right, entry.Rectangle.Bottom);
+                                lockedSurface.ClipRectangle = clipRectangle;
                                 SizedRectangle overlayRectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
                                 // The layout of the general screen sets the overlay texture.
-                                _foregroundTexture!.DrawTiled(_imageLibraryIndexTFore, area: overlayRectangle, ref lockedSurface);
+                                _foregroundTexture!.DrawTiled(_imageLibraryIndexTextureFore, area: overlayRectangle, ref lockedSurface);
                             }
 
                             _ = surface.Unlock();
@@ -477,7 +477,7 @@ public sealed partial class WindowManager : UIComponent
         _overlayPriority = PendingOverlayPriority;
         SizedRectangle rectangle = new(WinLeft, WinTop, WinWidth, WinHeight);
         // Validate accepts the manager only with its background texture.
-        _backgroundTexture!.DrawTiled(_imageLibraryIndexTBack, area: rectangle, ref lockedSurface);
+        _backgroundTexture!.DrawTiled(_imageLibraryIndexTextureBack, area: rectangle, ref lockedSurface);
     }
 
     // AOWWinManager.pas:449
@@ -710,61 +710,61 @@ public sealed partial class WindowManager : UIComponent
     }
 
     // AOWWinManager.pas:102
-    public void SetILTB(InterfaceImageLibrary? value)
+    public void SetBackgroundTexture(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != _backgroundTexture)
+        if (imageLibrary != _backgroundTexture)
         {
             Valid = false;
-            _backgroundTexture = value;
+            _backgroundTexture = imageLibrary;
         }
     }
 
     // AOWWinManager.pas:111
-    public void SetILTF(InterfaceImageLibrary? value)
+    public void SetForegroundTexture(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != _foregroundTexture)
+        if (imageLibrary != _foregroundTexture)
         {
             Valid = false;
-            _foregroundTexture = value;
+            _foregroundTexture = imageLibrary;
         }
     }
 
     // AOWWinManager.pas:120
-    public void SetImageLibraryIndex(int value)
+    public void SetImageLibraryIndexTextureBack(int imageIndex)
     {
-        if (value != _imageLibraryIndexTBack)
+        if (imageIndex != _imageLibraryIndexTextureBack)
         {
-            _imageLibraryIndexTBack = value;
+            _imageLibraryIndexTextureBack = imageIndex;
             Valid = false;
         }
     }
 
     // AOWWinManager.pas:129
-    public void SetILFIndex(int value)
+    public void SetImageLibraryIndexTextureFore(int imageIndex)
     {
-        if (value != _imageLibraryIndexTFore)
+        if (imageIndex != _imageLibraryIndexTextureFore)
         {
-            _imageLibraryIndexTFore = value;
+            _imageLibraryIndexTextureFore = imageIndex;
             Valid = false;
         }
     }
 
     // AOWWinManager.pas:138
-    public void SetOverPriority(int value)
+    public void SetOverlayPriority(int priority)
     {
-        if (value != _overlayPriority || value != PendingOverlayPriority)
+        if (priority != _overlayPriority || priority != PendingOverlayPriority)
         {
-            PendingOverlayPriority = value;
+            PendingOverlayPriority = priority;
             IsDrawn = false;
         }
     }
 
     // AOWWinManager.pas:147
-    public void SetCursor(int value)
+    public void SetCursor(int cursor)
     {
-        if (value != base.Cursor)
+        if (cursor != base.Cursor)
         {
-            base.Cursor = value;
+            base.Cursor = cursor;
             CursorChanged?.Invoke(this, e: EventArgs.Empty);
         }
     }
@@ -773,25 +773,25 @@ public sealed partial class WindowManager : UIComponent
     public override int Cursor { get => base.Cursor; set => SetCursor(value); }
 
     [Published]
-    public InterfaceImageLibrary? BackgroundTexture { get => _backgroundTexture; set => SetILTB(value); }
+    public InterfaceImageLibrary? BackgroundTexture { get => _backgroundTexture; set => SetBackgroundTexture(value); }
 
     [Published]
-    public InterfaceImageLibrary? ForegroundTexture { get => _foregroundTexture; set => SetILTF(value); }
+    public InterfaceImageLibrary? ForegroundTexture { get => _foregroundTexture; set => SetForegroundTexture(value); }
 
     [Published]
-    public int ImageLibraryIndexTBack { get => _imageLibraryIndexTBack; set => SetImageLibraryIndex(value); }
+    public int ImageLibraryIndexTBack { get => _imageLibraryIndexTextureBack; set => SetImageLibraryIndexTextureBack(value); }
 
     [Published]
-    public int ImageLibraryIndexTFore { get => _imageLibraryIndexTFore; set => SetILFIndex(value); }
+    public int ImageLibraryIndexTFore { get => _imageLibraryIndexTextureFore; set => SetImageLibraryIndexTextureFore(value); }
 
     [Published]
-    public int OverlayPriority { get => _overlayPriority; set => SetOverPriority(value); }
+    public int OverlayPriority { get => _overlayPriority; set => SetOverlayPriority(value); }
 
     // The getter above returns the value Draw has applied. A load saves this one, which is the
     // value set since that draw, and writes it back when the load fails.
     internal int PendingOverlayPriority { get; private set; }
 
-    internal void SetOverlayPriorityImmediately(int value) => _overlayPriority = value;
+    internal void SetOverlayPriorityImmediately(int priority) => _overlayPriority = priority;
 
     // Puts both values back. The next draw applies the pending one, and input reads the applied one.
     internal void RestoreOverlay(int applied, int pending)
@@ -814,6 +814,7 @@ public sealed partial class WindowManager : UIComponent
 
     /// <summary>The windows were made for this height. The layout of a lower image is the small one.</summary>
     public const int FullImageHeight = 480;
+    public const int FullImageWidth = 640;
 
     /// <summary>
     /// True when the image is lower than the windows of the original need, so each window takes its small layout.

@@ -104,14 +104,14 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     // AoWSWindow.pas:94
     public void ScannerChangeTileBox()
     {
-        UI.MapWindow.MapViewer.SceneX = (UI.ScannerWindow.Scanner.TLeft + 6) * 33;
-        UI.MapWindow.MapViewer.SceneY = (UI.ScannerWindow.Scanner.TTop + 6) * 33;
+        UI.MapWindow.MapViewer.SceneX = (UI.ScannerWindow.Scanner.TileBoxLeft + MapLevel.BorderWidth) * Scanner.ScenePixelsPerHex;
+        UI.MapWindow.MapViewer.SceneY = (UI.ScannerWindow.Scanner.TileBoxTop + MapLevel.BorderWidth) * Scanner.ScenePixelsPerHex;
         if (UI.Engine.StrategicMap.SeatedPlayer is not null)
         {
-            UI.ScannerWindow.Scanner.SetTWidth(UI.MapWindow.MapViewer.SceneWidth / 32);
-            UI.ScannerWindow.Scanner.SetTHeight(UI.MapWindow.MapViewer.SceneHeight / 32);
-            UI.ScannerWindow.Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
-            UI.ScannerWindow.Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
+            UI.ScannerWindow.Scanner.SetTileBoxWidth(UI.MapWindow.MapViewer.SceneWidth / HexGeometry.ColumnPixels);
+            UI.ScannerWindow.Scanner.SetTileBoxHeight(UI.MapWindow.MapViewer.SceneHeight / HexGeometry.RowPixels);
+            UI.ScannerWindow.Scanner.TileBoxLeft = (UI.MapWindow.MapViewer.SceneX / HexGeometry.ColumnPixels) - MapLevel.BorderWidth;
+            UI.ScannerWindow.Scanner.TileBoxTop = (UI.MapWindow.MapViewer.SceneY / HexGeometry.RowPixels) - MapLevel.BorderWidth;
         }
     }
 

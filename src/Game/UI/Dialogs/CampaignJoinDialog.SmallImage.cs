@@ -5,7 +5,7 @@ namespace Aow.Game.UI.Dialogs;
 
 public sealed partial class CampaignJoinDialog
 {
-    private const int PictureWidth = 640;
+    private const int PictureWidth = WindowManager.FullImageWidth;
 
     // On an image lower than 480 rows (issue 778) the page takes the height of the image. Its picture stays bound to
     // the lower edge, so the text scrolls over the floor of the hall, and the hall loses its upper part.

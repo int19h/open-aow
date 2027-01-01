@@ -14,6 +14,7 @@ using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Graphics;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiRounding;
 namespace Aow.Game.Magic.Abilities;
 
@@ -80,6 +81,11 @@ public static class AbilityRules
     // The original reads the engine global and returns the text unchanged while it is nil. A bare
     // engine (no dictionary) returns it unchanged too, as GameEngine.TranslateText does.
     internal static string TranslateResourceString(GameEngine? engine, string text) => engine?.DictionaryOrNull is not null ? engine.TranslateResourceString(text) : text;
+
+    // A text of the port for a refusal that the original gives no text (issue 733). It goes through the same translation as
+    // every text of the game. The mode that reproduces the original keeps the refusal without a text, because a compared
+    // run (oracle, dialog comparison, frames) reads the text of a verdict.
+    internal static string? TranslatePortText(GameEngine? engine, string text) => GateSwitches.EmulateOriginalBugs ? null : TranslateResourceString(engine, text);
 
     internal static int ExpectedDamageCapped(int damage, int attackDefense, int maximum)
     {

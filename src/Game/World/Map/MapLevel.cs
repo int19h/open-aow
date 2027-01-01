@@ -50,7 +50,7 @@ public partial class MapLevel(CustomNode? owner) : CustomNode(owner), IOwned<Map
     }
 
     // The rows of border terrain that the editor writes on each side (StrategicMap.InitializeMapLevel).
-    private const int BorderWidth = 6;
+    internal const int BorderWidth = 6;
 
     /// <summary>
     /// The outer six rows on every side of a level are border terrain, as the editor writes them. The path search, a

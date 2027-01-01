@@ -103,7 +103,7 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
             info = default;
             info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = _units[index].Show(x - 33, y - 35, lockedSurface: surface, info);
+            _ = _units[index].Show(x - UnitSlot.UnitCenterX, y - UnitSlot.UnitCenterY, lockedSurface: surface, info);
             if (!_selection.Contains(_units[index]))
             {
                 LibraryImage? image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);

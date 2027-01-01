@@ -16,7 +16,6 @@ namespace Aow.Game.UI.Controls;
 // none)
 public partial class ListBox : Control
 {
-    private readonly DelphiStringList _items;
     private VerticalScrollBar? _verticalScrollBar;
 
     public int VisibleRows { get; set; }
@@ -40,8 +39,8 @@ public partial class ListBox : Control
 
     private int _textOnly;
     private int _imageLibraryIndexFrame;
-    private int _imageLibraryIndexTNormal;
-    private int _imageLibraryIndexTSelected;
+    private int _imageLibraryIndexTextureNormal;
+    private int _imageLibraryIndexTextureSelected;
     private int _drawItem;
     private Rect _drawItemRectangle;
 
@@ -55,10 +54,10 @@ public partial class ListBox : Control
     // A list box whose items carry typed objects passes its own string list.
     protected ListBox(Component? owner, DelphiStringList items) : base(owner)
     {
-        _items = items;
-        _items.OnChange = OnChangeText;
+        Items = items;
+        Items.OnChange = OnChangeText;
         VisibleRows = 3;
-        ItemHeight = 10;
+        ItemHeight = DefaultLineHeight;
     }
 
     // AoWListBox.pas:124
@@ -75,12 +74,12 @@ public partial class ListBox : Control
 
             if (_imageLibraryTextureNormal is not null)
             {
-                _imageLibraryTextureNormal = _imageLibraryTextureNormal.CheckImageLibrary(_imageLibraryIndexTNormal, count: 1, sender: this);
+                _imageLibraryTextureNormal = _imageLibraryTextureNormal.CheckImageLibrary(_imageLibraryIndexTextureNormal, count: 1, sender: this);
             }
 
             if (_imageLibraryTextureSelected is not null)
             {
-                _imageLibraryTextureSelected = _imageLibraryTextureSelected.CheckImageLibrary(_imageLibraryIndexTSelected, count: 1, sender: this);
+                _imageLibraryTextureSelected = _imageLibraryTextureSelected.CheckImageLibrary(_imageLibraryIndexTextureSelected, count: 1, sender: this);
             }
 
             _textOnly = _imageLibraryFrame is not null && _imageLibraryTextureNormal is not null && _imageLibraryTextureSelected is not null ? 0 : 1;
@@ -96,9 +95,10 @@ public partial class ListBox : Control
     {
         if (ItemHeight < 1)
         {
-            ItemHeight = 10;
+            ItemHeight = DefaultLineHeight;
         }
 
+        bool isAtEnd = KeepsEnd && FirstShownItem + VisibleRows >= Items.Count;
         switch (_textOnly)
         {
             case 0:
@@ -129,9 +129,9 @@ public partial class ListBox : Control
                 break;
         }
 
-        if (_items.Count < VisibleRows)
+        if (Items.Count < VisibleRows)
         {
-            VisibleRows = _items.Count;
+            VisibleRows = Items.Count;
         }
 
         if (VisibleRows < 1)
@@ -139,14 +139,14 @@ public partial class ListBox : Control
             VisibleRows = 1;
         }
 
-        if (_items.Count <= _selected)
+        if (Items.Count <= _selected)
         {
-            _selected = _items.Count - 1;
+            _selected = Items.Count - 1;
         }
 
-        if (_items.Count < FirstShownItem + VisibleRows)
+        if (isAtEnd || Items.Count < FirstShownItem + VisibleRows)
         {
-            FirstShownItem = _items.Count - VisibleRows;
+            FirstShownItem = Items.Count - VisibleRows;
         }
 
         if (FirstShownItem < 0)
@@ -161,15 +161,21 @@ public partial class ListBox : Control
             }
 
             _verticalScrollBar.Priority = Priority + 1;
-            _verticalScrollBar.SetFMin(0);
-            int count = _items.Count;
-            _verticalScrollBar.SetFMax(count - 1);
-            _verticalScrollBar.SetFPosition(FirstShownItem);
-            _verticalScrollBar.SetFNumber(VisibleRows);
+            _verticalScrollBar.SetMin(0);
+            int count = Items.Count;
+            _verticalScrollBar.SetMax(count - 1);
+            _verticalScrollBar.SetPosition(FirstShownItem);
+            _verticalScrollBar.SetNumberVisible(VisibleRows);
+            if (KeepsEnd)
+            {
+                // The number of rows from before the change limited the position.
+                _verticalScrollBar.SetPosition(FirstShownItem);
+            }
+
             _verticalScrollBar.WinHeight = WinHeight;
-            _verticalScrollBar.SetLarge(VisibleRows - 1);
+            _verticalScrollBar.SetLargeChange(VisibleRows - 1);
             _verticalScrollBar.Visible = Visible;
-            if (_verticalScrollBar.VanishWhenFull && _items.Count - 1 < VisibleRows)
+            if (_verticalScrollBar.VanishWhenFull && Items.Count - 1 < VisibleRows)
             {
                 _verticalScrollBar.Visible = false;
             }
@@ -190,15 +196,16 @@ public partial class ListBox : Control
     // { Update keeps the first item shown in step with the scroll bar }
     public override void Update()
     {
-        if (Visible && _verticalScrollBar is not null && _items.Count > 0)
+        // New items can wait for SetSize, and until then the bar has the old position.
+        if (Visible && _verticalScrollBar is not null && Items.Count > 0 && (Sized || !KeepsEnd))
         {
             if (_verticalScrollBar.Position != FirstShownItem)
             {
                 FirstShownItem = _verticalScrollBar.Position;
-                int count = _items.Count;
+                int count = Items.Count;
                 if (FirstShownItem + VisibleRows > count)
                 {
-                    FirstShownItem = _items.Count - VisibleRows;
+                    FirstShownItem = Items.Count - VisibleRows;
                 }
 
                 if (FirstShownItem < 0)
@@ -214,9 +221,9 @@ public partial class ListBox : Control
     }
 
     // AoWListBox.pas:241
-    public override void SetVisible(bool value)
+    public override void SetVisible(bool isVisible)
     {
-        base.SetVisible(value);
+        base.SetVisible(isVisible);
         _verticalScrollBar?.Visible = Visible;
     }
 
@@ -240,14 +247,14 @@ public partial class ListBox : Control
                 switch (_textOnly)
                 {
                     case 0:
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
+                        SizedRectangle frameRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
-                        _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: rectangle, ref lockedSurface);
+                        _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
                         LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
                         LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 6);
                         LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3);
                         SizedRectangle interiorRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - _scrollWidth, WinHeight - topEdge.Height - bottomEdge.Height);
-                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTNormal, area: interiorRectangle, ref lockedSurface);
+                        _imageLibraryTextureNormal!.DrawTiled(_imageLibraryIndexTextureNormal, area: interiorRectangle, ref lockedSurface);
                         x = Window.AbsoluteLeft + WinLeft + leftEdge.Width;
                         y = Window.AbsoluteTop + WinTop + topEdge.Height;
                         interiorHeight = WinHeight - topEdge.Height - bottomEdge.Height;
@@ -277,7 +284,7 @@ public partial class ListBox : Control
 
                 for (int rowIndex = 0, last = VisibleRows; rowIndex <= last; rowIndex++)
                 {
-                    int count = _items.Count;
+                    int count = Items.Count;
                     if (FirstShownItem + rowIndex < count)
                     {
                         _drawItem = FirstShownItem + rowIndex;
@@ -310,8 +317,8 @@ public partial class ListBox : Control
                             base.Font.Color = SelectedColor;
                             if (_textOnly == 0)
                             {
-                                SizedRectangle rectangle = new(x, (ItemHeight * rowIndex) + y, interiorWidth, ItemHeight);
-                                _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTSelected, area: rectangle, ref lockedSurface);
+                                SizedRectangle frameRectangle = new(x, (ItemHeight * rowIndex) + y, interiorWidth, ItemHeight);
+                                _imageLibraryTextureSelected!.DrawTiled(_imageLibraryIndexTextureSelected, area: frameRectangle, ref lockedSurface);
                             }
                         }
                         else
@@ -322,20 +329,20 @@ public partial class ListBox : Control
                         switch (TextAlign)
                         {
                             case TextAlignment.Left:
-                                string item = _items[FirstShownItem + rowIndex];
-                                base.Font.SetText(BorderWidth + x, BorderHeight + y + (ItemHeight * rowIndex), text: item, lockedSurface);
+                                string leftItemText = Items[FirstShownItem + rowIndex];
+                                base.Font.SetText(BorderWidth + x, BorderHeight + y + (ItemHeight * rowIndex), text: leftItemText, lockedSurface);
                                 break;
                             case TextAlignment.Right:
-                                string rightItemForWidth = _items[FirstShownItem + rowIndex];
+                                string rightItemForWidth = Items[FirstShownItem + rowIndex];
                                 int textWidth = base.Font.GetTextWidth(rightItemForWidth);
-                                string rightItemText = _items[FirstShownItem + rowIndex];
+                                string rightItemText = Items[FirstShownItem + rowIndex];
                                 base.Font.SetText(x + interiorWidth - BorderWidth - textWidth, BorderHeight + y + (ItemHeight * rowIndex), text: rightItemText, lockedSurface);
                                 break;
                             case TextAlignment.Center:
                             default:
-                                string centerItemForWidth = _items[FirstShownItem + rowIndex];
+                                string centerItemForWidth = Items[FirstShownItem + rowIndex];
                                 int fontTextWidth = base.Font.GetTextWidth(centerItemForWidth);
-                                string centerItemText = _items[FirstShownItem + rowIndex];
+                                string centerItemText = Items[FirstShownItem + rowIndex];
                                 base.Font.SetText(x + (interiorWidth / 2) - (fontTextWidth / 2), BorderHeight + y + (ItemHeight * rowIndex), text: centerItemText, lockedSurface);
                                 break;
                         }
@@ -377,26 +384,26 @@ public partial class ListBox : Control
     // { CheckMouseDown selects the item under the mouse unless the owner already handled the click;
     //   a double click calls OnDoubleClick, the right button opens the popup menu at the mouse, moved
     //   back inside the window manager when it would stick out }
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
         // A list box lies in its owner.
-        if (!OwnerComponent!.Handled && X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth - _scrollWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (!OwnerComponent!.Handled && x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth - _scrollWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
             int itemIndex;
             if (_textOnly == 0)
             {
                 LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
-                itemIndex = ((Y - Window.AbsoluteTop - WinTop - topEdge.Height) / ItemHeight) + FirstShownItem;
+                itemIndex = ((y - Window.AbsoluteTop - WinTop - topEdge.Height) / ItemHeight) + FirstShownItem;
             }
             else
             {
-                itemIndex = ((Y - Window.AbsoluteTop - WinTop) / ItemHeight) + FirstShownItem;
+                itemIndex = ((y - Window.AbsoluteTop - WinTop) / ItemHeight) + FirstShownItem;
             }
 
-            if (_items.Count > itemIndex)
+            if (Items.Count > itemIndex)
             {
                 if (itemIndex != _selected)
                 {
@@ -413,32 +420,32 @@ public partial class ListBox : Control
                 if (_selected > -1 && button == MouseButton.Right && PopupMenu is not null)
                 {
                     PopupMenu.SetPopupOwner(this);
-                    PopupMenu.WinLeft = X;
-                    PopupMenu.WinTop = Y;
+                    PopupMenu.WinLeft = x;
+                    PopupMenu.WinTop = y;
                     if (PopupMenu.WindowManagerOrNull is not null)
                     {
                         if (PopupMenu.IsHidden)
                         {
                             if (PopupMenu.MenuLeft + PopupMenu.WinWidth > PopupMenu.WindowManager.WinWidth)
                             {
-                                PopupMenu.WinLeft = X - PopupMenu.WinWidth;
+                                PopupMenu.WinLeft = x - PopupMenu.WinWidth;
                             }
 
                             if (PopupMenu.MenuTop + PopupMenu.WinHeight > PopupMenu.WindowManager.WinHeight)
                             {
-                                PopupMenu.WinTop = Y - PopupMenu.WinHeight;
+                                PopupMenu.WinTop = y - PopupMenu.WinHeight;
                             }
                         }
                         else
                         {
                             if (PopupMenu.WinLeft + PopupMenu.WinWidth > PopupMenu.WindowManager.WinWidth)
                             {
-                                PopupMenu.WinLeft = X - PopupMenu.WinWidth;
+                                PopupMenu.WinLeft = x - PopupMenu.WinWidth;
                             }
 
                             if (PopupMenu.WinTop + PopupMenu.WinHeight > PopupMenu.WindowManager.WinHeight)
                             {
-                                PopupMenu.WinTop = Y - PopupMenu.WinHeight;
+                                PopupMenu.WinTop = y - PopupMenu.WinHeight;
                             }
                         }
                     }
@@ -447,7 +454,7 @@ public partial class ListBox : Control
                 }
             }
 
-            RaiseMouseDown(button, shift, X, Y);
+            RaiseMouseDown(button, shift, x, y);
         }
     }
 
@@ -497,116 +504,112 @@ public partial class ListBox : Control
     }
 
     // AoWListBox.pas:284
-    public virtual void SetImageLibraryTileNorm(InterfaceImageLibrary? value)
+    public virtual void SetImageLibraryTextureNormal(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != _imageLibraryTextureNormal)
+        if (imageLibrary != _imageLibraryTextureNormal)
         {
             Valid = false;
-            _imageLibraryTextureNormal = value;
+            _imageLibraryTextureNormal = imageLibrary;
         }
     }
 
     // AoWListBox.pas:293
-    public virtual void SetImageLibraryTileSelected(InterfaceImageLibrary? value)
+    public virtual void SetImageLibraryTextureSelected(InterfaceImageLibrary? imageLibrary)
     {
-        if (value != _imageLibraryTextureSelected)
+        if (imageLibrary != _imageLibraryTextureSelected)
         {
             Valid = false;
-            _imageLibraryTextureSelected = value;
+            _imageLibraryTextureSelected = imageLibrary;
         }
-    }
-
-    // AoWListBox.pas:202
-    public void SetFStrings(DelphiStringList value)
-    {
-        _items.Clear();
-        _items.AddStrings(value);
     }
 
     // AoWListBox.pas:208
-    public void SetIndex(int value)
+    public void SetIndex(int index)
     {
-        if (value >= _items.Count)
+        if (index >= Items.Count)
         {
-            value = _items.Count - 1;
+            index = Items.Count - 1;
         }
 
-        if (value != _selected)
+        if (index != _selected)
         {
-            _selected = value;
+            _selected = index;
             IsDrawn = false;
         }
     }
 
     // AoWListBox.pas:219
-    public void SetListOff(int value)
+    public void SetListOffset(int listOffset)
     {
-        if (value >= _items.Count)
+        if (listOffset >= Items.Count)
         {
-            value = _items.Count - 1;
+            listOffset = Items.Count - 1;
         }
 
-        if (value < 0)
+        if (listOffset < 0)
         {
-            value = 0;
+            listOffset = 0;
         }
 
-        if (value != FirstShownItem)
+        if (listOffset != FirstShownItem)
         {
-            FirstShownItem = value;
+            FirstShownItem = listOffset;
             IsDrawn = false;
         }
     }
 
     // AoWListBox.pas:232
-    public void SetVScroll(VerticalScrollBar? value)
+    public void SetVerticalScrollBar(VerticalScrollBar? verticalScrollBar)
     {
-        _verticalScrollBar = value;
-        value?.Priority = Priority;
+        _verticalScrollBar = verticalScrollBar;
+        verticalScrollBar?.Priority = Priority;
 
         Priority = Priority;
         Sized = false;
     }
 
     // AoWListBox.pas:248
-    public void SetILFIndex(int value)
+    public void SetImageLibraryIndexFrame(int imageIndex)
     {
-        if (value != _imageLibraryIndexFrame)
+        if (imageIndex != _imageLibraryIndexFrame)
         {
-            _imageLibraryIndexFrame = value;
+            _imageLibraryIndexFrame = imageIndex;
             Valid = false;
         }
     }
 
     // AoWListBox.pas:257
-    public void SetImageLibraryTnIndex(int value)
+    public void SetImageLibraryIndexTextureNormal(int imageIndex)
     {
-        if (value != _imageLibraryIndexTNormal)
+        if (imageIndex != _imageLibraryIndexTextureNormal)
         {
-            _imageLibraryIndexTNormal = value;
+            _imageLibraryIndexTextureNormal = imageIndex;
             Valid = false;
         }
     }
 
     // AoWListBox.pas:266
-    public void SetImageLibraryTsIndex(int value)
+    public void SetImageLibraryIndexTextureSelected(int imageIndex)
     {
-        if (value != _imageLibraryIndexTSelected)
+        if (imageIndex != _imageLibraryIndexTextureSelected)
         {
-            _imageLibraryIndexTSelected = value;
+            _imageLibraryIndexTextureSelected = imageIndex;
             Valid = false;
         }
     }
 
-    public int ListOffset { get => FirstShownItem; set => SetListOff(value); }
+    public int ListOffset { get => FirstShownItem; set => SetListOffset(value); }
+
+    /// <summary>A list that shows its last item still shows it with another height. A list that is scrolled back keeps its place.</summary>
+    public bool KeepsEnd { get; set; }
 
     [Published]
-    public DelphiStringList Items { get => _items; set => SetFStrings(value); }
+    public DelphiStringList Items { get; }
 
     [Published]
-    public VerticalScrollBar? VerticalScrollBar { get => _verticalScrollBar; set => SetVScroll(value); }
+    public VerticalScrollBar? VerticalScrollBar { get => _verticalScrollBar; set => SetVerticalScrollBar(value); }
 
-    internal void SetVerticalScrollBarWithoutLayout(VerticalScrollBar value) => _verticalScrollBar = value;
+    internal void SetVerticalScrollBarWithoutLayout(VerticalScrollBar verticalScrollBar) => _verticalScrollBar = verticalScrollBar;
 
     [Published]
     public int Selected { get => _selected; set => SetIndex(value); }
@@ -626,19 +629,19 @@ public partial class ListBox : Control
     }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryTextureNormal { get => _imageLibraryTextureNormal; set => SetImageLibraryTileNorm(value); }
+    public InterfaceImageLibrary? ImageLibraryTextureNormal { get => _imageLibraryTextureNormal; set => SetImageLibraryTextureNormal(value); }
 
     [Published]
-    public InterfaceImageLibrary? ImageLibraryTextureSelected { get => _imageLibraryTextureSelected; set => SetImageLibraryTileSelected(value); }
+    public InterfaceImageLibrary? ImageLibraryTextureSelected { get => _imageLibraryTextureSelected; set => SetImageLibraryTextureSelected(value); }
 
     [Published]
-    public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetILFIndex(value); }
+    public int ImageLibraryIndexFrame { get => _imageLibraryIndexFrame; set => SetImageLibraryIndexFrame(value); }
 
     [Published]
-    public int ImageLibraryIndexTNormal { get => _imageLibraryIndexTNormal; set => SetImageLibraryTnIndex(value); }
+    public int ImageLibraryIndexTNormal { get => _imageLibraryIndexTextureNormal; set => SetImageLibraryIndexTextureNormal(value); }
 
     [Published]
-    public int ImageLibraryIndexTSelected { get => _imageLibraryIndexTSelected; set => SetImageLibraryTsIndex(value); }
+    public int ImageLibraryIndexTSelected { get => _imageLibraryIndexTextureSelected; set => SetImageLibraryIndexTextureSelected(value); }
 
     [Published]
     public int ItemHeight { get; set; }

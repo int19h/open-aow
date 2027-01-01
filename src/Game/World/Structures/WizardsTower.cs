@@ -181,7 +181,7 @@ public partial class WizardsTower(CustomNode? owner) : Structure(owner)
     {
         if (SpellId is not { } spellId)
         {
-            return new Verdict.Refused();
+            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.TowerHasNoSpellText));
         }
 
         Player buyer = Engine.StrategicMap.Players[player];

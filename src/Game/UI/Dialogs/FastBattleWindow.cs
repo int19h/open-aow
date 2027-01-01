@@ -83,6 +83,9 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
     // Parties are slots 0 to this index. Slot 7 shares slot 1's panel.
     private const int LastPartyIndex = 7;
 
+    // The field with the parties and the walls starts this far below the top of the picture of the battle.
+    private const int FieldTop = 20;
+
     private Phase _phase;
     private int _phaseFrame;
     private int _animationFrame;
@@ -168,6 +171,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             image += BreachedWallPictureOffset;
         }
 
+        // The places of the walls in the picture of the field. A wall stands on the border between the parts of two parties.
         if (HasWall(1, secondPartyIndex: 6))
         {
             ImageDraw.Required(UI.Engine.GamePack.CombatImages, index: image).Show(originX + 180, originY + 218 - 50, lockedSurface: surface);
@@ -256,10 +260,10 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             ModeLabel.Text = combat.CombatData.Header;
         }
 
-        DrawParties(originX, originY + 20, surface);
+        DrawParties(originX, originY + FieldTop, surface);
         if (combat.CombatData.WallType != (int)WallType.None)
         {
-            DrawWalls(originX, originY + 20, surface);
+            DrawWalls(originX, originY + FieldTop, surface);
         }
 
         if (ShowsCircle)

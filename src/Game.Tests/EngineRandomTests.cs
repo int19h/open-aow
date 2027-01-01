@@ -81,4 +81,59 @@ public sealed class EngineRandomTests
         Assert.Equal(expected.Seed, second.Random.Seed);
         Assert.Equal(11, EngineFixture.Engine.Random.Seed);
     }
+
+    [Fact]
+    public void ASeedWriteIsObservedOnTheActiveEngineAndLeavesTheIdleEngine()
+    {
+        using GameEngine active = GameEngine.Create(null, playerInput: PlayerInput.Unattended);
+        GameEngine idle = EngineFixture.Engine;
+        int idleSeed = idle.Random.Seed;
+        try
+        {
+            ActiveReceiver.WriteSeed(active, seed: 683, idle: idle);
+            ActiveReceiver.SetSuppressAI(active, value: true, idle: idle);
+            Assert.Equal(expected: 683, actual: active.Random.Seed);
+            Assert.True(active.Hooks.SuppressAI);
+            Assert.Equal(expected: idleSeed, actual: idle.Random.Seed);
+            Assert.False(idle.Hooks.SuppressAI);
+        }
+        finally
+        {
+            EmulationRandom.Generator = idle.Random;
+        }
+    }
+
+    [Fact]
+    public void AHookFiresOnTheActiveEngineAndLeavesTheIdleEngine()
+    {
+        using GameEngine active = GameEngine.Create(null, playerInput: PlayerInput.Unattended);
+        GameEngine idle = EngineFixture.Engine;
+        try
+        {
+            ActiveReceiver.InvokeHook(active, idle: idle);
+        }
+        finally
+        {
+            EmulationRandom.Generator = idle.Random;
+        }
+    }
+
+    [Fact]
+    public void ASeedOnTheSharedFixtureFailsEvenWhenTheFinalSeedsMatch()
+    {
+        using GameEngine active = GameEngine.Create(null, playerInput: PlayerInput.Unattended);
+        GameEngine idle = EngineFixture.Engine;
+        try
+        {
+            const int agreed = 683;
+            idle.Random.Seed = agreed;
+            active.Random.Seed = agreed;
+            Assert.Equal(expected: idle.Random.Seed, actual: active.Random.Seed);
+            _ = Assert.Throws<Xunit.Sdk.FalseException>(() => ActiveReceiver.WriteSeed(idle, seed: agreed, idle: idle));
+        }
+        finally
+        {
+            EmulationRandom.Generator = idle.Random;
+        }
+    }
 }

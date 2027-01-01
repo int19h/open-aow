@@ -64,14 +64,14 @@ public sealed partial class Image(Component? owner) : Control(owner)
     }
 
     // AoWImage.pas:163
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = CaptureInput;
-            RaiseMouseDown(button, shift, X - Window.AbsoluteLeft - WinLeft, Y - Window.AbsoluteTop - WinTop);
+            RaiseMouseDown(button, shift, x - Window.AbsoluteLeft - WinLeft, y - Window.AbsoluteTop - WinTop);
         }
     }
 
@@ -107,51 +107,51 @@ public sealed partial class Image(Component? owner) : Control(owner)
     }
 
     // AoWImage.pas:88
-    public void SetAnimation(bool value)
+    public void SetAnimation(bool isAnimated)
     {
-        if (value != _animate)
+        if (isAnimated != _animate)
         {
-            _animate = value;
+            _animate = isAnimated;
             Valid = false;
         }
     }
 
     // AoWImage.pas:97
-    public void SetStart(int value)
+    public void SetStart(int animationStart)
     {
-        if (value < 0)
+        if (animationStart < 0)
         {
-            value = 0;
+            animationStart = 0;
         }
 
-        if (value != _animationStart)
+        if (animationStart != _animationStart)
         {
-            _animationStart = value;
+            _animationStart = animationStart;
             Valid = false;
         }
     }
 
     // AoWImage.pas:108
-    public void SetCurrent(int value)
+    public void SetCurrent(int currentImage)
     {
-        if (value < _animationStart)
+        if (currentImage < _animationStart)
         {
-            value = _animationStart;
+            currentImage = _animationStart;
         }
 
-        if (value != _currentImage)
+        if (currentImage != _currentImage)
         {
-            _currentImage = value;
+            _currentImage = currentImage;
             IsDrawn = false;
         }
     }
 
     // AoWImage.pas:119
-    public void SetEnd(int value)
+    public void SetEnd(int animationEnd)
     {
-        if (value != _animationEnd)
+        if (animationEnd != _animationEnd)
         {
-            _animationEnd = value;
+            _animationEnd = animationEnd;
             Valid = false;
         }
     }

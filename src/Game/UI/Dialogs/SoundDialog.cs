@@ -457,9 +457,9 @@ public sealed partial class SoundDialog(UIContext ui) : UIModule(ui)
             : SoundSystemStatuses.None;
     }
 
-    private static bool SetMusicEnabled(bool value) => AudioHost.SoundSystem is not null && AudioHost.SoundSystem.SetMusicEnabled(value);
+    private static bool SetMusicEnabled(bool isEnabled) => AudioHost.SoundSystem is not null && AudioHost.SoundSystem.SetMusicEnabled(isEnabled);
 
-    private static bool SetSfxEnabled(bool value) => AudioHost.SoundSystem is not null && AudioHost.SoundSystem.SetSfxEnabled(value);
+    private static bool SetSfxEnabled(bool isEnabled) => AudioHost.SoundSystem is not null && AudioHost.SoundSystem.SetSfxEnabled(isEnabled);
 
     private static bool SetSoundSettings(in SoundSettings settings) => AudioHost.SoundSystem is not null && AudioHost.SoundSystem.SetSoundSettings(in settings);
 }

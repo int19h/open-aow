@@ -1,6 +1,7 @@
 
 using Aow.Game.UI.Grids;
 using Aow.Game.UI.Windows;
+using Aow.Game.World.Map;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -15,14 +16,14 @@ public sealed partial class CombatScanner(UIContext ui) : UIModule(ui)
     // AoWTCScanner.pas:38
     public void ScannerChangeTileBox()
     {
-        UI.MapWindow.MapViewer.SceneX = (Scanner.TLeft + 6) * 33;
-        UI.MapWindow.MapViewer.SceneY = (Scanner.TTop + 6) * 33;
+        UI.MapWindow.MapViewer.SceneX = (Scanner.TileBoxLeft + MapLevel.BorderWidth) * Scanner.ScenePixelsPerHex;
+        UI.MapWindow.MapViewer.SceneY = (Scanner.TileBoxTop + MapLevel.BorderWidth) * Scanner.ScenePixelsPerHex;
         if (UI.Engine.StrategicMap.SeatedPlayer is not null)
         {
-            Scanner.SetTWidth(UI.MapWindow.MapViewer.SceneWidth / 32);
-            Scanner.SetTHeight(UI.MapWindow.MapViewer.SceneHeight / 32);
-            Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
-            Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
+            Scanner.SetTileBoxWidth(UI.MapWindow.MapViewer.SceneWidth / HexGeometry.ColumnPixels);
+            Scanner.SetTileBoxHeight(UI.MapWindow.MapViewer.SceneHeight / HexGeometry.RowPixels);
+            Scanner.TileBoxLeft = (UI.MapWindow.MapViewer.SceneX / HexGeometry.ColumnPixels) - MapLevel.BorderWidth;
+            Scanner.TileBoxTop = (UI.MapWindow.MapViewer.SceneY / HexGeometry.RowPixels) - MapLevel.BorderWidth;
         }
     }
 

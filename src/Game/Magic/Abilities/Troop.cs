@@ -1293,8 +1293,9 @@ public partial class Troop : AbilityOwner, IOwned<TroopOwner>, IOwnedSink<TroopO
     {
         bool isSeatedPlayer = Engine.StrategicMap.SeatedPlayer == Player;
         // ArmyOwner is Owner as an army, which the condition tests.
-        bool isAllowed = isSeatedPlayer && IsTransporter() && Owner is Army ? ArmyOwner!.GetUnitsInTransporter().IsEmpty : isSeatedPlayer;
-        return isAllowed ? Verdict.Allow : new Verdict.Refused();
+        return isSeatedPlayer && IsTransporter() && Owner is Army && !ArmyOwner!.GetUnitsInTransporter().IsEmpty
+            ? new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.TransporterHasUnitsText))
+            : isSeatedPlayer ? Verdict.Allow : new Verdict.Refused();
     }
 
     // Unit.PAS:1796

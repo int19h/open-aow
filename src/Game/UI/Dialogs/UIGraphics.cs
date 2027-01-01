@@ -113,6 +113,9 @@ public sealed partial class UIGraphics : DataModule
     /// <summary>The CityWindow cell of the slot that razes a city or a place.</summary>
     internal const int RazePicture = 46;
 
+    /// <summary>A unit in a slot of the city window sheet starts this far left of the slot, so that it stands in the middle.</summary>
+    internal const int CitySlotUnitShift = 4;
+
     /// <summary>The empty production cell of the city window sheet.</summary>
     internal const int EmptyProductionPicture = 62;
 
@@ -137,6 +140,13 @@ public sealed partial class UIGraphics : DataModule
     internal const int NeutralAlignmentIcon = 33;
     internal const int EvilAlignmentIcon = 34;
     internal const int PureEvilAlignmentIcon = 35;
+
+    /// <summary>The size at which a large frame shows the face of a leader or a hero.</summary>
+    internal const int FaceWidth = 103;
+    internal const int FaceHeight = 128;
+
+    /// <summary>The frame with the wings at the foot of the hero windows ends this far above the lower edge of the window.</summary>
+    internal const int WingedFrameEmptyRows = 34;
 
     /// <summary>The cast-image cell the spell lists draw as the spell picture.</summary>
     internal const int SpellCastIcon = 10;

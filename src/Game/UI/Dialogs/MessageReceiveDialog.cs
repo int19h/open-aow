@@ -47,8 +47,8 @@ public sealed partial class MessageReceiveDialog(UIContext ui) : UIModule(ui)
         dialog._done = done;
         string text = eventValue.GetText();
         dialog.HeaderMemo.Items.Text = text;
-        string fMessageText = eventValue.Message.Text;
-        dialog.MessageMemo.Items.Text = fMessageText;
+        string messageText = eventValue.Message.Text;
+        dialog.MessageMemo.Items.Text = messageText;
         Player? player = dialog.UI.Engine.StrategicMap.Players[eventValue.Player];
         dialog.LeftShield.CurrentImage = RaceNumber.ToOriginal(player.PlayerRace) + UIGraphics.RaceShieldPictureBase;
         dialog.RightShield.CurrentImage = dialog.LeftShield.CurrentImage;

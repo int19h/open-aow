@@ -37,9 +37,9 @@ public sealed class CombatMapControl : Component
     }
 
     [Published]
-    public event SelectHSEvent? Selected;
+    public event SelectHexSpriteEvent? Selected;
     [Published]
-    public event SelectHSEvent? Deselected;
+    public event SelectHexSpriteEvent? Deselected;
     [Published]
     public event EventHandler? HexSpriteMapLoaded;
     [Published]
@@ -70,7 +70,7 @@ public sealed class CombatMapControl : Component
     [Published]
     public event NotifyEvent<object>? BattleEnding;
     [Published]
-    public event SelectHSEvent? MouseOverTargetChanged;
+    public event SelectHexSpriteEvent? MouseOverTargetChanged;
     [Published]
     public event SelectCombatUnitEvent? UnitChanged;
     [Published]
@@ -449,7 +449,7 @@ public sealed class CombatMapControl : Component
         }
     }
 
-    public delegate void SelectHSEvent(HexSprite? hexSprite);
+    public delegate void SelectHexSpriteEvent(HexSprite? hexSprite);
     public delegate void SelectCombatUnitEvent(TacticalBattleUnitHexSprite? hexSprite);
     public delegate void PlayerChangedEvent(sbyte playerNumber);
     public delegate void ShowMessageEvent(in ShowMessageInfo message);

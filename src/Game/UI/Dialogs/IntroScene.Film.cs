@@ -1,5 +1,6 @@
 using Aow.Game.Audio;
 using Aow.Game.Draw;
+using Aow.Game.UI.Controls;
 using Aow.Game.Video;
 using Aow.Rtl;
 
@@ -25,7 +26,7 @@ public sealed partial class IntroScene
             return;
         }
 
-        UI.VideoDialog.SetSceneSize(640, height: 480);
+        UI.VideoDialog.SetSceneSize(WindowManager.FullImageWidth, height: WindowManager.FullImageHeight);
         VideoDialog.SetVideoMode(UI.VideoDialog, fullScreen: VideoDialog.ScreenMode.Title);
         UI.VideoDialog.ApplyMode();
         UI.General.Manager.ImageLibraryIndexTBack = 4;

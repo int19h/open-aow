@@ -1,5 +1,6 @@
 using Aow.Game.Draw;
 using Aow.Game.Host;
+using Aow.Game.UI.Controls;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -58,8 +59,8 @@ public sealed partial class VideoDialog
 
     private static (int Width, int Height) TitleRuleSize(int desktopWidth, int desktopHeight)
     {
-        int scale = Math.Max(1, Math.Min(desktopWidth / 640, desktopHeight / 480));
-        return (Math.Max(1, desktopWidth / scale), 480);
+        int scale = Math.Max(1, Math.Min(desktopWidth / WindowManager.FullImageWidth, desktopHeight / WindowManager.FullImageHeight));
+        return (Math.Max(1, desktopWidth / scale), WindowManager.FullImageHeight);
     }
 
     // Fits a stored full screen size to the current desktop without changing the stored setting.

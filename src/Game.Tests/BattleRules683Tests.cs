@@ -293,7 +293,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 }
 
                 Clear(map);
-                map.Engine.Random.Seed = machine.Seed;
+                ActiveReceiver.WriteSeed(map.Engine, seed: machine.Seed, idle: EngineFixture.Engine);
                 AddLeftover(map, machine: machine);
                 turns.Add(Fires());
                 for (int i = 0; i < TurnLimit; i++)
@@ -303,7 +303,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                     map.NewFrame();
                     if (machine.IsNoisy)
                     {
-                        map.Engine.Random.Seed = i * 7_919;
+                        ActiveReceiver.WriteSeed(map.Engine, seed: i * 7_919, idle: EngineFixture.Engine);
                     }
                 }
 
@@ -399,7 +399,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 List<MindDecayCombatAction> actions = [];
                 for (int i = 0; i < 200; i++)
                 {
-                    map.Engine.Random.Seed = i * 7_919;
+                    ActiveReceiver.WriteSeed(map.Engine, seed: i * 7_919, idle: EngineFixture.Engine);
                     actions.Add((MindDecayCombatAction)map.Engine.GamePack.SpellControl[SpellId.MindDecay].CreateCombatAction(caster, target: target, chargeMana: false)!);
                 }
 
@@ -628,7 +628,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
         StrategicMap strategicMap = map.Engine.StrategicMap;
         Clear(map);
         PresentationRandom.Seed = machine.Seed;
-        map.Engine.Random.Seed = machine.Seed;
+        ActiveReceiver.WriteSeed(map.Engine, seed: machine.Seed, idle: EngineFixture.Engine);
         strategicMap.DefendersSeed = start;
         AddLeftover(map, machine: machine);
         int frames = 0;
@@ -671,7 +671,7 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
             frames++;
             if (machine.IsNoisy)
             {
-                map.Engine.Random.Seed = frames * 7_919;
+                ActiveReceiver.WriteSeed(map.Engine, seed: frames * 7_919, idle: EngineFixture.Engine);
             }
         }
     }
@@ -860,6 +860,8 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
     {
         bool isDone = false;
         ExceptionDispatchInfo? failure = null;
+        // The initializer cannot read siege. The frame runs after this assignment.
+        SiegeBattleTests.Siege? activeSiege = null;
         using SiegeBattleTests.Siege siege = new()
         {
             BeforeFrame = map =>
@@ -867,7 +869,8 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 if (!isDone)
                 {
                     isDone = true;
-                    map.Engine.Hooks.SuppressAI = true;
+                    Assert.Same(expected: activeSiege!.Map.Engine, actual: map.Engine);
+                    ActiveReceiver.SetSuppressAI(map.Engine, value: true, idle: EngineFixture.Engine);
                     try
                     {
                         body(map);
@@ -882,9 +885,10 @@ public sealed class BattleRules683Tests(ITestOutputHelper output)
                 map.EndCombat();
             },
         };
+        activeSiege = siege;
         // The clock sets the generator of a new session, and the generator picks the map of the battle.
         siege.Map.DefendersSeed = 683;
-        siege.Map.Engine.Random.Seed = 683;
+        ActiveReceiver.WriteSeed(siege.Map.Engine, seed: 683, idle: EngineFixture.Engine);
         Unit New(string name) => siege.NewUnit(unit => unit.GetName() == name, preference: static (_, _) => 0);
         List<Troop> attackingTroops = [.. attackers.Select(name => name == SpellHero ? (Troop)siege.SpellOnlyHero(mana: 100_000) : New(name))];
         Unit defender = New(defenders[0]);

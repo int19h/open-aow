@@ -110,14 +110,14 @@ public sealed partial class ConstructDialog(UIContext ui) : UIModule(ui)
             return;
         }
 
-        bool condition = ConstructionList.Selected >= 0;
-        if (condition)
+        bool hasSelection = ConstructionList.Selected >= 0;
+        if (hasSelection)
         {
             int count = ConstructionList.Items.Count;
-            condition = ConstructionList.Selected < count;
+            hasSelection = ConstructionList.Selected < count;
         }
 
-        if (condition)
+        if (hasSelection)
         {
             // ValidateSubject found the unit, and each row carries its construction.
             Troop unit = Request.Unit!;

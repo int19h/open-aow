@@ -344,8 +344,8 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                Player? playerLocal = strategicMap.Players[player];
-                UI.TaskBar.WorldGoldTotalLabel.Text = playerLocal.Gems.ToString(CultureInfo.InvariantCulture);
+                Player? changedPlayer = strategicMap.Players[player];
+                UI.TaskBar.WorldGoldTotalLabel.Text = changedPlayer.Gems.ToString(CultureInfo.InvariantCulture);
                 if (UI.RealmWindow.Window.Visible && UI.RealmWindow.SelectedTab == RealmWindow.OverviewTab.Income)
                 {
                     UI.RealmWindow.UpdateOverview();
@@ -439,7 +439,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     {
         if (info.MapLevel == UI.ScannerWindow.Scanner.Level)
         {
-            UI.ScannerWindow.Scanner.DrawMap(info.Bounds.Left - 6, info.Bounds.Top - 6, info.Bounds.Right - info.Bounds.Left, info.Bounds.Bottom - info.Bounds.Top);
+            UI.ScannerWindow.Scanner.DrawMap(info.Bounds.Left - MapLevel.BorderWidth, info.Bounds.Top - MapLevel.BorderWidth, info.Bounds.Right - info.Bounds.Left, info.Bounds.Bottom - info.Bounds.Top);
         }
     }
 
@@ -448,7 +448,7 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
     {
         if (info.MapLevel == UI.ScannerWindow.Scanner.Level)
         {
-            UI.ScannerWindow.Scanner.SetObDrawn(false);
+            UI.ScannerWindow.Scanner.SetObjectsDrawn(false);
         }
     }
 
@@ -495,8 +495,8 @@ public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
             }
             else
             {
-                Player? playerLocal = strategicMap.Players[player];
-                UI.TaskBar.WorldManaTotalLabel.Text = playerLocal.MagicControl.Mana.ToString(CultureInfo.InvariantCulture);
+                Player? changedPlayer = strategicMap.Players[player];
+                UI.TaskBar.WorldManaTotalLabel.Text = changedPlayer.MagicControl.Mana.ToString(CultureInfo.InvariantCulture);
                 int netIncome = strategicMap.Players[player].MagicControl.GetManaIncome() - UI.Engine.StrategicMap.Players[player].MagicControl.GetManaUpkeep();
                 if (netIncome >= 0)
                 {
