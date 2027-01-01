@@ -113,9 +113,7 @@ public class AIGroupDefendTargetSelector : AIGroupTask
         _selector.SetTargetFoundHandler(TargetFoundEvent);
         _selector.MovePointsMax = 150;
         _selector.MovePointsMin = 0;
-        AITargetInfo targetInfo = _selector.TargetInfo;
-        targetInfo.Mode = AITargetMode.Defend;
-        _selector.TargetInfo = targetInfo;
+        _selector.TargetInfo = _selector.TargetInfo with { Mode = AITargetMode.Defend };
 
         _pathStep = BattlePathSampleStride;
         _damageTypes = AbilityRules.AllDamageTypes & ~DamageTypes.Wall;
@@ -188,12 +186,11 @@ public class AIGroupDefendTargetSelector : AIGroupTask
         Reset();
         _selector.SourceLocation = control.Location;
         _selector.MovePointTable = control.MovePointTable;
-        AITargetInfo targetInfo = _selector.TargetInfo;
-        targetInfo.Player = control.Group.Player;
-        _selector.TargetInfo = targetInfo;
-        AITargetInfo targetInfoForRelation = _selector.TargetInfo;
-        targetInfoForRelation.IndependentRelation = (sbyte)control.Group.IndependentRelation;
-        _selector.TargetInfo = targetInfoForRelation;
+        _selector.TargetInfo = _selector.TargetInfo with
+        {
+            Player = control.Group.Player,
+            IndependentRelation = (sbyte)control.Group.IndependentRelation,
+        };
         if (Engine.StrategicMap.Players[control.Group.Player].PlayerType.Rules.SearchesMovePathToDefend)
         {
             _mode |= Modes.CalculateMovePathBfs;

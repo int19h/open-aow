@@ -23,7 +23,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
     public int Y { get; set; }
     public int Layer { get; set; }
 
-    public Point3DList Path { get; private set; } = new Point3DList();
+    public Point3DList Path { get; } = new Point3DList();
 
     public WorldEffectType EffectType { get; set; }
 

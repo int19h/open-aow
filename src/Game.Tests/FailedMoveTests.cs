@@ -116,14 +116,10 @@ public sealed class FailedMoveTests
             selector.Reset();
             selector.SourceLocation = sprite.MapCoordinate;
             selector.Units.AddUnits(TroopSelection.Of(sprite.Army.Units, selected: [sprite.Army.Units[unitIndex]]));
-            AITargetInfo targetInfo = selector.TargetInfo;
-            targetInfo.Player = sprite.Army.Player;
-            selector.TargetInfo = targetInfo;
+            selector.TargetInfo = selector.TargetInfo with { Player = sprite.Army.Player };
             if (selector.TargetInfo.Player == PlayerId.Independent)
             {
-                AITargetInfo independentInfo = selector.TargetInfo;
-                independentInfo.IndependentRelation = (sbyte)sprite.Army.IndependentRelation;
-                selector.TargetInfo = independentInfo;
+                selector.TargetInfo = selector.TargetInfo with { IndependentRelation = (sbyte)sprite.Army.IndependentRelation };
             }
 
             _ = selector.MovePointTable;

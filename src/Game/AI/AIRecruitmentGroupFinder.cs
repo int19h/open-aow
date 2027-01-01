@@ -65,15 +65,12 @@ public class AIRecruitmentGroupFinder : AIGroupTask
         Reset();
         _selector.SourceLocation = control.Location;
         _selector.MovePointTable = control.MovePointTable;
-        AITargetInfo targetInfo = _selector.TargetInfo;
-        targetInfo.Player = control.Group.Player;
-        _selector.TargetInfo = targetInfo;
-        AITargetInfo targetInfoForRelation = _selector.TargetInfo;
-        targetInfoForRelation.IndependentRelation = (sbyte)control.Group.IndependentRelation;
-        _selector.TargetInfo = targetInfoForRelation;
-        AITargetInfo targetInfoForRecruit = _selector.TargetInfo;
-        targetInfoForRecruit.Mode = AITargetMode.Recruit;
-        _selector.TargetInfo = targetInfoForRecruit;
+        _selector.TargetInfo = _selector.TargetInfo with
+        {
+            Player = control.Group.Player,
+            IndependentRelation = (sbyte)control.Group.IndependentRelation,
+            Mode = AITargetMode.Recruit,
+        };
         _selector.MovePointsMax = 75;
         _mode |= Modes.CalculateMovePathBfs;
         return true;

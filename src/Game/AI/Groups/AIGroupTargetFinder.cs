@@ -89,15 +89,12 @@ public class AIGroupTargetFinder : AIGroupTask
         Reset();
         Selector.SourceLocation = control.Location;
         Selector.MovePointTable = control.MovePointTable;
-        AITargetInfo targetInfo = Selector.TargetInfo;
-        targetInfo.Player = control.Group.Player;
-        Selector.TargetInfo = targetInfo;
-        AITargetInfo targetInfoForRelation = Selector.TargetInfo;
-        targetInfoForRelation.IndependentRelation = (sbyte)control.Group.IndependentRelation;
-        Selector.TargetInfo = targetInfoForRelation;
-        AITargetInfo targetInfoForAttack = Selector.TargetInfo;
-        targetInfoForAttack.Mode = AITargetMode.Attack;
-        Selector.TargetInfo = targetInfoForAttack;
+        Selector.TargetInfo = Selector.TargetInfo with
+        {
+            Player = control.Group.Player,
+            IndependentRelation = (sbyte)control.Group.IndependentRelation,
+            Mode = AITargetMode.Attack,
+        };
         _ = Selector.Units.AddUnits(control.Group.Units);
         Mode |= AIGroupTargetFinderModes.CalculateMovePathBfs;
         return true;

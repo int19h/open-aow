@@ -580,9 +580,7 @@ public sealed class FiveSiteTroopDisposalTests
                 searchSelector.MovePointsMax = 0;
                 searchSelector.MovePointsMin = 10;
                 searchSelector.SourceLocation = new MapCoordinate(2, 2, 0);
-                AITargetInfo targetInfo = searchSelector.TargetInfo;
-                targetInfo.Player = PlayerId.Player1;
-                searchSelector.TargetInfo = targetInfo;
+                searchSelector.TargetInfo = searchSelector.TargetInfo with { Player = PlayerId.Player1 };
                 searchSelector.SetTargetFoundHandler(static _ => { });
 
                 using AIMoveTargetSelector replaceSelector = new(null) { Holder = EngineFixture.Engine };
@@ -708,9 +706,7 @@ public sealed class FiveSiteTroopDisposalTests
             state10Selector.MovePointsMax = 0;
             state10Selector.MovePointsMin = 10;
             state10Selector.SourceLocation = new MapCoordinate(2, 2, 0);
-            AITargetInfo state10Info = state10Selector.TargetInfo;
-            state10Info.Player = PlayerId.Player1;
-            state10Selector.TargetInfo = state10Info;
+            state10Selector.TargetInfo = state10Selector.TargetInfo with { Player = PlayerId.Player1 };
             state10Selector.SetTargetFoundHandler(static _ => { });
             Assert.True(state10Selector.Search(null!));
             Assert.True(state10Unit.RemoveAbility(AbilityId.Summoned));

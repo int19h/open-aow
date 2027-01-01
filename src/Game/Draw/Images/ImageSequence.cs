@@ -18,7 +18,6 @@ public sealed class ImageSequence(ImageSequenceList? owner)
     private const int FrameCounterMask = 0xFF_FF_FF;
 
     private byte _layer;
-    private string _imageLibraryName = "";
     private byte _sequenceSpeed;
     private SequenceMode _sequenceMode;
     private int _imageIndex;
@@ -31,7 +30,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
     internal void SetImageLibraryName(string name)
     {
         ImageLibrary = null;
-        _imageLibraryName = name;
+        ImageLibraryName = name;
         if (Owner.Linked)
         {
             LinkToImageLibrary();
@@ -323,16 +322,16 @@ public sealed class ImageSequence(ImageSequenceList? owner)
     // ImageLib.pas:8803
     public void LinkToImageLibrary()
     {
-        ImageLibrary = !IsEmpty(_imageLibraryName)
+        ImageLibrary = !IsEmpty(ImageLibraryName)
             // A list whose sequences name a library has the manager of its game set.
-            ? Owner.ImageLibraryManager!.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: _imageLibraryName)
+            ? Owner.ImageLibraryManager!.LinkToImageLibrary(ImageLibraryManagerCategories.Disk, fileName: ImageLibraryName)
             : Owner.ImageLibrary;
     }
 
     // ImageLib.pas:8822
     public void SaveToStream(Stream stream)
     {
-        LibraryDrawing.WriteStringToStream(_imageLibraryName, stream);
+        LibraryDrawing.WriteStringToStream(ImageLibraryName, stream);
         stream.Write(Bytes.Of(ref _layer));
         stream.Write(Bytes.Of(ref _sequenceSpeed));
         stream.Write(Bytes.Of(ref _sequenceMode));
@@ -354,7 +353,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
     {
         bool hasNext = default;
         ImageLibrary = null;
-        _imageLibraryName = LibraryDrawing.ReadStringFromStream(stream);
+        ImageLibraryName = LibraryDrawing.ReadStringFromStream(stream);
         stream.ReadExactly(Bytes.Of(ref _layer));
         stream.ReadExactly(Bytes.Of(ref _sequenceSpeed));
         stream.ReadExactly(Bytes.Of(ref _sequenceMode));
@@ -394,7 +393,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
 
             layers.Add(new SequenceLayer
             {
-                Library = sequence._imageLibraryName,
+                Library = sequence.ImageLibraryName,
                 Layer = sequence._layer,
                 Speed = sequence._sequenceSpeed,
                 Mode = (byte)sequence._sequenceMode,
@@ -417,7 +416,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
     {
         SequenceLayer stored = layers[index];
         ImageLibrary = null;
-        _imageLibraryName = stored.Library;
+        ImageLibraryName = stored.Library;
         _layer = stored.Layer;
         _sequenceSpeed = stored.Speed;
         _sequenceMode = (SequenceMode)stored.Mode;
@@ -455,7 +454,7 @@ public sealed class ImageSequence(ImageSequenceList? owner)
 
     // A sequence without a list is never linked to a library and names none.
     public ImageSequenceList Owner { get; } = owner!;
-    public byte Layer { get => _layer; set => _layer = value; }
+    public byte Layer => _layer;
     public ImageSequence? Next { get; set; }
     // LinkToImageLibrary sets it, and a new library name clears it. The game links the sequences of its set
     // before it draws one. A reader that runs for a sequence that is not linked asks ImageLibraryOrNull.
@@ -463,8 +462,8 @@ public sealed class ImageSequence(ImageSequenceList? owner)
     public CustomImageLibrary ImageLibrary { get; private set; }
 
     public CustomImageLibrary? ImageLibraryOrNull => ImageLibrary;
-    public string ImageLibraryName { get => _imageLibraryName; set => SetImageLibraryName(value); }
-    public byte SequenceSpeed { get => _sequenceSpeed; set => _sequenceSpeed = value; }
+    public string ImageLibraryName { get; private set; } = "";
+    public byte SequenceSpeed { get => _sequenceSpeed; init => _sequenceSpeed = value; }
     public byte SpeedCount { get; private set; }
     public SequenceMode SequenceMode { get => _sequenceMode; internal set => SetSequenceMode(value); }
     // Only the two frame table modes have a table, and they set it with the mode. A test asks FrameTableOrNull.
@@ -473,6 +472,6 @@ public sealed class ImageSequence(ImageSequenceList? owner)
 
     public FrameTableList? FrameTableOrNull => FrameTable;
     public int ImageIndex { get => _imageIndex; set => _imageIndex = value; }
-    public int OffsetX { get => _offsetX; set => _offsetX = value; }
-    public int OffsetY { get => _offsetY; set => _offsetY = value; }
+    public int OffsetX { get => _offsetX; init => _offsetX = value; }
+    public int OffsetY { get => _offsetY; init => _offsetY = value; }
 }
