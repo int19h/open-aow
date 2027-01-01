@@ -109,22 +109,14 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                         LibraryImage decrementUpFace = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
                         SizedRectangle trackRectangle = new(Window.AbsoluteLeft + WinLeft + decrementUpFace.Width, Window.AbsoluteTop + WinTop, TrackLength, tileBack.Height);
                         ImageLibraryTileBack!.DrawTiled(ImageLibraryIndexBack, area: trackRectangle, ref lockedSurface);
-                        thumbPosition = TrackLength * Position / PositionCount;
-                        if (ThumbLength + thumbPosition > TrackLength)
-                        {
-                            thumbPosition = TrackLength - ThumbLength;
-                        }
+                        thumbPosition = GripPlace();
 
                         ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft + decrementUpFace.Width + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight), ref lockedSurface);
                         break;
                     case Style.Slider:
                         SizedRectangle sliderTrackRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         ImageLibraryLineBack!.DrawHorizontalStrip(ImageLibraryIndexBack, area: sliderTrackRectangle, ref lockedSurface);
-                        thumbPosition = TrackLength * Position / PositionCount;
-                        if (ThumbLength + thumbPosition > TrackLength)
-                        {
-                            thumbPosition = TrackLength - ThumbLength;
-                        }
+                        thumbPosition = GripPlace();
 
                         ThumbStrip!.DrawHorizontalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft + thumbPosition, Window.AbsoluteTop + WinTop, ThumbLength, WinHeight), ref lockedSurface);
                         break;
@@ -188,11 +180,7 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
             {
                 HeldUpdateCount = 1;
                 HeldPart = 5;
-                int thumbPosition = TrackLength * Position / PositionCount;
-                if (thumbPosition + ThumbLength > TrackLength)
-                {
-                    thumbPosition = TrackLength - ThumbLength;
-                }
+                int thumbPosition = GripPlace();
 
                 if (ScrollType != Style.Slider)
                 {
@@ -219,7 +207,12 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
                     }
                 }
 
-                if (HeldPart == 5)
+                if (HeldPart == 5 && IsFingerDrag(shift))
+                {
+                    int trackOffset = ScrollType == Style.Scroll ? ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp).Width : 0;
+                    _ = TakeGrip(x, trackStart: Window.AbsoluteLeft + WinLeft + trackOffset);
+                }
+                else if (HeldPart == 5)
                 {
                     switch (ScrollType)
                     {
@@ -336,19 +329,7 @@ public sealed partial class HorizontalScrollBar(Component owner) : ScrollBar(own
         Handled = false;
         if (HeldPart == 5 && HeldUpdateCount > 0)
         {
-            SetPositionUnclamped(((x - TrackClickTarget) * PositionCount / TrackLength) + Min);
-            if (Position < Min)
-            {
-                SetPositionUnclamped(Min);
-            }
-
-            if (Max + 1 - NumberVisible < Position)
-            {
-                SetPositionUnclamped(Max + 1 - NumberVisible);
-            }
-
-            IsDrawn = false;
-            RaiseChange();
+            DragGrip(x);
         }
 
         if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)

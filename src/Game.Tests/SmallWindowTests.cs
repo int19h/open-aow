@@ -309,7 +309,7 @@ public sealed class SmallWindowTests
         return form.UI.LeaderSetupWindow;
     }
 
-    private static void Steps(MainForm form, int count)
+    internal static void Steps(MainForm form, int count)
     {
         for (int i = 0; i < count; i++)
         {

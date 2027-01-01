@@ -67,6 +67,17 @@ public sealed partial class Button(Component? owner) : BaseButton(owner)
         IsMouseDown = false;
     }
 
+    protected override void ReleaseOwnPress()
+    {
+        if (IsMouseDown)
+        {
+            Checked = false;
+            IsDrawn = false;
+        }
+
+        base.ReleaseOwnPress();
+    }
+
     // AoWButton.pas:284
     public override void CheckMouseMove(ShiftStates shift, int x, int y)
     {

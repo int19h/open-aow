@@ -28,6 +28,12 @@ public class WindowControl(Component? owner) : UIComponent(owner)
     protected void RaiseBlitting(Surface? surface, int left, int top) => Blitting?.Invoke(this, e: new DrawSurfaceEventArgs { Surface = surface, Left = left, Top = top });
 
     public int Dragging { get; protected set; }
+
+    protected override void ReleaseOwnPress()
+    {
+        base.ReleaseOwnPress();
+        Dragging = 0;
+    }
     public int DragX { get; protected set; }
     public int DragY { get; protected set; }
 
