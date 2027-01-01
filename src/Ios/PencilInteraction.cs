@@ -18,7 +18,8 @@ internal sealed class PencilInteraction : IDisposable
         _display = display;
         _view = view;
         _delegate = new PencilDelegate(display);
-        _interaction = new UIPencilInteraction(_delegate);
+        // The constructor with the delegate needs iOS 17.5. The application also starts on 17.0.
+        _interaction = new UIPencilInteraction { Delegate = _delegate };
         _view.AddInteraction(_interaction);
         _hoverRecognizer = _view.GestureRecognizers?.OfType<UIHoverGestureRecognizer>().FirstOrDefault(
             recognizer => recognizer.AllowedTouchTypes.Any(touchType => touchType.Int32Value == (int)UITouchType.Stylus))
@@ -29,14 +30,9 @@ internal sealed class PencilInteraction : IDisposable
     public static PencilInteraction? Attach(SdlDisplayHost display)
     {
         nint handle = display.UIKitWindowHandle;
-        if (!OperatingSystem.IsIOSVersionAtLeast(13, 0)
-            || handle == 0
-            || Runtime.GetNSObject<UIWindow>(handle) is not { RootViewController.View: { } view })
-        {
-            return null;
-        }
-
-        return new PencilInteraction(display, view);
+        return handle != 0 && Runtime.GetNSObject<UIWindow>(handle) is { RootViewController.View: { } view }
+            ? new PencilInteraction(display, view)
+            : null;
     }
 
     public void Dispose()
@@ -61,7 +57,7 @@ internal sealed class PencilInteraction : IDisposable
     {
         public override void DidReceiveSqueeze(UIPencilInteraction interaction, UIPencilInteractionSqueeze squeeze)
         {
-            if (!OperatingSystem.IsIOSVersionAtLeast(17, 5))
+            if (!OperatingSystem.IsIOSVersionAtLeast(17, minor: 5))
             {
                 return;
             }
@@ -73,7 +69,7 @@ internal sealed class PencilInteraction : IDisposable
 
         public override void DidReceiveTap(UIPencilInteraction interaction, UIPencilInteractionTap tap)
         {
-            if (OperatingSystem.IsIOSVersionAtLeast(17, 5))
+            if (OperatingSystem.IsIOSVersionAtLeast(17, minor: 5))
             {
                 DoubleTap();
             }
@@ -81,7 +77,7 @@ internal sealed class PencilInteraction : IDisposable
 
         public override void DidTap(UIPencilInteraction interaction)
         {
-            if (!OperatingSystem.IsIOSVersionAtLeast(17, 5))
+            if (!OperatingSystem.IsIOSVersionAtLeast(17, minor: 5))
             {
                 DoubleTap();
             }
@@ -89,11 +85,8 @@ internal sealed class PencilInteraction : IDisposable
 
         private void DoubleTap()
         {
-            if (OperatingSystem.IsIOSVersionAtLeast(12, 1))
-            {
-                bool enabled = UIPencilInteraction.PreferredTapAction != UIPencilPreferredAction.Ignore;
-                display.PencilDoubleTap(enabled);
-            }
+            bool enabled = UIPencilInteraction.PreferredTapAction != UIPencilPreferredAction.Ignore;
+            display.PencilDoubleTap(enabled);
         }
     }
 }
