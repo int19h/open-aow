@@ -47,6 +47,9 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     /// <summary>True after a finger was the last pointer. A mouse event ends it. No cursor shows meanwhile.</summary>
     public bool IsActive { get; private set; } = isPhone;
 
+    /// <summary>True until a contact lifts and its tap release reaches the next pump.</summary>
+    public bool ContactActive => _phase != Phase.Idle;
+
     /// <summary>The finger's place, or null when it left the image's edge, where the map scrolls.</summary>
     public (float X, float Y)? Pointer { get; private set; }
 
@@ -207,6 +210,15 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         }
 
         Up(finger, milliseconds, viewport, sink);
+    }
+
+    /// <summary>A pen action takes over the contact. The rest of that contact clicks nothing.</summary>
+    public void CancelActive(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
+    {
+        if (_phase != Phase.Idle)
+        {
+            Cancel(_finger, milliseconds, viewport, sink);
+        }
     }
 
     /// <summary>The finger became part of a pinch, so it clicks nothing.</summary>

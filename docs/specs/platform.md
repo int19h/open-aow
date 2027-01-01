@@ -167,6 +167,27 @@ The headless host (section 10) has no renderer and is unaffected.
 `ScrollMap` scrolls when the pointer is at the window edge and `Application.Active`; the host's
 focus flag is that value. Text input is enabled while the window has focus.
 
+Pen input. SDL 3.5.0 sends both pen events and a companion finger contact for an Apple Pencil. The
+host takes the contact from the finger stream and hover from the pen stream. Pen contact on Windows,
+Linux and Android keeps its existing mouse or touch behavior. Hover shows the game cursor where SDL
+reports it. Pen side buttons keep their existing behavior. Pressure, tilt and rotation are ignored.
+
+| Apple Pencil input | game input |
+|---|---|
+| squeeze began or changed | right button down at the hover place, else at the last tip place |
+| squeeze ended or cancelled | right button up |
+| double tap | one right button down and up at the same chosen place |
+| hover motion | mouse motion and the game cursor, without edge scrolling |
+| proximity out or focus lost | end hover and release the squeeze button |
+
+A squeeze or double tap before any touch or hover does nothing. The system setting `Ignore` turns its
+action off. Every other setting gives the right button. An enabled squeeze cancels an active Pencil
+tip contact, and the rest of that contact sends no tap, hold or drag. A finger touch, pen proximity out,
+mouse leave or focus loss ends hover. `PenInput` holds this state without SDL or UIKit. The iOS host
+attaches `UIPencilInteraction` to SDL's view and adds a hover-end target to SDL's Pencil recognizer.
+It reads the squeeze APIs only on iOS 17.5 or later and uses the older double-tap callback on earlier
+systems.
+
 ## 4. Clock and pacing
 
 `IClock.ElapsedMilliseconds` is `SDL_GetTicksNS` divided down (the original's

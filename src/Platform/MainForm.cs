@@ -378,10 +378,10 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
                         FLastCursorRectangle.Right != rectangle.Right || FLastCursorRectangle.Bottom != rectangle.Bottom;
                 }
 
-                // Scroll runs even when the cursor cannot be drawn. A failed cursor is not drawn.
+                // Scroll runs even when the cursor cannot be drawn. Pen hover never scrolls. A failed cursor is not drawn.
                 try
                 {
-                    if (UI.Engine.StrategicMapOrNull is not null)
+                    if (UI.Engine.StrategicMapOrNull is not null && _host.EdgeScrollAllowed)
                     {
                         ScrollMap(x, y);
                     }

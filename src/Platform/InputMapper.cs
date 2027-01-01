@@ -10,7 +10,6 @@ public sealed class InputMapper
     private const int AndroidBackScancode = 282;
 
     private int _modifiers;
-    private uint _buttons;
     private bool _inside;
     private (byte Button, ulong Time, float X, float Y)? _firstPress;
     private byte _doubleButton;
@@ -19,7 +18,7 @@ public sealed class InputMapper
     public void Reset()
     {
         _modifiers = 0;
-        _buttons = 0;
+        ButtonState = 0;
         _firstPress = null;
         _doubleButton = 0;
         _inside = false;
@@ -27,6 +26,8 @@ public sealed class InputMapper
     }
 
     public void SetModifiers(int modifiers) => _modifiers = modifiers;
+
+    internal uint ButtonState { get; private set; }
 
     internal static bool IsCommandV(int keycode, int scancode, int modifiers, bool macOS)
         => macOS && VirtualKey(keycode, scancode) == 'V' && (modifiers & 0b1100_0000_0000) != 0;
@@ -49,12 +50,12 @@ public sealed class InputMapper
             state |= ShiftStates.Alt;
         }
 
-        if ((_buttons & 1) != 0)
+        if ((ButtonState & 1) != 0)
         {
             state |= ShiftStates.Left;
         }
 
-        if ((_buttons & 0b100) != 0)
+        if ((ButtonState & 0b100) != 0)
         {
             state |= ShiftStates.Right;
         }
@@ -64,7 +65,7 @@ public sealed class InputMapper
 
     public void Motion(float x, float y, uint state, DisplayViewport viewport, IDisplayEvents sink)
     {
-        _buttons = state & 0b101;
+        ButtonState = state & 0b101;
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
         bool wasInside = _inside;
         _inside = inside;
@@ -94,9 +95,9 @@ public sealed class InputMapper
     {
         foreach ((uint mask, MouseButton button) in ((uint, MouseButton)[])[(1, MouseButton.Left), (4, MouseButton.Right)])
         {
-            if ((_buttons & mask) != 0)
+            if ((ButtonState & mask) != 0)
             {
-                _buttons &= ~mask;
+                ButtonState &= ~mask;
                 sink.MouseUp(button, shift: Shift(), x: -1, y: -1);
             }
         }
@@ -137,25 +138,31 @@ public sealed class InputMapper
     internal void FingerPress(byte button, float x, float y, DisplayViewport viewport, IDisplayEvents sink, bool tap = false, bool twice = false)
     {
         _firstPress = null;
-        _buttons |= 1u << (button - 1);
+        ButtonState |= 1u << (button - 1);
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
         ShiftStates gesture = tap ? ShiftStates.Finger | ShiftStates.Tap : ShiftStates.Finger;
         Press(button, twice: twice && inside, gesture: gesture, mappedX, mappedY, sink: sink);
     }
 
-    public void Button(byte button, bool down, ulong milliseconds, float x, float y, DisplayViewport viewport, IDisplayEvents sink)
+    public void Button(byte button, bool down, ulong milliseconds, float x, float y, DisplayViewport viewport, IDisplayEvents sink, bool detectDouble = true)
     {
         if (button is not (1 or 3))
         {
             return;
         }
 
+        if (!detectDouble)
+        {
+            _firstPress = null;
+            _doubleButton = 0;
+        }
+
         uint mask = 1u << (button - 1);
-        _buttons = down ? _buttons | mask : _buttons & ~mask;
+        ButtonState = down ? ButtonState | mask : ButtonState & ~mask;
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
         if (!down)
         {
-            bool repeated = _doubleButton == button;
+            bool repeated = detectDouble && _doubleButton == button;
             if (repeated)
             {
                 _doubleButton = 0;
@@ -164,7 +171,7 @@ public sealed class InputMapper
             sink.MouseUp(button == 1 ? MouseButton.Left : MouseButton.Right, shift: Shift(repeated), x: mappedX, y: mappedY);
             return;
         }
-        bool twice = inside && _firstPress is { } first && first.Button == button && milliseconds >= first.Time && milliseconds - first.Time <= 500
+        bool twice = detectDouble && inside && _firstPress is { } first && first.Button == button && milliseconds >= first.Time && milliseconds - first.Time <= 500
             && Math.Abs(x - first.X) <= 4 && Math.Abs(y - first.Y) <= 4;
         _firstPress = inside && !twice ? (button, milliseconds, x, y) : null;
         Press(button, twice: twice, gesture: ShiftStates.None, mappedX, mappedY, sink: sink);
