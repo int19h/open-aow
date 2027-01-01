@@ -567,5 +567,13 @@ internal sealed class SeatScout
     public bool IsSeen(MapField field) => !Map.FogEnabled || field.FogCount != 0;
 
     /// <param name="UnitIds">The units that the seat detected.</param>
-    private readonly record struct SeenArmy(Army Army, int Number, int[] UnitIds);
+    // Equals and GetHashCode throw so a hash of this value cannot take an identity hash on the game thread (issue 417).
+    private readonly record struct SeenArmy(Army Army, int Number, int[] UnitIds)
+    {
+        public bool Equals(SeenArmy other)
+            => throw new NotSupportedException("SeenArmy does not support value equality or identity hashing (issue 417).");
+
+        public override int GetHashCode()
+            => throw new NotSupportedException("SeenArmy does not support identity hashing on the game thread (issue 417).");
+    }
 }
