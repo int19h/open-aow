@@ -4226,9 +4226,9 @@ The sentence for a file in English names the exact rule that the file breaks. An
 
 **Original.** A message about a file names the file with its full path.
 
-**Port.** A desktop does the same, with the path of the computer. On an iPhone and an iPad the player sees one folder in the Files app, and a full path there names nothing that the player can find. So a message names a file as that app shows it, from the folder of the game on: `Save/north.oasg`, `EmailIn/egames.pfs`. A file in a closed folder has its file name alone. A sentence that is about the place itself has a second form without a place, for example for the settings file.
+**Port.** A desktop does the same, with the path of the computer. On an iPhone and an iPad the player sees one folder in the Files app, and a full path there names nothing that the player can find. So a message names a file as that app shows it, from the folder of the game on: `Save/north.oasg`, `EmailIn/egames.pfs`. A file in a closed folder has its file name alone. A relative path keeps the folders it names, such as `Save/north.oasg`. A sentence that is about the place itself has a second form without a place, for example for the settings file. That form names the folder of the game and does not name the Files app, so the same words are true on an iPhone and on Android.
 
-The message of a system error has the full path in it. A phone shows the kind of the error in its place: no free space, no right, no such file, or no reading and no writing. An error of the program keeps its message. The full paths of the known folders go from it, and what stands behind them stays. A slash alone is no path, because it also stands in a date, in a fraction and in TCP/IP.
+The message of a system error has the full path in it. A phone shows the kind of the error in its place: no free space, no right, no such file, or no reading and no writing. An error of the program keeps its message. The full path of the player folder goes from it, and the name from that folder on stays. A closed folder leaves the file name alone. A full path that matches no known folder also leaves the file name. That path starts at the beginning of the text or after a space, a quote or a bracket. It is `/name/name` with at least two separators, or a drive letter with `:\`. It ends at a quote, a space, or the punctuation that ends the sentence. TCP/IP, a date, a fraction, km/h, and/or and an address such as https stay.
 
 `PlayerFiles` holds this rule, and `FileErrorText` holds it for the sentences of a file that was not read or written. `Aow.Formats` gives the code, the values and the English sentence, and knows neither the phone nor the language. The log gets what a message leaves out. A start that fails before the log is open writes it to the error stream, which is the log of the system.
 
@@ -4238,4 +4238,18 @@ Android shows full paths. Its folder is `Android/data/io.github.int19h.openaow/f
 |---|---|
 | product tests | `PlayerPathMessageTests` compares every kind of message on a desktop and on a phone, and gives it reasons with a slash that is no path. `FileErrorTextTests` checks the German sentences of a phone |
 | oracle, scenarios, frames | unaffected, they run as a desktop |
+| persistence | unaffected |
+
+## 374. Whole sentences in place of joined words (issue 536)
+
+**Original.** The code joins two translated texts with a blank in the order of English: "Elves" and "begin their round.", "Fire" and "Damage", "Orc" and "Hero", "Gold Rush" and "Enchantment". German, French, Italian and Spanish then show words in a wrong order or form, such as "Feuer Schaden" and "Elfen haben Runde beendet". The code chooses between two texts for 1 and for every other number, and other languages have more forms. Some translations of a message lost their value, such as "Nächster Spieler" for "Next Player: %s".
+
+**Port.** Each of these sentences is one text with its values, and a text with a number has a form for each kind of number of the language (`texts.md` section 2). The four languages have translations of the port for the sentences that were joined, for the texts with "(s)" and some others with a number, and for eight messages with a lost value. The duration of a global enchantment and the turn limit in the setup keep the capital letters of the language. An English game shows what it showed before, so there is no emulation switch. Two more messages with a lost value, "%s Spells" and "Leader of the %s", have no place in the code of the port.
+
+A message that goes into the logbook or a save is a finished sentence as before, and nothing translates it again. The line of an exploration site with the result of its battle is one of them, and the code still joins it.
+
+| layer | handling |
+|---|---|
+| product tests | `PluralTextTests` checks the rules, a language with three forms in the running game, the sentences in the five languages, and their width |
+| oracle, scenarios, frames | unaffected in English |
 | persistence | unaffected |

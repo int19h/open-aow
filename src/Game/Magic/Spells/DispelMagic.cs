@@ -95,7 +95,7 @@ public class DispelMagic : UnitSpell
             {
                 if (count > 0)
                 {
-                    string message = Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SpellsSuccessfullyDispelledFormat), args: [count.ToString(CultureInfo.InvariantCulture)]);
+                    string message = Format(AbilityRules.TranslatePlural(Engine, text: GameText.SpellsSuccessfullyDispelledFormat, count: count), args: [count.ToString(CultureInfo.InvariantCulture)]);
                     Engine.StrategicMap.ShowMessage(message);
                 }
                 else

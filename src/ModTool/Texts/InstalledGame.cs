@@ -39,7 +39,7 @@ internal static class InstalledGame
             ReadStories(form.UI.Engine, paths: Stories(root), recorder: recorder, progress: progress);
             return firstTexts;
         });
-        return (LanguageExport.From(GameTexts.Collect(dictionaries, asked: recorder.Texts, codeNames: CodeTexts.Read(), codeTexts: CodeTexts.Literals(), includesAddedMaps: includesAddedMaps), tag: tag), shown);
+        return (LanguageExport.From(GameTexts.Collect(dictionaries, asked: recorder.Texts, codeNames: CodeTexts.Read(), codeTexts: CodeTexts.Literals(), includesAddedMaps: includesAddedMaps, plurals: CodeTexts.Plurals()), tag: tag), shown);
     }
 
     /// <summary>The forms as the game shows them in the language of these files.</summary>

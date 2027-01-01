@@ -26,7 +26,7 @@ public class DurationAbility(CustomNode? owner, EngineObject holder, AbilityId a
                     {
                         int dayCount = GetDuration(owner);
                         int totalDayCount = TotalDuration;
-                        string daysText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.DurationDaysFormat), arguments: [dayCount.ToString(CultureInfo.InvariantCulture), totalDayCount.ToString(CultureInfo.InvariantCulture)]);
+                        string daysText = AbilityRules.Format(AbilityRules.TranslatePlural(Engine, text: GameText.DurationDaysFormat, count: totalDayCount), arguments: [dayCount.ToString(CultureInfo.InvariantCulture), totalDayCount.ToString(CultureInfo.InvariantCulture)]);
                         return $"{result} {daysText}";
                     }
 
@@ -34,7 +34,7 @@ public class DurationAbility(CustomNode? owner, EngineObject holder, AbilityId a
                 case DurationMode.CombatTurn:
                     int turnCount = GetDuration(owner);
                     int totalTurnCount = TotalDuration;
-                    string combatTurnsText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.DurationCombatTurnFormat), arguments: [turnCount.ToString(CultureInfo.InvariantCulture), totalTurnCount.ToString(CultureInfo.InvariantCulture)]);
+                    string combatTurnsText = AbilityRules.Format(AbilityRules.TranslatePlural(Engine, text: GameText.DurationCombatTurnFormat, count: totalTurnCount), arguments: [turnCount.ToString(CultureInfo.InvariantCulture), totalTurnCount.ToString(CultureInfo.InvariantCulture)]);
                     return $"{base.GetName(owner)} {combatTurnsText}";
                 case DurationMode.EntireCombat:
                     string name = base.GetName(owner);

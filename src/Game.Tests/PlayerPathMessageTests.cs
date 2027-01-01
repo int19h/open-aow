@@ -21,10 +21,21 @@ namespace Aow.Game.Tests;
 [EngineState]
 public sealed class PlayerPathMessageTests
 {
-    [Fact]
-    public void ADesktopMessageKeepsTheEarlierText()
+    public static IEnumerable<object[]> TemporaryFolders()
     {
-        using Home home = new();
+        const string shortName = "s";
+        string longName = new('n', count: 90);
+        yield return new object[] { shortName, '/' };
+        yield return new object[] { longName, '/' };
+        yield return new object[] { shortName, '\\' };
+        yield return new object[] { longName, '\\' };
+    }
+
+    [Theory]
+    [MemberData(nameof(TemporaryFolders))]
+    public void ADesktopMessageKeepsTheEarlierText(string folder, char separator)
+    {
+        using Home home = new(MadeRoot(folder, separator: separator));
         using IDisposable seen = RtlHost.IsolatePlayerSeesFiles(sees: true);
         foreach (Sample sample in Samples(home))
         {
@@ -32,10 +43,11 @@ public sealed class PlayerPathMessageTests
         }
     }
 
-    [Fact]
-    public void APhoneMessageNamesNoClosedFolder()
+    [Theory]
+    [MemberData(nameof(TemporaryFolders))]
+    public void APhoneMessageNamesNoClosedFolder(string folder, char separator)
     {
-        using Home home = new();
+        using Home home = new(MadeRoot(folder, separator: separator));
         using IDisposable seen = Phone(home);
         foreach (Sample sample in Samples(home))
         {
@@ -78,11 +90,87 @@ public sealed class PlayerPathMessageTests
         string inGame = Path.Combine(home.Game, "Release", "Ability.pfs");
         Assert.Equal("Save/north.oasg is cut.", PlayerFiles.WithoutFolders($"{home.Save} is cut."));
         Assert.Equal("'Save/north.oasg' is cut.", PlayerFiles.WithoutFolders($"'{home.Save.ToUpperInvariant()[..home.Player.Length]}{home.Save[home.Player.Length..]}' is cut."));
-        Assert.Equal("Release/Ability.pfs and settings.json are cut.", PlayerFiles.WithoutFolders($"{inGame} and {home.Settings} are cut."));
+        Assert.Equal("Ability.pfs and settings.json are cut.", PlayerFiles.WithoutFolders($"{inGame} and {home.Settings} are cut."));
+        string language = Path.Combine(home.Game, "Text", "nl", "cut.po");
+        Assert.Equal("cut.po is cut.", PlayerFiles.WithoutFolders($"{language} is cut."));
+        Assert.Equal("cut.po", LanguageFiles.ReportedName(language, tag: "nl"));
+        Assert.Equal("Text/nl/cut.po is cut.", PlayerFiles.WithoutFolders($"{Path.Combine(home.Player, "Text", "nl", "cut.po")} is cut."));
+        Assert.Equal("Text/nl/cut.po", LanguageFiles.ReportedName(Path.Combine(home.Player, "Text", "nl", "cut.po"), tag: "nl"));
         Assert.Equal("PlayerHome is not empty.", PlayerFiles.WithoutFolders($"{home.Player} is not empty."));
         Assert.Equal("PlayerHome2 is another folder.", PlayerFiles.WithoutFolders($"{home.Player}2 is another folder."));
         string other = Path.Combine(Path.GetTempPath(), "elsewhere", "map.oahm");
         Assert.Equal("map.oahm is cut.", PlayerFiles.WithoutFolders($"{other} is cut.", file: other));
+    }
+
+    [Theory]
+    [InlineData("The font at /System/Library/Fonts/Example.ttc cannot be read.", "The font at Example.ttc cannot be read.")]
+    [InlineData("The file '/usr/share/fonts/Example.ttc' is missing.", "The file 'Example.ttc' is missing.")]
+    [InlineData("The file (/usr/share/fonts/Example.ttc) is missing.", "The file (Example.ttc) is missing.")]
+    [InlineData("Read /usr/share/fonts/Example.ttc.", "Read Example.ttc.")]
+    [InlineData("The network uses TCP/IP and stopped.", "The network uses TCP/IP and stopped.")]
+    [InlineData("The save failed on 12/31/2026.", "The save failed on 12/31/2026.")]
+    [InlineData("Half of the file, 1/2, was read.", "Half of the file, 1/2, was read.")]
+    [InlineData("The rate is 10 km/h.", "The rate is 10 km/h.")]
+    [InlineData("Read the page and/or the notes.", "Read the page and/or the notes.")]
+    [InlineData("See https://example.com/fonts/Example.ttc for the notes.", "See https://example.com/fonts/Example.ttc for the notes.")]
+    [InlineData("The folder /tmp stays.", "The folder /tmp stays.")]
+    public void AFullPathOutsideTheKnownFoldersBecomesTheFileName(string text, string phone)
+    {
+        using Home home = new();
+        using IDisposable seen = Phone(home);
+        Assert.Equal(phone, PlayerFiles.WithoutFolders(text));
+        Assert.Equal(phone, PlayerFiles.Reason(new InvalidOperationException(text)));
+        using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
+        Assert.Equal(text, PlayerFiles.WithoutFolders(text));
+    }
+
+    [Fact]
+    public void ADrivePathOutsideTheKnownFoldersBecomesTheFileName()
+    {
+        using Home home = new();
+        using IDisposable seen = Phone(home);
+        string path = string.Concat("C:", "\\", "OpenAow", "\\", "Example.ttc");
+        string text = "The font at " + path + " cannot be read.";
+        Assert.Equal("The font at Example.ttc cannot be read.", PlayerFiles.WithoutFolders(text));
+        Assert.Equal("The font at Example.ttc cannot be read.", PlayerFiles.Reason(new InvalidOperationException(text)));
+        using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
+        Assert.Equal(text, PlayerFiles.WithoutFolders(text));
+    }
+
+    [Fact]
+    public void APhoneDoesNotNameTheListAsTheSettingsFile()
+    {
+        using Home home = new();
+        using IDisposable seen = Phone(home);
+        Assert.Equal(PortText.EmailIndexWithoutSettingsClosed, EmailGameControl.IndexMessage(PortText.EmailIndexWithoutSettings, path: home.Email));
+        using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
+        Assert.Equal(PortMessage.Format(PortText.EmailIndexWithoutSettings, arguments: [home.Email]), EmailGameControl.IndexMessage(PortText.EmailIndexWithoutSettings, path: home.Email));
+    }
+
+    [Fact]
+    public void ARelativePathKeepsItsFolder()
+    {
+        using Home home = new();
+        using IDisposable seen = Phone(home);
+        Assert.Equal("Save/north.oasg", PlayerFiles.Name("Save/north.oasg"));
+        Assert.Equal("Attachment directory: Save/north.oasg", Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: "Save/north.oasg"));
+        using IDisposable desktop = RtlHost.IsolatePlayerSeesFiles(sees: true);
+        Assert.Equal("Save/north.oasg", PlayerFiles.Name("Save/north.oasg"));
+        Assert.Equal("Attachment directory: Save/north.oasg", Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: "Save/north.oasg"));
+        // The game names a language file with the separator of the original on every system.
+        string language = DelphiPaths.Combine(DelphiPaths.Combine(DelphiPaths.Combine(home.Game, name: "Text"), name: "nl"), name: "cut.po");
+        Assert.Equal(Path.Combine("Text", "nl", "cut.po"), LanguageFiles.ReportedName(language, tag: "nl"));
+    }
+
+    [Fact]
+    public void AClosedSentenceNamesTheFolderOfTheGame()
+    {
+        Assert.Equal("Check E-mail reads turn files only from a folder inside the folder of the game. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.", PortText.AttachmentFolderClosed);
+        Assert.Equal("Attachment directory: a folder inside the folder of the game.", PortText.AttachmentDirectoryClosed);
+        Assert.Equal("Check E-mail did not finish moving the turn file. The copy is still in the folder of the game.", PortText.KeptTurnClosed);
+        Assert.DoesNotContain("Files", PortText.AttachmentFolderClosed, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("Files", PortText.AttachmentDirectoryClosed, comparisonType: StringComparison.Ordinal);
+        Assert.DoesNotContain("Files", PortText.KeptTurnClosed, comparisonType: StringComparison.Ordinal);
     }
 
     [Fact]
@@ -118,17 +206,18 @@ public sealed class PlayerPathMessageTests
         Assert.Equal(SystemFailure.None, SystemFailures.Of(new IOException("The name of a folder belongs to a file.")));
     }
 
-    [Fact]
-    public void TheLogGetsWhatAPhoneLeavesOutOneTime()
+    [Theory]
+    [MemberData(nameof(TemporaryFolders))]
+    public void TheLogGetsWhatAPhoneLeavesOutOneTime(string folder, char separator)
     {
-        using Home home = new();
+        using Home home = new(MadeRoot(folder, separator: separator));
         using IDisposable seen = Phone(home);
         using CollectedLines lines = new();
         using IDisposable logs = RtlHost.IsolateLoggerFactory(lines);
         _ = PlayerFiles.HostName(home.Save);
         Assert.Contains(home.Save, Assert.Single(lines.Taken()), comparisonType: StringComparison.Ordinal);
         _ = FileDialogWindow.UnseenFileText(home.Save);
-        Assert.Contains(Path.Combine(home.Player, "Save"), Assert.Single(lines.Taken()), comparisonType: StringComparison.Ordinal);
+        Assert.Contains(home.ParentOf(home.Save), Assert.Single(lines.Taken()), comparisonType: StringComparison.Ordinal);
         _ = Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: home.Settings);
         Assert.Contains(home.Settings, Assert.Single(lines.Taken()), comparisonType: StringComparison.Ordinal);
         _ = EmailGameControl.IndexMessage(PortText.EmailIndexDamaged, path: home.Settings);
@@ -164,18 +253,32 @@ public sealed class PlayerPathMessageTests
 
     private static IOException FullDisk(string message) => new(message, hresult: OperatingSystem.IsWindows() ? unchecked((int)0x8007_0070) : 28);
 
-    private static IDisposable Phone(Home home) => RtlHost.IsolatePlayerSeesFiles(sees: false, home.Root, home.Game, Path.GetDirectoryName(home.Settings)!);
+    private static IDisposable Phone(Home home) => RtlHost.IsolatePlayerSeesFiles(sees: false, home.Root, home.Game, home.ParentOf(home.Settings));
+
+    // A short root and a long one, with / and with \, so a dropped line is whole in one case and cut in the other.
+    private static string MadeRoot(string folder, char separator)
+    {
+        string head = separator == '/' ? "/r" : string.Concat("C:", separator, "r");
+        return string.Concat(head, separator, folder, separator, "g809");
+    }
+
+    // DroppedObjectReport cuts one object line at 120 characters and keeps the rest in the log.
+    private static string DialogLine(string line)
+    {
+        const int lineLength = 120;
+        return line.Length <= lineLength ? line : string.Concat(line.AsSpan(0, length: lineLength), "...");
+    }
 
     private static List<Sample> Samples(Home home)
     {
         string disk = $"The disk is full at {home.Settings}";
         IOException full = FullDisk(disk);
-        string turn = Path.Combine(home.Player, "EmailIn", "turn.asg");
-        string staged = Path.Combine(home.Player, "EmailIn", "turn.asg.openaow-incoming");
-        string gameFile = Path.Combine(home.Game, "Ability.pfs");
+        string turn = home.Append(home.Player, "EmailIn", "turn.asg");
+        string staged = home.Append(home.Player, "EmailIn", "turn.asg.openaow-incoming");
+        string gameFile = home.Append(home.Game, "Ability.pfs");
         string languageFolder = Path.Combine("Text", "nl");
         string relative = Path.Combine(languageFolder, "cut.po");
-        string notes = Path.Combine(home.Player, "notes.txt");
+        string notes = home.Append(home.Player, "notes.txt");
         string lost = $"lost at {notes}";
         const string NotStarted = "The game did not start.\n\n", AddedAgain = "\n\nThe game files can be added again at the next start if they are the cause.";
         return
@@ -198,8 +301,8 @@ public sealed class PlayerPathMessageTests
                 $"{PortMessage.Format(HostText.FoldersNotCreated, arguments: [home.Settings])}\n\n{disk}"),
             new("save", Phone: "Could not save Save/north.oasg", Actual: () => AbilityRules.Format("Could not save %s", arguments: [PlayerFiles.HostName(home.Save)]), Desktop: () => $"Could not save {home.Save}"),
             new("save outside", Phone: "Could not save settings.json", Actual: () => AbilityRules.Format("Could not save %s", arguments: [PlayerFiles.HostName(home.Settings)]), Desktop: () => $"Could not save {home.Settings}"),
-            new("postmortem", Phone: "The game hit an error and continued. A postmortem save was written to Postmortem/north.oasg.", Actual: () => InputFault.ContinuedMessage(Path.Combine(home.Player, "Postmortem", "north.oasg")), Desktop: () =>
-                PortMessage.Format(InputFaultText.ContinuedWithSave, arguments: [Path.Combine(home.Player, "Postmortem", "north.oasg")])),
+            new("postmortem", Phone: "The game hit an error and continued. A postmortem save was written to Postmortem/north.oasg.", Actual: () => InputFault.ContinuedMessage(home.Append(home.Player, "Postmortem", "north.oasg")), Desktop: () =>
+                PortMessage.Format(InputFaultText.ContinuedWithSave, arguments: [home.Append(home.Player, "Postmortem", "north.oasg")])),
             new("draw", Phone: InputFaultText.DrawLeftOut, Actual: () => InputFault.DrawMessage(home.Log), Desktop: () =>
                 PortMessage.Format(InputFaultText.DrawLeftOutWithLog, arguments: [home.Log])),
             new("email index", Phone: PortMessage.FormatEnglish(PortText.EmailIndexUnread, arguments: ["EmailIn/egames.pfs"]), Actual: () => EmailGameControl.IndexMessage(PortText.EmailIndexUnread, path: home.Email), Desktop: () =>
@@ -209,17 +312,17 @@ public sealed class PlayerPathMessageTests
             new("language file", Phone: PortMessage.FormatEnglish(PortText.LanguageFileBroken, arguments: [relative, "3"]), Actual: () => new LanguageFileFault(PortText.LanguageFileBroken, relative, "3").Sentence(), Desktop: () =>
                 PortMessage.Format(PortText.LanguageFileBroken, arguments: [relative, "3"])),
             new("unseen", Phone: PortText.SaveFolderUnreadable + "\nSave", Actual: () => FileDialogWindow.UnseenFileText(home.Save) ?? "", Desktop: () =>
-                $"{PortMessage.Translate(PortText.SaveFolderUnreadable)}\n{RtlHost.Files.HostPath(DelphiPaths.ExtractFilePath(home.Save))}"),
-            new("dropped", Phone: PortText.DroppedObject + "\nUnit at root.Units[0]: lost at notes.txt", Actual: () => Listed(home.Save, lost, error: new InvalidDataException(lost)), Desktop: () => string.Join(separator: "\n", values:
+                $"{PortMessage.Translate(PortText.SaveFolderUnreadable)}\n{RtlHost.Files.HostPath(home.ParentOf(home.Save) + home.Separator)}"),
+            new("dropped", Phone: PortText.DroppedObjects.Singular + "\nUnit at root.Units[0]: lost at notes.txt", Actual: () => Listed(home.Save, lost, error: new InvalidDataException(lost)), Desktop: () => string.Join(separator: "\n", values:
             [
-                PortMessage.Translate(PortText.DroppedObject),
-                PortMessage.Format(PortText.DroppedObjectLine, arguments: ["Unit", "root.Units[0]", lost]),
+                PortMessage.FormatPlural(PortText.DroppedObjects, count: 1, arguments: [1]),
+                DialogLine(PortMessage.Format(PortText.DroppedObjectLine, arguments: ["Unit", "root.Units[0]", lost])),
                 PortMessage.Translate(PortText.FullDroppedList),
             ])),
-            new("dropped by the system", Phone: PortText.DroppedObject + "\nUnit at root.Units[0]: The system does not let the game use the file.", Actual: () => Listed(home.Save, lost, error: new UnauthorizedAccessException(lost)), Desktop: () => string.Join(separator: "\n", values:
+            new("dropped by the system", Phone: PortText.DroppedObjects.Singular + "\nUnit at root.Units[0]: The system does not let the game use the file.", Actual: () => Listed(home.Save, lost, error: new UnauthorizedAccessException(lost)), Desktop: () => string.Join(separator: "\n", values:
             [
-                PortMessage.Translate(PortText.DroppedObject),
-                PortMessage.Format(PortText.DroppedObjectLine, arguments: ["Unit", "root.Units[0]", lost]),
+                PortMessage.FormatPlural(PortText.DroppedObjects, count: 1, arguments: [1]),
+                DialogLine(PortMessage.Format(PortText.DroppedObjectLine, arguments: ["Unit", "root.Units[0]", lost])),
                 PortMessage.Translate(PortText.FullDroppedList),
             ])),
             new("dropped preview", Phone: "The system does not let the game use the file.", Actual: () => FileErrorText.Reason(Dropped(lost, error: new UnauthorizedAccessException(lost))), Desktop: () => lost),
@@ -250,8 +353,8 @@ public sealed class PlayerPathMessageTests
                 PortMessage.Format(PortText.AttachmentFolder, arguments: [home.Player])),
             new("attachment label", Phone: PortText.AttachmentDirectoryClosed, Actual: () => Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: home.Player), Desktop: () =>
                 AbilityRules.Format("Attachment directory: %s", arguments: [home.Player])),
-            new("attachment child", Phone: "Attachment directory: Attachments", Actual: () => Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: Path.Combine(home.Player, "Attachments")), Desktop: () =>
-                AbilityRules.Format("Attachment directory: %s", arguments: [Path.Combine(home.Player, "Attachments")])),
+            new("attachment child", Phone: "Attachment directory: Attachments", Actual: () => Pop3Dialog.AttachmentDirectoryLabelText("Attachment directory: %s", attachmentDirectory: home.Append(home.Player, "Attachments")), Desktop: () =>
+                AbilityRules.Format("Attachment directory: %s", arguments: [home.Append(home.Player, "Attachments")])),
             new("staged", Phone: PortMessage.FormatEnglish(PortText.StagedCopyExists, arguments: ["EmailIn/turn.asg", "EmailIn/turn.asg.openaow-incoming"]), Actual: () => PlayerFiles.Sentence(PortText.StagedCopyExists, closed: PortText.StagedCopyClosed, paths: [turn, staged]), Desktop: () =>
                 PortMessage.Format(PortText.StagedCopyExists, arguments: [turn, staged])),
             new("kept", Phone: PortMessage.FormatEnglish(PortText.KeptTurnFile, arguments: ["EmailIn/turn.asg"]), Actual: () => PlayerFiles.Sentence(PortText.KeptTurnFile, closed: PortText.KeptTurnClosed, paths: [turn]), Desktop: () =>
@@ -350,29 +453,45 @@ public sealed class PlayerPathMessageTests
     {
         private readonly IFileSystem _files = RtlHost.Files;
 
-        public Home()
+        public Home(string? root = null)
         {
-            Root = Path.Combine(Path.GetTempPath(), "openaow-g809");
-            Player = Path.Combine(Root, FolderName);
+            Root = (root ?? Path.Combine(Path.GetTempPath(), "openaow-g809")).TrimEnd('\\', '/');
             RtlHost.Files = new HomeFiles(Player);
             GameReadFailures.Clear();
         }
 
         public string Root { get; }
 
-        public string Player { get; }
+        public char Separator => Root.Contains('\\') ? '\\' : '/';
 
-        public string FolderName => "PlayerHome";
+        public string Player => Append(Root, "PlayerHome");
 
-        public string Game => Path.Combine(Root, "GameData");
+        public string Game => Append(Root, "GameData");
 
-        public string Settings => Path.Combine(Root, "Application Support", "OpenAoW", "settings.json");
+        public string Settings => Append(Root, "Application Support", "OpenAoW", "settings.json");
 
-        public string Save => Path.Combine(Player, "Save", "north.oasg");
+        public string Save => Append(Player, "Save", "north.oasg");
 
-        public string Email => Path.Combine(Player, "EmailIn", "egames.pfs");
+        public string Email => Append(Player, "EmailIn", "egames.pfs");
 
-        public string Log => Path.Combine(Root, "Application Support", "OpenAoW", "openaow.log");
+        public string Log => Append(Root, "Application Support", "OpenAoW", "openaow.log");
+
+        public string Append(string directory, params string[] parts)
+        {
+            string path = directory;
+            foreach (string part in parts)
+            {
+                path = path.Length > 0 && path[^1] != Separator ? string.Concat(path, Separator, part) : path + part;
+            }
+
+            return path;
+        }
+
+        public string ParentOf(string path)
+        {
+            int slash = path.LastIndexOfAny(['\\', '/']);
+            return slash < 0 ? "" : path[..slash];
+        }
 
         public void Dispose()
         {
@@ -407,6 +526,10 @@ public sealed class PlayerPathMessageTests
 
         public IEnumerable<RtlFileEntry> Enumerate(string directory) => [];
 
-        public string HostPath(string path) => Path.IsPathRooted(path) ? path : Path.Combine(home, path);
+        public string HostPath(string path) => IsAbsolute(path) ? path : Path.Combine(home, path);
+
+        // A drive path stays a host path on a system that does not use that separator.
+        private static bool IsAbsolute(string path)
+            => Path.IsPathRooted(path) || (path.Length > 0 && path[0] == '\\') || (path.Length >= 3 && path[1] == ':' && path[2] is '\\' or '/');
     }
 }

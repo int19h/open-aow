@@ -149,11 +149,12 @@ public sealed class LanguageFolderTests
     {
         using Folders folders = new();
         Dictionary<string, string> texts = TextCatalogTests.PortConstants();
-        folders.Write("user/Text/zz/port.po", entries: [.. texts.Select(text => Entry(text.Value, translation: $"[{text.Value}]", place: text.Key))]);
+        folders.Write("user/Text/zz/port.po", entries: [.. texts.Concat(TextCatalogTests.PortPlurals().SelectMany(static text => new[] { text.Value.Singular, text.Value.Plural }, resultSelector: static (text, form) => new KeyValuePair<string, string>(text.Key, value: form)))
+            .Select(text => Entry(text.Value, translation: $"[{text.Value}]", place: text.Key))]);
         folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: TestTag);
 
         Assert.All(texts.Values, text => Assert.Equal($"[{text}]", PortMessage.Translate(text)));
-        Assert.Equal("[The game loaded with 10 objects that could not be read:]", PortMessage.Format(PortText.DroppedObjects, arguments: [10]));
+        Assert.Equal("[The game loaded with 10 objects that could not be read:]", PortMessage.FormatPlural(PortText.DroppedObjects, count: 10, arguments: [10]));
         using (new EmulatedOriginalBugs(isOn: false))
         {
             Assert.Equal($"[{PortText.NoPlaceToWarp}]", AbilityRules.TranslatePortText(PortText.NoPlaceToWarp));
@@ -161,7 +162,7 @@ public sealed class LanguageFolderTests
 
         DroppedObjectReport report = new("one.oasg");
         report.Dropped.Add(new("Unit", Path: "root.Units[1]", Message: "lost", Error: new KeyNotFoundException()));
-        Assert.Equal([$"[{PortText.DroppedObject}]", "[Unit at root.Units[1]: lost]", $"[{PortText.FullDroppedList}]"], actual: [.. report.Lines()]);
+        Assert.Equal([$"[{PortText.DroppedObjects.Singular}]", "[Unit at root.Units[1]: lost]", $"[{PortText.FullDroppedList}]"], actual: [.. report.Lines()]);
     }
 
     [Theory]

@@ -3,6 +3,7 @@ msgid ""
 msgstr ""
 "Language: es\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. not checked by a native speaker
 #: AoW/TPopupWindows/EndMenu
@@ -80,14 +81,11 @@ msgid "The game hit an error while drawing and left that part out."
 msgstr "Se ha producido un error al dibujar. Falta esa parte de la imagen."
 
 #. not checked by a native speaker
-#: OpenAoW/PortText.DroppedObject
-msgid "The game loaded with 1 object that could not be read:"
-msgstr "La partida se ha cargado. No se ha podido leer 1 objeto:"
-
-#. not checked by a native speaker
 #: OpenAoW/PortText.DroppedObjects
-msgid "The game loaded with %0:d objects that could not be read:"
-msgstr "La partida se ha cargado. No se han podido leer %0:d objetos:"
+msgid "The game loaded with 1 object that could not be read:"
+msgid_plural "The game loaded with %0:d objects that could not be read:"
+msgstr[0] "La partida se ha cargado. No se ha podido leer %0:d objeto:"
+msgstr[1] "La partida se ha cargado. No se han podido leer %0:d objetos:"
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.DroppedObjectLine
@@ -676,18 +674,18 @@ msgstr "No se puede escribir la lista de tus partidas por correo electrónico. E
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.AttachmentFolderClosed
-msgid "Check E-mail reads turn files only from a folder inside the folder of the game in the Files app. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
-msgstr "Los archivos de turno sólo se leen de una carpeta dentro de la carpeta del juego en la app Archivos. En la configuración del correo-e, elige como directorio para archivos adjuntos una carpeta que esté allí, por ejemplo Attachments, y haz que tu programa de correo-e guarde en ella los archivos adjuntos de los turnos."
+msgid "Check E-mail reads turn files only from a folder inside the folder of the game. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder."
+msgstr "Los archivos de turno sólo se leen de una carpeta dentro de la carpeta del juego. En la configuración del correo-e, elige como directorio para archivos adjuntos una carpeta que esté allí, por ejemplo Attachments, y haz que tu programa de correo-e guarde en ella los archivos adjuntos de los turnos."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.AttachmentDirectoryClosed
-msgid "Attachment directory: a folder inside the folder of the game in the Files app."
-msgstr "Directorio para archivos adjuntos: una carpeta dentro de la carpeta del juego en la app Archivos."
+msgid "Attachment directory: a folder inside the folder of the game."
+msgstr "Directorio para archivos adjuntos: una carpeta dentro de la carpeta del juego."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.KeptTurnClosed
-msgid "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game in the Files app."
-msgstr "El archivo de turno no se ha terminado de mover. La copia sigue en la carpeta del juego en la app Archivos."
+msgid "Check E-mail did not finish moving the turn file. The copy is still in the folder of the game."
+msgstr "El archivo de turno no se ha terminado de mover. La copia sigue en la carpeta del juego."
 
 #. not checked by a native speaker
 #: OpenAoW/PortText.PicturesNotLoaded
@@ -728,3 +726,158 @@ msgstr "El archivo no existe."
 #: OpenAoW/PlayerFilesText.NotReadOrWritten
 msgid "A file cannot be read or written."
 msgstr "No se puede leer o escribir un archivo."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceBeginsRound
+msgid "%0:s begin their round."
+msgstr "Los %0:s inician su turno."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceFinishedTurn
+msgid "%0:s finished their turn"
+msgstr "Los %0:s han acabado su turno"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.FireDamage
+msgid "Fire Damage"
+msgstr "Daños por fuego"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ColdDamage
+msgid "Cold Damage"
+msgstr "Daños por frío"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LightningDamage
+msgid "Lightning Damage"
+msgstr "Daños por rayo"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.MagicDamage
+msgid "Magic Damage"
+msgstr "Daños mágicos"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.PoisonDamage
+msgid "Poison Damage"
+msgstr "Daños por veneno"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.DeathDamage
+msgid "Death Damage"
+msgstr "Daños por muerte"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.HolyDamage
+msgid "Holy Damage"
+msgstr "Daños sagrados"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.PhysicalDamage
+msgid "Physical Damage"
+msgstr "Daños físicos"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.WallDamage
+msgid "Wall Damage"
+msgstr "Daños a murallas"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndCreature
+msgid "%0:s Creature"
+msgstr "Criatura (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndMachine
+msgid "%0:s Machine"
+msgstr "Máquina (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndUnit
+msgid "%0:s Unit"
+msgstr "Unidad (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndLeader
+msgid "%0:s Leader"
+msgstr "Líder (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.RaceAndHero
+msgid "%0:s Hero"
+msgstr "Héroe (%0:s)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CityEnchantment
+msgid "%0:s Enchantment"
+msgstr "Encantamiento: %0:s"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.UnitsJoinedForces
+msgid "A unit joined the forces of %1:s"
+msgid_plural "%0:d units joined the forces of %1:s"
+msgstr[0] "%0:d unidad se ha unido a las fuerzas de %1:s"
+msgstr[1] "%0:d unidades se han unido a las fuerzas de %1:s"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.LiberatedUnitsJoinedForces
+msgid "After liberation 1 unit joined the forces of %1:s"
+msgid_plural "After liberation %0:d units joined the forces of %1:s"
+msgstr[0] "Tras ser liberada, %0:d unidad se ha unido a las fuerzas de %1:s"
+msgstr[1] "Tras ser liberadas, %0:d unidades se han unido a las fuerzas de %1:s"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s spell(s) dispelled"
+msgid_plural "%s spell(s) dispelled"
+msgstr[0] "%s conjuro deshecho"
+msgstr[1] "%s conjuros deshechos"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s in %d day(s)"
+msgid_plural "%s in %d day(s)"
+msgstr[0] "%s en %d día"
+msgstr[1] "%s en %d días"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "(%s/%s days)"
+msgid_plural "(%s/%s days)"
+msgstr[0] "(%s/%s día)"
+msgstr[1] "(%s/%s días)"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "(%s/%s turns)"
+msgid_plural "(%s/%s turns)"
+msgstr[0] "(%s/%s turno)"
+msgstr[1] "(%s/%s turnos)"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "Transport (%s units)"
+msgid_plural "Transport (%s units)"
+msgstr[0] "Carguero (%s unidad)"
+msgstr[1] "Carguero (%s unidades)"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s Crop Fields"
+msgid_plural "%s Crop Fields"
+msgstr[0] "%s campo sembrado"
+msgstr[1] "%s campos sembrados"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s minutes"
+msgid_plural "%s minutes"
+msgstr[0] "%s minuto"
+msgstr[1] "%s minutos"
+
+#. not checked by a native speaker
+#: ResStr
+msgid "%s turn left"
+msgid_plural "%s turns left"
+msgstr[0] "Queda %s turno"
+msgstr[1] "Quedan %s turnos"

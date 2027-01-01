@@ -21,7 +21,20 @@ public sealed class PortMessageTests
         {
             foreach (TextEntry entry in EmbeddedTexts.Read(tag).Entries)
             {
-                Assert.Equal(Values(entry.Text), Values(entry.Translation));
+                if (entry.References is ["ResStr"])
+                {
+                    // The values of a text of the original have no numbers.
+                    Assert.All(entry.Plural is null ? [entry.Translation] : entry.PluralTranslations, translation => Assert.True(ModTool.Texts.TextValues.AreSame(entry.Plural ?? entry.Text, translation)));
+                }
+                else if (entry.Plural is null)
+                {
+                    Assert.Equal(Values(entry.Text), Values(entry.Translation));
+                }
+                else
+                {
+                    // Each of the four languages writes the number in both forms. French uses the first one for 0 too.
+                    Assert.All(entry.PluralTranslations, translation => Assert.Equal(Values(entry.Plural), Values(translation)));
+                }
             }
         }
 

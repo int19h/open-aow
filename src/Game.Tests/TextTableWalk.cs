@@ -117,7 +117,7 @@ public sealed partial class TextTableTests
     private static TextPlan Plan(Type type, bool asMember)
     {
         type = UnwrapNullable(type);
-        return asMember && type == typeof(string) ? s_noText : PlanWithin(type, walk: new PlanWalk());
+        return asMember && (type == typeof(string) || type == typeof(Rtl.Localize.PluralText)) ? s_noText : PlanWithin(type, walk: new PlanWalk());
     }
 
     private static TextPlan PlanWithin(Type type, PlanWalk walk)

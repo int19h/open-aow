@@ -47,6 +47,7 @@ internal sealed partial class LanguageCheck
         OtherLanguage,
         TwoTranslations,
         CodeAsTranslation,
+        PluralForms,
         Values,
         ShortcutLetter,
         Characters,
@@ -57,13 +58,14 @@ internal sealed partial class LanguageCheck
         MissingGlyph,
         LineBreaks,
 
-        // A good translation can have these two.
+        // A good translation can have these three.
+        NumberInForm,
         FewerValues,
         ParagraphBreaks,
     }
 
     /// <summary>Whether a kind is a mistake. The others are lines for a person to look at.</summary>
-    private static bool IsMistake(Mistake kind) => kind is not (Mistake.FewerValues or Mistake.ParagraphBreaks);
+    private static bool IsMistake(Mistake kind) => kind is not (Mistake.NumberInForm or Mistake.FewerValues or Mistake.ParagraphBreaks);
 
     public bool HasMistakes => _mistakes.Keys.Any(IsMistake);
 
@@ -118,7 +120,11 @@ internal sealed partial class LanguageCheck
             _ = texts.TryAdd(code, value: entry.Text.Text);
             if (entry.Text.Plural is { } plural)
             {
-                _ = texts.TryAdd(PublicForm.Code(plural), value: plural);
+                // Two entries without forms serve such a text too.
+                string pluralCode = PublicForm.Code(plural);
+                _ = texts.TryAdd(pluralCode, value: plural);
+                places.UnionWith(entry.Text.References.Select(reference => (pluralCode, reference)));
+                domains.UnionWith(entry.Text.References.Select(reference => (pluralCode, Domain(reference))));
             }
 
             places.UnionWith(entry.Text.References.Select(reference => (code, reference)));
@@ -154,7 +160,7 @@ internal sealed partial class LanguageCheck
         {
             // The game asks for the domain of a text of the code, and the export has its name beside it.
             string[] open = [.. entry.Text.References.Select(reference => IsHint(reference) ? Domain(reference) : reference).Distinct()
-                .Where(reference => !catalog.Answers(entry.Text.Text, reference))];
+                .Where(reference => !catalog.Answers(entry.Text.Text, reference, plural: entry.Text.Plural))];
             if (open.Length != 0)
             {
                 missing.Add($"{string.Join(separator: ' ', values: open)}: {OneLine(entry.Text.Text)}");
@@ -226,6 +232,8 @@ internal sealed partial class LanguageCheck
         Mistake.OtherLanguage => "Files with another language in the header",
         Mistake.TwoTranslations => "Two translations of one text for one place. The later one counts",
         Mistake.Values => "Values such as %s that are not the ones of the English text",
+        Mistake.PluralForms => "The forms of texts with a number. The line Plural-Forms of the header says how many the language has and which number takes which form",
+        Mistake.NumberInForm => "Look at this. The form also serves other numbers than 1, and it does not have the number",
         Mistake.CodeAsTranslation => "Translations that are a code. A translation program copied the English side of a file for passing on",
         Mistake.ShortcutLetter => "Shortcut letters. The English text has one &, and the translation needs one too",
         Mistake.Characters => "Characters that the game shows as a question mark",
@@ -266,6 +274,7 @@ internal sealed partial class LanguageCheck
             Add(Mistake.TwoTranslations, line: $"{file.Name}, line {entry.Line} and line {winner.Line}: {place}");
         }
 
+        CheckPluralForms(file);
         foreach (PoEntry entry in document.Entries)
         {
             if (!isPublic && TextCode.IsCode(entry.Text.Text) && !entry.IsOld)
@@ -291,16 +300,46 @@ internal sealed partial class LanguageCheck
         }
     }
 
+    private static PluralRule RuleOf(LanguageFile file)
+        => PluralRule.Read(LanguageHeader.Field(file.Document, name: LanguageHeader.PluralForms)) ?? PluralRule.Of(TagOf(file)) ?? PluralRule.OneAndMany;
+
+    private static string TagOf(LanguageFile file) => LanguageHeader.Field(file.Document, name: LanguageHeader.Language) ?? "";
+
+    private void CheckPluralForms(LanguageFile file)
+    {
+        PoEntry[] entries = [.. file.Document.Entries.Where(entry => entry.Text.Plural is not null && IsFinished(entry))];
+        if (LanguageFiles.PluralRuleFault(LanguageHeader.Field(file.Document, name: LanguageHeader.PluralForms), hasForms: entries.Length != 0, tag: TagOf(file)) is { } fault)
+        {
+            Add(Mistake.PluralForms, line: $"{file.Name}: {fault}");
+        }
+
+        int formsCount = RuleOf(file).FormsCount;
+        foreach (PoEntry entry in entries)
+        {
+            if (entry.Translations.Length != formsCount)
+            {
+                Add(Mistake.PluralForms, line: $"{Line(file, entry)}: the entry has {entry.Translations.Length} forms, and the language has {formsCount}.");
+            }
+            else if (entry.Translations.Any(string.IsNullOrWhiteSpace))
+            {
+                Add(Mistake.PluralForms, line: $"{Line(file, entry)}: a form is empty.");
+            }
+        }
+    }
+
     /// <summary>Whether an entry has the form that is passed on, with no text of the original.</summary>
     internal static bool IsPublished(PoEntry entry)
         => new[] { entry.Text.Text, entry.Text.Plural, entry.PreviousText, entry.PreviousPlural }.All(text => text is null || TextCode.IsCode(text)) && entry.TextNotes.IsEmpty;
 
-    // The game does not read the forms for several numbers yet, and they get the same check as every translation.
     private static bool IsFinished(PoEntry entry)
         => !entry.IsOld && !entry.IsFuzzy && entry.Translations.Any(translation => !string.IsNullOrWhiteSpace(translation));
 
     private void CheckTexts(LanguageFile file, Func<string, string?> english)
     {
+        // The forms that a number other than 1 takes. Each number below this one is looked at.
+        const int numbersCount = 200;
+        PluralRule rule = RuleOf(file);
+        HashSet<int> sharedForms = [.. Enumerable.Range(0, count: numbersCount).Where(number => number != 1).Select(number => rule.FormOf(number))];
         foreach (PoEntry entry in file.Document.Entries.Where(IsFinished))
         {
             string[] texts = [.. new[] { entry.Text.Text, entry.Text.Plural }.OfType<string>().Select(english).OfType<string>()];
@@ -311,7 +350,7 @@ internal sealed partial class LanguageCheck
 
             // A text of a form stands at its control, and it is one line of it. Elsewhere an ampersand is a sign of the text.
             bool isLineOfForm = entry.Text.References.Any(reference => reference.StartsWith($"{GameTexts.Screens}/", comparisonType: StringComparison.Ordinal) && reference.Count(character => character == '/') > 1);
-            foreach (string translation in entry.Translations.Where(translation => !string.IsNullOrWhiteSpace(translation)))
+            foreach ((int form, string translation) in entry.Translations.Index().Where(translation => !string.IsNullOrWhiteSpace(translation.Item)))
             {
                 // The form for one thing often has no number, so each form is right when it is like one of the two texts.
                 string line = $"{Line(file, entry)}: {OneLine(texts[0])} -> {OneLine(translation)}";
@@ -319,6 +358,10 @@ internal sealed partial class LanguageCheck
                 if (sameValues.Length == 0)
                 {
                     Add(Mistake.Values, line);
+                }
+                else if (entry.Text.Plural is not null && sharedForms.Contains(form) && !TextValues.AreSame(texts[^1], translation))
+                {
+                    Add(Mistake.NumberInForm, line);
                 }
                 else if (sameValues.All(text => TextValues.HasFewer(text, translation)))
                 {

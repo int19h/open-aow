@@ -4,7 +4,7 @@ using Aow.Rtl.Localize;
 
 namespace Aow.Formats.Texts;
 
-/// <summary>A PO file in one of its two forms. Plural forms are kept as data until the game selects them.</summary>
+/// <summary>A PO file in one of its two forms. The game picks the form of a text with a number by <see cref="PluralRule"/>.</summary>
 public sealed class PoFile
 {
     /// <summary>The header line of a file that has codes in place of the English texts (<see cref="TextCode"/>).</summary>
@@ -22,6 +22,9 @@ public sealed class PoFile
     public string? Language { get; private set; }
     public string? ContentType { get; private set; }
     public string? PluralForms { get; private set; }
+
+    /// <summary>The rule in <see cref="PluralForms"/>, or null when the header has none or one with a mistake.</summary>
+    public PluralRule? PluralRule { get; private set; }
 
     /// <summary>Whether the file has codes in place of the English texts. An entry that a person adds to it with its text works too.</summary>
     public bool IsPublic { get; private set; }
@@ -173,12 +176,12 @@ public sealed class PoFile
                     }
                     while (_current?.StartsWith("msgstr[", comparisonType: StringComparison.Ordinal) == true);
                     entries.Add(new(text, Translation: "", References: [.. references], Flags: [.. flags], Label: label,
-                        Plural: plural, PluralTranslations: [.. translations], Line: start.Line, IsCode: result.IsPublic && TextCode.IsCode(text)));
+                        Plural: plural, PluralTranslations: [.. translations], Line: start.Line, IsCode: result.IsPublic && TextCode.IsCode(text), PluralRule: result.PluralRule));
                     document.Entries.Add(Complete(entries[^1], comments));
                 }
                 else
                 {
-                    entries.Add(new(text, Translation: Field("msgstr"), References: [.. references], Flags: [.. flags], Label: label, Line: start.Line, IsCode: result.IsPublic && TextCode.IsCode(text)));
+                    entries.Add(new(text, Translation: Field("msgstr"), References: [.. references], Flags: [.. flags], Label: label, Line: start.Line, IsCode: result.IsPublic && TextCode.IsCode(text), PluralRule: result.PluralRule));
                     document.Entries.Add(Complete(entries[^1], comments));
                 }
 
@@ -321,6 +324,7 @@ public sealed class PoFile
                     break;
                 case "plural-forms":
                     result.PluralForms = value;
+                    result.PluralRule = PluralRule.Read(value);
                     break;
                 default:
                     // Editors also write metadata such as the translator's name.

@@ -29,11 +29,17 @@ internal sealed partial class LanguageMerge
     private readonly Dictionary<string, string> _textsByCode = [];
     private readonly LanguageFolder _old;
     private readonly LanguageFolder _export;
+    private readonly PluralRule _pluralRule;
+    private readonly bool _hasKnownRule;
 
     private LanguageMerge(LanguageFolder old, LanguageFolder export)
     {
         _old = old;
         _export = export;
+        PluralRule? rule = Fields(LanguageHeader.PluralForms).Select(PluralRule.Read).FirstOrDefault(rule => rule is not null)
+            ?? Fields(LanguageHeader.Language).Select(PluralRule.Of).FirstOrDefault(rule => rule is not null);
+        _hasKnownRule = rule is not null;
+        _pluralRule = rule ?? PluralRule.OneAndMany;
         foreach (LanguageFile file in old.Files)
         {
             foreach (PoEntry entry in file.Document.Entries)
@@ -52,6 +58,10 @@ internal sealed partial class LanguageMerge
         foreach (PoEntry entry in export.Files.SelectMany(file => file.Document.Entries))
         {
             _ = _textsByCode.TryAdd(PublicForm.Code(entry.Text.Text), value: entry.Text.Text);
+            if (entry.Text.Plural is { } plural)
+            {
+                _ = _textsByCode.TryAdd(PublicForm.Code(plural), value: plural);
+            }
         }
     }
 
@@ -93,6 +103,55 @@ internal sealed partial class LanguageMerge
         return (new(results), counts);
     }
 
+    private IEnumerable<string> Fields(string name) => _old.Files.Concat(_export.Files).Select(file => LanguageHeader.Field(file.Document, name)).OfType<string>().Where(value => value.Length != 0);
+
+    // The translations that an earlier folder has for the two texts as single entries. They are the form for 1 and the
+    // others. A language with more than two forms needs a look at them, except when one text served every number.
+    private PoEntry? FormsOfSingleEntries(PoEntry entry, int fileIndex)
+    {
+        OldEntry? one = Single(entry.Text.Text);
+        OldEntry? many = Single(entry.Text.Plural!);
+        if ((one ?? many) is not { } any)
+        {
+            return null;
+        }
+
+        string first = (one ?? any).Entry.Text.Translation;
+        string rest = (many ?? any).Entry.Text.Translation;
+        OldEntry[] olds = one is null || many is null || one == many ? [any] : [one, many];
+        foreach (OldEntry old in olds)
+        {
+            old.FileIndex = fileIndex;
+        }
+
+        bool isToCheck = first != rest && _pluralRule.FormsCount > 2;
+        bool isFuzzy = isToCheck || one is null || many is null || olds.Any(old => old.Entry.IsFuzzy);
+
+        // An entry that is not finished keeps the English text that it was written for, as in Carry.
+        (string? previousText, string? previousPlural) = (EarlierText(one), EarlierText(many));
+        bool hasPrevious = (previousText ?? previousPlural) is not null;
+        int singularForm = _pluralRule.FormOf(1);
+        return entry with
+        {
+            Text = entry.Text with
+            {
+                PluralTranslations = [.. Enumerable.Range(0, count: _pluralRule.FormsCount).Select(form => form == singularForm && _pluralRule.FormsCount != 1 ? first : rest)],
+                Label = olds.Select(old => old.Entry).Where(HasOwnLabel).Select(old => old.Text.Label).FirstOrDefault() ?? entry.Text.Label,
+                Flags = [.. isFuzzy ? [Fuzzy] : Array.Empty<string>(), .. entry.Text.Flags.Union(olds.SelectMany(old => OwnFlags(old.Entry)))],
+            },
+            Notes = [.. olds.SelectMany(old => old.Entry.Notes).Distinct()],
+            PreviousText = hasPrevious ? previousText ?? entry.Text.Text : null,
+            PreviousLabel = olds.Where(old => EarlierText(old) is not null).Select(old => old.Entry.PreviousLabel).FirstOrDefault(label => label is not null),
+            PreviousPlural = hasPrevious ? previousPlural ?? entry.Text.Plural : null,
+        };
+
+        string? EarlierText(OldEntry? old) => old is { Entry: { IsFuzzy: true, PreviousText: { } text } } ? WithText(text) : null;
+
+        OldEntry? Single(string text)
+            => _oldByCode.GetValueOrDefault(PublicForm.Code(text), defaultValue: []).Where(old => old.Entry.Text.Plural is null && old.Entry.HasTranslation && ShareDomain(old.Entry, entry))
+                .OrderBy(old => !old.Entry.IsOld).ThenBy(old => old.Entry.Text.IsUsed).ThenBy(old => old.Index).LastOrDefault();
+    }
+
     // The entries for one text of the export. It becomes several when the translator has different entries for its places.
     private IEnumerable<NewEntry> SameText(PoEntry entry, int fileIndex)
     {
@@ -119,6 +178,15 @@ internal sealed partial class LanguageMerge
         if (entry.Text.References.IsEmpty && Best(sameText, reference: null) is { } any)
         {
             groups.Add((any, []));
+        }
+
+        if (entry.Text.Plural is not null)
+        {
+            entry = LanguageExport.WithEmptyForms(entry, formsCount: _pluralRule.FormsCount);
+            if (!groups.Any(group => group.Old.Entry.HasTranslation) && FormsOfSingleEntries(entry, fileIndex) is { } joined)
+            {
+                return [new(joined, fileIndex, isFilled: true)];
+            }
         }
 
         if (groups.Count != 0)
@@ -271,7 +339,7 @@ internal sealed partial class LanguageMerge
             Text = entry.Text with
             {
                 Translation = old.Text.Translation,
-                PluralTranslations = old.Text.PluralTranslations,
+                PluralTranslations = old.HasTranslation ? old.Text.PluralTranslations : entry.Text.PluralTranslations,
                 Label = old.Text.Label ?? entry.Text.Label,
                 Flags = [.. isFuzzy ? [Fuzzy] : Array.Empty<string>(), .. entry.Text.Flags.Union(OwnFlags(old))],
             },
@@ -297,7 +365,7 @@ internal sealed partial class LanguageMerge
             });
 
     private static bool IsSameWork(PoEntry taken, PoEntry old)
-        => taken.Text.Translation == old.Text.Translation && taken.Text.Plural is null && old.Text.Plural is null
+        => taken.Text.Translation == old.Text.Translation && (taken.Text.Plural is null) == (old.Text.Plural is null) && taken.Translations.SequenceEqual(old.Translations)
             && (!HasOwnLabel(old) || taken.Text.Label == old.Text.Label) && !OwnFlags(old).Except(OwnFlags(taken)).Any()
             && (old.HasTranslation || (old.PreviousText ?? taken.PreviousText) == taken.PreviousText);
 
@@ -336,6 +404,11 @@ internal sealed partial class LanguageMerge
                     LanguageHeader.SetField(document, name: name, value: value);
                 }
             }
+        }
+
+        if (_hasKnownRule && exported.Entries.Any(entry => entry.Text.Plural is not null) && LanguageHeader.Field(document, name: LanguageHeader.PluralForms) is null or "")
+        {
+            LanguageHeader.SetField(document, name: LanguageHeader.PluralForms, value: _pluralRule.Text);
         }
 
         // The header of the translator replaces what the export wrote. What has no free line becomes a note.

@@ -280,11 +280,11 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     internal static string? UnseenFileText(string fileName)
     {
         IFileSystem files = RtlHost.Files;
-        string folder = ExtractFilePath(fileName);
+        string folder = DirectoryOf(fileName);
         return files.PresenceOf(folder) == NamePresence.Unreadable
             ? $"{PortMessage.Translate(PortText.SaveFolderUnreadable)}\n{PlayerFiles.HostName(folder)}"
             : files.PresenceOf(fileName) == NamePresence.Unreadable
-                ? $"{PortMessage.Translate(PortText.SaveNameUnreadable)}\n{ExtractFileName(fileName)}"
+                ? $"{PortMessage.Translate(PortText.SaveNameUnreadable)}\n{BareFileName(fileName)}"
                 : null;
     }
 
@@ -294,7 +294,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             : PlayerFileText(PortMessage.Translate(PortText.FileNotOpened), fileName: fileName);
 
     private static string DropNotice(string name, FileLogRecord failure)
-        => PortMessage.Translate(PortText.DroppedObject) + "\n" + ShownRecordText(name, record: failure);
+        => PortMessage.FormatPlural(PortText.DroppedObjects, count: 1, arguments: [1]) + "\n" + ShownRecordText(name, record: failure);
 
     // The player reads the sentence, then the save name. The log keeps the path and the code.
     private static string ShownRecordText(string fileName, FileLogRecord record)
@@ -319,6 +319,13 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     {
         string name = BareFileName(fileName);
         return name.Length == 0 ? sentence : sentence + "\n" + name;
+    }
+
+    // The folder keeps its separator. A host path uses \ or /, and the Delphi helpers keep the backslash of the original.
+    private static string DirectoryOf(string fileName)
+    {
+        int slash = fileName.LastIndexOfAny(['\\', '/']);
+        return slash < 0 ? "" : fileName[..(slash + 1)];
     }
 
     private static string BareFileName(string path)
@@ -351,7 +358,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         string message = Text.FileErrorText.Reason(dropped);
         if (message.Length == 0)
         {
-            message = PortMessage.Translate(PortText.DroppedObject);
+            message = PortMessage.FormatPlural(PortText.DroppedObjects, count: 1, arguments: [1]);
         }
 
         if (dropped.ClassName.Length > 0 && Pos(dropped.ClassName, haystack: message) == 0)

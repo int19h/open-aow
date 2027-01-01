@@ -10,6 +10,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiFormat;
 
 namespace Aow.Game.World.Terrain;
@@ -144,7 +145,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         LocationTextEventLog log = new(null, holder: CreationHolder());
         StrategicMap eventLogMap = Engine.StrategicMap;
         log.Player = PlayerId.FromOriginal((sbyte)(byte)PlayerIdExtensions.ToOriginal(armyHexSprite.Army.Player));
-        log.Text = Format(AbilityRules.TranslateResourceString(Engine, text: s_manaCrystalsFoundFormat), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
+        log.Text = Format(AbilityRules.TranslatePlural(Engine, text: s_manaCrystalsFoundFormat, count: _amount), args: [_amount.ToString(CultureInfo.InvariantCulture)]);
         log.SetLocation(level: HexLevel, y: HexY, x: HexX);
         // The log reads the day and player of its creator engine, so it lands on that engine's map too.
         EventLogbook logbook = eventLogMap.Players[armyHexSprite.Army.Player].EventLogbook;
@@ -152,7 +153,7 @@ public class ManaCrystals(CustomNode? owner) : ImageLibraryTerrainMapObject(owne
         Dispose();
     }
 
-    private static readonly string s_manaCrystalsFoundFormat = "%s mana crystals found";
+    private static readonly PluralText s_manaCrystalsFoundFormat = new("%s mana crystals found");
 
     // { ManaCrystals of AoWEPACK.dpl: recovered bodies and original instance layouts.
     //   Remaining inherited declaration constraints are documented at local ABI adapters. }
