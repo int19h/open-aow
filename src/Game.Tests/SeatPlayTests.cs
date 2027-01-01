@@ -577,7 +577,7 @@ public abstract partial class SeatPlayTestBase(ITestOutputHelper output)
         try
         {
             LayeredFileSystem files = new(InstalledSave.Root, userDirectory: user.FullName);
-            RtlHost.InstallHost(new EventWindowBattle670Tests.QuietHost(InstalledSave.Root, files));
+            RtlHost.InstallHost(new IsolatedGameTestBase.QuietHost(InstalledSave.Root, files));
             HeadlessDisplayHost display = new(user.FullName, width, height) { CaptureWhen = static () => false };
             using MainForm form = MainForm.Create(display, argument: InstalledSave.Stage(user.FullName), mute: true, audioOutput: false, engineCreated: static engine =>
             {

@@ -11,29 +11,15 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Platform;
+using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
 /// <summary>Issue 680: nothing that happens to an event window leaves the event queue locked.</summary>
-public sealed partial class EventWindowBattle670Tests
+public abstract class EventWindowLock680TestBase(ITestOutputHelper output) : EventWindowBattleTestBase(output)
 {
-    [InstalledCreateFact]
-    public Task ABattleThatEndsWithNobodySeatedKeepsTheTurnWindow() => RunAlone(PlayEmptySeat);
-
-    [InstalledCreateFact]
-    public Task AWindowThatFailsLetsTheQueueGoOn() => RunAlone(PlayFailures);
-
-    [InstalledCreateFact]
-    public Task APlayerWhoFallsSeesTheDefeatFirst() => RunAlone(PlayFall);
-
-    [InstalledCreateFact]
-    public Task ALogThatTakesAnOpenWindowReportsTheFirstOne() => RunAlone(PlaySecondLogs);
-
-    [InstalledCreateFact]
-    public Task TheEmulationKeepsTheLocksOfTheOriginal() => RunAlone(PlayLockEmulation);
-
     // Two battles in a row in hot seat and by e-mail. The second one ends before anyone sits down.
-    private static void PlayEmptySeat(MainForm form, StringBuilder report)
+    private protected static void PlayEmptySeat(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -102,7 +88,7 @@ public sealed partial class EventWindowBattle670Tests
         }
     }
 
-    private static void PlayFailures(MainForm form, StringBuilder report)
+    private protected static void PlayFailures(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -251,7 +237,7 @@ public sealed partial class EventWindowBattle670Tests
         }
     }
 
-    private static void PlayFall(MainForm form, StringBuilder report)
+    private protected static void PlayFall(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -297,7 +283,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // For each window: an entry of the queue is open, and an immediate log takes the window.
-    private static void PlaySecondLogs(MainForm form, StringBuilder report)
+    private protected static void PlaySecondLogs(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -439,7 +425,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // The emulation leaves the entry behind a failed window and behind a replaced one.
-    private static void PlayLockEmulation(MainForm form, StringBuilder report)
+    private protected static void PlayLockEmulation(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -466,7 +452,7 @@ public sealed partial class EventWindowBattle670Tests
         _ = report.AppendLine("the emulation keeps both locks");
     }
 
-    private static void CloseOpenWindows(UIContext ui)
+    private protected static void CloseOpenWindows(UIContext ui)
     {
         foreach (WindowControl window in ui.General.Manager.Children.OfType<WindowControl>().Where(static window => window.Visible && window.Modal).ToList())
         {
@@ -475,7 +461,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // Closes window after window as a player does.
-    private static void CloseAll(MainForm form)
+    private protected static void CloseAll(MainForm form)
     {
         for (int i = 0; i < 15 && OpenWindows(form.UI).Count != 0; i++)
         {
@@ -485,7 +471,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // Takes the queue out of a lock, so one case that fails does not hide the next one.
-    private static void Free(MainForm form, PlayerId human)
+    private protected static void Free(MainForm form, PlayerId human)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         CloseAll(form);
@@ -512,12 +498,12 @@ public sealed partial class EventWindowBattle670Tests
         }
     }
 
-    private sealed class FailingLog(StrategicMap map) : MessageEventLog(null, holder: map)
+    private protected sealed class FailingLog(StrategicMap map) : MessageEventLog(null, holder: map)
     {
         public override EventView View() => throw new InvalidOperationException("The window of this log does not open.");
     }
 
-    private sealed class WindowlessLog(StrategicMap map) : MessageEventLog(null, holder: map)
+    private protected sealed class WindowlessLog(StrategicMap map) : MessageEventLog(null, holder: map)
     {
         public override EventView View() => EventView.None;
     }

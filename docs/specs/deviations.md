@@ -1278,7 +1278,7 @@ Three more counts of the original are gone:
 
 | layer | handling |
 |---|---|
-| product tests | `CombatActionFactoryTests` covers the cast and the action that throws in its run. `NetworkTroopHoldTests.AValidatedUnitSpellHoldsItsTargetUntilItEnds` covers the hold of a spell event. `LocalPlayerInputTests` covers a caster and an activation that no window took. `StormFinish676Tests` covers the sound and the pictures of an event that ends early. `NamedImageLibraryTests` covers the first and the later readers of a library and a missing file. `HeldAudio623Tests` covers the shared sound data, and `MapNetSoundConstructionTests` the control of a map |
+| product tests | `CombatActionFactoryTests` covers the cast and the action that throws in its run. `NetworkTroopHoldTests.AValidatedUnitSpellHoldsItsTargetUntilItEnds` covers the hold of a spell event. `LocalPlayerInputTests` covers a caster and an activation that no window took. `StormResource676Tests` covers the sound and the pictures of an event that ends early. `NamedImageLibraryTests` covers the first and the later readers of a library and a missing file. `HeldAudio623Tests` covers the shared sound data, and `MapNetSoundConstructionTests` the control of a map |
 | oracle, scenarios, frames | unaffected. The moments that a compared run sees are the same |
 | persistence | unaffected. No count is stored |
 
@@ -2559,7 +2559,7 @@ With `GateSwitches.EmulateOriginalBugs` the dialog and the queue do as the origi
 
 | layer | handling |
 |---|---|
-| product tests | `EventWindowBattle670Tests.ABattleThatEndsWithNobodySeatedKeepsTheTurnWindow`, hot seat and e-mail, with and without waiting events, with battles that end before and after their first round |
+| product tests | `EventWindowLock680Tests.ABattleThatEndsWithNobodySeatedKeepsTheTurnWindow`, hot seat and e-mail, with and without waiting events, with battles that end before and after their first round |
 | oracle, scenarios, frames | emulated. No recorded game has a battle with an empty seat |
 | persistence | unaffected |
 
@@ -2579,7 +2579,7 @@ With `GateSwitches.EmulateOriginalBugs` a failed window reports nothing and each
 
 | layer | handling |
 |---|---|
-| product tests | `EventWindowBattle670Tests.AWindowThatFailsLetsTheQueueGoOn`: no window, no renderer, a window that is half open, a callback that fails, the same after a battle, three reports, a late report of an old window, an immediate log. `AFailingCallbackDoesNotHideTheFailureBeforeIt`: a window and a callback that fail together |
+| product tests | `EventWindowLock680Tests.AWindowThatFailsLetsTheQueueGoOn`: no window, no renderer, a window that is half open, a callback that fails, the same after a battle, three reports, a late report of an old window, an immediate log. `AFailingCallbackDoesNotHideTheFailureBeforeIt`: a window and a callback that fail together |
 | oracle, scenarios, frames | emulated. Without a failure the order and the lock count are the same with and without the emulation |
 | persistence | unaffected |
 
@@ -2591,7 +2591,7 @@ With `GateSwitches.EmulateOriginalBugs` a failed window reports nothing and each
 
 | layer | handling |
 |---|---|
-| product tests | `EventWindowBattle670Tests.APlayerWhoFallsSeesTheDefeatFirst`, with a player who watches |
+| product tests | `EventWindowDialog680Tests.APlayerWhoFallsSeesTheDefeatFirst`, with a player who watches |
 | oracle, scenarios, frames | emulated. The queue does not wait |
 | persistence | unaffected |
 
@@ -2614,7 +2614,7 @@ With `GateSwitches.EmulateOriginalBugs` the callback of the first log is lost.
 
 | layer | handling |
 |---|---|
-| product tests | `EventWindowBattle670Tests.ALogThatTakesAnOpenWindowReportsTheFirstOne` opens each kind of log twice and counts the reports, `TheEmulationKeepsTheLocksOfTheOriginal` |
+| product tests | `EventWindowDialog680Tests.ALogThatTakesAnOpenWindowReportsTheFirstOne` opens each kind of log twice and counts the reports, `TheEmulationKeepsTheLocksOfTheOriginal` |
 | oracle, scenarios, frames | emulated |
 | persistence | unaffected |
 
@@ -2770,7 +2770,7 @@ No save stores a storm, in the original and in the port. A save from a game with
 
 | layer | handling |
 |---|---|
-| product tests | `StormFinish676Tests` plays the whole game with a display that shows nothing. `AStormThatFailsGivesTheWindowsBack` and `AMapThatClosesInAStormGivesTheImagesBack` failed before the change. `AFireStormThatKillsItsCasterEnds`, `AStormThatKillsTheLeaderOfItsCasterEnds`, `ALeaderWhoDiesOfHisOwnStormEndsTheGame` and `ASaveWithAStormOnTheMapLoadsWithoutIt` passed before it too |
+| product tests | `StormLifecycle676Tests` plays the whole game with a display that shows nothing. `AStormThatFailsGivesTheWindowsBack` and `AMapThatClosesInAStormGivesTheImagesBack` failed before the change. `AFireStormThatKillsItsCasterEnds`, `AStormThatKillsTheLeaderOfItsCasterEnds`, `ALeaderWhoDiesOfHisOwnStormEndsTheGame` and `ASaveWithAStormOnTheMapLoadsWithoutIt` passed before it too |
 | oracle, scenarios, frames | unaffected. No compared run has a storm that fails or a map that closes in a storm, so there is no emulation |
 | persistence | unaffected. A storm is not stored |
 
@@ -2786,7 +2786,7 @@ The price of an altar falls with its charge, and a storm takes the charge. A cho
 
 | layer | handling |
 |---|---|
-| product tests | `StormFinish676Tests` has six tests in a simultaneous game, and each failed before the change: `ACancelledSecondTargetLeavesTheStormOfTheAltar`, `AFreeChoiceOfTheAltarClosesWhenItsStormStarts`, `ASecondTargetOfTheAltarLeavesTheStorm`, `AnAltarThatCannotPayLeavesItsNextTarget`, `ARefusedTargetOfTheAltarKeepsTheChoice` and `ARefusedTargetOfASpellKeepsTheChoice` |
+| product tests | `StormAltar676Tests` has six tests in a simultaneous game, and each failed before the change: `ACancelledSecondTargetLeavesTheStormOfTheAltar`, `AFreeChoiceOfTheAltarClosesWhenItsStormStarts`, `ASecondTargetOfTheAltarLeavesTheStorm`, `AnAltarThatCannotPayLeavesItsNextTarget`, `ARefusedTargetOfTheAltarKeepsTheChoice` and `ARefusedTargetOfASpellKeepsTheChoice` |
 | oracle, scenarios, frames | unaffected. No compared run opens a second choice, so there is no emulation |
 | persistence | unaffected. Neither storm is stored |
 
@@ -2802,7 +2802,7 @@ The price of an altar falls with its charge, and a storm takes the charge. A cho
 
 | layer | handling |
 |---|---|
-| product tests | `StormFinish676Tests.AMoveThatFailsFreesItsArmy`, `AMoveThatFailsJoinsItsSplitArmyAgain`, `AMoveThatFailsWithoutItsArmyKeepsItsError`, `ABattleSpellThatIsClosedStopsItsLoopedSound` and `ASpellThatIsDroppedTakesItsPicture` failed before the change |
+| product tests | `StormMoveFailure676Tests.AMoveThatFailsFreesItsArmy`, `AMoveThatFailsJoinsItsSplitArmyAgain`, `AMoveThatFailsWithoutItsArmyKeepsItsError`, and `StormResource676Tests.ABattleSpellThatIsClosedStopsItsLoopedSound` and `ASpellThatIsDroppedTakesItsPicture` failed before the change |
 | oracle, scenarios, frames | unaffected. No compared run has an event that fails, and none closes a battle in an effect |
 | persistence | unaffected. A load already clears the mark of a moving army |
 
@@ -2814,7 +2814,7 @@ The price of an altar falls with its charge, and a storm takes the charge. A cho
 
 | layer | handling |
 |---|---|
-| product tests | `StormFinish676Tests.ASaveInATownQuakeLoadsWithTheCityAtRest` saves and loads in the quake and loads a city that has the mode stored. It failed before the change |
+| product tests | `StormResource676Tests.ASaveInATownQuakeLoadsWithTheCityAtRest` saves and loads in the quake and loads a city that has the mode stored. It failed before the change |
 | oracle, scenarios, frames | unaffected. No compared save is made in a quake, so there is no emulation |
 | persistence | the mode is absent from every new save, in the own and in the original format |
 
@@ -2848,7 +2848,7 @@ The price of an altar falls with its charge, and a storm takes the charge. A cho
 
 | layer | handling |
 |---|---|
-| product tests | `OneArmyPerHex682Tests` fights quick and tactical battles with eight attackers and a taken defender, with a save and a load, with six attackers that fit, and with the taken unit of an ally. It opens a save with two armies on a hex in the port and under emulation, ends a move without room, shows the messages of damage of two armies on one hex, reads the warnings about refused units, and casts Town Gate with a part of an army. `StormFinish676Tests` leaves the game with a save in the middle of a move and loads it, and `ALoadedMoveLeavesTheRestingArmyOnTheHex` keeps the garrison on the town hex. `StormFinish676Tests` fails a move on the hex of an ally, of an enemy, of an independent army and of a full army, with fire on the way back, with fire on every hex of the way back and with no way back. It tests the guard with an army that the test puts in the way |
+| product tests | `OneArmyPerHex682Tests` fights quick and tactical battles with eight attackers and a taken defender, with a save and a load, with six attackers that fit, and with the taken unit of an ally. It opens a save with two armies on a hex in the port and under emulation, ends a move without room, shows the messages of damage of two armies on one hex, reads the warnings about refused units, and casts Town Gate with a part of an army. `StormMoveSave676Tests` leaves the game with a save in the middle of a move and loads it, and `ALoadedMoveLeavesTheRestingArmyOnTheHex` keeps the garrison on the town hex. `StormMoveFailure676Tests` fails a move on the hex of an ally, of an enemy, of an independent army and of a full army, with fire on the way back, with fire on every hex of the way back and with no way back. It tests the guard with an army that the test puts in the way |
 | oracle, scenarios, frames | emulated |
 | persistence | the format is unchanged. The load of a save with two armies on a hex differs as described |
 
@@ -2920,7 +2920,7 @@ These steps run for the battle on the map only. The window of a quick battle sho
 
 | layer | handling |
 |---|---|
-| product tests | `FailedBattleEnd685Tests` lets a unit fail at each question of a small quick battle, on both sides, once, at each repeat of the same question and at every later question, with and without a unit that is dead before the failure. On the installed map it does the same for the end of a quick and of a tactical battle with a living and a dead hero with items, a taken unit and a dead unit. It checks the armies, the items, the locks, the message and the invariants, and the small world runs a second battle. Its other tests let a unit of one battle and a leader that dies at the end fail, and have a leader with Decay in a quick and a tactical battle. `BattleWindowCopies685Tests` and `EventWindowBattle670Tests.TheWindowOfAQuickBattleShowsItAndCloses` replay a battle that ends well, jump in it and close it, with a dead unit, a dead hero with items and a dead leader, and compare the whole map. `UnitMove685Tests` lets a unit fail between two armies and gives the units of a split back. `DungeonItems673Tests.TheItemsOfADeadHeroLieOnTheHexOfTheDungeonAfterAWonBattle` has the items of a hero that dies in a dungeon |
+| product tests | `FailedBattleEnd685Tests` lets a unit fail at each question of a small quick battle, on both sides, once, at each repeat of the same question and at every later question, with and without a unit that is dead before the failure. On the installed map it does the same for the end of a quick and of a tactical battle with a living and a dead hero with items, a taken unit and a dead unit. It checks the armies, the items, the locks, the message and the invariants, and the small world runs a second battle. Its other tests let a unit of one battle and a leader that dies at the end fail, and have a leader with Decay in a quick and a tactical battle. `BattleWindowCopies685Tests` and `EventWindowCopies685Tests.TheWindowOfAQuickBattleShowsItAndCloses` replay a battle that ends well, jump in it and close it, with a dead unit, a dead hero with items and a dead leader, and compare the whole map. `UnitMove685Tests` lets a unit fail between two armies and gives the units of a split back. `DungeonItems673Tests.TheItemsOfADeadHeroLieOnTheHexOfTheDungeonAfterAWonBattle` has the items of a hero that dies in a dungeon |
 | oracle, scenarios, frames | unaffected. No compared run has a battle that fails, so the steps need no emulation. The end of a death that failed halfway, the return of a unit without a place, the end of the game after Decay and the army whose activation fails are off under emulation |
 | persistence | unaffected |
 
@@ -3270,7 +3270,7 @@ With `GateSwitches.EmulateOriginalBugs` each of these paths stays as the origina
 
 | layer | handling |
 |---|---|
-| product tests | `EventWindowBattle670Tests`: `AFailingScreenLeavesAsTheContinueButtonDoes` runs each kind of game of the first table with a first screen and with a results screen that fails, `AFailingScreenOfACampaignKeepsTheCampaignAndItsWins` the campaign, its start and its load, `AnEndThatFailsReturnsToTheTitle`, `ASecondReportOfTheDefeatDoesNothing`, `ATurnEndsWhenAWaitingCallbackFails`, `AFailingShowDropsTheOverlayOfTheWindowThatItClosed`, `AFailingDefeatScreenGivesTheScreenSizeBack`, and the clear, a second show and a fast battle. The defeat and the clear run with the switch on too. The network rows run without a second machine |
+| product tests | `EventWindowGameOverFlow689Tests` and `EventWindowGameOverQueue689Tests`: `AFailingScreenLeavesAsTheContinueButtonDoes` runs each kind of game of the first table with a first screen and with a results screen that fails, `AFailingScreenOfACampaignKeepsTheCampaignAndItsWins` the campaign, its start and its load, `AnEndThatFailsReturnsToTheTitle`, `ASecondReportOfTheDefeatDoesNothing`, `ATurnEndsWhenAWaitingCallbackFails`, `AFailingShowDropsTheOverlayOfTheWindowThatItClosed`, `AFailingDefeatScreenGivesTheScreenSizeBack`, and the clear, a second show and a fast battle. The defeat and the clear run with the switch on too. The network rows run without a second machine |
 | oracle, scenarios, frames | emulated. A compared run has no failing picture load and no callback that fails during a clear |
 | persistence | unaffected |
 
@@ -3308,7 +3308,7 @@ The bit is the stored signal. `InitializeMove` sets `Moving` for the whole move 
 
 | layer | handling |
 |---|---|
-| product tests | `StormFinish676Tests.ALoadedMoveLeavesTheRestingArmyOnTheHex` walks an army onto a town that already holds that player's garrison, saves at the exit and loads. The garrison unit stays on the town and the walker stands one hex away. `ALoadedHexWithTwoMovingArmiesKeepsTheOneThatRested` puts a second moving army on that hex before the save. The army that was not moving stays, and both movers stand off it. `TheSaveOfTheExitKeepsAnArmyOnTheHexOfAnotherOne` still keeps every unit and leaves no hex with two armies |
+| product tests | `StormMoveSave676Tests.ALoadedMoveLeavesTheRestingArmyOnTheHex` walks an army onto a town that already holds that player's garrison, saves at the exit and loads. The garrison unit stays on the town and the walker stands one hex away. `ALoadedHexWithTwoMovingArmiesKeepsTheOneThatRested` puts a second moving army on that hex before the save. The army that was not moving stays, and both movers stand off it. `TheSaveOfTheExitKeepsAnArmyOnTheHexOfAnotherOne` still keeps every unit and leaves no hex with two armies |
 | oracle, scenarios, frames | emulated. A compared run keeps the shown army |
 | persistence | the format is unchanged. The load reads the existing `Mode` bit and does not store a new field |
 
@@ -3462,7 +3462,7 @@ The search is for a step in a window that needs a living player and fails when t
 
 | layer | handling |
 |---|---|
-| product tests | `SuspendSettingsTests.TheWayToTheBackgroundWritesWhatDisposeWrites` reads the file after the event and again after `Dispose`, and the bytes are equal. `AnExceptionOnTheWayToTheBackgroundGoesToTheLog` and `OnlyTheBackgroundAndTheEndOnTheWindowThreadSave` check the watch. `EventWindowBattle670Tests.TheLayoutSavedDuringABattleKeepsThePlaceOfTheWorldMap`, `AMapWindowThatFillsItsSpaceIsSavedAsNoPlace`, `ABattlePlaceDoesNotBecomeThePlaceOfAWorldMapThatFillsItsSpace` and `TheLayoutSavedDuringABattleWithoutSoundsKeepsTheHeightOfTheChatWindow` save before, during and after a battle |
+| product tests | `SuspendSettingsTests.TheWayToTheBackgroundWritesWhatDisposeWrites` reads the file after the event and again after `Dispose`, and the bytes are equal. `AnExceptionOnTheWayToTheBackgroundGoesToTheLog` and `OnlyTheBackgroundAndTheEndOnTheWindowThreadSave` check the watch. `EventWindowLayout756Tests.TheLayoutSavedDuringABattleKeepsThePlaceOfTheWorldMap`, `AMapWindowThatFillsItsSpaceIsSavedAsNoPlace`, `ABattlePlaceDoesNotBecomeThePlaceOfAWorldMapThatFillsItsSpace` and `TheLayoutSavedDuringABattleWithoutSoundsKeepsTheHeightOfTheChatWindow` save before, during and after a battle |
 | oracle, scenarios, frames | unaffected. No compared run goes to the background |
 | persistence | saves are unaffected. `settings.json` keeps its form |
 

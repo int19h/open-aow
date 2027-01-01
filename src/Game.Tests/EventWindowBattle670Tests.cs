@@ -1,17 +1,11 @@
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using System.Text;
-using Aow.Game.Commands;
 using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
-using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
-using Aow.Game.World.Movement;
-using Aow.Game.World.Structures;
 using Aow.Platform;
 using Xunit.Abstractions;
 
@@ -22,10 +16,8 @@ namespace Aow.Game.Tests;
 /// are open, and a party deserts with the pop-up option on and off. Each test runs in its own process, so the
 /// engine stays off the shared fixture.
 /// </summary>
-public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
+public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output) : EventWindowBattleTestBase(output)
 {
-    private const string CaseVariable = "AOW_BATTLE670_CASE";
-
     [InstalledCreateFact]
     public Task TheEventQueueWaitsForEachBattleAndKeepsItsOrder() => RunAlone(PlayBattles);
 
@@ -49,63 +41,6 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
 
     [InstalledCreateFact]
     public Task TheRebellionOptionDecidesTheDesertionWindow() => RunAlone(PlayDesertion);
-
-    private async Task RunAlone(Action<MainForm, StringBuilder> play, [CallerMemberName] string name = "")
-    {
-        if (Environment.GetEnvironmentVariable(CaseVariable) == name)
-        {
-            Play(play);
-            return;
-        }
-
-        ProcessStartInfo start = new("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
-        start.ArgumentList.Add("vstest");
-        start.ArgumentList.Add(typeof(EventWindowBattle670Tests).Assembly.Location);
-        start.ArgumentList.Add($"/TestCaseFilter:FullyQualifiedName~{nameof(EventWindowBattle670Tests)}.{name}");
-        start.ArgumentList.Add("/logger:console;verbosity=detailed");
-        start.Environment[CaseVariable] = name;
-        using Process process = Process.Start(start)!;
-        Task<string> stdout = process.StandardOutput.ReadToEndAsync();
-        Task<string> stderr = process.StandardError.ReadToEndAsync();
-        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(240));
-        try
-        {
-            await process.WaitForExitAsync(timeout.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(entireProcessTree: true);
-            throw;
-        }
-
-        string log = await stdout + await stderr;
-        output.WriteLine(log);
-        Assert.True(process.ExitCode == 0, userMessage: log);
-    }
-
-    private static void Play(Action<MainForm, StringBuilder> play)
-    {
-        DirectoryInfo user = Directory.CreateTempSubdirectory("openaow-o670-");
-        StringBuilder report = new();
-        try
-        {
-            LayeredFileSystem files = new(InstalledSave.Root, userDirectory: user.FullName);
-            RtlHost.InstallHost(new QuietHost(InstalledSave.Root, files));
-            HeadlessDisplayHost display = new(user.FullName, width: 640, height: 480) { CaptureWhen = static () => false };
-            using MainForm form = MainForm.Create(display, argument: InstalledSave.Stage(user.FullName), mute: true, audioOutput: false);
-            LegacyApplication.MessageHandler = text => report.AppendLine($"message: {text}");
-            Run(form, count: 10);
-            form.UI.Engine.Hooks.SuppressAI = true;
-            form.UI.NewTurnDialog.Window.Visible = false;
-            Run(form, count: 5);
-            play(form, report);
-        }
-        finally
-        {
-            Console.WriteLine(report);
-            user.Delete(recursive: true);
-        }
-    }
 
     private static void PlayDesertion(MainForm form, StringBuilder report)
     {
@@ -575,220 +510,5 @@ public sealed partial class EventWindowBattle670Tests(ITestOutputHelper output)
         EndBattle(form, report: report);
         Assert.Equal(["First", "Second"], reported);
         AssertIdle(ui);
-    }
-
-    private const string ArmyWindow = nameof(ArmyEventDialog);
-    private const string HeroWindow = nameof(HeroJoinDialog);
-    private const string MessageWindow = nameof(MessageDialog);
-    private const string ReceivedWindow = nameof(MessageReceiveDialog);
-    private const string RelationsWindow = nameof(RelationWindow);
-    private const string TurnWindow = nameof(NewTurnDialog);
-    private const string UpgradeWindow = nameof(HeroUpgradeDialog);
-
-    private static List<string> OpenWindows(UIContext ui)
-        => [.. ui.General.Manager.Children.OfType<WindowControl>().Where(static window => window.Visible && window.Modal).Select(static window => window.Owner!.GetType().Name)];
-
-    private static void Note(UIContext ui, string label, StringBuilder report)
-    {
-        StrategicMap map = ui.Engine.StrategicMap;
-        _ = report.AppendLine($"{label}: battle={map.CombatMap is not null} locks={map.AILockCount} queued={map.HasPendingEventLogs} seated={map.SeatedPlayer} current={map.CurrentPlayer} open=[{string.Join(", ", values: OpenWindows(ui))}]");
-    }
-
-    private static void AssertIdle(UIContext ui)
-    {
-        Assert.Empty(OpenWindows(ui));
-        Assert.False(ui.Engine.StrategicMap.HasPendingEventLogs);
-        Assert.Equal(0, ui.Engine.StrategicMap.AILockCount);
-    }
-
-    private static void Queue(StrategicMap map, EventLog log, string text, List<string> reported)
-        => map.TriggerExecuteEventLog(log, isImmediate: false, done: _ => reported.Add(text));
-
-    private static void QueueMessage(StrategicMap map, string text, List<string> reported)
-    {
-        MessageEventLog log = new(null, holder: map);
-        _ = log.Message.Add(text);
-        Queue(map, log: log, text: text, reported: reported);
-    }
-
-    private static void QueueDamage(StrategicMap map, string text, List<string> reported)
-    {
-        Army army = map.Players[map.SeatedPlayer].Armies[0];
-        Queue(map, log: NewDamage(map, army: army, text: text), text: text, reported: reported);
-    }
-
-    private static GameOverEventLog NewDefeat(StrategicMap map, PlayerId player)
-    {
-        GameOverEventLog log = new(null, holder: map) { Player = player };
-        _ = log.Message.Add("defeat");
-        return log;
-    }
-
-    private static PlayerId Computer(StrategicMap map)
-        => Enumerable.Range(1, count: map.Players.Count - 1).Select(static index => PlayerId.FromInt32(index)).First(player => map.Players[player].PlayerType is not (PlayerType.Human or PlayerType.Independent or PlayerType.Free) && map.Players[player].Status == PlayerStatus.Playing);
-
-    private static (ArmyHexSprite Human, ArmyHexSprite Computer) PlaceEnemies(StrategicMap map, PlayerId? viewer = null)
-    {
-        PlayerId human = viewer ?? map.SeatedPlayer!.Value;
-        PlayerId computer = Computer(map);
-        map.Players.SetDiplomaticRelation(human, otherPlayer: computer, relation: DiplomaticRelation.War);
-        return PlaceArmies(map, human, computer);
-    }
-
-    private static void Attack(StrategicMap map, ArmyHexSprite attacker, ArmyHexSprite target, int selection = 1)
-    {
-        MovePath path = [];
-        _ = path.AddMapCoordinate(target.HexX, target.HexY, mapLevel: target.HexLevel);
-        _ = path.AddMapCoordinate(attacker.HexX, attacker.HexY, mapLevel: attacker.HexLevel);
-        ArmyCombatMoveTokenEvent move = ArmyHexSprite.CreateArmyCombatMoveTokenEvent(attacker, units: SelectionMasks.Read(attacker.Army.Units, selection), path, mode: ArmyMoveModes.None)!;
-        Assert.NotNull(move);
-        map.TokenManager.GetTokenControl(attacker.Army.Player).AddEvent(move);
-    }
-
-    // A computer player attacks a new army of the seated player.
-    internal static void StartBattle(MainForm form, StringBuilder report)
-    {
-        StrategicMap map = form.UI.Engine.StrategicMap;
-        form.UI.Engine.Registry.WriteCombatResolveMode(GameSettings.CombatResolveMode.AlwaysTacticalBattle);
-        for (int i = 0; i < 50 && map.CombatMap is not null; i++)
-        {
-            Run(form, count: 1);
-        }
-
-        (ArmyHexSprite defender, ArmyHexSprite attacker) = PlaceEnemies(map);
-        PlayerId computer = attacker.Army.Player!.Value;
-        map.CurrentPlayer = computer;
-        map.TokenManager.TokenExecutor.ActivateTokenControl(PlayerIdExtensions.ToOriginal(computer));
-        Attack(map, attacker: attacker, target: defender);
-        WaitForBattle(form, report: report);
-    }
-
-    private static void WaitForBattle(MainForm form, StringBuilder report)
-    {
-        StrategicMap map = form.UI.Engine.StrategicMap;
-        for (int i = 0; i < 200 && map.CombatMap is null; i++)
-        {
-            Run(form, count: 1);
-        }
-
-        Run(form, count: 3);
-        Note(form.UI, label: "battle started", report: report);
-        Assert.NotNull(map.CombatMap);
-    }
-
-    internal static void EndBattle(MainForm form, StringBuilder report)
-    {
-        StrategicMap map = form.UI.Engine.StrategicMap;
-        map.CombatMap!.EndCombat();
-        for (int i = 0; i < 50 && map.CombatMap is not null; i++)
-        {
-            Run(form, count: 1);
-        }
-
-        Run(form, count: 10);
-        Note(form.UI, label: "battle over", report: report);
-        Assert.Null(map.CombatMap);
-    }
-
-    private static void Run(MainForm form, int count)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            form.Run((int)form.Display.PresentedFrames + 1);
-        }
-    }
-
-    private static ArmyEventLog NewDamage(StrategicMap map, Army army, string text)
-    {
-        ArmyEventLog log = new(null, holder: map) { ArmyText = text, Player = army.Player, ArmyIcon = 2 };
-        log.ArmyView.Setup(army, units: TroopSelection.All(army));
-        for (int i = 0; i < army.Units.Count; i++)
-        {
-            log.DamageValues.Add(1);
-            log.DamageTypes.Add(7);
-        }
-
-        return log;
-    }
-
-    // Two new armies of walking units on free grass that the human sees, beside each other.
-    private static (ArmyHexSprite Defender, ArmyHexSprite Attacker) PlaceArmies(StrategicMap map, PlayerId human, PlayerId computer)
-    {
-        MapLevel level = map.MapContainer[0];
-        ArmyHexSprite defender = Raise(human);
-        ArmyHexSprite attacker = Raise(computer);
-        for (int y = 5; y < level.Height - 5; y++)
-        {
-            for (int x = 5; x < level.Width - 5; x++)
-            {
-                (int nextX, int nextY) = HexGeometry.CenterHexNumberToHex(x, y, hexNumber: 1);
-                if (IsFree(x, y) && IsFree(nextX, nextY) && defender.Army.CanPlace(x, y, mapLevel: 0) && attacker.Army.CanPlace(nextX, nextY, mapLevel: 0))
-                {
-                    Assert.True(map.PlaceHex(defender, x, y, mapLevel: 0));
-                    Assert.True(map.PlaceHex(attacker, nextX, nextY, mapLevel: 0));
-                    return (defender, attacker);
-                }
-            }
-        }
-
-        throw new InvalidOperationException("The map has no two free hexes of grass.");
-
-        bool IsFree(int x, int y)
-        {
-            MapField field = level.GetField(x, y);
-            return !map.FoggedForPlayer(x, y, mapLevel: 0, player: human) && field.TryGetTerrain() is TerrainType.Grass && field.FindArmyHexSprite() is null && field.FindNoneTransparentHexSprite<Structure>() is null;
-        }
-
-        ArmyHexSprite Raise(PlayerId player)
-        {
-            UnitResourceList resources = map.Engine.GamePack.UnitResources;
-            for (int i = 0; i < resources.Count; i++)
-            {
-                if (resources.GetUnitResourceOrNull(i) is not { } resource)
-                {
-                    continue;
-                }
-
-                Unit unit = new(null) { Holder = map, Player = player };
-                unit.SetUnitResource(resource);
-                if (unit.MoveTypes != MoveTypes.Walking)
-                {
-                    continue;
-                }
-
-                ArmyHexSprite army = new(null) { Holder = map };
-                army.Army.SetPlayer(player);
-                Assert.True(army.Army.AddUnit(unit));
-                unit.MovePoints = unit.Moves;
-                return army;
-            }
-
-            throw new InvalidOperationException("No unit walks.");
-        }
-    }
-
-    internal sealed class QuietHost(string gameRoot, LayeredFileSystem files) : IRtlHost, IDialogService, IClock
-    {
-        public IFileSystem Files => files;
-        public IDialogService Dialogs => this;
-        public IClock Clock => this;
-        public ISettingsStore Settings { get; } = Quiet();
-        public string ExecutableName { get; } = files.ExpandPath(Path.Combine(gameRoot, "AoW.exe"));
-        public string GameRoot { get; } = gameRoot;
-        public DateTime Now => new(year: 2020, month: 1, day: 2, hour: 3, minute: 4, second: 5, kind: DateTimeKind.Utc);
-        public uint TickCount => 0;
-        public double ElapsedMilliseconds => 0;
-
-        public void WaitMilliseconds(int milliseconds) => ArgumentOutOfRangeException.ThrowIfNegative(milliseconds);
-        public int Show(DialogRequest request) => request.DefaultResult;
-
-        private static MemorySettingsStore Quiet()
-        {
-            MemorySettingsStore settings = new();
-            settings.Write(@"\Software\Triumph Studios\Age of Wonders\General\Skip Intro", value: true);
-            settings.Write(@"\Software\Triumph Studios\Age of Wonders\Sound\Music Enabled", value: false);
-            settings.Write(@"\Software\Triumph Studios\Age of Wonders\Sound\Sound Effects Enabled", value: false);
-            return settings;
-        }
     }
 }

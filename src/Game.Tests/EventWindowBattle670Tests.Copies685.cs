@@ -8,6 +8,7 @@ using Aow.Game.UI.Dialogs;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Platform;
+using Xunit.Abstractions;
 using Casualty = Aow.Game.Tests.BattleWindowCopies685Tests.Casualty;
 using Way = Aow.Game.Tests.BattleWindowCopies685Tests.Way;
 
@@ -17,7 +18,7 @@ namespace Aow.Game.Tests;
 /// Issue 685: a quick battle that ends well, in the window that the game opens after it. The map stays as it is, the
 /// window closes, and the next window of the queue opens.
 /// </summary>
-public sealed partial class EventWindowBattle670Tests
+public sealed class EventWindowCopies685Tests(ITestOutputHelper output) : EventWindowLock680TestBase(output)
 {
     [InstalledCreateFact]
     public Task TheWindowOfAQuickBattleShowsItAndCloses() => RunAlone(PlayQuickBattles);
