@@ -168,7 +168,7 @@ public sealed partial class CombatMapEvents(UIContext ui) : UIModule(ui)
     public void CombatMapSeatedPlayerChanged(sbyte player)
     {
         UI.MapWindow.MainWindow.Visible = UI.Engine.CombatMap.PlaySounds;
-        UI.CombatScanner.CombatScannerWindow.Visible = UI.Engine.CombatMap.PlaySounds;
+        UI.CombatScanner.CombatScannerWindow.Visible = UI.Engine.CombatMap.PlaySounds && !UI.General.IsClosedByPlayer(UI.CombatScanner.CombatScannerWindow);
         CombatMap combatMap = UI.Engine.CombatMap;
         UI.TaskBar.AutoCombatCheckBox.Checked = combatMap.SeatedCombatPlayer is { } seated && combatMap.Players.GetPlayers(seated).Auto;
 

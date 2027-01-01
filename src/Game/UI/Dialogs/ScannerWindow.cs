@@ -99,6 +99,7 @@ public sealed partial class ScannerWindow(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
         MainWindow.Visible = false;
+        UI.General.NoteClosedByPlayer(MainWindow, isClosed: true);
     }
 
     // AoWSWindow.pas:94

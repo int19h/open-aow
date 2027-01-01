@@ -14,5 +14,8 @@ public sealed partial class MagicWindow
         EnchantmentList?.WheelScrollBar = EnchantmentScrollBar;
 
         BindingList?.WheelScrollBar = EnchantmentScrollBar;
+
+        // The original keeps a new place of this window only when its size changes too (deviations.md section 365).
+        Window.Changed += (_, _) => DlgResize();
     }
 }

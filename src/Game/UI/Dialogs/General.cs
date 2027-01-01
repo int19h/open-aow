@@ -193,89 +193,6 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         }
     }
 
-    // AoWWinMan.pas:464
-    public void SaveLayout()
-    {
-        // { Read the saved rectangle through the window pointer cell. }
-        Rect playerInfoRectangle = PlaceToSave(UI.PlayerInfoWindow.MainWindow).FromBottom;
-        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.PlayerInfo, rectangle: playerInfoRectangle);
-        Rect controlWindowRectangle = PlaceToSave(UI.ControlWindow.MainWindow).FromTop;
-        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Control, rectangle: controlWindowRectangle);
-        if (UI.UnitWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Center)
-        {
-            Rect unitWindowRectangle = new(UI.UnitWindow.MainWindow.Alignment.LeftOffset, UI.UnitWindow.MainWindow.Alignment.TopOffset, UI.UnitWindow.MainWindow.WinWidth, UI.UnitWindow.MainWindow.WinHeight);
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Unit, rectangle: unitWindowRectangle);
-        }
-        else
-        {
-            Rect unitWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Unit, rectangle: unitWindowRectangle);
-        }
-
-        if (UI.RealmWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
-        {
-            Rect realmWindowRectangle = new(UI.RealmWindow.Window.Alignment.LeftOffset, UI.RealmWindow.Window.Alignment.TopOffset, UI.RealmWindow.Window.WinWidth, UI.RealmWindow.Window.WinHeight);
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Realm, rectangle: realmWindowRectangle);
-        }
-        else
-        {
-            Rect realmWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Realm, rectangle: realmWindowRectangle);
-        }
-
-        if (UI.MagicWindow.Window.Alignment.AlignWidth != AlignWidth.Both)
-        {
-            Rect magicWindowRectangle = new(UI.MagicWindow.Window.Alignment.LeftOffset, UI.MagicWindow.Window.Alignment.TopOffset, UI.MagicWindow.Window.WinWidth, UI.MagicWindow.Window.WinHeight);
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Magic, rectangle: magicWindowRectangle);
-        }
-        else
-        {
-            Rect magicWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Magic, rectangle: magicWindowRectangle);
-        }
-
-        Rect scannerWindowRectangle = PlaceToSave(UI.ScannerWindow.MainWindow).FromTop;
-        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Scanner, rectangle: scannerWindowRectangle);
-        Rect infoWindowRectangle = PlaceToSave(UI.InfoWindow.MainWindow).FromTop;
-        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Info, rectangle: infoWindowRectangle);
-        if (UI.ChatWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
-        {
-            int chatWindowHeight = UI.MapWindow.IsAtBattlePlace ? UI.CombatMapEvents.ChatHeightBeforeBattle : UI.ChatWindow.MainWindow.WinHeight;
-            Rect chatWindowRectangle = new(UI.ChatWindow.MainWindow.Alignment.LeftOffset, UI.ChatWindow.MainWindow.Alignment.BottomOffset, UI.ChatWindow.MainWindow.WinWidth, chatWindowHeight);
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Chat, rectangle: chatWindowRectangle);
-        }
-        else
-        {
-            Rect chatWindowRectangle = new(0, 0, 0, 0);
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Chat, rectangle: chatWindowRectangle);
-        }
-
-        // The way to the background saves the layout during a battle too, and the map window then stands at its battle place.
-        (AlignWidth worldAlignWidth, Rect mapWindowRectangle) = UI.MapWindow.WorldPlace;
-        if (worldAlignWidth != AlignWidth.Both)
-        {
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.WorldMap, rectangle: mapWindowRectangle);
-        }
-        else
-        {
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.WorldMap, rectangle: default);
-        }
-
-        Rect combatScannerRectangle = PlaceToSave(UI.CombatScanner.CombatScannerWindow).FromTop;
-        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.CombatScanner, rectangle: combatScannerRectangle);
-        Rect combatUnitInfoRectangle = PlaceToSave(UI.CombatUnitInfo.MainWindow).FromBottom;
-        UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.CombatUnit, rectangle: combatUnitInfoRectangle);
-        (AlignWidth battleAlignWidth, Rect mapViewRectangle) = UI.MapWindow.BattlePlace;
-        if (battleAlignWidth != AlignWidth.Both)
-        {
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.BattleMap, rectangle: mapViewRectangle);
-        }
-        else
-        {
-            UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.BattleMap, rectangle: default);
-        }
-    }
-
     // AoWWinMan.pas:79
     public void PlayButtonSound(ButtonSound kind)
     {
@@ -528,31 +445,19 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         Abilities = [];
     }
 
-    // The sizes of the two scanner windows on the full image of the original. A larger image keeps their shape.
-    private const int ScannerWidth = 200;
-    private const int ScannerHeight = 216;
-    private const int BattleScannerWidth = 150;
-    private const int BattleScannerHeight = 170;
-
-    // The rows of that image without the task bar.
-    private const int FullRowsAboveTaskBar = 432;
-
     // AoWWinMan.pas:231
     public void ResetLayout()
     {
-        FollowImageOfSidePanels();
+        BeginLayoutReset();
+        // Every window that keeps space free for the panels takes their width.
+        SidePanelSizes sizes = FirstSidePanelSizes(Manager.WinHeight);
         Window scanner = UI.ScannerWindow.MainWindow;
         Controls.Alignment scannerAlignment = scanner.Alignment;
         scannerAlignment.TopOffset = 0;
         scannerAlignment.RightOffset = 0;
 
-        scanner.WinHeight = UI.General.Manager.WinHeight > 700
-            ? (UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight) / 3
-            : (UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight) / 2;
-
-        // Every other panel, and every window that keeps space free for the panels, takes this width.
-        scanner.WinWidth = SidePanelWidth(scanner.WinHeight * ScannerWidth / ScannerHeight,
-            panels: [scanner, UI.PlayerInfoWindow.MainWindow, UI.ControlWindow.MainWindow, UI.InfoWindow.MainWindow, UI.TargetSelectionDialog.Window]);
+        scanner.WinHeight = sizes.WorldHeight;
+        scanner.WinWidth = sizes.WorldWidth;
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
         if (strategicMap is not null)
         {
@@ -648,8 +553,8 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         tacticalBattleScannerAlignment.TopOffset = 0;
         tacticalBattleScannerAlignment.RightOffset = 0;
 
-        tacticalBattleScanner.WinHeight = (UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight) * BattleScannerHeight / FullRowsAboveTaskBar;
-        tacticalBattleScanner.WinWidth = SidePanelWidth(tacticalBattleScanner.WinHeight * BattleScannerWidth / BattleScannerHeight, panels: [tacticalBattleScanner, UI.CombatUnitInfo.MainWindow]);
+        tacticalBattleScanner.WinHeight = sizes.BattleMapHeight;
+        tacticalBattleScanner.WinWidth = sizes.BattleWidth;
         StrategicMap? combatMapStrategicMap = UI.Engine.StrategicMapOrNull;
         if (combatMapStrategicMap is not null)
         {
@@ -661,7 +566,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         tacticalBattleUnitAlignment.BottomOffset = 0;
         tacticalBattleUnitAlignment.RightOffset = 0;
 
-        tacticalBattleUnit.WinHeight = UI.General.Manager.WinHeight - UI.TaskBar.TaskWindow.WinHeight - tacticalBattleScanner.WinHeight;
+        tacticalBattleUnit.WinHeight = sizes.BattleUnitHeight;
         tacticalBattleUnit.WinWidth = tacticalBattleScanner.WinWidth;
         tacticalBattleUnit.Visible = false;
 
@@ -693,18 +598,21 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             RegisterDialog(UI.ChatWindow.MainWindow);
         }
 
-        FinishSidePanelReset();
+        FinishLayoutReset();
         Manager.Aligned = false;
     }
 
-    /// <summary>
-    /// The width that the side panels really get. A window enforces its minimum width when it takes its
-    /// size, which is after the layout, so a width below the minimum keeps too little space free
-    /// (deviations.md section 345).
-    /// </summary>
-    private static int SidePanelWidth(int proportionalWidth, params ReadOnlySpan<Window> panels)
+    // The first layout for an image with this height.
+    private SidePanelSizes FirstSidePanelSizes(int imageHeight)
+        => SidePanelSizes.Of(
+            imageHeight: imageHeight,
+            taskBarHeight: UI.TaskBar.TaskWindow.WinHeight,
+            worldMinWidth: LargestMinWidth(UI.ScannerWindow.MainWindow, UI.PlayerInfoWindow.MainWindow, UI.ControlWindow.MainWindow, UI.InfoWindow.MainWindow, UI.TargetSelectionDialog.Window),
+            battleMinWidth: LargestMinWidth(UI.CombatScanner.CombatScannerWindow, UI.CombatUnitInfo.MainWindow));
+
+    private static int LargestMinWidth(params ReadOnlySpan<Window> panels)
     {
-        int width = proportionalWidth;
+        int width = 0;
         foreach (Window panel in panels)
         {
             width = Math.Max(width, panel.MinWidth);
@@ -991,7 +899,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         controller.UI.TitleWindow.MainWindow.Visible = false;
         controller.UI.TaskBar.TaskWindow.Visible = true;
         controller.UI.MapWindow.MainWindow.Visible = true;
-        controller.UI.ScannerWindow.MainWindow.Visible = true;
+        controller.UI.ScannerWindow.MainWindow.Visible = !controller.IsClosedByPlayer(controller.UI.ScannerWindow.MainWindow);
         controller.UI.MapWindow.MapViewer.HexSpriteMap = controller.UI.Engine.StrategicMap;
         Scanner scanner = controller.UI.ScannerWindow.Scanner;
         StrategicMap engineStrategicMap = controller.UI.Engine.StrategicMap;

@@ -34,5 +34,6 @@ public sealed partial class CombatScanner(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
         CombatScannerWindow.Visible = false;
+        UI.General.NoteClosedByPlayer(CombatScannerWindow, isClosed: true);
     }
 }

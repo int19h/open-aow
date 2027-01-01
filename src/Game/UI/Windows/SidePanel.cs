@@ -1,3 +1,5 @@
+using Aow.Game.UI.Controls;
+
 namespace Aow.Game.UI.Windows;
 
 /// <summary>A window of a <see cref="SidePanelStack"/>.</summary>
@@ -8,11 +10,15 @@ public sealed class SidePanel(Window window, Func<bool> hasContent)
     private readonly bool _isDraggable = window.Draggable;
     private readonly bool _isResizable = window.Resizable;
 
-    // The place that the last reset of the layout gave the window on a full image.
-    private WindowPlace? ResetPlace { get; set; }
+    // The place that the player gave the window on a full image, in this run or in an earlier one. It can be larger than
+    // the image of today. Null is the first layout.
+    private WindowPlace? _chosenPlace;
 
-    // The player had moved the window or changed its size before the image became small, or in an earlier run.
-    private bool _isMoved;
+    // The place that the window has on a full image while the player leaves it alone. The last reset of the layout gave it.
+    private WindowPlace _givenPlace = WindowPlace.Of(window);
+
+    // The first layout of that reset.
+    private WindowPlace? _firstPlace;
 
     private bool _isInStack;
 
@@ -31,20 +37,22 @@ public sealed class SidePanel(Window window, Func<bool> hasContent)
     /// <summary>While the image is small, whether the window is visible on a full one. The player can have minimized or closed it there.</summary>
     public bool IsFullVisible { get; set; } = true;
 
+    /// <summary>The player closed the window with its button or with the one in the bottom bar, and did not open it again.</summary>
+    public bool IsClosedByPlayer { get; set; }
+
     /// <summary>The place that the player gave the window on a full image, or null when it has the one of the first layout.</summary>
     internal WindowPlace? PlayerPlace
     {
         get
         {
-            WindowPlace place = _isInStack ? FullPlace : WindowPlace.Of(Window);
-            bool isMoved = _isInStack || ResetPlace is not { } resetPlace ? _isMoved : place != resetPlace;
-            return isMoved ? place : null;
+            WindowPlace place = WindowPlace.Of(Window);
+            return _isInStack || place == _givenPlace ? _chosenPlace : place == _firstPlace ? null : place;
         }
     }
 
     internal void EnterStack()
     {
-        _isMoved = PlayerPlace is not null;
+        _chosenPlace = PlayerPlace;
         FullPlace = WindowPlace.Of(Window);
         _isInStack = true;
         IsFullVisible = Window.Visible || !HasContent;
@@ -62,26 +70,29 @@ public sealed class SidePanel(Window window, Func<bool> hasContent)
     }
 
     /// <summary>The window got the place that it had at the end of the last run.</summary>
-    internal void KeepPlace(bool isMoved)
+    internal void KeepPlace(bool isChosen)
     {
-        FullPlace = WindowPlace.Of(Window);
-        _isMoved = isMoved;
+        _givenPlace = WindowPlace.Of(Window);
+        _chosenPlace = isChosen ? _givenPlace : null;
     }
 
     /// <summary>The player asked for the first layout.</summary>
     internal void ForgetPlace()
     {
-        _isMoved = false;
+        _chosenPlace = null;
+        _givenPlace = _isInStack ? FullPlace : WindowPlace.Of(Window);
+        IsClosedByPlayer = false;
         IsFullVisible = true;
     }
 
-    internal void NoteReset() => ResetPlace = WindowPlace.Of(Window);
+    /// <summary>A reset of the layout on a full image begins. It gives the window another place.</summary>
+    internal void BeginReset() => _chosenPlace = PlayerPlace;
 
-    internal void ReturnToMovedPlace()
+    /// <summary>The window has the first place for this full image, and returns to the one of the player.</summary>
+    internal void FinishReset(WindowManager manager)
     {
-        if (_isMoved)
-        {
-            FullPlace.ApplyTo(Window);
-        }
+        _firstPlace = WindowPlace.Of(Window);
+        _chosenPlace?.FitInto(manager).ApplyTo(Window);
+        _givenPlace = WindowPlace.Of(Window);
     }
 }

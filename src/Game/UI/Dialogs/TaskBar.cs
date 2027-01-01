@@ -84,6 +84,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
         UI.ScannerWindow.MainWindow.Visible = !UI.ScannerWindow.MainWindow.Visible;
+        UI.General.NoteClosedByPlayer(UI.ScannerWindow.MainWindow, isClosed: !UI.ScannerWindow.MainWindow.Visible);
     }
 
     // AoWTBWindow.pas:134
@@ -127,6 +128,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     public void InfoBtnClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
+        UI.General.NoteClosedByPlayer(UI.PlayerInfoWindow.MainWindow, isClosed: UI.PlayerInfoWindow.MainWindow.Visible);
         if (UI.PlayerInfoWindow.MainWindow.Visible)
         {
             UI.PlayerInfoWindow.MainWindow.Visible = false;
@@ -285,6 +287,7 @@ public sealed partial class TaskBar(UIContext ui) : UIModule(ui)
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
         UI.CombatScanner.CombatScannerWindow.Visible = !UI.CombatScanner.CombatScannerWindow.Visible;
+        UI.General.NoteClosedByPlayer(UI.CombatScanner.CombatScannerWindow, isClosed: !UI.CombatScanner.CombatScannerWindow.Visible);
     }
 
     // AoWTBWindow.pas:279
