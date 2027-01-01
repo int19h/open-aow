@@ -195,6 +195,10 @@ public partial class ProductionPlace : PlayerStructure, IMasteryWatcher
         ResetProductions();
     }
 
+    /// <summary>False when <see cref="GetCurrentActivityText"/> says that the place does nothing.</summary>
+    public bool HasCurrentActivity
+        => ProductionControl.Queue.Count != 0 || (PlayerIdExtensions.ToOriginal(Player) > 0 && (MagicSphere != MagicSphere.None || BaseIncome != 0));
+
     // PrdPlace.pas:434
     public override string GetCurrentActivityText()
     {

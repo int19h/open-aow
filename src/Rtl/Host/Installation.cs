@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Collections.Immutable;
 using Aow.Rtl.Host;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -62,12 +63,30 @@ public static class RtlHost
         private set => ProcessPlayerSeesFiles = value;
     }
 
-    public static IDisposable IsolatePlayerSeesFiles(bool sees)
+    private static readonly AsyncLocal<ImmutableArray<string>?> s_closedFolders = new();
+
+    private static ImmutableArray<string> ProcessClosedFolders { get; set; } = [];
+
+    public static IDisposable IsolatePlayerSeesFiles(bool sees, params ReadOnlySpan<string> closedFolders)
     {
-        bool? previous = s_playerSeesFiles.Value;
+        PlayerSeesFilesScope previous = new(s_playerSeesFiles.Value, closedFolders: s_closedFolders.Value);
         s_playerSeesFiles.Value = sees;
-        return new PlayerSeesFilesScope(previous);
+        s_closedFolders.Value = [.. closedFolders];
+        return previous;
     }
+
+    /// <summary>
+    /// The choice of a phone before the host object exists. <see cref="InstallHost"/> sets the same choice again from the host.
+    /// </summary>
+    /// <param name="sees">Whether the player can open the folders that the game writes.</param>
+    /// <param name="closedFolders">The folders whose full path no message names. The folder of the player is <see cref="IFileSystem.UserDirectory"/>.</param>
+    public static void ChoosePlayerSeesFiles(bool sees, params ReadOnlySpan<string> closedFolders)
+    {
+        PlayerSeesFiles = sees;
+        ProcessClosedFolders = [.. closedFolders];
+    }
+
+    internal static ImmutableArray<string> ClosedFolders => s_closedFolders.Value ?? ProcessClosedFolders;
 
     // The installed host's choice (IRtlHost.CompressesSaves). A test on one flow does not change another.
     private static readonly AsyncLocal<bool?> s_compressesSaves = new();
@@ -123,9 +142,13 @@ public static class RtlHost
         public void Dispose() => s_loggerFactory.Value = previous;
     }
 
-    private sealed class PlayerSeesFilesScope(bool? previous) : IDisposable
+    private sealed class PlayerSeesFilesScope(bool? sees, ImmutableArray<string>? closedFolders) : IDisposable
     {
-        public void Dispose() => s_playerSeesFiles.Value = previous;
+        public void Dispose()
+        {
+            s_playerSeesFiles.Value = sees;
+            s_closedFolders.Value = closedFolders;
+        }
     }
 
     private sealed class CompressesSavesScope(bool? previous) : IDisposable

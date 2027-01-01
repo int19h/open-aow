@@ -138,7 +138,7 @@ public static class FileBoundary
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            FileLogRecord recorded = Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be read: {FormatDiagnostic.WithoutPath(exception, fileName: fileName)}") { File = fileName } }, files: files, fileName: fileName);
+            FileLogRecord recorded = Record(report: new GameFileReport { Operation = operation, Profile = profile, Error = FileFailed(FileFailure.Reading, fileName, error: exception) }, files: files, fileName: fileName);
             return new FileOutcome<Prepared>.Refused(recorded);
         }
 
@@ -248,7 +248,7 @@ public static class FileBoundary
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                result.Report.Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {FormatDiagnostic.WithoutPath(exception, fileName: fileName)}") { File = fileName };
+                result.Report.Error = FileFailed(FileFailure.Writing, fileName, error: exception);
                 throw new GameFileErrorException(Record(files, fileName, result.Report));
             }
 
@@ -635,6 +635,13 @@ public static class FileBoundary
         return record;
     }
 
+    private static FormatDiagnostic FileFailed(FileFailure failure, string fileName, Exception error)
+    {
+        string reason = FormatDiagnostic.WithoutPath(error, fileName: fileName);
+        string subject = failure == FileFailure.Reading ? "The file cannot be read" : "The file cannot be written";
+        return new FormatDiagnostic(Codes.Output, Message: $"{subject}: {reason}") { File = fileName, Failure = failure, Reason = reason, SystemFailure = SystemFailures.Of(error) };
+    }
+
     /// <summary>
     /// A name the expansion refuses is the same output failure a write records. The caller shows that record.
     /// </summary>
@@ -644,7 +651,7 @@ public static class FileBoundary
             Operation = "write",
             Profile = profile,
             Kind = profile.WriteKind,
-            Error = new FormatDiagnostic(Codes.Output, Message: $"The file cannot be written: {FormatDiagnostic.WithoutPath(error, fileName: fileName)}") { File = fileName },
+            Error = FileFailed(FileFailure.Writing, fileName, error: error),
         });
 
     public static void RecordOriginalWriteFailure(string fileName, GameProfile profile, string operation, ConversionException error)
@@ -694,6 +701,7 @@ public static class FileBoundary
             {
                 File = fileName,
                 Path = dropped.Path,
+                SystemFailure = SystemFailures.Of(dropped.Error),
             };
         return Record(RtlHost.Files, fileName: fileName, report: new GameFileReport
         {

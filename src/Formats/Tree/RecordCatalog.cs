@@ -132,7 +132,7 @@ public static class RecordCatalog
 
     internal static RecordTypeInfo Require(string typeName, string? file, string path)
         => Find(typeName) ?? throw new ConversionException(new FormatDiagnostic(Codes.Type, Message: $"The record {typeName} is not in the catalog.")
-        { File = file, Path = path });
+        { File = file, Path = path, Failure = FileFailure.Program });
 }
 
 internal sealed class ReflectionRecordCatalog : IRecordCatalog

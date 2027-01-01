@@ -17,11 +17,10 @@ public static class GameReadFailures
 
     public static string Text => s_state.Value is not State state ? "" : Join(state.Entries);
 
-    public static string StartText
-        => s_state.Value is not State state ? "" : Join(state.Entries.Where(static entry => entry.Start && !entry.PlayerFolder));
+    public static string LoadBlameText => string.Join(", ", value: LoadBlameNames);
 
-    public static string LoadBlameText
-        => s_state.Value is not State state ? "" : Join(state.Entries.Where(entry => Blamed(state, entry)));
+    public static string[] LoadBlameNames
+        => s_state.Value is not State state ? [] : [.. state.Entries.Where(entry => Blamed(state, entry)).Select(static entry => entry.Name)];
 
     public static string[] NotedNames(bool playerFolder, bool startOnly)
         => s_state.Value is not State state

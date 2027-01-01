@@ -175,7 +175,7 @@ public static class GameBoundary
         HostLog.Fallback(RtlHost.Logger, error: error, location: $"preflight of {fileName ?? "an unnamed file"}");
         FormatDiagnostic diagnostic = IsProgramFailure(error)
             ? ProgramReadFailure(fileName, error)
-            : new FormatDiagnostic(Codes.Corrupt, Message: $"The file cannot be decoded: {FormatDiagnostic.WithoutPath(error, fileName: fileName ?? "")}") { File = fileName };
+            : ReadFailure("The file cannot be decoded", fileName, error);
         return new ConversionException(diagnostic);
     }
 
@@ -196,7 +196,13 @@ public static class GameBoundary
 
         return !IsFileDamage(error) && IsProgramFailure(error)
             ? ProgramReadFailure(fileName, error)
-            : new FormatDiagnostic(Codes.Corrupt, Message: $"{operation} did not read the file: {FormatDiagnostic.WithoutPath(error, fileName: fileName ?? "")}") { File = fileName };
+            : ReadFailure($"{operation} did not read the file", fileName, error);
+    }
+
+    private static FormatDiagnostic ReadFailure(string subject, string? fileName, Exception error)
+    {
+        string reason = FormatDiagnostic.WithoutPath(error, fileName: fileName ?? "");
+        return new FormatDiagnostic(Codes.Corrupt, Message: $"{subject}: {reason}") { File = fileName, Failure = FileFailure.Reading, Reason = reason, SystemFailure = SystemFailures.Of(error) };
     }
 
     /// <summary>True when <paramref name="error"/> is an error of the program, including one wrapped inside another.</summary>
@@ -224,11 +230,19 @@ public static class GameBoundary
 
     private static FormatDiagnostic ProgramReadFailure(string? fileName, Exception error)
     {
+        string[] damaged = GameReadFailures.LoadBlameNames;
         string blame = GameReadFailures.LoadBlameText;
         string message = blame.Length > 0
             ? $"The game files are damaged or incomplete: {blame}. The save was not read."
             : $"The program failed to read the file: {error.Message}";
-        return new FormatDiagnostic(Codes.Type, Message: message) { File = fileName };
+        return new FormatDiagnostic(Codes.Type, Message: message)
+        {
+            File = fileName,
+            Failure = blame.Length > 0 ? FileFailure.GameFiles : FileFailure.Program,
+            Reason = blame.Length > 0 ? blame : error.Message,
+            SystemFailure = blame.Length > 0 ? SystemFailure.None : SystemFailures.Of(error),
+            DamagedFiles = [.. damaged],
+        };
     }
 
     private static GameFileResult LoadOwn(byte[] bytes, string? fileName, GameProfile use, IReadOnlyList<IDocumentValidator> validators, GameFileReport report)

@@ -1042,33 +1042,32 @@ public sealed class SetupControl : Component
     }
 
     // AoWSetup.pas:944
+    // Each name has its behavior with it, so no choice goes by a name that two kinds of player share in a language.
     public void ListAvailablePlayers(DelphiStringCollection list)
     {
         if (IsRemote)
         {
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Free]));
+            AddKind(PlayerType.Free);
             for (int i = 0, last = Settings.RemotePlayers.Count - 1; i <= last; i++)
             {
-                _ = list.Add(Settings.RemotePlayers[i].Name);
+                RemotePlayer player = Settings.RemotePlayers[i];
+                _ = list.AddObject(player.Name, item: new SetupPlayerBehavior(PlayerType.Human, Flags: player.RemoteId));
             }
-
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu1]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu2]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu3]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu4]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu5]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Independent]));
         }
         else
         {
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Human]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu1]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu2]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu3]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu4]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Cpu5]));
-            _ = list.Add(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)PlayerType.Independent]));
+            AddKind(PlayerType.Human);
         }
+
+        AddKind(PlayerType.Cpu1);
+        AddKind(PlayerType.Cpu2);
+        AddKind(PlayerType.Cpu3);
+        AddKind(PlayerType.Cpu4);
+        AddKind(PlayerType.Cpu5);
+        AddKind(PlayerType.Independent);
+
+        void AddKind(PlayerType playerType)
+            => _ = list.AddObject(_engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)playerType]), item: new SetupPlayerBehavior(playerType, Flags: 0));
     }
 
     // AoWSetup.pas:970
@@ -1101,30 +1100,6 @@ public sealed class SetupControl : Component
             }
         }
         return result;
-    }
-
-    // AoWSetup.pas:995
-    // The player with this name: a remote player first, and then a kind of player. Null is an unknown name.
-    public SetupPlayerBehavior? PlayerNameToPlayerId(string name)
-    {
-        for (int index = Settings.RemotePlayers.Count - 1; index >= 0; index--)
-        {
-            RemotePlayer player = Settings.RemotePlayers[index];
-            if (CompareText(player.Name, name) == 0)
-            {
-                return new SetupPlayerBehavior(PlayerType: PlayerType.Human, Flags: player.RemoteId);
-            }
-        }
-
-        for (PlayerType playerType = PlayerType.Human; playerType <= PlayerType.Cpu5; playerType++)
-        {
-            if (CompareText(name, _engine.TranslateResourceString(GameTables.PlayerTypeTexts[(int)playerType])) == 0)
-            {
-                return new SetupPlayerBehavior(playerType, Flags: 0);
-            }
-        }
-
-        return null;
     }
 
     // AoWSetup.pas:1027

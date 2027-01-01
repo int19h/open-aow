@@ -6,6 +6,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiPaths;
 
 namespace Aow.Game.Commands;
@@ -60,7 +61,7 @@ public class SaveGameTokenEvent(CustomNode? owner) : TokenEvent(owner)
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                    string errorMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_errorSavingFormat), arguments: [RtlHost.Files.HostPath(FileName)]);
+                    string errorMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_errorSavingFormat), arguments: [PlayerFiles.HostName(FileName)]);
                     Engine.StrategicMap.ShowMessage(errorMessage);
                 }
                 finally

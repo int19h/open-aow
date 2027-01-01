@@ -28,7 +28,6 @@ using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiAssert;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.DelphiRounding;
-using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.World.Map;
 
@@ -855,13 +854,9 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
         if (Day == 0 || GameSongs.Songs.Count == 0)
         {
             GameSongs.Songs.Clear();
-            for (int i = 0, last = Engine.StrategicMap.StartupSongs.Songs.Count - 1; i <= last; i++)
+            foreach (string song in Engine.StrategicMap.StartupSongs.PlayableSongs)
             {
-                if (CompareText(b: AbilityRules.TranslateResourceString(Engine, text: GameText.FileNotFoundText), a: Engine.StrategicMap.StartupSongs.SongNames[i]) != 0)
-                {
-                    string song = Engine.StrategicMap.StartupSongs.Songs[i];
-                    _ = GameSongs.Songs.Add(song);
-                }
+                _ = GameSongs.Songs.Add(song);
             }
         }
 

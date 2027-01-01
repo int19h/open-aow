@@ -70,6 +70,11 @@ public sealed class TextCatalog
 
         string key = text.Replace("<eol>", newValue: "\n");
         LocalizationRuntime.Recorder?.Invoke(key, place);
+        if (LocalizationRuntime.Substitute is { } substitute)
+        {
+            return substitute(key);
+        }
+
         for (TextCatalog? catalog = this; catalog is not null; catalog = catalog._next)
         {
             (string? near, string? far) = catalog.Find(key, place: place);

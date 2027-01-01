@@ -795,7 +795,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [PlayerFiles.HostName(log.FileName)]);
                 Engine.StrategicMap.ShowWarning(message);
             }
         }
@@ -853,7 +853,7 @@ public class PlayerControl(CustomNode? owner) : EngineObject(owner)
                 catch (Exception error)
                 {
                     HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                    string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(savedName)]);
+                    string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [PlayerFiles.HostName(savedName)]);
                     engine.StrategicMap.ShowWarning(message);
                 }
 

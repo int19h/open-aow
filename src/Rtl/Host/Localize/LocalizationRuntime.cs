@@ -23,6 +23,12 @@ public static class LocalizationRuntime
     /// </summary>
     internal static Action<string, TextPlace>? Recorder { get; set; }
 
+    /// <summary>
+    /// Answers each lookup in place of every file and dictionary. A test marks each text that passes a lookup with it, and
+    /// so sees the texts on the screen that pass none.
+    /// </summary>
+    internal static Func<string, string>? Substitute { get; set; }
+
     // The texts of another source replace the ones that are read.
     internal static void Install(ITextSource source)
     {
@@ -50,6 +56,9 @@ public static class LocalizationRuntime
     public static string RunningTag
         => (s_running is { IsKept: true } running && ReferenceEquals(running.Settings, RtlHost.Settings) ? running
             : s_running = new(RtlHost.Settings, Tag: ReadTag(RtlHost.Settings), IsKept: false)).Tag;
+
+    // The language until the host installs the settings.
+    internal static void UseUntilSettings(string tag) => s_running = new(Settings: null, tag, IsKept: true);
 
     /// <summary>The dictionary column of the running language.</summary>
     public static int RunningColumn => LocalizationLanguage.Column(LocalizationLanguage.FromTag(RunningTag));

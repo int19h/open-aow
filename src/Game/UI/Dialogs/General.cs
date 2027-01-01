@@ -885,12 +885,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
         }
         else if (controller.UI.Engine.StrategicMap.StartupSongs.Songs.Count != 0)
         {
-            for (int i = 0; i < controller.UI.Engine.StrategicMap.StartupSongs.Songs.Count; i++)
+            foreach (string song in strategicMap.StartupSongs.PlayableSongs)
             {
-                if (CompareText(controller.UI.Engine.StrategicMap.StartupSongs.SongNames[i], controller.UI.Engine.TranslateResourceString(GameText.FileNotFoundText)) != 0)
-                {
-                    _ = AudioHost.SongPlayer.Songs.Add(controller.UI.Engine.StrategicMap.StartupSongs.Songs[i]);
-                }
+                _ = AudioHost.SongPlayer.Songs.Add(song);
             }
         }
         else

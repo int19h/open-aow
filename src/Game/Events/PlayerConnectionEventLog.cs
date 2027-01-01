@@ -5,6 +5,7 @@ using Aow.Formats;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 using static Aow.Rtl.DelphiStrings;
 
@@ -104,7 +105,7 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [PlayerFiles.HostName(log.FileName)]);
                 Engine.StrategicMap.ShowWarning(message);
                 return;
             }

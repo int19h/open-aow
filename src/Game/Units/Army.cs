@@ -969,11 +969,9 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                 {
                     level = unitLevel;
                     // The troop has the ability at this level, so one of its owners holds it.
-                    sourceName = troop.GetAbilityOwner(AbilityId.Leadership)!.GetOwnerName();
-                    if (sourceName == AbilityRules.TranslateResourceString(Engine, text: GameText.InherentText))
-                    {
-                        sourceName = troop.GetName();
-                    }
+                    // An own ability has the name of the unit, and one of an item has the name of the item.
+                    AbilityOwner owner = troop.GetAbilityOwner(AbilityId.Leadership)!;
+                    sourceName = owner is Troop ? troop.GetName() : owner.GetOwnerName();
                 }
             }
         }

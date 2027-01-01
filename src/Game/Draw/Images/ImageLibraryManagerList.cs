@@ -95,9 +95,8 @@ public sealed class ImageLibraryManagerList(ImageLibraryManager owner) : DelphiS
                     string fullName = _owner.SearchPath + fileName;
                     if (GameReadFailures.IsPlayerFile(fullName))
                     {
-                        string text = $"Error loading: {fullName}";
-                        HostLog.CaughtFailure(RtlHost.Logger, error: error, text: text);
-                        throw new IOException(text);
+                        HostLog.CaughtFailure(RtlHost.Logger, error: error, text: $"Error loading: {fullName}");
+                        throw new IOException(CustomImageLibrary.LoadErrorText(fullName));
                     }
 
                     // The library object stays empty. A throw here stops the title before the host asks.

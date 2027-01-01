@@ -111,7 +111,7 @@ public sealed class HeroLibraryManager : EngineObject
             catch (GameFileErrorException error)
             {
                 HostLog.Error(RtlHost.Logger, text: error.Record.ToString());
-                string sentence = error.Record.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : PortMessage.Translate(PortText.ListNotRead);
+                string sentence = FileErrorText.Sentence(error.Record.Report.Error, unknown: PortText.ListNotRead);
                 Engine.DeferUserMessage(PortMessage.Format(PortText.HeroListNotLoaded, arguments: [listed, sentence]));
                 library.Dispose();
             }

@@ -1,5 +1,7 @@
+using System.Collections.Immutable;
 using System.Text;
 using System.Text.RegularExpressions;
+using Aow.Rtl.Host;
 
 namespace Aow.Formats;
 
@@ -7,6 +9,16 @@ namespace Aow.Formats;
 public readonly record struct TextSpan(int Offset, int Line, int Column)
 {
     public bool IsKnown => Line > 0;
+}
+
+/// <summary>Why a file was not read or written, when the reason is not in its content.</summary>
+public enum FileFailure
+{
+    None,
+    GameFiles,
+    Program,
+    Reading,
+    Writing,
 }
 
 /// <summary>
@@ -28,6 +40,18 @@ public sealed record FormatDiagnostic(string Code, string Message)
     public string? Value { get; init; }
     public string? Constraint { get; init; }
     public bool Decompressed { get; init; }
+
+    /// <summary>With <see cref="Reason"/>, for a host that makes the sentence in the language of the player.</summary>
+    public FileFailure Failure { get; init; }
+
+    /// <summary>The damaged game files, or the message of the system or the program. The message holds it too. Without it the message is the reason.</summary>
+    public string? Reason { get; init; }
+
+    /// <summary>The kind of the system error behind <see cref="Reason"/>, for a host that does not show the message of the system.</summary>
+    public SystemFailure SystemFailure { get; init; }
+
+    /// <summary>The paths in <see cref="Reason"/> for <see cref="FileFailure.GameFiles"/>, one by one.</summary>
+    public ImmutableArray<string> DamagedFiles { get; init; } = [];
 
     public override string ToString()
     {
@@ -73,7 +97,7 @@ public sealed record FormatDiagnostic(string Code, string Message)
     }
 
     /// <summary>
-    /// The sentence a player reads. The member path and the refused value stay. The file path is
+    /// The sentence a player of the English game reads. The member path and the refused value stay. The file path is
     /// left out where the message is made. The log keeps the file path and the code. An empty
     /// message says the file was not read.
     /// </summary>
@@ -85,7 +109,12 @@ public sealed record FormatDiagnostic(string Code, string Message)
             sentence = $"{sentence} {path}.";
         }
 
-        return Value is { Length: > 0 } value ? $"{sentence} Value: {value}." : sentence;
+        if (Value is { Length: > 0 } value)
+        {
+            sentence = $"{sentence} Value: {value}.";
+        }
+
+        return sentence;
     }
 
     /// <summary>

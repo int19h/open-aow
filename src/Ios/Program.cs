@@ -49,6 +49,8 @@ internal static unsafe class Program
         string settingsDirectory = Path.Combine(library, "Application Support", "OpenAoW");
         // The Files app shows this folder, so the player can copy saves and e-mail games in and out.
         string playerDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Documents");
+        // Before the first message. InstallHost sets the same choice again from the host.
+        RtlHost.ChoosePlayerSeesFiles(sees: false, gameRoot, settingsDirectory, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         try
         {
             _ = Directory.CreateDirectory(settingsDirectory);
@@ -68,6 +70,7 @@ internal static unsafe class Program
         RtlHost.LoggerFactory = loggerFactory;
         ILogger logger = loggerFactory.CreateLogger("OpenAoW");
         PlayerFolders.Prepare(playerDirectory, settingsDirectory, logger);
+        ImportScreenText.UseDeviceLanguage(NSLocale.PreferredLanguages.FirstOrDefault());
         bool playing = false;
         try
         {

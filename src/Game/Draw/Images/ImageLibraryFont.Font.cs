@@ -69,8 +69,12 @@ public sealed partial class ImageLibraryFont
         return casedText.Where(character => character is not (' ' or '\n' or '\r') && ChooseGlyph(Cp1252.Byte(character)).Image is null).Distinct();
     }
 
+    /// <summary>Receives each text that the font draws. A test looks there for texts without a translation.</summary>
+    internal Action<string>? Drawn { get; set; }
+
     internal void ShowText(int x, int y, string text, in LockedSurface lockedSurface)
     {
+        Drawn?.Invoke(text);
         if (DelphiStrings.IsEmpty(text))
         {
             return;
