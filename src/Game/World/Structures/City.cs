@@ -19,6 +19,7 @@ using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiFormat;
 using static Aow.Rtl.DelphiRounding;
 using static Aow.Rtl.DelphiStrings;
@@ -825,7 +826,14 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
             }
 
             base.SetPlayer(player);
-            if (ActiveAction == CityAction.Migrate)
+            // The original ends only a migration and lets a looting run on for the new owner (deviations.md
+            // section 360). The end comes after the change, because the relation that it pays back updates the
+            // army in the city, and the army asks for the owner of the city.
+            if (!GateSwitches.EmulateOriginalBugs && ActiveAction is CityAction.Migrate or CityAction.Loot)
+            {
+                Production.ExecuteDeleteProduction(0);
+            }
+            else if (ActiveAction == CityAction.Migrate)
             {
                 Production.ExecuteCancelProduction();
                 Production.Queue.GetItemOrNull(0)?.Dispose();

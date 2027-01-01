@@ -1,4 +1,5 @@
 using Aow.Engine;
+using Aow.Engine.Storage;
 using Aow.Formats.Tree;
 using Aow.Game.Draw.Images;
 using Aow.Game.Session;
@@ -36,6 +37,11 @@ public static class GamePersistence
     /// </summary>
     public static MapCoordinate Coordinate(this IPersister persister, string name, MapCoordinate value, CoordinateWidth width)
     {
+        if (persister is TranslatePersister visit)
+        {
+            return visit.Moved(name, place: value);
+        }
+
         MapCoordinate loaded = value;
         persister.Record(name, body =>
         {
@@ -61,6 +67,42 @@ public static class GamePersistence
             }
         });
         return persister.Loading ? loaded : value;
+    }
+
+    /// <summary>The place that a visit gives for the one of a member.</summary>
+    internal static MapCoordinate Moved(this TranslatePersister visit, string name, MapCoordinate place)
+    {
+        (int x, int y, int level) = visit.Place(name, place: (place.X, place.Y, place.MapLevel));
+        return new MapCoordinate(x, y, level);
+    }
+
+    /// <summary>
+    /// A map coordinate stored in one integer: x, y and the level from the low byte up. A number
+    /// with a value in its high byte is refused, in an original only with <paramref name="refuseOriginal"/>.
+    /// </summary>
+    internal static MapCoordinate PackedCoordinate(this IPersister persister, string name, MapCoordinate value, bool refuseOriginal = false)
+    {
+        if (persister is TranslatePersister visit)
+        {
+            return visit.Moved(name, place: value);
+        }
+
+        int stored = persister.Int32(name, value: StoredCoordinateImage.From(value).ToInt32());
+        return persister.Loading ? StoredCoordinateImage.FromInt32(stored).ReadCheckedLocation(name, ownDocument: persister.OwnDocument(), refuseOriginal) : value;
+    }
+
+    /// <summary>A map coordinate in one integer that refuses a value in its high byte. -1 is null.</summary>
+    internal static MapCoordinate? ClearedOrPackedCoordinate(this IPersister persister, string name, MapCoordinate? value)
+    {
+        if (persister is TranslatePersister visit)
+        {
+            return value is { } place ? visit.Moved(name, place) : null;
+        }
+
+        int stored = persister.Int32(name, value: value is { } location ? StoredCoordinateImage.From(location).ToInt32() : -1);
+        return !persister.Loading ? value
+            : stored == -1 ? null
+            : StoredCoordinateImage.FromInt32(stored).ReadCheckedLocation(name, ownDocument: persister.OwnDocument());
     }
 
     /// <summary>

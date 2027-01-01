@@ -372,7 +372,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                             // The join dialog gave the campaign its leader before the first map.
                             if (test && Campaign.TransferSettings.Leader!.SphereCount < (Campaign.RaceHistory.Count * NewSpheresPerRace) + 3)
                             {
-                                ShowSpheres();
+                                OpenOrReturnToTitle(this, open: ShowSpheres);
                             }
                             else
                             {
@@ -416,9 +416,12 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                                 campaign.State += 1;
                                 Campaign.StartScenario(nextScenario, progress: null);
                                 UI.TitleWindow.TitlePanel.Visible = true;
-                                WorldPanel.Visible = false;
-                                Campaign.SetupScenario();
-                                General.StartGame(UI.General);
+                                OpenOrReturnToTitle(this, open: () =>
+                                {
+                                    WorldPanel.Visible = false;
+                                    Campaign.SetupScenario();
+                                    General.StartGame(UI.General);
+                                });
                             }
                             else
                             {
@@ -1140,11 +1143,13 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
 
     // A campaign map that fails returns to the title. Each caller has left its own screen by then, so no other
     // screen is there to go back to. The original leaves the overlay (docs/specs/deviations.md section 240).
-    internal static void ShowCampaignMap(WorldMap dialog)
+    internal static void ShowCampaignMap(WorldMap dialog) => OpenOrReturnToTitle(dialog, open: () => OpenCampaignMap(dialog));
+
+    private static void OpenOrReturnToTitle(WorldMap dialog, Action open)
     {
         try
         {
-            OpenCampaignMap(dialog);
+            open();
         }
         catch when (!GateSwitches.EmulateOriginalBugs)
         {

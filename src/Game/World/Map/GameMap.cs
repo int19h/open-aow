@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
+using Aow.Formats.Mapping;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
 using Aow.Game.Draw;
@@ -779,6 +780,15 @@ public partial class GameMap : OwningNode, IEngineAttachment
         {
             UpdateHexSelector();
         }
+    }
+
+    // The visit of the places took the map for one that is saved, and it is changed. A view of the level
+    // that is gone shows the first level.
+    internal void LevelsRenumbered(LevelNumbers numbers)
+    {
+        ViewMapLevel = numbers.PositionOf(ViewMapLevel) ?? 0;
+        StaticSceneInvalid = true;
+        SetModified();
     }
 
     // HSMAP.PAS:91

@@ -1,5 +1,4 @@
 // Translated from GlobalSpells.pas.
-using Aow.Engine;
 using Aow.Engine.Collections;
 using Aow.Engine.Nodes;
 using Aow.Formats.Tree;
@@ -27,8 +26,7 @@ public class WarpPartyTokenEvent(CustomNode? owner) : SpellTokenEvent(owner)
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        int location = persister.Int32("WarpLocation", value: StoredCoordinateImage.From(WarpLocation).ToInt32());
-        WarpLocation = StoredCoordinateImage.FromInt32(location).ReadCheckedLocation("WarpLocation", ownDocument: persister.OwnDocument(), refuseOriginal: false);
+        WarpLocation = persister.PackedCoordinate("WarpLocation", value: WarpLocation);
         ArmyId = persister.Created("ArmyId", objectValue: ArmyId);
     }
 

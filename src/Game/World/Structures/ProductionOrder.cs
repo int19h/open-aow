@@ -3,6 +3,7 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiTextCompare;
 
 namespace Aow.Game.World.Structures;
@@ -107,11 +108,17 @@ public abstract record ProductionOrder
         => WaitingNote(control) is { } note ? new Verdict.AllowedWithNote(note) : Verdict.Allow;
 
     // Changes the relation of City's race to the control's player by Change.
-    protected static void ChangeRelation(ProductionControl control, City city, int change)
+    protected static void ChangeRelation(ProductionControl control, City city, int change) => ChangeRelation(control, city, player: control.GetPlayer(), change);
+
+    // A cancel pays the relation back to the player who gave the order. The original pays the owner of the city,
+    // who can be another player by then (deviations.md section 360).
+    protected static void PayBackRelation(ProductionControl control, City city, int change)
+        => ChangeRelation(control, city, player: GateSwitches.EmulateOriginalBugs ? control.GetPlayer() : control.Settings.Player, change);
+
+    private static void ChangeRelation(ProductionControl control, City city, PlayerId? player, int change)
     {
-        StrategicMap strategicMap = control.Engine.StrategicMap;
-        int playerRelationValue = strategicMap.Races.GetRace(city.Race).GetPlayerRelationValue(control.GetPlayer());
-        strategicMap.Races.GetRace(city.Race).SetPlayerRelationValue(control.GetPlayer(), relationValue: playerRelationValue + change);
+        Race race = control.Engine.StrategicMap.Races.GetRace(city.Race);
+        race.SetPlayerRelationValue(player, relationValue: race.GetPlayerRelationValue(player) + change);
     }
 
     // Adds Text at City to the logbook of the control's player.
