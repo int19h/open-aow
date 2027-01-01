@@ -547,16 +547,9 @@ public sealed partial class HeroUpgradeDialog(UIContext ui) : UIModule(ui)
             int level = dialog.Hero.GetLevel();
             string levelText = dialog.UI.Engine.TranslateResourceString(GameText.LevelText);
             dialog.LevelLabel.Text = $"{levelText} {level.ToString(CultureInfo.InvariantCulture)}";
-            if (dialog.ReferencedHero.NewLevel - dialog.ReferencedHero.OldLevel > 1)
-            {
-                string levelsText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MadeLevelsFormat), arguments: [dialog.Hero.HeroName, (dialog.ReferencedHero.NewLevel - dialog.ReferencedHero.OldLevel)]);
-                dialog.HeaderLabel.Text = $"{levelsText}!";
-            }
-            else
-            {
-                string levelsText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MadeLevelFormat), arguments: [dialog.Hero.HeroName]);
-                dialog.HeaderLabel.Text = $"{levelsText}!";
-            }
+            int levelsCount = Math.Max(dialog.ReferencedHero.NewLevel - dialog.ReferencedHero.OldLevel, val2: 1);
+            string levelsText = AbilityRules.Format(dialog.UI.Engine.TranslatePlural(GameText.MadeLevelsFormat, count: levelsCount), arguments: [dialog.Hero.HeroName, levelsCount]);
+            dialog.HeaderLabel.Text = $"{levelsText}!";
 
             dialog.Window.HasSubject = () => dialog.ReferencedHeroOrNull is null || dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay(dialog.ReferencedHero.UnitId) is not null;
             dialog.Window.Visible = true;

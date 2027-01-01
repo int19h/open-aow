@@ -63,6 +63,7 @@ internal sealed class LanguageFiles : ITextSource
                 PoFile texts = ReadFile(path, file: file);
                 entries.AddRange(texts.Entries);
                 NoteConflicts(file, texts.Entries);
+                NotePluralRule(file, tag, texts);
                 if (LocalizationLanguage.IsAnother(texts.Language, tag))
                 {
                     LocalizationRuntime.NoteOnce($"The language file {file} is in the folder of the language {tag}, but its header names the language {texts.Language}. The game uses the file.");
@@ -174,6 +175,22 @@ internal sealed class LanguageFiles : ITextSource
         }
     }
 
+    private static void NotePluralRule(string file, string tag, PoFile texts)
+    {
+        if (PluralRuleFault(texts.PluralForms, hasForms: texts.Entries.Any(static entry => entry is { Plural: not null, IsUsed: true }), tag: tag) is { } fault)
+        {
+            LocalizationRuntime.NoteOnce($"The language file {file} has texts with a form for each kind of number. {fault}");
+        }
+    }
+
+    /// <summary>What the game does when a file has texts with forms and its header has no usable rule for them, or null.</summary>
+    /// <param name="line">The line <c>Plural-Forms</c> of the header.</param>
+    internal static string? PluralRuleFault(string? line, bool hasForms, string tag)
+        => !hasForms || PluralRule.Read(line) is not null ? null
+            : $"{(string.IsNullOrEmpty(line) ? "Its header has no line Plural-Forms" : $"The line Plural-Forms of its header has a mistake: {line}")}. "
+                + (PluralRule.Of(tag) is { } known ? $"The game uses the rule that it knows for the language {tag}: {known.Text}"
+                    : $"The game does not know the rule of the language {tag} and uses this one: {PluralRule.OneAndMany.Text}");
+
     /// <summary>
     /// The entries of one file that lose against another one, with the place. The place tells two entries apart, and a label
     /// (msgctxt) does not. So two translations of one text for one place are a mistake, and the last one counts. An entry of a
@@ -181,15 +198,17 @@ internal sealed class LanguageFiles : ITextSource
     /// </summary>
     internal static IReadOnlyList<(TextEntry Entry, TextEntry Winner, string Place)> Conflicts(IReadOnlyList<TextEntry> entries)
     {
-        Dictionary<(string Text, string Place), TextEntry> countingEntries = [];
+        Dictionary<(string Text, bool HasForms, string Place), TextEntry> countingEntries = [];
         List<(TextEntry, TextEntry, string)> conflicts = [];
         foreach (TextEntry entry in entries.Where(entry => entry.IsUsed).Reverse())
         {
             SortedSet<int> lines = [];
             foreach (string place in entry.References.IsEmpty ? [""] : entry.References)
             {
-                if (!countingEntries.TryAdd((entry.Text, place), value: entry) && countingEntries[(entry.Text, place)] is var winner
-                    && winner.Translation != entry.Translation && lines.Add(winner.Line))
+                // An entry with forms serves only a text with a number, so it is no second translation of a single entry.
+                (string, bool, string) key = (entry.Text, entry.Plural is not null, place);
+                if (!countingEntries.TryAdd(key, value: entry) && countingEntries[key] is var winner
+                    && !HasSameTranslation(winner, entry) && lines.Add(winner.Line))
                 {
                     conflicts.Add((entry, winner, place.Length == 0 ? "every place" : place));
                 }
@@ -198,5 +217,8 @@ internal sealed class LanguageFiles : ITextSource
 
         conflicts.Reverse();
         return conflicts;
+
+        static bool HasSameTranslation(TextEntry winner, TextEntry entry)
+            => entry.Plural is null ? winner.Translation == entry.Translation : winner.PluralTranslations.SequenceEqual(entry.PluralTranslations);
     }
 }

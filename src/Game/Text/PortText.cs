@@ -28,8 +28,7 @@ internal static class PortText
     internal const string LanguageFileElsewhere = "The language file %0:s is in the folder of the language %1:s, but it says that it is for the language %2:s. The game uses it.";
 
     // DroppedObjectReport, the list of what a load went on without.
-    internal const string DroppedObject = "The game loaded with 1 object that could not be read:";
-    internal const string DroppedObjects = "The game loaded with %0:d objects that could not be read:";
+    internal static PluralText DroppedObjects { get; } = new("The game loaded with 1 object that could not be read:", Plural: "The game loaded with %0:d objects that could not be read:");
 
     // The class, the place in the file and the reason.
     internal const string DroppedObjectLine = "%0:s at %1:s: %2:s";
@@ -126,6 +125,35 @@ internal static class PortText
 
     // The information of an ability, with the names of the kinds behind it.
     internal const string DamageTypes = "Damage Types: %0:s";
+
+    // The messages at the start of a round of a battle and at the end of a turn. The value is the race of the player.
+    internal const string RaceBeginsRound = "%0:s begin their round.";
+    internal const string RaceFinishedTurn = "%0:s finished their turn";
+
+    // The list of a spell or an ability in a battle.
+    internal const string FireDamage = "Fire Damage";
+    internal const string ColdDamage = "Cold Damage";
+    internal const string LightningDamage = "Lightning Damage";
+    internal const string MagicDamage = "Magic Damage";
+    internal const string PoisonDamage = "Poison Damage";
+    internal const string DeathDamage = "Death Damage";
+    internal const string HolyDamage = "Holy Damage";
+    internal const string PhysicalDamage = "Physical Damage";
+    internal const string WallDamage = "Wall Damage";
+
+    // The unit window, a race and the kind of the unit.
+    internal const string RaceAndCreature = "%0:s Creature";
+    internal const string RaceAndMachine = "%0:s Machine";
+    internal const string RaceAndUnit = "%0:s Unit";
+    internal const string RaceAndLeader = "%0:s Leader";
+    internal const string RaceAndHero = "%0:s Hero";
+
+    // The list of a city. The value is the name of the spell on it.
+    internal const string CityEnchantment = "%0:s Enchantment";
+
+    // The event of units that join a player. The values are their number and the name of the player.
+    internal static PluralText UnitsJoinedForces { get; } = new("A unit joined the forces of %1:s", Plural: "%0:d units joined the forces of %1:s");
+    internal static PluralText LiberatedUnitsJoinedForces { get; } = new("After liberation 1 unit joined the forces of %1:s", Plural: "After liberation %0:d units joined the forces of %1:s");
 
     // TitleScene, the headings of the credits.
     internal const string CreditsProducer = "Producer";

@@ -14,11 +14,13 @@ using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Game.World.Structures;
 using Aow.Rtl;
 using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiAssert;
 
 namespace Aow.Game.Units;
@@ -2185,9 +2187,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
             }
 
             log.Description = AbilityRules.TranslateResourceString(Engine, text: s_leaderOfPartyStepsForwardText);
-            log.Text = count == 1
-                ? AbilityRules.TranslateResourceString(Engine, text: s_oneUnitDesertedText)
-                : AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsDesertedFormat), arguments: [count.ToString(CultureInfo.InvariantCulture)]);
+            log.Text = AbilityRules.Format(AbilityRules.TranslatePlural(Engine, text: s_unitsDesertedFormat, count: count), arguments: [count.ToString(CultureInfo.InvariantCulture)]);
 
             StrategicMap engineStrategicMap = Engine.StrategicMap;
             if (engineStrategicMap.Players[Player].Gems == 0 && engineStrategicMap.Players[Player].Upkeep > engineStrategicMap.Players[Player].Income)
@@ -2519,21 +2519,8 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
                         Hero? hero = Hero(selection, types: HeroTypes.Hero);
                         if (hero is null)
                         {
-                            if (joinCount == 1)
-                            {
-                                log.Text = AbilityRules.TranslateResourceString(Engine, text: s_oneUnitJoinedText);
-                                string name = Engine.StrategicMap.Players[offer.Player].GetName();
-                                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitJoinedForcesFormat), arguments: [name]);
-                                log.Messages.Text = message;
-                            }
-                            else
-                            {
-                                log.Text = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsJoinedFormat), arguments: [joinCount.ToString(CultureInfo.InvariantCulture)]);
-                                int selectionCount = SelectionCount(selection);
-                                string name = Engine.StrategicMap.Players[offer.Player].GetName();
-                                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_unitsJoinedForcesFormat), arguments: [selectionCount, name]);
-                                log.Messages.Text = message;
-                            }
+                            log.Text = AbilityRules.Format(AbilityRules.TranslatePlural(Engine, text: s_unitsJoinedFormat, count: joinCount), arguments: [joinCount.ToString(CultureInfo.InvariantCulture)]);
+                            log.Messages.Text = PortMessage.FormatPlural(PortText.UnitsJoinedForces, count: joinCount, arguments: [joinCount, Engine.StrategicMap.Players[offer.Player].GetName()]);
                         }
                         else
                         {
@@ -2856,8 +2843,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     private static readonly string s_unitsCrushedText = "Units Crushed";
     private static readonly string s_desertionText = "Desertion";
     private static readonly string s_leaderOfPartyStepsForwardText = "The leader of the party steps forward";
-    private static readonly string s_oneUnitDesertedText = "1 unit deserted";
-    private static readonly string s_unitsDesertedFormat = "%s units deserted";
+    private static readonly PluralText s_unitsDesertedFormat = new("1 unit deserted", Plural: "%s units deserted");
     private static readonly string s_desertUnitNoUpkeepText = "This one abandons you, refusing a voucher for pay.";
     private static readonly string s_desertUnitsNoUpkeepText = "Without sufficient funds for support, these troops desert you.";
     private static readonly string s_desertUnitLowMoraleText = "With no common cause, this one deserts you.";
@@ -2865,10 +2851,7 @@ public class Army(CustomNode? owner) : ObservableNode(owner), IChildList<Troop>,
     private static readonly string s_desertUnitLowMoraleSplitText = "Lacking faith, this one abandons your ranks";
     private static readonly string s_desertUnitsLowMoraleSplitText = "Troubled and weary, these abandon your ranks.";
     private static readonly string s_partyJoinHeaderText = "The leader of the party steps forward:";
-    private static readonly string s_oneUnitJoinedText = "1 unit joined";
-    private static readonly string s_unitJoinedForcesFormat = "A unit joined the forces of %s";
-    private static readonly string s_unitsJoinedFormat = "%s units joined";
-    private static readonly string s_unitsJoinedForcesFormat = "%d units joined the forces of %s";
+    private static readonly PluralText s_unitsJoinedFormat = new("1 unit joined", Plural: "%s units joined");
     private static readonly string s_joinedFormat = "%s joined";
     private static readonly string s_joinedForcesFormat = "%0:s joined the forces of %1:s";
     private static readonly string s_fireDamageText = "Fire Damage";

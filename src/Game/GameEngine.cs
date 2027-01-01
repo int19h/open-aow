@@ -226,6 +226,9 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
     public string TranslateResourceString(string text)
         => text.Length == 0 ? text : Dictionary.Translate(text);
 
+    /// <summary>The form of a text of the original for the number in it. A null is a number that the game does not know.</summary>
+    public string TranslatePlural(PluralText text, long? count) => Dictionary.TranslatePlural(text, count);
+
     // Army.PAS:5915
     public int MajorVersion => (Version >>> 24).TruncateToByte();
 

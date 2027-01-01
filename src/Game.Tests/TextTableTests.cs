@@ -40,7 +40,7 @@ namespace Aow.Game.Tests;
 /// a type parameter is unknown. The census skips values on generic definitions and
 /// compiler-generated types and reports unread text as unknown in the guard. Unknown fails the walk
 /// until a pin or an exemption names the member. The one exception to the rule is a single string
-/// as the whole member, which is not a table and answers no text. A null,
+/// as the whole member, or one text with a number (<see cref="Rtl.Localize.PluralText"/>), which is not a table and answers no text. A null,
 /// default, empty or whitespace entry fails, and each filled table is pinned to the original text
 /// and order.
 /// </summary>
@@ -84,6 +84,7 @@ public sealed partial class TextTableTests
         const string generic = "An empty or marker value of a generic definition. It holds no entries.";
         Dictionary<string, string> shapes = [with(StringComparer.Ordinal)];
         Add(shapes, reason: generic, type: "Aow.Engine.Collections.ImmutableOrderedSet`2", "Empty");
+        Add(shapes, reason: "The mark of a song whose file is not there. The object is compared and holds no text.", type: "Aow.Game.Audio.StartupSongList", "s_missing");
         Add(shapes, reason: ViewOver("Aow.Engine.EngineClass.s_catalog", returned: "s_catalog.All"), type: "Aow.Engine.EngineClass", "All");
         Add(shapes, reason: ViewOver("Aow.Engine.EngineClass.s_aliases", returned: "that field"), type: "Aow.Engine.EngineClass", "Aliases");
         Add(shapes, reason: ViewOver("Aow.Engine.Nodes.EditorClass.s_catalog", returned: "s_catalog.All"), type: "Aow.Engine.Nodes.EditorClass", "All");

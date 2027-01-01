@@ -9,10 +9,12 @@ using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.Units;
 using Aow.Game.World;
 using Aow.Game.World.Map;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Combat;
 
@@ -443,16 +445,14 @@ public class CombatMap : GameMap
         if (Players.GetPlayers(CurrentCombatPlayer).Player == PlayerId.Independent)
         {
             string independentsText = AbilityRules.TranslateResourceString(Engine, text: GameText.IndependentsText);
-            string beginRound = AbilityRules.TranslateResourceString(Engine, text: s_beginRoundText);
-            ShowMessage($"{independentsText} {beginRound}");
+            ShowMessage(PortMessage.Format(PortText.RaceBeginsRound, arguments: [independentsText]));
         }
         else
         {
             TacticalBattlePlayer combatPlayer = Players.GetPlayers(CurrentCombatPlayer);
             Player? turnPlayer = Engine.StrategicMap.Players[combatPlayer.Player];
             string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[turnPlayer.RequiredRace]);
-            string beginRound = AbilityRules.TranslateResourceString(Engine, text: s_beginRoundText);
-            ShowMessage($"{raceNamesPlural} {beginRound}");
+            ShowMessage(PortMessage.Format(PortText.RaceBeginsRound, arguments: [raceNamesPlural]));
         }
 
         TacticalBattlePlayer newPlayer = Players.GetPlayers(CurrentCombatPlayer);
@@ -719,8 +719,6 @@ public class CombatMap : GameMap
             tokenControl.AddEvent(tokenEvent);
         }
     }
-
-    private static readonly string s_beginRoundText = "begin their round.";
 
     private TacticalBattleEndCombatTokenEvent CreateTacticalBattleEndCombatTokenEvent()
         => new(null) { Holder = CreationHolder() };

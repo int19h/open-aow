@@ -18,6 +18,9 @@ internal static class GameTexts
     public const string CampaignMaps = "CampMaps";
     public const string OtherMaps = "CustMaps";
 
+    // The languages of the columns behind the English one.
+    private static readonly ImmutableArray<string> s_portLanguages = ["de", "fr", "it", "es"];
+
     private const int EnglishColumn = 1;
     private const int OfficialCount = 4;
     private const int NamedMapsCount = 3;
@@ -29,9 +32,10 @@ internal static class GameTexts
     /// <param name="asked">Each text that the running game looked up, with its place.</param>
     /// <param name="codeNames">The names of the texts in the code, as places (<see cref="CodeTexts"/>).</param>
     /// <param name="codeTexts">Each text that stands in the code.</param>
+    /// <param name="plurals">The texts of the code with a form for each kind of number (<see cref="CodeTexts.Plurals"/>).</param>
     /// <param name="includesAddedMaps">Whether the texts of the maps that the player added to the game belong to the result.</param>
     public static IReadOnlyList<PlacedText> Collect(IReadOnlyDictionary<string, IReadOnlyList<MldEntry>> dictionaries, IReadOnlyCollection<AskedText> asked, ILookup<string, string> codeNames, IReadOnlySet<string> codeTexts,
-        bool includesAddedMaps = false)
+        bool includesAddedMaps = false, IReadOnlyList<PluralText>? plurals = null)
     {
         ILookup<(string Domain, string Text), string> places = asked.Where(text => text.Place.Domain == Rules)
             .Select(text => (Key: (text.Place.Domain, text.Text), text.Place.Reference)).Distinct().ToLookup(pair => pair.Key, elementSelector: pair => pair.Reference);
@@ -53,7 +57,7 @@ internal static class GameTexts
                 ImmutableArray<string> references = References(domain, row, text);
                 bool isReached = row.Form.Length != 0 ? askedPlaces.Contains((references[0], text))
                     : askedTexts.Contains((domain, text)) || (domain == Messages && (codeTexts.Contains(text) || codeNames.Contains(text)));
-                texts.Add(new(text, References: references, Official: Official(row), IsReached: isReached));
+                texts.Add(new(text, References: references, Official: Repaired(domain, text, official: Official(row)), IsReached: isReached));
             }
         }
 
@@ -70,6 +74,11 @@ internal static class GameTexts
                     Notes: maps.Length == 0 ? [] : [$"map: {string.Join(separator: ", ", values: maps.Take(NamedMapsCount))}{(maps.Length > NamedMapsCount ? $" and {maps.Length - NamedMapsCount} more" : "")}"],
                     IsOfAddedMap: isAdded));
             }
+        }
+
+        foreach (PluralText plural in plurals ?? [])
+        {
+            JoinForms(texts, plural);
         }
 
         PlacedText[] portTexts = [.. PortTexts()];
@@ -108,14 +117,55 @@ internal static class GameTexts
     private static ImmutableArray<string> Official(MldEntry row)
         => [.. Enumerable.Range(EnglishColumn, count: OfficialCount).Select(column => column < row.Translations.Count && !row.Translations[column].Contains('\0') ? Lines(row.Translations[column]) : "")];
 
+    // The two rows of a text with a number are one text with forms. The first one keeps its place in the list.
+    private static void JoinForms(List<PlacedText> texts, PluralText plural)
+    {
+        int one = texts.FindIndex(text => text.Domain == Messages && text.Plural is null && text.Text == plural.Singular);
+        int many = texts.FindIndex(text => text.Domain == Messages && text.Plural is null && text.Text == plural.Plural);
+        if (one < 0 || many < 0)
+        {
+            return;
+        }
+
+        (PlacedText singular, PlacedText several) = (texts[one], texts[many]);
+        TextEntry[] repairs = [.. s_portLanguages.Select(tag => Repair(tag, domain: Messages, text: plural.Singular, isPlural: true))];
+        texts[one] = singular with
+        {
+            References = [.. singular.References.Union(several.References)],
+            Official = [.. singular.Official.Select((text, index) => repairs[index] is { Plural: not null } repair ? repair.PluralTranslations[0] : text)],
+            OfficialPlural = [.. several.Official.Select((text, index) => repairs[index] is { Plural: not null } repair ? repair.PluralTranslations[^1] : text)],
+            Plural = plural.Plural,
+            IsReached = singular.IsReached || several.IsReached,
+        };
+        if (one != many)
+        {
+            texts.RemoveAt(many);
+        }
+    }
+
+    // The port repairs single translations of the original. The game shows its text, so the translator sees that one.
+    private static ImmutableArray<string> Repaired(string domain, string text, ImmutableArray<string> official)
+        => [.. official.Select((translation, index) => Repair(s_portLanguages[index], domain: domain, text: text, isPlural: false).Translation ?? translation)];
+
+    private static TextEntry Repair(string tag, string domain, string text, bool isPlural)
+        => domain != Messages ? default : EmbeddedTexts.Entries(tag).FirstOrDefault(entry => IsRepair(entry) && entry.Text == text && (entry.Plural is not null) == isPlural);
+
+    /// <summary>Whether an entry of the port gives another translation for a text of the original. It can stand in one language alone.</summary>
+    internal static bool IsRepair(TextEntry entry) => entry.References is [Messages];
+
     // The files of the port are its list of texts. They name each place.
     private static IEnumerable<PlacedText> PortTexts()
     {
-        PoFile[] languages = [.. new[] { "de", "fr", "it", "es" }.Select(EmbeddedTexts.Read)];
-        foreach (TextEntry entry in languages[0].Entries)
+        PoFile[] languages = [.. s_portLanguages.Select(EmbeddedTexts.Read)];
+        foreach (TextEntry entry in languages[0].Entries.Where(entry => !IsRepair(entry)))
         {
-            yield return new(entry.Text, References: entry.References,
-                Official: [.. languages.Select(language => language.Entries.FirstOrDefault(other => other.Text == entry.Text && other.References.SequenceEqual(entry.References)).Translation ?? "")]);
+            TextEntry[] translations = [.. languages.Select(language => language.Entries.FirstOrDefault(other => other.Text == entry.Text && other.References.SequenceEqual(entry.References)))];
+            yield return entry.Plural is null
+                ? new(entry.Text, References: entry.References, Official: [.. translations.Select(translation => translation.Translation ?? "")])
+                : new(entry.Text, References: entry.References, Official: [.. translations.Select(translation => Form(translation, index: 0))],
+                    Plural: entry.Plural, OfficialPlural: [.. translations.Select(translation => Form(translation, index: ^1))]);
         }
+
+        static string Form(TextEntry entry, Index index) => entry.PluralTranslations.IsDefaultOrEmpty ? "" : entry.PluralTranslations[index];
     }
 }

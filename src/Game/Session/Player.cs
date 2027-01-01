@@ -1024,7 +1024,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             if (Leader!.SphereCount != Engine.StrategicMap.SphereCount)
             {
                 string raceNames = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNames[RequiredRace]);
-                leaderName = AbilityRules.Format(s_leaderFormat, arguments: [raceNames]);
+                leaderName = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_leaderFormat), arguments: [raceNames]);
                 message = $"{leaderName}: {AbilityRules.TranslateResourceString(Engine, text: s_notAllSpheresAssignedText)}";
                 _ = errors.Add(message);
                 result = false;
@@ -1033,7 +1033,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             if (Leader.Owner is null)
             {
                 string raceNamesText = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNames[RequiredRace]);
-                leaderName = AbilityRules.Format(s_leaderFormat, arguments: [raceNamesText]);
+                leaderName = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_leaderFormat), arguments: [raceNamesText]);
                 message = $"{leaderName}: {AbilityRules.TranslateResourceString(Engine, text: s_notPlacedOnMapText)}";
                 _ = errors.Add(message);
                 result = false;
@@ -1042,7 +1042,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             if (Leader.GetSkillPoints() != 0)
             {
                 string translatedText = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNames[RequiredRace]);
-                leaderName = AbilityRules.Format(s_leaderFormat, arguments: [translatedText]);
+                leaderName = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_leaderFormat), arguments: [translatedText]);
                 message = $"{leaderName}: {AbilityRules.TranslateResourceString(Engine, text: s_notAllSkillPointsAssignedText)}";
                 _ = errors.Add(message);
                 // The original reports this error and still accepts the map (deviations.md section 105).
