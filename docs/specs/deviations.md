@@ -3937,11 +3937,12 @@ English text either leave its numbered places as they are, with one line in the 
 texts are loaded and during a start that fails. `openaow.log` gets the English text of an
 error. Only its copy of a message that the game showed in a message box has the language of
 the message. A reason that comes from the reader of a file inside such a message stays
-English, and so do the sentences of the import on a phone.
+English.
 
 The sentences that a host shows when the game starts or stops have the language of the game too (`HostText`): a start that
 failed, damaged files of the game or of the player, folders that cannot be made, and the sentence after an error that ends
-the game. A failure before the settings are read shows English. The lines of the command line stay English.
+the game. A phone shows these sentences in a message box too. Its import screen, which asks for the game files and reports a
+failed import, is English. A failure before the settings are read shows English. The lines of the command line stay English.
 
 | layer | handling |
 |---|---|
@@ -4064,7 +4065,7 @@ The headless host (`SeatRun`) has nobody at its windows. It answers each window 
 - A broken file is not used. The game names the file and the line in one sentence when it starts, in the language of the game, and goes on. The log has the whole path and the reason. A file whose header names another language is used, and one sentence says so.
 - A language folder or a file in it that the game is not allowed to read gives one warning in the log with its path and the reason. The game starts without it.
 - When the settings name a language that has no readable file, one sentence at each start says so, and the game shows English.
-- The names of the leaders in the setup of the players and at the start of a campaign follow the language. The original reads the preview of a map without translation, so the setup shows the English names there and the map the translated ones. A map of a running game keeps its names.
+- The names of the leaders in the setup of the players and at the start of a campaign follow the language. The original reads the preview of a map without translation, so its setup shows the English names and its map the translated ones. The port translates the names in the preview of a new map, from the dictionary of the original and from the files of a language, so the setup and the map show the same names. A map of a running game keeps its names.
 - A language file that a translator passes on has a code in place of each English text, so it holds no text of the original. The game reads it like any other (`texts.md` section 11).
 - Two translations of one text for one place in one file give one line in the log. The last one counts.
 - A character outside Windows code page 1252 shows as a question mark, and the log names it once.

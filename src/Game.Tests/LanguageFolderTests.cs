@@ -278,6 +278,7 @@ public sealed class LanguageFolderTests
             Assert.Equal([new("en", Name: "English"), new("nl", Name: "Nederlands")], LanguageList.Read());
         }
 
+        folders.AddResourceDictionary();
         folders.Settings.Write(LocalizationRuntime.LanguageTagKey, value: "nl");
         Assert.Equal("een", Text("ResStr", text: "One"));
         if (!RefusedPath.IsEffective)
@@ -490,6 +491,7 @@ public sealed class LanguageFolderTests
     public void BrokenFileGivesOneSentenceWithItsLineAndTheOtherFilesServe(string content, int line)
     {
         using Folders folders = new();
+        folders.AddResourceDictionary();
         folders.Write("user/Text/zz/1-good.po", Entry("One", translation: "uno"));
         folders.WriteRaw("user/Text/zz/2-broken.po", content: Encoding.UTF8.GetBytes(content));
         folders.Write("user/Text/zz/3-good.po", Entry("Two", translation: "duo"));
@@ -690,15 +692,13 @@ public sealed class LanguageFolderTests
 
     private static string Text(string domain, string text)
     {
-        using IvBinaryDictionary dictionary = new() { FileName = $@"Dict\{domain}.mld" };
-        dictionary.SetLanguage(LocalizationRuntime.RunningColumn);
+        using IvBinaryDictionary dictionary = IvBinaryDictionary.OpenFile($@"Dict\{domain}.mld", language: LocalizationRuntime.RunningColumn);
         return dictionary.Translate(text);
     }
 
     private static string Form(string text, string form, string component)
     {
-        using IvBinaryDictionary dictionary = new() { FileName = @"Dict\AoW.mld" };
-        dictionary.SetLanguage(LocalizationRuntime.RunningColumn);
+        using IvBinaryDictionary dictionary = IvBinaryDictionary.OpenFile(@"Dict\AoW.mld", language: LocalizationRuntime.RunningColumn);
         return dictionary.TranslateContext(text, form: form, component: component);
     }
 
@@ -763,6 +763,15 @@ public sealed class LanguageFolderTests
             {
                 File.WriteAllBytes(Path.Combine(folder, file.Name), bytes: file.Document.ToBytes());
             }
+        }
+
+        // A game without this dictionary is damaged, and the opening of it writes an error. With it the picker has four more languages.
+        public void AddResourceDictionary()
+        {
+            using MemoryStream stream = new();
+            using BinaryWriter writer = new(stream);
+            RelationBandTests.WriteDictionary(writer, source: "No test asks for this text", translated: "");
+            WriteRaw("user/Dict/ResStr.mld", content: stream.ToArray());
         }
 
         public IReadOnlyList<string> Lines(LogLevel level) => [.. _log.Entries.Where(entry => entry.Level == level).Select(entry => entry.Text)];
