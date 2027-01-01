@@ -1434,6 +1434,9 @@ public sealed class SetupControl : Component
                 {
                     stored(setRecord);
                 }
+
+                // A damaged dictionary throws here and leaves the settings of the last map.
+                preview.TranslateLeaderNames();
                 _engine.Random.Randomize();
                 Settings.Clear();
                 Settings.MapName = fileName;
@@ -1462,7 +1465,6 @@ public sealed class SetupControl : Component
                     Settings.TacticalBattleAvailability = preview.VictoryMode;
                 }
 
-                preview.TranslateLeaderNames();
                 bool isFirstHuman = true;
                 RemotePlayer.PreferredRace = null;
                 RemotePlayer.MapValidation = MapValidationInfo.Valid;

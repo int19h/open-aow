@@ -597,8 +597,7 @@ public sealed partial class StrategicMap : GameMap, IPlayerListObserver
             return;
         }
 
-        using IvBinaryDictionary dictionary = new() { FileName = DictionaryName };
-        dictionary.SetLanguage(LocalizationRuntime.RunningColumn);
+        using IvBinaryDictionary dictionary = IvBinaryDictionary.OpenFile(DictionaryName, language: LocalizationRuntime.RunningColumn);
         foreach (Player player in Players)
         {
             player.LeaderSetup.TranslateNames(dictionary);
