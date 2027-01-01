@@ -62,6 +62,7 @@ internal static unsafe class Program
         RtlHost.LoggerFactory = loggerFactory;
         ILogger logger = loggerFactory.CreateLogger("OpenAoW");
         PlayerFolders.Prepare(playerDirectory, settingsDirectory, logger);
+        ImportScreenText.UseDeviceLanguage(NSLocale.PreferredLanguages.FirstOrDefault());
         bool playing = false;
         try
         {

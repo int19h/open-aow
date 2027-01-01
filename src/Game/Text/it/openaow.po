@@ -345,7 +345,7 @@ msgid "Open OpenAoW again to add the game files again. Your saved games are kept
 msgstr "Aprite di nuovo OpenAoW per aggiungere ancora i file del gioco. Le partite salvate restano."
 
 #. not checked by a native speaker
-#: OpenAoW/HostText.FileNotRead
+#: OpenAoW/FileErrorText.NotRead
 msgid "The file was not read."
 msgstr "Il file non è stato letto."
 
@@ -408,3 +408,223 @@ msgstr "Il file del gioco %0:s è danneggiato."
 #: OpenAoW/HostText.OtherFilesDamaged
 msgid "The game files %0:s are damaged."
 msgstr "I file del gioco %0:s sono danneggiati."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.CannotBeRead
+msgid "The file cannot be read: %0:s"
+msgstr "Impossibile leggere il file: %0:s"
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.CannotBeWritten
+msgid "The file cannot be written: %0:s"
+msgstr "Impossibile scrivere il file: %0:s"
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.ProgramFailed
+msgid "The program failed to read the file: %0:s"
+msgstr "Il programma non è riuscito a leggere il file: %0:s"
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.GameFilesDamaged
+msgid "The game files are damaged or incomplete: %0:s. The save was not read."
+msgstr "I file del gioco sono danneggiati o incompleti: %0:s. La partita non è stata letta."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.TextHasError
+msgid "The text of the file has an error."
+msgstr "Il testo del file contiene un errore."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.Damaged
+msgid "The file is damaged or incomplete."
+msgstr "Il file è danneggiato o incompleto."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.OtherKind
+msgid "The file is not of the kind that the game opens here."
+msgstr "Il file non è del tipo che il gioco apre qui."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.OtherVersion
+msgid "The file comes from another version of the game."
+msgstr "Il file proviene da un'altra versione del gioco."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.TooLarge
+msgid "The file or a part of it is too large."
+msgstr "Il file o una sua parte è troppo grande."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.UnknownEntry
+msgid "The file has an entry that the game does not know."
+msgstr "Il file contiene una voce che il gioco non conosce."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.MissingEntry
+msgid "The file does not have an entry that the game needs."
+msgstr "Nel file manca una voce necessaria al gioco."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.WrongValue
+msgid "The file has a value that is not allowed."
+msgstr "Il file contiene un valore non consentito."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.NotStorable
+msgid "This cannot be stored in the file."
+msgstr "Questo non può essere salvato nel file."
+
+#. not checked by a native speaker
+#: OpenAoW/FileErrorText.Value
+msgid "Value: %0:s."
+msgstr "Valore: %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.ReceivingFile
+msgid "Receiving File"
+msgstr "Ricezione del file"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.TransferringFiles
+msgid "Transferring Files..."
+msgstr "Trasferimento dei file..."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.PleaseWait
+msgid "Please Wait"
+msgstr "Attendere"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.FileProgress
+msgid "%0:dk of %1:dk"
+msgstr "%0:dk di %1:dk"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.DamageTypes
+msgid "Damage Types: %0:s"
+msgstr "Tipi di danno: %0:s"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CreditsProducer
+msgid "Producer"
+msgstr "Produttore"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CreditsManuals
+msgid "Manuals + Translations"
+msgstr "Manuali + Traduzioni"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CreditsTestManager
+msgid "Test Manager"
+msgstr "Responsabile dei test"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CreditsLeadTester
+msgid "Lead Tester"
+msgstr "Capo tester"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CreditsTesters
+msgid "Testers"
+msgstr "Tester"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CreditsEnglishVoice
+msgid "%0:s (English)"
+msgstr "%0:s (inglese)"
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.CreditsGermanVoice
+msgid "%0:s (German)"
+msgstr "%0:s (tedesco)"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.Title
+msgid "Add the game files"
+msgstr "Aggiungete i file del gioco"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.TitleAgain
+msgid "Add the game files again"
+msgstr "Aggiungete di nuovo i file del gioco"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.DamagedLead
+msgid "The game files on this device are damaged or incomplete. Your saved games are kept."
+msgstr "I file del gioco su questo dispositivo sono danneggiati o incompleti. Le partite salvate restano."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.NeedsGameFiles
+msgid "OpenAoW plays the original game and needs its files. Choose one of these:"
+msgstr "OpenAoW fa girare il gioco originale e ha bisogno dei suoi file. Scegliete uno di questi:"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.WindowsInstaller
+msgid "the Windows installer from GOG, setup_age_of_wonders_….exe"
+msgstr "il programma di installazione per Windows di GOG, setup_age_of_wonders_….exe"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.ZipFile
+msgid "a zip file of an installed game"
+msgstr "un file zip di un gioco installato"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.FileCanGo
+msgid "OpenAoW unpacks the file into its own storage. You can delete the file afterwards."
+msgstr "OpenAoW estrae il file nel proprio spazio. Dopo potete eliminare il file."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.Choose
+msgid "Choose File…"
+msgstr "Scegli un file…"
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.Incomplete
+msgid "The copy of the game is not complete."
+msgstr "La copia del gioco non è completa."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.DamagedCopy
+msgid "This copy of the game is damaged. Download or copy it again."
+msgstr "Questa copia del gioco è danneggiata. Scaricatela o copiatela di nuovo."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.DamagedFile
+msgid "The file is damaged or not complete. Download or copy it again."
+msgstr "Il file è danneggiato o non è completo. Scaricatelo o copiatelo di nuovo."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.CannotBeWritten
+msgid "The game files cannot be written. The device needs about 400 MB of free space."
+msgstr "Impossibile scrivere i file del gioco. Il dispositivo ha bisogno di circa 400 MB di spazio libero."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.UnknownFile
+msgid "This file is neither GOG's Age of Wonders installer nor a zip file."
+msgstr "Questo file non è né il programma di installazione di Age of Wonders di GOG né un file zip."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.UnknownProgram
+msgid "This program is not the Age of Wonders installer from GOG."
+msgstr "Questo programma non è il programma di installazione di Age of Wonders di GOG."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.UnknownInstallerFormat
+msgid "This installer has a format that OpenAoW does not read (%0:s). Install the game on a computer, pack its folder into a zip file and choose that file."
+msgstr "OpenAoW non legge il formato di questo programma di installazione (%0:s). Installate il gioco su un computer, comprimete la sua cartella in un file zip e scegliete quel file."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.ZipWithoutGame
+msgid "This zip file holds no installed Age of Wonders. Pack the whole game folder, the one with the folders Release, Images and Scenario."
+msgstr "Questo file zip non contiene un Age of Wonders installato. Comprimete tutta la cartella del gioco, quella con le cartelle Release, Images e Scenario."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.NotOpened
+msgid "%0:s does not open this file."
+msgstr "%0:s non apre questo file."
+
+#. not checked by a native speaker
+#: OpenAoW/ImportText.Failed
+msgid "The import failed."
+msgstr "L'importazione non è riuscita."

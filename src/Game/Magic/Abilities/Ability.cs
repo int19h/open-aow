@@ -12,9 +12,11 @@ using Aow.Game.Combat.Actions;
 using Aow.Game.Draw.Images;
 using Aow.Game.Magic;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStrings;
 
 namespace Aow.Game.Magic.Abilities;
@@ -399,7 +401,7 @@ public partial class Ability(AbilityId abilityId, CustomNode? owner) : EngineObj
                     }
                 }
 
-                _ = text.Add($"Damage Types: {damageNames}");
+                _ = text.Add(PortMessage.Format(PortText.DamageTypes, arguments: [damageNames]));
             }
         }
 

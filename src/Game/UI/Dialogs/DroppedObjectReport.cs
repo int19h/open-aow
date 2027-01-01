@@ -96,7 +96,7 @@ public sealed class DroppedObjectReport(string fileName)
             // A conversion already logged its path and its code. The line names the object path, so the
             // sentence leaves that path out and keeps the refused value.
             string detail = dropped.Error is ConversionException conversion
-                ? (conversion.Diagnostic with { Path = null }).PlayerSentence()
+                ? FileErrorText.Sentence(conversion.Diagnostic with { Path = null })
                 : dropped.Message;
             lines.Add(Cp1252.Normalize(Short(PortMessage.Format(PortText.DroppedObjectLine, arguments: [dropped.ClassName, dropped.Path, FirstLine(detail)]))));
         }

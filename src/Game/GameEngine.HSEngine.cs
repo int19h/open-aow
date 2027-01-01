@@ -354,7 +354,7 @@ public partial class GameEngine : OwningNode
                         HostLog.Error(Logger, text: diagnostic.ToString());
                     }
 
-                    string sentence = failure.Report.Error?.PlayerSentence() is { Length: > 0 } text ? text : PortMessage.Translate(PortText.ScenarioSetNotRead);
+                    string sentence = FileErrorText.Sentence(failure.Report.Error, unknown: PortText.ScenarioSetNotRead);
                     DeferUserMessage(PortMessage.Format(PortText.ScenarioSetNotLoaded, arguments: [entry.Name, sentence]));
                 }
 

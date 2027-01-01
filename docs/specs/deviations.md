@@ -4166,3 +4166,31 @@ A write makes the whole new file before it replaces the old one. When it fails, 
 | product tests | `EmailTurnFolderTests` loads the list while another handle holds the file and while the folder is refused, adds a game and compares the bytes of the file. It refuses two lists in a row and finds both copies, and it refuses the write, reads the message and finds the whole old file |
 | oracle, scenarios, frames | unaffected. Their runs read no list of e-mail games that fails |
 | persistence | unaffected. The form of the file is the same |
+
+## 371. Choices by kind and not by a translated word (issue 536)
+
+**Original.** Five places decide by comparing a name with a translated word. Leadership takes the name of the unit when the owner of the ability is called "Inherent" (`Army.PAS` 812). The list of players in the scenario setup turns each name back into a kind of player (`AoWSetup.pas` 995). The production window asks whether the place does "None". The start of a map and of a game leaves out each song with the title "File not found" (`AoWHSMap.PAS` 2654).
+
+**Port.** Each place asks for the kind: whether the owner is a unit, which behavior stands behind the line of the list, whether the place has an order or an income, and whether the file of the song opened. Both sides of each comparison were made in the running language, so a save of another language never failed here, and the four languages of the original have different words in each place. The answer differs only for a language with the same word for two of these things, or for an item or a song that carries the word as its name. There is no emulation switch, because no file of the original reaches the difference.
+
+The sixth comparison stays. `City.ValidateMap` compares the name of a city with "Noname". The name comes from the file of the map, in the language of its author. Only the map editor of the original calls it, and the game never does. A right answer needs a new field in the map.
+
+| layer | handling |
+|---|---|
+| product tests | `ComparisonByKindTests` gives every text the same translation and asks each of the five places |
+| oracle, scenarios, frames | unaffected |
+| persistence | unaffected |
+
+## 372. Texts that the original does not look up (issue 536)
+
+**Original.** The progress of a file in a network game, the heading "Damage Types:" of an ability and seven lines of the credits are English in every language. They are in quotes in the code without a lookup.
+
+**Port.** They have the language of the game, like the texts of section 361. So do the sentences for a file that the game cannot read or write, and the screen of a phone that asks for the game files. That screen comes before the settings exist, so it takes the language of the device. An English game shows what it showed before.
+
+The sentence for a file in English names the exact rule that the file breaks. Another language has one sentence for each of nine groups of errors and four more for a failure of the system, of the program and of the game files. The place in the file and the value stand behind it. The log always has the code and the English sentence. `texts.md` section 12 names what stays English. No rule of the game reads these texts, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `DrawnTextTests` marks the answer of each lookup, opens the windows, plays days and a battle, and fails for a text without a mark. `PlainTextSourceTests` fails for a text in quotes that goes straight to a control or a message. `FileErrorTextTests` checks the sentences for files and the screen of the phone. `TextCatalogTests` asks for the four translations of each text |
+| oracle, scenarios, frames | unaffected in English |
+| persistence | unaffected |

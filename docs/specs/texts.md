@@ -220,6 +220,8 @@ language of the running game. So a save opens in every language.
 | the permanent name of a rules text | `ICatalogText` in `src/Engine/Storage` |
 | the texts of the port in the five languages | `src/Game/Text` |
 | the sentences of the hosts at the start and the stop | `src/Platform/HostText.cs` |
+| the sentences for a file that was not read or written | `src/Game/Text/FileErrorText.cs` |
+| the screen of a phone that asks for the game files | `src/Platform/Import/ImportText.cs` |
 | the code of an English text | `src/Rtl/Host/Localize/TextCode.cs` |
 | the writer of PO files | `src/Formats/Texts/PoDocument.cs` |
 | the tool `aowmod` | `src/ModTool` |
@@ -338,3 +340,25 @@ message or a hint, is not measured.
 **Test language.** `pseudo` writes the language `x-test`. Each translation is the English text in brackets with one third
 more letters, such as `[Close xx]`. Each form for several numbers is filled in the same way. A text on the screen without brackets is one that no lookup reaches, and a cut one shows
 where a longer language has too little room.
+
+## 12. What no language translates
+
+Every other text that the player sees passes a lookup. `DrawnTextTests` and `PlainTextSourceTests` hold this list, and a new
+text without a lookup fails them. Put such a text into `PortText`, show it with `PortMessage`, and add an entry to the four
+files in `src/Game/Text`. When it belongs to this list, add its kind and the reason to the test.
+
+| text | reason |
+|---|---|
+| names of players, and what they write in the chat | a person typed them |
+| names of maps, heroes, cities and items, and the lines of the event history | a save and a map keep them in the language that wrote them (section 9) |
+| names of files, folders, drives and songs | they name something on the disk |
+| the time of a file, the size of an image, Roman numerals | they are not words |
+| names of persons and companies in the credits, the legal notices | they are names, and a notice has legal force as it is |
+| "Exception occurred during ..." and other reports of a fault of the program | they name an event of the code, and a report to the authors has to match it |
+| the answers to the debug keys | they are for the work on the game |
+| the log, the command line and its errors | they are for the authors and for scripts |
+| the reason that the system or the program gives behind a sentence for a file | the system chooses its language |
+| texts in pictures | they are pixels |
+| the window for a model at play (`src/Game/Seats`) | it has its own texts |
+| the button "OK" on Android | the word is the same in every language |
+| the original texts that pass a lookup and that the dictionaries of the game do not have | the port does not ship an English text of the original. A language folder can translate them |

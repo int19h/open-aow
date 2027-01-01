@@ -258,12 +258,12 @@ public static class GameDataImporter
         catch (Exception error) when (error is InvalidDataException or EndOfStreamException)
         {
             RemoveQuietly(unfinished);
-            throw new GameImportException("The file is damaged or not complete. Download or copy it again.", innerException: error);
+            throw new GameImportException(ImportText.DamagedFile, innerException: error);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             RemoveQuietly(unfinished);
-            throw new GameImportException($"The game files cannot be written. The device needs about 400 MB of free space.\n\n{error.Message}", innerException: error);
+            throw new GameImportException(ImportText.CannotBeWritten, innerException: error, reason: error.Message);
         }
         catch
         {
@@ -355,7 +355,7 @@ public static class GameDataImporter
             }
         }
 
-        throw new GameImportException("This file is neither GOG's Age of Wonders installer nor a zip file.");
+        throw new GameImportException(ImportText.UnknownFile);
     }
 
     private static void Unpack(IReadOnlyList<GameArchiveFile> archiveFiles, string folder, IProgress<GameImportProgress>? progress, CancellationToken cancellation)

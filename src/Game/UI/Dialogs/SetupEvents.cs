@@ -1,20 +1,16 @@
 // Translated from aowSetupEvents.pas.
-using System.Globalization;
 using Aow.Formats;
 using Aow.Formats.Tree;
 using Aow.Game.Audio;
-
 using Aow.Game.Magic.Abilities;
-
 using Aow.Game.Net;
-
 using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
-
 using Aow.Game.World.Map;
-
 using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiPaths;
 using static Aow.Rtl.IntegerObjects;
 
@@ -83,8 +79,8 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     // aowSetupEvents.pas:111
     public void DPlayFileStartMessage(int id, string name, int byteCount, in byte response)
     {
-        UI.ProgressDialog.StatusLabel.Text = $"0k of {(byteCount / 1_000).ToString(CultureInfo.InvariantCulture)}k";
-        UI.ProgressDialog.TitleLabel.Text = "Receiving File";
+        UI.ProgressDialog.StatusLabel.Text = PortMessage.Format(PortText.FileProgress, arguments: [0, byteCount / 1_000]);
+        UI.ProgressDialog.TitleLabel.Text = PortMessage.Translate(PortText.ReceivingFile);
         UI.ProgressDialog.ProgressBar.Max = byteCount;
         UI.ProgressDialog.ProgressBar.Position = 0;
     }
@@ -99,7 +95,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     {
         if (position > UI.ProgressDialog.ProgressBar.Position)
         {
-            UI.ProgressDialog.StatusLabel.Text = $"{(position / 1_000).ToString(CultureInfo.InvariantCulture)}k of {(byteCount / 1_000).ToString(CultureInfo.InvariantCulture)}k";
+            UI.ProgressDialog.StatusLabel.Text = PortMessage.Format(PortText.FileProgress, arguments: [position / 1_000, byteCount / 1_000]);
             UI.ProgressDialog.ProgressBar.Position = position;
         }
     }
@@ -273,8 +269,8 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     {
         UI.General.Manager.OverlayPriority = WindowManager.LoadOverlayPriority;
         UI.ProgressDialog.Window.Visible = true;
-        UI.ProgressDialog.TitleLabel.Text = "Transferring Files...";
-        UI.ProgressDialog.StatusLabel.Text = "Please Wait";
+        UI.ProgressDialog.TitleLabel.Text = PortMessage.Translate(PortText.TransferringFiles);
+        UI.ProgressDialog.StatusLabel.Text = PortMessage.Translate(PortText.PleaseWait);
         UI.ProgressDialog.ProgressBar.Position = 0;
     }
 

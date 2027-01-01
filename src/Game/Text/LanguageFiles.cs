@@ -25,6 +25,29 @@ internal sealed class LanguageFiles : ITextSource
     [ModuleInitializer]
     internal static void Install() => LocalizationRuntime.Install(new LanguageFiles());
 
+    /// <summary>
+    /// The language for what a phone shows before the settings are read. It is the one of the device when the port ships its
+    /// texts, and English otherwise. The settings take its place when the host installs them.
+    /// </summary>
+    internal static void UseDeviceLanguage(string? tag)
+    {
+        if (RtlHost.Settings is not null || tag is null || !LocalizationLanguage.IsTag(tag))
+        {
+            return;
+        }
+
+        // The initializer of the module has not run yet when nothing else of the game did.
+        Install();
+        for (string? next = tag; next is not null; next = LocalizationLanguage.Next(next))
+        {
+            if (!EmbeddedTexts.Entries(next).IsEmpty)
+            {
+                LocalizationRuntime.UseUntilSettings(next);
+                return;
+            }
+        }
+    }
+
     public TextFiles Read(string tag, string folder)
     {
         List<TextEntry> entries = [.. EmbeddedTexts.Entries(tag)];

@@ -105,4 +105,22 @@ internal static class PortText
 
     // The spell book. A prepared Warp Party finds no hex to put the party on.
     internal const string NoPlaceToWarp = "There is no place to warp the party to.";
+
+    // Texts of the original that it does not look up. The progress of a file in a network game counts in thousands of bytes.
+    internal const string ReceivingFile = "Receiving File";
+    internal const string TransferringFiles = "Transferring Files...";
+    internal const string PleaseWait = "Please Wait";
+    internal const string FileProgress = "%0:dk of %1:dk";
+
+    // The information of an ability, with the names of the kinds behind it.
+    internal const string DamageTypes = "Damage Types: %0:s";
+
+    // TitleScene, the headings of the credits.
+    internal const string CreditsProducer = "Producer";
+    internal const string CreditsManuals = "Manuals + Translations";
+    internal const string CreditsTestManager = "Test Manager";
+    internal const string CreditsLeadTester = "Lead Tester";
+    internal const string CreditsTesters = "Testers";
+    internal const string CreditsEnglishVoice = "%0:s (English)";
+    internal const string CreditsGermanVoice = "%0:s (German)";
 }

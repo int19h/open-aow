@@ -17,7 +17,7 @@ internal static class ZippedGame
         string marker = entries.Select(entry => entry.Path)
             .Where(path => path.Equals(MarkerFile, comparisonType: StringComparison.OrdinalIgnoreCase) || path.EndsWith("/" + MarkerFile, comparisonType: StringComparison.OrdinalIgnoreCase))
             .MinBy(path => path.Length)
-            ?? throw new GameImportException("This zip file holds no installed Age of Wonders. Pack the whole game folder, the one with the folders Release, Images and Scenario.");
+            ?? throw new GameImportException(ImportText.ZipWithoutGame);
         string root = marker[..^MarkerFile.Length];
         return [.. entries.Where(entry => entry.Path.StartsWith(root, comparisonType: StringComparison.OrdinalIgnoreCase) && !entry.Path.EndsWith('/'))
             .Select(entry => new GameArchiveFile(entry.Path[root.Length..], length: entry.Entry.Length, copyTo: target => Copy(entry.Entry, target)))];

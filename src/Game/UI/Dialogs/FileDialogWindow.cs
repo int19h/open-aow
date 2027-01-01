@@ -312,9 +312,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             named = failed;
         }
 
-        // A sentence of the record that the port translates is a text of PortText. Any other stays English.
-        string sentence = diagnostic?.PlayerSentence() is { Length: > 0 } text ? text : PortText.FileNotOpened;
-        return PlayerFileText(PortMessage.Translate(sentence), fileName: named);
+        return PlayerFileText(Text.FileErrorText.Sentence(diagnostic, unknown: PortText.FileNotOpened), fileName: named);
     }
 
     private static string PlayerFileText(string sentence, string fileName)
@@ -335,24 +333,23 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // more words remain. A good preview puts the cells back. The modal on Open keeps the full text.
     private void ShowPreviewError(string fileName, FileLogRecord? recorded)
     {
-        string message = PortText.FileNotOpened;
+        string message = Text.FileErrorText.Sentence(recorded?.Report.Error, unknown: PortText.FileNotOpened);
         if (recorded is not null && recorded.Report.Error is FormatDiagnostic diagnostic)
         {
             HostLog.Error(RtlHost.Logger, text: diagnostic.ToString());
-            message = diagnostic.PlayerSentence() is { Length: > 0 } text ? text : message;
             if (diagnostic.File is { Length: > 0 } failed)
             {
                 fileName = failed;
             }
         }
 
-        ShowInline(PortMessage.Translate(message), fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
+        ShowInline(message, fileName: ExtractFileName(fileName), isScenario: Mode == FileDialogMode.SelectMap);
     }
 
     private void ShowDroppedPreview(string fileName, DroppedObject dropped)
     {
         string message = dropped.Error is ConversionException conversion
-            ? PortMessage.Translate(conversion.Diagnostic.PlayerSentence())
+            ? Text.FileErrorText.Sentence(conversion.Diagnostic)
             : dropped.Message.Length > 0 ? dropped.Message : PortMessage.Translate(PortText.DroppedObject);
         if (dropped.ClassName.Length > 0 && Pos(dropped.ClassName, haystack: message) == 0)
         {

@@ -42,7 +42,7 @@ internal static partial class GogInstaller
         string versionText = System.Text.Encoding.ASCII.GetString(version).TrimEnd('\0');
         if (versionText != SupportedVersion)
         {
-            throw new GameImportException($"This installer has a format that OpenAoW does not read ({versionText}). Install the game on a computer, pack its folder into a zip file and choose that file.");
+            throw new GameImportException(ImportText.UnknownInstallerFormat, value: versionText);
         }
 
         InnoSetupBlock header = new(installer);
@@ -101,7 +101,7 @@ internal static partial class GogInstaller
             }
         }
 
-        throw new GameImportException("This program is not the Age of Wonders installer from GOG.");
+        throw new GameImportException(ImportText.UnknownProgram);
     }
 
     // Inno Setup writes every kind of entry one after the other, so the import walks over the kinds before the files.

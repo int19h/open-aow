@@ -9,6 +9,16 @@ public readonly record struct TextSpan(int Offset, int Line, int Column)
     public bool IsKnown => Line > 0;
 }
 
+/// <summary>Why a file was not read or written, when the reason is not in its content.</summary>
+public enum FileFailure
+{
+    None,
+    GameFiles,
+    Program,
+    Reading,
+    Writing,
+}
+
 /// <summary>
 /// One diagnostic, shared by the converter, the game and the logs (own-formats.md 2.8). A text
 /// location carries line and column, a binary location carries a byte offset and the profile,
@@ -28,6 +38,12 @@ public sealed record FormatDiagnostic(string Code, string Message)
     public string? Value { get; init; }
     public string? Constraint { get; init; }
     public bool Decompressed { get; init; }
+
+    /// <summary>With <see cref="Reason"/>, for a host that makes the sentence in the language of the player.</summary>
+    public FileFailure Failure { get; init; }
+
+    /// <summary>The damaged game files, or the message of the system or the program. The message holds it too.</summary>
+    public string? Reason { get; init; }
 
     public override string ToString()
     {
@@ -73,7 +89,7 @@ public sealed record FormatDiagnostic(string Code, string Message)
     }
 
     /// <summary>
-    /// The sentence a player reads. The member path and the refused value stay. The file path is
+    /// The sentence a player of the English game reads. The member path and the refused value stay. The file path is
     /// left out where the message is made. The log keeps the file path and the code. An empty
     /// message says the file was not read.
     /// </summary>

@@ -124,6 +124,7 @@ public sealed partial class ImageLibraryFont(Component? owner) : CustomImageLibr
     // ImageLib.pas:6433
     public void SetText(int x, int y, string text, in LockedSurface lockedSurface, SetTextModes mode, in ShowInfo showInfo)
     {
+        Drawn?.Invoke(text);
         string casedText = CharCase switch
         {
             EditCharCase.LowerCase => LowerCase(text),
