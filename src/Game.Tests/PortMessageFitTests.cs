@@ -41,6 +41,17 @@ public sealed class PortMessageFitTests(ITestOutputHelper output)
                         CheckMemo(form, language: language, picture: $"message-{text.Length}", scrolls: false);
                     }
 
+                    // A deep folder needs the scroll bar. The reason stands first, and the rows have the whole path.
+                    string reason = PortMessage.Translate(PortText.SaveFolderUnreadable);
+                    string folder = $@"\Player Name\{string.Join('\\', values: Enumerable.Repeat("a-deep-folder-name", count: 6))}\{new string('x', count: 78)}";
+                    Assert.InRange(folder.Length, low: 200, high: 220);
+                    Invoke(form.UI.FileDialogWindow, method: "PresentFileError", $"{reason}\n{folder}");
+                    Memo memo = form.UI.MessageDialog.MessageMemo;
+                    CheckMemo(form, language: language, picture: "deep-folder", scrolls: true);
+                    string shownRows = string.Concat(memo.Lines);
+                    Assert.Equal((reason + folder).Replace(" ", ""), shownRows.Replace(" ", ""));
+                    Assert.Equal(reason, memo.Items[0]);
+
                     MessageDialog.ShowNotice(form.UI.MessageDialog, "", PortMessage.Translate(PortText.LanguageNextStart));
                     CheckMemo(form, language: language, picture: "language", scrolls: false);
 

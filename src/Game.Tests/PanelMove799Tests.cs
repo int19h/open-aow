@@ -7,7 +7,7 @@ using Xunit.Abstractions;
 namespace Aow.Game.Tests;
 
 /// <summary>Issue 799. A panel that moves, changes its size or closes leaves the map whole at its old place.</summary>
-[Collection("Engine")]
+// It starts whole games, so it stays out of the collection "Engine", whose tests share one small engine.
 public sealed class PanelMove799Tests(ITestOutputHelper output) : SidePanelTestBase
 {
     private static readonly (int Width, int Height)[] s_images = [(720, 360), (734, 372), (852, 393), (640, 480), (1_024, 768)];

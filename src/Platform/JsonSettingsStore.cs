@@ -11,17 +11,17 @@ namespace Aow.Platform;
 /// session copy. A bad or unreadable file logs one warning with the path and the reason and starts
 /// from an empty session copy. A file that was there and could not be read at construction is never
 /// written in this session, because the session has none of its values, and the player is told. Bytes that were
-/// read and then refused are copied to settings.json.rejected by the first write that replaces
-/// the file. A clean outside replacement is adopted into the snapshot, and those refused bytes
-/// stay aside for that copy. A write reads the file first. A clean parse
+/// read and then refused are copied to settings.json.rejected at once, or to the next free name
+/// when an older copy has other bytes. A copy that fails is tried again by each write, and the file
+/// is not replaced before it. The same holds for an outside edit that is refused. A write reads the file first. A clean parse
 /// of bytes that differ from the snapshot is swapped in, and then the write is applied. Any
 /// failure while parsing or decoding those bytes, or a missing file, keeps the session copy, and
 /// the write goes on from it. A file that cannot be read at that time is not written. The value
 /// stays in the session and goes to the file with the next write that can read it. A rectangle that is not four integers is
 /// refused with those bad values. One warning names the file and the reason.
 /// Creating the directory, replacing the file, and deleting the temporary file share that
-/// warning. A target that cannot be replaced logs one warning, keeps the session copy, and does
-/// not throw into the game. OutOfMemoryException and AccessViolationException are not treated as
+/// warning. A target that cannot be replaced logs one warning, and does not throw into the game.
+/// The value stays in the session then too, and the next write tries it again. OutOfMemoryException and AccessViolationException are not treated as
 /// a bad edit. After a successful move the snapshot is the bytes just written. An outside write
 /// that lands between that read and the move is lost. There is no cross-process lock.
 /// </summary>
@@ -34,12 +34,13 @@ public sealed class JsonSettingsStore : ISettingsStore
     private readonly string _path;
     private readonly Dictionary<string, object> _values = [with(StringComparer.OrdinalIgnoreCase)];
     private byte[] _snapshot = [];
-    private bool _rejected;
-    private byte[]? _rejectedBytes;
 
-    // The values that wait for a file that can be read again.
+    // The refused bytes that have no copy yet.
+    private readonly List<byte[]> _refused = [];
+    private string? _refusedCopy;
+
+    // The values that wait for a file that can be read and replaced again.
     private readonly Dictionary<string, object> _unwritten = [with(StringComparer.OrdinalIgnoreCase)];
-    private readonly bool _isUnread;
     private bool _isUnreadTaken;
 
     public JsonSettingsStore(string directory)
@@ -58,7 +59,7 @@ public sealed class JsonSettingsStore : ISettingsStore
         catch (Exception error) when (error is not (OutOfMemoryException or AccessViolationException))
         {
             HostLog.Warning(RtlHost.Logger, text: $"{_path}: the file could not be read and was not adopted. {error.Message}");
-            _isUnread = true;
+            IsFileUnread = true;
             return;
         }
 
@@ -73,16 +74,69 @@ public sealed class JsonSettingsStore : ISettingsStore
         catch (Exception error) when (error is not (OutOfMemoryException or AccessViolationException))
         {
             _values.Clear();
-            _rejected = true;
             HostLog.Warning(RtlHost.Logger, text: $"{_path}: the file could not be read and was not adopted. {error.Message}");
+            _refused.Add(bytes);
+            _ = TryKeepRefused();
         }
     }
 
+    public bool IsFileUnread { get; }
+
     public string? TakeUnreadFile()
     {
-        bool isNew = _isUnread && !_isUnreadTaken;
+        bool isNew = IsFileUnread && !_isUnreadTaken;
         _isUnreadTaken = true;
         return isNew ? _path : null;
+    }
+
+    public (string File, string Copy)? TakeRefusedFile()
+    {
+        string? copy = _refusedCopy;
+        _refusedCopy = null;
+        return copy is null ? null : (_path, copy);
+    }
+
+    private bool TryKeepRefused()
+    {
+        try
+        {
+            while (_refused.Count != 0)
+            {
+                KeepRefused(_refused[0]);
+                _refused.RemoveAt(0);
+            }
+
+            return true;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            HostLog.Warning(RtlHost.Logger, text: $"{_path}: the refused file could not be copied. {error.Message}");
+            return false;
+        }
+    }
+
+    private void KeepRefused(byte[] bytes)
+    {
+        (string name, bool hasCopy) = RefusedFile.CopyName(_path, bytes: bytes, presenceOf: PhysicalFileSystem.HostPresence, readAll: File.ReadAllBytes);
+        if (!hasCopy)
+        {
+            bool isWritten = false;
+            try
+            {
+                File.WriteAllBytes(name, bytes: bytes);
+                isWritten = true;
+            }
+            finally
+            {
+                // The name was free, so half a copy is this one.
+                if (!isWritten && File.Exists(name))
+                {
+                    File.Delete(name);
+                }
+            }
+        }
+
+        _refusedCopy = name;
     }
 
     private static Dictionary<string, object> ParseValues(byte[] bytes)
@@ -144,6 +198,8 @@ public sealed class JsonSettingsStore : ISettingsStore
         catch (Exception error) when (error is not (OutOfMemoryException or AccessViolationException))
         {
             HostLog.Warning(RtlHost.Logger, text: $"{_path}: the outside edit was not adopted. {error.Message}");
+            _refused.Add(current);
+            _snapshot = current;
             return (CanReplace: true, HasWarned: true);
         }
 
@@ -151,12 +207,6 @@ public sealed class JsonSettingsStore : ISettingsStore
         foreach (KeyValuePair<string, object> pair in parsed.Concat(_unwritten))
         {
             _values[pair.Key] = pair.Value;
-        }
-
-        if (_rejected)
-        {
-            _rejectedBytes = _snapshot;
-            _rejected = false;
         }
 
         _snapshot = current;
@@ -186,40 +236,29 @@ public sealed class JsonSettingsStore : ISettingsStore
 
         object stored = Clone(value);
         _ = Encode(key, stored);
-        if (_isUnread)
+        _values[key] = stored;
+        if (IsFileUnread)
         {
-            _values[key] = stored;
             return;
         }
 
+        _unwritten[key] = stored;
         (bool canReplace, bool warned) = AdoptOutsideEdit();
-        if (!canReplace)
+        if (!canReplace || !TryKeepRefused())
         {
-            _values[key] = stored;
-            _unwritten[key] = stored;
             return;
         }
 
-        Dictionary<string, object> next = new(_values, comparer: StringComparer.OrdinalIgnoreCase) { [key] = stored };
         string temporary = $"{_path}.{Guid.NewGuid():N}.tmp";
         try
         {
             _ = Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            string body = $"{JsonSerializer.Serialize(next.OrderBy(pair => pair.Key, comparer: StringComparer.Ordinal).ToDictionary(pair => pair.Key, pair => Encode(pair.Key, pair.Value)), options: new JsonSerializerOptions { WriteIndented = true })}\n";
+            string body = $"{JsonSerializer.Serialize(_values.OrderBy(pair => pair.Key, comparer: StringComparer.Ordinal).ToDictionary(pair => pair.Key, pair => Encode(pair.Key, pair.Value)), options: new JsonSerializerOptions { WriteIndented = true })}\n";
             byte[] written = Encoding.UTF8.GetBytes(body);
             File.WriteAllBytes(temporary, bytes: written);
-            byte[]? rejectedCopy = _rejected ? _snapshot : _rejectedBytes;
-            if (rejectedCopy is not null)
-            {
-                File.WriteAllBytes(_path + ".rejected", bytes: rejectedCopy);
-            }
-
             File.Move(temporary, destFileName: _path, overwrite: true);
-            _values[key] = stored;
             _unwritten.Clear();
             _snapshot = written;
-            _rejected = false;
-            _rejectedBytes = null;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

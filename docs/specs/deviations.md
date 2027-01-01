@@ -4065,7 +4065,7 @@ The headless host (`SeatRun`) has nobody at its windows. It answers each window 
 - A broken file is not used. The game names the file and the line in one sentence when it starts, in the language of the game, and goes on. The log has the whole path and the reason. A file whose header names another language is used, and one sentence says so.
 - A language folder or a file in it that the game is not allowed to read gives one warning in the log with its path and the reason. The game starts without it.
 - When the settings name a language that has no readable file, one sentence at each start says so, and the game shows English.
-- The names of the leaders in the setup of the players and at the start of a campaign follow the language. The original reads the preview of a map without translation, so its setup shows the English names and its map the translated ones. The port translates the names in the preview of a new map, from the dictionary of the original and from the files of a language, so the setup and the map show the same names. A map of a running game keeps its names.
+- The names of the leaders in the setup of the players and at the start of a campaign follow the language. The original reads the preview of a map without translation, so its setup shows the English names, and the leaders keep them in the game. The port translates the names in the preview of a new map, from the dictionary of the original and from the files of a language, so the setup and the map show the same names. `EmulateOriginalBugs` keeps the English names for the comparison with the original. A map of a running game keeps its names.
 - A language file that a translator passes on has a code in place of each English text, so it holds no text of the original. The game reads it like any other (`texts.md` section 11).
 - Two translations of one text for one place in one file give one line in the log. The last one counts.
 - A character outside Windows code page 1252 shows as a question mark, and the log names it once.
@@ -4139,10 +4139,14 @@ The places of the map window in the world and in a battle still get lost at each
 
 **Original.** `TEmailGameControl.Load` reads `EmailIn\egames.pfs` only when its checksum is the one in the registry (`Diplomacy.pas` 2504). With another checksum the list stays empty and nobody hears of it. The next change of the list writes the file again (2514), so every game that the file had is lost.
 
-**Port.** A file that is there and cannot be read, because another program holds it or the system refuses it, stays as it is. The player gets one message with the path at the start, and no write touches the file until the next start, unless the player takes it away. A file that is read and refused, because it is damaged or the checksum is another one, moves to `egames.pfs.rejected` before the first write, as the settings file does (platform.md section 8). There is no emulation switch, because only a file that fails comes here.
+**Port.** A file that is there and cannot be read, because another program holds it or the system refuses it, stays as it is. The player gets one message with the path at the start, and no write touches the file until the next start, unless the player takes it away. The same holds when the settings file was not read, because the checksum is in it.
+
+A file that is read and refused, because it is damaged or the checksum is missing or another one, moves to `egames.pfs.rejected` at the start. An older copy with other bytes stays, and the new one takes the next free name, `egames.pfs.rejected-2` and so on. The player gets one message with the path of the copy. A missing checksum means that the file comes from another installation, and the message says so. A file of the installation itself is never replaced by a write, so it stays without a message and the list of the player begins empty.
+
+A write makes the whole new file before it replaces the old one. When it fails, the player gets one message, and the next change of the list and the exit try it again. A later failure after a good write is a new message. The original says nothing and has cut the old file by then. There is no emulation switch, because only a file that fails comes here.
 
 | layer | handling |
 |---|---|
-| product tests | `EmailTurnFolderTests` loads the list while another handle holds the file and while the folder is refused, adds a game and compares the bytes of the file. It loads a list with another checksum and finds the old bytes beside the new file |
+| product tests | `EmailTurnFolderTests` loads the list while another handle holds the file and while the folder is refused, adds a game and compares the bytes of the file. It refuses two lists in a row and finds both copies, and it refuses the write, reads the message and finds the whole old file |
 | oracle, scenarios, frames | unaffected. Their runs read no list of e-mail games that fails |
 | persistence | unaffected. The form of the file is the same |

@@ -170,6 +170,26 @@ msgid "The list of your e-mail games cannot be read: %0:s. The game does not wri
 msgstr "La liste de tes parties par e-mail ne peut pas être lue : %0:s. Le jeu n'écrase pas ce fichier et oublie donc les parties par e-mail que tu commences maintenant. Rends le fichier lisible et relance le jeu."
 
 #. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexWithoutSettings
+msgid "The list of your e-mail games was not loaded, because the settings file cannot be read: %0:s. The game does not write over this list, so it forgets e-mail games that you start now."
+msgstr "La liste de tes parties par e-mail n'a pas été chargée, car le fichier des réglages ne peut pas être lu : %0:s. Le jeu n'écrase pas cette liste et oublie donc les parties par e-mail que tu commences maintenant."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexForeign
+msgid "The list of your e-mail games comes from another installation of the game, so it starts empty. The old list is at %0:s."
+msgstr "La liste de tes parties par e-mail vient d'une autre installation du jeu, elle commence donc vide. L'ancienne liste se trouve ici : %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexDamaged
+msgid "The list of your e-mail games is damaged or comes from another installation of the game, so it starts empty. The old list is at %0:s."
+msgstr "La liste de tes parties par e-mail est endommagée ou vient d'une autre installation du jeu, elle commence donc vide. L'ancienne liste se trouve ici : %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexNotWritten
+msgid "The list of your e-mail games cannot be written: %0:s. The game tries it again at the next change and at the exit. If that fails too, it forgets the e-mail games that you started in this run."
+msgstr "La liste de tes parties par e-mail ne peut pas être écrite : %0:s. Le jeu essaie encore au prochain changement et à la fermeture. Si cela échoue aussi, il oublie les parties par e-mail que tu as commencées pendant cette session."
+
+#. not checked by a native speaker
 #: OpenAoW/PortText.ScenarioSetNotLoaded
 msgid "The scenario set %0:s was not loaded: %1:s"
 msgstr "Le jeu de scénarios %0:s n'a pas été chargé : %1:s"
@@ -333,6 +353,11 @@ msgstr "Le fichier n'a pas été lu."
 #: OpenAoW/HostText.SettingsUnread
 msgid "The settings file %0:s cannot be read. The game starts with its standard settings and does not write over the file. Changes of the settings are not kept this time."
 msgstr "Le fichier des réglages %0:s ne peut pas être lu. Le jeu démarre avec ses réglages standard et n'écrase pas le fichier. Les réglages modifiés ne sont pas conservés cette fois."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.SettingsRefused
+msgid "The settings file %0:s is damaged. The game goes on without it. A copy of the damaged file is at %1:s."
+msgstr "Le fichier des réglages %0:s est endommagé. Le jeu continue sans lui. Une copie du fichier endommagé se trouve ici : %1:s."
 
 #. not checked by a native speaker
 #: OpenAoW/HostText.FileList

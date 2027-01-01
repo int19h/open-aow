@@ -62,6 +62,10 @@ internal static class PortText
 
     // EmailGameControl, the list egames.pfs at the start.
     internal const string EmailIndexUnread = "The list of your e-mail games cannot be read: %0:s. The game does not write over this file, so it forgets e-mail games that you start now. Make the file readable and start the game again.";
+    internal const string EmailIndexWithoutSettings = "The list of your e-mail games was not loaded, because the settings file cannot be read: %0:s. The game does not write over this list, so it forgets e-mail games that you start now.";
+    internal const string EmailIndexForeign = "The list of your e-mail games comes from another installation of the game, so it starts empty. The old list is at %0:s.";
+    internal const string EmailIndexDamaged = "The list of your e-mail games is damaged or comes from another installation of the game, so it starts empty. The old list is at %0:s.";
+    internal const string EmailIndexNotWritten = "The list of your e-mail games cannot be written: %0:s. The game tries it again at the next change and at the exit. If that fails too, it forgets the e-mail games that you started in this run.";
 
     // The files of the folder User and the scenario sets. The last value is a whole sentence with the reason.
     internal const string ScenarioSetNotLoaded = "The scenario set %0:s was not loaded: %1:s";

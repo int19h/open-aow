@@ -93,6 +93,12 @@ public interface ISettingsStore
 
     // The host path of a settings file that is there and was not read, once. The player gets a message about it.
     string? TakeUnreadFile() => null;
+
+    // Whether the values of the settings file are unknown in this run, because the file was not read.
+    bool IsFileUnread => false;
+
+    // A settings file that was read and refused, with the host path of its copy, once. The player gets a message about it.
+    (string File, string Copy)? TakeRefusedFile() => null;
 }
 
 public sealed class MemorySettingsStore : ISettingsStore

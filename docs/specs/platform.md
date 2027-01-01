@@ -544,8 +544,13 @@ is the port's own setting, absent from the original: missing or nonzero means vs
 
 A settings file that is there and cannot be read at the start stays as it is for the whole run. The session has none of its
 values, so a write would replace them with defaults. The player gets one message with the path (`HostText.SettingsUnread`). A file
-that cannot be read at a later write stays as it is too, and the values wait for the next write that can read it. A file that is
-read and refused goes to `settings.json.rejected` before the first write.
+that cannot be read or replaced at a later write stays as it is too. The values are valid in the run, and the next write
+tries them again.
+
+A file that is read and refused is copied to `settings.json.rejected` at once, and the player gets one message with the path of
+the copy (`HostText.SettingsRefused`). The next write replaces the file. An outside edit that the game refuses during the run
+gets a copy and a message in the same way. A copy never replaces an older one with other bytes. It takes the next free name,
+`settings.json.rejected-2` and so on. Without a copy the file is not replaced. `RefusedFile` has the rule for the names.
 
 ## 9. Message boxes, plug-ins, networking, e-mail
 

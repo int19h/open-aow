@@ -168,7 +168,10 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
             MessageDialog.ResetMessageDialog(dialog);
             foreach (string line in text.Split('\n', options: StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
-                _ = dialog.MessageMemo.Items.Add(line);
+                foreach (string row in SplitLongWords(dialog.MessageMemo, line))
+                {
+                    _ = dialog.MessageMemo.Items.Add(row);
+                }
             }
 
             dialog.OKPanel.Visible = true;
@@ -178,6 +181,44 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         {
             LegacyApplication.ShowMessage(text);
         }
+    }
+
+    // The memo wraps at spaces only. A word that is wider than a row, such as the path of a deep folder, goes on in the
+    // next row, after a separator where one fits.
+    private static IEnumerable<string> SplitLongWords(Memo memo, string line)
+    {
+        if (memo.FontOrNull is not { } font)
+        {
+            return [line];
+        }
+
+        List<string> rows = [];
+        string row = "";
+        foreach (string word in line.Split(' '))
+        {
+            // The space stays at the end of the row, as where the memo wraps.
+            row += row.Length == 0 ? "" : " ";
+            string rest = word;
+            while (rest.Length > 1 && font.GetTextWidth(rest) > memo.RowWidth)
+            {
+                int count = 1;
+                while (font.GetTextWidth(rest[..(count + 1)]) <= memo.RowWidth)
+                {
+                    count++;
+                }
+
+                int separator = rest.AsSpan(start: 0, length: count).LastIndexOfAny('\\', '/');
+                count = separator > 0 ? separator + 1 : count;
+                rows.Add(row + rest[..count]);
+                row = "";
+                rest = rest[count..];
+            }
+
+            row += rest;
+        }
+
+        rows.Add(row);
+        return rows;
     }
 
     // A pick that stored a failure is shown with the file. A drop is a notice. The refusal

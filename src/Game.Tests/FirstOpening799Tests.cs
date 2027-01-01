@@ -17,7 +17,7 @@ namespace Aow.Game.Tests;
 /// Issue 799. A window that opens for the first time moves from the place of its layout to the one for the image, and
 /// what it stands over stays complete. The test compares each picture with the one after a redraw of the whole image.
 /// </summary>
-[Collection("Engine")]
+// It starts whole games, so it stays out of the collection "Engine", whose tests share one small engine.
 public sealed class FirstOpening799Tests
 {
     // The start menu opens a submenu when the mouse rested on its item for five updates.

@@ -479,26 +479,29 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     /// <summary>The settings file and the named files come first, then the language files. A draw message that is still waiting follows them.</summary>
     internal static void ShowPendingMessages()
     {
-        ShowUnreadSettings();
+        ShowSettingsFaults();
         GameReadFailures.ShowPending();
         ShowLanguageFaults();
         DrawFault.ShowPending();
     }
 
-    private static void ShowUnreadSettings()
+    private static void ShowSettingsFaults()
     {
-        if (RtlHost.Settings?.TakeUnreadFile() is not { } file)
-        {
-            return;
-        }
-
         try
         {
-            LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsUnread, arguments: [file]));
+            if (RtlHost.Settings?.TakeUnreadFile() is { } unread)
+            {
+                LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsUnread, arguments: [unread]));
+            }
+
+            if (RtlHost.Settings?.TakeRefusedFile() is var (file, copy))
+            {
+                LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsRefused, arguments: [file, copy]));
+            }
         }
         catch (Exception error)
         {
-            HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.ShowUnreadSettings");
+            HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.ShowSettingsFaults");
         }
     }
 
@@ -813,6 +816,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     // The settings that no dialog writes when it closes. The exit and the way to the background both save them here.
     private void SaveSettings()
     {
+        UI.Engine.EmailGames.SaveAgain();
         UI.General.SaveLayout();
         GameSettings registry = UI.Engine.Registry;
         registry.WriteMainWindowState(_windowState);

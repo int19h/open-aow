@@ -244,6 +244,83 @@ public sealed class SettingsFileTests
         Assert.NotEqual(refused, File.ReadAllBytes(path));
     }
 
+    /// <summary>Issue 800. The copy is there before the player changes a setting, and the player hears of it once.</summary>
+    [Fact]
+    public void ARefusedFileIsCopiedAtTheStartAndNamedOnce()
+    {
+        using ProbeDirectory probe = new();
+        string path = Path.Combine(probe.Root, "settings.json");
+        File.WriteAllText(path, contents: "{ not");
+        ISettingsStore store = new JsonSettingsStore(probe.Root);
+        Assert.Equal("{ not", File.ReadAllText(path + ".rejected"));
+        Assert.Equal((path, path + ".rejected"), store.TakeRefusedFile());
+        Assert.Null(store.TakeRefusedFile());
+        store.Write("Video/Width", value: 640);
+        Assert.Null(store.TakeRefusedFile());
+        ISettingsStore next = new JsonSettingsStore(probe.Root);
+        Assert.Null(next.TakeRefusedFile());
+        Assert.Equal(640, next.Read("Video/Width"));
+    }
+
+    /// <summary>Issue 800. Each run with another damaged file keeps another copy. Equal bytes need no new one.</summary>
+    [Fact]
+    public void ALaterRefusedFileLeavesTheOlderCopiesAsTheyAre()
+    {
+        using ProbeDirectory probe = new();
+        string path = Path.Combine(probe.Root, "settings.json");
+        foreach (string body in new[] { "{ first", "{ second", "{ third", "{ first" })
+        {
+            File.WriteAllText(path, contents: body);
+            new JsonSettingsStore(probe.Root).Write("Video/Width", value: 640);
+        }
+
+        Assert.Equal(
+            ["settings.json", "settings.json.rejected", "settings.json.rejected-2", "settings.json.rejected-3"],
+            Directory.GetFiles(probe.Root).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.Equal(["{ first", "{ second", "{ third"], new[] { ".rejected", ".rejected-2", ".rejected-3" }.Select(suffix => File.ReadAllText(path + suffix)));
+    }
+
+    /// <summary>Issue 800. An edit of the player that the game refuses during the run is kept too.</summary>
+    [Fact]
+    public void ARefusedOutsideEditIsCopiedBeforeTheFileIsReplaced()
+    {
+        using ProbeDirectory probe = new();
+        JsonSettingsStore store = new(probe.Root);
+        store.Write("General/Language", value: 2);
+        string path = Path.Combine(probe.Root, "settings.json");
+        File.WriteAllText(path, contents: "{ edit");
+        store.Write("Video/Width", value: 640);
+        Assert.Equal("{ edit", File.ReadAllText(path + ".rejected"));
+        Assert.Equal((path, path + ".rejected"), store.TakeRefusedFile());
+        Assert.Equal(2, new JsonSettingsStore(probe.Root).Read("General/Language"));
+    }
+
+    /// <summary>Issue 800. The value of a refused write is valid in the run, and the next write brings it into the file.</summary>
+    [Fact]
+    public void AValueStaysWhenTheFileCannotBeReplaced()
+    {
+        using ProbeDirectory probe = new();
+        JsonSettingsStore store = new(probe.Root);
+        store.Write("Video/Width", value: 640);
+        string path = Path.Combine(probe.Root, "settings.json");
+        byte[] old = File.ReadAllBytes(path);
+        using (new KeptFile(path))
+        {
+            if (!KeptFile.IsEffective)
+            {
+                return;
+            }
+
+            store.Write("Video/Width", value: 800);
+            Assert.Equal(800, store.Read("Video/Width"));
+            Assert.Equal(old, File.ReadAllBytes(path));
+        }
+
+        store.Write("Video/Height", value: 600);
+        JsonSettingsStore next = new(probe.Root);
+        Assert.Equal([800, 600], new[] { "Video/Width", "Video/Height" }.Select(next.Read));
+    }
+
     [Fact]
     public void TheSnapshotIsTheBytesJustWritten()
     {
@@ -281,6 +358,39 @@ public sealed class SettingsFileTests
         System.Reflection.FieldInfo field = typeof(JsonSettingsStore).GetField("_snapshot", bindingAttr: System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("The settings snapshot field is missing.");
         return Assert.IsType<byte[]>(field.GetValue(obj: store));
+    }
+
+    // A file that can be read and not replaced: a handle that shares the read on Windows, a folder without the right to write elsewhere.
+    private sealed class KeptFile : IDisposable
+    {
+        private readonly string _folder;
+        private readonly FileStream? _handle;
+        private readonly UnixFileMode _mode;
+
+        public KeptFile(string file)
+        {
+            _folder = Path.GetDirectoryName(file)!;
+            if (OperatingSystem.IsWindows())
+            {
+                _handle = new(file, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.Read);
+            }
+            else
+            {
+                _mode = File.GetUnixFileMode(_folder);
+                File.SetUnixFileMode(_folder, mode: UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            }
+        }
+
+        public static bool IsEffective => OperatingSystem.IsWindows() || !Environment.IsPrivilegedProcess;
+
+        public void Dispose()
+        {
+            _handle?.Dispose();
+            if (!OperatingSystem.IsWindows())
+            {
+                File.SetUnixFileMode(_folder, mode: _mode);
+            }
+        }
     }
 
     private sealed class ListLog : Microsoft.Extensions.Logging.ILoggerFactory

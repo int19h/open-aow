@@ -12815,6 +12815,8 @@
           "OwningNode._children": []
         },
         "EmailGameControl._indexState": 0,
+        "EmailGameControl._isUnsaved": false,
+        "EmailGameControl._refusalText": "",
         "EngineObject.ConstructionHolder": null,
         "EngineObject.IsDisposed": false,
         "EngineObject._owner": "$owner"

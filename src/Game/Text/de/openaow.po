@@ -170,6 +170,26 @@ msgid "The list of your e-mail games cannot be read: %0:s. The game does not wri
 msgstr "Die Liste Ihrer E-Mail-Spiele kann nicht gelesen werden: %0:s. Das Spiel überschreibt diese Datei nicht und vergisst deshalb E-Mail-Spiele, die Sie jetzt beginnen. Machen Sie die Datei lesbar und starten Sie das Spiel neu."
 
 #. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexWithoutSettings
+msgid "The list of your e-mail games was not loaded, because the settings file cannot be read: %0:s. The game does not write over this list, so it forgets e-mail games that you start now."
+msgstr "Die Liste Ihrer E-Mail-Spiele wurde nicht geladen, weil die Einstellungsdatei nicht gelesen werden kann: %0:s. Das Spiel überschreibt diese Liste nicht und vergisst deshalb E-Mail-Spiele, die Sie jetzt beginnen."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexForeign
+msgid "The list of your e-mail games comes from another installation of the game, so it starts empty. The old list is at %0:s."
+msgstr "Die Liste Ihrer E-Mail-Spiele stammt aus einer anderen Installation des Spiels und beginnt deshalb leer. Die alte Liste liegt unter %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexDamaged
+msgid "The list of your e-mail games is damaged or comes from another installation of the game, so it starts empty. The old list is at %0:s."
+msgstr "Die Liste Ihrer E-Mail-Spiele ist beschädigt oder stammt aus einer anderen Installation des Spiels und beginnt deshalb leer. Die alte Liste liegt unter %0:s."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.EmailIndexNotWritten
+msgid "The list of your e-mail games cannot be written: %0:s. The game tries it again at the next change and at the exit. If that fails too, it forgets the e-mail games that you started in this run."
+msgstr "Die Liste Ihrer E-Mail-Spiele kann nicht geschrieben werden: %0:s. Das Spiel versucht es bei der nächsten Änderung und beim Beenden noch einmal. Gelingt auch das nicht, vergisst es die E-Mail-Spiele, die Sie in dieser Sitzung begonnen haben."
+
+#. not checked by a native speaker
 #: OpenAoW/PortText.ScenarioSetNotLoaded
 msgid "The scenario set %0:s was not loaded: %1:s"
 msgstr "Der Szenariosatz %0:s wurde nicht geladen: %1:s"
@@ -333,6 +353,11 @@ msgstr "Die Datei wurde nicht gelesen."
 #: OpenAoW/HostText.SettingsUnread
 msgid "The settings file %0:s cannot be read. The game starts with its standard settings and does not write over the file. Changes of the settings are not kept this time."
 msgstr "Die Einstellungsdatei %0:s kann nicht gelesen werden. Das Spiel startet mit den Standardeinstellungen und überschreibt die Datei nicht. Geänderte Einstellungen werden diesmal nicht behalten."
+
+#. not checked by a native speaker
+#: OpenAoW/HostText.SettingsRefused
+msgid "The settings file %0:s is damaged. The game goes on without it. A copy of the damaged file is at %1:s."
+msgstr "Die Einstellungsdatei %0:s ist beschädigt. Das Spiel läuft ohne sie weiter. Eine Kopie der beschädigten Datei liegt unter %1:s."
 
 #. not checked by a native speaker
 #: OpenAoW/HostText.FileList

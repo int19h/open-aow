@@ -58,6 +58,32 @@ public sealed class HostTextTests
         }
     }
 
+    /// <summary>Issue 800. The first frame tells the player once that the settings were damaged and where the copy is.</summary>
+    [Fact]
+    public void DamagedSettingsFileIsNamedOnceWithItsCopy()
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("openaow-o800-");
+        ISettingsStore? settings = RtlHost.Settings;
+        Action<string> previous = LegacyApplication.MessageHandler;
+        List<string> messages = [];
+        try
+        {
+            string file = Path.Combine(folder.FullName, "settings.json");
+            File.WriteAllText(file, contents: "{ not");
+            RtlHost.Settings = new JsonSettingsStore(folder.FullName);
+            LegacyApplication.MessageHandler = messages.Add;
+            MainForm.ShowPendingMessages();
+            MainForm.ShowPendingMessages();
+            Assert.Equal([PortMessage.Format(HostText.SettingsRefused, arguments: [file, file + ".rejected"])], messages);
+        }
+        finally
+        {
+            LegacyApplication.MessageHandler = previous;
+            RtlHost.Settings = settings;
+            folder.Delete(true);
+        }
+    }
+
     [Theory]
     [InlineData("Die Spieldatei A.ILB ist besch\u00E4digt. Ihre Bilder fehlen.", @"Images\A.ILB")]
     [InlineData("Die Spieldateien A.ILB und B.ILB sind besch\u00E4digt. Ihre Bilder fehlen.", @"Images\A.ILB", @"Images\B.ILB")]
