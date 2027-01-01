@@ -34,6 +34,10 @@ internal static class PortText
     internal const string FileNotOpened = "The open did not read the file.";
     internal const string SaveNameRefused = "The save name needs a letter or digit and must stay inside the shown folder.";
 
+    // FileDialogWindow, a save that can replace a file the player does not see. The name is the next line.
+    internal const string SaveFolderUnreadable = "The game is not allowed to read this folder, so nothing was saved there. Pick another folder.";
+    internal const string SaveNameUnreadable = "Something here has this name already, and the game is not allowed to read it. Pick another name.";
+
     // The record of the failure makes this sentence from the error of FactionSelectionWindow.
     internal const string NoHumanPlayer = "The program failed to read the file: The first campaign scenario has no human player.";
 

@@ -10,6 +10,22 @@ public readonly record struct RtlFileEntry(string Name, int Size, int Attribute,
     public int FileDate => DelphiDateTime.FileDate(Modified);
 }
 
+/// <summary>What a file service knows about a name before a write takes it.</summary>
+public enum NamePresence
+{
+    /// <summary>Nothing has the name.</summary>
+    Free,
+
+    /// <summary>A file or a folder has the name.</summary>
+    Taken,
+
+    /// <summary>
+    /// The host refuses to show what has the name, so a write can replace a file that nobody sees. A folder whose
+    /// list the host refuses has this answer too, and then every name in it can have it.
+    /// </summary>
+    Unreadable
+}
+
 // The host brief replaces these defaults through Rtl.Files and Rtl.Clock.
 public interface IFileSystem
 {
@@ -46,6 +62,10 @@ public interface IFileSystem
     Stream Open(string path, FileOpenMode mode);
     bool FileExists(string path);
     bool DirectoryExists(string path);
+
+    // Whether a write can take a name. FileExists and DirectoryExists say false for a name the host refuses to show,
+    // so a caller that looks for a free name asks here. A file service that never refuses a read keeps this default.
+    NamePresence PresenceOf(string path) => FileExists(path) || DirectoryExists(path) ? NamePresence.Taken : NamePresence.Free;
     bool DeleteFile(string path);
     bool RenameFile(string source, string target);
     // The replacement primitive of the game's file boundary (own-formats.md 4.2): moves a
@@ -589,6 +609,46 @@ public sealed class PhysicalFileSystem : IFileSystem
 
     public bool FileExists(string path) => TryExpand(path, out string full) && File.Exists(full);
     public bool DirectoryExists(string path) => TryExpand(path, out string full) && Directory.Exists(full);
+
+    public NamePresence PresenceOf(string path)
+    {
+        if (!TryExpand(path, out string full))
+        {
+            return NamePresence.Free;
+        }
+
+        try
+        {
+            return HostPresence(full);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or OverflowException)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            return NamePresence.Unreadable;
+        }
+    }
+
+    /// <summary>
+    /// The presence of a full host path. A refused list of the folder itself, or of the folder above a name that the
+    /// host does not find, throws the error of the host. A name that the list has and the host does not find is
+    /// unreadable: a folder on Linux and macOS can allow the list of its names and nothing more.
+    /// </summary>
+    public static NamePresence HostPresence(string fullPath)
+    {
+        string path = Path.TrimEndingDirectorySeparator(fullPath);
+        if (Directory.Exists(path))
+        {
+            _ = Directory.EnumerateFileSystemEntries(path).Any();
+            return NamePresence.Taken;
+        }
+
+        return File.Exists(path) ? NamePresence.Taken
+            : Path.GetDirectoryName(path) is { } folder && Directory.Exists(folder)
+                && Directory.EnumerateFileSystemEntries(folder).Any(entry => HostNameComparer.OrdinalIgnoreCase.Equals(Path.GetFileName(entry), y: Path.GetFileName(path)))
+            ? NamePresence.Unreadable
+            : NamePresence.Free;
+    }
+
     public string Layer(string path) => TryExpand(path, full: out _) ? "file" : "none";
 
     private static bool Attempt(Action action)

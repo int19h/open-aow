@@ -1042,6 +1042,26 @@ public sealed class LayeredFileSystem : IFileSystem
         }
     }
 
+    public NamePresence PresenceOf(string path)
+    {
+        try
+        {
+            return External(path) is { } external ? PhysicalFileSystem.HostPresence(external)
+                : TryRelative(path, out string relative) && ReadLocation(relative) is { } found ? PhysicalFileSystem.HostPresence(found)
+                : NamePresence.Free;
+        }
+        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException)
+        {
+            // The name vanished while it was looked up.
+            return NamePresence.Free;
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or OverflowException)
+        {
+            NoteRefusal(error);
+            return NamePresence.Unreadable;
+        }
+    }
+
     public bool IsExternalPath(string path) => External(path) is not null;
 
     private void RefuseExternal(string path)

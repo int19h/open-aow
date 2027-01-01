@@ -115,6 +115,16 @@ msgid "The save name needs a letter or digit and must stay inside the shown fold
 msgstr "Le nom de la partie doit contenir une lettre ou un chiffre et rester dans le répertoire affiché."
 
 #. not checked by a native speaker
+#: OpenAoW/PortText.SaveFolderUnreadable
+msgid "The game is not allowed to read this folder, so nothing was saved there. Pick another folder."
+msgstr "Le jeu n'a pas le droit de lire ce répertoire, rien n'y a donc été sauvegardé. Choisis un autre répertoire."
+
+#. not checked by a native speaker
+#: OpenAoW/PortText.SaveNameUnreadable
+msgid "Something here has this name already, and the game is not allowed to read it. Pick another name."
+msgstr "Ce nom est déjà pris ici, et le jeu n'a pas le droit de lire ce qui le porte. Choisis un autre nom."
+
+#. not checked by a native speaker
 #: OpenAoW/PortText.NoHumanPlayer
 msgid "The program failed to read the file: The first campaign scenario has no human player."
 msgstr "Le programme n'a pas pu lire le fichier : le premier scénario de la campagne n'a pas de joueur humain."

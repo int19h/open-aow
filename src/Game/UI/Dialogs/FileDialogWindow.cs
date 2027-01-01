@@ -234,6 +234,19 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
     internal string InlineText(bool isScenario) => string.Join(separator: " ", values: InlineRows(isScenario));
 
+    // A save replaces a file of its name, and the player sees that file in the list. A file that the list cannot show is
+    // never replaced: the text says why nothing was saved. Null is a name that the save can take.
+    private static string? UnseenFileText(string fileName)
+    {
+        IFileSystem files = RtlHost.Files;
+        string folder = ExtractFilePath(fileName);
+        return files.PresenceOf(folder) == NamePresence.Unreadable
+            ? $"{PortMessage.Translate(PortText.SaveFolderUnreadable)}\n{files.HostPath(folder)}"
+            : files.PresenceOf(fileName) == NamePresence.Unreadable
+                ? $"{PortMessage.Translate(PortText.SaveNameUnreadable)}\n{ExtractFileName(fileName)}"
+                : null;
+    }
+
     private static string FileErrorText(string fileName, FileLogRecord? recorded)
         => recorded is not null
             ? ShownRecordText(fileName, record: recorded)
@@ -841,6 +854,12 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                         try
                         {
                             string written = FileBoundary.WriteName(edited + kind.OriginalExtension, directory: path);
+                            if (UnseenFileText(path + written) is { } unseen)
+                            {
+                                PresentFileError(unseen);
+                                break;
+                            }
+
                             if (_saveEvent is not null)
                             {
                                 _saveEvent.FileName = written;

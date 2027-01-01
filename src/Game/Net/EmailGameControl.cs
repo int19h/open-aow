@@ -6,6 +6,7 @@ using Aow.Game.Draw;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Rtl;
+using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiStreams;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
@@ -241,11 +242,16 @@ public sealed class EmailGameControl : EngineObject
                         name = incomingMap.Players[incomingMap.CurrentPlayer].PbemSettings.EmailGame.Name;
                     }
 
-                    if (!IsEmpty(name))
+                    if (!IsEmpty(name) && RtlHost.Files.PresenceOf($"{Engine.StartupDirectory}EmailIn") == NamePresence.Unreadable)
+                    {
+                        // No name in EmailIn is known to be free, so the turn stays where it is until the folder can be read.
+                        rejection = IncomingRejection.Unstable;
+                    }
+                    else if (!IsEmpty(name))
                     {
                         int fileNumber = 0;
                         destination = $"{Engine.StartupDirectory}EmailIn\\{name}.asg";
-                        while (!canOverwrite && RtlHost.Files.FileExists(destination))
+                        while (!canOverwrite && RtlHost.Files.PresenceOf(destination) != NamePresence.Free)
                         {
                             fileNumber += 1;
                             destination = $"{Engine.StartupDirectory}EmailIn\\{name}{fileNumber.ToString(CultureInfo.InvariantCulture)}.asg";

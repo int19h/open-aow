@@ -954,6 +954,68 @@ public sealed class PbemCheckEmailTests
         }
     }
 
+    // EmailIn holds something that no list of turn files shows: a folder on every system. The turn takes the next name.
+    [PbemSendHostTests.PbemTurnFact]
+    public void ATurnFileTakesTheNextNameWhenAFolderHasItsName()
+    {
+        using CheckEmail check = new(localAddress: null);
+        _ = Directory.CreateDirectory(Path.Combine(check.User, "EmailIn", $"{check.GameName}.asg"));
+        AssertTakesTheNextName(check);
+    }
+
+    [PbemSendHostTests.PbemTurnFact]
+    public void ATurnFileTakesTheNextNameWhenTheGameIsNotAllowedToReadItsName()
+    {
+        using CheckEmail check = new(localAddress: null);
+        RtlHost.Files = new UnseenNameFiles(RtlHost.Files, name: $"EmailIn\\{check.GameName}.asg");
+        AssertTakesTheNextName(check);
+    }
+
+    // No name in such a folder is known to be free. The attachment stays, and it moves when the folder can be read.
+    [PbemSendHostTests.PbemTurnFact]
+    public void ATurnFileStaysWhileTheGameIsNotAllowedToReadEmailIn()
+    {
+        using CheckEmail check = new(localAddress: null);
+        string folder = Path.Combine(check.User, "EmailIn");
+        _ = Directory.CreateDirectory(folder);
+        string old = Path.Combine(folder, $"{check.GameName}.asg");
+        File.WriteAllText(old, contents: "old");
+        List<string> messages = [];
+        Action<string> previous = LegacyApplication.MessageHandler;
+        LegacyApplication.MessageHandler = messages.Add;
+        try
+        {
+            using (new RefusedPath(folder))
+            {
+                if (RefusedPath.IsEffective)
+                {
+                    Assert.Equal(0, check.Dialog.CheckAttachments());
+                    Assert.Equal(0, check.Dialog.CheckAttachments());
+                    Assert.True(File.Exists(check.Attachment));
+                }
+            }
+
+            Assert.Equal([$"{check.GameName}.asg"], check.EmailInFiles());
+            Assert.Equal(1, check.Dialog.CheckAttachments());
+            Assert.Equal([$"{check.GameName}.asg", $"{check.GameName}1.asg"], check.EmailInFiles());
+            Assert.Equal("old", File.ReadAllText(old));
+            Assert.Empty(messages);
+        }
+        finally
+        {
+            LegacyApplication.MessageHandler = previous;
+        }
+    }
+
+    private static void AssertTakesTheNextName(CheckEmail check)
+    {
+        Assert.Equal(1, check.Dialog.CheckAttachments());
+        string moved = $"{check.GameName}1.asg";
+        Assert.Equal(moved, Assert.Single(check.Dialog.FoundEmailGamesList.Items));
+        Assert.Equal([moved], check.EmailInFiles());
+        Assert.False(File.Exists(check.Attachment));
+    }
+
     private static void AssertMoved(Func<string, string> setting)
     {
         using CheckEmail check = new(localAddress: null, setting: setting);
@@ -1121,6 +1183,12 @@ public sealed class PbemCheckEmailTests
     }
 
     // Counts the opens that write a staged copy in EmailIn.
+    private sealed class UnseenNameFiles(IFileSystem inner, string name) : DelegatingFileSystem(inner)
+    {
+        public override NamePresence PresenceOf(string path)
+            => path.EndsWith(name, comparisonType: StringComparison.OrdinalIgnoreCase) ? NamePresence.Unreadable : base.PresenceOf(path);
+    }
+
     private sealed class CountingFiles(IFileSystem inner) : DelegatingFileSystem(inner)
     {
         public int StagedWriteCount { get; private set; }

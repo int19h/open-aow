@@ -326,6 +326,11 @@ for it.
    and never lists a shipped file that a marker hides. A folder or a file that the host refuses to read, and a link, is
    missing from the list, and one warning in the log gives its path and the reason. A refused folder in the installed
    `Text` does not stop the start. Any other refused folder of the install does.
+   Code that looks for a free name before a write asks `IFileSystem.PresenceOf`. It answers `Free`, `Taken` or
+   `Unreadable`. A name that the host lists and does not show, a link, a folder with a refused list and every name in
+   such a folder are `Unreadable` (issue 800). The save window then writes nothing and says why, in the words of
+   `PortText.SaveFolderUnreadable` or `PortText.SaveNameUnreadable`. Check E-mail takes the next name in `EmailIn`. It
+   leaves the attachment where it is while `EmailIn` itself cannot be read, and the log has the path.
 5. The directories the game uses: `Release\` (`RELEASE.HSS`, `GENERAL.PFS`), `Scenario\Custom\`,
    `Scenario\Campaign\`, `TCMaps`, `Save\` (saves and autosaves, user layer), `User\` (`.ahl` hero
    and `.ail` item lists, user layer), `EmailIn\` and `EmailOut\` (play by e-mail, user layer),

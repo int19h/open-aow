@@ -33,7 +33,7 @@ public sealed class PortMessageFitTests(ITestOutputHelper output)
                 foreach ((int width, int height) in (ReadOnlySpan<(int, int)>)[(640, 480), .. WindowLayoutCheck.SmallImages])
                 {
                     WindowLayoutCheck.Resize(form, width, height);
-                    foreach (string text in new[] { PortText.SaveNameRefused, PortText.FileNotOpened, PortText.NoHumanPlayer, PortText.CampaignWithoutMap, PortText.CampaignMapRefused })
+                    foreach (string text in new[] { PortText.SaveNameRefused, PortText.SaveFolderUnreadable, PortText.SaveNameUnreadable, PortText.FileNotOpened, PortText.NoHumanPlayer, PortText.CampaignWithoutMap, PortText.CampaignMapRefused })
                     {
                         string shown = PortMessage.Translate(text);
                         Assert.Equal(language == GameSettings.Language.English, actual: shown == text);

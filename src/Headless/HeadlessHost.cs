@@ -214,6 +214,7 @@ internal sealed class RunFiles(string gameRoot, string runDirectory, string? inp
     public string? UserFolder(string path) => _files.UserFolder(path);
     public bool FileExists(string path) => IsInput(path) ? File.Exists(_input) : _files.FileExists(Target(path));
     public bool DirectoryExists(string path) => _files.DirectoryExists(path);
+    public NamePresence PresenceOf(string path) => IsInput(path) ? PhysicalFileSystem.HostPresence(_input!) : _files.PresenceOf(Target(path));
     public bool DeleteFile(string path) => _files.DeleteFile(Target(path));
     public bool RenameFile(string source, string target) => _files.RenameFile(source, target);
     public bool CreateDirectory(string path) => _files.CreateDirectory(path);
