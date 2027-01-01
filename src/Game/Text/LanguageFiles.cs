@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using Aow.Formats;
 using Aow.Formats.Texts;
@@ -18,7 +19,7 @@ internal sealed class LanguageFiles : ITextSource
 
     // A file system reports the failures of a file and of a path with these.
     internal static bool IsFileFailure(Exception error)
-        => error is ConversionException or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException;
+        => error is ConversionException || PhysicalFileSystem.IsCanonicalFailure(error);
 
     // Installed before any form loads. A language is read on its first use, once the host has installed its logger.
     [ModuleInitializer]
@@ -27,12 +28,13 @@ internal sealed class LanguageFiles : ITextSource
     public TextFiles Read(string tag, string folder)
     {
         List<TextEntry> entries = [.. EmbeddedTexts.Entries(tag)];
-        List<string> faults = [];
+        List<LanguageFileFault> faults = [];
         List<string> read = [];
         IReadOnlyList<string> paths = Paths(tag, folder);
         foreach (string path in paths)
         {
-            string file = RtlHost.Files.HostPath(path);
+            string file = ShownPath(path);
+            string shortName = Path.Combine("Text", tag, DelphiPaths.ExtractFileName(path));
             try
             {
                 PoFile texts = ReadFile(path, file: file);
@@ -40,18 +42,16 @@ internal sealed class LanguageFiles : ITextSource
                 NoteConflicts(file, texts.Entries);
                 if (LocalizationLanguage.IsAnother(texts.Language, tag))
                 {
-                    string message = $"The language file {file} is in the folder of the language {tag}, but its header names the language {texts.Language}. The game uses the file.";
-                    HostLog.Warning(RtlHost.Logger, text: message);
-                    faults.Add(message);
+                    LocalizationRuntime.NoteOnce($"The language file {file} is in the folder of the language {tag}, but its header names the language {texts.Language}. The game uses the file.");
+                    faults.Add(new(PortText.LanguageFileElsewhere, shortName, tag, texts.Language ?? ""));
                 }
 
                 read.Add($"{file} ({texts.Entries.Length} texts)");
             }
             catch (Exception error) when (IsFileFailure(error))
             {
-                string fault = Sentence(file, error);
-                HostLog.Error(RtlHost.Logger, text: fault);
-                faults.Add(fault);
+                NoteUnusedFile(file, error);
+                faults.Add(ErrorLine(error) is { } line ? new(PortText.LanguageFileBroken, shortName, line.ToString(CultureInfo.InvariantCulture)) : new(PortText.LanguageFileNotRead, shortName));
             }
         }
 
@@ -60,7 +60,35 @@ internal sealed class LanguageFiles : ITextSource
             HostLog.Information(RtlHost.Logger, text: $"The language {tag} comes from {string.Join(separator: ", ", values: read)}.");
         }
 
+        // A variant such as pt-BR reads pt too, and only the language of the game is missed.
+        if (entries.Count == 0 && paths.Count == 0 && LocalizationLanguage.TagComparer.Equals(tag, LocalizationRuntime.RunningTag) && !HasOtherTexts(tag, folder))
+        {
+            // The file system has a warning of its own for a folder that the host refuses.
+            HostLog.Information(RtlHost.Logger, text: $"The language {tag} has no readable files in {ShownPath(DelphiPaths.Combine(folder, name: tag))}, and the texts are in English.");
+            faults.Add(new(PortText.LanguageWithoutFiles, LanguageNames.Of(tag), Path.Combine("Text", tag)));
+        }
+
         return new([.. entries], HasFolder: paths.Count != 0, Faults: [.. faults]);
+    }
+
+    // Another language than English answers for a variant: pt for pt-BR.
+    private static bool HasOtherTexts(string tag, string folder)
+    {
+        for (string? next = tag; next is not null; next = LocalizationLanguage.Next(next))
+        {
+            if (LocalizationLanguage.TagComparer.Equals(next, LocalizationLanguage.English))
+            {
+                // A variant of English and English itself lose nothing.
+                return LocalizationLanguage.TagComparer.Equals(tag.Split('-', '_')[0], LocalizationLanguage.English);
+            }
+
+            if (!EmbeddedTexts.Entries(next).IsEmpty || Paths(next, folder).Count != 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>The files in the folder of the language, in the order of their names.</summary>
@@ -83,7 +111,31 @@ internal sealed class LanguageFiles : ITextSource
 
     // The file system has a line of its own for a folder that the host refuses. This one is for any other failure.
     internal static void NoteUnreadFolder(string folder, Exception error)
-        => HostLog.Warning(RtlHost.Logger, text: $"The language folder {RtlHost.Files.HostPath(folder)} was not read. {error.Message}");
+        => LocalizationRuntime.NoteOnce($"The language folder {ShownPath(folder)} was not read. {error.Message}");
+
+    /// <summary>One line for a file that the game goes on without. The start and the picker both read the file, and the line comes once.</summary>
+    internal static void NoteUnusedFile(string file, Exception error)
+        => LocalizationRuntime.NoteOnce(ErrorLine(error) is { } line
+            ? $"The language file {file} has an error in line {line} and is not used. {Reason(error)}"
+            : $"The language file {file} was not read. {Reason(error)}");
+
+    /// <summary>The path of the computer. A folder that the host refuses can refuse this too, and then the path of the game names the file.</summary>
+    internal static string ShownPath(string path)
+    {
+        try
+        {
+            return RtlHost.Files.HostPath(path);
+        }
+        catch (Exception error) when (IsFileFailure(error))
+        {
+            return path;
+        }
+    }
+
+    private static int? ErrorLine(Exception error)
+        => error is ConversionException { Diagnostic.Span: { IsKnown: true } span } ? span.Line : null;
+
+    private static string Reason(Exception error) => (error as ConversionException)?.Diagnostic.Message ?? error.Message;
 
     internal static PoFile ReadFile(string path, string file)
     {
@@ -113,12 +165,7 @@ internal sealed class LanguageFiles : ITextSource
 
         foreach (string conflict in Enumerable.Reverse(conflicts))
         {
-            HostLog.Warning(RtlHost.Logger, text: conflict);
+            LocalizationRuntime.NoteOnce(conflict);
         }
     }
-
-    internal static string Sentence(string file, Exception error)
-        => error is ConversionException { Diagnostic: { Span.IsKnown: true } diagnostic }
-            ? $"The language file {file} has an error in line {diagnostic.Span.Line} and is not used. {diagnostic.Message}"
-            : $"The language file {file} was not read. {(error as ConversionException)?.Diagnostic.Message ?? error.Message}";
 }

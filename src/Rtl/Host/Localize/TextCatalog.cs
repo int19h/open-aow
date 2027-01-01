@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
 using Aow.Rtl.Host;
@@ -16,7 +17,11 @@ public sealed class TextCatalog
 
     private const string PortPrefix = TextPlace.PortDomain + "/";
 
-    private readonly Dictionary<string, List<TextEntry>> _entries = [];
+    // The entries by their English text, and those of the files that are passed on by the code of it. The rank is the place
+    // in the order of all files.
+    private readonly Dictionary<string, List<(int Rank, TextEntry Entry)>> _entries = [];
+    private readonly Dictionary<string, List<(int Rank, TextEntry Entry)>> _codeEntries = [];
+    private readonly ConcurrentDictionary<string, List<(int Rank, TextEntry Entry)>> _found = new();
     private readonly HashSet<(string Text, string Reference)> _missing = [];
     private readonly TextCatalog? _next;
     private readonly string _tag;
@@ -31,20 +36,23 @@ public sealed class TextCatalog
         _tag = tag;
         _column = LocalizationLanguage.OwnColumn(tag);
         SortedSet<int> unknown = [];
+        int rank = 0;
         foreach (TextEntry entry in entries)
         {
+            rank++;
             if (!entry.IsUsed)
             {
                 continue;
             }
 
-            if (!_entries.TryGetValue(entry.Text, out List<TextEntry>? matches))
+            Dictionary<string, List<(int Rank, TextEntry Entry)>> target = entry.IsCode ? _codeEntries : _entries;
+            if (!target.TryGetValue(entry.Text, out List<(int Rank, TextEntry Entry)>? matches))
             {
                 matches = [];
-                _entries.Add(entry.Text, value: matches);
+                target.Add(entry.Text, value: matches);
             }
 
-            matches.Add(NarrowTranslation(entry, unknown));
+            matches.Add((rank, NarrowTranslation(entry, unknown)));
         }
 
         if (unknown.Count != 0)
@@ -61,6 +69,7 @@ public sealed class TextCatalog
         }
 
         string key = text.Replace("<eol>", newValue: "\n");
+        LocalizationRuntime.Recorder?.Invoke(key, place);
         for (TextCatalog? catalog = this; catalog is not null; catalog = catalog._next)
         {
             (string? near, string? far) = catalog.Find(key, place: place);
@@ -93,10 +102,7 @@ public sealed class TextCatalog
     // domain: the name of the language stands at the word "English", and that is no translation of the word on a map.
     private (string? Near, string? Far) Find(string key, TextPlace place, bool ownDomainOnly = false)
     {
-        if (!_entries.TryGetValue(key, out List<TextEntry>? matches))
-        {
-            return default;
-        }
+        List<(int Rank, TextEntry Entry)> matches = Matches(key);
 
         // A later entry wins within a level. An earlier exact place still beats a later domain.
         string exact = place.Reference;
@@ -106,7 +112,7 @@ public sealed class TextCatalog
         string? elsewhere = null;
         for (int index = matches.Count - 1; index >= 0; index--)
         {
-            TextEntry entry = matches[index];
+            TextEntry entry = matches[index].Entry;
             if (entry.References.IsEmpty)
             {
                 domain ??= entry.Translation;
@@ -140,6 +146,16 @@ public sealed class TextCatalog
         }
 
         return (domain, neighbor ?? (ownDomainOnly ? null : elsewhere));
+    }
+
+    // A file with codes answers like one with texts. The code of a text is computed once, and only for a language that has
+    // such a file.
+    private List<(int Rank, TextEntry Entry)> Matches(string key)
+    {
+        return _codeEntries.Count == 0 ? _entries.GetValueOrDefault(key) ?? [] : _found.GetOrAdd(key, valueFactory: Merge);
+
+        List<(int Rank, TextEntry Entry)> Merge(string text)
+            => [.. _entries.GetValueOrDefault(text, defaultValue: []).Concat(_codeEntries.GetValueOrDefault(TextCode.Of(text), defaultValue: [])).OrderBy(match => match.Rank)];
     }
 
     // The list of what a translator still has to do. Each text comes once for each place. Many labels of the forms hold

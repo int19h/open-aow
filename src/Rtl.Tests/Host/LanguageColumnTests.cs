@@ -58,9 +58,7 @@ public sealed class LanguageColumnTests
 
     private static string MapText(string path, int language)
     {
-        using IvBinaryDictionary dictionary = new() { FileName = path };
-        dictionary.SetLanguage(language);
-        dictionary.Open();
+        using IvBinaryDictionary dictionary = IvBinaryDictionary.OpenFile(path, language: language);
         return dictionary.Translate("known");
     }
 

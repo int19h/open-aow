@@ -3937,7 +3937,12 @@ English text either leave its numbered places as they are, with one line in the 
 texts are loaded and during a start that fails. `openaow.log` gets the English text of an
 error. Only its copy of a message that the game showed in a message box has the language of
 the message. A reason that comes from the reader of a file inside such a message stays
-English, and so do the sentences of the import on a phone.
+English.
+
+The sentences that a host shows when the game starts or stops have the language of the game too (`HostText`): a start that
+failed, damaged files of the game or of the player, folders that cannot be made, and the sentence after an error that ends
+the game. A phone shows these sentences in a message box too. Its import screen, which asks for the game files and reports a
+failed import, is English. A failure before the settings are read shows English. The lines of the command line stay English.
 
 | layer | handling |
 |---|---|
@@ -4057,8 +4062,11 @@ The headless host (`SeatRun`) has nobody at its windows. It answers each window 
 - On a phone and a tablet the first start makes the empty folder `Text` beside `Save`, so the player sees where a language goes.
 - The setting `Language Tag` names the language. `Language` keeps the number of the original beside it, with 1 for a language that the original does not know.
 - A text of the rules has the permanent name of its catalog entry as its place. So two units with one English name have two translations, which the dictionary of the original cannot give.
-- A broken file is not used. The game names the file and the line in one sentence when it starts, and goes on. A file whose header names another language is used, and one sentence says so.
-- A language folder or a file in it that the game is not allowed to read gives a warning in the log with its path and the reason. The game starts without it.
+- A broken file is not used. The game names the file and the line in one sentence when it starts, in the language of the game, and goes on. The log has the whole path and the reason. A file whose header names another language is used, and one sentence says so.
+- A language folder or a file in it that the game is not allowed to read gives one warning in the log with its path and the reason. The game starts without it.
+- When the settings name a language that has no readable file, one sentence at each start says so, and the game shows English.
+- The names of the leaders in the setup of the players and at the start of a campaign follow the language. The original reads the preview of a map without translation, so its setup shows the English names, and the leaders keep them in the game. The port translates the names in the preview of a new map, from the dictionary of the original and from the files of a language, so the setup and the map show the same names. `EmulateOriginalBugs` keeps the English names for the comparison with the original. A map of a running game keeps its names.
+- A language file that a translator passes on has a code in place of each English text, so it holds no text of the original. The game reads it like any other (`texts.md` section 11).
 - Two translations of one text for one place in one file give one line in the log. The last one counts.
 - A character outside Windows code page 1252 shows as a question mark, and the log names it once.
 - A translated sentence with a wrong placeholder shows without its values. `Format` of Delphi raises an error there. A message of the port with a wrong placeholder shows in English (section 361).
@@ -4068,7 +4076,7 @@ There is no emulation switch. English has the same texts and pixels as before, e
 
 | layer | handling |
 |---|---|
-| product tests | `LanguageFolderTests` reads the invented language of `testdata/language/zz`. `LanguageRunTests` checks every form, every message, the rules, the first day of a map, the picker and its layout at every size of the image |
+| product tests | `LanguageFolderTests` reads the invented language of `testdata/language/zz`, also in the form with codes. `LanguageRunTests` checks every form, every message, the rules, the first day of a map, the picker and its layout at every size of the image |
 | forms | the recovered form keeps its controls. The row, the two moved groups and the height are a declared change of the form, and the layout has them |
 | oracle, scenarios, frames | unaffected. They run in English and do not open the settings |
 | persistence | the two settings. A save keeps what it kept |
@@ -4131,12 +4139,14 @@ The places of the map window in the world and in a battle still get lost at each
 
 **Original.** `ShowShadow555` and `ShowShadow565` in `ImageLib.pas` darken two pixels when both bits of a pair are set, and they write that pair where they read it. When the first bit is set and the second is clear, and a later bit of the same mask word is still set, they read the first pixel, add 4 to the destination index and write the dark value there (`ShowShadow565` at `@@L6`, and the same instructions in `ShowShadow555`). The pixel of the set bit stays as it was, and the pixel two places to the right takes the dark color. A clipped row handles one bit at a time and, for a shadow, reads the pixel, adds 2 and writes (`@@L22`). That pixel lands one place to the right. The last set bit of a mask word is written where it was read (`@@L8`). `ShowBitMask16` writes a set bit and then moves. `GFXE.pas` has no shadow mask. Its pair loops write at the address from before the move.
 
-A left cut that falls inside a mask word loads that word and adds 4 to the mask pointer (`ShowShadow565` at 5354 to 5356, and the same instructions in `ShowShadow555`). After the word, `@@L19` adds 4 again. The next word of the row is skipped, and a word of the next row is drawn on this one when the skip runs past the row. `ShowBitMask16` adds 4 when it loads the next word, so the same cut keeps every word. A cut at the top starts at that row's own words. A cut of whole words on the left starts at the first word that is still visible. A cut at the right stops the row at the clip, and the last partial word is the next word of the same row. A width that is not a multiple of 32 leaves the spare bits of the last word clear.
+A left cut that falls inside a mask word loads that word and adds 4 to the mask pointer (`ShowShadow565` at 5354 to 5356, and the same instructions in `ShowShadow555`). After the word, `@@L19` adds 4 again. The next word of the row is skipped, and a word of the next row is drawn on this one when the skip runs past the row. `ShowBitMask16` adds 4 when it loads the next word, so the same cut keeps every word. A cut at the top starts at that row's own words. A cut of whole words on the left starts at the first word that is still visible.
 
-**Port.** A set bit is darkened where it was read, and the index moves after the write, for a pair, a clipped row and both pixel formats. A left cut inside a word leaves the pointer on that word until the word is done, so the next load is the following word of the same row. A top cut, a right cut and a width that is not a multiple of 32 keep each row on its own words. With the switch on, the two shadow writes stay where the original put them, and the skipped word stays skipped.
+`words -= (right >> 5) + 1` measures the cut from the end of the last mask word (`ShowShadow565` in the clipped setup, and the same instructions in `ShowShadow555` and `ShowBitMask16`). A width that is not a multiple of 32 then draws a whole word across the right edge. Width 70 with 10 pixels past the edge leaves 60 pixels inside and draws 64, so four pixels outside the clip go dark. At the right end of a surface those pixels land at the left of the next row. When the part still inside the clip is shorter than one mask word and the left edge of the image sits on a word boundary, `words` becomes 0 and `left` is 0. The loop then throws `AccessViolationException`. Width 30 with 5 pixels past the edge does this, and so does width 96 with 65 pixels past the edge.
+
+**Port.** With the switch off, `Mask` walks each visible row and each visible column of the image. It reads the bit of that row and column, and a set bit writes that one pixel from its own old value. Clear bits of a word are skipped with `BitOperations.LeadingZeroCount`. The walk has no pair branch and no separate tail. The white mask uses the same walk and writes white. With the switch on, `MaskOfOriginal` runs the original routine, so the pair, the clipped tail, the skipped word, the word across the right edge and the throw all stay.
 
 | layer | handling |
 |---|---|
-| product tests | `ShadowEdge804Tests` draws every pattern of three bits, aligned and not aligned, in both formats, with guard pixels, and a clipped row and the last bit of a mask word. It also draws every left cut from 0 to 66, for widths 31, 32, 33, 64, 70 and 96, on three rows, in both formats, with and without a right cut, and the white mask. `BlitterTests` has the hash of the port, `440 D07A163B` and `440 3E42E459`. With the switch on, the hashes stay `440 42D54B7D` and `440 235901A7`. `ImageDecodeSnapshot` moves for a library whose drawn shadow crosses the clip, and for a grab taken from that draw |
+| product tests | `ShadowEdge804Tests` draws every pattern of three bits, aligned and not aligned, in both formats, with guard pixels, and a clipped row and the last bit of a mask word. It also draws every right cut from 0 to 66 together with the left cuts 0, 1, 5, 31, 32, 33 and 64, for widths 30, 31, 32, 33, 64, 70 and 96, on three rows, in both formats, for the shadow and the white mask, including a clip of one column and a surface whose clip is its whole width. `ARealShadowCutShortOnTheRightDrawsTheVisiblePixels` draws through `Shadow` and `BitMask`. `BlitterTests` has the hash of the port, `440 600F8A70` and `440 314AF0BC`, and the white mask `440 5A430320`. With the switch on, the hashes stay `440 42D54B7D` and `440 235901A7` |
 | oracle, scenarios, frames | emulated. The hosts start with the switch |
 | persistence | unaffected |

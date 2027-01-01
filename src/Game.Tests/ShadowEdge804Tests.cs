@@ -1,10 +1,12 @@
 using System.Buffers.Binary;
+using Aow.Game.Draw;
+using Aow.Game.Draw.Images;
 using Aow.Graphics;
 
 namespace Aow.Game.Tests;
 
 /// <summary>
-/// Issue 804. A shadow darkens the pixel of a set bit. The pair whose second bit is clear wrote two pixels further on.
+/// Issue 804. A shadow darkens the pixel of a set bit. A clip keeps every other pixel, including the next row.
 /// </summary>
 [Collection("Engine")]
 public sealed class ShadowEdge804Tests
@@ -67,7 +69,7 @@ public sealed class ShadowEdge804Tests
         Assert.Equal("ShowShadow565 440 235901A7", actual: BlitterTests.MaskResultOf("ShowShadow565"));
     }
 
-    // Issue 804, second fault. A left cut inside a mask word skipped the next word of a shadow.
+    // A cut at either edge keeps each set bit on its own pixel. Tight means the clip ends on the last column of the surface, so a write past it would land on the next row.
     [Fact]
     public void ALeftCutKeepsEachSetBitOnItsOwnPixel()
     {
@@ -82,16 +84,26 @@ public sealed class ShadowEdge804Tests
                     continue;
                 }
 
-                foreach (int width in (int[])[31, 32, 33, 64, 70, 96])
+                foreach (int width in (int[])[30, 31, 32, 33, 64, 70, 96])
                 {
-                    for (int cut = 0; cut <= 66; cut++)
+                    byte[] mask = MaskRows(width);
+                    foreach (int left in (int[])[0, 1, 5, 31, 32, 33, 64])
                     {
-                        foreach (bool rightCut in (bool[])[false, true])
+                        foreach (bool tight in (bool[])[false, true])
                         {
-                            NoteLeft(mismatches, shadow: shadow, is565: is565, width: width, cut: cut, rightCut: rightCut);
-                            if (mismatches.Count >= 8)
+                            for (int right = 0; right <= 66; right++)
                             {
-                                Assert.Fail(string.Join('\n', values: mismatches));
+                                NoteCut(mismatches, shadow: shadow, is565: is565, width: width, left: left, right: right, tight: tight, mask: mask);
+                                if (mismatches.Count >= 8)
+                                {
+                                    Assert.Fail(string.Join('\n', values: mismatches));
+                                }
+                            }
+
+                            int oneColumn = width - left - 1;
+                            if (oneColumn > 66)
+                            {
+                                NoteCut(mismatches, shadow: shadow, is565: is565, width: width, left: left, right: oneColumn, tight: tight, mask: mask);
                             }
                         }
                     }
@@ -100,6 +112,17 @@ public sealed class ShadowEdge804Tests
         }
 
         Assert.True(mismatches.Count == 0, userMessage: string.Join('\n', values: mismatches));
+    }
+
+    // Width 30 with five pixels past the right used to throw. Width 70 with ten pixels past the right used to darken four pixels on the next row.
+    [Fact]
+    public void ARealShadowCutShortOnTheRightDrawsTheVisiblePixels()
+    {
+        using EmulatedOriginalBugs emulation = new(isOn: false);
+        DrawSlice(maskWidth: 30, visible: 25, surfaceWidth: 40, shadow: true);
+        DrawSlice(maskWidth: 70, visible: 60, surfaceWidth: 80, shadow: true);
+        DrawSlice(maskWidth: 30, visible: 25, surfaceWidth: 40, shadow: false);
+        DrawSlice(maskWidth: 96, visible: 31, surfaceWidth: 80, shadow: true);
     }
 
     private static void Note(List<string> mismatches, string label, bool is565, int origin, int width, int clipRight, ReadOnlySpan<int> set)
@@ -203,48 +226,41 @@ public sealed class ShadowEdge804Tests
     private const int OriginY = 1;
     private const int SpriteRows = 3;
 
-    private static void NoteLeft(List<string> mismatches, bool shadow, bool is565, int width, int cut, bool rightCut)
+    private static void NoteCut(List<string> mismatches, bool shadow, bool is565, int width, int left, int right, bool tight, byte[] mask)
     {
-        string label = $"{(shadow ? "shadow" : "white")} {Format(is565)} width {width} cut {cut}{(rightCut ? " right" : "")}";
-        byte[] mask = MaskRows(width);
-        byte[] actual = Blank(shadow, is565: is565, width: width);
+        int clipRight = OriginX + width - right;
+        if (tight && clipRight <= 0)
+        {
+            return;
+        }
+
+        int clipLeft = tight && left == 0 ? 0 : OriginX + left;
+        int pitchPixels = tight ? clipRight : Wide;
+        string label = $"{(shadow ? "shadow" : "white")} {Format(is565)} width {width} left {left} right {right}{(tight ? " tight" : "")}";
+        byte[] actual = Blank(pitchPixels, shadow: shadow, is565: is565, width: width);
         byte[] expected = (byte[])actual.Clone();
         Exception? actualError = null;
-        Exception? expectedError = null;
         try
         {
-            DrawLeft(actual, shadow: shadow, is565: is565, width: width, cut: cut, rightCut: rightCut, mask: mask);
+            DrawCut(actual, pitchPixels: pitchPixels, shadow: shadow, is565: is565, width: width, clipLeft: clipLeft, clipRight: clipRight, mask: mask);
         }
         catch (Exception error)
         {
             actualError = error;
         }
 
-        try
+        if (actualError is not null)
         {
-            PaintCorrect(expected, shadow: shadow, is565: is565, width: width, cut: cut, rightCut: rightCut);
-        }
-        catch (Exception error)
-        {
-            expectedError = error;
-        }
-
-        if (actualError is not null || expectedError is not null)
-        {
-            if (actualError is AccessViolationException && expectedError is AccessViolationException)
-            {
-                return;
-            }
-
-            mismatches.Add($"{label} drew {NameOf(actualError)} and the reference {NameOf(expectedError)}");
+            mismatches.Add($"{label} drew {NameOf(actualError)}");
             return;
         }
 
+        PaintCorrect(expected, pitchPixels: pitchPixels, shadow: shadow, is565: is565, width: width, clipLeft: clipLeft, clipRight: clipRight);
         for (int row = 0; row < High; row++)
         {
-            for (int column = 0; column < Wide; column++)
+            for (int column = 0; column < pitchPixels; column++)
             {
-                int at = (row * Wide) + column;
+                int at = (row * pitchPixels) + column;
                 int seen = Pixel(actual, at: at);
                 int wanted = Pixel(expected, at: at);
                 if (seen != wanted)
@@ -256,9 +272,9 @@ public sealed class ShadowEdge804Tests
         }
     }
 
-    private static void DrawLeft(byte[] memory, bool shadow, bool is565, int width, int cut, bool rightCut, byte[] mask)
+    private static void DrawCut(byte[] memory, int pitchPixels, bool shadow, bool is565, int width, int clipLeft, int clipRight, byte[] mask)
     {
-        SurfaceView view = new(memory, start: 0, pitch: Wide * 2, clip: ClipOf(cut, width: width, rightCut: rightCut));
+        SurfaceView view = new(memory, start: 0, pitch: pitchPixels * 2, clip: new Rect(clipLeft, 0, clipRight, High));
         if (!shadow)
         {
             Blit.ShowBitMask16(OriginX, y: OriginY, destination: view, data: mask, width: width, height: SpriteRows);
@@ -273,129 +289,86 @@ public sealed class ShadowEdge804Tests
         }
     }
 
-    // The pixels a corrected mask writes. Each set bit of a row stays on that row.
-    private static void PaintCorrect(byte[] memory, bool shadow, bool is565, int width, int cut, bool rightCut)
+    // Each set bit inside the clip is written at its own column. Pixels outside the clip stay as they were.
+    private static void PaintCorrect(byte[] memory, int pitchPixels, bool shadow, bool is565, int width, int clipLeft, int clipRight)
     {
-        int clipLeft = OriginX + cut;
-        int clipRight = rightCut ? OriginX + width - 10 : Wide;
-        int x = OriginX;
-        int y = OriginY;
-        if (x + width < clipLeft || x >= clipRight || clipRight <= clipLeft || y + SpriteRows < 0 || y >= High)
+        int firstColumn = Math.Max(0, clipLeft - OriginX);
+        int lastColumn = Math.Min(width, clipRight - OriginX);
+        if (firstColumn >= lastColumn)
         {
             return;
         }
 
-        int words = (width + 31) >> 5;
-        int limit = width * 2;
-        int left = 0;
-        int skip = 0;
-        int drawX = x;
-        bool clipped = x < clipLeft || x + width > clipRight;
-        if (clipped)
-        {
-            int edge = Math.Max(0, clipLeft - x);
-            left = edge & 0b1_1111;
-            skip = edge >> 5;
-            if (skip != 0)
-            {
-                words -= skip;
-                limit -= skip * 64;
-                drawX += skip * 32;
-            }
-
-            int right = drawX + width - (skip * 32) - clipRight;
-            if (right >= 0)
-            {
-                limit -= right * 2;
-                words -= (right >> 5) + 1;
-            }
-        }
-
-        if (clipped && words == 0 && left == 0)
-        {
-            throw new AccessViolationException("Original clipped mask loop underflows its word count");
-        }
-
-        int pitch = Wide * 2;
         for (int row = 0; row < SpriteRows; row++)
         {
-            int wordIndex = skip;
-            int offset = left * 2;
-            int remaining = words;
-            uint bits = MaskWord(row, word: wordIndex, width: width);
-            if (left != 0)
+            for (int column = firstColumn; column < lastColumn; column++)
             {
-                bits <<= left;
-            }
-
-            wordIndex++;
-            bool partial = clipped && left != 0 && remaining == 0;
-            if (!partial)
-            {
-                int next = 64;
-                do
-                {
-                    Consume(memory, shadow: shadow, is565: is565, row: y + row, drawX: drawX, pitch: pitch, offset: ref offset, bits: ref bits, limit: int.MaxValue, checkLimit: false);
-                    remaining--;
-                    if (!clipped && remaining == 0)
-                    {
-                        break;
-                    }
-
-                    offset = next;
-                    next += 64;
-                    if (remaining == 0)
-                    {
-                        break;
-                    }
-
-                    bits = MaskWord(row, word: wordIndex, width: width);
-                    wordIndex++;
-                }
-                while (true);
-
-                if (!clipped || limit <= offset)
+                int screen = OriginX + column;
+                if (screen < 0 || screen >= pitchPixels || !SetAt(row, column: column, width: width))
                 {
                     continue;
                 }
 
-                bits = MaskWord(row, word: wordIndex, width: width);
-            }
-
-            Consume(memory, shadow: shadow, is565: is565, row: y + row, drawX: drawX, pitch: pitch, offset: ref offset, bits: ref bits, limit: limit, checkLimit: true);
-        }
-    }
-
-    private static void Consume(byte[] memory, bool shadow, bool is565, int row, int drawX, int pitch, ref int offset, ref uint bits, int limit, bool checkLimit)
-    {
-        while (true)
-        {
-            bool set = (bits & 0x8000_0000u) != 0;
-            bits <<= 1;
-            if (set)
-            {
-                int at = (row * pitch) + (drawX * 2) + offset;
+                int at = (((OriginY + row) * pitchPixels) + screen) * 2;
                 int pixel = shadow ? Dark(Pixel(memory, at: at / 2), is565: is565) : 0xFFFF;
                 BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(at), value: unchecked((ushort)pixel));
             }
+        }
+    }
 
-            offset += 2;
-            if (bits == 0 || (checkLimit && limit <= offset))
+    private static void DrawSlice(int maskWidth, int visible, int surfaceWidth, bool shadow)
+    {
+        const int maskHeight = 2;
+        const int surfaceHeight = 4;
+        int origin = surfaceWidth - visible;
+        DataSurface source = new(maskWidth, maskHeight, pixelFormatId: PixelFormat.Rgb565, palette: null);
+        LockedSurface grabbed = source.Lock().Surface;
+        for (int row = 0; row < maskHeight; row++)
+        {
+            for (int column = 0; column < maskWidth; column++)
             {
-                break;
+                grabbed.View().UInt16((row * grabbed.Pitch) + (column * 2), value: 1);
+            }
+        }
+
+        BitMask image = shadow ? new Shadow(null) : new BitMask(null);
+        Assert.True(image.GrabImage(grabbed, rectangle: new Rect(0, 0, maskWidth, maskHeight), grabInfo: new BitMask.GrabInfo
+        {
+            TransparentPixel = 0,
+        }));
+        Assert.Equal(maskWidth, actual: image.MaskWidth);
+        Assert.Equal(maskHeight, actual: image.MaskHeight);
+        Assert.Equal(0, actual: image.MaskLeft);
+        DataSurface destination = new(surfaceWidth, surfaceHeight, pixelFormatId: PixelFormat.Rgb565, palette: null);
+        LockedSurface locked = destination.Lock().Surface;
+        Assert.Equal(0, actual: locked.ClipRectangle.Left);
+        Assert.Equal(surfaceWidth, actual: locked.ClipRectangle.Right);
+        Assert.Equal(surfaceHeight, actual: locked.ClipRectangle.Bottom);
+        int fill = shadow ? Rgb565White : Sentinel;
+        int drawn = shadow ? Dark(Rgb565White, is565: true) : 0xFFFF;
+        for (int row = 0; row < surfaceHeight; row++)
+        {
+            for (int column = 0; column < surfaceWidth; column++)
+            {
+                locked.View().UInt16((row * locked.Pitch) + (column * 2), value: fill);
+            }
+        }
+
+        image.ShowOpaque(origin, y: 1, lockedSurface: locked);
+        for (int row = 0; row < surfaceHeight; row++)
+        {
+            for (int column = 0; column < surfaceWidth; column++)
+            {
+                bool inside = row >= 1 && row < 1 + maskHeight && column >= origin && column < surfaceWidth;
+                int expected = inside ? drawn : fill;
+                Assert.Equal(expected, actual: locked.View().UInt16((row * locked.Pitch) + (column * 2)));
             }
         }
     }
 
-    private static Rect ClipOf(int cut, int width, bool rightCut)
+    private static byte[] Blank(int pitchPixels, bool shadow, bool is565, int width)
     {
-        int clipRight = rightCut ? OriginX + width - 10 : Wide;
-        return new Rect(OriginX + cut, 0, clipRight, High);
-    }
-
-    private static byte[] Blank(bool shadow, bool is565, int width)
-    {
-        byte[] memory = new byte[Wide * 2 * High];
+        byte[] memory = new byte[pitchPixels * 2 * High];
         for (int i = 0; i < memory.Length; i += 2)
         {
             BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(i), value: Sentinel);
@@ -411,12 +384,24 @@ public sealed class ShadowEdge804Tests
         {
             for (int column = 0; column < width; column++)
             {
-                int at = (((OriginY + row) * Wide) + OriginX + column) * 2;
+                int screen = OriginX + column;
+                if ((uint)screen >= (uint)pitchPixels)
+                {
+                    continue;
+                }
+
+                int at = (((OriginY + row) * pitchPixels) + screen) * 2;
                 BinaryPrimitives.WriteUInt16LittleEndian(memory.AsSpan(at), value: unchecked((ushort)white));
             }
         }
 
         return memory;
+    }
+
+    private static bool SetAt(int row, int column, int width)
+    {
+        uint bits = MaskWord(row, word: column >> 5, width: width);
+        return (bits & (0x8000_0000u >> (column & 0b1_1111))) != 0;
     }
 
     private static byte[] MaskRows(int width)

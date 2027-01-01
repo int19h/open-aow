@@ -474,7 +474,7 @@ public sealed class RelationBandTests
         }
     }
 
-    private static void WriteDictionary(BinaryWriter writer, string source, string translated)
+    internal static void WriteDictionary(BinaryWriter writer, string source, string translated, string secondTranslated = "")
     {
         byte[] header = new byte[42];
         "MLD\x03"u8.CopyTo(header);
@@ -513,6 +513,6 @@ public sealed class RelationBandTests
         Text("");
         Text("");
         Text(translated);
-        Text("");
+        Text(secondTranslated);
     }
 }

@@ -1,3 +1,4 @@
+using System.Numerics;
 using Aow.Rtl;
 using Aow.Rtl.Host;
 
@@ -231,6 +232,64 @@ public static partial class Blit
 
     private static void Mask(int x, int y, SurfaceView destination, ReadOnlySpan<byte> data, int width, int height, bool shadow, bool isRgb565)
     {
+        if (GateSwitches.EmulateOriginalBugs)
+        {
+            MaskOfOriginal(x, y, destination: destination, data: data, width: width, height: height, shadow: shadow, isRgb565: isRgb565);
+            return;
+        }
+
+        // deviations.md section 369. Each set bit of a visible row is written at its own pixel.
+        Rect clip = destination.Clip;
+        int pitch = destination.Pitch;
+        int firstRow = Math.Max(0, clip.Top - y);
+        int lastRow = Math.Min(height, clip.Bottom - y);
+        int firstColumn = Math.Max(0, clip.Left - x);
+        int lastColumn = Math.Min(width, clip.Right - x);
+        if (width <= 0 || height <= 0 || firstRow >= lastRow || firstColumn >= lastColumn)
+        {
+            return;
+        }
+
+        int sourcePitch = ((width + 31) >> 5) * 4;
+        int halfMask = isRgb565 ? Rgb565DarkHalf : Rgb555DarkHalf;
+        int quarterMask = isRgb565 ? Rgb565DarkQuarter : Rgb555DarkQuarter;
+        for (int row = firstRow; row < lastRow; row++)
+        {
+            int maskRow = row * sourcePitch;
+            int destinationRow = ((y + row) * pitch) + (x * 2);
+            int column = firstColumn;
+            while (column < lastColumn)
+            {
+                int shift = column & 0b1_1111;
+                int span = Math.Min(32 - shift, lastColumn - column);
+                uint bits = Dword(data, offset: maskRow + ((column >> 5) * 4)) << shift;
+                int wordColumn = column;
+                if (span < 32)
+                {
+                    bits &= uint.MaxValue << (32 - span);
+                }
+
+                int walked = 0;
+                while (bits != 0)
+                {
+                    int clear = BitOperations.LeadingZeroCount(bits);
+                    walked += clear;
+                    bits <<= clear;
+                    int at = destinationRow + ((wordColumn + walked) * 2);
+                    int pixel = shadow ? Dark(destination, at: at, halfMask, quarterMask) : 0xFFFF;
+                    destination.UInt16(at, value: pixel);
+                    walked++;
+                    bits <<= 1;
+                }
+
+                column = wordColumn + span;
+            }
+        }
+    }
+
+    // The original mask loop, including the pair, the clipped tail, the skipped word, the word past the right edge and the throw.
+    private static void MaskOfOriginal(int x, int y, SurfaceView destination, ReadOnlySpan<byte> data, int width, int height, bool shadow, bool isRgb565)
+    {
         Rect clip = destination.Clip;
         int pitch = destination.Pitch;
         int clipLeft = clip.Left, clipRight = clip.Right, clipTop = clip.Top, clipBottom = clip.Bottom;
@@ -276,10 +335,7 @@ public static partial class Blit
             {
                 bits <<= left;
                 // deviations.md section 369. The original advances here and again after the word, so the next mask word is skipped.
-                if (!shadow || GateSwitches.EmulateOriginalBugs)
-                {
-                    maskPosition += 4;
-                }
+                maskPosition += 4;
             }
             else if (!shadow)
             {
@@ -334,16 +390,8 @@ public static partial class Blit
                         {
                             int pixel = Dark(destination, at: destinationOffset + offset, halfMask, quarterMask);
                             // deviations.md section 369. The original adds 4 and then writes, so the dark pixel lands two places on.
-                            if (GateSwitches.EmulateOriginalBugs)
-                            {
-                                offset += 4;
-                            }
-
+                            offset += 4;
                             destination.UInt16(destinationOffset + offset, value: pixel);
-                            if (!GateSwitches.EmulateOriginalBugs)
-                            {
-                                offset += 4;
-                            }
                         }
                         if (bits == 0)
                         {
@@ -389,13 +437,13 @@ public static partial class Blit
                 {
                     int pixel = shadow ? Dark(destination, at: destinationOffset + offset, halfMask, quarterMask) : 0xFFFF;
                     // deviations.md section 369. A clipped shadow reads the pixel, adds 2 and then writes.
-                    if (shadow && GateSwitches.EmulateOriginalBugs)
+                    if (shadow)
                     {
                         offset += 2;
                     }
 
                     destination.UInt16(destinationOffset + offset, value: pixel);
-                    if (!shadow || !GateSwitches.EmulateOriginalBugs)
+                    if (!shadow)
                     {
                         offset += 2;
                     }
