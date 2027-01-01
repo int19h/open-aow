@@ -179,14 +179,14 @@ public sealed class SmallImageStateTests(ITestOutputHelper output)
             CheckState(form, window: form.UI.CityScreen.Window, pictureName: $"names-city-migrate{suffix}");
             form.UI.CityScreen.Window.Visible = false;
 
-            CityRebelDialog.ShowRebellion(form.UI.CityRebelDialog, eventValue: new CityRebellionEventLog(null, holder: map.Engine) { CityName = city.Name, Location = city.Location }, done: static _ => { });
+            CityRebelDialog.ShowRebellion(form.UI.CityRebelDialog, eventLog: new CityRebellionEventLog(null, holder: map.Engine) { CityName = city.Name, Location = city.Location }, done: static _ => { });
             CheckState(form, window: form.UI.CityRebelDialog.RebelWindow, pictureName: $"names-rebellion{suffix}");
             form.UI.CityRebelDialog.RebelWindow.Visible = false;
 
             HeroJoinEventLog join = new(null, holder: map.Engine) { Player = map.SeatedPlayer, FirstUnitId = hero.UnitId };
             join.SelectUnits([hero.UnitId, unit.UnitId]);
             join.UnitIds.AddRange([hero.UnitId, unit.UnitId]);
-            HeroJoinDialog.ShowHeroJoin(form.UI.HeroJoinDialog, eventValue: join, done: static _ => { });
+            HeroJoinDialog.ShowHeroJoin(form.UI.HeroJoinDialog, eventLog: join, done: static _ => { });
             CheckState(form, window: form.UI.HeroJoinDialog.Window, pictureName: $"names-hero-join{suffix}");
             form.UI.HeroJoinDialog.Window.Visible = false;
 

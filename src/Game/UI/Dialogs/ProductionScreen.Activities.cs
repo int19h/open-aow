@@ -74,13 +74,13 @@ public sealed partial class ProductionScreen
                 Screen.UnitMovesIcon.CurrentImage = moveIconIndex;
                 Units.Alignment alignment = unit.GetAlignment();
                 string alignmentText = Screen.UI.Engine.TranslateResourceString(GameText.AlignmentTexts[(int)alignment]);
-                string format = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [alignmentText]);
-                Screen.UnitAlignmentLabel.Text = format;
+                string alignmentLine = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.AlignmentFormat), arguments: [alignmentText]);
+                Screen.UnitAlignmentLabel.Text = alignmentLine;
                 int unitLevel = unit.UnitLevel;
-                string formattedText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [unitLevel.ToString(CultureInfo.InvariantCulture)]);
+                string levelText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [unitLevel.ToString(CultureInfo.InvariantCulture)]);
                 int upkeep = unit.GetUpkeep();
                 string upkeepText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.UpkeepFormat), arguments: [upkeep]);
-                Screen.UnitLevelLabel.Text = $"{formattedText} / {upkeepText}";
+                Screen.UnitLevelLabel.Text = $"{levelText} / {upkeepText}";
                 Screen.UnitAbilitiesList.Items.Clear();
                 unit.ListAbilities(Screen.UnitAbilitiesList.Items);
                 if (Screen.Place.ProductionControl.UnitProductions[slot].Researched)
@@ -88,10 +88,10 @@ public sealed partial class ProductionScreen
                     Screen.MainButton1.Visible = true;
                     string produce = Screen.UI.Engine.TranslateResourceString(GameText.ProduceText);
                     Screen.MainButton1.Text = produce;
-                    bool queueLocked = Screen.Place.ProductionControl.IsQueueLocked();
-                    Screen.MainButton2.Visible = !queueLocked;
-                    string queue = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
-                    Screen.MainButton2.Text = queue;
+                    bool isQueueLocked = Screen.Place.ProductionControl.IsQueueLocked();
+                    Screen.MainButton2.Visible = !isQueueLocked;
+                    string queueText = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
+                    Screen.MainButton2.Text = queueText;
                     string name = unit.GetName();
                     string unitText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.ProduceFormat), arguments: [name]);
                     Screen.UnitLabel.Text = unitText;
@@ -105,10 +105,10 @@ public sealed partial class ProductionScreen
                     Screen.MainButton1.Visible = true;
                     string install = Screen.UI.Engine.TranslateResourceString(GameText.InstallText);
                     Screen.MainButton1.Text = install;
-                    bool queueLocked = Screen.Place.ProductionControl.IsQueueLocked();
-                    Screen.MainButton2.Visible = !queueLocked;
-                    string queue = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
-                    Screen.MainButton2.Text = queue;
+                    bool isQueueLocked = Screen.Place.ProductionControl.IsQueueLocked();
+                    Screen.MainButton2.Visible = !isQueueLocked;
+                    string queueText = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
+                    Screen.MainButton2.Text = queueText;
                     string name = unit.GetName();
                     string unitText = AbilityRules.Format(Screen.UI.Engine.TranslateResourceString(GameText.InstallFormat), arguments: [name]);
                     Screen.UnitLabel.Text = unitText;
@@ -220,8 +220,8 @@ public sealed partial class ProductionScreen
             Screen.MainButton1.Visible = true;
             string productionName = new Trade(0).Name(Screen.Place.ProductionControl);
             Screen.MainButton1.Text = productionName;
-            bool queueLocked = Screen.Place.ProductionControl.IsQueueLocked();
-            Screen.MainButton2.Visible = !queueLocked;
+            bool isQueueLocked = Screen.Place.ProductionControl.IsQueueLocked();
+            Screen.MainButton2.Visible = !isQueueLocked;
             string queueText = Screen.UI.Engine.TranslateResourceString(GameText.QueueText);
             Screen.MainButton2.Text = queueText;
             Screen.PreviousButton.Visible = !Screen.MainButton2.Visible;

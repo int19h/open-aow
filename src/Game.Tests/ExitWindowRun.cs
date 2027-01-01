@@ -233,10 +233,10 @@ internal sealed class ExitWindowRun : IDisposable
         switch (args.Info.Log)
         {
             case MessageEventLog message:
-                MessageDialog.ShowMessageEvent(Message, eventValue: message, done: args.Info.Done);
+                MessageDialog.ShowMessageEvent(Message, eventLog: message, done: args.Info.Done);
                 break;
             case SaveGameEventLog save:
-                FileDialogWindow.ShowSaveGameEvent(Dialog, eventValue: save, done: args.Info.Done);
+                FileDialogWindow.ShowSaveGameEvent(Dialog, eventLog: save, done: args.Info.Done);
                 break;
             default:
                 args.Info.Done?.Invoke(args.Info.Log);

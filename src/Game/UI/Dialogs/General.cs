@@ -187,8 +187,8 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             ShowSidePanel(UI.ScannerWindow.MainWindow, isVisible: ScannerVisible);
             ShowSidePanel(UI.InfoWindow.MainWindow, isVisible: ControlVisible);
             UI.MapWindow.MainWindow.Visible = MapVisible;
-            RealmWindow.RestoreOverview(UI.RealmWindow, visible: UnitVisible);
-            MagicWindow.RestoreMagic(UI.MagicWindow, visible: TargetVisible);
+            RealmWindow.RestoreOverview(UI.RealmWindow, isVisible: UnitVisible);
+            MagicWindow.RestoreMagic(UI.MagicWindow, isVisible: TargetVisible);
             UI.ChatWindow.MainWindow.Visible = ChatVisible;
         }
     }
@@ -923,9 +923,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
 
     private static void RestoreWindowsAfterLoad(List<(UIComponent Control, bool Visible)> held)
     {
-        foreach ((UIComponent control, bool visible) in held)
+        foreach ((UIComponent control, bool isVisible) in held)
         {
-            control.SetVisibleWithoutUpdate(visible);
+            control.SetVisibleWithoutUpdate(isVisible);
         }
     }
 

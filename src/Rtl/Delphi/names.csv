@@ -1931,7 +1931,6 @@ type,TaiStatus,Aow.Game.Combat.BattleAI.AIStatus
 type,TaowHTMLMemo,Aow.Game.UI.Windows.HtmlMemo
 type,TaowRect,Aow.Game.UI.Controls.DirtyRectangle
 type,TaowScrollType,Aow.Game.UI.Controls.ScrollBar.Style
-type,TaowTabType,Aow.Game.UI.Controls.ScrollBarThumbStyle
 type,TaowTextAlign,Aow.Game.UI.Controls.TextAlignment
 type,TaowUserDrawBox,Aow.Game.UI.Controls.UserDrawBox
 type,TerrainAccessor,Aow.Game.World.Map.TerrainList.TerrainAccessor
@@ -2024,7 +2023,6 @@ type,AOWMenuBar,Aow.Game.UI.Controls.MenuBar
 type,AOWPanel,Aow.Game.UI.Windows.Panel
 type,AOWScrollBar,Aow.Game.UI.Controls.ScrollBar
 type,AOWScrollBar.TaowScrollType,Aow.Game.UI.Controls.ScrollBar.Style
-type,AOWScrollBar.TaowTabType,Aow.Game.UI.Controls.ScrollBarThumbStyle
 type,AOWTabPanel,Aow.Game.UI.Controls.TabPanel
 type,AOWToolTip,Aow.Game.UI.Windows.ToolTip
 type,AOWTurnButton,Aow.Game.UI.Grids.TurnButton
@@ -2518,7 +2516,6 @@ type,Item.Availability,Aow.Game.Magic.Abilities.ItemAvailability
 type,Campaign.DifficultyLevel,Aow.Game.Session.CampaignDifficultyLevel
 type,Player.Status,Aow.Game.Session.PlayerStatus
 type,Player.Behavior,Aow.Game.Session.PlayerBehavior
-type,ScrollBar.ThumbStyle,Aow.Game.UI.Controls.ScrollBarThumbStyle
 type,SelectedArmy.Mode,Aow.Game.Units.SelectedArmyMode
 type,FlagEvent.TriggerMode,Aow.Game.World.FlagEventTriggerMode
 type,AoWHSMap.GameStatus,Aow.Game.World.Map.StrategicMapGameStatus
@@ -3610,8 +3607,6 @@ member,TaiStatus.aiIdle,Aow.Game.Combat.BattleAI.AIStatus.Idle
 member,TaowScrollType.stIncDec,Aow.Game.UI.Controls.ScrollBar.Style.IncrementDecrement
 member,TaowScrollType.stScroll,Aow.Game.UI.Controls.ScrollBar.Style.Scroll
 member,TaowScrollType.stSlider,Aow.Game.UI.Controls.ScrollBar.Style.Slider
-member,TaowTabType.ttBar,Aow.Game.UI.Controls.ScrollBarThumbStyle.Bar
-member,TaowTabType.ttIcon,Aow.Game.UI.Controls.ScrollBarThumbStyle.Icon
 member,TaowTextAlign.taCenter,Aow.Game.UI.Controls.TextAlignment.Center
 member,TaowTextAlign.taLeft,Aow.Game.UI.Controls.TextAlignment.Left
 member,TaowTextAlign.taRight,Aow.Game.UI.Controls.TextAlignment.Right

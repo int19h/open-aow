@@ -81,11 +81,11 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     }
 
     // aowSetupEvents.pas:111
-    public void DPlayFileStartMessage(int id, string name, int size, in byte response)
+    public void DPlayFileStartMessage(int id, string name, int byteCount, in byte response)
     {
-        UI.ProgressDialog.StatusLabel.Text = $"0k of {(size / 1_000).ToString(CultureInfo.InvariantCulture)}k";
+        UI.ProgressDialog.StatusLabel.Text = $"0k of {(byteCount / 1_000).ToString(CultureInfo.InvariantCulture)}k";
         UI.ProgressDialog.TitleLabel.Text = "Receiving File";
-        UI.ProgressDialog.ProgressBar.Max = size;
+        UI.ProgressDialog.ProgressBar.Max = byteCount;
         UI.ProgressDialog.ProgressBar.Position = 0;
     }
 
@@ -95,11 +95,11 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         => throw new NotImplementedException();
 
     // aowSetupEvents.pas:125
-    public void DPlayFileProgressMessage(int id, int position, int size)
+    public void DPlayFileProgressMessage(int id, int position, int byteCount)
     {
         if (position > UI.ProgressDialog.ProgressBar.Position)
         {
-            UI.ProgressDialog.StatusLabel.Text = $"{(position / 1_000).ToString(CultureInfo.InvariantCulture)}k of {(size / 1_000).ToString(CultureInfo.InvariantCulture)}k";
+            UI.ProgressDialog.StatusLabel.Text = $"{(position / 1_000).ToString(CultureInfo.InvariantCulture)}k of {(byteCount / 1_000).ToString(CultureInfo.InvariantCulture)}k";
             UI.ProgressDialog.ProgressBar.Position = position;
         }
     }
@@ -167,8 +167,8 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     public void LoadMap(string fileName)
     {
         string shownFileName = ExtractFileName(fileName);
-        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_loadingFormat), arguments: [shownFileName]);
-        UI.ProgressDialog.TitleLabel.Text = format;
+        string loadingText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_loadingFormat), arguments: [shownFileName]);
+        UI.ProgressDialog.TitleLabel.Text = loadingText;
         UI.ProgressDialog.StatusLabel.Text = "";
         UI.ProgressDialog.ProgressBar.Position = 0;
         UI.ProgressDialog.ProgressBar.Max = General.ProgressBarScale;
@@ -177,12 +177,12 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         UI.General.Manager.OverlayPriority = WindowManager.LoadOverlayPriority;
 
         bool loaded = false;
-        bool fromStream = SetupControl.Stream.Length != 0;
+        bool isFromStream = SetupControl.Stream.Length != 0;
         List<DroppedObject> dropped = [];
         (GameMap? Map, FileLogRecord? Record) beside = default;
         try
         {
-            beside = General.ReadWhileWindowsAreHeld(UI.General, read: () => fromStream
+            beside = General.ReadWhileWindowsAreHeld(UI.General, read: () => isFromStream
                 ? UI.Engine.ReadDetachedMap(SetupControl.Stream, dropped: dropped, fileName: fileName, progress: (_, message, progression) => UI.General.MapProgress(message, progression))
                 : UI.Engine.ReadGameBeside(fileName, progress: (_, message, progression) => UI.General.MapProgress(message, progression), profile: GameProfile.WorldMap, dropped: dropped));
             loaded = beside.Map is not null;
@@ -196,7 +196,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
             if (beside.Map is not null)
             {
                 UI.Engine.InstallReadMap(beside.Map);
-                if (fromStream)
+                if (isFromStream)
                 {
                     UI.Engine.StrategicMap.FileName = Combine(Combine(UI.Engine.StartupDirectory, name: "Save"), name: shownFileName);
                 }
@@ -230,11 +230,11 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         => throw new NotImplementedException();
 
     // aowSetupEvents.pas:231
-    public void DPlayMessage(object data, in int size, in int toId, in int fromId)
+    public void DPlayMessage(object data, in int byteCount, in int toId, in int fromId)
     {
         if (SetupControl.Status.Contains(SetupStatuses.Busy))
         {
-            SetupControl.DataReceived(data, byteCount: size, senderId: fromId);
+            SetupControl.DataReceived(data, byteCount: byteCount, senderId: fromId);
         }
 
         StrategicMap? strategicMap = UI.Engine.StrategicMapOrNull;
@@ -242,7 +242,7 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
         {
             if (strategicMap.PlayerCommunicator.PlayerCommunicationControl is RemotePlayerCommunicationControl remote)
             {
-                remote.DataReceived(data, byteCount: size, systemId: fromId);
+                remote.DataReceived(data, byteCount: byteCount, systemId: fromId);
             }
         }
     }

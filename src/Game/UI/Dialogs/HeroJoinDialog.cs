@@ -47,13 +47,13 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
     // original faults on a hero that left play while the log waited (deviations.md).
     public bool ValidateJoin()
     {
-        bool offerValid = IsOfferValid();
-        if (!offerValid)
+        bool isOfferValid = IsOfferValid();
+        if (!isOfferValid)
         {
             Window.Visible = false;
         }
 
-        return offerValid;
+        return isOfferValid;
     }
 
     private bool IsOfferValid() => JoinEvent.Validate() && UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(JoinEvent.FirstUnitId) is not null;
@@ -72,11 +72,11 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
         }
 
         ExecuteDoneEvent? done = _done;
-        EventLog? eventValue = JoinEventOrNull;
+        EventLog? eventLog = JoinEventOrNull;
         _done = null;
         JoinEvent = null;
         // The Show method sets the callback and the log together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // AoWHeroJoinDlg.pas:94
@@ -227,8 +227,8 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
             dialog._faceUnit = dialog.UI.Engine.StrategicMap.UnitControl.FindUnitInPlay<Hero>(dialog.JoinEvent.FirstUnitId)!;
             dialog._selection = dialog.JoinEvent.SelectJoinUnits(dialog._units);
             int level = dialog._faceUnit.GetLevel();
-            string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [level.ToString(CultureInfo.InvariantCulture)]);
-            dialog.HeroLevelLabel.Text = format;
+            string levelText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.LevelFormat), arguments: [level.ToString(CultureInfo.InvariantCulture)]);
+            dialog.HeroLevelLabel.Text = levelText;
             dialog.HeroNameLabel.Text = dialog._faceUnit.HeroName;
             string text = dialog.JoinEvent.JoinMessage.Text;
             dialog.JoinMemo.Items.Text = text;
@@ -254,10 +254,10 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
         dialog.Window.Visible = true;
     }
 
-    internal static void ShowHeroJoin(HeroJoinDialog dialog, HeroJoinEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowHeroJoin(HeroJoinDialog dialog, HeroJoinEventLog eventLog, ExecuteDoneEvent? done)
     {
         ResetHeroJoin(dialog);
-        dialog.JoinEvent = eventValue;
+        dialog.JoinEvent = eventLog;
         dialog._done = done;
         string accept = dialog.UI.Engine.TranslateResourceString(GameText.AcceptText);
         dialog.LeftButton.Text = accept;
@@ -267,10 +267,10 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
         ShowOffer(dialog);
     }
 
-    internal static void ShowHeroNegotiation(HeroJoinDialog dialog, NegotiateRequestEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowHeroNegotiation(HeroJoinDialog dialog, NegotiateRequestEventLog eventLog, ExecuteDoneEvent? done)
     {
         ResetHeroJoin(dialog);
-        dialog.JoinEvent = eventValue;
+        dialog.JoinEvent = eventLog;
         dialog._done = done;
         string accept = dialog.UI.Engine.TranslateResourceString(GameText.AcceptText);
         dialog.LeftButton.Text = accept;
@@ -289,10 +289,10 @@ public sealed partial class HeroJoinDialog(UIContext ui) : UIModule(ui)
         dialog.RightButton.Visible = true;
     }
 
-    internal static void ShowPrisonerHero(HeroJoinDialog dialog, PrisonersJoinEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowPrisonerHero(HeroJoinDialog dialog, PrisonersJoinEventLog eventLog, ExecuteDoneEvent? done)
     {
         ResetHeroJoin(dialog);
-        dialog.JoinEvent = eventValue;
+        dialog.JoinEvent = eventLog;
         dialog._done = done;
         string accept = dialog.UI.Engine.TranslateResourceString(GameText.AcceptText);
         dialog.LeftButton.Text = accept;

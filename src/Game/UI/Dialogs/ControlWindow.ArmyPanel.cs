@@ -19,28 +19,28 @@ public sealed partial class ControlWindow
 
     public void UpdateArmy()
     {
-        CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
+        CheckBox[] checkBoxes = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
         Frame[] emptyFrames = [EmptySlot1Frame, EmptySlot2Frame, EmptySlot3Frame, EmptySlot4Frame, EmptySlot5Frame, EmptySlot6Frame, EmptySlot7Frame, EmptySlot8Frame];
-        Frame[] emptyChecks = [EmptyCheck1Frame, EmptyCheck2Frame, EmptyCheck3Frame, EmptyCheck4Frame, EmptyCheck5Frame, EmptyCheck6Frame, EmptyCheck7Frame, EmptyCheck8Frame];
+        Frame[] emptyCheckFrames = [EmptyCheck1Frame, EmptyCheck2Frame, EmptyCheck3Frame, EmptyCheck4Frame, EmptyCheck5Frame, EmptyCheck6Frame, EmptyCheck7Frame, EmptyCheck8Frame];
         Frame[] frames = [Unit1Frame, Unit2Frame, Unit3Frame, Unit4Frame, Unit5Frame, Unit6Frame, Unit7Frame, Unit8Frame];
-        Image[] icons = [Unit1MovesIcon, Unit2MovesIcon, Unit3MovesIcon, Unit4MovesIcon, Unit5MovesIcon, Unit6MovesIcon, Unit7MovesIcon, Unit8MovesIcon];
+        Image[] moveIcons = [Unit1MovesIcon, Unit2MovesIcon, Unit3MovesIcon, Unit4MovesIcon, Unit5MovesIcon, Unit6MovesIcon, Unit7MovesIcon, Unit8MovesIcon];
         Gauge[] gauges = [Unit1Gauge, Unit2Gauge, Unit3Gauge, Unit4Gauge, Unit5Gauge, Unit6Gauge, Unit7Gauge, Unit8Gauge];
-        for (int i = 0; i < checks.Length; i++)
+        for (int i = 0; i < checkBoxes.Length; i++)
         {
-            checks[i].Checked = false;
-            emptyFrames[i].Visible = emptyChecks[i].Visible = true;
+            checkBoxes[i].Checked = false;
+            emptyFrames[i].Visible = emptyCheckFrames[i].Visible = true;
             frames[i].ImageLibraryIndexFrame = UnitFrameClear;
         }
         PartyActionLabel1.Visible = PartyActionLabel2.Visible = false;
         // TheMapArmySelected sets the army before this call.
         Army army = UI.General.UnitList!;
-        bool readOnly = army.Player != UI.Engine.StrategicMap.SeatedPlayer;
+        bool isReadOnly = army.Player != UI.Engine.StrategicMap.SeatedPlayer;
         if (army.Player == PlayerId.Independent)
         {
             PartyMovesPanel.Visible = false;
             PartyInfoPanel.Visible = true;
             PartyInfoLabel.Text = "";
-            readOnly = true;
+            isReadOnly = true;
             PartyActionLabel1.Visible = PartyActionLabel2.Visible = true;
             PartyActionLabel1.Text = UI.Engine.TranslateResourceString(s_partyActionText);
             PartyActionLabel2.Text = UI.Engine.TranslateResourceString(((int)army.GetBehavior(TroopSelection.All(army)) & 0b0111_1111) switch
@@ -59,7 +59,7 @@ public sealed partial class ControlWindow
                 _ => s_wanderingText
             });
         }
-        else if (readOnly)
+        else if (isReadOnly)
         {
             PartyMovesPanel.Visible = false;
             PartyInfoPanel.Visible = true;
@@ -73,27 +73,27 @@ public sealed partial class ControlWindow
             MoveIcon.Visible = true;
             MoveIcon.CurrentImage = UI.General.MoveTypesToInt32(army.GetPartyMoves(TroopSelection.All(army)));
             MovesLabel.Text = army.MovePoints(TroopSelection.All(army)).ToString(CultureInfo.InvariantCulture);
-            UI.ControlWindow.CheckEnd();
+            UI.ControlWindow.ShowSelection();
             PartyControlPanel.Visible = true;
             PartyGuardCheckBox.Checked = army.UserMode.Contains(ArmyUserModes.Guard);
         }
         for (int i = 0; i < UI.General.SelectedUnits.Length; i++)
         {
-            int index = UI.General.SelectedUnits[i];
-            if (index == -1)
+            int unitIndex = UI.General.SelectedUnits[i];
+            if (unitIndex == -1)
             {
                 continue;
             }
 
-            Troop troop = army.Units[index];
+            Troop troop = army.Units[unitIndex];
             TroopSelection selection = TroopSelection.Of(army.Units, selected: [troop]);
-            icons[i].CurrentImage = UI.General.MoveTypesToInt32(army.MoveTypes(selection));
+            moveIcons[i].CurrentImage = UI.General.MoveTypesToInt32(army.MoveTypes(selection));
             gauges[i].Max = troop.Hits;
             gauges[i].Position = troop.GetHitPoints();
-            checks[i].Text = UnitMoveText(army.MovePoints(selection));
+            checkBoxes[i].Text = UnitMoveText(army.MovePoints(selection));
             emptyFrames[i].Visible = false;
-            checks[i].Visible = !readOnly;
-            emptyChecks[i].Visible = readOnly;
+            checkBoxes[i].Visible = !isReadOnly;
+            emptyCheckFrames[i].Visible = isReadOnly;
         }
         if (!UI.TaskBar.HasParty)
         {

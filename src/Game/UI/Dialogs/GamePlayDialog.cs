@@ -100,10 +100,10 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
     // AoWGamePlayDlg.pas:100
     public void WindowShow()
     {
-        bool autoSave = UI.Engine.Registry.ReadAutoSave();
-        AutoSaveCheckBox.Checked = autoSave;
-        bool skipIntro = UI.Engine.Registry.ReadSkipIntro();
-        SkipIntroCheckBox.Checked = skipIntro;
+        bool isAutoSaveOn = UI.Engine.Registry.ReadAutoSave();
+        AutoSaveCheckBox.Checked = isAutoSaveOn;
+        bool skipsIntro = UI.Engine.Registry.ReadSkipIntro();
+        SkipIntroCheckBox.Checked = skipsIntro;
         GameSettings.MovementSpeed movementSpeed = UI.Engine.Registry.ReadMovementSpeed();
         MovementSpeedComboBox.Selected = (int)movementSpeed;
         CombatResolveModeComboBox.Items.Clear();

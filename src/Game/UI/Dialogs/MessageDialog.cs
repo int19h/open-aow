@@ -175,17 +175,17 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         dialog.TitleLabel.Text = message;
     }
 
-    internal static void ShowMessageEvent(MessageDialog dialog, MessageEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowMessageEvent(MessageDialog dialog, MessageEventLog eventLog, ExecuteDoneEvent? done)
     {
         // A notice with no event, such as the dropped-object list, stays until the player dismisses it.
         if (dialog.Window.Visible && dialog._event is null && dialog._heldEvent is null && dialog.MessageMemo.Items.Count > 0)
         {
             dialog._heldDone = done;
-            dialog._heldEvent = eventValue;
+            dialog._heldEvent = eventLog;
             return;
         }
 
-        PresentMessageEvent(dialog, eventValue, done);
+        PresentMessageEvent(dialog, eventLog, done);
     }
 
     private void ShowHeldMessage()
@@ -195,15 +195,15 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
         ExecuteDoneEvent? heldDone = _heldDone;
         _heldEvent = null;
         _heldDone = null;
-        PresentMessageEvent(this, eventValue: held, done: heldDone);
+        PresentMessageEvent(this, eventLog: held, done: heldDone);
     }
 
-    private static void PresentMessageEvent(MessageDialog dialog, MessageEventLog eventValue, ExecuteDoneEvent? done)
+    private static void PresentMessageEvent(MessageDialog dialog, MessageEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
         ResetMessageDialog(dialog);
         dialog._done = done;
-        dialog._event = eventValue;
+        dialog._event = eventLog;
         MessageEventLog log = dialog._event;
         dialog.TitleLabel.Text = log.Title;
         switch (log.Layout)

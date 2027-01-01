@@ -69,12 +69,12 @@ public sealed partial class UnitWindow
     }
 
     // Slots 6 to 9 are copies of the fifth one. A full image does not show them.
-    private CheckBox CreateGroundSlot(int number)
+    private CheckBox CreateGroundSlot(int slotNumber)
     {
         CheckBox model = Ground5CheckBox;
         CheckBox slot = new(this)
         {
-            Name = $"Gnd{number}",
+            Name = $"Gnd{slotNumber}",
             Visible = false,
             Priority = model.Priority,
             WinWidth = model.WinWidth,
@@ -297,34 +297,15 @@ public sealed partial class UnitWindow
     // The ground shows another number of items. An item of the ground that the player holds stays in his hand.
     private void RefitGround()
     {
-        if (UI.General.SelectedUnit is not Hero hero || hero.GetItemsOnGround() is not { } items)
-        {
-            return;
-        }
-
-        CheckBox[] slots = GroundSlots;
-        int heldId = _selectedItem is { } selected && slots.Contains(selected) ? selected.Tag : -1;
+        bool isHeldItemShown = HeldSlot is not null;
         UpdateGround(_groundOffset);
-        if (heldId == -1)
+        if (isHeldItemShown && HeldSlot is null && (UI.General.SelectedUnit as Hero)?.GetItemsOnGround() is { } items)
         {
-            return;
+            int heldIndex = Enumerable.Range(0, count: items.Count).FirstOrDefault(index => items.ItemOrNull(index) == _heldItem, defaultValue: -1);
+            if (heldIndex != -1)
+            {
+                UpdateGround(heldIndex);
+            }
         }
-
-        int heldIndex = Enumerable.Range(0, count: items.Count).FirstOrDefault(index => items.ItemOrNull(index)?.ItemId == heldId, defaultValue: -1);
-        if (heldIndex == -1)
-        {
-            // Somebody else took the item while the window was closed.
-            _cursorImage = null;
-            ClearItemSelection();
-            return;
-        }
-
-        if (!slots.Any(slot => slot.Tag == heldId))
-        {
-            UpdateGround(heldIndex);
-        }
-
-        _selectedItem = slots.First(slot => slot.Tag == heldId);
-        _selectedItem.Checked = true;
     }
 }

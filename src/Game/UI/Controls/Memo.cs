@@ -135,11 +135,6 @@ public sealed partial class Memo : Control
             _topItem = _verticalScrollBar.Position;
         }
 
-        foreach (ColorChange colorChange in ColorList)
-        {
-            _ = colorChange;
-        }
-
         ColorList.Clear();
         Lines.Clear();
         for (int i = 0, last = _items.Count - 1; i <= last; i++)
@@ -557,14 +552,14 @@ public sealed partial class Memo : Control
         {
             bool changed = false;
             bool moved = false;
-            bool synchronize = false;
+            bool needsSynchronizing = false;
             switch (key)
             {
                 case VirtualKey.Left:
                     if (_realColumn > 0)
                     {
                         _realColumn -= 1;
-                        synchronize = true;
+                        needsSynchronizing = true;
                     }
                     else
                     {
@@ -572,7 +567,7 @@ public sealed partial class Memo : Control
                         {
                             _realLine -= 1;
                             _realColumn = _items[_realLine].Length;
-                            synchronize = true;
+                            needsSynchronizing = true;
                         }
                     }
 
@@ -620,7 +615,7 @@ public sealed partial class Memo : Control
                     if (_items[_realLine].Length > _realColumn)
                     {
                         _realColumn += 1;
-                        synchronize = true;
+                        needsSynchronizing = true;
                     }
                     else
                     {
@@ -628,7 +623,7 @@ public sealed partial class Memo : Control
                         {
                             _realColumn = 0;
                             _realLine += 1;
-                            synchronize = true;
+                            needsSynchronizing = true;
                         }
                     }
 
@@ -682,7 +677,7 @@ public sealed partial class Memo : Control
                 CurrentToReal();
             }
 
-            if (synchronize)
+            if (needsSynchronizing)
             {
                 RealToCurrent();
             }

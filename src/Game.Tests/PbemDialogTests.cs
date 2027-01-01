@@ -211,7 +211,7 @@ public sealed class PbemDialogTests : IDisposable
         SmtpEventLog log = new(null, holder: EngineFixture.Engine);
         List<EventLog?> done = [];
 
-        SmtpDialog.ShowSmtpEvent(dialog, eventValue: log, done: done.Add);
+        SmtpDialog.ShowSmtpEvent(dialog, eventLog: log, done: done.Add);
         dialog.DlgUpdate();
 
         Assert.Equal([SmtpNotAvailableText], _messages);

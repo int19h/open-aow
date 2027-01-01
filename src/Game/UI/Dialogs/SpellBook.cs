@@ -161,11 +161,11 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     {
         _ = AudioPlayback.PlaySample("SFX\\INT\\BOOKCLSE.WAV");
         ExecuteDoneEvent? done = _done;
-        PlayerMagicEventLog? eventValue = _event;
+        PlayerMagicEventLog? eventLog = _event;
         _done = null;
         _event = null;
         // The dialog stores the callback and its event together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
 
         UI.General.Manager.OverlayPriority = 0;
         UI.General.Manager.DrawOverlay = true;
@@ -274,28 +274,20 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
 
             for (int spellIndex = _spells.Count - 1; spellIndex >= 0; spellIndex--)
             {
-                // The list has no empty slot below its count.
-                bool condition = _spells[spellIndex] is CombatSpell;
-                if (condition)
-                {
-                    Spell spell = _spells[spellIndex]!;
-                    condition = spell.BattleEffect == BattleEffectType.None;
-                }
-
-                if (condition)
+                if (_spells[spellIndex] is CombatSpell { BattleEffect: BattleEffectType.None })
                 {
                     _spells.Delete(spellIndex);
                 }
             }
 
-            ShowSpellEntry(PlacedSpell(0), panel: Spell1Panel, button: Spell1Button, name: Spell1SpellLabel, spellClass: Spell1ClassLabel, cost: Spell1CostLabel, memo: Spell1Memo, icon: Spell1Icon);
-            ShowSpellEntry(PlacedSpell(1), panel: Spell2Panel, button: Spell2Button, name: Spell2SpellLabel, spellClass: Spell2ClassLabel, cost: Spell2CostLabel, memo: Spell2Memo, icon: Spell2Icon);
-            ShowSpellEntry(PlacedSpell(2), panel: Spell3Panel, button: Spell3Button, name: Spell3SpellLabel, spellClass: Spell3ClassLabel, cost: Spell3CostLabel, memo: Spell3Memo, icon: Spell3Icon);
-            ShowSpellEntry(PlacedSpell(3), panel: Spell4Panel, button: Spell4Button, name: Spell4SpellLabel, spellClass: Spell4ClassLabel, cost: Spell4CostLabel, memo: Spell4Memo, icon: Spell4Icon);
-            ShowSpellEntry(PlacedSpell(4), panel: Spell5Panel, button: Spell5Button, name: Spell5SpellLabel, spellClass: Spell5ClassLabel, cost: Spell5CostLabel, memo: Spell5Memo, icon: Spell5Icon);
-            ShowSpellEntry(PlacedSpell(5), panel: Spell6Panel, button: Spell6Button, name: Spell6SpellLabel, spellClass: Spell6ClassLabel, cost: Spell6CostLabel, memo: Spell6Memo, icon: Spell6Icon);
-            ShowSpellEntry(PlacedSpell(6), panel: Spell7Panel, button: Spell7Button, name: Spell7SpellLabel, spellClass: Spell7ClassLabel, cost: Spell7CostLabel, memo: Spell7Memo, icon: Spell7Icon);
-            ShowSpellEntry(PlacedSpell(7), panel: Spell8Panel, button: Spell8Button, name: Spell8SpellLabel, spellClass: Spell8ClassLabel, cost: Spell8CostLabel, memo: Spell8Memo, icon: Spell8Icon);
+            ShowSpellEntry(PlacedSpell(0), panel: Spell1Panel, button: Spell1Button, nameLabel: Spell1SpellLabel, classLabel: Spell1ClassLabel, costLabel: Spell1CostLabel, memo: Spell1Memo, icon: Spell1Icon);
+            ShowSpellEntry(PlacedSpell(1), panel: Spell2Panel, button: Spell2Button, nameLabel: Spell2SpellLabel, classLabel: Spell2ClassLabel, costLabel: Spell2CostLabel, memo: Spell2Memo, icon: Spell2Icon);
+            ShowSpellEntry(PlacedSpell(2), panel: Spell3Panel, button: Spell3Button, nameLabel: Spell3SpellLabel, classLabel: Spell3ClassLabel, costLabel: Spell3CostLabel, memo: Spell3Memo, icon: Spell3Icon);
+            ShowSpellEntry(PlacedSpell(3), panel: Spell4Panel, button: Spell4Button, nameLabel: Spell4SpellLabel, classLabel: Spell4ClassLabel, costLabel: Spell4CostLabel, memo: Spell4Memo, icon: Spell4Icon);
+            ShowSpellEntry(PlacedSpell(4), panel: Spell5Panel, button: Spell5Button, nameLabel: Spell5SpellLabel, classLabel: Spell5ClassLabel, costLabel: Spell5CostLabel, memo: Spell5Memo, icon: Spell5Icon);
+            ShowSpellEntry(PlacedSpell(5), panel: Spell6Panel, button: Spell6Button, nameLabel: Spell6SpellLabel, classLabel: Spell6ClassLabel, costLabel: Spell6CostLabel, memo: Spell6Memo, icon: Spell6Icon);
+            ShowSpellEntry(PlacedSpell(6), panel: Spell7Panel, button: Spell7Button, nameLabel: Spell7SpellLabel, classLabel: Spell7ClassLabel, costLabel: Spell7CostLabel, memo: Spell7Memo, icon: Spell7Icon);
+            ShowSpellEntry(PlacedSpell(7), panel: Spell8Panel, button: Spell8Button, nameLabel: Spell8SpellLabel, classLabel: Spell8ClassLabel, costLabel: Spell8CostLabel, memo: Spell8Memo, icon: Spell8Icon);
             if (Mode == BookMode.WorldCasting)
             {
                 StrategicMap strategicMap = UI.Engine.StrategicMap;
@@ -369,12 +361,12 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 SpellBookLabel.Visible = false;
                 ResearchBookLabel.Visible = true;
                 CastingPage.Visible = false;
-                PlayerMagicControl control = UI.Engine.StrategicMap.Players[playerNumber].MagicControl;
-                if (control.ResearchSpellId is not null)
+                PlayerMagicControl magicControl = UI.Engine.StrategicMap.Players[playerNumber].MagicControl;
+                if (magicControl.ResearchSpellId is not null)
                 {
                     ResearchPanel.Visible = true;
                     ResearchNoneLabel.Visible = false;
-                    spell = UI.Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(control.ResearchSpellId))];
+                    spell = UI.Engine.GamePack.SpellControl[SpellId.FromInt32(SpellIdExtensions.ToOriginal(magicControl.ResearchSpellId))];
                     string currentlyResearching = UI.Engine.TranslateResourceString(s_currentlyResearchingText);
                     ResearchLabel.Text = $"{currentlyResearching}:";
                     ResearchMemo.Items = spell.SpellText;
@@ -386,15 +378,15 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     string castingCost = UI.Engine.TranslateResourceString(GameText.CastingCostText);
                     string mana = UI.Engine.TranslateResourceString(GameText.ManaText);
                     ResearchCostLabel.Text = $"{castingCost}: {castingMana.ToString(CultureInfo.InvariantCulture)} {mana}";
-                    if (control.GetResearchTurnsLeft() < PlayerMagicControl.UnavailableResearchTurns)
+                    if (magicControl.GetResearchTurnsLeft() < PlayerMagicControl.UnavailableResearchTurns)
                     {
-                        string formatTurnsLeftString = DurationText.FormatTurnsLeftString(UI.Engine, turns: control.GetResearchTurnsLeft());
-                        ResearchStatusLabel.Text = formatTurnsLeftString;
+                        string turnsLeftText = DurationText.FormatTurnsLeftString(UI.Engine, turns: magicControl.GetResearchTurnsLeft());
+                        ResearchStatusLabel.Text = turnsLeftText;
                     }
                     else
                     {
-                        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
-                        ResearchStatusLabel.Text = format;
+                        string turnsLeftText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
+                        ResearchStatusLabel.Text = turnsLeftText;
                     }
 
                     string cancel = UI.Engine.TranslateResourceString(GameText.CancelText);
@@ -439,10 +431,8 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             {
                 if (Mode is BookMode.WorldCasting or BookMode.CombatCasting)
                 {
-                    int fHeroCastingPoints = Hero.CastingPoints;
-                    CurrentPointsLabel.Text = fHeroCastingPoints.ToString(CultureInfo.InvariantCulture);
-                    int fHeroCastingPointsMax = Hero.GetCastingPointsMax();
-                    CastingPointsMaxLabel.Text = fHeroCastingPointsMax.ToString(CultureInfo.InvariantCulture);
+                    CurrentPointsLabel.Text = castingPoints.ToString(CultureInfo.InvariantCulture);
+                    CastingPointsMaxLabel.Text = castingPointsMax.ToString(CultureInfo.InvariantCulture);
                     SpellBookLabel.Visible = true;
                     ResearchBookLabel.Visible = false;
                     ResearchPage.Visible = false;
@@ -459,8 +449,8 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                         CastingCostLabel.Text = $"{castingCost}: {Hero.CastingProgress.ToString(CultureInfo.InvariantCulture)} {mana}";
                         CastingMemo.Items = spell.SpellText;
                         // The original prints -1 for a hero without casting points (AoWSpellBook.pas:460).
-                        string formatTurnsLeftString = DurationText.FormatTurnsLeftString(UI.Engine, turns: Hero.CastingTurnsLeft() ?? -1);
-                        CastingStatusLabel.Text = $"({formatTurnsLeftString})";
+                        string turnsLeftText = DurationText.FormatTurnsLeftString(UI.Engine, turns: Hero.CastingTurnsLeft() ?? -1);
+                        CastingStatusLabel.Text = $"({turnsLeftText})";
                         CastingPanel.Visible = true;
                         if (Hero.CastingReady())
                         {
@@ -471,7 +461,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                         else
                         {
                             CastingButton.Visible = false;
-                            CastingStatusLabel.Text = $"({formatTurnsLeftString})";
+                            CastingStatusLabel.Text = $"({turnsLeftText})";
                         }
                     }
                     else
@@ -490,26 +480,26 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     }
 
     // AoWSpellBook.pas:638
-    public void ShowSpellEntry(Spell? spell, Panel panel, Button button, Label name, Label spellClass, Label cost, Memo memo, Image icon)
+    public void ShowSpellEntry(Spell? spell, Panel panel, Button button, Label nameLabel, Label classLabel, Label costLabel, Memo memo, Image icon)
     {
         if (spell is not null)
         {
             panel.Visible = true;
-            name.Text = spell.SpellName;
-            spellClass.Text = $"{UI.Engine.TranslateResourceString(GameTables.MagicSphereTexts[(int)spell.MagicSphere])}, {UI.Engine.TranslateResourceString(GameText.LevelText)} {spell.SpellLevel.ToString(CultureInfo.InvariantCulture)}";
+            nameLabel.Text = spell.SpellName;
+            classLabel.Text = $"{UI.Engine.TranslateResourceString(GameTables.MagicSphereTexts[(int)spell.MagicSphere])}, {UI.Engine.TranslateResourceString(GameText.LevelText)} {spell.SpellLevel.ToString(CultureInfo.InvariantCulture)}";
             if (Mode == BookMode.Research)
             {
                 if (spell.SpellControlTypes == SpellControlTypes.Global)
                 {
                     string global = UI.Engine.TranslateResourceString(GameTables.GlobalText);
-                    spellClass.Text = $"{spellClass.Text}, {global}";
+                    classLabel.Text = $"{classLabel.Text}, {global}";
                 }
                 else
                 {
                     if (spell.SpellControlTypes == SpellControlTypes.Combat)
                     {
                         string combat = UI.Engine.TranslateResourceString(GameTables.CombatText);
-                        spellClass.Text = $"{spellClass.Text}, {combat}";
+                        classLabel.Text = $"{classLabel.Text}, {combat}";
                     }
                     else
                     {
@@ -517,7 +507,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                         {
                             string global = UI.Engine.TranslateResourceString(GameTables.GlobalText);
                             string combat = UI.Engine.TranslateResourceString(GameTables.CombatText);
-                            spellClass.Text = $"{spellClass.Text}, {global}/{combat}";
+                            classLabel.Text = $"{classLabel.Text}, {global}/{combat}";
                         }
                     }
                 }
@@ -526,12 +516,12 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             memo.Items = spell.SpellText;
             if (HeroOrNull is null)
             {
-                cost.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_costFormat), arguments: [spell.CastingManaWithOriginalSlip]);
+                costLabel.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_costFormat), arguments: [spell.CastingManaWithOriginalSlip]);
             }
             else
             {
                 int castingMana = Hero.CastingMana(spell);
-                cost.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_costFormat), arguments: [castingMana]);
+                costLabel.Text = AbilityRules.Format(UI.Engine.TranslateResourceString(s_costFormat), arguments: [castingMana]);
             }
 
             // Only the battle book asks, and only for a combat spell while the hero prepares no other cast.
@@ -541,18 +531,18 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             if ((Mode == BookMode.WorldCasting && (!spell.SpellControlTypes.Contains(SpellControlTypes.Global) || Hero.Casting())) || (Mode == BookMode.CombatCasting && castVerdict is not { IsAllowed: true }) || (Mode == BookMode.Research && UI.Engine.StrategicMap.Players[UI.Engine.StrategicMap.SeatedPlayer].MagicControl.ResearchSpellId is not null))
             {
                 memo.TextColor = new Color(76, 76, 76);
-                name.TextColor = new Color(76, 76, 76);
-                spellClass.TextColor = new Color(76, 76, 76);
-                cost.TextColor = new Color(76, 76, 76);
+                nameLabel.TextColor = new Color(76, 76, 76);
+                classLabel.TextColor = new Color(76, 76, 76);
+                costLabel.TextColor = new Color(76, 76, 76);
                 button.Visible = false;
                 icon.Tag |= 0b0001_0000;
             }
             else
             {
                 memo.TextColor = new Color(60, 36, 19);
-                name.TextColor = new Color(60, 36, 19);
-                spellClass.TextColor = new Color(52, 39, 90);
-                cost.TextColor = new Color(52, 39, 90);
+                nameLabel.TextColor = new Color(60, 36, 19);
+                classLabel.TextColor = new Color(52, 39, 90);
+                costLabel.TextColor = new Color(52, 39, 90);
                 button.Visible = true;
                 icon.Tag &= 0xF;
             }
@@ -562,14 +552,14 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 // A battle has no later turn for a cast in preparation. After the price, the line of the grey entry
                 // says why the hero cannot cast the spell, in the words of a refused cast. The line has no room for
                 // the upkeep too (deviations.md section 156).
-                cost.Text = $"{cost.Text} {reason}";
+                costLabel.Text = $"{costLabel.Text} {reason}";
                 return;
             }
 
             if (spell.ManaUpkeep > 0)
             {
-                string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.UpkeepFormat), arguments: [spell.ManaUpkeep]);
-                cost.Text = $"{cost.Text} {format}";
+                string upkeepText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.UpkeepFormat), arguments: [spell.ManaUpkeep]);
+                costLabel.Text = $"{costLabel.Text} {upkeepText}";
             }
 
             int turns;
@@ -580,24 +570,24 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     ? UI.Engine.TranslateResourceString(s_instantText)
                     : AbilityRules.Format(UI.Engine.TranslateResourceString(s_turnsFormat), arguments: [turns.ToString(CultureInfo.InvariantCulture)]);
 
-                cost.Text = $"{cost.Text} {duration}";
+                costLabel.Text = $"{costLabel.Text} {duration}";
             }
             else
             {
                 if (Mode is BookMode.Research or BookMode.Researched)
                 {
                     StrategicMap strategicMap = UI.Engine.StrategicMap;
-                    PlayerMagicControl control = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl;
-                    turns = control.ResearchTurns(control.GetNetPowerToResearch(), points: spell.ResearchCost);
+                    PlayerMagicControl magicControl = strategicMap.Players[strategicMap.SeatedPlayer].MagicControl;
+                    turns = magicControl.ResearchTurns(magicControl.GetNetPowerToResearch(), points: spell.ResearchCost);
                     if (turns < PlayerMagicControl.UnavailableResearchTurns)
                     {
-                        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(s_turnsFormat), arguments: [turns.ToString(CultureInfo.InvariantCulture)]);
-                        cost.Text = $"{cost.Text} {format}";
+                        string turnsText = AbilityRules.Format(UI.Engine.TranslateResourceString(s_turnsFormat), arguments: [turns.ToString(CultureInfo.InvariantCulture)]);
+                        costLabel.Text = $"{costLabel.Text} {turnsText}";
                     }
                     else
                     {
-                        string format = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
-                        cost.Text = $"{cost.Text} {format}";
+                        string turnsText = AbilityRules.Format(UI.Engine.TranslateResourceString(GameText.TurnsFormat), arguments: [Cp1252.Byte('?')]);
+                        costLabel.Text = $"{costLabel.Text} {turnsText}";
                     }
                 }
             }
@@ -717,10 +707,10 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     }
 
     // AoWSpellBook.pas:501
-    public void ShowResearchEvent(PlayerMagicEventLog eventValue, ExecuteDoneEvent? done)
+    public void ShowResearchEvent(PlayerMagicEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(Book, holdsLog: () => _event is not null, finish: FinishDialog);
-        _event = eventValue;
+        _event = eventLog;
         _done = done;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ResearchSpellId is null)
@@ -739,7 +729,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
             UpdateSpellPages();
             UpdateInfoPages();
             ShowBook();
-            UI.Engine.StrategicMap.TutorialControl.ShowMessage(51, immediate: true, onceOnly: true);
+            UI.Engine.StrategicMap.TutorialControl.ShowMessage(51, isImmediate: true, isShownOnce: true);
         }
         else
         {
@@ -748,16 +738,16 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
     }
 
     // AoWSpellBook.pas:518
-    public void ShowResearchedEvent(PlayerMagicEventLog eventValue, ExecuteDoneEvent? done)
+    public void ShowResearchedEvent(PlayerMagicEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(Book, holdsLog: () => _event is not null, finish: FinishDialog);
-        _event = eventValue;
+        _event = eventLog;
         _done = done;
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.Players[strategicMap.SeatedPlayer].MagicControl.ResearchSpellId is null)
         {
             Reset();
-            _researchedSpell = eventValue.SpellId;
+            _researchedSpell = eventLog.SpellId;
             SetPageKind(BookPageKind.Information);
             Mode = BookMode.Researched;
             _spellType = SpellType.Global;

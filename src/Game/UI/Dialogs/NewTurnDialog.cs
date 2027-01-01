@@ -50,34 +50,34 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
         }
 
         ExecuteDoneEvent? done = _done;
-        NewTurnEventLog? eventValue = NewTurnOrNull;
+        NewTurnEventLog? eventLog = NewTurnOrNull;
         _done = null;
         NewTurn = null;
         // The dialog stores the callback and its event together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // AoWNewTurnDialog.pas:69
-    public void ShowNewTurn(NewTurnEventLog eventValue, ExecuteDoneEvent? done)
+    public void ShowNewTurn(NewTurnEventLog eventLog, ExecuteDoneEvent? done)
     {
-        switch (eventValue.Mode)
+        switch (eventLog.Mode)
         {
             case NewTurnEventLogMode.Dialog:
-                if (KeepsOpenTurn(eventValue))
+                if (KeepsOpenTurn(eventLog))
                 {
-                    done?.Invoke(eventValue);
+                    done?.Invoke(eventLog);
                     return;
                 }
 
                 EventWindows.CloseForNextLog(Window, holdsLog: () => _done is not null, finish: FinishDialog);
                 _done = done;
-                NewTurn = eventValue;
-                TurnMessageLabel.Text = eventValue.Text;
-                string name = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer].GetName();
+                NewTurn = eventLog;
+                TurnMessageLabel.Text = eventLog.Text;
+                string name = UI.Engine.StrategicMap.Players[eventLog.TurnPlayer].GetName();
                 PlayerNameLabel.Text = name;
-                if (eventValue.TurnPlayer != PlayerId.Independent)
+                if (eventLog.TurnPlayer != PlayerId.Independent)
                 {
-                    Player? player = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer];
+                    Player? player = UI.Engine.StrategicMap.Players[eventLog.TurnPlayer];
                     string raceNamesPlural = UI.Engine.TranslateResourceString(GameTables.RaceNamesPluralTexts[player.RequiredRace]);
                     PlayerRaceLabel.Text = raceNamesPlural;
                 }
@@ -86,11 +86,11 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
                     PlayerRaceLabel.Text = "";
                 }
 
-                int dayNumber = UI.Engine.StrategicMap.Day > 0 ? UI.Engine.StrategicMap.Day : 1;
+                int shownDay = UI.Engine.StrategicMap.Day > 0 ? UI.Engine.StrategicMap.Day : 1;
 
                 string day = UI.Engine.TranslateResourceString(GameText.DayText);
-                TurnLabel.Text = $"{day} {dayNumber.ToString(CultureInfo.InvariantCulture)}";
-                int race = UI.Engine.StrategicMap.Players[eventValue.TurnPlayer].PlayerRace ?? RaceNumber.Independents;
+                TurnLabel.Text = $"{day} {shownDay.ToString(CultureInfo.InvariantCulture)}";
+                int race = UI.Engine.StrategicMap.Players[eventLog.TurnPlayer].PlayerRace ?? RaceNumber.Independents;
 
                 LeftShield.CurrentImage = race + UIGraphics.ShieldListRaceBase;
                 RightShield.CurrentImage = race + UIGraphics.ShieldListRaceBase;

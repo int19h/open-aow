@@ -23,8 +23,8 @@ public sealed class SidePanelStackTests
     private const int BarHeight = SidePanelStack.TitleBarHeight;
     private const int ScannerFrames = 40;
 
-    // ScannerChangeTileBox takes 33 pixels for each place of the map, which has a border of 6 places.
-    private const int ScenePlace = 33, SceneBorder = 6;
+    // A place of the map has 32 pixels, and the map has a border of 6 places.
+    private const int ScenePlace = 32, SceneBorder = 6, BattleSideBorder = 8;
     private const int WorldWidth = 200, BattleWidth = 150;
 
     [InstalledFact]
@@ -589,11 +589,8 @@ public sealed class SidePanelStackTests
 
         // The frame is drawn at these places. Its middle is the view that the map has already.
         AssertMiddle(x: left + (scanner.WinWidth / 2), y: top + (scanner.WinHeight / 2), column: columns / 2, row: rows / 2);
-        int frameLeft = scanner.TileBoxLeft * scanner.WinWidth / columns;
-        int frameTop = scanner.TileBoxTop * scanner.WinHeight / rows;
-        int frameWidth = scanner.TileBoxWidth * scanner.WinWidth / columns;
-        int frameHeight = (scanner.TileBoxHeight + 2) * scanner.WinHeight / rows;
-        AssertMiddle(x: left + frameLeft + (frameWidth / 2), y: top + frameTop + (frameHeight / 2), column: scanner.TileBoxLeft + (scanner.TileBoxWidth / 2), row: scanner.TileBoxTop + (scanner.TileBoxHeight / 2) + 1);
+        SizedRectangle frame = scanner.BoxRectangle;
+        AssertMiddle(x: left + frame.Left + (frame.Width / 2), y: top + frame.Top + (frame.Height / 2), column: scanner.TileBoxLeft + (scanner.TileBoxWidth / 2), row: scanner.TileBoxTop + (scanner.TileBoxHeight / 2));
 
         void AssertInView(int x, int y, int column, int row)
         {
@@ -608,7 +605,7 @@ public sealed class SidePanelStackTests
             int halfHeight = scanner.TileBoxHeight / 2;
             Press(form, x: x, y: y);
             (int sceneX, int sceneY) = Scene(form);
-            Assert.InRange((sceneX / ScenePlace) - SceneBorder + halfWidth, column - 1, column + 1);
+            Assert.InRange((sceneX / ScenePlace) - (form.UI.Engine.StrategicMap.CombatMap is null ? SceneBorder : BattleSideBorder) + halfWidth, column - 1, column + 1);
             Assert.InRange((sceneY / ScenePlace) - SceneBorder + halfHeight, row - 1, row + 1);
         }
     }

@@ -181,14 +181,14 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
             }
         }
 
-        for (int checkNumber = 1; checkNumber <= RowSlotCount; checkNumber++)
+        for (int slotNumber = 1; slotNumber <= RowSlotCount; slotNumber++)
         {
-            CheckBox check = SlotCheckBoxes[checkNumber - 1];
-            if (checkNumber <= Players.Count)
+            CheckBox check = SlotCheckBoxes[slotNumber - 1];
+            if (slotNumber <= Players.Count)
             {
                 check.Visible = true;
                 check.ToolTipText.Clear();
-                PlayerId player = Players[checkNumber - 1];
+                PlayerId player = Players[slotNumber - 1];
                 string name = UI.Engine.StrategicMap.Players[player].GetName();
                 _ = check.ToolTipText.Add(name);
             }
@@ -260,7 +260,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         P1CBChange(seated, slot: index);
-        UI.Engine.StrategicMap.TutorialControl.ShowMessage(65, immediate: true, onceOnly: true);
+        UI.Engine.StrategicMap.TutorialControl.ShowMessage(65, isImmediate: true, isShownOnce: true);
     }
 
     // AoWRelations.pas:270
@@ -564,10 +564,10 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         if (pending is not null)
         {
             ExecuteDoneEvent? done = _done;
-            DiplomaticActionEventLog eventValue = pending;
+            DiplomaticActionEventLog eventLog = pending;
             _done = null;
             _event = null;
-            done?.Invoke(eventValue);
+            done?.Invoke(eventLog);
         }
     }
 
@@ -577,7 +577,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         SetAction(null);
         UI.General.Manager.OverlayPriority = 0;
         FinishEvent();
-        UI.Engine.StrategicMap.TutorialControl.ShowMessage(71, immediate: true, onceOnly: true);
+        UI.Engine.StrategicMap.TutorialControl.ShowMessage(71, isImmediate: true, isShownOnce: true);
     }
 
     // AoWRelations.pas:524
@@ -1130,7 +1130,7 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
     private Button? ReplyButton()
         => ReceivedMessagePanel.Children.OfType<Button>().FirstOrDefault(static button => button.Name == "RMReplyBtn");
 
-    internal static void ShowDiplomaticEvent(RelationWindow dialog, DiplomaticActionEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowDiplomaticEvent(RelationWindow dialog, DiplomaticActionEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.MainWindow, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
         dialog.ClearActions();
@@ -1142,13 +1142,13 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         dialog._done = done;
-        dialog._event = eventValue;
+        dialog._event = eventLog;
 
         StrategicMap strategicMap = dialog.UI.Engine.StrategicMap;
         if (strategicMap.Players[strategicMap.SeatedPlayer].Status == PlayerStatus.Playing)
         {
-            dialog.ShowRelations(eventValue.Action.Target);
-            dialog.SetAction(eventValue.Action);
+            dialog.ShowRelations(eventLog.Action.Target);
+            dialog.SetAction(eventLog.Action);
             // SetAction stored it.
             DiplomaticProposal proposal = dialog._action!.Proposal;
             ProposalView view = proposal.View;
@@ -1162,8 +1162,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
                 string text = proposal.MessageText;
                 dialog.ReceivedMessageMemo.Items.Text = text;
                 string name = dialog.UI.Engine.StrategicMap.Players[from].GetName();
-                string format = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MessageFormat), arguments: [name]);
-                dialog.ReceivedMessageHeaderLabel.Text = format;
+                string headerText = AbilityRules.Format(dialog.UI.Engine.TranslateResourceString(GameText.MessageFormat), arguments: [name]);
+                dialog.ReceivedMessageHeaderLabel.Text = headerText;
                 dialog.ShowReplyForAPlayingSender();
             }
             else if (view == ProposalView.Offer)

@@ -126,13 +126,18 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
     [InstalledFact]
     public void PortLabelsFollowTheSavedLanguageAndFitTheirControls()
     {
-        foreach ((GameSettings.Language language, string description, string spheres, string decrease, string increase) in new[]
+        foreach ((GameSettings.Language language, string description, string spheres, string decrease, string increase, string previousItems, string nextItems) in new[]
         {
-            (GameSettings.Language.English, "Description", "Spheres", "Decrease", "Increase"),
-            (GameSettings.Language.German, "Beschreibung", "Sphären", "Verringern", "Erhöhen"),
-            (GameSettings.Language.French, "Description", "Sphères", "Diminuer", "Augmenter"),
-            (GameSettings.Language.Italian, "Descrizione", "Sfere", "Riduci", "Aumenta"),
-            (GameSettings.Language.Spanish, "Descripción", "Esferas", "Disminuir", "Aumentar"),
+            (GameSettings.Language.English, "Description", "Spheres", "Decrease", "Increase",
+                "Shows the previous items on the ground.", "Shows the next items on the ground."),
+            (GameSettings.Language.German, "Beschreibung", "Sphären", "Verringern", "Erhöhen",
+                "Zeigt die vorherigen Gegenstände auf dem Boden.", "Zeigt die nächsten Gegenstände auf dem Boden."),
+            (GameSettings.Language.French, "Description", "Sphères", "Diminuer", "Augmenter",
+                "Affiche les articles précédents sur le sol.", "Affiche les articles suivants sur le sol."),
+            (GameSettings.Language.Italian, "Descrizione", "Sfere", "Riduci", "Aumenta",
+                "Mostra gli oggetti precedenti a terra.", "Mostra gli oggetti successivi a terra."),
+            (GameSettings.Language.Spanish, "Descripción", "Esferas", "Disminuir", "Aumentar",
+                "Muestra los elementos anteriores en el suelo.", "Muestra los elementos siguientes en el suelo."),
         })
         {
             WindowLayoutCheck.Boot(width: 640, height: 480, language: language, body: (form, host) =>
@@ -159,6 +164,8 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
                     WindowLayoutCheck.Resize(form, width, height);
                     CheckTab(form, troop: unit, language: language, expected: description, picture: "description");
                     CheckTab(form, troop: hero, language: language, expected: spheres, picture: "spheres");
+                    Assert.Equal([previousItems], form.UI.UnitWindow.GroundPreviousButton.ToolTipText);
+                    Assert.Equal([nextItems], form.UI.UnitWindow.GroundNextButton.ToolTipText);
                 }
 
                 WindowLayoutCheck.Resize(form, 640, 480);
@@ -187,7 +194,7 @@ public sealed class TextCatalogTests(ITestOutputHelper output)
                 WindowLayoutCheck.Draw(form, pictureName: $"{name}-{language}");
                 Assert.Equal(3, menu.Items.Count);
                 string source = name == "EndMenu" ? PortText.ExitToDesktop : PortText.Website;
-                string? expected = FormListLanguage780Tests.PortMenuLine(source, form: "TPopupWindows",
+                string? expected = FormListLanguage780Tests.PortLine(source, form: "TPopupWindows",
                     component: name, column: LocalizationLanguage.Column((int)language));
                 Assert.Equal(expected, menu.Items[2]);
                 CheckWidth(form, language: language, control: menu, text: menu.Items[2], room: FormListPicture780Tests.MenuTextRoom(menu));

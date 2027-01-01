@@ -28,11 +28,11 @@ public sealed partial class PasswordDialog(UIContext ui) : UIModule(ui)
     {
         Window.Visible = false;
         ExecuteDoneEvent? done = _done;
-        PasswordEventLog? eventValue = PasswordEventOrNull;
+        PasswordEventLog? eventLog = PasswordEventOrNull;
         _done = null;
         PasswordEvent = null;
         // The dialog stores the callback and its event together.
-        done?.Invoke(eventValue!);
+        done?.Invoke(eventLog!);
     }
 
     // AoWPasswordDlg.pas:42
@@ -70,12 +70,12 @@ public sealed partial class PasswordDialog(UIContext ui) : UIModule(ui)
         }
     }
 
-    internal static void ShowPasswordEvent(PasswordDialog dialog, PasswordEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowPasswordEvent(PasswordDialog dialog, PasswordEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.Window, holdsLog: () => dialog.PasswordEventOrNull is not null, finish: dialog.Finish);
         dialog.Reset();
         dialog._done = done;
-        dialog.PasswordEvent = eventValue;
+        dialog.PasswordEvent = eventLog;
         PasswordEventLog log = dialog.PasswordEvent;
         dialog.TitleLabel.Text = log.Title;
         dialog.PasswordLabel.Text = log.Prompt;

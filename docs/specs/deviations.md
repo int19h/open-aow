@@ -3841,6 +3841,56 @@ The view of the map and the views of the players are no numbers of levels. They 
 | product tests | `PbemDialogTests.TheChecksKeepTheIntervalOfTheSettings` counts the updates to the next check for 0, 1 and 3 minutes |
 | oracle, scenarios, frames, persistence | unaffected |
 
+## 358. The box on the small map and the view of the map show the same place (issue 785)
+
+**Original.** A press or a drag on the small map moves the view to 33 pixels for each hex, and a hex has 32 (`TSWindow.ScannerChangeTileBox` in `AoWSWindow.pas` line 96, `TTCScanner.ScannerChangeTileBox` in `AoWTCScanner.pas` line 43). The view lands `(column + 6) / 32` hexes too far to the right and too far down, up to 4 on a large map. The small map of a battle leaves out 8 columns of the battlefield at each side (`Scanner.pas` line 190), and its box counts 6. `TScanner.Draw` draws the box with two rows more than the view has. The way back divides by 32 and leaves the rest of the pixels out. The view of a battle also moves the box of the world map. After a battle the small map of the world leaves out 8 columns at each side, because it gets its map back while the battle still ends (`TScanner.SetMap`). It lacks its last 4 columns until the player looks at another level. The title area of the small map of a battle reaches into the first two rows of the map, so a drag that begins there moves the window too (`TAOWWindow.CheckMouseDown`). The editor has the correct step: it centers the view on the hex in the middle of the box (`ScannerFlt.pas` line 196).
+
+**Port.** `Scanner.MoveView` centers the view on the hex below the middle of the box, and `Scanner.ShowView` puts the box around the middle of the view. Both windows, the map window and the scrolling use these two methods.
+
+| case | port |
+|---|---|
+| press or drag | the hex that the small map draws below the pointer stands in the middle of the view. A press moves the view also when the box stays at its place |
+| edge of the map | the view stops at the edge as before, and the box follows it. A part of the box can lie outside the small map there, because the view shows the border of the map |
+| view larger than the map | the map stands in the middle of the view, and the middle of the box is the middle of the map |
+| size of the box | the odd number of hexes that is nearest to the size of the view, so that one hex is in the middle. The box is drawn with this size |
+| battle | the box counts from the first column that the small map draws. The box of the world map stays where it is |
+| drag from the first rows in a battle | only the box moves. The window moves by its title |
+| after a battle | the small map of the world shows all its columns. A small map takes its border from its own map |
+| scrolling | the box follows the view with the next image. Its middle is at most half a hex from the middle of the view |
+
+`GateSwitches.EmulateOriginalBugs` keeps the numbers of the original for the press, the box, its drawing and the columns after a battle, because the frames show the small map.
+
+| layer | handling |
+|---|---|
+| product tests | `ScannerViewTests` presses and drags over 35 places of the small map of the world and of a battle at 640x480, 734x372 and 1920x1080, the corners included, moves the view in every way and compares the box, and checks the numbers of the original under the switch. `SidePanelStackTests` presses the box that is drawn |
+| frames | unaffected. The renderer runs with the switch |
+| oracle, scenarios, persistence | unaffected. No recorded run presses the small map |
+
+## 359. An item in the hand stays in the hand when the ground scrolls (issue 782)
+
+**Original.** The unit window remembers the slot of the item that the player holds and not the item. When the ground scrolls, the slot has another item, and the next press moves that one (`TUnitWindow.UpdateGround` and `Gnd1Change` in `AoWUnitWindow.pas`). The two arrows of the ground have the tooltip of the help button. For a hero on a field without items, `UpdateGround` leaves the arrows and the scroll position of the hero before him.
+
+**Port.** The window remembers the item (`UnitWindow._heldItem`). `HeldSlot` is the slot that shows it now, or none while the ground is scrolled away from it.
+
+| case | port |
+|---|---|
+| the ground scrolls | the cursor keeps the picture of the item, the slot that has another item now is not marked, and the next press moves the item in the hand. The item is marked again when it comes back into view |
+| right button | the item goes back to its place, also when that place is out of view |
+| the window shows another unit, or shows the unit again | the hand is empty, and the cursor loses the picture. The original kept the picture |
+| the window closes and opens again without `ShowUnit` | the item stays in the hand, and the cursor gets the picture back. The ground shows the field where the hero stands now |
+| the hero no longer reaches the item | the hand is empty, the cursor loses the picture, and the button that uses a scroll is hidden. Each opening and each update of the window asks whether the item is still on the body of the hero, in his backpack or on the ground of his field. The hero can walk away or die, the player can use the scroll, and another hero can take the item |
+| somebody took the item of a slot after the window listed it | a press on that slot changes nothing, and the item in the hand stays there. The original exchanges the two items at any distance |
+| tooltips | "Shows the previous items on the ground." and "Shows the next items on the ground." The embedded PO files give them in the five languages (section 361) |
+| a field without items | both arrows are hidden |
+
+No recorded run opens the ground of a hero, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `SmallUnitWindowTests` takes an item from a ground with 13 items, scrolls and moves it, with the mouse and with a finger, on a full image and on a small one, and it shows a hero with items and then one without. It takes the item in the hand away from the hero in each of these ways and counts the items afterwards. `TextCatalogTests` reads the tooltips in five languages |
+| forms | the generator writes the two new tooltips, and every other text stays as in the forms of the original |
+| oracle, scenarios, frames, persistence | unaffected |
+
 ## 360. A new owner ends the looting of a city (issue 677)
 
 **Original.** `TCity.SetPlayer` (`City.pas` 1092) ends a running migration when the owner of the city changes, and it lets a looting run on. A city that a player captures in the middle of a looting is razed for the new owner, who did not order it. The cancel of the migration comes after the change and pays the relation points back to the owner of the city. So the new owner gets points that the old owner paid.
@@ -3865,8 +3915,8 @@ The game translates that line from the form dictionary.
 **Port.** The item reads "Exit to Desktop" on every platform. Its position and action stay
 the same. The game looks up the line in its embedded PO file for the selected language.
 The same files translate "Website" on both Help menus (section 346), "Decrease" and
-"Increase" on the touch buttons (section 350), and "Description" and "Spheres" on the
-unit tabs (section 351).
+"Increase" on the touch buttons (section 350), "Description" and "Spheres" on the
+unit tabs (section 351), and the tooltips of the two arrows of the ground (section 359).
 
 The game first tries the exact place, then any translation in the same dictionary
 domain. Next it tries the installed dictionary, the English file in the same order
@@ -3876,8 +3926,8 @@ dictionary is closed. No rule reads these labels, so there is no emulation switc
 
 | layer | handling |
 |---|---|
-| product tests | `TextCatalogTests` measures the three menu lines, the small unit tabs and the touch buttons in both windows in five languages. `FormListLanguage780Tests` checks the exact places of the menu lines |
-| forms | the original form keeps its wording. The generator emits the constants of the port for the three changed lines |
+| product tests | `TextCatalogTests` measures the three menu lines, the small unit tabs and the touch buttons in both windows in five languages, and it reads the two tooltips. `FormListLanguage780Tests` checks the exact places of the menu lines |
+| forms | the original form keeps its wording. The generator emits the constants of the port for the three changed lines and the two tooltips |
 | localization | the original dictionary rows and their lookups stay the same |
 | persistence | unaffected |
 

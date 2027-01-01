@@ -30,26 +30,26 @@ internal sealed class BookmarkPictures(InterfaceImageLibrary upright)
     private static readonly Color s_transparent = new(255, 0, 255);
 
     /// <summary>The bookmarks for the left side of the book.</summary>
-    public InterfaceImageLibrary Left => field ??= Turn(toLeft: true);
+    public InterfaceImageLibrary Left => field ??= Turn(isToLeft: true);
 
     /// <summary>The bookmarks for the right side of the book.</summary>
-    public InterfaceImageLibrary Right => field ??= Turn(toLeft: false);
+    public InterfaceImageLibrary Right => field ??= Turn(isToLeft: false);
 
-    private InterfaceImageLibrary Turn(bool toLeft)
+    private InterfaceImageLibrary Turn(bool isToLeft)
     {
         InterfaceImageLibrary turned = new(owner: null);
         for (int index = First; index <= Last; index++)
         {
             if (ImageDraw.Optional(upright, index: index) is { } picture)
             {
-                turned.SetImage(index, image: Turn(picture, toLeft: toLeft, keepsSymbolUpright: KeepsSymbolUpright(index)));
+                turned.SetImage(index, image: Turn(picture, isToLeft: isToLeft, keepsSymbolUpright: KeepsSymbolUpright(index)));
             }
         }
 
         return turned;
     }
 
-    private static Sprite16 Turn(LibraryImage picture, bool toLeft, bool keepsSymbolUpright)
+    private static Sprite16 Turn(LibraryImage picture, bool isToLeft, bool keepsSymbolUpright)
     {
         int width = picture.Height;
         int height = picture.Width;
@@ -66,12 +66,12 @@ internal sealed class BookmarkPictures(InterfaceImageLibrary upright)
             {
                 for (int x = 0; x < width; x++)
                 {
-                    int pixel = toLeft ? Pixel(sourceSurface, y, width - 1 - x) : Pixel(sourceSurface, height - 1 - y, x);
+                    int pixel = isToLeft ? Pixel(sourceSurface, y, width - 1 - x) : Pixel(sourceSurface, height - 1 - y, x);
                     if (keepsSymbolUpright && pixel != transparent)
                     {
                         // The middle of the symbol moves with the ribbon. The pixels around it keep their places to it.
-                        int right = x - (toLeft ? width - 1 - SymbolY : SymbolY);
-                        int down = y - (toLeft ? SymbolX : height - 1 - SymbolX);
+                        int right = x - (isToLeft ? width - 1 - SymbolY : SymbolY);
+                        int down = y - (isToLeft ? SymbolX : height - 1 - SymbolX);
                         pixel = Mix(pixel, symbol: SymbolPixel(sourceSurface, right, down, transparent), share: SymbolShare(right, down));
                     }
 

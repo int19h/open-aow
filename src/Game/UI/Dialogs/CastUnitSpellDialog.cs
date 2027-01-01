@@ -177,10 +177,10 @@ public sealed partial class CastUnitSpellDialog(UIContext ui) : UIModule(ui)
                 ? Caster.AllowMultipleTargets ? oldSelection.Including(troop) : TroopSelection.Of(Caster.ValidUnits, selected: [troop])
                 : oldSelection.Except(troop));
         }
-        CheckBox[] checks = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
-        for (int unitIndex = 0; unitIndex < checks.Length; unitIndex++)
+        CheckBox[] checkBoxes = [Unit1CheckBox, Unit2CheckBox, Unit3CheckBox, Unit4CheckBox, Unit5CheckBox, Unit6CheckBox, Unit7CheckBox, Unit8CheckBox];
+        for (int unitIndex = 0; unitIndex < checkBoxes.Length; unitIndex++)
         {
-            checks[unitIndex].Checked = Caster.TargetUnits.ItemOrNull(unitIndex) is { } target && Caster.SelectedUnits.Contains(target);
+            checkBoxes[unitIndex].Checked = Caster.TargetUnits.ItemOrNull(unitIndex) is { } target && Caster.SelectedUnits.Contains(target);
         }
 
         if (!Caster.SelectedUnits.SameUnits(oldSelection))

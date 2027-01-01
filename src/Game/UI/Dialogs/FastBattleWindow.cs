@@ -126,25 +126,24 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
             int pixelY = default;
             for (int i = 0, last = combat.CombatData.Count - 1; i <= last; i++)
             {
-                CombatObject objectValue = combat.CombatData[i];
-                if (objectValue.Position != CombatObject.PositionOffParty)
+                CombatObject combatObject = combat.CombatData[i];
+                if (combatObject.Position != CombatObject.PositionOffParty)
                 {
                     // A position without a panel goes on from the place of the object before it.
-                    if (GetPartyPosition(objectValue.Position >>> 4) is { } panelPosition)
+                    if (GetPartyPosition(combatObject.Position >>> 4) is { } panelPosition)
                     {
                         (pixelX, pixelY) = panelPosition;
                     }
 
                     pixelX = pixelX + originX - 15;
                     pixelY = pixelY + originY - 32;
-                    int position = objectValue.Position & 0xF;
+                    int position = combatObject.Position & 0xF;
                     pixelX += position % 4 * 40;
                     if (position >= 4)
                     {
                         pixelY += 38;
                     }
 
-                    CombatObject combatObject = combat.CombatData[i];
                     _viewer.ShowFieldObject(combatObject, frame: _animationFrame, direction: 3, pixelX, pixelY, surface);
                 }
             }
@@ -620,7 +619,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
 
     // A fast battle that fails before the window opens gives the overlay back.
     // The original leaves it (docs/specs/deviations.md section 240).
-    internal static void ShowCombatEvent(FastBattleWindow dialog, CombatEventLog eventValue, ExecuteDoneEvent? done)
+    internal static void ShowCombatEvent(FastBattleWindow dialog, CombatEventLog eventLog, ExecuteDoneEvent? done)
     {
         EventWindows.CloseForNextLog(dialog.MainWindow, holdsLog: () => dialog._event is not null, finish: dialog.FinishDialog);
         Assert(dialog._event is null, message: "", file: "FastCombatWin.pas", line: 159);
@@ -631,7 +630,7 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         int pending = manager.PendingOverlayPriority;
         try
         {
-            OpenCombatEvent(dialog, eventValue: eventValue, done: done);
+            OpenCombatEvent(dialog, eventLog: eventLog, done: done);
         }
         catch when (!GateSwitches.EmulateOriginalBugs)
         {
@@ -646,12 +645,12 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
         }
     }
 
-    private static void OpenCombatEvent(FastBattleWindow dialog, CombatEventLog eventValue, ExecuteDoneEvent? done)
+    private static void OpenCombatEvent(FastBattleWindow dialog, CombatEventLog eventLog, ExecuteDoneEvent? done)
     {
         dialog.UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
-        dialog._event = eventValue;
+        dialog._event = eventLog;
         dialog._done = done;
-        InitializeCombatDialog(dialog, eventValue.Logbook);
+        InitializeCombatDialog(dialog, eventLog.Logbook);
         dialog.MainWindow.Visible = true;
     }
 

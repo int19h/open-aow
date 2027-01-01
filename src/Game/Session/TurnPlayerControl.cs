@@ -108,7 +108,7 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                 }
                 else
                 {
-                    Engine.StrategicMap.TutorialControl.ShowMessage(50, immediate: false, onceOnly: true);
+                    Engine.StrategicMap.TutorialControl.ShowMessage(50, isImmediate: false, isShownOnce: true);
                 }
             }
         }
@@ -166,7 +166,7 @@ public partial class TurnPlayerControl(CustomNode? owner) : PlayerControl(owner)
                     }
                 }
 
-                Engine.StrategicMap.TutorialControl.ShowMessage(52, immediate: false, onceOnly: true);
+                Engine.StrategicMap.TutorialControl.ShowMessage(52, isImmediate: false, isShownOnce: true);
             }
         }
     }

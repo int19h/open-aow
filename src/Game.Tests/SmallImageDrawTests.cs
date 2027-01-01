@@ -103,13 +103,13 @@ public sealed class SmallImageDrawTests
         static (form, army, unitIds) =>
         {
             ArmyInfoEventLog log = NewArmyInfo(form, army);
-            ArmyInfoDialog.ShowArmyInfo(form.UI.ArmyInfoDialog, eventValue: log, done: static _ => { });
+            ArmyInfoDialog.ShowArmyInfo(form.UI.ArmyInfoDialog, eventLog: log, done: static _ => { });
             Draw(form, window: form.UI.ArmyInfoDialog.Window);
         },
         static (form, army, unitIds) =>
         {
             ArmyInfoEventLog log = NewArmyInfo(form, army);
-            HeroInfoDialog.ShowHeroInfo(form.UI.HeroInfoDialog, eventValue: log, done: static _ => { });
+            HeroInfoDialog.ShowHeroInfo(form.UI.HeroInfoDialog, eventLog: log, done: static _ => { });
             Draw(form, window: form.UI.HeroInfoDialog.Window);
         },
         static (form, army, unitIds) =>
@@ -120,7 +120,7 @@ public sealed class SmallImageDrawTests
             EnterArenaEventLog log = new(null, holder: form.UI.Engine) { Arena = arena };
             log.UnitIds.AddRange(unitIds);
             log.TrainableUnits = TroopSelection.Of(army.Units, selected: [army.Units[0]]);
-            ArenaDialog.ShowArena(form.UI.ArenaDialog, eventValue: log, done: static _ => { });
+            ArenaDialog.ShowArena(form.UI.ArenaDialog, eventLog: log, done: static _ => { });
             Draw(form, window: form.UI.ArenaDialog.Window);
         },
         static (form, army, unitIds) =>
@@ -128,7 +128,7 @@ public sealed class SmallImageDrawTests
             HeroJoinEventLog log = new(null, holder: form.UI.Engine) { Player = form.UI.Engine.StrategicMap.SeatedPlayer, FirstUnitId = unitIds[0] };
             log.SelectUnits(unitIds);
             log.UnitIds.AddRange(unitIds);
-            HeroJoinDialog.ShowHeroJoin(form.UI.HeroJoinDialog, eventValue: log, done: static _ => { });
+            HeroJoinDialog.ShowHeroJoin(form.UI.HeroJoinDialog, eventLog: log, done: static _ => { });
             Draw(form, window: form.UI.HeroJoinDialog.Window);
         },
         static (form, army, unitIds) =>
@@ -136,7 +136,7 @@ public sealed class SmallImageDrawTests
             NegotiateRequestEventLog log = new(null, holder: form.UI.Engine) { Player = form.UI.Engine.StrategicMap.SeatedPlayer, FirstUnitId = unitIds[0] };
             log.SelectUnits(unitIds);
             log.UnitIds.AddRange(unitIds);
-            PartyJoinDialog.ShowPartyJoin(form.UI.PartyJoinDialog, eventValue: log, done: static _ => { });
+            PartyJoinDialog.ShowPartyJoin(form.UI.PartyJoinDialog, eventLog: log, done: static _ => { });
             Draw(form, window: form.UI.PartyJoinDialog.Window);
         },
         static (form, army, unitIds) =>
@@ -161,7 +161,7 @@ public sealed class SmallImageDrawTests
         static (form, army, unitIds) =>
         {
             RealmWindow realm = form.UI.RealmWindow;
-            RealmWindow.RestoreOverview(realm, visible: true);
+            RealmWindow.RestoreOverview(realm, isVisible: true);
             Draw(form, window: realm.Window);
             // No tab of the window leads to its party list, so the row is drawn directly, half past
             // the bottom of the surface and wholly past it.
