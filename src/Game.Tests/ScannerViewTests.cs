@@ -157,7 +157,7 @@ public sealed class ScannerViewTests
             (int Left, int Top, int Width, int Height) box = Box(ui.ScannerWindow.Scanner);
             CheckMoves(form, map: new SmallMap(form, scanner: ui.CombatScanner.Scanner, border: BattleSideBorder));
             Assert.Equal(box, Box(ui.ScannerWindow.Scanner));
-            EventWindowBattle670Tests.EndBattle(form, report: new StringBuilder());
+            EventWindowBattleTestBase.EndBattle(form, report: new StringBuilder());
             ui.Engine.StrategicMap.ChangeViewTo(sceneX, sceneY, 0);
             TitleSceneSizeTests.Step(form);
             world.AssertBox();
@@ -222,7 +222,7 @@ public sealed class ScannerViewTests
 
     private static void StartBattle(MainForm form)
     {
-        EventWindowBattle670Tests.StartBattle(form, report: new StringBuilder());
+        EventWindowBattleTestBase.StartBattle(form, report: new StringBuilder());
         // The turn button does this when its animation at the start of a turn ends.
         form.UI.General.Manager.OverlayPriority = 0;
         TitleSceneSizeTests.Step(form);
