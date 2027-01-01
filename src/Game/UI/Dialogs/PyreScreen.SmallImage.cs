@@ -13,8 +13,10 @@ public sealed partial class PyreScreen
     private const int TextTop = 400;
 
     // The text of the victory ends in this row of its picture, with a margin. The picture goes up only as far as the
-    // text needs, because the portrait comes down to the rider otherwise.
+    // text needs, because the portrait comes down to the rider otherwise. An image that is so low that the text has no
+    // margin left takes the rows from above the rider all the same (issue 788).
     private const int VictoryTextBottom = 428;
+    private const int VictoryTextMargin = 4;
     private const int LargestVictoryRise = 64;
 
     // The portrait has empty rows above it, and it gives them away so that it stays above the rider.
@@ -45,7 +47,9 @@ public sealed partial class PyreScreen
             return !manager.IsSmallImage
                 ? 0
                 : IsVictory
-                    ? Math.Clamp(VictoryTextBottom - manager.WinHeight, min: 0, max: LargestVictoryRise)
+                    ? Math.Max(
+                        Math.Clamp(VictoryTextBottom - manager.WinHeight, min: 0, max: LargestVictoryRise),
+                        val2: VictoryTextBottom - VictoryTextMargin - manager.WinHeight)
                     : WindowManager.FullImageHeight - manager.WinHeight;
         }
     }

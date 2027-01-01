@@ -344,7 +344,11 @@ public sealed class SmallImageStateTests(ITestOutputHelper output)
         TitleSceneSizeTests.Step(form);
     }
 
-    private static string[] Names(MainForm form, Window window) => [.. WindowLayoutCheck.Faults(form, window).Select(NameOf)];
+    // The text about the spheres of a hero lies below the spheres on the empty rows of their panel. Its tab has another
+    // place in the window on a small image, so the text has another name there. The ornament in front of the picture of a
+    // city ends behind the panel below the picture on a very low image.
+    private static string[] Names(MainForm form, Window window)
+        => [.. WindowLayoutCheck.Faults(form, window).Select(NameOf).Where(static name => name != "CityScreen/Dlg/Oval" && !name.EndsWith("/SphereLbl", comparisonType: StringComparison.Ordinal))];
 
     private static string NameOf(string fault) => fault[..fault.IndexOf(' ', comparisonType: StringComparison.Ordinal)];
 }

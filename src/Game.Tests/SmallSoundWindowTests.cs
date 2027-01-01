@@ -84,19 +84,22 @@ public sealed class SmallSoundWindowTests
     {
         int height = Math.Min(FullHeight, val2: form.UI.General.Manager.WinHeight);
         int cut = FullHeight - height;
+        // From 40 missing rows on the ornament goes away, so that the lists and the options keep their rows (issue 788).
+        int lift = Math.Max(0, val2: cut - 40);
+        cut -= lift;
         ShowTab(form, dialog, index: 0);
         Assert.Equal((420, height), (dialog.Window.WinWidth, dialog.Window.WinHeight));
         SmallWindowTests.Click(form, dialog.SongList.AbsoluteLeft + 40, dialog.SongList.AbsoluteTop + 25);
         SmallWindowTests.Click(form, dialog.PlayList.AbsoluteLeft + 40, dialog.PlayList.AbsoluteTop + 25);
         WindowLayoutCheck.Check(form, window: dialog.Window, pictureName: "sound-songs");
         Assert.All(s_songButtons, name => Assert.True(Child(dialog, name).Visible, userMessage: name));
-        Assert.Equal((170, 180 - cut), (dialog.PlayListPanel.WinTop, dialog.PlayListPanel.WinHeight));
+        Assert.Equal((170 - lift, 180 - cut), (dialog.PlayListPanel.WinTop, dialog.PlayListPanel.WinHeight));
         Assert.Equal((6 * 17) - cut, dialog.SongList.VisibleRows * 17, tolerance: 17);
 
         ShowTab(form, dialog, index: 1);
         WindowLayoutCheck.Check(form, window: dialog.Window, pictureName: "sound-options");
         UIComponent options = Child(dialog, name: "SettingsPnl");
-        Assert.Equal((180, 170 - cut), (options.WinTop, options.WinHeight));
+        Assert.Equal((180 - lift, 170 - cut), (options.WinTop, options.WinHeight));
         // The frame of the sound qualities keeps the row below its last box.
         Assert.Equal(100, Child(dialog, name: "SQPnl").WinHeight);
         Assert.Equal(100, Child(dialog, name: "SFXPnl").WinHeight);

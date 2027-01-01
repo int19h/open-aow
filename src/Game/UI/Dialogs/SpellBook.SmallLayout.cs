@@ -17,6 +17,9 @@ public sealed partial class SpellBook
     private const int SmallFirstSpellTop = 42;
     private const int SmallSpellDistance = 102;
 
+    // The rows above the first spell on the image, the last spell and two free rows.
+    private const int SmallSpellsEdge = SmallFirstSpellTop + 82 + 2;
+
     private int SpellsPerPage => Book.WindowManagerOrNull is { IsSmallImage: true } ? SmallSpellsPerPage : PlacesPerPage;
 
     // The two open pages together.
@@ -64,11 +67,13 @@ public sealed partial class SpellBook
         PlaceCastingPoints();
     }
 
-    private static void PlaceSpells(ImmutableArray<Panel> panels)
+    private void PlaceSpells(ImmutableArray<Panel> panels)
     {
+        // On a very low image the last spell of a page ends above the lower edge (issue 788).
+        int distance = Math.Min(SmallSpellDistance, val2: (UI.General.Manager.WinHeight - SmallSpellsEdge) / (SmallSpellsPerPage - 1));
         for (int i = 0; i < panels.Length; i++)
         {
-            panels[i].Alignment.TopOffset = SmallFirstSpellTop + (i * SmallSpellDistance);
+            panels[i].Alignment.TopOffset = SmallFirstSpellTop + (i * distance);
         }
     }
 

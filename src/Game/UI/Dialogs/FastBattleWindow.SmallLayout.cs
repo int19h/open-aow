@@ -6,7 +6,8 @@ using Aow.Rtl;
 namespace Aow.Game.UI.Dialogs;
 
 // The battle on an image lower than 480 rows (issue 778). The window leaves out the dragons with the circle at the
-// top, because the circle only repeats the two units that fight. Everything below moves up as one block.
+// top, because the circle only repeats the two units that fight. Everything below moves up as one block. What does not
+// fit above a very low image stays at the upper edge (issue 788).
 public sealed partial class FastBattleWindow
 {
     private const int FullHeight = 460;
@@ -22,6 +23,11 @@ public sealed partial class FastBattleWindow
     private const int RightCurlsX = 545;
     private const int CurlsY = 131;
     private const int CurlsRadius = 36;
+
+    private const int RoundTextTop = 115;
+    private const int RoundTextTopInParty = 5;
+    private const int FightPanelTop = 25;
+    private const int SidePanelTop = 101;
 
     // The fighting units in the circle are drawn from this row on.
     private const int FirstFightRow = 24;
@@ -48,18 +54,40 @@ public sealed partial class FastBattleWindow
         {
             if (control.Alignment.AlignHeight == AlignHeight.Top)
             {
-                control.Alignment.TopOffset -= hiddenRowCount;
+                control.Alignment.TopOffset = Math.Max(0, val2: control.Alignment.TopOffset - hiddenRowCount);
             }
             else if (control.Alignment.AlignHeight == AlignHeight.None)
             {
-                control.WinTop -= hiddenRowCount;
+                control.WinTop = Math.Max(0, val2: control.WinTop - hiddenRowCount);
             }
         }
 
         GlowImage.Visible = false;
-        // An empty panel in the circle. A window does not place a panel above its own upper edge, so with its height it
-        // takes the presses for the top party. It is not hidden, because a panel that is shown again goes to the front.
-        NamedControl("FightPnl").WinHeight = 0;
+        ModeLabel.Visible = hiddenRowCount <= RoundTextTop;
+        // Three empty panels: one in the circle and one around each shield. They end where the block ends them, or they
+        // take the presses for what is below. They are not hidden, because a panel that is shown again goes to the front.
+        CutEmptyPanel("FightPnl", fullTop: FightPanelTop);
+        CutEmptyPanel("LSidePnl", fullTop: SidePanelTop);
+        CutEmptyPanel("RSidePnl", fullTop: SidePanelTop);
+
+        void CutEmptyPanel(string name, int fullTop)
+        {
+            UIComponent panel = NamedControl(name);
+            panel.WinHeight = Math.Max(0, val2: panel.WinHeight - Math.Max(0, val2: hiddenRowCount - fullTop));
+        }
+    }
+
+    // The text with the round and the result has no row above the parties on a very low image. It lies over the upper
+    // rows of the middle party there, below the frame of the party.
+    private void DrawRoundTextOverParties(ref readonly LockedSurface surface)
+    {
+        if (_hiddenRowCount <= RoundTextTop)
+        {
+            return;
+        }
+
+        ModeLabel.Font.Color = ModeLabel.Color;
+        ModeLabel.Font.SetTextCentered(MainWindow.AbsoluteLeft + (MainWindow.WinWidth / 2), MainWindow.AbsoluteTop + RoundTextTopInParty, text: ModeLabel.Text, lockedSurface: surface);
     }
 
     // The window draws its frame for its own height first. This draws the frame of the full height over it, moved up.

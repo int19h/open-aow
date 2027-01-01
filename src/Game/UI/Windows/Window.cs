@@ -59,7 +59,7 @@ public partial class Window : GenericWindow
                     }
 
                     LibraryImage frameBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 5);
-                    if (frameCorner.Height + frameBottom.Height > ContentHeight)
+                    if (frameCorner.Height + frameBottom.Height > WinHeight && !IsCutOff)
                     {
                         SetWinHeightWithoutInvalidate(frameCorner.Height + frameBottom.Height);
                     }
@@ -69,7 +69,7 @@ public partial class Window : GenericWindow
                         SetWinWidthWithoutInvalidate(MinWidth);
                     }
 
-                    if (MinHeight > 0 && MinHeight > ContentHeight)
+                    if (MinHeight > 0 && MinHeight > WinHeight && !IsCutOff)
                     {
                         SetWinHeightWithoutInvalidate(MinHeight);
                     }
@@ -181,7 +181,7 @@ public partial class Window : GenericWindow
                         SetWinWidthWithoutInvalidate(MinWidth);
                     }
 
-                    if (MinHeight > 0 && MinHeight > ContentHeight)
+                    if (MinHeight > 0 && MinHeight > WinHeight && !IsCutOff)
                     {
                         SetWinHeightWithoutInvalidate(MinHeight);
                     }

@@ -30,7 +30,7 @@ public sealed class SmallWindowTests
             foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
             {
                 WindowLayoutCheck.Resize(form, width, height);
-                Assert.Equal((height, 292), (page.WinHeight, dialog.BottomPanel.WinTop));
+                Assert.Equal((height, Math.Min(292, val2: height - 48)), (page.WinHeight, dialog.BottomPanel.WinTop));
                 foreach (BaseWindow pane in panes)
                 {
                     foreach (BaseWindow other in panes)
@@ -79,7 +79,7 @@ public sealed class SmallWindowTests
         });
 
     [InstalledFact]
-    public void TheCombatSelectionKeepsItsHeight()
+    public void TheCombatSelectionKeepsItsHeightAndThenItsMapGetsLower()
         => WindowLayoutCheck.Boot(640, 480, loadSave: true, body: static (form, _) =>
         {
             StrategicMap map = Map(form);
@@ -95,7 +95,8 @@ public sealed class SmallWindowTests
             foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
             {
                 WindowLayoutCheck.Resize(form, width, height);
-                Assert.Equal((350, (height / 2) - 175), (dialog.Window.WinHeight, dialog.Window.WinTop));
+                int shownHeight = Math.Min(350, val2: height);
+                Assert.Equal((shownHeight, (height / 2) - (shownHeight / 2)), (dialog.Window.WinHeight, dialog.Window.WinTop));
                 WindowLayoutCheck.Check(form, window: dialog.Window, pictureName: "combat-selection");
             }
         });
@@ -218,8 +219,9 @@ public sealed class SmallWindowTests
         foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
         {
             WindowLayoutCheck.Resize(form, width, height);
-            Assert.Equal((fullHeight, (height - drawnHeight) / 2), (window.WinHeight, window.WinTop));
-            Assert.Equal(full, Controls(window));
+            int shownHeight = Math.Min(drawnHeight, val2: height);
+            Assert.Equal((shownHeight + window.EmptyBottomRows, (height - shownHeight) / 2), (window.WinHeight, window.WinTop));
+            Assert.True(shownHeight < drawnHeight || full.SequenceEqual(Controls(window)));
             WindowLayoutCheck.Check(form, window: window, pictureName: pictureName);
         }
 

@@ -175,11 +175,13 @@ public sealed class SmallCampaignPagesTests
                 Assert.True(map.InfoPanel.Visible);
                 Check(form, pictureName: "campaign-info");
 
-                // The word "Allies" ends where the light strip of the picture starts, and the portraits stand on it.
-                const int stripTop = 378 - 56;
+                // The word "Allies" ends where the light strip of the picture starts, and the portraits stand on it. On an
+                // image that ends above the strip they stand higher, so that they have 30 rows (issue 788).
+                int stripTop = Math.Min(378 - 56, val2: map.Ally1Frame.WinTop);
                 UIComponent allies = Find(map.InfoPanel, name: "AlliesLnl");
                 Assert.True(allies.AbsoluteTop + allies.WinHeight <= stripTop, userMessage: $"{allies.AbsoluteTop}+{allies.WinHeight}");
-                Assert.True(map.Ally1Frame.WinTop >= stripTop);
+                Assert.True(height < 358 || stripTop == 378 - 56);
+                Assert.InRange(map.Ally1Frame.WinHeight, low: 30, high: 44);
                 Assert.Equal(map.HeroFrame.WinTop + map.HeroFrame.WinHeight, map.Ally1Frame.WinTop + map.Ally1Frame.WinHeight);
                 Tap(form, control: map.ShowButton);
                 Assert.False(map.InfoPanel.Visible);
@@ -320,8 +322,8 @@ public sealed class SmallCampaignPagesTests
             Steps(form, count: 2);
             string name = status == GameOverStatus.Lost ? "defeat" : "victory";
             Dictionary<int, (int Picture, int Face)> rises = status == GameOverStatus.Lost
-                ? new() { [480] = (0, 0), [372] = (108, 0), [393] = (87, 0), [360] = (120, 0) }
-                : new() { [480] = (0, 0), [372] = (56, 18), [393] = (35, 18), [360] = (64, 18) };
+                ? new() { [480] = (0, 0), [372] = (108, 0), [393] = (87, 0), [360] = (120, 0), [320] = (160, 0) }
+                : new() { [480] = (0, 0), [372] = (56, 18), [393] = (35, 18), [360] = (64, 18), [320] = (104, 18) };
             foreach ((int width, int height) in (IEnumerable<(int Width, int Height)>)[(640, 480), .. WindowLayoutCheck.SmallImages, (640, 480)])
             {
                 WindowLayoutCheck.Resize(form, width, height);

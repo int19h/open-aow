@@ -8,6 +8,6 @@ public sealed partial class InfoWindow
     public override void Loaded()
     {
         base.Loaded();
-        MainWindow.SmallLayout = () => SidePanelStack.ArrangeTitleBar([NamedControl("Min"), NamedControl("Close")], kept: [NamedControl("Center"), NamedControl("Help")]);
+        MainWindow.SmallLayout = () => SidePanelStack.ArrangePanel(MainWindow, removed: [NamedControl("Min"), NamedControl("Close")], kept: [NamedControl("Center"), NamedControl("Help")]);
     }
 }

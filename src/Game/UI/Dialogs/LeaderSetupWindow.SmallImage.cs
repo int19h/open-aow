@@ -13,8 +13,18 @@ public sealed partial class LeaderSetupWindow
     private const int ButtonPaneHeight = 40;
     private const int PaneGap = 10;
 
-    // Step 1 needs this height. On a lower pane everything in it goes up by the missing rows.
+    // Step 1 needs this height. On a lower pane everything in it goes up by the missing rows, and what has less room
+    // above it goes up by fewer.
     private const int LookHeight = 272;
+    private const int MostTitleLift = 20;
+    private const int MostFaceLift = 25;
+    private const int MostArrowLift = 33;
+    private const int MostNameLabelLift = 43;
+
+    // From this height on a pane has room for the spheres with their names above and below them, and for the abilities
+    // below the values of the leader. A lower one has the names beside the spheres (issue 788).
+    private const int HighPaneHeight = 258;
+    private const int MostMissingRows = 38;
     private const int NameLeft = 42;
     private const int RaceLeft = 275;
     private const int RaceBelowNameTop = 2;
@@ -39,6 +49,12 @@ public sealed partial class LeaderSetupWindow
     private const int LowerSphereTop = 72;
     private const int LowerNameTop = 119;
     private const int SphereWidth = 52;
+    private const int LowSpherePaneTop = 30;
+    private const int LowSphereTitleTop = 8;
+    private const int NameBesideSphereTop = 20;
+    // A sphere with its name beside it takes this many columns to the right of the middle, so the first one starts at the edge.
+    private const int SphereGap = 2;
+
     private const int SelectedSpheresHeight = 50;
     private const int SelectedSpheresBottomOffset = 10;
     private const int SelectedSpheresTitleHeight = 21;
@@ -98,8 +114,21 @@ public sealed partial class LeaderSetupWindow
         ArrangeSmallLook(paneHeight);
         ArrangeSmallSkills(paneHeight);
         ArrangeSmallSpheres(paneHeight);
+        ArrangeSmallLeader(paneHeight);
+    }
+
+    private void ArrangeSmallLeader(int paneHeight)
+    {
         StatisticsPanel.Alignment.TopOffset = SmallStatisticsTop;
         UnitAbilitiesList.Alignment.TopOffset = SmallAbilitiesTop;
+        int missingRowsCount = Math.Clamp(HighPaneHeight - paneHeight, min: 0, max: MostMissingRows);
+        foreach ((string name, int most) in (ReadOnlySpan<(string Name, int Most)>)
+            [("LeaderLbl", 6), ("SideNameLbl", 11), ("ShieldL", 20), ("ShieldR", 20), ("MainFace", 20), ("MainFaceFr", 20), ("LeaderName", 27), ("StatPnl", 29), ("UAbilities", 32)])
+        {
+            NamedControl(name).Alignment.TopOffset -= most * missingRowsCount / MostMissingRows;
+        }
+
+        NamedControl("AbilityPnl").Alignment.BottomOffset -= 6 * missingRowsCount / MostMissingRows;
     }
 
     private void ArrangeSmallLook(int paneHeight)
@@ -107,7 +136,15 @@ public sealed partial class LeaderSetupWindow
         int missingRowsCount = Math.Max(0, val2: LookHeight - paneHeight);
         foreach (UIComponent control in Phase1Panel.Children.Where(control => control != RaceLabel && control != RaceComboBox))
         {
-            control.Alignment.TopOffset -= missingRowsCount;
+            int mostRowsCount = control.Name switch
+            {
+                "FaceLbl" => MostTitleLift,
+                "FaceNextBtn" or "FacePrevBtn" => MostArrowLift,
+                "NameLbl" => MostNameLabelLift,
+                "NameEdit" => missingRowsCount,
+                _ => MostFaceLift,
+            };
+            control.Alignment.TopOffset -= Math.Min(missingRowsCount, val2: mostRowsCount);
         }
     }
 
@@ -216,16 +253,43 @@ public sealed partial class LeaderSetupWindow
 
     private void ArrangeSmallSpheres(int paneHeight)
     {
-        NamedControl("SpherePnl").WinHeight = SpherePaneHeight;
+        UIComponent spheres = NamedControl("SpherePnl");
+        bool isLow = paneHeight < HighPaneHeight;
+        spheres.WinHeight = isLow ? 2 * SphereWidth : SpherePaneHeight;
+        if (isLow)
+        {
+            spheres.Alignment.TopOffset = LowSpherePaneTop;
+            NamedControl("SpheresLbl").Alignment.TopOffset = LowSphereTitleTop;
+        }
+
         foreach ((MagicSphere sphere, int center) in s_sphereColumns)
         {
-            PlaceSphere(sphere, center, top: UpperSphereTop, nameTop: UpperNameTop);
             // Every sphere that a leader can choose has an opposing one.
-            PlaceSphere(sphere.Opposite!.Value, center, top: LowerSphereTop, nameTop: LowerNameTop);
+            MagicSphere opposite = sphere.Opposite!.Value;
+            if (isLow)
+            {
+                PlaceSphereBesideName(sphere, center, top: 0);
+                PlaceSphereBesideName(opposite, center, top: SphereWidth);
+            }
+            else
+            {
+                PlaceSphere(sphere, center, top: UpperSphereTop, nameTop: UpperNameTop);
+                PlaceSphere(opposite, center, top: LowerSphereTop, nameTop: LowerNameTop);
+            }
         }
 
         NamedControl("SphereSelectionPnl").Alignment.BottomOffset = SelectedSpheresBottomOffset;
         SelectedSpheresLabel.Alignment.TopOffset = paneHeight - SelectedSpheresBottomOffset - SelectedSpheresHeight - SelectedSpheresTitleHeight;
+    }
+
+    private void PlaceSphereBesideName(MagicSphere sphere, int center, int top)
+    {
+        UIComponent button = NamedControl($"Sel{sphere}");
+        PlaceAcross(button, left: center + SphereGap - SphereWidth, width: SphereWidth);
+        PlaceDown(button, top: top);
+        UIComponent name = NamedControl($"{sphere}Lbl");
+        PlaceAcross(name, left: center + SphereGap, width: name.WinWidth);
+        PlaceDown(name, top: top + NameBesideSphereTop);
     }
 
     private void PlaceSphere(MagicSphere sphere, int center, int top, int nameTop)

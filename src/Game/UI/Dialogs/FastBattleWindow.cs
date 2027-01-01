@@ -293,6 +293,8 @@ public sealed partial class FastBattleWindow(UIContext ui) : UIModule(ui)
                 }
             }
         }
+
+        DrawRoundTextOverParties(in surface);
     }
 
     // FastCombatWin.pas:340

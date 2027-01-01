@@ -32,6 +32,10 @@ public sealed class SidePanelStack
     private (SidePanel Panel, int OpenPlace, int PreviousPlace)? _interruption;
     private bool _isArranging;
 
+    // The image became full after the last frame. One change of the display resets the layout more than once, and the
+    // windows return to the places of the player at the end of each reset.
+    private bool _isReturning;
+
     /// <param name="manager">The manager that shows the windows.</param>
     /// <param name="isShown">Tells whether the game shows these panels now.</param>
     /// <param name="titleBarPressed">Runs when a press on a title bar opens a panel.</param>
@@ -73,16 +77,17 @@ public sealed class SidePanelStack
         }
     }
 
-    /// <summary>Takes the windows into the stack or gives them their full places back. Returns true when the image is full again.</summary>
-    public bool FollowImage()
+    /// <summary>Takes the windows into the stack or gives them their full places back.</summary>
+    public void FollowImage()
     {
         bool isSmall = _manager.IsSmallImage;
         if (isSmall == IsActive)
         {
-            return false;
+            return;
         }
 
         IsActive = isSmall;
+        _isReturning = !isSmall;
         _isOpenPlaceChosen = false;
         foreach (SidePanel panel in Panels)
         {
@@ -95,15 +100,13 @@ public sealed class SidePanelStack
                 panel.LeaveStack();
             }
         }
-
-        return !isSmall;
     }
 
     /// <summary>
     /// Ends a reset of the layout, which gave every window the first place for this image. When the image is full again,
     /// the windows that the player had moved, minimized or closed return to that state.
     /// </summary>
-    public void FinishReset(bool isFullAgain)
+    public void FinishReset()
     {
         if (IsActive)
         {
@@ -114,7 +117,7 @@ public sealed class SidePanelStack
         foreach (SidePanel panel in Panels)
         {
             panel.NoteReset();
-            if (isFullAgain)
+            if (_isReturning)
             {
                 panel.ReturnToMovedPlace();
                 if (_isShown())
@@ -125,23 +128,22 @@ public sealed class SidePanelStack
         }
     }
 
-    /// <summary>The windows got their places from the registry. On a small image those are the places for a full one.</summary>
-    public void KeepPlaces()
+    /// <summary>The windows got their places from the registry. They are the places for a full image.</summary>
+    /// <param name="movedWindows">The windows that the player had moved. The others have the first layout.</param>
+    public void KeepPlaces(IReadOnlyCollection<Window> movedWindows)
     {
-        if (IsActive)
+        foreach (SidePanel panel in Panels)
         {
-            foreach (SidePanel panel in Panels)
-            {
-                panel.KeepPlace();
-            }
-
-            ForgetCutRows();
+            panel.KeepPlace(isMoved: movedWindows.Contains(panel.Window));
         }
+
+        ForgetCutRows();
     }
 
     /// <summary>The player asked for the first layout, so nothing returns to an earlier place.</summary>
     public void ForgetPlaces()
     {
+        _isReturning = false;
         if (IsActive)
         {
             foreach (SidePanel panel in Panels)
@@ -154,6 +156,7 @@ public sealed class SidePanelStack
     /// <summary>Gives every panel its place in the stack. It runs before each draw and changes only what is not right.</summary>
     public void Arrange()
     {
+        _isReturning = false;
         if (!IsActive || !_isShown())
         {
             return;
@@ -204,12 +207,14 @@ public sealed class SidePanelStack
 
     /// <summary>
     /// For the small layout of a panel: hides the buttons that minimize and close it, and moves the others to the right
-    /// end of the title bar.
+    /// end of the title bar. The stack gives the panel its height, so the smallest height of a full image does not count.
     /// </summary>
+    /// <param name="window">The panel.</param>
     /// <param name="removed">The buttons that a stack does not need.</param>
     /// <param name="kept">The other buttons, from right to left.</param>
-    public static void ArrangeTitleBar(ReadOnlySpan<UIComponent> removed, params ReadOnlySpan<UIComponent> kept)
+    public static void ArrangePanel(Window window, ReadOnlySpan<UIComponent> removed, params ReadOnlySpan<UIComponent> kept)
     {
+        window.MinHeight = 0;
         foreach (UIComponent button in removed)
         {
             button.Visible = false;

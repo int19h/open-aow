@@ -17,7 +17,7 @@ using Aow.Platform;
 namespace Aow.Game.Tests;
 
 /// <summary>Issue 778. On an image lower than 480 rows the side panels are a stack of title bars with one open panel.</summary>
-public sealed class SidePanelStackTests
+public sealed partial class SidePanelStackTests
 {
     private const int TaskBarHeight = 48;
     private const int BarHeight = SidePanelStack.TitleBarHeight;
@@ -147,7 +147,9 @@ public sealed class SidePanelStackTests
             StartAiming(form);
             AssertPlace(form, panel: target, top: BarHeight, height: OpenHeight(form, panelCount: 3), width: WorldWidth);
             AssertPlace(form, panel: worldMap, top: 0, height: BarHeight, width: WorldWidth);
-            WindowLayoutCheck.Check(form, window: target, pictureName: "world-aiming");
+            WindowLayoutCheck.Draw(form, pictureName: "world-aiming");
+            // The memo has no text at any size, and the two labels lie on it.
+            Assert.DoesNotContain(WindowLayoutCheck.Faults(form, window: target), filter: static fault => !fault.Contains("/DefaultMemo ", comparisonType: StringComparison.Ordinal));
 
             // The world map answers during the aiming, because a target can be anywhere.
             PressBar(form, panel: worldMap);
@@ -187,12 +189,16 @@ public sealed class SidePanelStackTests
         WindowLayoutCheck.Resize(form, 640, 480);
         WindowLayoutCheck.Draw(form, pictureName: "battle-unit");
         string[] fullFaults = [.. panels.SelectMany(panel => Faults(form, panel))];
-        foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+        // The panel of the unit has its first full height at 327 rows (issue 788).
+        foreach ((int width, int height) in (IEnumerable<(int Width, int Height)>)[.. WindowLayoutCheck.SmallImages, (640, 326), (640, 327)])
         {
             WindowLayoutCheck.Resize(form, width, height);
             for (int i = 0; i < panels.Length; i++)
             {
                 PressBar(form, panel: panels[i]);
+                AssertStack(form, panels: panels, openPanel: i, width: BattleWidth);
+                // Nothing changes without a press.
+                TitleSceneSizeTests.Step(form);
                 AssertStack(form, panels: panels, openPanel: i, width: BattleWidth);
                 CheckStack(form, panels: panels, openPanel: i, pictureName: $"battle-open{i}", fullFaults);
             }
@@ -472,7 +478,7 @@ public sealed class SidePanelStackTests
             PressBar(form, panel: worldMap);
             PressBar(form, panel: events);
             Assert.Equal(place, list.ListOffset);
-            WindowLayoutCheck.Resize(form, width, height - 10);
+            WindowLayoutCheck.Resize(form, width, height + 10);
             Assert.Equal(place, list.ListOffset);
             ui.Engine.StrategicMap.Selection.UnselectLocation();
             TitleSceneSizeTests.Step(form);
@@ -819,7 +825,10 @@ public sealed class SidePanelStackTests
     }
 
     private static void BootWorld(int width, int height, Action<MainForm> body)
-        => WindowLayoutCheck.Boot(width, height, loadSave: true, body: (form, _) =>
+        => BootWorld(width, height, body: (form, _) => body(form));
+
+    private static void BootWorld(int width, int height, Action<MainForm, HeadlessDisplayHost> body, MemorySettingsStore? settings = null)
+        => WindowLayoutCheck.Boot(width, height, loadSave: true, settings: settings, body: (form, displayHost) =>
         {
             for (int i = 0; i < 60 && form.UI.Engine.StrategicMapOrNull is null; i++)
             {
@@ -829,6 +838,6 @@ public sealed class SidePanelStackTests
             form.UI.Engine.Hooks.SuppressAI = true;
             form.UI.NewTurnDialog.Window.Visible = false;
             TitleSceneSizeTests.Step(form);
-            body(form);
+            body(form, displayHost);
         });
 }

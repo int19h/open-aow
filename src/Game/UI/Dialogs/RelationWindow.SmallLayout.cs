@@ -9,7 +9,8 @@ namespace Aow.Game.UI.Dialogs;
 
 // The relations on an image lower than 480 rows (issue 778). The row of icons between the leaders and the races goes
 // away. What it shows is a small badge on the portrait of each leader. A gold frame marks the selected leader, because
-// the row has no room for a portrait that moves down.
+// the row has no room for a portrait that moves down. An image that has no room for the icons above the races either
+// shows them in the same way (issue 788).
 public partial class RelationWindow
 {
     // The rows that the window has without the icons of the leaders and with a lower row of icons above the races.
@@ -29,6 +30,9 @@ public partial class RelationWindow
     private const int IconRowTop = 74;
     private const int IconRowCount = 48;
 
+    // The row with these icons gives this many rows. An image that has even less room does not show the row.
+    private const int MostRowsFromIcons = 12;
+
     // The row of the background picture with the first row of the icons, and the row with the portraits of the races.
     private const int BackgroundIconRow = 134;
     private const int BackgroundRaceRow = 184;
@@ -39,6 +43,10 @@ public partial class RelationWindow
     private int _missingRowCount;
 
     private int RaceRowTop => _isSmall ? 123 - _missingRowCount : 185;
+
+    private bool HasRaceIcons => _missingRowCount <= MostRowsFromIcons;
+
+    private int SelectedRaceTop => HasRaceIcons ? RaceRowTop - SelectionRowCount : RaceRowTop;
 
     private int SelectedLeaderTop => _isSmall ? LeaderRowTop : LeaderRowTop + SelectionRowCount;
 
@@ -58,6 +66,8 @@ public partial class RelationWindow
             // The lines of an icon above a race go up into the slot of a leader, which can be empty.
             Image raceIcon = (Image)NamedControl($"R{(slot + 1).ToString(CultureInfo.InvariantCulture)}I");
             raceIcon.Drawn += (_, e) => DrawSmallBackground(raceIcon.AbsoluteLeft, raceIcon.AbsoluteTop, right: raceIcon.AbsoluteLeft + raceIcon.WinWidth, bottom: MainWindow.WinTop + IconRowTop, surface: e.Surface);
+            CheckBox race = (CheckBox)NamedControl($"R{(slot + 1).ToString(CultureInfo.InvariantCulture)}CB");
+            race.Drawn += (_, e) => DrawSmallRace(race, slot: leaderSlot, surface: e.Surface);
         }
 
         // The glow of the player who has the turn lies above the portrait and colors the badge.
@@ -77,7 +87,9 @@ public partial class RelationWindow
         for (int slot = 0; slot < RowSlotCount; slot++)
         {
             SlotImages[slot].Visible = false;
-            SlotImages[slot + RowSlotCount].Alignment.TopOffset = 66 - (missingRowCount / 2);
+            Image raceIcon = SlotImages[slot + RowSlotCount];
+            raceIcon.Alignment.TopOffset = 66 - (missingRowCount / 2);
+            raceIcon.Visible = missingRowCount <= MostRowsFromIcons;
         }
 
         ActionPanel.Alignment.TopOffset = 188 - missingRowCount;
@@ -91,7 +103,7 @@ public partial class RelationWindow
         for (int slot = 0; slot < RowSlotCount; slot++)
         {
             SlotCheckBoxes[slot].Alignment.TopOffset = slot == SelectedIndex ? SelectedLeaderTop : LeaderRowTop;
-            SlotCheckBoxes[slot + RowSlotCount].Alignment.TopOffset = slot + RaceSlotBase == SelectedIndex ? RaceRowTop - SelectionRowCount : RaceRowTop;
+            SlotCheckBoxes[slot + RowSlotCount].Alignment.TopOffset = slot + RaceSlotBase == SelectedIndex ? SelectedRaceTop : RaceRowTop;
         }
 
         // The window also takes its place while no game is loaded, and then nobody has the turn.
@@ -107,13 +119,23 @@ public partial class RelationWindow
     {
         for (int slot = 0; slot < Players.Count && slot < RowSlotCount; slot++)
         {
+            ShowStatus(slot, isBadge: _isSmall);
+        }
+
+        for (int slot = 0; slot < Races.Count && slot < RowSlotCount; slot++)
+        {
+            ShowStatus(slot + RowSlotCount, isBadge: !HasRaceIcons);
+        }
+
+        void ShowStatus(int slot, bool isBadge)
+        {
             DelphiStringList lines = SlotCheckBoxes[slot].ToolTipText;
             while (lines.Count > 1)
             {
                 lines.Delete(1);
             }
 
-            if (_isSmall && SlotImages[slot].ToolTipText is { Count: > 0 } status)
+            if (isBadge && SlotImages[slot].ToolTipText is { Count: > 0 } status)
             {
                 _ = lines.Add(status[0]);
             }
@@ -160,13 +182,39 @@ public partial class RelationWindow
 
         if (slot == SelectedIndex)
         {
-            int right = left + portrait.WinWidth;
-            int bottom = top + portrait.WinHeight;
-            Fill(new Rect(left, top, right, top + SelectionFrameWidth));
-            Fill(new Rect(left, bottom - SelectionFrameWidth, right, bottom));
-            Fill(new Rect(left, top, left + SelectionFrameWidth, bottom));
-            Fill(new Rect(right - SelectionFrameWidth, top, right, bottom));
+            DrawSelection(portrait, surface);
         }
+    }
+
+    private void DrawSmallRace(CheckBox portrait, int slot, LockedSurface surface)
+    {
+        if (HasRaceIcons)
+        {
+            return;
+        }
+
+        // The lower part of the portrait has the change that an action makes to the relation.
+        if (RaceStatusIcon(slot) is { } icon)
+        {
+            DrawBadge(icon, portrait.AbsoluteLeft + SelectionFrameWidth, portrait.AbsoluteTop + SelectionFrameWidth, surface);
+        }
+
+        if (slot + RaceSlotBase == SelectedIndex)
+        {
+            DrawSelection(portrait, surface);
+        }
+    }
+
+    private static void DrawSelection(CheckBox portrait, LockedSurface surface)
+    {
+        int left = portrait.AbsoluteLeft;
+        int top = portrait.AbsoluteTop;
+        int right = left + portrait.WinWidth;
+        int bottom = top + portrait.WinHeight;
+        Fill(new Rect(left, top, right, top + SelectionFrameWidth));
+        Fill(new Rect(left, bottom - SelectionFrameWidth, right, bottom));
+        Fill(new Rect(left, top, left + SelectionFrameWidth, bottom));
+        Fill(new Rect(right - SelectionFrameWidth, top, right, bottom));
 
         void Fill(Rect edge) => PixelFormats.ColorFillSurfaceDescription(edge, color: s_selectionColor, lockedSurface: surface);
     }

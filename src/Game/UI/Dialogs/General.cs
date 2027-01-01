@@ -182,9 +182,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     public void SaveLayout()
     {
         // { Read the saved rectangle through the window pointer cell. }
-        Rect playerInfoRectangle = PlaceOf(UI.PlayerInfoWindow.MainWindow).FromBottom;
+        Rect playerInfoRectangle = PlaceToSave(UI.PlayerInfoWindow.MainWindow).FromBottom;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.PlayerInfo, rectangle: playerInfoRectangle);
-        Rect controlWindowRectangle = PlaceOf(UI.ControlWindow.MainWindow).FromTop;
+        Rect controlWindowRectangle = PlaceToSave(UI.ControlWindow.MainWindow).FromTop;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Control, rectangle: controlWindowRectangle);
         if (UI.UnitWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Center)
         {
@@ -219,9 +219,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Magic, rectangle: magicWindowRectangle);
         }
 
-        Rect scannerWindowRectangle = PlaceOf(UI.ScannerWindow.MainWindow).FromTop;
+        Rect scannerWindowRectangle = PlaceToSave(UI.ScannerWindow.MainWindow).FromTop;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Scanner, rectangle: scannerWindowRectangle);
-        Rect infoWindowRectangle = PlaceOf(UI.InfoWindow.MainWindow).FromTop;
+        Rect infoWindowRectangle = PlaceToSave(UI.InfoWindow.MainWindow).FromTop;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.Info, rectangle: infoWindowRectangle);
         if (UI.ChatWindow.MainWindow.Alignment.AlignWidth != AlignWidth.Both)
         {
@@ -246,9 +246,9 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.WorldMap, rectangle: default);
         }
 
-        Rect combatScannerRectangle = PlaceOf(UI.CombatScanner.CombatScannerWindow).FromTop;
+        Rect combatScannerRectangle = PlaceToSave(UI.CombatScanner.CombatScannerWindow).FromTop;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.CombatScanner, rectangle: combatScannerRectangle);
-        Rect combatUnitInfoRectangle = PlaceOf(UI.CombatUnitInfo.MainWindow).FromBottom;
+        Rect combatUnitInfoRectangle = PlaceToSave(UI.CombatUnitInfo.MainWindow).FromBottom;
         UI.Engine.Registry.WriteRectangle((int)WindowLayoutSlot.CombatUnit, rectangle: combatUnitInfoRectangle);
         (AlignWidth battleAlignWidth, Rect mapViewRectangle) = UI.MapWindow.BattlePlace;
         if (battleAlignWidth != AlignWidth.Both)
@@ -525,7 +525,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
     // AoWWinMan.pas:231
     public void ResetLayout()
     {
-        bool isFullAgain = FollowImageOfSidePanels();
+        FollowImageOfSidePanels();
         Window scanner = UI.ScannerWindow.MainWindow;
         Controls.Alignment scannerAlignment = scanner.Alignment;
         scannerAlignment.TopOffset = 0;
@@ -678,7 +678,7 @@ public sealed partial class General(UIContext ui) : UIModule(ui)
             RegisterDialog(UI.ChatWindow.MainWindow);
         }
 
-        FinishSidePanelReset(isFullAgain);
+        FinishSidePanelReset();
         Manager.Aligned = false;
     }
 

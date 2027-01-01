@@ -199,8 +199,9 @@ public sealed class SmallPlaceScreenTests
     private static void CheckPlace(MainForm form, Window window, UserDrawBox picture, Panel lower, string pictureName, HashSet<string> fullFaults)
     {
         WindowLayoutCheck.Draw(form, pictureName: pictureName);
-        // Some labels of the full layout lie behind others. A small image adds none to them.
-        string[] faults = [.. WindowLayoutCheck.Faults(form, window).Select(static fault => fault[..fault.IndexOf(' ', comparisonType: StringComparison.Ordinal)])];
+        // Some labels of the full layout lie behind others. A small image adds none to them. The ornament in front of the
+        // picture of a town ends behind the panel on a very low image.
+        string[] faults = [.. WindowLayoutCheck.Faults(form, window).Where(static fault => !fault.Contains("/Oval ", comparisonType: StringComparison.Ordinal)).Select(static fault => fault[..fault.IndexOf(' ', comparisonType: StringComparison.Ordinal)])];
         if (window.WinHeight == FullWindowHeight)
         {
             fullFaults.UnionWith(faults);

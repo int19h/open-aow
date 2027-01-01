@@ -9,6 +9,7 @@ public sealed partial class FactionSelectionWindow
 {
     private const int PictureWidth = WindowManager.FullImageWidth;
     private const int PictureHeight = WindowManager.FullImageHeight;
+    private const int SphereTop = 32;
 
     // The texts and the buttons go this far to the outside, as far as the image has room beside the picture.
     private const int SmallSideShift = 36;
@@ -16,6 +17,7 @@ public sealed partial class FactionSelectionWindow
     // The highest row for the name. The picture has its frame above it.
     private const int SmallNameTop = 57;
     private const int SmallTextBelowName = 31;
+    private const int NameHeight = 17;
     private const int SmallTextHeight = 240;
     private const int SmallTextGap = 10;
     private const int SmallButtonBottom = 12;
@@ -36,6 +38,13 @@ public sealed partial class FactionSelectionWindow
 
     /// <summary>The left edge of the picture. On a small image the panel is wider than its picture.</summary>
     internal int PictureLeft => FactionPanel.AbsoluteLeft + (FactionPanel.TextureArea?.Left ?? 0);
+
+    /// <summary>The upper edge of the picture. On a very low image a part of the picture is above the panel.</summary>
+    internal int PictureTop => FactionPanel.AbsoluteTop + (FactionPanel.TextureArea?.Top ?? 0);
+
+    // The picture goes up with the name of the faction, so the name stays below the frame in it (issue 788). The two
+    // spheres are a part of the picture.
+    private int PictureLift => SphereTop - LightSphereImage.Alignment.TopOffset;
 
     private int SideShift => Math.Clamp((UI.General.Manager.WinWidth - PictureWidth) / 2, min: 0, max: SmallSideShift);
 
@@ -58,6 +67,13 @@ public sealed partial class FactionSelectionWindow
         int nameTop = Math.Max(SmallNameTop, val2: LightNameLabel.Alignment.TopOffset - (PictureHeight - height));
         int textBottom = SmallButtonBottom + ButtonHeight + SmallTextGap;
         int textTop = Math.Min(nameTop + SmallTextBelowName, val2: height - textBottom - SmallTextHeight);
+        // The spheres of the picture stay on the image. The gap below the text gives the rest.
+        int pictureLift = Math.Clamp(nameTop + NameHeight - textTop, min: 0, max: SphereTop);
+        nameTop -= pictureLift;
+        textTop = Math.Max(textTop, val2: nameTop + NameHeight);
+        textBottom = Math.Min(textBottom, val2: height - textTop - SmallTextHeight);
+        LightSphereImage.Alignment.TopOffset -= pictureLift;
+        DarkSphereImage.Alignment.TopOffset -= pictureLift;
         foreach (Label name in (ReadOnlySpan<Label>)[LightNameLabel, DarkNameLabel])
         {
             name.Alignment.TopOffset = nameTop;
@@ -95,7 +111,7 @@ public sealed partial class FactionSelectionWindow
     private void PlacePicture()
     {
         bool isSmallImage = UI.General.Manager.IsSmallImage;
-        FactionPanel.TextureArea = isSmallImage ? new SizedRectangle(SideShift, 0, PictureWidth, PictureHeight) : null;
+        FactionPanel.TextureArea = isSmallImage ? new SizedRectangle(SideShift, -PictureLift, PictureWidth, PictureHeight) : null;
 
         // The window behind the panel draws the columns beside the picture.
         FactionPanel.Masked = isSmallImage;
