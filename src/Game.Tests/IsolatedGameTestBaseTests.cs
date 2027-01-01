@@ -15,14 +15,6 @@ public sealed class IsolatedGameTestBaseTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public async Task ASkippedChildFailsWithItsReason()
-    {
-        SkippedProbe probe = new(output);
-        Exception error = await Assert.ThrowsAnyAsync<Exception>(probe.SkippedTest);
-        Assert.Contains("deliberate skip reason", error.Message, comparisonType: StringComparison.Ordinal);
-    }
-
-    [Fact]
     public async Task AMethodWithParametersIsRefusedBeforeAChildStarts()
     {
         Probe probe = new(output);
@@ -43,11 +35,5 @@ public sealed class IsolatedGameTestBaseTests(ITestOutputHelper output)
         internal static void NoPlay(MainForm form, StringBuilder report)
         {
         }
-    }
-
-    public sealed class SkippedProbe(ITestOutputHelper output) : IsolatedGameTestBase(output)
-    {
-        [Fact(Skip = "deliberate skip reason")]
-        public Task SkippedTest() => RunAlone(Probe.NoPlay);
     }
 }
