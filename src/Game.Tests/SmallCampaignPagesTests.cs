@@ -199,6 +199,62 @@ public sealed class SmallCampaignPagesTests
             Assert.True(form.UI.CampaignSettingsDialog.Window.Visible);
         });
 
+    /// <summary>
+    /// Issue 788. Show Info writes the same names on the map of both campaigns. No name lies under a button or under a
+    /// portrait, and a small image puts no name over another one.
+    /// </summary>
+    [InstalledManifestTheory]
+    [InlineData(0, GameSettings.Language.English)]
+    [InlineData(1, GameSettings.Language.English)]
+    [InlineData(0, GameSettings.Language.German)]
+    [InlineData(0, GameSettings.Language.French)]
+    [InlineData(0, GameSettings.Language.Spanish)]
+    [InlineData(0, GameSettings.Language.Italian)]
+    public void EveryNameOnTheCampaignMapIsClearOfTheButtons(int side, GameSettings.Language language)
+        => WindowLayoutCheck.Boot(640, 480, language: language, body: (form, _) =>
+        {
+            WorldMap map = OpenCampaignMap(form, side: side);
+            map.Campaign.RaceHistory.AddRange([0, 1, 2]);
+            Tap(form, control: map.ShowButton);
+            Assert.True(map.InfoPanel.Visible);
+            Label[] names = [.. map.InfoPanel.Children.OfType<Label>()];
+            Assert.Equal(29, names.Length);
+            UIComponent[] others = [map.QuitButton, map.ShowButton, map.SetButton, map.HeroFrame, map.Ally1Frame, map.Ally2Frame, map.Ally3Frame, Find(map.InfoPanel, name: "Frame")];
+            HashSet<string> fullFaults = [.. Faults()];
+            List<string> faults = [];
+            foreach ((int width, int height) in (IEnumerable<(int Width, int Height)>)[.. WindowLayoutCheck.SmallImages, (640, 330), (640, 340), (640, 347), (640, 348)])
+            {
+                WindowLayoutCheck.Resize(form, width, height);
+                faults.AddRange(Faults().Except(fullFaults).Select(fault => $"{width}x{height} {fault}"));
+            }
+
+            Assert.True(faults.Count == 0, userMessage: string.Join('\n', values: faults));
+
+            IEnumerable<string> Faults()
+            {
+                Rect image = new(0, 0, form.UI.General.Manager.WinWidth, form.UI.General.Manager.WinHeight);
+                for (int i = 0; i < names.Length; i++)
+                {
+                    Rect area = AreaOf(names[i]);
+                    if (area.Left < image.Left || area.Top < image.Top || area.Right > image.Right || area.Bottom > image.Bottom)
+                    {
+                        yield return $"{names[i].Name} is outside";
+                    }
+
+                    foreach (UIComponent other in others.Concat(names.Skip(i + 1)))
+                    {
+                        if (area.Intersect(AreaOf(other)) is { } common && common.Right > common.Left && common.Bottom > common.Top)
+                        {
+                            yield return $"{names[i].Name} and {other.Name}";
+                        }
+                    }
+                }
+            }
+
+            static Rect AreaOf(UIComponent control)
+                => new(control.AbsoluteLeft, control.AbsoluteTop, control.AbsoluteLeft + control.WinWidth, control.AbsoluteTop + control.WinHeight);
+        });
+
     [InstalledManifestTheory]
     [InlineData(640, 480)]
     [InlineData(1_024, 768)]
@@ -280,6 +336,58 @@ public sealed class SmallCampaignPagesTests
             Assert.Equal((WorldMapCampaignState.EnemyPawnMoves, description), (campaign.State, map.DescriptionLabel.Text));
             Assert.Equal((descriptionTop, false), (map.DescriptionLabel.WinTop, map.SelectLabel.Visible));
             WindowLayoutCheck.Draw(form, pictureName: "campaign-moves");
+        });
+
+    [InstalledFact]
+    public void HoldingAMarkedDestinationKeepsTheCampaignMapOpen()
+        => WindowLayoutCheck.Boot(1_212, 480, body: static (form, host) =>
+        {
+            WorldMap map = OpenCampaignMap(form, side: 0);
+            host.CursorShown = false;
+            TouchInput input = new(form);
+            input.Tap(map.Path1Image);
+            Assert.NotEmpty(map.DescriptionLabel.Text);
+            string description = map.DescriptionLabel.Text;
+            CheckGestures(map.Path1Image.AbsoluteLeft + (PlaceWidth / 2), map.Path1Image.AbsoluteTop + (PlaceHeight / 2));
+            CheckGestures(map.WorldPanel.AbsoluteLeft + 600, 150);
+            CheckGestures(map.PlayerPawnImage.AbsoluteLeft + 34, map.PlayerPawnImage.AbsoluteTop + 10);
+            CheckGestures(map.EnemyPawnImage.AbsoluteLeft + 34, map.EnemyPawnImage.AbsoluteTop + 10);
+
+            // The mark itself survived, so one more tap goes there.
+            input.Tap(map.Path1Image);
+            Assert.Equal(WorldMapCampaignState.Intro, map.Campaign.State);
+
+            void CheckGestures(int x, int y)
+            {
+                input.Hold(x, y);
+                Assert.Equal((WorldMapCampaignState.ChoosePath, description), (map.Campaign.State, map.DescriptionLabel.Text));
+                input.Swipe(x, y);
+                Assert.Equal((WorldMapCampaignState.ChoosePath, description), (map.Campaign.State, map.DescriptionLabel.Text));
+            }
+        });
+
+    [InstalledFact]
+    public void ASecondTapOrAMousePressConfirmsTheDestination()
+        => WindowLayoutCheck.Boot(1_212, 480, body: static (form, host) =>
+        {
+            WorldMap map = OpenCampaignMap(form, side: 0);
+            host.CursorShown = false;
+            TouchInput input = new(form);
+            Image place = map.Path1Image;
+            input.Tap(place);
+            input.Tap(place);
+            Assert.Equal(WorldMapCampaignState.Intro, map.Campaign.State);
+            map.CancelClick();
+            Steps(form, count: 2);
+
+            input.Tap(place);
+            Assert.Equal(WorldMapCampaignState.ChoosePath, map.Campaign.State);
+            host.CursorShown = true;
+            int x = place.AbsoluteLeft + (PlaceWidth / 2);
+            int y = place.AbsoluteTop + (PlaceHeight / 2);
+            form.MouseDown(MouseButton.Right, shift: ShiftStates.Right, x, y);
+            Assert.Equal(WorldMapCampaignState.Intro, map.Campaign.State);
+            form.MouseUp(MouseButton.Right, shift: ShiftStates.None, x, y);
         });
 
     [InstalledFact]
@@ -501,7 +609,7 @@ public sealed class SmallCampaignPagesTests
     {
         form.MouseMove(ShiftStates.None, x, y);
         TitleSceneSizeTests.Step(form);
-        form.MouseDown(MouseButton.Left, shift: ShiftStates.Left, x, y);
+        form.MouseDown(MouseButton.Left, shift: General.IsTouch ? ShiftStates.Left | ShiftStates.Finger | ShiftStates.Tap : ShiftStates.Left, x, y);
         TitleSceneSizeTests.Step(form);
         form.MouseUp(MouseButton.Left, shift: ShiftStates.None, x, y);
         Steps(form, count: 2);

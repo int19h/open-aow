@@ -200,14 +200,16 @@ public sealed class SmallPlaceScreenTests
     {
         WindowLayoutCheck.Draw(form, pictureName: pictureName);
         // Some labels of the full layout lie behind others. A small image adds none to them. The ornament in front of the
-        // picture of a town ends behind the panel on a very low image.
-        string[] faults = [.. WindowLayoutCheck.Faults(form, window).Where(static fault => !fault.Contains("/Oval ", comparisonType: StringComparison.Ordinal)).Select(static fault => fault[..fault.IndexOf(' ', comparisonType: StringComparison.Ordinal)])];
+        // picture of a town ends behind the panel of an action on the lowest image.
+        string[] faults = [.. WindowLayoutCheck.Faults(form, window).Select(static fault => fault[..fault.IndexOf(' ', comparisonType: StringComparison.Ordinal)])];
         if (window.WinHeight == FullWindowHeight)
         {
             fullFaults.UnionWith(faults);
         }
 
-        Assert.Equal("", string.Join('\n', values: faults.Except(fullFaults)));
+        string[] known = form.UI.General.Manager.WinHeight == 320 && pictureName is "city-migrate" or "city-trade" or "city-unit" or "city-upgrade" ? ["CityScreen/Dlg/Oval"] : [];
+        Assert.Equal(known, faults.Except(fullFaults));
+
         Assert.Equal(lower.WinTop, picture.WinTop + picture.WinHeight);
         Assert.Equal(Math.Min(FullWindowHeight, val2: form.UI.General.Manager.WinHeight), window.WinHeight);
         Assert.InRange(window.WinHeight - lower.WinTop - lower.WinHeight, low: 73, high: 74);

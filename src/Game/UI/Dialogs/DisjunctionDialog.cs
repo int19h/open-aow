@@ -54,6 +54,9 @@ public sealed partial class DisjunctionDialog(UIContext ui) : UIModule(ui)
         Caster = null;
     }
 
+    // The next opening fills the list.
+    internal override void ForgetWorld() => EnchantmentList.Items.Clear();
+
     // AoWDisjunctionDlg.pas:189
     public void UpdateEnchantments()
     {

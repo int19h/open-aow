@@ -4,5 +4,7 @@ public partial class IvDictionary
 {
     public void Open() => OpenDictionary();
     public void Close() => Reader.Close();
-    public string Translate(string source) => Reader.Translate(source);
+
+    public string Translate(string source)
+        => LocalizationRuntime.Catalog(Reader.Language).Translate(source, place: new(Domain), dictionary: Reader);
 }

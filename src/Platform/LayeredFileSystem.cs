@@ -928,11 +928,12 @@ public sealed class LayeredFileSystem : IFileSystem
             else
             {
                 target = WriteLocation(relative);
+                RefuseFileAbove(relative, path: path);
+                RefuseFolderAt(relative, path: path);
                 EnsureDirectory(Path.GetDirectoryName(target)!);
                 if (!create && !File.Exists(target))
                 {
-                    File.Copy(ReadLocation(relative) ?? throw new FileNotFoundException(path), destFileName: target);
-                    File.SetAttributes(target, fileAttributes: File.GetAttributes(target) & ~FileAttributes.ReadOnly);
+                    CopyInstalledFile(ReadLocation(relative) ?? throw new FileNotFoundException(path), destination: target);
                 }
             }
         }
@@ -995,6 +996,34 @@ public sealed class LayeredFileSystem : IFileSystem
         if (IsExternalPath(path))
         {
             throw new UnauthorizedAccessException($"External paths are read-only: {path}");
+        }
+    }
+
+    // A new entry of the user folder never hides an entry of the other kind that the caller sees. The host itself
+    // refuses that inside one folder, and these two tests give the same answer for a name of the installed game. A
+    // file is refused at the name of a folder. A folder is refused at the name of a file, and so is every folder
+    // that a new name needs above it. A file that a marker hides is gone, so its name is free.
+    private void RefuseFolderAt(string relative, string path)
+    {
+        if (ReadLocation(relative) is { } found && Directory.Exists(found))
+        {
+            throw new UnauthorizedAccessException($"The name belongs to a folder: {path}");
+        }
+    }
+
+    private void RefuseFileAbove(string relative, string path)
+    {
+        for (string? folder = Path.GetDirectoryName(relative); !string.IsNullOrEmpty(folder); folder = Path.GetDirectoryName(folder))
+        {
+            RefuseFileAt(folder, path: path);
+        }
+    }
+
+    private void RefuseFileAt(string relative, string path)
+    {
+        if (ReadLocation(relative) is { } found && File.Exists(found))
+        {
+            throw new IOException($"The name of a folder belongs to a file: {path}");
         }
     }
 
@@ -1077,6 +1106,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
 
         string destination = WriteLocation(targetRelative);
+        RefuseFileAbove(targetRelative, path: target);
         EnsureDirectory(Path.GetDirectoryName(destination)!);
         if (userExists)
         {
@@ -1165,7 +1195,10 @@ public sealed class LayeredFileSystem : IFileSystem
             throw new FileNotFoundException(source);
         }
 
-        string destination = WriteLocation(Relative(target));
+        string targetRelative = Relative(target);
+        string destination = WriteLocation(targetRelative);
+        RefuseFileAbove(targetRelative, path: target);
+        RefuseFolderAt(targetRelative, path: target);
         EnsureDirectory(Path.GetDirectoryName(destination)!);
         File.Move(from, destFileName: destination, overwrite: true);
     });
@@ -1298,7 +1331,11 @@ public sealed class LayeredFileSystem : IFileSystem
     public bool CreateDirectory(string path) => !DirectoryExists(path) && Mutate(() =>
     {
         RefuseExternal(path);
-        EnsureDirectory(WriteLocation(Relative(path)));
+        string relative = Relative(path);
+        string directory = WriteLocation(relative);
+        RefuseFileAbove(relative, path: path);
+        RefuseFileAt(relative, path: path);
+        EnsureDirectory(directory);
     });
 
     public bool RemoveDirectory(string path) => Mutate(() =>

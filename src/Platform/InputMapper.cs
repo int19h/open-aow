@@ -133,6 +133,16 @@ public sealed class InputMapper
         }
     }
 
+    // The finger has already matched the taps. A drag press must not form a double click with a tap.
+    internal void FingerPress(byte button, float x, float y, DisplayViewport viewport, IDisplayEvents sink, bool tap = false, bool twice = false)
+    {
+        _firstPress = null;
+        _buttons |= 1u << (button - 1);
+        (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
+        ShiftStates gesture = tap ? ShiftStates.Finger | ShiftStates.Tap : ShiftStates.Finger;
+        Press(button, twice: twice && inside, gesture: gesture, mappedX, mappedY, sink: sink);
+    }
+
     public void Button(byte button, bool down, ulong milliseconds, float x, float y, DisplayViewport viewport, IDisplayEvents sink)
     {
         if (button is not (1 or 3))
@@ -143,7 +153,6 @@ public sealed class InputMapper
         uint mask = 1u << (button - 1);
         _buttons = down ? _buttons | mask : _buttons & ~mask;
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
-        MouseButton mapped = button == 1 ? MouseButton.Left : MouseButton.Right;
         if (!down)
         {
             bool repeated = _doubleButton == button;
@@ -152,12 +161,17 @@ public sealed class InputMapper
                 _doubleButton = 0;
             }
 
-            sink.MouseUp(mapped, shift: Shift(repeated), x: mappedX, y: mappedY);
+            sink.MouseUp(button == 1 ? MouseButton.Left : MouseButton.Right, shift: Shift(repeated), x: mappedX, y: mappedY);
             return;
         }
         bool twice = inside && _firstPress is { } first && first.Button == button && milliseconds >= first.Time && milliseconds - first.Time <= 500
             && Math.Abs(x - first.X) <= 4 && Math.Abs(y - first.Y) <= 4;
         _firstPress = inside && !twice ? (button, milliseconds, x, y) : null;
+        Press(button, twice: twice, gesture: ShiftStates.None, mappedX, mappedY, sink: sink);
+    }
+
+    private void Press(byte button, bool twice, ShiftStates gesture, int x, int y, IDisplayEvents sink)
+    {
         _doubleButton = twice ? button : (byte)0;
         try
         {
@@ -168,7 +182,7 @@ public sealed class InputMapper
         }
         finally
         {
-            sink.MouseDown(mapped, shift: Shift(twice), x: mappedX, y: mappedY);
+            sink.MouseDown(button == 1 ? MouseButton.Left : MouseButton.Right, shift: Shift(twice) | gesture, x, y);
         }
     }
 

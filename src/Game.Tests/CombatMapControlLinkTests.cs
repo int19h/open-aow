@@ -41,10 +41,10 @@ public sealed class CombatMapControlLinkTests
         Assert.Equal(0, EventHandlers.Count(world, eventName: nameof(StrategicMap.CombatMapDestroyed)));
     }
 
-    // A load out of a battle clears the events of the old world before its battle ends, so the control hears
-    // only that another world is there (issue 334).
+    // A world that closes out of a battle clears its events before its battle ends, so the control hears only that
+    // the world is gone (issues 334 and 751).
     [Fact]
-    public void AnotherWorldReleasesTheLinksOfABattleThatNeverEnded()
+    public void AClosedWorldReleasesTheLinksOfABattleThatNeverEnded()
     {
         using IDisposable mapScope = EngineFixture.UseMap(EngineFixture.Engine.StrategicMapOrNull);
         using IDisposable combatScope = EngineFixture.UseCombatMap(EngineFixture.Engine.CombatMapOrNull);
@@ -57,8 +57,7 @@ public sealed class CombatMapControlLinkTests
         control.LinkToHexSpriteMap(combat, world: world);
         control.engine_HexSpriteMapLoaded(this, e: new GameMapEventArgs(world));
         Assert.Equal(1, RelayCount(world));
-        using StrategicMap next = new(null, holder: EngineFixture.Engine);
-        control.engine_HexSpriteMapLoaded(this, e: new GameMapEventArgs(next));
+        control.engine_HexSpriteMapClosed(this, e: EventArgs.Empty);
         Assert.Equal(0, RelayCount(world));
         Assert.Equal(0, EventHandlers.Count(combat, eventName: nameof(CombatMap.TurnChanged)));
     }

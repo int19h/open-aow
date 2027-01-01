@@ -59,6 +59,8 @@ public sealed partial class PartyJoinDialog(UIContext ui) : UIModule(ui)
     public void FinishDialog()
     {
         _units.Clear();
+        _selection = default;
+        _faceUnit = null;
         if (_detailsOpen)
         {
             _detailsOpen = false;

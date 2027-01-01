@@ -1,7 +1,10 @@
 using System.Collections.Immutable;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Graphics;
+using Aow.Rtl;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.IntegerObjects;
 
 namespace Aow.Game.UI.Dialogs;
@@ -14,10 +17,6 @@ namespace Aow.Game.UI.Dialogs;
 /// </summary>
 internal sealed class PointSelection
 {
-    // Port texts, in English in every language until issue 536 settles them.
-    private const string DecreaseText = "Decrease";
-    private const string IncreaseText = "Increase";
-
     private readonly ImmutableArray<PointValue> _values;
     private readonly AbilityColumn _own;
     private readonly AbilityColumn _available;
@@ -29,7 +28,7 @@ internal sealed class PointSelection
         (_values, _own, _available) = (values, own, available);
         foreach (PointValue value in values)
         {
-            value.Row.MousePressed += (_, _) => Select(value);
+            value.Row.MousePressed += (_, e) => Select(value, shift: e.Shift);
         }
 
         own.Selected += (_, _) => DeselectOthers(own);
@@ -83,9 +82,9 @@ internal sealed class PointSelection
         return _selectedValue is not null;
     }
 
-    private void Select(PointValue value)
+    private void Select(PointValue value, ShiftStates shift)
     {
-        if (General.IsTouch)
+        if (shift.Contains(ShiftStates.Tap))
         {
             _own.Deselect();
             _available.Deselect();
@@ -107,8 +106,8 @@ internal sealed class PointSelection
         _selectedValue?.ShowSelected(isSelected: false, list: _own.Names);
         _selectedValue = value;
         _selectedValue?.ShowSelected(isSelected: true, list: _own.Names);
-        _own.ShowText(value is null ? null : DecreaseText);
-        _available.ShowText(value is null ? null : IncreaseText);
+        _own.ShowText(value is null ? null : LocalizationRuntime.TranslatePortText(PortText.Decrease));
+        _available.ShowText(value is null ? null : LocalizationRuntime.TranslatePortText(PortText.Increase));
     }
 }
 

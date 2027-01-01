@@ -10,6 +10,14 @@ public abstract class UIModule(UIContext ui) : DataModule(null)
 {
     public UIContext UI { get; } = ui;
 
+    /// <summary>
+    /// The world is gone and no window shows it. A module that names an object of the world overrides this and lets go
+    /// of it, so the closed world leaves the memory.
+    /// </summary>
+    internal virtual void ForgetWorld()
+    {
+    }
+
     /// <summary>A control that the module has no property for, by its name in the layout.</summary>
     protected UIComponent NamedControl(string name)
         => FindComponent(name) as UIComponent ?? throw new InvalidOperationException($"The layout of {Name} has no control {name}.");

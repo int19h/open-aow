@@ -93,7 +93,7 @@ public sealed record Migrate(int Race) : ProductionOrder
         City? city = control.ProductionCity();
         if (city is not null)
         {
-            ChangeRelation(control, city, change: control.Settings.TurnsLeft == control.Settings.TurnsTotal ? RelationChange : SettledRelationChange);
+            PayBackRelation(control, city, change: control.Settings.TurnsLeft == control.Settings.TurnsTotal ? RelationChange : SettledRelationChange);
         }
     }
 

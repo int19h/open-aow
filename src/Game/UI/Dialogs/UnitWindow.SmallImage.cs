@@ -1,8 +1,10 @@
 using System.Collections.Immutable;
 using Aow.Engine.Collections;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -327,7 +329,7 @@ public sealed partial class UnitWindow
     private string TextOf(UnitTab tab) => tab switch
     {
         UnitTab.Information => UI.Engine.TranslateResourceString(s_infoText),
-        UnitTab.Details => UI.General.SelectedUnit is Hero ? SpheresTabText : DescriptionTabText,
+        UnitTab.Details => LocalizationRuntime.TranslatePortText(UI.General.SelectedUnit is Hero ? PortText.Spheres : PortText.Description),
         UnitTab.Items => UI.Engine.TranslateResourceString(s_itemsText),
         UnitTab.Abilities or _ => UI.Engine.TranslateResourceString(s_abilitiesText),
     };

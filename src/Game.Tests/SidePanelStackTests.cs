@@ -148,8 +148,9 @@ public sealed partial class SidePanelStackTests
             AssertPlace(form, panel: target, top: BarHeight, height: OpenHeight(form, panelCount: 3), width: WorldWidth);
             AssertPlace(form, panel: worldMap, top: 0, height: BarHeight, width: WorldWidth);
             WindowLayoutCheck.Draw(form, pictureName: "world-aiming");
-            // The memo has no text at any size, and the two labels lie on it.
-            Assert.DoesNotContain(WindowLayoutCheck.Faults(form, window: target), filter: static fault => !fault.Contains("/DefaultMemo ", comparisonType: StringComparison.Ordinal));
+            // The middle of the memo, which has no text, is under its label on the lowest image.
+            string[] covered = height == 320 ? ["TargetSelectionDialog/Dlg/DefaultPnl/DefaultMemo"] : [];
+            Assert.Equal(covered, WindowLayoutCheck.Faults(form, window: target).Select(static fault => fault[..fault.IndexOf(' ', comparisonType: StringComparison.Ordinal)]));
 
             // The world map answers during the aiming, because a target can be anywhere.
             PressBar(form, panel: worldMap);
@@ -479,6 +480,8 @@ public sealed partial class SidePanelStackTests
             PressBar(form, panel: events);
             Assert.Equal(place, list.ListOffset);
             WindowLayoutCheck.Resize(form, width, height + 10);
+            Assert.Equal(place, list.ListOffset);
+            WindowLayoutCheck.Resize(form, width, height);
             Assert.Equal(place, list.ListOffset);
             ui.Engine.StrategicMap.Selection.UnselectLocation();
             TitleSceneSizeTests.Step(form);

@@ -319,6 +319,10 @@ public sealed class ObjectNode(string? className, int? slot) : TreeValue
         _members.Insert(index, item: (name, value));
     }
 
+    /// <summary>Gives a member that is there another value, at the same place in the order.</summary>
+    internal void Replace(string name, TreeValue value)
+        => _members[_members.FindIndex(member => member.Name == name)] = (name, value);
+
     internal bool Remove(string name)
     {
         for (int index = 0; index < _members.Count; index++)

@@ -11,6 +11,8 @@ public sealed partial class CombatScanner(UIContext ui) : UIModule(ui)
     public Window CombatScannerWindow { get; private set; } = null!;
     public Scanner Scanner { get; private set; } = null!;
 
+    internal override void ForgetWorld() => Scanner.SetMap(null);
+
     // AoWTCScanner.pas:38
     public void ScannerChangeTileBox()
     {

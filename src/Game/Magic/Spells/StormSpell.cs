@@ -23,8 +23,6 @@ public class StormSpell : Spell
     private const int StormPriorityBase = 750;
 
     private Storm? _targetStorm;
-    // Activate sets it before the target selection reads it.
-    private Troop _source = null!;
 
     // Storms.pas:762
     public StormSpell(CustomNode? owner, EngineObject holder, SpellId spellId) : base(owner, holder: holder, spellId: spellId) => SpellType = SpellType.Global;
@@ -116,7 +114,6 @@ public class StormSpell : Spell
         _ = base.Activate(source);
         if (CanActivate(source).IsAllowed)
         {
-            _source = source;
             MapCoordinate location = source.Location;
             int x = location.X;
             int y = location.Y;
@@ -220,7 +217,9 @@ public class StormSpell : Spell
                 break;
             case TargetSelectionChange.Selected:
                 // A refused target leaves the choice open, and the next click counts (deviations.md section 181).
-                if (_source.HasLeftGame || ExecuteStormSpell(_source, selection.Target.X, selection.Target.Y, mapLevel: selection.Target.MapLevel))
+                // The control names the caster while the choice is open. The spell outlives the world and keeps no unit of it.
+                Troop source = (Troop)selection.Source!;
+                if (source.HasLeftGame || ExecuteStormSpell(source, selection.Target.X, selection.Target.Y, mapLevel: selection.Target.MapLevel))
                 {
                     selection.Deactivate();
                 }

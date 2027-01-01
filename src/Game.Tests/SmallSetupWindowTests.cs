@@ -142,6 +142,82 @@ public sealed class SmallSetupWindowTests
         });
 
     [InstalledFact]
+    public void TheThirdTapSelectsDefenseInLeaderSetup()
+        => WindowLayoutCheck.Boot(1_212, 480, body: static (form, host) =>
+        {
+            LeaderSetupWindow dialog = OpenLeader(form);
+            Tap(form, control: dialog.NextButton);
+            Tap(form, control: dialog.ClearButton);
+            host.CursorShown = false;
+            Steps(form, count: 2);
+            TouchInput input = new(form);
+            UIComponent attack = Find(dialog.Phase2Panel, name: "AttPnl");
+            int defense = dialog.Leader.UnitDefense;
+            input.Tap(attack);
+            input.Tap(attack);
+            input.Tap(Find(dialog.Phase2Panel, name: "DefPnl"));
+            input.Tap(Find(dialog.Phase2Panel, name: "AddAbility"));
+            Assert.Equal(defense + 1, dialog.Leader.UnitDefense);
+        });
+
+    [InstalledFact]
+    public void QuickTapsSelectTheRightValueAndAbilityInLeaderSetup()
+        => WindowLayoutCheck.Boot(1_212, 480, body: static (form, host) =>
+        {
+            LeaderSetupWindow dialog = OpenLeader(form);
+            Tap(form, control: dialog.NextButton);
+            CheckQuickTaps(form, host: host, pane: dialog.Phase2Panel, list: dialog.AvailableAbilitiesList);
+        });
+
+    [InstalledFact]
+    public void QuickTapsSelectTheRightValueAndAbilityInHeroUpgrade()
+        => WindowLayoutCheck.Boot(1_212, 480, loadSave: true, body: static (form, host) =>
+        {
+            HeroUpgradeDialog dialog = OpenLevelUp(form, extraLevelsCount: 3);
+            CheckQuickTaps(form, host: host, pane: dialog.Window, list: dialog.AvailableAbilitiesList);
+        });
+
+    private static void CheckQuickTaps(MainForm form, HeadlessDisplayHost host, BaseWindow pane, ListBox list)
+    {
+        host.CursorShown = false;
+        Steps(form, count: 2);
+        TouchInput input = new(form);
+        Panel attack = (Panel)Find(pane, name: "AttPnl");
+        Panel defense = (Panel)Find(pane, name: "DefPnl");
+        int texture = attack.ImageLibraryIndexTexture;
+        int attackX = attack.AbsoluteLeft + (attack.WinWidth / 2);
+        int attackY = attack.AbsoluteTop + (attack.WinHeight / 2);
+        input.Hold(attackX, attackY);
+        Assert.Equal(texture, attack.ImageLibraryIndexTexture);
+        input.Swipe(attackX, attackY);
+        Assert.Equal(texture, attack.ImageLibraryIndexTexture);
+        foreach (Panel next in (ReadOnlySpan<Panel>)[attack, defense])
+        {
+            input.Tap(attack);
+            input.Tap(attack);
+            Assert.NotEqual(texture, attack.ImageLibraryIndexTexture);
+            input.Tap(next);
+            Assert.NotEqual(texture, next.ImageLibraryIndexTexture);
+            input.Tap(next);
+            Assert.NotEqual(texture, next.ImageLibraryIndexTexture);
+        }
+
+        int x = list.AbsoluteLeft + 20;
+        int firstY = list.AbsoluteTop + list.BorderHeight + (list.ItemHeight / 2);
+        foreach (int index in (ReadOnlySpan<int>)[0, 1])
+        {
+            input.Tap(x, firstY);
+            input.Tap(x, firstY);
+            Assert.Equal(0, list.Selected);
+            int y = firstY + (index * list.ItemHeight);
+            input.Tap(x, y);
+            Assert.Equal(index, list.Selected);
+            input.Tap(x, y);
+            Assert.Equal(index, list.Selected);
+        }
+    }
+
+    [InstalledFact]
     public void AFingerSelectsAValueInTheLeaderSetup()
         => WindowLayoutCheck.Boot(640, 480, body: static (form, host) =>
         {
@@ -371,7 +447,7 @@ public sealed class SmallSetupWindowTests
         Assert.Equal((imageHeight - 50, 40), (buttons.WinTop, buttons.WinHeight));
     }
 
-    private static LeaderSetupWindow OpenLeader(MainForm form)
+    internal static LeaderSetupWindow OpenLeader(MainForm form)
     {
         // The campaign gives the leader. The setup of a scenario has more steps.
         SmallWindowTests.OpenCampaignLeader(form).LeaderPanel.Visible = false;
@@ -439,13 +515,13 @@ public sealed class SmallSetupWindowTests
     {
         form.MouseMove(ShiftStates.None, x, y);
         TitleSceneSizeTests.Step(form);
-        form.MouseDown(MouseButton.Left, shift: ShiftStates.Left, x, y);
+        form.MouseDown(MouseButton.Left, shift: General.IsTouch ? ShiftStates.Left | ShiftStates.Finger | ShiftStates.Tap : ShiftStates.Left, x, y);
         TitleSceneSizeTests.Step(form);
         form.MouseUp(MouseButton.Left, shift: ShiftStates.None, x, y);
         Steps(form, count: 2);
     }
 
-    private static UIComponent Find(UIComponent parent, string name)
+    internal static UIComponent Find(UIComponent parent, string name)
         => Walk(parent).First(control => control.Name == name);
 
     private static IEnumerable<UIComponent> Walk(UIComponent control)

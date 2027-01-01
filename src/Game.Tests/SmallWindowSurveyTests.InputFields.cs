@@ -70,7 +70,10 @@ public sealed partial class SmallWindowSurveyTests
             HashSet<UIComponent> closedPages = [.. controls.Where(static control => !control.Visible)];
             Assert.Empty(InputFaults(form, window, field: field, closedPages: closedPages));
             list.WinHeight += 18;
-            Assert.Contains("is under FileDialogWindow/FileDialog/SavePnl/SaveLBFr, rows 0 to", Assert.Single(InputFaults(form, window, field: field, closedPages: closedPages)), comparisonType: StringComparison.Ordinal);
+            // The list itself and a control in it lie over the field.
+            List<string> faults = InputFaults(form, window, field: field, closedPages: closedPages);
+            Assert.StartsWith("is under FileDialogWindow/FileDialog/SavePnl/SaveLBFr, rows 0 to", faults[0], comparisonType: StringComparison.Ordinal);
+            Assert.StartsWith("is under FileDialogWindow/FileDialog/SavePnl/SaveLBFr/", Assert.Single(faults.Skip(1)), comparisonType: StringComparison.Ordinal);
         });
 
     private static List<string> InputFaults(MainForm form, BaseWindow window, Control field, HashSet<UIComponent> closedPages)
@@ -128,15 +131,20 @@ public sealed partial class SmallWindowSurveyTests
         foreach (UIComponent control in chain.Where(control => control != window))
         {
             Rect area = AreaOf(control);
-            foreach (UIComponent neighbor in control.OwnerComponent!.Children.SkipWhile(child => child != control).Skip(1).Where(static neighbor => neighbor.Visible))
+            foreach (UIComponent neighbor in control.OwnerComponent!.Children.SkipWhile(child => child != control).Skip(1).Where(IsNeighbor).SelectMany(ShownControls))
             {
-                // A neighbor over the whole control is another page of the same place. A FogPnl is the shade over controls that are off.
-                Rect neighborArea = AreaOf(neighbor);
-                bool isOverAll = neighborArea.Left <= area.Left && neighborArea.Top <= area.Top && neighborArea.Right >= area.Right && neighborArea.Bottom >= area.Bottom;
-                if (!isOverAll && !neighbor.Name.EndsWith("FogPnl", comparisonType: StringComparison.Ordinal) && neighborArea.Intersect(rows) is { } common && common.Right > common.Left && common.Bottom > common.Top)
+                if (AreaOf(neighbor).Intersect(rows) is { } common && common.Right > common.Left && common.Bottom > common.Top)
                 {
                     faults.Add($"is under {WindowLayoutCheck.Place(neighbor)}, rows {common.Top - rows.Top} to {common.Bottom - rows.Top} of {rows.Bottom - rows.Top}");
                 }
+            }
+
+            // A neighbor over the whole control is another page of the same place. A FogPnl is the shade over controls that are off.
+            bool IsNeighbor(UIComponent neighbor)
+            {
+                Rect neighborArea = AreaOf(neighbor);
+                bool isOverAll = neighborArea.Left <= area.Left && neighborArea.Top <= area.Top && neighborArea.Right >= area.Right && neighborArea.Bottom >= area.Bottom;
+                return neighbor.Visible && !isOverAll && !neighbor.Name.EndsWith("FogPnl", comparisonType: StringComparison.Ordinal);
             }
         }
 
@@ -160,6 +168,10 @@ public sealed partial class SmallWindowSurveyTests
             field.Sized = false;
             field.Setup();
         }
+
+        // A control of a neighbor can lie outside that neighbor.
+        static IEnumerable<UIComponent> ShownControls(UIComponent control)
+            => control.Children.Where(static child => child.Visible).SelectMany(ShownControls).Prepend(control);
 
         static IEnumerable<UIComponent> Owners(UIComponent control)
         {

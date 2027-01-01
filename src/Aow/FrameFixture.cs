@@ -218,6 +218,13 @@ internal sealed class FrameFixture
                 form.UI.FileDialogWindow.Directory = $"{Path.Combine(gameRoot, saveDirectory).Replace('/', '\\')}\\";
             }
 
+            // Windows shows the name of the drive and the full path of the game folder. Another system has a virtual drive without
+            // a name, so the dialog gets the name of the capture and the game folder.
+            if (!OperatingSystem.IsWindows() && fixture._defaults.TryGetValue("drive_name", out string? driveName))
+            {
+                form.UI.FileDialogWindow.ShownDrive = (Name: driveName, Root: gameRoot.Replace('/', '\\'));
+            }
+
             // The native capture seats this combat slot after tactical setup (fixture key seated_combat).
             CombatPlayerId? seatedCombatPlayer = CombatPlayerId.FromOriginal(fixture._values.TryGetValue("seated_combat", out string? seatedText) ? sbyte.Parse(seatedText, provider: CultureInfo.InvariantCulture) : 0);
             form.UI.Engine.Hooks.TacticalInitialized = () =>

@@ -336,7 +336,7 @@ public sealed class SmallImageStateTests(ITestOutputHelper output)
             WindowLayoutCheck.Resize(form, width, height);
             open?.Invoke();
             WindowLayoutCheck.Draw(form, pictureName: pictureName);
-            Assert.Equal([], Names(form, window).Except(full));
+            Assert.Equal(height == 320 ? KnownAtTheLowestHeight(pictureName) : [], Names(form, window).Except(full));
         }
 
         WindowLayoutCheck.Resize(form, 640, 480);
@@ -344,11 +344,17 @@ public sealed class SmallImageStateTests(ITestOutputHelper output)
         TitleSceneSizeTests.Step(form);
     }
 
-    // The text about the spheres of a hero lies below the spheres on the empty rows of their panel. Its tab has another
-    // place in the window on a small image, so the text has another name there. The ornament in front of the picture of a
-    // city ends behind the panel below the picture on a very low image.
+    // The ornament in front of the picture of a city ends behind the panel below the picture on the lowest image. The
+    // text about the spheres of a hero lies below the spheres on the empty rows of their panel there.
+    private static string[] KnownAtTheLowestHeight(string pictureName) => pictureName.Replace("-german", newValue: "", comparisonType: StringComparison.Ordinal) switch
+    {
+        "names-city-orders" or "names-city-migrate" => ["CityScreen/Dlg/Oval"],
+        "names-hero-Details" => ["UnitWindow/UnitWin/DetailsPanel/T2Leader/SphereLbl"],
+        _ => [],
+    };
+
     private static string[] Names(MainForm form, Window window)
-        => [.. WindowLayoutCheck.Faults(form, window).Select(NameOf).Where(static name => name != "CityScreen/Dlg/Oval" && !name.EndsWith("/SphereLbl", comparisonType: StringComparison.Ordinal))];
+        => [.. WindowLayoutCheck.Faults(form, window).Select(NameOf)];
 
     private static string NameOf(string fault) => fault[..fault.IndexOf(' ', comparisonType: StringComparison.Ordinal)];
 }

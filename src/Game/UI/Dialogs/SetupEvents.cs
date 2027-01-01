@@ -151,7 +151,16 @@ public sealed partial class SetupEvents(UIContext ui) : UIModule(ui), ISetupHost
     public void CustomizeLeader(CustomizeLeaderControl control)
     {
         UI.ScenarioSetup.ScenarioSetupPanel.Visible = false;
-        UI.LeaderSetupWindow.Execute(control);
+        try
+        {
+            UI.LeaderSetupWindow.Execute(control);
+        }
+        catch
+        {
+            // Without the leader window the setup screen comes back, or the screen has no button left.
+            UI.ScenarioSetup.ScenarioSetupPanel.Visible = true;
+            throw;
+        }
     }
 
     // aowSetupEvents.pas:195

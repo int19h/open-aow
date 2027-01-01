@@ -132,7 +132,7 @@ public sealed partial class CampaignJoinDialog(UIContext ui) : UIModule(ui)
     // AoWCampaignJoin.pas:71
     public void CharGenPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (Stage == CampaignJoinStage.Introduction)
+        if (shift.AllowsCommand && Stage == CampaignJoinStage.Introduction)
         {
             ShowLeaderChoices();
         }

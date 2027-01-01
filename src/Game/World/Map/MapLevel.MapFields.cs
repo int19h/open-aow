@@ -69,6 +69,16 @@ public partial class MapLevel
         base.Dispose();
     }
 
+    // Gives the level and each of its fields a new number.
+    internal void Renumber(int number)
+    {
+        HexLevel = number;
+        foreach (MapField field in _fields)
+        {
+            field.HexLevel = number;
+        }
+    }
+
     // The fields are a grid member, read only when present, written always, where the original
     // ReadWrite stores them as sized objects at ids 100 and on.
     public override void PersistFields(IPersister persister)

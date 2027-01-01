@@ -12,7 +12,7 @@ namespace Aow.Formats.Original;
 internal sealed partial class MapFieldsCodec
 {
     /// <summary>The field class the level's class names (MapFieldClass).</summary>
-    private static SchemaClass TreeFieldClass(FormatSchema schema, SchemaClass? ownerClass, SchemaProperty property)
+    internal static SchemaClass TreeFieldClass(FormatSchema schema, SchemaClass? ownerClass, SchemaProperty property)
         => schema.Get((ownerClass ?? property.Owner).FieldClass ?? "MapField");
 
     private static int NodeDimension(ObjectNode? parent, string name) => parent?.Find(name) is IntegerNode integer ? (int)integer.Value : 0;

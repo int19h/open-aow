@@ -396,7 +396,7 @@ public sealed class BuildRoadTests
         }
     }
 
-    private static IDisposable RegisterClasses(EngineClass[] classes)
+    internal static IDisposable RegisterClasses(EngineClass[] classes)
     {
         List<EngineClass> added = [];
         foreach (EngineClass engineClass in classes)

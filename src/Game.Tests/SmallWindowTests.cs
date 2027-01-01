@@ -221,7 +221,10 @@ public sealed class SmallWindowTests
             WindowLayoutCheck.Resize(form, width, height);
             int shownHeight = Math.Min(drawnHeight, val2: height);
             Assert.Equal((shownHeight + window.EmptyBottomRows, (height - shownHeight) / 2), (window.WinHeight, window.WinTop));
-            Assert.True(shownHeight < drawnHeight || full.SequenceEqual(Controls(window)));
+            // A shorter window lifts the controls that are bound to its lower edge and changes nothing else.
+            int lift = drawnHeight - shownHeight;
+            IEnumerable<UIComponent> lifted = window.Children.Where(control => lift > 0 && control.Visible && control.Alignment.AlignHeight == AlignHeight.Bottom);
+            Assert.Equal(lifted.Select(control => $"{WindowLayoutCheck.Place(control)} {control.WinLeft},{control.WinTop + lift} {control.WinWidth}x{control.WinHeight} {control.Visible}"), full.Except(Controls(window)));
             WindowLayoutCheck.Check(form, window: window, pictureName: pictureName);
         }
 
@@ -339,7 +342,7 @@ public sealed class SmallWindowTests
     {
         form.MouseMove(ShiftStates.None, x, y);
         TitleSceneSizeTests.Step(form);
-        form.MouseDown(MouseButton.Left, shift: ShiftStates.Left, x, y);
+        form.MouseDown(MouseButton.Left, shift: General.IsTouch ? ShiftStates.Left | ShiftStates.Finger | ShiftStates.Tap : ShiftStates.Left, x, y);
         TitleSceneSizeTests.Step(form);
         form.MouseUp(MouseButton.Left, shift: ShiftStates.None, x, y);
         Steps(form, count: 2);

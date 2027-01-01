@@ -749,7 +749,7 @@ public sealed class Issue677RefundTests
         return $"{name} {board.Player.MagicControl.Mana}";
     }
 
-    private sealed class Board : IDisposable
+    internal sealed class Board : IDisposable
     {
         private readonly IDisposable _mapScope;
         private readonly SoundSystem? _previousSound;
