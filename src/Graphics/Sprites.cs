@@ -1,4 +1,5 @@
 using Aow.Rtl;
+using Aow.Rtl.Host;
 
 namespace Aow.Graphics;
 
@@ -328,8 +329,17 @@ public static partial class Blit
                         else
                         {
                             int pixel = Dark(destination, at: destinationOffset + offset, halfMask, quarterMask);
-                            offset += 4;
+                            // deviations.md section 369. The original adds 4 and then writes, so the dark pixel lands two places on.
+                            if (GateSwitches.EmulateOriginalBugs)
+                            {
+                                offset += 4;
+                            }
+
                             destination.UInt16(destinationOffset + offset, value: pixel);
+                            if (!GateSwitches.EmulateOriginalBugs)
+                            {
+                                offset += 4;
+                            }
                         }
                         if (bits == 0)
                         {
@@ -374,13 +384,14 @@ public static partial class Blit
                 if (set)
                 {
                     int pixel = shadow ? Dark(destination, at: destinationOffset + offset, halfMask, quarterMask) : 0xFFFF;
-                    if (shadow)
+                    // deviations.md section 369. A clipped shadow reads the pixel, adds 2 and then writes.
+                    if (shadow && GateSwitches.EmulateOriginalBugs)
                     {
                         offset += 2;
                     }
 
                     destination.UInt16(destinationOffset + offset, value: pixel);
-                    if (!shadow)
+                    if (!shadow || !GateSwitches.EmulateOriginalBugs)
                     {
                         offset += 2;
                     }

@@ -1,7 +1,6 @@
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Platform;
-using Aow.Rtl;
 
 namespace Aow.Game.Tests;
 

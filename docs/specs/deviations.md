@@ -3950,7 +3950,7 @@ English, and so do the sentences of the import on a phone.
 
 A finger sends a left press when a tap ends or a drag starts, and a right press for a hold. The press carries its source (`ShiftStates.Finger`) and the completed tap carries `ShiftStates.Tap` too. A command on press accepts a mouse press or a completed tap (`AllowsCommand`). The second tap of a pair counts. The cursor on the screen does not decide where a press came from.
 
-This covers ending or cancelling a turn on either map, the items of a menu, automatic battle, Guard, repeating a production queue, inventory slots that move or swap items, and an ability on the unit banner. It also covers skipping a splash, the intro, the campaign introduction, the new turn message, the pyre and a page turn in a book.
+This covers ending or cancelling a turn on either map, the items of a menu, automatic battle, Guard, repeating a production queue, inventory slots that move or swap items, an ability on the unit banner and an ability in the unit panel of a battle. It also covers skipping a splash, the intro, the campaign introduction, the new turn message, the pyre and a page turn in a book.
 
 Ordinary selection, focus, scrolling and sliders still take the press. A hold still opens right-button help and popups. A button that clicks on release keeps that rule.
 
@@ -3960,7 +3960,7 @@ The place of the grip and the position come from one pair of functions (`GripSca
 
 | layer | handling |
 |---|---|
-| product tests | `TouchCommandTests` sends gestures and mouse clicks to both turn buttons, the End menu, automatic battle and the unit banner. `SmallSetupWindowTests` and `TouchGesturesTests` cover value selection and cancellation. `FingerGripTests` drags sliders and the bar of a list |
+| product tests | `TouchCommandTests` sends gestures and mouse clicks to both turn buttons, the End menu, automatic battle, the unit banner and an ability in the unit panel of a battle. `SmallSetupWindowTests` and `TouchGesturesTests` cover value selection and cancellation. `FingerGripTests` drags sliders and the bar of a list |
 | oracle, scenarios, frames | their mouse presses keep the original behavior |
 | persistence | the source travels only with the input event |
 
@@ -4126,3 +4126,15 @@ The places of the map window in the world and in a battle still get lost at each
 | product tests | `PanelMove799Tests` moves and resizes each of the three windows with the switch off and on. It also moves, resizes, minimizes and closes every panel of the map and of a battle on five images and compares the whole image with a redraw of it |
 | oracle, scenarios, frames | emulated. The hosts start with the switch |
 | persistence | the saved place of the map window is unaffected, because only a map with a free alignment has one |
+
+## 369. A shadow darkens the pixel beside a clear bit (issue 804)
+
+**Original.** `ShowShadow555` and `ShowShadow565` in `ImageLib.pas` darken two pixels when both bits of a pair are set, and they write that pair where they read it. When the first bit is set and the second is clear, and a later bit of the same mask word is still set, they read the first pixel, add 4 to the destination index and write the dark value there (`ShowShadow565` at `@@L6`, and the same instructions in `ShowShadow555`). The pixel of the set bit stays as it was, and the pixel two places to the right takes the dark color. A clipped row handles one bit at a time and, for a shadow, reads the pixel, adds 2 and writes (`@@L22`). That pixel lands one place to the right. The last set bit of a mask word is written where it was read (`@@L8`). `ShowBitMask16` writes a set bit and then moves. `GFXE.pas` has no shadow mask. Its pair loops write at the address from before the move.
+
+**Port.** A set bit is darkened where it was read, and the index moves after the write, for a pair, a clipped row and both pixel formats. With the switch on, the two shadow writes stay where the original put them.
+
+| layer | handling |
+|---|---|
+| product tests | `ShadowEdge804Tests` draws every pattern of three bits, aligned and not aligned, in both formats, with guard pixels, and a clipped row and the last bit of a mask word. `BlitterTests` has the hash of the port. With the switch on, the hashes stay `440 42D54B7D` and `440 235901A7` |
+| oracle, scenarios, frames | emulated. The hosts start with the switch |
+| persistence | unaffected |
