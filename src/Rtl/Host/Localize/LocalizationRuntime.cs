@@ -10,8 +10,10 @@ public static class LocalizationRuntime
     private static readonly Lock s_lock = new();
     private static readonly Dictionary<string, TextCatalog> s_catalogs = [with(LocalizationLanguage.TagComparer)];
     private static readonly SortedSet<string> s_folderTags = [with(LocalizationLanguage.TagComparer)];
-    private static readonly List<string> s_faults = [];
+    private static readonly List<LanguageFileFault> s_faults = [];
     private static (IFileSystem? Files, string Folder) s_loadedFrom = (null, "");
+    private static readonly HashSet<string> s_notedLines = [];
+    private static IFileSystem? s_notedFiles;
     private static Running? s_running;
     private static ITextSource? s_source;
 
@@ -70,14 +72,37 @@ public static class LocalizationRuntime
         }
     }
 
+    /// <summary>
+    /// Writes a warning about a language file. The settings read the files again each time they open, and a line that
+    /// the log has already does not come again.
+    /// </summary>
+    internal static void NoteOnce(string line)
+    {
+        lock (s_lock)
+        {
+            if (!ReferenceEquals(s_notedFiles, RtlHost.Files))
+            {
+                s_notedFiles = RtlHost.Files;
+                s_notedLines.Clear();
+            }
+
+            if (!s_notedLines.Add(line))
+            {
+                return;
+            }
+        }
+
+        HostLog.Warning(RtlHost.Logger, text: line);
+    }
+
     /// <summary>The sentences about language files that were left out or that name another language. Each one comes once.</summary>
     public static IReadOnlyList<string> TakeFaults()
     {
         lock (s_lock)
         {
-            string[] faults = [.. s_faults];
+            LanguageFileFault[] faults = [.. s_faults];
             s_faults.Clear();
-            return faults;
+            return [.. faults.Select(static fault => fault.Sentence())];
         }
     }
 

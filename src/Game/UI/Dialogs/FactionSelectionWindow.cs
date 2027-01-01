@@ -290,6 +290,7 @@ public sealed partial class FactionSelectionWindow(UIContext ui) : UIModule(ui)
             return false;
         }
 
+        hexSpriteMap.TranslateLeaderNames();
         dialog.Leader.Assign(humanPlayer.LeaderSetup, dialog.UI.Engine);
         hexSpriteMap.Dispose();
         dialog.ResetCampaignJoin();

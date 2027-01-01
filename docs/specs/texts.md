@@ -124,6 +124,8 @@ msgstr "jbobau"
 
 The entry needs its place `OpenAoW`. Without a place it translates the word "English" everywhere, on maps too.
 
+A translation program can break the word "English" into parts on two lines, and the picker still finds the entry.
+
 The file has the last word. A language whose files do not have the entry gets its name from a short list in the game,
 such as "Nederlands" for `nl` and "Português (pt-BR)" for `pt-BR`. A language that is not on the list shows its tag. The
 list is a part of the game because the game runs without the culture data of .NET on every system (`strings.md`).
@@ -160,16 +162,20 @@ The log has these lines:
   it, so the list grows with the windows that the player opens:
   `The language nl has no text for AoW/TPopupWindows/EndMenu: Exit to Desktop`
 - one line lists the characters that the fonts do not have, at most 40 of them, and the number of the rest
-- one line for each folder or file that the game is not allowed to read, with its path and the reason. The game goes on
-  without it, and a language without a readable file is not in the picker. A link to a folder or a file counts as one
+- one line for each folder or file that the game is not allowed to read, and for each broken file, with its path and the
+  reason. The line comes once, also when the player opens the settings again. The game goes on without the file, and a language without a readable file is not in the picker. A link to a folder or a file counts as one
   that the game does not read
 - one line for each text with two different translations for one place in one file, with both lines of the file and the
   one that counts
 
 ## 7. A broken file
 
-A file with an error is not used. The game shows one sentence when it starts, with the file, the line and the reason,
-and it goes on with the other files of the language:
+A file with an error is not used, and a file that ends in the middle of an entry has an error too. The game shows one
+sentence when it starts, in the language of the game, and it goes on with the other files of the language:
+
+`The language file Text\nl\2-messages.po has an error in line 17. The game does not use it. Texts that are only in this file appear in English.`
+
+The log has the whole path and the reason:
 
 `The language file ...\Text\nl\2-messages.po has an error in line 17 and is not used. Expected msgid and a quoted string.`
 
@@ -203,6 +209,7 @@ language of the running game. So a save opens in every language.
 | the one lookup of a text of the port, with the values of a message | `src/Rtl/Host/Localize/PortMessage.cs` |
 | the permanent name of a rules text | `ICatalogText` in `src/Engine/Storage` |
 | the texts of the port in the five languages | `src/Game/Text` |
+| the sentences of the hosts at the start and the stop | `src/Platform/HostText.cs` |
 
 Tests: `LanguageFolderTests` needs no installed game and reads the invented language in `testdata/language/zz`.
 `LanguageRunTests` makes a language from the dictionaries of the installed game, with each text in brackets, and checks

@@ -173,27 +173,42 @@ public sealed class LayeredFileSystem : IFileSystem
         => SameHost(path, GameRoot) || WithinHost(GameRoot, child: path)
             || SameHost(path, UserDirectory) || WithinHost(UserDirectory, child: path);
 
-    // A folder or a file that the host refuses to read is missing from a list, and this line says why. The message of the
-    // error has the path. A name that vanished while it was listed is no refusal. Each message comes once.
-    private void NoteRefusal(Exception error)
+    // A folder or a file that the host refuses to read is missing from a list, and this line says why. A name that vanished
+    // while it was listed is no refusal. Each path and reason comes once.
+    internal void NoteRefusal(string path, Exception error)
     {
-        if (error is not (FileNotFoundException or DirectoryNotFoundException or ArgumentOutOfRangeException))
+        if (error is not (FileNotFoundException or DirectoryNotFoundException) && !(error is ArgumentOutOfRangeException && IsGone(path)))
         {
-            NoteRefusal(error.Message);
+            NoteRefusal(path, reason: error.Message);
         }
     }
 
-    private void NoteRefusal(string reason)
+    private void NoteRefusal(string path, string reason)
     {
+        // Most messages of the host name the path, and then it is the folder or the file that the host refused.
+        string text = new[] { path, GameRoot, UserDirectory }.Any(known => reason.Contains(known, comparisonType: StringComparison.Ordinal)) ? reason : $"{path}: {reason}";
         lock (_notedRefusals)
         {
-            if (!_notedRefusals.Add(reason))
+            if (!_notedRefusals.Add(text))
             {
                 return;
             }
         }
 
-        HostLog.Warning(RtlHost.Logger, text: $"A folder or a file cannot be read, and the game goes on without it. {reason}");
+        HostLog.Warning(RtlHost.Logger, text: $"A folder or a file cannot be read, and the game goes on without it. {text}");
+    }
+
+    // The stamp of a deleted file is not a valid file time, and the error is the same for a file that is still there.
+    private static bool IsGone(string path)
+    {
+        try
+        {
+            return !Path.Exists(path);
+        }
+        catch (Exception error) when (PhysicalFileSystem.IsCanonicalFailure(error))
+        {
+            return false;
+        }
     }
 
     // The host lists the name and does not find it. It vanished, or the folder allows a list and nothing more.
@@ -205,7 +220,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or OverflowException)
         {
-            NoteRefusal(error);
+            NoteRefusal(path, error);
         }
     }
 
@@ -216,7 +231,7 @@ public sealed class LayeredFileSystem : IFileSystem
         {
             if (IsLink(entry))
             {
-                NoteRefusal(LinkRefusal(entry));
+                NoteRefusal(entry, reason: LinkRefusal(entry));
                 continue;
             }
 
@@ -226,8 +241,16 @@ public sealed class LayeredFileSystem : IFileSystem
                 continue;
             }
 
+            // The game starts without a language. Any other folder of the game is needed.
+            bool isLanguage = Same(key.Split(Path.DirectorySeparatorChar)[0], LanguageFolder);
             if (!_rootTree.TryAdd(key, entry))
             {
+                if (isLanguage)
+                {
+                    NoteRefusal(entry, reason: $"Another name differs from it only in the letter case: {_rootTree[key]}");
+                    continue;
+                }
+
                 throw new IOException($"Ambiguous install name: {key}");
             }
 
@@ -237,10 +260,9 @@ public sealed class LayeredFileSystem : IFileSystem
                 {
                     Snapshot(entry, relative: key);
                 }
-                catch (UnauthorizedAccessException error) when (Same(key.Split(Path.DirectorySeparatorChar)[0], LanguageFolder))
+                catch (Exception error) when (isLanguage && PhysicalFileSystem.IsCanonicalFailure(error))
                 {
-                    // The game starts without a language. Any other folder of the game is needed.
-                    NoteRefusal(error);
+                    NoteRefusal(entry, error);
                 }
             }
         }
@@ -1014,7 +1036,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
         catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException or OverflowException)
         {
-            NoteRefusal(error);
+            NoteRefusal(Path.Combine(UserDirectory, relative), error);
             return false;
         }
     }
@@ -1037,7 +1059,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
         catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException or OverflowException)
         {
-            NoteRefusal(error);
+            NoteRefusal(Path.Combine(UserDirectory, relative), error);
             return false;
         }
     }
@@ -1477,11 +1499,14 @@ public sealed class LayeredFileSystem : IFileSystem
         {
             return [];
         }
+
+        string current = directory;
         try
         {
             List<RtlFileEntry> listed = [];
             foreach (string path in OrdinalFirstEntries(Directory.EnumerateFileSystemEntries(directory)))
             {
+                current = path;
                 bool isDirectory = Directory.Exists(path);
                 if (!isDirectory && !File.Exists(path))
                 {
@@ -1495,7 +1520,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
         catch (Exception error) when (error is IOException or ArgumentOutOfRangeException or UnauthorizedAccessException or OverflowException)
         {
-            NoteRefusal(error);
+            NoteRefusal(current, error);
             return [];
         }
     }
@@ -1533,7 +1558,7 @@ public sealed class LayeredFileSystem : IFileSystem
         }
         catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException or OverflowException)
         {
-            NoteRefusal(error);
+            NoteRefusal(Path.Combine(UserDirectory, relative), error);
             overlay = null;
         }
 
@@ -1547,7 +1572,7 @@ public sealed class LayeredFileSystem : IFileSystem
             }
             catch (Exception error) when (error is DirectoryNotFoundException or IOException or UnauthorizedAccessException or OverflowException)
             {
-                NoteRefusal(error);
+                NoteRefusal(overlay, error);
                 overlayEntries = [];
             }
 
@@ -1562,7 +1587,7 @@ public sealed class LayeredFileSystem : IFileSystem
 
                     if (IsLink(entry))
                     {
-                        NoteRefusal(LinkRefusal(entry));
+                        NoteRefusal(entry, reason: LinkRefusal(entry));
                         continue;
                     }
 
@@ -1571,7 +1596,7 @@ public sealed class LayeredFileSystem : IFileSystem
                 catch (Exception error) when (error is IOException or ArgumentOutOfRangeException or UnauthorizedAccessException or OverflowException)
                 {
                     // The name vanished while it was being listed. A refused link is not an entry.
-                    NoteRefusal(error);
+                    NoteRefusal(entry, error);
                 }
             }
         }
@@ -1594,7 +1619,7 @@ public sealed class LayeredFileSystem : IFileSystem
             catch (Exception error) when (error is IOException or ArgumentOutOfRangeException or UnauthorizedAccessException or OverflowException)
             {
                 // A deleted file's stamp is not a valid file time. A refused link is not an entry. Skip that entry.
-                NoteRefusal(error);
+                NoteRefusal(path, error);
             }
         }
 

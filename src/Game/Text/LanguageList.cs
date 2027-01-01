@@ -60,13 +60,13 @@ internal static class LanguageList
             {
                 if (HoldsName(path))
                 {
-                    entries.AddRange(LanguageFiles.ReadFile(path, file: RtlHost.Files.HostPath(path)).Entries);
+                    entries.AddRange(LanguageFiles.ReadFile(path, file: LanguageFiles.ShownPath(path)).Entries);
                 }
             }
             catch (Exception error) when (LanguageFiles.IsFileFailure(error))
             {
                 // The player sees the broken files of the running language when the game starts.
-                HostLog.Warning(RtlHost.Logger, text: LanguageFiles.Sentence(RtlHost.Files.HostPath(path), error));
+                LanguageFiles.NoteUnusedFile(LanguageFiles.ShownPath(path), error);
             }
         }
 
@@ -79,6 +79,51 @@ internal static class LanguageList
         using Stream stream = RtlHost.Files.Open(path, mode: FileOpenMode.Read);
         using MemoryStream copy = new();
         stream.CopyTo(copy);
-        return copy.GetBuffer().AsSpan(0, length: (int)copy.Length).IndexOf("\"English\""u8) >= 0;
+        return HoldsName(copy.GetBuffer().AsSpan(0, length: (int)copy.Length));
+    }
+
+    // Translation programs break a long text into parts on lines of their own, and a part can end inside the word.
+    private static bool HoldsName(ReadOnlySpan<byte> content)
+    {
+        ReadOnlySpan<byte> name = "English"u8;
+        for (int start = 0; start < content.Length; start++)
+        {
+            if (content[start] != '"')
+            {
+                continue;
+            }
+
+            int position = start + 1;
+            int matchedCount = 0;
+            while (position < content.Length)
+            {
+                if (matchedCount < name.Length && content[position] == name[matchedCount])
+                {
+                    matchedCount++;
+                    position++;
+                }
+                else if (content[position] != '"')
+                {
+                    break;
+                }
+                else if (matchedCount == name.Length)
+                {
+                    return true;
+                }
+                else
+                {
+                    // The part ends here. The word goes on only behind the quote that opens the next part.
+                    int gapLength = content[(position + 1)..].IndexOfAnyExcept(" \t\r\n"u8);
+                    if (gapLength < 0 || content[position + 1 + gapLength] != '"')
+                    {
+                        break;
+                    }
+
+                    position += gapLength + 2;
+                }
+            }
+        }
+
+        return false;
     }
 }
