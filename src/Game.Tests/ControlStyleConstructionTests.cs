@@ -269,6 +269,7 @@ public sealed class ControlStyleConstructionTests
 
         public bool FileExists(string path) => _files.FileExists(Checked(path));
         public bool DirectoryExists(string path) => _files.DirectoryExists(Checked(path));
+        public NamePresence PresenceOf(string path) => _files.PresenceOf(Checked(path));
         public bool DeleteFile(string path) => _files.DeleteFile(Checked(path));
         public bool RenameFile(string source, string target) => _files.RenameFile(Checked(source), target: Checked(target));
         public bool ReplaceFile(string source, string target) => _files.ReplaceFile(Checked(source), target: Checked(target));

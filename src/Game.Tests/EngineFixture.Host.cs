@@ -173,6 +173,12 @@ public sealed partial class EngineFixture
             return _files.DirectoryExists(Checked(path));
         }
 
+        public NamePresence PresenceOf(string path)
+        {
+            Record("PresenceOf", argument: path);
+            return _files.PresenceOf(Checked(path));
+        }
+
         public bool DeleteFile(string path)
         {
             Record("DeleteFile", argument: path);

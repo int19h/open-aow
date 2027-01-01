@@ -2,10 +2,13 @@ using System.Collections.Concurrent;
 using System.Reflection;
 using Aow.Engine.Nodes;
 using Aow.Game.Events;
+using Aow.Game.Net;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
 using Aow.Platform;
+using Aow.Rtl.Localize;
 using Microsoft.Extensions.Logging;
 
 namespace Aow.Game.Tests;
@@ -232,6 +235,276 @@ public sealed class EmailTurnFolderTests : IDisposable
             EngineFixture.Engine.StartupDirectory = previousStartup;
             settings.Write(serialKey, value: previousSerial ?? "none");
             _ = RtlHost.Files.DeleteFile(fileName);
+        }
+    }
+
+    /// <summary>Issue 800. An index that was not read is never written over, and the player hears of it at the start.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnEmailIndexThatWasNotReadStaysAsItIsUntilThePlayerTakesItAway(bool isFolderRefused)
+    {
+        UseIndex((file, index) =>
+        {
+            byte[] kept = File.ReadAllBytes(file);
+            string[] messages;
+            if (isFolderRefused)
+            {
+                using RefusedPath refused = new(Path.GetDirectoryName(file)!);
+                if (!RefusedPath.IsEffective)
+                {
+                    return;
+                }
+
+                messages = LoadWithMessages(index);
+            }
+            else
+            {
+                using FileStream locked = new(file, mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None);
+                messages = LoadWithMessages(index);
+            }
+
+            Assert.Equal([PortMessage.Format(PortText.EmailIndexUnread, arguments: [file])], messages);
+            _ = index.CreateEmailGame("new", emailAddress: "new@example.invalid");
+            Assert.Equal(kept, File.ReadAllBytes(file));
+            Assert.Equal([file], Directory.GetFiles(Path.GetDirectoryName(file)!));
+            Assert.Empty(LoadWithMessages(index));
+            Assert.Equal(2, index.CreateUniqueLocalId());
+
+            using (new FileStream(file, mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None))
+            {
+                _ = LoadWithMessages(index);
+            }
+
+            File.Delete(file);
+            index.Save();
+            Assert.True(File.Exists(file));
+        });
+    }
+
+    /// <summary>
+    /// Issue 800. An index with another checksum, or without a saved one, moves aside at the start. The player hears where it
+    /// is, and the next start is quiet.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ARefusedEmailIndexMovesAsideAndThePlayerHearsOfItOnce(bool isChecksumMissing)
+    {
+        UseIndex((file, index) =>
+        {
+            byte[] kept = File.ReadAllBytes(file);
+            SpoilChecksum(isMissing: isChecksumMissing);
+            string text = isChecksumMissing ? PortText.EmailIndexForeign : PortText.EmailIndexDamaged;
+            Assert.Equal([PortMessage.Format(text, arguments: [file + ".rejected"])], LoadWithMessages(index));
+            Assert.Equal(1, index.CreateUniqueLocalId());
+            Assert.Equal(kept, File.ReadAllBytes(file + ".rejected"));
+            Assert.Empty(LoadWithMessages(index));
+            _ = index.CreateEmailGame("new", emailAddress: "new@example.invalid");
+            Assert.Empty(LoadWithMessages(index));
+            Assert.Equal(2, index.CreateUniqueLocalId());
+            Assert.Equal(kept, File.ReadAllBytes(file + ".rejected"));
+        });
+    }
+
+    /// <summary>Issue 800. Each start with another refused index keeps another copy. Equal bytes need no new one.</summary>
+    [Fact]
+    public void ALaterRefusedEmailIndexLeavesTheOlderCopyAsItIs()
+    {
+        UseIndex((file, index) =>
+        {
+            byte[] first = File.ReadAllBytes(file);
+            SpoilChecksum(isMissing: false);
+            _ = LoadWithMessages(index);
+            _ = index.CreateEmailGame("new", emailAddress: "new@example.invalid");
+            byte[] second = File.ReadAllBytes(file);
+            SpoilChecksum(isMissing: false);
+            string[] messages = LoadWithMessages(index);
+            _ = index.CreateEmailGame("newer", emailAddress: "new@example.invalid");
+            Assert.Equal([first, second], new[] { ".rejected", ".rejected-2" }.Select(suffix => File.ReadAllBytes(file + suffix)));
+            Assert.Equal([PortMessage.Format(PortText.EmailIndexDamaged, arguments: [file + ".rejected-2"])], messages);
+
+            File.WriteAllBytes(file, bytes: first);
+            _ = LoadWithMessages(index);
+            Assert.Equal([file + ".rejected", file + ".rejected-2"], Directory.GetFiles(Path.GetDirectoryName(file)!).Order(StringComparer.Ordinal));
+        });
+    }
+
+    /// <summary>Issue 800. A checksum that is unknown only in this run is no reason to put the index aside.</summary>
+    [Fact]
+    public void AnEmailIndexStaysWhileTheSettingsFileIsUnread()
+    {
+        UseIndex((file, index) =>
+        {
+            byte[] kept = File.ReadAllBytes(file);
+            ISettingsStore settings = RtlHost.Settings!;
+            GameSettings registry = EngineFixture.Engine.Registry;
+            int checksum = registry.ReadEmailGamesCrc();
+            try
+            {
+                SpoilChecksum(isMissing: true);
+                RtlHost.Settings = new UnreadSettings();
+                Assert.Equal([PortMessage.Format(PortText.EmailIndexWithoutSettings, arguments: [file])], LoadWithMessages(index));
+                _ = index.CreateEmailGame("new", emailAddress: "new@example.invalid");
+                Assert.Equal([file], Directory.GetFiles(Path.GetDirectoryName(file)!));
+                Assert.Equal(kept, File.ReadAllBytes(file));
+            }
+            finally
+            {
+                RtlHost.Settings = settings;
+                registry.WriteEmailGamesCrc(checksum);
+            }
+
+            Assert.Empty(LoadWithMessages(index));
+            Assert.Equal(2, index.CreateUniqueLocalId());
+        });
+    }
+
+    /// <summary>Issue 800. The index of the original game in the installation is not the file that a write replaces.</summary>
+    [Fact]
+    public void ARefusedEmailIndexOfTheInstallationStaysAndTheListIsWritten()
+    {
+        UseIndex((file, index) =>
+        {
+            string installed = Path.Combine(_directory, "root", "EmailIn", "egames.pfs");
+            _ = Directory.CreateDirectory(Path.GetDirectoryName(installed)!);
+            File.Move(file, destFileName: installed);
+            byte[] kept = File.ReadAllBytes(installed);
+            SpoilChecksum(isMissing: true);
+            // The file service reads the folder of the installation once.
+            UseLayers();
+            Assert.Equal("root", RtlHost.Files.Layer($@"{EngineFixture.Engine.StartupDirectory}EmailIn\egames.pfs"));
+            Assert.Empty(LoadWithMessages(index));
+            _ = index.CreateEmailGame("new", emailAddress: "new@example.invalid");
+            Assert.Equal(kept, File.ReadAllBytes(installed));
+            Assert.Equal([file], Directory.GetFiles(Path.GetDirectoryName(file)!));
+            Assert.Empty(LoadWithMessages(index));
+            Assert.Equal(2, index.CreateUniqueLocalId());
+        });
+    }
+
+    /// <summary>Issue 800. A list that cannot be written is named once, the old file stays whole, and the exit writes the list.</summary>
+    [Fact]
+    public void AnEmailIndexThatCannotBeWrittenIsNamedOnceAndWrittenLater()
+    {
+        UseIndex((file, index) =>
+        {
+            byte[] old = File.ReadAllBytes(file);
+            Assert.Empty(LoadWithMessages(index));
+            using (new KeptFile(file))
+            {
+                if (!KeptFile.IsEffective)
+                {
+                    return;
+                }
+
+                string[] messages = MessagesOf(() =>
+                {
+                    _ = index.CreateEmailGame("new", emailAddress: "new@example.invalid");
+                    _ = index.CreateEmailGame("newer", emailAddress: "new@example.invalid");
+                    index.SaveAgain();
+                });
+                Assert.Equal([PortMessage.Format(PortText.EmailIndexNotWritten, arguments: [file])], messages);
+                Assert.Equal(old, File.ReadAllBytes(file));
+            }
+
+            Assert.Empty(MessagesOf(index.SaveAgain));
+            Assert.Equal([file], Directory.GetFiles(Path.GetDirectoryName(file)!));
+            Assert.Empty(LoadWithMessages(index));
+            Assert.Equal(4, index.CreateUniqueLocalId());
+        });
+    }
+
+    private static void SpoilChecksum(bool isMissing)
+    {
+        GameSettings registry = EngineFixture.Engine.Registry;
+        registry.WriteEmailGamesCrc(isMissing ? 0 : registry.ReadEmailGamesCrc() ^ 1);
+    }
+
+    private static string[] LoadWithMessages(EmailGameControl index) => MessagesOf(index.Load);
+
+    private static string[] MessagesOf(Action action)
+    {
+        List<string> messages = [];
+        Action<string> previous = LegacyApplication.MessageHandler;
+        LegacyApplication.MessageHandler = messages.Add;
+        try
+        {
+            action();
+        }
+        finally
+        {
+            LegacyApplication.MessageHandler = previous;
+        }
+
+        return [.. messages];
+    }
+
+    private sealed class UnreadSettings : ISettingsStore
+    {
+        public bool IsFileUnread => true;
+
+        public object? Read(string key) => null;
+
+        public void Write(string key, object value)
+        {
+        }
+    }
+
+    // A file that can be read and not replaced: a handle that shares the read on Windows, a folder without the right to write elsewhere.
+    private sealed class KeptFile : IDisposable
+    {
+        private readonly string _folder;
+        private readonly FileStream? _handle;
+        private readonly UnixFileMode _mode;
+
+        public KeptFile(string file)
+        {
+            _folder = Path.GetDirectoryName(file)!;
+            if (OperatingSystem.IsWindows())
+            {
+                _handle = new(file, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.Read);
+            }
+            else
+            {
+                _mode = File.GetUnixFileMode(_folder);
+                File.SetUnixFileMode(_folder, mode: UnixFileMode.UserRead | UnixFileMode.UserExecute);
+            }
+        }
+
+        public static bool IsEffective => OperatingSystem.IsWindows() || !Environment.IsPrivilegedProcess;
+
+        public void Dispose()
+        {
+            _handle?.Dispose();
+            if (!OperatingSystem.IsWindows())
+            {
+                File.SetUnixFileMode(_folder, mode: _mode);
+            }
+        }
+    }
+
+    // An index with one game in EmailIn of the player, and an index object that has not read it.
+    private void UseIndex(Action<string, EmailGameControl> body)
+    {
+        UseLayers();
+        string previousStartup = EngineFixture.Engine.StartupDirectory;
+        const string serialKey = @"\Software\Triumph Studios\Age of Wonders\General\Serial number";
+        ISettingsStore settings = RtlHost.Settings ?? throw new InvalidOperationException("The settings store is missing.");
+        object? previousSerial = settings.Read(serialKey);
+        try
+        {
+            EngineFixture.Engine.StartupDirectory = GameStartup();
+            Assert.True(RtlHost.Files.CreateDirectory($@"{EngineFixture.Engine.StartupDirectory}EmailIn\"));
+            using EmailGameControl first = new(null) { Holder = EngineFixture.Engine };
+            _ = first.CreateEmailGame("old", emailAddress: "old@example.invalid");
+            using EmailGameControl index = new(null) { Holder = EngineFixture.Engine };
+            body(RtlHost.Files.HostPath($@"{EngineFixture.Engine.StartupDirectory}EmailIn\egames.pfs"), index);
+        }
+        finally
+        {
+            EngineFixture.Engine.StartupDirectory = previousStartup;
+            settings.Write(serialKey, value: previousSerial ?? "none");
         }
     }
 

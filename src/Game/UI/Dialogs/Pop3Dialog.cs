@@ -144,9 +144,12 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
                 }
 
                 string staged = $"{emailIn}{entry.Name}{StagingSuffix}";
-                if (RtlHost.Files.FileExists(staged))
+                NamePresence stagedPresence = RtlHost.Files.PresenceOf(staged);
+                if (stagedPresence != NamePresence.Free)
                 {
-                    if (_reportedStaged.Add(staged))
+                    // In a folder that cannot be read nothing is known about an earlier copy. The log has the folder.
+                    bool isCopyKnown = stagedPresence == NamePresence.Taken || RtlHost.Files.PresenceOf(emailIn) != NamePresence.Unreadable;
+                    if (isCopyKnown && _reportedStaged.Add(staged))
                     {
                         Report(PortText.StagedCopyExists, arguments: [RtlHost.Files.HostPath(name), RtlHost.Files.HostPath(staged)]);
                     }
@@ -366,7 +369,12 @@ public sealed partial class Pop3Dialog(UIContext ui) : UIModule(ui)
         IFileSystem files = RtlHost.Files;
         string stem = ChangeFileExt(destination, extension: "");
         string candidate = $"{stem}.kept.asg";
-        for (int suffix = 2; files.FileExists(candidate) || files.DirectoryExists(candidate); suffix++)
+        if (files.PresenceOf(ExtractFilePath(destination)) == NamePresence.Unreadable)
+        {
+            return staged;
+        }
+
+        for (int suffix = 2; files.PresenceOf(candidate) != NamePresence.Free; suffix++)
         {
             candidate = $"{stem}.kept.{suffix.ToString(CultureInfo.InvariantCulture)}.asg";
         }

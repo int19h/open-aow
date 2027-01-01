@@ -4150,3 +4150,19 @@ A left cut that falls inside a mask word loads that word and adds 4 to the mask 
 | product tests | `ShadowEdge804Tests` draws every pattern of three bits, aligned and not aligned, in both formats, with guard pixels, and a clipped row and the last bit of a mask word. It also draws every right cut from 0 to 66 together with the left cuts 0, 1, 5, 31, 32, 33 and 64, for widths 30, 31, 32, 33, 64, 70 and 96, on three rows, in both formats, for the shadow and the white mask, including a clip of one column and a surface whose clip is its whole width. `ARealShadowCutShortOnTheRightDrawsTheVisiblePixels` draws through `Shadow` and `BitMask`. `BlitterTests` has the hash of the port, `440 600F8A70` and `440 314AF0BC`, and the white mask `440 5A430320`. With the switch on, the hashes stay `440 42D54B7D` and `440 235901A7` |
 | oracle, scenarios, frames | emulated. The hosts start with the switch |
 | persistence | unaffected |
+
+## 370. A list of the e-mail games that was not read is not written over (issue 800)
+
+**Original.** `TEmailGameControl.Load` reads `EmailIn\egames.pfs` only when its checksum is the one in the registry (`Diplomacy.pas` 2504). With another checksum the list stays empty and nobody hears of it. The next change of the list writes the file again (2514), so every game that the file had is lost.
+
+**Port.** A file that is there and cannot be read, because another program holds it or the system refuses it, stays as it is. The player gets one message with the path at the start, and no write touches the file until the next start, unless the player takes it away. The same holds when the settings file was not read, because the checksum is in it.
+
+A file that is read and refused, because it is damaged or the checksum is missing or another one, moves to `egames.pfs.rejected` at the start. An older copy with other bytes stays, and the new one takes the next free name, `egames.pfs.rejected-2` and so on. The player gets one message with the path of the copy. A missing checksum means that the file comes from another installation, and the message says so. A file of the installation itself is never replaced by a write, so it stays without a message and the list of the player begins empty.
+
+A write makes the whole new file before it replaces the old one. When it fails, the player gets one message, and the next change of the list and the exit try it again. A later failure after a good write is a new message. The original says nothing and has cut the old file by then. There is no emulation switch, because only a file that fails comes here.
+
+| layer | handling |
+|---|---|
+| product tests | `EmailTurnFolderTests` loads the list while another handle holds the file and while the folder is refused, adds a game and compares the bytes of the file. It refuses two lists in a row and finds both copies, and it refuses the write, reads the message and finds the whole old file |
+| oracle, scenarios, frames | unaffected. Their runs read no list of e-mail games that fails |
+| persistence | unaffected. The form of the file is the same |

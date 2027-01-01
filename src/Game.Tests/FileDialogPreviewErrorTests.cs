@@ -783,6 +783,68 @@ public sealed class FileDialogPreviewErrorTests
             userMessage: $"campaign={campaign.Error} mode={campaign.Mode} day={campaign.Day} fault={campaign.Fault} postmortem={campaign.PostmortemAfter - campaign.Postmortem} map={map.Error} mode={map.Mode} day={map.Day} fault={map.Fault} postmortem={map.PostmortemAfter - map.Postmortem}");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ASaveInAFolderThatTheGameIsNotAllowedToReadSaysSoAndWritesNothing(bool saveEvent)
+    {
+        using DialogRun run = new();
+        _ = run.InstallGame();
+        string folder = Path.Combine(run.User, "Save");
+        string unseen = Path.Combine(folder, "unseen.oasg");
+        File.WriteAllText(unseen, contents: "old");
+        using (new RefusedPath(folder))
+        {
+            if (RefusedPath.IsEffective)
+            {
+                AssertUnseenRefusal(run, name: "unseen", saveEvent: saveEvent, expected: $"{PortText.SaveFolderUnreadable}\n{folder}");
+            }
+        }
+
+        Assert.Equal("old", File.ReadAllText(unseen));
+        Assert.Equal([unseen], Directory.GetFileSystemEntries(folder));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ASaveWithTheNameOfAFileThatTheGameIsNotAllowedToReadAsksForAnotherName(bool saveEvent)
+    {
+        using DialogRun run = new();
+        _ = run.InstallGame();
+        SetCampaign(EngineFixture.Engine, campaign: null);
+        RtlHost.Files = new UnseenNameFiles(RtlHost.Files, name: "unseen.oasg");
+        AssertUnseenRefusal(run, name: "unseen", saveEvent: saveEvent, expected: $"{PortText.SaveNameUnreadable}\nunseen.oasg");
+        Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(run.User, "Save")));
+    }
+
+    private static void AssertUnseenRefusal(DialogRun run, string name, bool saveEvent, string expected)
+    {
+        FieldInfo field = typeof(FileDialogWindow).GetField("_saveEvent", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("The save event is missing.");
+        SaveGameEventLog log = new(null, holder: EngineFixture.Engine.StrategicMap);
+        if (saveEvent)
+        {
+            field.SetValue(run.Dialog, value: log);
+        }
+
+        run.Dialog.Mode = FileDialogMode.Save;
+        run.Dialog.Window.Visible = true;
+        run.Dialog.SaveFileNameEdit.Text = name;
+        run.Dialog.OpenbutClick();
+        Assert.Equal(expected, Assert.Single(run.Shown).TrimEnd('\\', '/'));
+        Assert.True(run.Dialog.Window.Visible);
+        Assert.Equal(name, run.Dialog.SaveFileNameEdit.Text);
+        Assert.Equal("", log.FileName);
+    }
+
+    // One name that the host lists and refuses to show. A real one needs the modes of Linux and macOS.
+    private sealed class UnseenNameFiles(IFileSystem inner, string name) : DelegatingFileSystem(inner)
+    {
+        public override NamePresence PresenceOf(string path)
+            => path.EndsWith(name, comparisonType: StringComparison.OrdinalIgnoreCase) ? NamePresence.Unreadable : base.PresenceOf(path);
+    }
+
     [Fact]
     public void AFailedPbemExitSaveWarnsAndDoesNotExit()
     {

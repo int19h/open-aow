@@ -330,6 +330,11 @@ for it.
    one warning names the one that counts and the one that does not. Names in two layers are one name too when they differ only
    in the letter case. The player's one wins over the one of the game, as with equal names, and no line in the log tells it.
    Any other refused folder of the install stops the start.
+   Code that looks for a free name before a write asks `IFileSystem.PresenceOf`. It answers `Free`, `Taken` or
+   `Unreadable`. A name that the host lists and does not show, a link, a folder with a refused list and every name in
+   such a folder are `Unreadable` (issue 800). The save window then writes nothing and says why, in the words of
+   `PortText.SaveFolderUnreadable` or `PortText.SaveNameUnreadable`. Check E-mail takes the next name in `EmailIn`. It
+   leaves the attachment where it is while `EmailIn` itself cannot be read, and the log has the path.
 5. The directories the game uses: `Release\` (`RELEASE.HSS`, `GENERAL.PFS`), `Scenario\Custom\`,
    `Scenario\Campaign\`, `TCMaps`, `Save\` (saves and autosaves, user layer), `User\` (`.ahl` hero
    and `.ail` item lists, user layer), `EmailIn\` and `EmailOut\` (play by e-mail, user layer),
@@ -536,6 +541,16 @@ wait for the exit. `MainForm.SaveSettings` writes them all. The exit calls it, a
 the background, because a phone ends an application there without an exit (`deviations.md`
 section 324). `Video/VSync`
 is the port's own setting, absent from the original: missing or nonzero means vsync on (section 3).
+
+A settings file that is there and cannot be read at the start stays as it is for the whole run. The session has none of its
+values, so a write would replace them with defaults. The player gets one message with the path (`HostText.SettingsUnread`). A file
+that cannot be read or replaced at a later write stays as it is too. The values are valid in the run, and the next write
+tries them again.
+
+A file that is read and refused is copied to `settings.json.rejected` at once, and the player gets one message with the path of
+the copy (`HostText.SettingsRefused`). The next write replaces the file. An outside edit that the game refuses during the run
+gets a copy and a message in the same way. A copy never replaces an older one with other bytes. It takes the next free name,
+`settings.json.rejected-2` and so on. Without a copy the file is not replaced. `RefusedFile` has the rule for the names.
 
 ## 9. Message boxes, plug-ins, networking, e-mail
 
