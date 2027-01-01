@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Reflection;
 using Aow.Game.Draw.Images;
 using Aow.Game.UI.Controls;
@@ -8,22 +9,80 @@ using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
-// Issue 780. The menus and the faction choice in German and French, at the desktop size and at 734x372.
+// Issue 780. The menus, the faction choice and every memo, in German, French, Italian and Spanish.
 public sealed class FormListPicture780Tests(ITestOutputHelper output)
 {
+    // One row is one overflow the original form already has. A third memo, or a longer text on one of these rows, fails.
+    private readonly record struct KnownMemo(
+        string Form,
+        string Memo,
+        ImmutableArray<GameSettings.Language> Languages,
+        int RowsNeeded,
+        int RowsShown,
+        string Reason);
+
+    private static readonly KnownMemo[] s_knownMemos =
+    [
+        new(
+            "TSMTPDlg",
+            Memo: "FailedMemo",
+            Languages: [GameSettings.Language.German, GameSettings.Language.Spanish],
+            RowsNeeded: 5,
+            RowsShown: 4,
+            Reason: "One row too long, as in the original."),
+        new(
+            "TTCUnit",
+            Memo: "TargetMessage",
+            Languages: [GameSettings.Language.German, GameSettings.Language.French, GameSettings.Language.Italian],
+            RowsNeeded: 2,
+            RowsShown: 1,
+            Reason: "The frame leaves one row. The text is No Target Unit Selected."),
+        new(
+            "TTCUnit",
+            Memo: "TargetMessage",
+            Languages: [GameSettings.Language.Spanish],
+            RowsNeeded: 3,
+            RowsShown: 1,
+            Reason: "The frame leaves one row. The text is No Target Unit Selected."),
+        new(
+            "TMultiWindow",
+            Memo: "MessageMemo",
+            Languages: [GameSettings.Language.German, GameSettings.Language.Italian],
+            RowsNeeded: 4,
+            RowsShown: 0,
+            Reason: "The height of its frame leaves no row before the window is placed. It belongs to network play, which the port does not have."),
+        new(
+            "TMultiWindow",
+            Memo: "MessageMemo",
+            Languages: [GameSettings.Language.French, GameSettings.Language.Spanish],
+            RowsNeeded: 2,
+            RowsShown: 0,
+            Reason: "The height of its frame leaves no row before the window is placed. It belongs to network play, which the port does not have."),
+    ];
+
     [InstalledFact]
-    public void GermanAndFrenchMenusAndFactionChoiceFit()
+    public void MenusFactionChoiceAndMemosFitInEveryLanguage()
     {
         List<string> clipped = [];
-        foreach (GameSettings.Language language in new[] { GameSettings.Language.French, GameSettings.Language.German })
+        List<string> cut = [];
+        HashSet<string> mailWarning = [];
+        foreach (GameSettings.Language language in new[]
+        {
+            GameSettings.Language.French,
+            GameSettings.Language.Italian,
+            GameSettings.Language.Spanish,
+            GameSettings.Language.German,
+        })
         {
             WindowLayoutCheck.Boot(width: 640, height: 480, language: language, body: (form, _) =>
             {
-                DrawFaction(form, language, clipped);
+                DrawFaction(form, language);
                 DrawMenus(form, language, clipped);
+                NoteMemos(form, language, cut, mailWarning);
                 WindowLayoutCheck.Resize(form, width: 734, height: 372);
-                DrawFaction(form, language, clipped);
+                DrawFaction(form, language);
                 DrawMenus(form, language, clipped);
+                NoteMemos(form, language, cut, mailWarning);
                 if (language == GameSettings.Language.German)
                 {
                     RunHandlers(form);
@@ -32,20 +91,20 @@ public sealed class FormListPicture780Tests(ITestOutputHelper output)
         }
 
         Assert.True(clipped.Count == 0, userMessage: string.Join('\n', values: clipped));
+        Assert.True(cut.Count == 0, userMessage: string.Join('\n', values: cut));
+        Assert.Equal(["German", "Spanish"], actual: mailWarning.Order(StringComparer.Ordinal));
     }
 
-    private void DrawFaction(MainForm form, GameSettings.Language language, List<string> clipped)
+    private static void DrawFaction(MainForm form, GameSettings.Language language)
     {
         FactionSelectionWindow dialog = OpenFactions(form);
         string tag = language.ToString().ToLowerInvariant();
         ShowSide(form, dialog, keepers: true);
-        DrawFitted(form, window: dialog.FactionPanel, pictureName: $"faction-keepers-{tag}");
-        NoteMemo(dialog.LightTextMemo, label: $"{tag} LText", clipped);
+        CheckFaction(form, dialog, pictureName: $"faction-keepers-{tag}");
         dialog.LBackClick();
         Step(form, count: 20);
         ShowSide(form, dialog, keepers: false);
-        DrawFitted(form, window: dialog.FactionPanel, pictureName: $"faction-cult-{tag}");
-        NoteMemo(dialog.DarkTextMemo, label: $"{tag} DText", clipped);
+        CheckFaction(form, dialog, pictureName: $"faction-cult-{tag}");
         dialog.FactionPanel.Visible = false;
     }
 
@@ -150,52 +209,214 @@ public sealed class FormListPicture780Tests(ITestOutputHelper output)
         }
     }
 
-    private void NoteMemo(Memo memo, string label, List<string> clipped)
+    // The layout stores 480 rows. An open page on a lower image takes that image's height, the same
+    // path SmallCampaignPagesTests uses. Measured at 734x372 the panel is 712 by 372.
+    private static void CheckFaction(MainForm form, FactionSelectionWindow dialog, string pictureName)
     {
-        if (memo.FontOrNull is null)
-        {
-            clipped.Add($"{label} has no font");
-            return;
-        }
+        WindowManager manager = form.UI.General.Manager;
+        Assert.Equal(manager.WinHeight, actual: dialog.FactionPanel.WinHeight);
+        Assert.True(dialog.FactionPanel.WinWidth <= manager.WinWidth && dialog.FactionPanel.WinLeft >= 0 && dialog.FactionPanel.WinTop >= 0);
+        WindowLayoutCheck.Check(form, window: dialog.FactionPanel, pictureName);
+    }
 
-        int room = memo.WinWidth - (memo.BorderWidth * 2);
-        for (int index = 0; index < memo.Items.Count; index++)
+    private void NoteMemos(MainForm form, GameSettings.Language language, List<string> cut, HashSet<string> mailWarning)
+    {
+        FieldInfo shownRows = typeof(Memo).GetField(name: "_numberVisible", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!;
+        HashSet<string> seen = [];
+        bool networkMemoHasRows = false;
+        foreach (Memo memo in Modules(form.UI).SelectMany(Descendants).OfType<Memo>())
         {
-            string item = memo.Items[index];
-            if (item.Length == 0)
+            if (memo.Items.Count == 0 || memo.FontOrNull is null)
             {
                 continue;
             }
 
-            foreach (string word in item.Split(' '))
+            memo.Validate();
+            if (!memo.Valid)
             {
-                if (word.Length == 0)
-                {
-                    continue;
-                }
-
-                int width = memo.Font.GetTextWidth(word);
-                if (width > room)
-                {
-                    clipped.Add($"{label} [{index}] word width {width} room {room} {word}");
-                }
+                continue;
             }
 
-            output.WriteLine($"{label} [{index}] width {memo.Font.GetTextWidth(item)} room {room} {item}");
+            memo.SetSize();
+            if (memo.VerticalScrollBar is not null)
+            {
+                continue;
+            }
+
+            int shown = (int)shownRows.GetValue(memo)!;
+            int needed = NeededRows(memo);
+            string formName = FormName(memo);
+            if (formName == "TMultiWindow" && memo.Name == "MessageMemo" && RowsWhenTheWindowIsOpen(form, memo, shownRows) > 0)
+            {
+                networkMemoHasRows = true;
+                shown = (int)shownRows.GetValue(memo)!;
+                needed = NeededRows(memo);
+            }
+
+            if (KnownRow(formName, memo: memo.Name, language: language) is { } known && !(networkMemoHasRows && known.Memo == "MessageMemo"))
+            {
+                if (shown == known.RowsShown && needed == known.RowsNeeded)
+                {
+                    _ = seen.Add(SeenKey(known, language));
+                    if (known.Memo == "FailedMemo")
+                    {
+                        _ = mailWarning.Add(language.ToString());
+                    }
+                }
+                else
+                {
+                    cut.Add($"{language} {formName}.{memo.Name} shows {shown} and needs {needed}. The known line shows {known.RowsShown} and needs {known.RowsNeeded}. {known.Reason}");
+                }
+            }
+            else if (needed > shown)
+            {
+                cut.Add($"{language} {formName}.{memo.Name} shows {shown} and needs {needed} at {memo.WinWidth}x{memo.WinHeight}");
+            }
+        }
+
+        foreach (KnownMemo known in s_knownMemos)
+        {
+            if (!known.Languages.Contains(language) || (networkMemoHasRows && known.Memo == "MessageMemo"))
+            {
+                continue;
+            }
+
+            if (!seen.Contains(SeenKey(known, language)))
+            {
+                cut.Add($"missing {language} {known.Form}.{known.Memo} shows {known.RowsShown} and needs {known.RowsNeeded}. {known.Reason}");
+            }
         }
     }
 
-    private void DrawFitted(MainForm form, BaseWindow window, string pictureName)
+    // The frame leaves no row at the size stored on the form. Open the window and, when that gives the memo
+    // rows, keep that size. Otherwise put the memo back and keep the unplaced measurement.
+    private int RowsWhenTheWindowIsOpen(MainForm form, Memo memo, FieldInfo shownRows)
     {
-        WindowManager manager = form.UI.General.Manager;
-        if (window.WinWidth <= manager.WinWidth && window.WinHeight <= manager.WinHeight && window.WinLeft >= 0 && window.WinTop >= 0)
+        if (memo.WindowOrNull is not Panel panel || panel.WindowOrNull is not Panel page)
         {
-            WindowLayoutCheck.Check(form, window, pictureName);
-            return;
+            output.WriteLine("MessageMemo has no window to open");
+            return 0;
         }
 
-        WindowLayoutCheck.Draw(form, pictureName);
-        output.WriteLine($"{pictureName} panel {window.WinLeft},{window.WinTop} {window.WinWidth}x{window.WinHeight} image {manager.WinWidth}x{manager.WinHeight}");
+        int left = memo.WinLeft;
+        int top = memo.WinTop;
+        int width = memo.WinWidth;
+        int height = memo.WinHeight;
+        bool panelVisible = panel.Visible;
+        bool pageVisible = page.Visible;
+        BaseWindow? host = page.WindowOrNull;
+        bool hostVisible = host?.Visible ?? false;
+        int pageTop = page.WinTop;
+        int pageHeight = page.WinHeight;
+        int shown = 0;
+        try
+        {
+            host?.SetVisible(true);
+
+            page.Visible = true;
+            panel.Visible = true;
+            page.Aligned = false;
+            panel.Aligned = false;
+            memo.Aligned = false;
+            panel.Setup();
+            TitleSceneSizeTests.Step(form);
+            memo.SetSize();
+            shown = (int)shownRows.GetValue(memo)!;
+            output.WriteLine($"MessageMemo open shows {shown} at {memo.WinWidth}x{memo.WinHeight} from {width}x{height}");
+        }
+        finally
+        {
+            panel.Visible = panelVisible;
+            page.WinTop = pageTop;
+            page.WinHeight = pageHeight;
+            page.Visible = pageVisible;
+            host?.SetVisible(hostVisible);
+        }
+
+        if (shown > 0)
+        {
+            return shown;
+        }
+
+        memo.WinLeft = left;
+        memo.WinTop = top;
+        memo.WinWidth = width;
+        memo.WinHeight = height;
+        memo.SetSize();
+        return shown;
+    }
+
+    private static int NeededRows(Memo memo)
+    {
+        int lastText = -1;
+        for (int index = 0; index < memo.Lines.Count; index++)
+        {
+            if (memo.Lines[index].Trim().Length > 0)
+            {
+                lastText = index;
+            }
+        }
+
+        return lastText + 1;
+    }
+
+    private static KnownMemo? KnownRow(string form, string memo, GameSettings.Language language)
+    {
+        foreach (KnownMemo known in s_knownMemos)
+        {
+            if (known.Form == form && known.Memo == memo && known.Languages.Contains(language))
+            {
+                return known;
+            }
+        }
+
+        return null;
+    }
+
+    private static string SeenKey(KnownMemo known, GameSettings.Language language)
+        => $"{known.Form}.{known.Memo}.{language}";
+
+    private static string FormName(Memo memo)
+    {
+        string owner = OwnerName(memo);
+        return owner switch
+        {
+            "SmtpDialog" => "TSMTPDlg",
+            "CombatUnitInfo" => "TTCUnit",
+            "MultiWindow" => "TMultiWindow",
+            _ => owner,
+        };
+    }
+
+    private static string OwnerName(Memo memo)
+    {
+        for (Component? owner = memo.Owner; owner is not null; owner = owner.Owner)
+        {
+            if (owner is DataModule)
+            {
+                return owner.GetType().Name;
+            }
+        }
+
+        return memo.GetType().Name;
+    }
+
+    private static IEnumerable<Component> Modules(UIContext ui)
+    {
+        FieldInfo field = typeof(UIContext).GetField(name: "_modules", bindingAttr: BindingFlags.Instance | BindingFlags.NonPublic)!;
+        return ((IEnumerable<DataModule?>)field.GetValue(ui)!).OfType<Component>();
+    }
+
+    private static IEnumerable<Component> Descendants(Component component)
+    {
+        yield return component;
+        for (int index = 0; index < component.ComponentCount; index++)
+        {
+            foreach (Component child in Descendants(component.Components[index]))
+            {
+                yield return child;
+            }
+        }
     }
 
     private static void ShowSide(MainForm form, FactionSelectionWindow dialog, bool keepers)

@@ -11,7 +11,7 @@ using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
-// Issue 780. A form list is looked up one line at a time. AoW.mld has one entry for each line.
+// Issue 780. A form list is looked up one line at a time.
 [Collection("Engine")]
 [EngineState]
 public sealed class FormListLanguage780Tests
@@ -186,6 +186,166 @@ public sealed class FormListLanguage780Tests
             RtlHost.Files = previousFiles;
         }
     }
+
+    [InstalledDictionaryFact("AoW.mld")]
+    public void EveryFormListFollowsItsDictionaryLine()
+    {
+        using AllFormHost host = new();
+        IFileSystem previousFiles = RtlHost.Files;
+        MldDictionary dictionary = OpenDictionary();
+        Assert.True(dictionary.IsOpen);
+        List<ModuleTranslator> translators = [];
+        try
+        {
+            Dictionary<string, MldEntry> entries = ContextEntries(dictionary);
+            List<FormList> lists = FormLists(host.Modules);
+            Assert.Contains(lists, list => list.Component is TabPanel);
+            Assert.Contains(lists, list => list.Component is ComboBox);
+            Assert.Contains(lists, list => list.Component is Menu or MenuBar);
+            Assert.Contains(lists, list => list.Component is Memo);
+            Assert.Contains(lists, list => list.PropertyName == "ToolTipText");
+            Assert.True(lists.Count >= 400, userMessage: $"{lists.Count} lists");
+            foreach (Component module in host.Modules)
+            {
+                if (!Children(module).OfType<IvCustomTranslator>().Any())
+                {
+                    continue;
+                }
+
+                translators.Add(new ModuleTranslator(TranslatorFor(module, dictionary), module));
+            }
+
+            foreach (GameSettings.Language language in Languages())
+            {
+                int column = LocalizationLanguage.Column((int)language);
+                foreach (ModuleTranslator pair in translators)
+                {
+                    pair.Translator.Language = column;
+                    pair.Translator.Translate(pair.Module);
+                }
+
+                List<string> faults = [];
+                foreach (FormList list in lists)
+                {
+                    string form = NameTable.Delphi(list.Module.GetType());
+                    string componentName = ReferenceEquals(list.Component, list.Module) ? "" : list.Component.Name;
+                    string[] actual = ReadLines(list.Component, list.PropertyName);
+                    if (actual.Length != list.Lines.Length)
+                    {
+                        faults.Add($"{form}.{componentName}.{list.PropertyName} has {actual.Length} lines and the form has {list.Lines.Length}");
+                        continue;
+                    }
+
+                    for (int line = 0; line < list.Lines.Length; line++)
+                    {
+                        string expected = ExpectedLine(entries, source: list.Lines[line], form, component: componentName, column: column);
+                        if (actual[line] != expected)
+                        {
+                            faults.Add($"{language} {form}.{componentName}.{list.PropertyName}[{line}] \"{actual[line]}\" dictionary \"{expected}\"");
+                        }
+                    }
+                }
+
+                Assert.True(faults.Count == 0, userMessage: string.Join('\n', values: faults));
+            }
+        }
+        finally
+        {
+            foreach (ModuleTranslator pair in translators)
+            {
+                pair.Translator.Dispose();
+            }
+
+            dictionary.Close();
+            RtlHost.Files = previousFiles;
+        }
+    }
+
+    private static Dictionary<string, MldEntry> ContextEntries(MldDictionary dictionary)
+    {
+        Dictionary<string, MldEntry> entries = [];
+        foreach (MldEntry entry in dictionary.Entries)
+        {
+            string key = entry.Native + "\u007f" + entry.Form + entry.Component;
+            Assert.True(entries.TryAdd(key, entry), userMessage: $"Two entries for {entry.Form}.{entry.Component}");
+        }
+
+        return entries;
+    }
+
+    // The line the file stores for this form and component. This does not call TranslateContext.
+    private static string ExpectedLine(Dictionary<string, MldEntry> entries, string source, string form, string component, int column)
+    {
+        if (source.Length == 0 || !entries.TryGetValue(source + "\u007f" + form + component, out MldEntry? entry))
+        {
+            return source;
+        }
+
+        if (column <= 0 || column > entry.Translations.Count)
+        {
+            return source;
+        }
+
+        string translated = entry.Translations[column - 1];
+        return translated.Length == 0 ? source : translated;
+    }
+
+    private static List<FormList> FormLists(IReadOnlyList<Component> modules)
+    {
+        List<FormList> lists = [];
+        foreach (Component module in modules)
+        {
+            CollectLists(module, component: module, lists);
+        }
+
+        return lists;
+    }
+
+    private static void CollectLists(Component module, Component component, List<FormList> lists)
+    {
+        ReadList(module, component, propertyName: "Items", lists);
+        ReadList(module, component, propertyName: "ToolTipText", lists);
+        for (int index = 0; index < component.ComponentCount; index++)
+        {
+            CollectLists(module, component: component.Components[index], lists);
+        }
+    }
+
+    private static void ReadList(Component module, Component component, string propertyName, List<FormList> lists)
+    {
+        string[] lines = ReadLines(component, propertyName);
+        if (lines.Length > 0)
+        {
+            lists.Add(new FormList(module, component, propertyName, lines));
+        }
+    }
+
+    private static string[] ReadLines(Component component, string propertyName)
+    {
+        PropertyInfo? property = DeclaredProperty(component.GetType(), propertyName);
+        return property?.GetValue(component) is DelphiStringCollection lines ? Lines(lines) : [];
+    }
+
+    // ListBox<T> hides Items. GetProperty(name) is ambiguous, and the derived list is the one the control shows.
+    private static PropertyInfo? DeclaredProperty(Type type, string propertyName)
+    {
+        for (Type? current = type; current is not null; current = current.BaseType)
+        {
+            PropertyInfo? declared = current.GetProperty(
+                propertyName,
+                bindingAttr: BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
+            if (declared is not null && declared.GetIndexParameters().Length == 0)
+            {
+                return declared;
+            }
+        }
+
+        return null;
+    }
+
+    private readonly record struct FormList(Component Module, Component Component, string PropertyName, string[] Lines);
+
+    private readonly record struct ModuleTranslator(IvCustomTranslator Translator, Component Module);
 
     private static void AssertLines(MldDictionary dictionary, string form, Dictionary<string, string[]> expected, Component module)
     {
@@ -428,6 +588,141 @@ public sealed class FormListLanguage780Tests
             Ui.Find<PopupWindows>()?.Dispose();
             Ui.Find<TitleWindow>()?.Dispose();
             Ui.Find<General>()?.Dispose();
+        }
+    }
+
+    // The 77 modules, in the startup order, with no session.Complete, so the lists stay in English.
+    private sealed class AllFormHost : IDisposable
+    {
+        private readonly List<Component> _modules = [];
+
+        public AllFormHost()
+        {
+            string previousImagePath = ImageLibraries.BaseImageLibraryPath;
+            Action<string> previousMessage = LegacyApplication.MessageHandler;
+            try
+            {
+                LegacyApplication.MessageHandler = static _ => { };
+                ImageLibraries.BaseImageLibraryPath = EngineFixture.Root + Path.DirectorySeparatorChar;
+                LayoutSession session = new();
+                Load(session, module: new UIGraphics());
+                Load(session, module: new UIFonts());
+                Load(session, module: new General(Ui));
+                Load(session, module: new TargetSelectionDialog(Ui));
+                Load(session, module: new SetupEvents(Ui));
+                Load(session, module: new MapEvents(Ui));
+                Load(session, module: new CombatMapEvents(Ui));
+                Load(session, module: new TitleWindow(Ui));
+                Load(session, module: new PopupWindows(Ui));
+                Load(session, module: new TaskBar(Ui));
+                Load(session, module: new ScannerWindow(Ui));
+                Load(session, module: new MapWindow(Ui));
+                Load(session, module: new InfoWindow(Ui));
+                Load(session, module: new ConfirmationDialog(Ui));
+                Load(session, module: new ControlWindow(Ui));
+                Load(session, module: new UnitBanner(Ui));
+                Load(session, module: new UnitWindow(Ui));
+                Load(session, module: new ChatWindow(Ui));
+                Load(session, module: new MultiWindow(Ui));
+                Load(session, module: new FileDialogWindow(Ui));
+                Load(session, module: new PlayerInfoWindow(Ui));
+                Load(session, module: new ProgressDialog(Ui));
+                Load(session, module: new SoundDialog(Ui));
+                Load(session, module: new VideoDialog(Ui));
+                Load(session, module: new FastBattleWindow(Ui));
+                Load(session, module: new PyreScreen(Ui));
+                Load(session, module: new NewTurnDialog(Ui));
+                Load(session, module: new ArmyEventDialog(Ui));
+                Load(session, module: new CityJoinDialog(Ui));
+                Load(session, module: new ItemBanner(Ui));
+                Load(session, module: new CityRebelDialog(Ui));
+                Load(session, module: new FactionSelectionWindow(Ui));
+                Load(session, module: new MessageReceiveDialog(Ui));
+                Load(session, module: new HeroInfoDialog(Ui));
+                Load(session, module: new PartyJoinDialog(Ui));
+                Load(session, module: new ArmyInfoDialog(Ui));
+                Load(session, module: new WorldMap(Ui));
+                Load(session, module: new CombatUnitInfo(Ui));
+                Load(session, module: new CombatScanner(Ui));
+                Load(session, module: new ScenarioSetup(Ui));
+                Load(session, module: new CombatChoice(Ui));
+                Load(session, module: new RelationWindow(Ui));
+                Load(session, module: new UnitSelectionDialog(Ui));
+                Load(session, module: new ArenaDialog(Ui));
+                Load(session, module: new ConstructDialog(Ui));
+                Load(session, module: new MagicWindow(Ui));
+                Load(session, module: new WizardsTowerDialog(Ui));
+                Load(session, module: new PowerDialog(Ui));
+                Load(session, module: new SpellBook(Ui));
+                Load(session, module: new LeaderSetupWindow(Ui));
+                Load(session, module: new CosmagicSurgeryDialog(Ui));
+                Load(session, module: new HeroUpgradeDialog(Ui));
+                Load(session, module: new EmailGameSettingsDialog(Ui));
+                Load(session, module: new CastUnitSpellDialog(Ui));
+                Load(session, module: new DisjunctionDialog(Ui));
+                Load(session, module: new HeroJoinDialog(Ui));
+                Load(session, module: new ResultsWindow(Ui));
+                Load(session, module: new SynchronizeDialog(Ui));
+                Load(session, module: new CityScreen(Ui));
+                Load(session, module: new ProductionScreen(Ui));
+                Load(session, module: new RealmWindow(Ui));
+                Load(session, module: new CampaignTransferDialog(Ui));
+                Load(session, module: new TitleScene(Ui));
+                IntroScene intro = new(Ui);
+                session.Load(intro, publish: static _ =>
+                {
+                });
+                _ = Ui.Add(intro);
+                _modules.Add(intro);
+                Load(session, module: new SendEmailGameDialog(Ui));
+                Load(session, module: new EmailSettingsDialog(Ui));
+                Load(session, module: new Pop3Dialog(Ui));
+                Load(session, module: new SmtpDialog(Ui));
+                Load(session, module: new HelpWindow(Ui));
+                Load(session, module: new CampaignJoinDialog(Ui));
+                Load(session, module: new ItemsFoundDialog(Ui));
+                Load(session, module: new GamePlayDialog(Ui));
+                Load(session, module: new PasswordDialog(Ui));
+                Load(session, module: new InfoBanner(Ui));
+                Load(session, module: new MessageDialog(Ui));
+                Load(session, module: new TutorialWindow(Ui));
+                Load(session, module: new CampaignSettingsDialog(Ui));
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+            finally
+            {
+                ImageLibraries.BaseImageLibraryPath = previousImagePath;
+                LegacyApplication.MessageHandler = previousMessage;
+            }
+        }
+
+        public UIContext Ui { get; } = new(EngineFixture.Engine);
+
+        public IReadOnlyList<Component> Modules => _modules;
+
+        public void Dispose()
+        {
+            for (int index = _modules.Count - 1; index >= 0; index--)
+            {
+                if (_modules[index] is UIGraphics or UIFonts)
+                {
+                    continue;
+                }
+
+                _modules[index].Dispose();
+            }
+
+            _modules.Clear();
+        }
+
+        private void Load<T>(LayoutSession session, T module) where T : DataModule, ILayoutModule
+        {
+            _ = Ui.Load(session, module);
+            _modules.Add(module);
         }
     }
 }
