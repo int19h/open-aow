@@ -11,6 +11,7 @@ namespace Aow.Game.Tests;
 // expected hashes were recorded from the pointer implementation before the conversion to spans and
 // stay unchanged through it. Only the region "Calls" follows the signatures. BlendSurface555 has a
 // hash of its own since it draws a narrow row whole, and NarrowBlend799Tests has the original one.
+// ShowShadow555 and ShowShadow565 have the hash of the corrected write. ShadowEdge804Tests has the original one.
 public sealed class BlitterTests
 {
     // A block of memory, the byte index of the first pixel of row 0 and the signed pitch.
@@ -227,9 +228,9 @@ public sealed class BlitterTests
         ["BltRLE16"] = "440 4C6CD59C",
         ["BlendRLE555"] = "440 4F17EC66",
         ["BlendRLE565"] = "440 129EBD76",
-        ["ShowBitMask16"] = "440 E2583079",
-        ["ShowShadow555"] = "440 42D54B7D",
-        ["ShowShadow565"] = "440 235901A7",
+        ["ShowBitMask16"] = "440 5A430320",
+        ["ShowShadow555"] = "440 600F8A70",
+        ["ShowShadow565"] = "440 314AF0BC",
         ["ShowRLE08"] = "440 065070FC",
         ["ShowRLE08to16"] = "440 4C7EE71A",
         ["RemapRLE555to565"] = "11 E8C55D85",
@@ -395,6 +396,13 @@ public sealed class BlitterTests
     {
         (_, int size, Action<Area, Area, int, int> call) = s_pixels.Single(routine => routine.Name == name);
         return ResultOf(name, size, call);
+    }
+
+    internal static string MaskResultOf(string name)
+    {
+        List<string> results = [];
+        RunSprites([s_masks.Single(routine => routine.Name == name)], encode: Mask, pixelBytes: 2, results);
+        return results[0];
     }
 
     private static string ResultOf(string name, int size, Action<Area, Area, int, int> call)

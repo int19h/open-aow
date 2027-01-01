@@ -18,6 +18,8 @@ internal static class HostText
     internal const string GameFilesNotRead = "The Age of Wonders game files cannot be read.";
     internal const string OpenAgain = "Open OpenAoW again to add the game files again. Your saved games are kept.";
     internal const string FileNotRead = "The file was not read.";
+    internal const string SettingsUnread = "The settings file %0:s cannot be read. The game starts with its standard settings and does not write over the file. Changes of the settings are not kept this time.";
+    internal const string SettingsRefused = "The settings file %0:s is damaged. The game goes on without it. A copy of the damaged file is at %1:s.";
 
     // A list of file names. The first value is the names before the last one, with commas between them.
     internal const string FileList = "%0:s and %1:s";

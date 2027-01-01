@@ -3,9 +3,13 @@ using System.Globalization;
 using Aow.Engine.Nodes;
 using Aow.Formats;
 using Aow.Game.Draw;
+using Aow.Game.Saves;
 using Aow.Game.Session;
+using Aow.Game.Text;
 using Aow.Game.World.Map;
 using Aow.Rtl;
+using Aow.Rtl.Host;
+using Aow.Rtl.Localize;
 using static Aow.Rtl.DelphiStreams;
 using static Aow.Rtl.DelphiStrings;
 using static Aow.Rtl.DelphiTextCompare;
@@ -27,6 +31,19 @@ internal enum IncomingRejection
 // The destination ValidateIncomingGame already returned, with the reason it is empty.
 internal readonly record struct IncomingMail(string Destination, IncomingRejection Rejection);
 
+// What the stored index of the e-mail games has to say about a write over it.
+internal enum EmailIndexState
+{
+    // The list has every game of the index, or there is no index.
+    Loaded,
+
+    // The index is there and was not read. Save never writes over it.
+    Unread,
+
+    // The index was read and refused, and it is still in its place. It moves aside before the first write.
+    Rejected,
+}
+
 // games
 public sealed class EmailGameControl : EngineObject
 {
@@ -34,6 +51,17 @@ public sealed class EmailGameControl : EngineObject
     public EmailGameControl(CustomNode? owner) : base(owner) => _games = new EmailGameList(null) { Holder = CreationHolder() };
 
     private readonly EmailGameList _games;
+
+    // deviations.md section 370
+    private EmailIndexState _indexState;
+
+    // The message about the refused index, for the time when it moved aside.
+    private string _refusalText = "";
+
+    // Whether the last write failed. The player heard of it then.
+    private bool _isUnsaved;
+
+    private string IndexFileName => $"{Engine.StartupDirectory}EmailIn\\egames.pfs";
 
     // Diplomacy.pas:2498
     public int CreateUniqueLocalId()
@@ -51,27 +79,135 @@ public sealed class EmailGameControl : EngineObject
     public void Load()
     {
         _games.Clear();
-        string fileName = $"{Engine.StartupDirectory}EmailIn\\egames.pfs";
-        if (!RtlHost.Files.FileExists(fileName))
+        _indexState = EmailIndexState.Loaded;
+        string fileName = IndexFileName;
+        NamePresence presence = RtlHost.Files.PresenceOf(fileName);
+        if (presence == NamePresence.Unreadable)
         {
+            ReportUnreadIndex(fileName, reason: "The system refuses to show it.", message: PortText.EmailIndexUnread);
+        }
+
+        if (presence != NamePresence.Taken)
+        {
+            return;
+        }
+
+        int checksum;
+        try
+        {
+            checksum = GetFileCrc32(fileName);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ReportUnreadIndex(fileName, reason: error.Message, message: PortText.EmailIndexUnread);
+            return;
+        }
+
+        int savedChecksum = Engine.Registry.ReadEmailGamesCrc();
+        if (checksum != savedChecksum)
+        {
+            const string reason = "The checksum does not match.";
+            if (RtlHost.Settings is { IsFileUnread: true })
+            {
+                // The checksum is in the settings file, and the next start can have it again.
+                ReportUnreadIndex(fileName, reason: reason, message: PortText.EmailIndexWithoutSettings);
+            }
+            else
+            {
+                RefuseIndex(fileName, reason: reason, message: savedChecksum == 0 ? PortText.EmailIndexForeign : PortText.EmailIndexDamaged);
+            }
+
             return;
         }
 
         try
         {
-            if (GetFileCrc32(fileName) != Engine.Registry.ReadEmailGamesCrc())
-            {
-                HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. The checksum does not match.");
-                return;
-            }
-
             Engine.ReadFromFile(fileName, engineObject: _games, progress: null);
         }
-        catch (Exception error) when (error is ConversionException or IOException or UnauthorizedAccessException)
+        catch (Exception error) when (error is ConversionException or EndOfStreamException)
         {
             _games.Clear();
-            HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. {error.Message}");
+            RefuseIndex(fileName, reason: error.Message, message: PortText.EmailIndexDamaged);
         }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            _games.Clear();
+            ReportUnreadIndex(fileName, reason: error.Message, message: PortText.EmailIndexUnread);
+        }
+    }
+
+    private void ReportUnreadIndex(string fileName, string reason, string message)
+    {
+        _indexState = EmailIndexState.Unread;
+        HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. {reason}");
+        Engine.DeferUserMessage(PortMessage.Format(message, arguments: [RtlHost.Files.HostPath(fileName)]));
+    }
+
+    private void RefuseIndex(string fileName, string reason, string message)
+    {
+        HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not loaded: {fileName}. {reason}");
+        // A write lands in the folder of the player and leaves a file of the installation as it is.
+        if (RtlHost.Files.Layer(fileName) == "root")
+        {
+            return;
+        }
+
+        _indexState = EmailIndexState.Rejected;
+        _refusalText = message;
+        _ = MoveRefusedIndex(fileName);
+    }
+
+    // The next start finds no index then, so the player hears of this one once.
+    private bool MoveRefusedIndex(string fileName)
+    {
+        IFileSystem files = RtlHost.Files;
+        string copy;
+        try
+        {
+            (copy, _) = RefusedFile.CopyName(fileName, bytes: ReadAll(fileName), presenceOf: files.PresenceOf, readAll: ReadAll);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            return false;
+        }
+
+        // A copy that is there already has the same bytes.
+        if (!files.ReplaceFile(fileName, target: copy))
+        {
+            return false;
+        }
+
+        _indexState = EmailIndexState.Loaded;
+        Engine.DeferUserMessage(PortMessage.Format(_refusalText, arguments: [files.HostPath(copy)]));
+        return true;
+    }
+
+    private static byte[] ReadAll(string fileName)
+    {
+        using Stream stream = RtlHost.Files.Open(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
+        using MemoryStream memory = new();
+        stream.CopyTo(memory);
+        return memory.ToArray();
+    }
+
+    // Whether a write loses no index that this list does not have. An index that the player took away is no longer in the way.
+    private bool CanReplaceIndex(string fileName)
+    {
+        if (_indexState == EmailIndexState.Unread && RtlHost.Files.PresenceOf(fileName) != NamePresence.Free)
+        {
+            HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not written: {fileName}. The file there was not read.");
+            return false;
+        }
+
+        if (_indexState == EmailIndexState.Rejected && RtlHost.Files.PresenceOf(fileName) != NamePresence.Free && !MoveRefusedIndex(fileName))
+        {
+            ReportUnsaved(fileName, reason: "The refused file there cannot be moved.");
+            return false;
+        }
+
+        _indexState = EmailIndexState.Loaded;
+        return true;
     }
 
     // Diplomacy.pas:2514
@@ -79,18 +215,42 @@ public sealed class EmailGameControl : EngineObject
     {
         try
         {
-            string fileName = $"{Engine.StartupDirectory}EmailIn\\egames.pfs";
-            if (!Engine.WriteToFile($"{Engine.StartupDirectory}EmailIn\\egames.pfs", engineObject: _games, progress: null))
+            string fileName = IndexFileName;
+            if (!CanReplaceIndex(fileName))
             {
                 return;
             }
 
+            // A write that fails in the middle leaves the old index.
+            FileBoundary.Replace(RtlHost.Files, fileName: fileName, bytes: Engine.WriteObjectImage(_games, progress: null, classTable: "game"));
+            _isUnsaved = false;
             int fileCrc = GetFileCrc32(fileName);
             Engine.Registry.WriteEmailGamesCrc(fileCrc);
         }
         catch (Exception error)
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
+            ReportUnsaved(IndexFileName, reason: error.Message);
+        }
+    }
+
+    /// <summary>Writes the index again when its last write failed. The exit and the way to the background call it.</summary>
+    public void SaveAgain()
+    {
+        if (_isUnsaved)
+        {
+            Save();
+        }
+    }
+
+    // Once for a row of failed writes, so the last failed write of a run is never silent.
+    private void ReportUnsaved(string fileName, string reason)
+    {
+        HostLog.Warning(RtlHost.Logger, text: $"The e-mail game index was not written: {fileName}. {reason}");
+        if (!_isUnsaved)
+        {
+            _isUnsaved = true;
+            Engine.DeferUserMessage(PortMessage.Format(PortText.EmailIndexNotWritten, arguments: [RtlHost.Files.HostPath(fileName)]));
         }
     }
 
@@ -241,11 +401,16 @@ public sealed class EmailGameControl : EngineObject
                         name = incomingMap.Players[incomingMap.CurrentPlayer].PbemSettings.EmailGame.Name;
                     }
 
-                    if (!IsEmpty(name))
+                    if (!IsEmpty(name) && RtlHost.Files.PresenceOf($"{Engine.StartupDirectory}EmailIn") == NamePresence.Unreadable)
+                    {
+                        // No name in EmailIn is known to be free, so the turn stays where it is until the folder can be read.
+                        rejection = IncomingRejection.Unstable;
+                    }
+                    else if (!IsEmpty(name))
                     {
                         int fileNumber = 0;
                         destination = $"{Engine.StartupDirectory}EmailIn\\{name}.asg";
-                        while (!canOverwrite && RtlHost.Files.FileExists(destination))
+                        while (!canOverwrite && RtlHost.Files.PresenceOf(destination) != NamePresence.Free)
                         {
                             fileNumber += 1;
                             destination = $"{Engine.StartupDirectory}EmailIn\\{name}{fileNumber.ToString(CultureInfo.InvariantCulture)}.asg";

@@ -26,6 +26,8 @@ internal class DelegatingFileSystem(IFileSystem inner) : IFileSystem
 
     public bool DirectoryExists(string path) => Inner.DirectoryExists(path);
 
+    public virtual NamePresence PresenceOf(string path) => Inner.PresenceOf(path);
+
     public virtual bool DeleteFile(string path) => Inner.DeleteFile(path);
 
     public virtual bool RenameFile(string source, string target) => Inner.RenameFile(source, target: target);
