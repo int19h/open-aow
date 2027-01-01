@@ -77,7 +77,7 @@ internal static class PacingVerification
         double[] regular = [.. times.Take(300)];
         double slow = times[300];
         double[] following = [.. times.Skip(301)];
-        bool equal = regular.Concat(following).All(t => Math.Abs(t - 33) <= 1) && slow >= 70;
+        bool equal = regular.Concat(following).All(milliseconds => Math.Abs(milliseconds - 33) <= 1) && slow >= 70;
         _ = Directory.CreateDirectory(output);
         File.WriteAllText(Path.Combine(output, "pacing.json"), contents: JsonSerializer.Serialize(new
         {
@@ -94,7 +94,7 @@ internal static class PacingVerification
             frame_ms = regular,
             no_window = true
         }, options: new JsonSerializerOptions { WriteIndented = true }) + "\n");
-        Console.WriteLine($"G5: {(equal ? "PASS" : "FAIL")}, 300 frames, {regular.Min():F3}..{regular.Max():F3} ms, slow {slow:F3} ms, following {string.Join(", ", values: following.Select(t => t.ToString("F3")))} ms, no window");
+        Console.WriteLine($"G5: {(equal ? "PASS" : "FAIL")}, 300 frames, {regular.Min():F3}..{regular.Max():F3} ms, slow {slow:F3} ms, following {string.Join(", ", values: following.Select(milliseconds => milliseconds.ToString("F3")))} ms, no window");
         return equal ? 0 : 1;
     }
 

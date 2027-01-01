@@ -69,20 +69,20 @@ public sealed class PortProjectionTests : FormatsTest
         Assert.Contains($"{className}.{member}", collection: losses);
         ObjectNode node = new(null, slot: null);
         node.Add(member, imageValue ?? new SetNode(typeName: "AIGroupStatusElement", width: 1, mask: 0));
-        ConversionException image = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, classValue: Schema.Get(className), schema: Schema, engine: "game"));
+        ConversionException image = Assert.Throws<ConversionException>(() => OriginalBackend.Write(node, schemaClass: Schema.Get(className), schema: Schema, engine: "game"));
         Assert.Contains($"{className}.{member}", image.Diagnostic.Message);
         List<string> imageLosses = [];
         ByteBuffer output = new();
-        ImageTree.WriteBody(node, classValue: Schema.Get(className), context: Lossy(imageLosses), data: output, path: DocumentNodePath.Root, allowIdentity: false);
+        ImageTree.WriteBody(node, schemaClass: Schema.Get(className), context: Lossy(imageLosses), data: output, path: DocumentNodePath.Root, allowIdentity: false);
         Assert.Contains($"{className}.{member}", collection: imageLosses);
     }
 
     // The document to the image, as an export does it.
     private static void Export(EncodeContext context, JsonObject document, string className)
     {
-        SchemaClass classValue = Schema.Get(className);
-        ObjectNode node = DocumentBackend.Read(document, classValue, Schema, engine: "game");
-        ImageTree.WriteBody(node, classValue, context, data: new ByteBuffer(), path: DocumentNodePath.Root, allowIdentity: false);
+        SchemaClass schemaClass = Schema.Get(className);
+        ObjectNode node = DocumentBackend.Read(document, schemaClass, Schema, engine: "game");
+        ImageTree.WriteBody(node, schemaClass, context, data: new ByteBuffer(), path: DocumentNodePath.Root, allowIdentity: false);
     }
 
     private static JsonArray EmptyOrder() => new();

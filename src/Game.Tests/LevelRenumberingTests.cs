@@ -65,7 +65,7 @@ public sealed class LevelRenumberingTests
         (int X, int Y, int Level)[] stored = [.. Destinations(root)];
         int armiesCount = ArmyLevels(root).Count();
 
-        IReadOnlyList<string> findings = LevelRenumbering.Apply(root, classValue: Schema.Get("StrategicMap"), Schema);
+        IReadOnlyList<string> findings = LevelRenumbering.Apply(root, schemaClass: Schema.Get("StrategicMap"), Schema);
 
         Assert.Equal([0, 1, 2], Levels(root).Select(NumberOf));
         Assert.Equal(stored.Select(static place => place.Level == 0 ? place : default), Destinations(root));
@@ -80,7 +80,7 @@ public sealed class LevelRenumberingTests
     {
         (ObjectNode root, string className) = ReadMap(TestData.RequireMap(Map));
         byte[] before = GameBoundary.WriteImage(root, className, use: GameProfile.WorldMap);
-        Assert.Empty(LevelRenumbering.Apply(root, classValue: Schema.Get(className), Schema));
+        Assert.Empty(LevelRenumbering.Apply(root, schemaClass: Schema.Get(className), Schema));
         Assert.Equal(before, GameBoundary.WriteImage(root, className, use: GameProfile.WorldMap));
     }
 
@@ -116,14 +116,14 @@ public sealed class LevelRenumberingTests
         TheoryData<string, string> members = [];
         foreach (EngineClass engineClass in EngineClass.All.OrderBy(static item => item.StorageKey, comparer: StringComparer.Ordinal))
         {
-            if (Schema.Find(engineClass.StorageKey) is not { } classValue)
+            if (Schema.Find(engineClass.StorageKey) is not { } schemaClass)
             {
                 continue;
             }
 
-            foreach (SchemaProperty property in classValue.Properties.Where(static property => property.Place is not null || property.Codec is RunListCodec { HoldsPlaces: true }))
+            foreach (SchemaProperty property in schemaClass.Properties.Where(static property => property.Place is not null || property.Codec is RunListCodec { HoldsPlaces: true }))
             {
-                members.Add(classValue.Name, property.Name);
+                members.Add(schemaClass.Name, property.Name);
             }
         }
 
@@ -136,8 +136,8 @@ public sealed class LevelRenumberingTests
     [MemberData(nameof(PlaceMembers))]
     public void EachPlaceOfAMapFollowsItsLevel(string className, string member)
     {
-        SchemaClass classValue = Schema.Get(className);
-        SchemaProperty property = classValue.PropertyByName(member)!;
+        SchemaClass schemaClass = Schema.Get(className);
+        SchemaProperty property = schemaClass.PropertyByName(member)!;
         // The view of a player is a position in the list and no number, so the import leaves it (TheViewsShowTheSameLevel).
         bool isPosition = property.ToString() == "Player.View";
         (int X, int Y, int Level) lost = className == "Teleport" ? default : s_none;
@@ -159,7 +159,7 @@ public sealed class LevelRenumberingTests
             // The map has three levels, so the position 2 stays one, and their numbers are 0, 2 and 5.
             ObjectNode map = new(className: null, slot: null);
             map.Add("Children", new ChildListNode([Container(0, 2, 5), node]));
-            _ = LevelRenumbering.Apply(map, classValue: Schema.Get("StrategicMap"), Schema);
+            _ = LevelRenumbering.Apply(map, schemaClass: Schema.Get("StrategicMap"), Schema);
             return PlaceOf(node.Find(member));
         }
 
@@ -169,12 +169,12 @@ public sealed class LevelRenumberingTests
             EngineObject instance = EngineClass.All.First(item => item.StorageKey == className).CreateInstance(owner: null, holder: EngineFixture.Engine);
             ObjectNode node = new(className: null, slot: null);
             node.Add(member, Value(property, place: (3, 4, level)));
-            if (classValue.PropertyByName("StructureClassId") is not null)
+            if (schemaClass.PropertyByName("StructureClassId") is not null)
             {
                 node.Add("StructureClassId", new IntegerNode(4, signed: true, value: EngineFixture.Engine.ClassTable.First().Key));
             }
 
-            TreeReader.Read(node, objectValue: instance, factory);
+            TreeReader.Read(node, persistable: instance, factory);
             instance.PersistFields(new Engine.Storage.TranslatePersister(new LevelMove(EngineFixture.Engine, numbers: new LevelNumbers([0, 2])), node: instance));
             return PlaceOf(TreeWriter.Write(instance, factory).Find(member));
         }
@@ -196,7 +196,7 @@ public sealed class LevelRenumberingTests
         ObjectNode root = new(className: null, slot: null);
         root.Add("ViewMapLevel", new IntegerNode(4, signed: true, value: inFile));
         root.Add("Children", new ChildListNode([Container(0, 2), player]));
-        IReadOnlyList<string> findings = LevelRenumbering.Apply(root, classValue: Schema.Get("StrategicMap"), Schema);
+        IReadOnlyList<string> findings = LevelRenumbering.Apply(root, schemaClass: Schema.Get("StrategicMap"), Schema);
         Assert.Equal((expected, expectedView), ((int)((IntegerNode)root.Find("ViewMapLevel")!).Value, PlaceOf(player.Find("View"))));
         Assert.Equal(isKept ? 1 : 3, findings.Count);
 
@@ -229,7 +229,7 @@ public sealed class LevelRenumberingTests
         order.Add("StructureClassId", new IntegerNode(4, signed: true, value: UnknownClassId));
         order.Add("Param", new IntegerNode(4, signed: true, value: 2 << 16));
         StructureTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(order, objectValue: tokenEvent, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        TreeReader.Read(order, persistable: tokenEvent, factory: new EnginePersistableFactory(EngineFixture.Engine));
         tokenEvent.PersistFields(new Engine.Storage.TranslatePersister(new LevelMove(EngineFixture.Engine, numbers: new LevelNumbers([0, 2])), node: tokenEvent));
         Assert.Equal(2 << 16, tokenEvent.Param);
     }
@@ -250,12 +250,12 @@ public sealed class LevelRenumberingTests
 
         ObjectNode map = new(className: null, slot: null);
         map.Add("Children", new ChildListNode([Container(0, 2), order]));
-        _ = LevelRenumbering.Apply(map, classValue: Schema.Get("StrategicMap"), Schema);
+        _ = LevelRenumbering.Apply(map, schemaClass: Schema.Get("StrategicMap"), Schema);
         Assert.Equal((3, 4, 1), PlaceOf(order.Find(target.Name)));
 
         using IDisposable registered = BuildRoadTests.RegisterClasses([EngineClass.Of<AltarOfDeath>()]);
         StructureTokenEvent tokenEvent = new(null) { Holder = EngineFixture.Engine };
-        TreeReader.Read(live, objectValue: tokenEvent, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        TreeReader.Read(live, persistable: tokenEvent, factory: new EnginePersistableFactory(EngineFixture.Engine));
         tokenEvent.PersistFields(new Engine.Storage.TranslatePersister(new LevelMove(EngineFixture.Engine, numbers: new LevelNumbers([0, 2])), node: tokenEvent));
         Assert.Equal(3 + (4 << 8) + (1 << 16), tokenEvent.Param);
     }
@@ -297,7 +297,7 @@ public sealed class LevelRenumberingTests
         // The import moves the places from the level 1 to the level 2 when a level with another number stands between.
         ObjectNode between = ((ChildListNode)Container(0, 9).Find("Children")!).Children[1];
         container.Replace("Children", new ChildListNode([levels[0], between, AtSlot(levels[1], slot: 2)]));
-        _ = LevelRenumbering.Apply(root, classValue: Schema.Get(className), Schema);
+        _ = LevelRenumbering.Apply(root, schemaClass: Schema.Get(className), Schema);
         container.Replace("Children", new ChildListNode([levels[0], AtSlot(Levels(root)[2], slot: 1)]));
         Assert.Equal([0, 2], Levels(root).Select(NumberOf));
 
@@ -347,8 +347,8 @@ public sealed class LevelRenumberingTests
     internal static (ObjectNode Root, string ClassName) ReadMap(string path)
     {
         ImportSession session = new() { Schema = Schema, Limits = FormatLimits.Default, LegacyRules = [] };
-        (ObjectNode root, SchemaClass classValue, _) = ((HsmProfile)GameProfile.WorldMap.Profile).ReadFile(System.IO.File.ReadAllBytes(path), session);
-        return (root, classValue.Name);
+        (ObjectNode root, SchemaClass schemaClass, _) = ((HsmProfile)GameProfile.WorldMap.Profile).ReadFile(System.IO.File.ReadAllBytes(path), session);
+        return (root, schemaClass.Name);
     }
 
     internal static byte[] File(ObjectNode root, string className) => Cfs.Wrap(GameBoundary.WriteImage(root, className, use: GameProfile.WorldMap), level: HsmProfile.GameLevel);

@@ -223,9 +223,9 @@ public class EngineObject : IDisposable, IPersistable, IOwned, IAddressed
     // Engine.pas:2511
     // The original compares the images WriteEObject writes. Two objects of one class whose trees
     // are equal write equal images (persistence-tree.md 13).
-    public virtual bool Compare(EngineObject objectValue, GameEngine? engine)
+    public virtual bool Compare(EngineObject engineObject, GameEngine? engine)
     {
-        if (EngineClass.ClassId != objectValue.EngineClass.ClassId)
+        if (EngineClass.ClassId != engineObject.EngineClass.ClassId)
         {
             return false;
         }
@@ -233,9 +233,9 @@ public class EngineObject : IDisposable, IPersistable, IOwned, IAddressed
         EnginePersistableFactory factory = new(engine);
         SchemaClass schemaClass = FormatSchema.Current.Get(factory.ClassName(this));
         ObjectNode left = TreeWriter.WriteObject(this, factory: factory);
-        ObjectNode right = TreeWriter.WriteObject(objectValue, factory: factory);
-        ProjectedMembers.Omit(left, classValue: schemaClass, schema: FormatSchema.Current);
-        ProjectedMembers.Omit(right, classValue: schemaClass, schema: FormatSchema.Current);
+        ObjectNode right = TreeWriter.WriteObject(engineObject, factory: factory);
+        ProjectedMembers.Omit(left, schemaClass: schemaClass, schema: FormatSchema.Current);
+        ProjectedMembers.Omit(right, schemaClass: schemaClass, schema: FormatSchema.Current);
         return left.ValueEquals(right);
     }
 
@@ -266,7 +266,7 @@ public class EngineObject : IDisposable, IPersistable, IOwned, IAddressed
     public virtual void Assign(EngineObject source, GameEngine? engine)
     {
         EnginePersistableFactory factory = new(engine);
-        TreeReader.ReadObject(TreeWriter.WriteObject(source, factory: factory), objectValue: this, factory: factory);
+        TreeReader.ReadObject(TreeWriter.WriteObject(source, factory: factory), persistable: this, factory: factory);
     }
 
     /// <summary>
@@ -327,7 +327,7 @@ public class EngineObject : IDisposable, IPersistable, IOwned, IAddressed
         EnginePersistableFactory factory = new(engine);
         ObjectNode tree = TreeWriter.WriteObject(this, factory: factory);
         EngineObject result = EngineClass.CreateInstance(null, holder: engine);
-        TreeReader.ReadObject(tree, objectValue: result, factory: factory);
+        TreeReader.ReadObject(tree, persistable: result, factory: factory);
         result.AfterCopy();
         return result;
     }

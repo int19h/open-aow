@@ -235,16 +235,16 @@ public sealed class ConstructionContextTests
         for (int failAt = 1; failAt <= 3; failAt++)
         {
             trace.Number("chain_case", value: failAt);
-            Leaf? objectValue = null;
+            Leaf? leaf = null;
             try
             {
-                objectValue = Leaf.New(trace, failAt);
+                leaf = Leaf.New(trace, failAt);
             }
             catch (Construct error)
             {
                 trace.Fact("chain_exception", value: error.Message);
             }
-            trace.Number("chain_result_nil", value: objectValue is null ? 1 : 0);
+            trace.Number("chain_result_nil", value: leaf is null ? 1 : 0);
         }
         List<object> owner = [];
         Owned? owned = null;
@@ -361,7 +361,7 @@ public sealed class ConstructionContextTests
     {
         int destroys = 0;
         ConstructionContext? saved = null;
-        Counted objectValue = ConstructionContext.Create(context =>
+        Counted counted = ConstructionContext.Create(context =>
         {
             saved = context;
             Counted value = new(() => destroys++);
@@ -370,8 +370,8 @@ public sealed class ConstructionContextTests
         });
         saved!.Fail();
         Assert.Equal(0, destroys);
-        _ = Assert.Throws<InvalidOperationException>(() => saved.Capture(objectValue));
-        ((objectValue ?? throw new NullReferenceException()) as IDisposable)?.Dispose();
+        _ = Assert.Throws<InvalidOperationException>(() => saved.Capture(counted));
+        ((counted ?? throw new NullReferenceException()) as IDisposable)?.Dispose();
         Assert.Equal(1, destroys);
     }
 

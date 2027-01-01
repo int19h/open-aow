@@ -209,7 +209,7 @@ public sealed class Picture08(CustomImageLibrary? owner) : Image08(owner), ILibr
         SurfaceView destination = lockedSurface.View(destinationX + (destinationY * lockedSurface.Pitch));
         if (lockedSurface.PixelFormatId == PixelFormat.Pal8)
         {
-            Blit.BlitRectangle(source, d: destination, w: width, h: height);
+            Blit.BlitRectangle(source, destinationView: destination, width: width, height: height);
         }
         else
         {

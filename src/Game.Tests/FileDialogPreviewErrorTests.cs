@@ -951,7 +951,7 @@ public sealed class FileDialogPreviewErrorTests
         using HeroLibrary template = new(null) { Holder = EngineFixture.Engine };
         _ = new Hero(template) { Holder = EngineFixture.Engine };
         JsonObject library = DocumentBackend.Write(TreeWriter.Write(template, factory: new EnginePersistableFactory(EngineFixture.Engine)),
-            classValue: FormatSchema.Current.Get("HeroLibrary"), schema: FormatSchema.Current, engine: "game");
+            schemaClass: FormatSchema.Current.Get("HeroLibrary"), schema: FormatSchema.Current, engine: "game");
         JsonObject hero = (JsonObject)((JsonArray)library["Heroes"]!).Items[0];
         _ = transfer.Remove("Heroes");
         _ = transfer.Add("Heroes", new JsonArray().Add(hero));

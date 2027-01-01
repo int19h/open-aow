@@ -75,6 +75,13 @@ public sealed class RandomBattleMapGenerator
         return preview;
     }
 
+    // A tile that covers more than one hex marks the other hexes too.
+    private static void MarkNeighbor(byte[] terrainBuffer, int hexX, int hexY, int hexNumber, byte marker)
+    {
+        (int markerX, int markerY) = HexGeometry.CenterHexNumberToHex(hexX, hexY, hexNumber: hexNumber);
+        terrainBuffer[TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap")] = marker;
+    }
+
     // AoWTC.pas:4156
     public CombatMap? RandomMap(TacticalBattle? combat, int x, int y, int mapLevel)
     {
@@ -510,30 +517,18 @@ public sealed class RandomBattleMapGenerator
                             j = 17;
                         }
 
-                        int markerX;
-                        int markerY;
                         switch (j)
                         {
                             case 14:
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: HexGeometry.NeighborCount);
-                                int bufferIndexFor252 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor252] = 252;
+                                MarkNeighbor(terrainBuffer, hexX: column * 2, hexY: row, hexNumber: HexGeometry.NeighborCount, marker: 252);
                                 break;
                             case 15:
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: HexGeometry.NeighborCount);
-                                int bufferIndexFor253 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor253] = 253;
+                                MarkNeighbor(terrainBuffer, hexX: column * 2, hexY: row, hexNumber: HexGeometry.NeighborCount, marker: 253);
                                 break;
                             case 16:
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 1);
-                                int bufferIndexFor254Hex1 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor254Hex1] = 254;
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: 2);
-                                int bufferIndexFor254Hex2 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor254Hex2] = 254;
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(column * 2, row, hexNumber: HexGeometry.NeighborCount);
-                                int bufferIndexFor254Hex6 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor254Hex6] = 254;
+                                MarkNeighbor(terrainBuffer, hexX: column * 2, hexY: row, hexNumber: 1, marker: 254);
+                                MarkNeighbor(terrainBuffer, hexX: column * 2, hexY: row, hexNumber: 2, marker: 254);
+                                MarkNeighbor(terrainBuffer, hexX: column * 2, hexY: row, hexNumber: HexGeometry.NeighborCount, marker: 254);
                                 break;
                             default:
                                 break;
@@ -668,35 +663,18 @@ public sealed class RandomBattleMapGenerator
                             j = 17;
                         }
 
-                        int markerX;
-                        int markerY;
                         switch (j)
                         {
                             case 14:
-                                int hexXForMarker252 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker252, row, hexNumber: HexGeometry.NeighborCount);
-                                int bufferIndexFor252 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor252] = 252;
+                                MarkNeighbor(terrainBuffer, hexX: (column * 2) + 1, hexY: row, hexNumber: HexGeometry.NeighborCount, marker: 252);
                                 break;
                             case 15:
-                                int hexXForMarker253 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker253, row, hexNumber: HexGeometry.NeighborCount);
-                                int bufferIndexFor253 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor253] = 253;
+                                MarkNeighbor(terrainBuffer, hexX: (column * 2) + 1, hexY: row, hexNumber: HexGeometry.NeighborCount, marker: 253);
                                 break;
                             case 16:
-                                int hexXForMarker254Hex1 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex1, row, hexNumber: 1);
-                                int bufferIndexFor254Hex1 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor254Hex1] = 254;
-                                int hexXForMarker254Hex2 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex2, row, hexNumber: 2);
-                                int bufferIndexFor254Hex2 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor254Hex2] = 254;
-                                int hexXForMarker254Hex6 = TacticalArithmetic.Add(column * 2, right: 1, procedure: "TRndTacHsm.RandomMap");
-                                (markerX, markerY) = HexGeometry.CenterHexNumberToHex(hexXForMarker254Hex6, row, hexNumber: HexGeometry.NeighborCount);
-                                int bufferIndexFor254Hex6 = TacticalArithmetic.Add(markerY * CombatMap.BattlefieldWidth, right: markerX, procedure: "TRndTacHsm.RandomMap");
-                                terrainBuffer[bufferIndexFor254Hex6] = 254;
+                                MarkNeighbor(terrainBuffer, hexX: (column * 2) + 1, hexY: row, hexNumber: 1, marker: 254);
+                                MarkNeighbor(terrainBuffer, hexX: (column * 2) + 1, hexY: row, hexNumber: 2, marker: 254);
+                                MarkNeighbor(terrainBuffer, hexX: (column * 2) + 1, hexY: row, hexNumber: HexGeometry.NeighborCount, marker: 254);
                                 break;
                             default:
                                 break;

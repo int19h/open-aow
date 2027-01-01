@@ -114,10 +114,10 @@ public partial class Battle : EngineObject
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("AttackerSide", objectValue: Sides[(int)CombatSideIndex.Attacker]);
-        persister.Object("DefenderSide", objectValue: Sides[(int)CombatSideIndex.Defender]);
-        Logbook = persister.Created("Logbook", objectValue: Logbook);
-        persister.Object("CombatData", objectValue: CombatData);
+        persister.Object("AttackerSide", persistable: Sides[(int)CombatSideIndex.Attacker]);
+        persister.Object("DefenderSide", persistable: Sides[(int)CombatSideIndex.Defender]);
+        Logbook = persister.Created("Logbook", persistable: Logbook);
+        persister.Object("CombatData", persistable: CombatData);
     }
 
     // Combat.pas:6134

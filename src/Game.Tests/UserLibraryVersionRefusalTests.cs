@@ -104,14 +104,14 @@ public sealed class UserLibraryVersionRefusalTests
             using HeroLibrary source = new(null) { Holder = EngineFixture.Engine, LibraryName = "narrow" };
             _ = new Hero(source) { Holder = EngineFixture.Engine };
             ObjectNode tree = TreeWriter.Write(source, factory);
-            root = DocumentBackend.Write(tree, classValue: FormatSchema.Current.Get("HeroLibrary"), schema: FormatSchema.Current, engine: "game");
+            root = DocumentBackend.Write(tree, schemaClass: FormatSchema.Current.Get("HeroLibrary"), schema: FormatSchema.Current, engine: "game");
         }
         else
         {
             using ItemLibrary source = new(null) { Holder = EngineFixture.Engine, Name = "narrow" };
             _ = new Item(source) { Holder = EngineFixture.Engine };
             ObjectNode tree = TreeWriter.Write(source, factory);
-            root = DocumentBackend.Write(tree, classValue: FormatSchema.Current.Get("ItemLibrary"), schema: FormatSchema.Current, engine: "game");
+            root = DocumentBackend.Write(tree, schemaClass: FormatSchema.Current.Get("ItemLibrary"), schema: FormatSchema.Current, engine: "game");
         }
 
         string memberName = heroes ? "Player" : "ItemType";
@@ -184,7 +184,7 @@ public sealed class UserLibraryVersionRefusalTests
         using HeroLibrary source = new(null) { Holder = EngineFixture.Engine, LibraryName = "partial" };
         _ = new Hero(source) { Holder = EngineFixture.Engine };
         ObjectNode tree = TreeWriter.Write(source, factory);
-        JsonObject root = DocumentBackend.Write(tree, classValue: FormatSchema.Current.Get("HeroLibrary"), schema: FormatSchema.Current, engine: "game");
+        JsonObject root = DocumentBackend.Write(tree, schemaClass: FormatSchema.Current.Get("HeroLibrary"), schema: FormatSchema.Current, engine: "game");
         JsonObject document = new JsonObject()
             .Add("$format", new JsonString(OwnFormat.FormatName))
             .Add("$version", new JsonInteger(OwnFormat.CurrentVersion))

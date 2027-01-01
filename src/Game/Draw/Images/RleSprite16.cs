@@ -409,9 +409,9 @@ public class RleSprite16(CustomImageLibrary? owner) : Image16(owner), ILibraryIm
         return true;
     }
 
-    private static void RemapRle565To555(Span<byte> encodedRows, int height, int colorKey) => Blit.RemapRle565To555(encodedRows, h: height, key: colorKey);
+    private static void RemapRle565To555(Span<byte> encodedRows, int height, int colorKey) => Blit.RemapRle565To555(encodedRows, height: height, key: colorKey);
 
-    private static void RemapRle555To565(Span<byte> encodedRows, int height, int colorKey) => Blit.RemapRle555To565(encodedRows, h: height, key: colorKey);
+    private static void RemapRle555To565(Span<byte> encodedRows, int height, int colorKey) => Blit.RemapRle555To565(encodedRows, height: height, key: colorKey);
 
     private static void BlitRle16(int x, int y, in LockedSurface lockedSurface, ReadOnlySpan<byte> encodedRows, int width, int height, int colorKey) => Blit.BlitRle16(x, y, destination: lockedSurface.View(), data: encodedRows, width: width, height: height, key: colorKey);
 

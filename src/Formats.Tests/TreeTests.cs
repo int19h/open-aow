@@ -29,10 +29,10 @@ public sealed class TreeTests : FormatsTest
         Assert.Equal("0a0b0c0d", ((JsonString)document["Blob"]!).Value);
         Assert.Equal("Jörg", ((JsonString)document["Title"]!).Value);
         Assert.Equal(4, ((JsonInteger)document["Player"]!).Value);
-        ObjectNode readNode = DocumentBackend.Read(document, classValue: SampleClass, Schema, engine: "game");
+        ObjectNode readNode = DocumentBackend.Read(document, schemaClass: SampleClass, Schema, engine: "game");
         Assert.Equal([("Player", 4)], readNode.References("player-slot").ToList());
         Sample loaded = new();
-        TreeReader.Read(readNode, objectValue: loaded, factory: new TestFactory());
+        TreeReader.Read(readNode, persistable: loaded, factory: new TestFactory());
         AssertSame(source, loaded);
     }
 
@@ -65,7 +65,7 @@ public sealed class TreeTests : FormatsTest
         loaded.Kids.Add(new Inner { Number = 1 });
         loaded.Made = new Inner { Number = 1 };
         loaded.Fixed.Number = 5;
-        TreeReader.Read(DocumentBackend.Read(document, classValue: SampleClass, Schema, engine: "game"), objectValue: loaded, factory: new TestFactory());
+        TreeReader.Read(DocumentBackend.Read(document, schemaClass: SampleClass, Schema, engine: "game"), persistable: loaded, factory: new TestFactory());
         AssertSame(new Sample(), loaded);
     }
 
@@ -106,15 +106,15 @@ public sealed class TreeTests : FormatsTest
         ObjectNode node = TreeWriter.Write(empty, factory: new TestFactory());
         Assert.Null(node.Find("Blob"));
         BytesProbe kept = new() { Data = [9, 9] };
-        TreeReader.Read(node, objectValue: kept, factory: new TestFactory());
+        TreeReader.Read(node, persistable: kept, factory: new TestFactory());
         Assert.Equal([9, 9], kept.Data);
         BytesProbe wrong = new() { Data = [1, 2] };
-        ConversionException mismatch = Assert.Throws<ConversionException>(() => TreeReader.Read(TreeWriter.Write(new BytesProbe { Data = [1, 2, 3, 4] }, factory: new TestFactory()), objectValue: wrong, factory: new TestFactory()));
+        ConversionException mismatch = Assert.Throws<ConversionException>(() => TreeReader.Read(TreeWriter.Write(new BytesProbe { Data = [1, 2, 3, 4] }, factory: new TestFactory()), persistable: wrong, factory: new TestFactory()));
         Assert.Equal(Codes.Range, mismatch.Diagnostic.Code);
         Assert.Equal("root.Blob", mismatch.Diagnostic.Path);
         ObjectNode shortNode = new(null, slot: null);
         shortNode.Add("Blob", new BytesNode([1, 2]));
-        ConversionException size = Assert.Throws<ConversionException>(() => DocumentBackend.Write(shortNode, classValue: SampleClass, Schema, engine: "game"));
+        ConversionException size = Assert.Throws<ConversionException>(() => DocumentBackend.Write(shortNode, schemaClass: SampleClass, Schema, engine: "game"));
         Assert.Equal(Codes.Range, size.Diagnostic.Code);
         Assert.Equal("root.Blob", size.Diagnostic.Path);
     }
@@ -135,7 +135,7 @@ public sealed class TreeTests : FormatsTest
         source.EditorLines.Add("a\rb");
         source.EditorObjects.Add(1);
         ObjectNode node = TreeWriter.Write(source, factory: new TestFactory());
-        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Write(node, classValue: SampleClass, Schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Write(node, schemaClass: SampleClass, Schema, engine: "game"));
         Assert.Equal(Codes.Corrupt, error.Diagnostic.Code);
         Assert.Equal("root.Editors", error.Diagnostic.Path);
     }
@@ -145,7 +145,7 @@ public sealed class TreeTests : FormatsTest
     {
         Sample source = new() { SkipNote = true, Note = "kept" };
         ObjectNode node = TreeWriter.Write(new Sample { Note = "kept" }, factory: new TestFactory());
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(node, objectValue: source, factory: new TestFactory()));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(node, persistable: source, factory: new TestFactory()));
         Assert.Equal(Codes.Required, error.Diagnostic.Code);
         Assert.Equal("root.Note", error.Diagnostic.Path);
         Assert.Contains("was not read", error.Diagnostic.Message, comparisonType: StringComparison.Ordinal);
@@ -156,7 +156,7 @@ public sealed class TreeTests : FormatsTest
     {
         ObjectNode node = TreeWriter.Write(new Sample { Note = "kept" }, factory: new TestFactory());
         Sample target = new() { SkipNote = true };
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(node, objectValue: target, factory: new TestFactory()));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(node, persistable: target, factory: new TestFactory()));
         Assert.Equal("root.Note", error.Diagnostic.Path);
         Assert.True(target.HadNote);
     }
@@ -171,12 +171,12 @@ public sealed class TreeTests : FormatsTest
         created.Add("Made", made);
         created.Add("Number", new IntegerNode(4, signed: true, value: 6));
         Sample continued = new() { Number = 1 };
-        TreeReader.Read(created, objectValue: continued, factory: new TestFactory());
+        TreeReader.Read(created, persistable: continued, factory: new TestFactory());
         Assert.Null(continued.Made);
         Assert.Equal(6, continued.Number);
         Sample stopped = new() { Number = 1 };
         ConversionException createdError = Assert.Throws<ConversionException>(() =>
-            TreeReader.Read(created, objectValue: stopped, factory: new TestFactory(), static _ => false));
+            TreeReader.Read(created, persistable: stopped, factory: new TestFactory(), static _ => false));
         Assert.Equal(Codes.Required, createdError.Diagnostic.Code);
         Assert.Equal("root.Made.Extra", createdError.Diagnostic.Path);
         Assert.Equal(1, stopped.Number);
@@ -189,7 +189,7 @@ public sealed class TreeTests : FormatsTest
         Sample kept = new() { Number = 1 };
         kept.Fixed.Number = 4;
         Inner instance = kept.Fixed;
-        TreeReader.Read(parent, objectValue: kept, factory: new TestFactory());
+        TreeReader.Read(parent, persistable: kept, factory: new TestFactory());
         Assert.Same(instance, kept.Fixed);
         Assert.Equal(4, kept.Fixed.Number);
         Assert.Equal(6, kept.Number);
@@ -197,7 +197,7 @@ public sealed class TreeTests : FormatsTest
         refused.Fixed.Number = 4;
         Inner refusedFixed = refused.Fixed;
         ConversionException fixedError = Assert.Throws<ConversionException>(() =>
-            TreeReader.Read(parent, objectValue: refused, factory: new TestFactory(), static _ => false));
+            TreeReader.Read(parent, persistable: refused, factory: new TestFactory(), static _ => false));
         Assert.Equal(Codes.Type, fixedError.Diagnostic.Code);
         Assert.Equal("root.Fixed.N", fixedError.Diagnostic.Path);
         Assert.Same(refusedFixed, refused.Fixed);
@@ -228,9 +228,9 @@ public sealed class TreeTests : FormatsTest
         List<DroppedObject> dropped = [];
         Sample recorded = new() { Number = 1 };
         Inner recordedFixed = recorded.Fixed;
-        TreeReader.Read(root, objectValue: recorded, factory: new TestFactory(), dropped: dropped);
+        TreeReader.Read(root, persistable: recorded, factory: new TestFactory(), dropped: dropped);
         Sample unrecorded = new() { Number = 1 };
-        TreeReader.Read(root, objectValue: unrecorded, factory: new TestFactory());
+        TreeReader.Read(root, persistable: unrecorded, factory: new TestFactory());
 
         // The sample reads its children, then the created object, then the fixed one.
         Assert.Equal(["root.Children[1]", "root.Made", "root.Fixed"], dropped.Select(static item => item.Path));
@@ -252,11 +252,11 @@ public sealed class TreeTests : FormatsTest
 
         List<DroppedObject> stoppedList = [];
         _ = Assert.Throws<ConversionException>(() =>
-            TreeReader.Read(root, objectValue: new Sample(), factory: new TestFactory(), onError: static _ => false, dropped: stoppedList));
+            TreeReader.Read(root, persistable: new Sample(), factory: new TestFactory(), onError: static _ => false, dropped: stoppedList));
         Assert.Empty(stoppedList);
 
         List<DroppedObject> clean = [];
-        TreeReader.Read(TreeWriter.Write(new Sample { Number = 3 }, factory: new TestFactory()), objectValue: new Sample(), factory: new TestFactory(), dropped: clean);
+        TreeReader.Read(TreeWriter.Write(new Sample { Number = 3 }, factory: new TestFactory()), persistable: new Sample(), factory: new TestFactory(), dropped: clean);
         Assert.Empty(clean);
 
         // A created root that fails is named at the root, by the class the tree stores.
@@ -272,12 +272,12 @@ public sealed class TreeTests : FormatsTest
     {
         JsonObject document = Write(new Sample());
         _ = document.Add("Nope", new JsonInteger(1));
-        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, classValue: SampleClass, Schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, schemaClass: SampleClass, Schema, engine: "game"));
         Assert.Equal(Codes.UnknownMember, error.Diagnostic.Code);
         Assert.Equal("root.Nope", error.Diagnostic.Path);
         JsonObject nested = Write(new Sample());
         _ = nested.Add("Fixed", new JsonObject().Add("Nope", new JsonInteger(1)));
-        ConversionException nestedError = Assert.Throws<ConversionException>(() => DocumentBackend.Read(nested, classValue: SampleClass, Schema, engine: "game"));
+        ConversionException nestedError = Assert.Throws<ConversionException>(() => DocumentBackend.Read(nested, schemaClass: SampleClass, Schema, engine: "game"));
         Assert.Equal("root.Fixed.Nope", nestedError.Diagnostic.Path);
     }
 
@@ -286,7 +286,7 @@ public sealed class TreeTests : FormatsTest
     {
         JsonObject document = Write(new Sample());
         _ = document.Add("Fixed", new JsonObject()).Add("Fixed", new JsonObject());
-        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, classValue: SampleClass, Schema, engine: "game"));
+        ConversionException error = Assert.Throws<ConversionException>(() => DocumentBackend.Read(document, schemaClass: SampleClass, Schema, engine: "game"));
         Assert.Equal(Codes.Duplicate, error.Diagnostic.Code);
         Assert.Equal("root.Fixed", error.Diagnostic.Path);
         ConversionException twice = Assert.Throws<ConversionException>(() => TreeWriter.Write(new Twice { Number = 1 }, factory: new TestFactory()));
@@ -321,11 +321,11 @@ public sealed class TreeTests : FormatsTest
     {
         JsonObject older = (JsonObject)JsonReader.Parse("""{"Pair":{"A":2}}""", file: "older.json");
         Sample loaded = new();
-        TreeReader.Read(DocumentBackend.Read(older, classValue: SampleClass, Schema, engine: "game"), objectValue: loaded, factory: new TestFactory());
+        TreeReader.Read(DocumentBackend.Read(older, schemaClass: SampleClass, Schema, engine: "game"), persistable: loaded, factory: new TestFactory());
         Assert.Equal(2, loaded.PairA);
         Assert.Equal(4, loaded.PairB);
         Sample absent = new() { PairA = 9, PairB = 9 };
-        TreeReader.Read(DocumentBackend.Read(new JsonObject(), classValue: SampleClass, Schema, engine: "game"), objectValue: absent, factory: new TestFactory());
+        TreeReader.Read(DocumentBackend.Read(new JsonObject(), schemaClass: SampleClass, Schema, engine: "game"), persistable: absent, factory: new TestFactory());
         Assert.Equal(0, absent.PairA);
         Assert.Equal(4, absent.PairB);
         JsonObject written = Write(new Sample { PairA = 2, PairB = 4 });
@@ -339,37 +339,37 @@ public sealed class TreeTests : FormatsTest
         SchemaClass enchantment = current.Get("TEnchantment");
         ObjectNode unknown = new(null, slot: null);
         unknown.Add("Extra", new ListNode());
-        ConversionException unknownError = Assert.Throws<ConversionException>(() => DocumentBackend.Write(unknown, classValue: enchantment, schema: current, engine: "game"));
+        ConversionException unknownError = Assert.Throws<ConversionException>(() => DocumentBackend.Write(unknown, schemaClass: enchantment, schema: current, engine: "game"));
         Assert.Equal(Codes.UnknownMember, unknownError.Diagnostic.Code);
         Assert.Equal("root.Extra", unknownError.Diagnostic.Path);
         ObjectNode upkeep = new(null, slot: null);
         upkeep.Add("Upkeep", new ListNode());
-        ConversionException upkeepError = Assert.Throws<ConversionException>(() => DocumentBackend.Write(upkeep, classValue: enchantment, schema: current, engine: "game"));
+        ConversionException upkeepError = Assert.Throws<ConversionException>(() => DocumentBackend.Write(upkeep, schemaClass: enchantment, schema: current, engine: "game"));
         Assert.Equal(Codes.Type, upkeepError.Diagnostic.Code);
         Assert.Equal("root.Upkeep", upkeepError.Diagnostic.Path);
         Assert.Equal($"Version {OwnFormat.CurrentVersion} stores a list only for a fixed integer array.", upkeepError.Diagnostic.Message);
         ObjectNode record = new(null, slot: null);
         record.Add("Extra", new RecordNode());
-        ConversionException recordError = Assert.Throws<ConversionException>(() => DocumentBackend.Write(record, classValue: enchantment, schema: current, engine: "game"));
+        ConversionException recordError = Assert.Throws<ConversionException>(() => DocumentBackend.Write(record, schemaClass: enchantment, schema: current, engine: "game"));
         Assert.Equal("root.Extra", recordError.Diagnostic.Path);
         Assert.Equal(Codes.UnknownMember, recordError.Diagnostic.Code);
         Assert.Equal($"Class {enchantment.Name} has no member \"Extra\".", recordError.Diagnostic.Message);
         ConversionException upkeepDocument = Assert.Throws<ConversionException>(() => DocumentBackend.Read(
-            (JsonObject)JsonReader.Parse("""{"Upkeep":[1,2]}""", file: "upkeep.json"), classValue: enchantment, schema: current, engine: "game"));
+            (JsonObject)JsonReader.Parse("""{"Upkeep":[1,2]}""", file: "upkeep.json"), schemaClass: enchantment, schema: current, engine: "game"));
         Assert.Equal("root.Upkeep", upkeepDocument.Diagnostic.Path);
         Assert.Equal($"Version {OwnFormat.CurrentVersion} stores a list only for a fixed integer array.", upkeepDocument.Diagnostic.Message);
 
         FormatSchema schema = Version1;
-        SchemaClass classValue = schema.Get("TRefuse");
-        ConversionException scores = Assert.Throws<ConversionException>(() => DocumentBackend.Read((JsonObject)JsonReader.Parse("""{"Scores":[1,2]}""", file: "list.json"), classValue, schema, engine: "game"));
+        SchemaClass schemaClass = schema.Get("TRefuse");
+        ConversionException scores = Assert.Throws<ConversionException>(() => DocumentBackend.Read((JsonObject)JsonReader.Parse("""{"Scores":[1,2]}""", file: "list.json"), schemaClass, schema, engine: "game"));
         Assert.Equal("root.Scores", scores.Diagnostic.Path);
         Assert.Equal("Version 1 does not store a list.", scores.Diagnostic.Message);
-        ConversionException pair = Assert.Throws<ConversionException>(() => DocumentBackend.Read((JsonObject)JsonReader.Parse("""{"Pair":{"A":1}}""", file: "record.json"), classValue, schema, engine: "game"));
+        ConversionException pair = Assert.Throws<ConversionException>(() => DocumentBackend.Read((JsonObject)JsonReader.Parse("""{"Pair":{"A":1}}""", file: "record.json"), schemaClass, schema, engine: "game"));
         Assert.Equal("root.Pair", pair.Diagnostic.Path);
         Assert.Equal("Version 1 does not store a record.", pair.Diagnostic.Message);
         ObjectNode node = new(null, slot: null);
         node.Add("Scores", new ListNode());
-        ConversionException written = Assert.Throws<ConversionException>(() => DocumentBackend.Write(node, classValue, schema, engine: "game"));
+        ConversionException written = Assert.Throws<ConversionException>(() => DocumentBackend.Write(node, schemaClass, schema, engine: "game"));
         Assert.Equal("root.Scores", written.Diagnostic.Path);
         Assert.Equal("Version 1 does not store a list.", written.Diagnostic.Message);
     }
@@ -379,20 +379,20 @@ public sealed class TreeTests : FormatsTest
     {
         ObjectNode node = new(null, slot: null);
         node.Add("Upkeep", new ReferenceNode("player-slot", key: 4));
-        JsonObject document = DocumentBackend.Write(node, classValue: FormatSchema.Current.Get("TEnchantment"), schema: FormatSchema.Current, engine: "game");
+        JsonObject document = DocumentBackend.Write(node, schemaClass: FormatSchema.Current.Get("TEnchantment"), schema: FormatSchema.Current, engine: "game");
         Assert.Equal(4, ((JsonInteger)document["Upkeep"]!).Value);
-        ObjectNode read = DocumentBackend.Read(document, classValue: FormatSchema.Current.Get("TEnchantment"), schema: FormatSchema.Current, engine: "game");
+        ObjectNode read = DocumentBackend.Read(document, schemaClass: FormatSchema.Current.Get("TEnchantment"), schema: FormatSchema.Current, engine: "game");
         _ = Assert.IsType<IntegerNode>(read.Find("Upkeep"));
         ReferenceProbe probe = new();
-        TreeReader.Read(node, objectValue: probe, factory: new TestFactory());
+        TreeReader.Read(node, persistable: probe, factory: new TestFactory());
         Assert.Equal(4, probe.Key);
         ReferenceProbe fromDocument = new();
-        TreeReader.Read(read, objectValue: fromDocument, factory: new TestFactory());
+        TreeReader.Read(read, persistable: fromDocument, factory: new TestFactory());
         Assert.Equal(4, fromDocument.Key);
     }
 
     private static JsonObject Write(Sample sample)
-        => DocumentBackend.Write(TreeWriter.Write(sample, factory: new TestFactory()), classValue: SampleClass, Schema, engine: "game");
+        => DocumentBackend.Write(TreeWriter.Write(sample, factory: new TestFactory()), schemaClass: SampleClass, Schema, engine: "game");
 
     [Theory]
     [InlineData("Byte", 300)]
@@ -409,7 +409,7 @@ public sealed class TreeTests : FormatsTest
         bool signed = member is "SByte" or "RawSByte" or "Int16";
         node.Add("Value", new IntegerNode(width, signed, value));
         ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(
-            node, objectValue: new NarrowProbe(member), factory: new TestFactory()));
+            node, persistable: new NarrowProbe(member), factory: new TestFactory()));
         Assert.Equal(Codes.Range, error.Diagnostic.Code);
         Assert.Equal("root.Value", error.Diagnostic.Path);
         Assert.Equal(value.ToString(System.Globalization.CultureInfo.InvariantCulture), error.Diagnostic.Value);
@@ -444,7 +444,7 @@ public sealed class TreeTests : FormatsTest
     private static Sample RoundTrip(Sample sample)
     {
         Sample loaded = new();
-        TreeReader.Read(DocumentBackend.Read(Write(sample), classValue: SampleClass, Schema, engine: "game"), objectValue: loaded, factory: new TestFactory());
+        TreeReader.Read(DocumentBackend.Read(Write(sample), schemaClass: SampleClass, Schema, engine: "game"), persistable: loaded, factory: new TestFactory());
         return loaded;
     }
 
@@ -561,8 +561,8 @@ public sealed class TreeTests : FormatsTest
             persister.List("Scores", items: Scores, transfer: ScoreItem);
             persister.Record("Pair", body: WritePair);
             persister.Children("Children", children: new KidList(Kids));
-            Made = persister.Created("Made", Made);
-            persister.Object("Fixed", Fixed);
+            Made = persister.Created("Made", persistable: Made);
+            persister.Object("Fixed", persistable: Fixed);
             persister.Bytes("Blob", data: Blob);
             persister.LinesWithObjects("Editors", lines: EditorLines, objects: EditorObjects);
             persister.Lines("Message", lines: Message);
@@ -660,7 +660,7 @@ public sealed class TreeTests : FormatsTest
 
     private sealed class TestFactory : IPersistableFactory
     {
-        public string ClassName(IPersistable objectValue) => NameTable.Stored(objectValue.GetType());
+        public string ClassName(IPersistable persistable) => NameTable.Stored(persistable.GetType());
 
         public IPersistable Create(string className)
         {

@@ -35,7 +35,7 @@ public partial class NegotiateRequestEventLog(CustomNode? owner, EngineObject ho
         // Delphi TNegotiateRequestEventLog.FData1 and FData2 (ids 44 and 45) are always 0 (omitted) and never read.
         persister.Skip("Data1");
         persister.Skip("Data2");
-        ArmyId = persister.Created("ArmyId", objectValue: ArmyId);
+        ArmyId = persister.Created("ArmyId", persistable: ArmyId);
     }
 
     // Diplomacy.pas:320

@@ -99,22 +99,14 @@ public class SortedNode(CustomNode? owner) : CustomNode(owner)
                 Array.Copy(Items, sourceIndex: index, destinationArray: Items, destinationIndex: index + 1, length: StoredCount - index);
             }
 
-            SortItem[] items = Items;
-            items[index].Child = child;
-            Items = items;
-            SortItem[] items2 = Items;
-            items2[index].SortValue = sortValue;
-            Items = items2;
+            Items[index].Child = child;
+            Items[index].SortValue = sortValue;
             result = index;
         }
         else
         {
-            SortItem[] items3 = Items;
-            items3[StoredCount].Child = child;
-            Items = items3;
-            SortItem[] items4 = Items;
-            items4[StoredCount].SortValue = sortValue;
-            Items = items4;
+            Items[StoredCount].Child = child;
+            Items[StoredCount].SortValue = sortValue;
             result = StoredCount;
         }
 

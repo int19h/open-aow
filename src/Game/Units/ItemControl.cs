@@ -58,7 +58,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
             Item? item;
             do
             {
-                item = persister.CreatedSlot<Item>("Items", slot: slot, objectValue: null);
+                item = persister.CreatedSlot<Item>("Items", slot: slot, persistable: null);
                 if (item is not null)
                 {
                     ValidateItem(item);
@@ -77,7 +77,7 @@ public sealed class ItemControl(CustomNode? owner) : EngineObject(owner)
         {
             if (_items[i].Owner is null)
             {
-                _ = persister.CreatedSlot("Items", slot: next, objectValue: _items[i]);
+                _ = persister.CreatedSlot("Items", slot: next, persistable: _items[i]);
                 next += 1;
             }
         }

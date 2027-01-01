@@ -19,7 +19,7 @@ public class AnimationTokenEvent(CustomNode? owner) : TokenEvent(owner)
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        _animation = persister.Created("Animation", objectValue: _animation);
+        _animation = persister.Created("Animation", persistable: _animation);
     }
 
     // Animation.pas:405

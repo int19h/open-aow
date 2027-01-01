@@ -22,18 +22,18 @@ public class TranslateVisit(GameEngine engine)
 
     // Engine.pas:10865
     // A failure reports "Error reading object" and rethrows unless the handler continues.
-    public virtual void Object(EngineObject objectValue, int id)
+    public virtual void Object(EngineObject engineObject, int id)
     {
         try
         {
-            objectValue.MainPersist(new TranslatePersister(this, node: objectValue));
+            engineObject.MainPersist(new TranslatePersister(this, node: engineObject));
         }
         catch
         {
             bool canContinue = false;
             if (_onError is not null)
             {
-                int classId = objectValue.EngineClass.ClassId;
+                int classId = engineObject.EngineClass.ClassId;
                 canContinue = _onError($"Error reading object (cid:{classId.ToString(CultureInfo.InvariantCulture)})");
             }
 

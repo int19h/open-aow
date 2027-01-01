@@ -102,8 +102,8 @@ public class Campaign : EngineObject
             _ = persister.NestedDocument("Map", profile: "world-hsm", document: Map);
         }
 
-        persister.Object("TransferSettings", objectValue: TransferSettings);
-        persister.Object("Scenarios", objectValue: Scenarios);
+        persister.Object("TransferSettings", persistable: TransferSettings);
+        persister.Object("Scenarios", persistable: Scenarios);
         _name = persister.String("Name", value: _name);
         CurrentScenarioId = persister.Int32("CurrentScenarioId", value: CurrentScenarioId ?? StoredNoScenario);
         CompletedScenariosDefault = persister.Int32List(name: "CompletedScenarios", list: CompletedScenarios, defaultValue: CompletedScenariosDefault);
@@ -296,8 +296,8 @@ public class Campaign : EngineObject
         catch (Exception error)
         {
             HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [fileName]);
-            Engine.StrategicMap.ShowWarning(format);
+            string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [fileName]);
+            Engine.StrategicMap.ShowWarning(message);
         }
     }
 

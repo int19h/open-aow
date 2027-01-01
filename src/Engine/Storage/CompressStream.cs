@@ -36,13 +36,13 @@ public sealed class CompressStream : MemoryStream
         {
             byte[]? buffer = default;
             Array.Resize(ref buffer, newSize: 8_096);
-            ZLibStream d = new(stream, mode: CompressionMode.Decompress, leaveOpen: true);
+            ZLibStream zlibStream = new(stream, mode: CompressionMode.Decompress, leaveOpen: true);
             try
             {
                 int count = -1;
                 while (count != 0)
                 {
-                    count = d.Read(buffer.AsSpan(0, length: buffer.Length));
+                    count = zlibStream.Read(buffer.AsSpan(0, length: buffer.Length));
                     if (count != 0)
                     {
                         if (Length + count > byteLimit)
@@ -56,7 +56,7 @@ public sealed class CompressStream : MemoryStream
             finally
             {
                 Array.Resize(ref buffer, newSize: 0);
-                d.Dispose();
+                zlibStream.Dispose();
             }
         }
         else
@@ -80,15 +80,15 @@ public sealed class CompressStream : MemoryStream
         stream.Write(Bytes.Of(ref level));
         if (level != Level.None)
         {
-            ZLibStream c = new(stream, compressionLevel: ZLibLevels.ForByte((byte)level), leaveOpen: true);
+            ZLibStream zlibStream = new(stream, compressionLevel: ZLibLevels.ForByte((byte)level), leaveOpen: true);
             try
             {
-                _ = c.CopyFrom(this, count: 0);
+                _ = zlibStream.CopyFrom(this, count: 0);
                 return Round((double)(1 - ((double)(stream.Length - startSize) / Length)) * 100);
             }
             finally
             {
-                c.Dispose();
+                zlibStream.Dispose();
             }
         }
         else
@@ -105,42 +105,42 @@ public sealed class CompressStream : MemoryStream
     // Engine.pas:1781
     public int SaveToFile(string fileName, Level level)
     {
-        Stream f = OpenFile(fileName, mode: FileOpenMode.Create);
+        Stream stream = OpenFile(fileName, mode: FileOpenMode.Create);
         try
         {
-            return SaveToStream(f, level);
+            return SaveToStream(stream, level);
         }
         finally
         {
-            f.Dispose();
+            stream.Dispose();
         }
     }
 
     // Engine.pas:1793
     public void SaveToFile(string fileName)
     {
-        Stream f = OpenFile(fileName, mode: FileOpenMode.Create);
+        Stream stream = OpenFile(fileName, mode: FileOpenMode.Create);
         try
         {
-            _ = SaveToStream(f, level: Level.Default);
+            _ = SaveToStream(stream, level: Level.Default);
         }
         finally
         {
-            f.Dispose();
+            stream.Dispose();
         }
     }
 
     // Engine.pas:1805
     public void LoadFromFile(string fileName)
     {
-        Stream f = OpenFile(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
+        Stream stream = OpenFile(fileName, mode: FileOpenMode.Read | FileOpenMode.ShareDenyWrite);
         try
         {
-            LoadFromStream(f);
+            LoadFromStream(stream);
         }
         finally
         {
-            f.Dispose();
+            stream.Dispose();
         }
     }
 

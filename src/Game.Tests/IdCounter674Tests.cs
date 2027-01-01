@@ -99,15 +99,15 @@ public sealed class IdCounter674Tests
     {
         EnginePersistableFactory factory = new(EngineFixture.Engine);
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(factory.ClassName(control));
+        SchemaClass schemaClass = schema.Get(factory.ClassName(control));
         ObjectNode tree = new(className: null, slot: null);
         if (member is not null)
         {
             tree.Add(member, new IntegerNode(4, signed: true, value));
         }
 
-        byte[] image = OriginalBackend.Write(tree, classValue, schema, engine: "game");
-        TreeReader.Read(OriginalBackend.Read(image, classValue, schema, engine: "game"), objectValue: control, factory);
+        byte[] image = OriginalBackend.Write(tree, schemaClass, schema, engine: "game");
+        TreeReader.Read(OriginalBackend.Read(image, schemaClass, schema, engine: "game"), persistable: control, factory);
     }
 
     private static void WithSwitch(bool emulate, Action run)

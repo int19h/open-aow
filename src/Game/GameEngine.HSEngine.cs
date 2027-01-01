@@ -251,7 +251,7 @@ public partial class GameEngine : OwningNode
             Status |= HexSpriteEngineStatuses.LoadingHsm;
             try
             {
-                ReadTree(tree, objectValue: result, progress: null, preview: true, dropped: drops);
+                ReadTree(tree, engineObject: result, progress: null, preview: true, dropped: drops);
                 FailPreviewRead?.Invoke(result);
                 recorded = RecordOwnedDrop(fullName, profile, operation: "preview", owned: owned);
             }
@@ -412,7 +412,7 @@ public partial class GameEngine : OwningNode
                 List<DroppedObject> owned = [];
                 try
                 {
-                    ReadTree(tree, objectValue: GamePack, progress: progress, dropped: owned);
+                    ReadTree(tree, engineObject: GamePack, progress: progress, dropped: owned);
                 }
                 catch (ConversionException error)
                 {
@@ -508,7 +508,7 @@ public partial class GameEngine : OwningNode
             try
             {
                 result.SetProgressHandler(progress);
-                ReadTree(tree, objectValue: result, progress: progress, onError: EditorErrorHandler(result), dropped: drops);
+                ReadTree(tree, engineObject: result, progress: progress, onError: EditorErrorHandler(result), dropped: drops);
                 FailMapActivation?.Invoke(result);
                 ActivateEngineObject(result);
                 result.SetProgressHandler(null);
@@ -686,7 +686,7 @@ public partial class GameEngine : OwningNode
             try
             {
                 result.SetProgressHandler(progress);
-                ReadTree(tree, objectValue: result, progress: progress, onError: EditorErrorHandler(result), dropped: dropped);
+                ReadTree(tree, engineObject: result, progress: progress, onError: EditorErrorHandler(result), dropped: dropped);
                 FailMapActivation?.Invoke(result);
                 ActivateEngineObject(result);
                 if (fileUse)

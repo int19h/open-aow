@@ -226,8 +226,8 @@ public partial class CustomImageLibrary : Component
         int startPosition = (int)stream.Position;
         stream.ReadExactly(Bytes.Of(ref header));
         // Version 4 stores the file length. Earlier versions leave Size unused, so the check stays on version 4.
-        bool version4 = header.Version is >= LengthVersion and < VersionPastLength;
-        if (version4 && stream.CanSeek && header.Size > header.HeaderSize && stream.Length < (long)startPosition + header.Size)
+        bool holdsFileLength = header.Version is >= LengthVersion and < VersionPastLength;
+        if (holdsFileLength && stream.CanSeek && header.Size > header.HeaderSize && stream.Length < (long)startPosition + header.Size)
         {
             throw new EndOfStreamException("The image library is shorter than the length in its header.");
         }

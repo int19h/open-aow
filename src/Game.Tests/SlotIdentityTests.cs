@@ -35,7 +35,7 @@ public sealed class SlotIdentityTests
         _ = stored.Remove(member);
         stored.Add(member, new IntegerNode(2, signed: false, value: 7));
 
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, objectValue: owner, factory: Factory));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, persistable: owner, factory: Factory));
 
         Assert.Equal(Codes.Range, error.Diagnostic.Code);
         Assert.Equal($"root.AbilityData[2].{member}", error.Diagnostic.Path);
@@ -49,7 +49,7 @@ public sealed class SlotIdentityTests
         using PlayerCollection players = new(null) { Holder = EngineFixture.Engine };
         ObjectNode root = Root(new Player(null) { Holder = EngineFixture.Engine, PlayerIndex = PlayerId.FromOriginal(1) }, slot: 0);
 
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, objectValue: players, factory: Factory));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, persistable: players, factory: Factory));
 
         Assert.Equal("root.Children[0].PlayerIndex", error.Diagnostic.Path);
         Assert.Equal("1", error.Diagnostic.Value);
@@ -62,7 +62,7 @@ public sealed class SlotIdentityTests
         using RaceList races = new(null) { Holder = EngineFixture.Engine };
         ObjectNode root = Root(new Race(null) { Holder = EngineFixture.Engine, RaceIndex = 1 }, slot: 0);
 
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, objectValue: races, factory: Factory));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, persistable: races, factory: Factory));
 
         Assert.Equal("root.Children[0].RaceIndex", error.Diagnostic.Path);
         Assert.Equal("1", error.Diagnostic.Value);
@@ -75,7 +75,7 @@ public sealed class SlotIdentityTests
         CombatPartyList parties = new(null) { Holder = EngineFixture.Engine };
         ObjectNode root = Root(new CombatParty(null) { Holder = EngineFixture.Engine, Position = 1 }, slot: 0);
 
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, objectValue: parties, factory: Factory));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, persistable: parties, factory: Factory));
 
         Assert.Equal("root.Children[0].Position", error.Diagnostic.Path);
         Assert.Equal("1", error.Diagnostic.Value);
@@ -92,7 +92,7 @@ public sealed class SlotIdentityTests
         List<DroppedObject> dropped = [];
         using Hero loaded = new(null) { Holder = EngineFixture.Engine };
 
-        TreeReader.Read(root, objectValue: loaded, factory: Factory, dropped: dropped);
+        TreeReader.Read(root, persistable: loaded, factory: Factory, dropped: dropped);
         ObjectNode saved = TreeWriter.Write(loaded, Factory);
 
         Assert.Empty(dropped);
@@ -109,7 +109,7 @@ public sealed class SlotIdentityTests
         ObjectNode root = Root(item, slot: 999_999);
         List<DroppedObject> dropped = [];
 
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, objectValue: inventory, factory: Factory, dropped: dropped));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, persistable: inventory, factory: Factory, dropped: dropped));
 
         Assert.Empty(dropped);
         Assert.Equal(Codes.Limit, error.Diagnostic.Code);
@@ -125,7 +125,7 @@ public sealed class SlotIdentityTests
         ObjectNode root = Root(race, slot: 999_999);
         List<DroppedObject> dropped = [];
 
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, objectValue: races, factory: Factory, dropped: dropped));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, persistable: races, factory: Factory, dropped: dropped));
 
         Assert.Empty(dropped);
         Assert.Equal(Codes.Limit, error.Diagnostic.Code);
@@ -140,7 +140,7 @@ public sealed class SlotIdentityTests
         using Item item = new(null) { Holder = EngineFixture.Engine };
         ObjectNode root = Root(item, slot: 6);
 
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, objectValue: items, factory: Factory));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, persistable: items, factory: Factory));
 
         Assert.Equal(Codes.Limit, error.Diagnostic.Code);
         Assert.Equal("root.Children[6]", error.Diagnostic.Path);
@@ -153,7 +153,7 @@ public sealed class SlotIdentityTests
         using PlayerCollection players = new(null) { Holder = EngineFixture.Engine };
         ObjectNode root = Root(new Player(null) { Holder = EngineFixture.Engine, PlayerIndex = PlayerId.Independent }, slot: 13);
 
-        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, objectValue: players, factory: Factory));
+        ConversionException error = Assert.Throws<ConversionException>(() => TreeReader.Read(root, persistable: players, factory: Factory));
 
         Assert.Equal(Codes.Limit, error.Diagnostic.Code);
         Assert.Equal("root.Children[13]", error.Diagnostic.Path);

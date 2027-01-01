@@ -173,6 +173,6 @@ public sealed partial class ImageLibraryFont
         }
 
         string cut = keep == text.Length ? text : string.Concat(text.AsSpan(0, length: keep), "...");
-        return string.Concat(cut.Select(static c => c is <= '\u001F' or (>= '\u007F' and <= '\u009F') ? '?' : c));
+        return string.Concat(cut.Select(static character => character is <= '\u001F' or (>= '\u007F' and <= '\u009F') ? '?' : character));
     }
 }

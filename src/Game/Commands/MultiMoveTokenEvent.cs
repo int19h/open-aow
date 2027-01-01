@@ -19,7 +19,7 @@ public class MultiMoveTokenEvent : TokenEvent
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Events", objectValue: Events);
+        persister.Object("Events", persistable: Events);
         Simultaneous = persister.Boolean("Simultaneous", value: Simultaneous);
     }
 

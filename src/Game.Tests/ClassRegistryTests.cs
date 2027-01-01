@@ -56,18 +56,18 @@ public sealed class ClassRegistryTests
         Assert.Equal(FormatVersions.UnitMappings.Order(StringComparer.Ordinal), FormatMapping.All.Keys.Order(StringComparer.Ordinal));
         foreach ((string? name, ContentRule[]? rules) in FormatMapping.All)
         {
-            SchemaClass? classValue = schema.Find(name);
-            Assert.True(classValue is not null, userMessage: $"The format mapping names no schema class: {name}");
+            SchemaClass? schemaClass = schema.Find(name);
+            Assert.True(schemaClass is not null, userMessage: $"The format mapping names no schema class: {name}");
             Assert.NotEmpty(rules);
             foreach (string? member in rules.SelectMany(r => r.Members))
             {
-                Assert.True(classValue.PropertyByName(member) is not null, userMessage: $"{name} has no member {member}.");
+                Assert.True(schemaClass.PropertyByName(member) is not null, userMessage: $"{name} has no member {member}.");
             }
 
             // A rule that looks for a number does nothing at a name, and no message says so.
             foreach (ContentRule rule in rules.Where(static rule => rule is not (Reference or ReferenceList)))
             {
-                Assert.All(rule.Members, member => Assert.True(classValue.PropertyByName(member) is { Names: null, Keys: null }, userMessage: $"The rule {rule.GetType().Name} of {name}.{member} reads numbers, and the document has names."));
+                Assert.All(rule.Members, member => Assert.True(schemaClass.PropertyByName(member) is { Names: null, Keys: null }, userMessage: $"The rule {rule.GetType().Name} of {name}.{member} reads numbers, and the document has names."));
             }
         }
         foreach (string name in FormatVersions.FlatMappings)
@@ -77,11 +77,11 @@ public sealed class ClassRegistryTests
         }
         // A schema class with a case table has its line, and its line gives the converter the
         // kind family's FromFields and ToFields.
-        foreach (SchemaClass? classValue in schema.Classes.Where(c => c.Mapping is not null))
+        foreach (SchemaClass? schemaClass in schema.Classes.Where(c => c.Mapping is not null))
         {
-            Assert.Contains(classValue.Name, collection: FormatVersions.UnitMappings);
-            Assert.Contains(FormatMapping.All[classValue.Name], r => r is KindCases);
-            Assert.Same(FormatMapping.All[classValue.Name].OfType<KindCases>().Single(), CaseMappings.Find(classValue.Name));
+            Assert.Contains(schemaClass.Name, collection: FormatVersions.UnitMappings);
+            Assert.Contains(FormatMapping.All[schemaClass.Name], r => r is KindCases);
+            Assert.Same(FormatMapping.All[schemaClass.Name].OfType<KindCases>().Single(), CaseMappings.Find(schemaClass.Name));
         }
     }
 

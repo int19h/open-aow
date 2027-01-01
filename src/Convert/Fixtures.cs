@@ -172,12 +172,12 @@ public static partial class Fixtures
         return Object(holder[name]);
     }
 
-    private static void Set(JsonObject objectValue, string name, JsonValue value)
+    private static void Set(JsonObject jsonObject, string name, JsonValue value)
     {
-        JsonMember? member = objectValue.Find(name);
+        JsonMember? member = jsonObject.Find(name);
         if (member is null)
         {
-            _ = objectValue.Add(name, value);
+            _ = jsonObject.Add(name, value);
         }
         else
         {

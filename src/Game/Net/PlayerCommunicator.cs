@@ -65,8 +65,8 @@ public sealed class PlayerCommunicator(CustomNode? owner, GameEngine engine) : E
         {
             try
             {
-                EngineObject? objectValue = Engine.RetrieveEngineObject(ReceiveStream, progress: null);
-                if (objectValue is DataPackage received)
+                EngineObject? engineObject = Engine.RetrieveEngineObject(ReceiveStream, progress: null);
+                if (engineObject is DataPackage received)
                 {
                     ReceivedPackage = received;
                     EventHandler? handlers = Received;
@@ -75,7 +75,7 @@ public sealed class PlayerCommunicator(CustomNode? owner, GameEngine engine) : E
                 }
                 else
                 {
-                    objectValue?.Dispose();
+                    engineObject?.Dispose();
                 }
             }
             catch (Exception error)
@@ -98,7 +98,7 @@ public sealed class PlayerCommunicator(CustomNode? owner, GameEngine engine) : E
         package.Sender = PlayerIdExtensions.ToOriginal(sender);
         package.Receiver = receiver;
         SendStream.Clear();
-        if (!Engine.StoreEngineObject(SendStream, objectValue: package, progress: null))
+        if (!Engine.StoreEngineObject(SendStream, engineObject: package, progress: null))
         {
             Engine.StrategicMap.PlayerConnectionLost();
             return false;

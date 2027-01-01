@@ -31,7 +31,7 @@ internal sealed partial class MapFieldsCodec
         {
             int at = data.Length;
             data.Int32(0);
-            ImageTree.WriteBody(grid.Fields[i], classValue: fieldClass, context, data, path: FieldPath(frame.Path, index: i, width), allowIdentity: false);
+            ImageTree.WriteBody(grid.Fields[i], schemaClass: fieldClass, context, data, path: FieldPath(frame.Path, index: i, width), allowIdentity: false);
             data.PatchInt32(at, value: data.Length - at - 4);
         }
     }
@@ -67,7 +67,7 @@ internal sealed partial class MapFieldsCodec
                 throw context.Fail(Codes.Corrupt, message: $"Field [{y}][{x}] has an invalid length {length}.", offset: position, path: frame.Path.Item(y).Item(x));
             }
 
-            fields[fieldIndex] = ImageTree.ReadBody(context, start: position + 4, end: position + 4 + length, classValue: fieldClass, path: frame.Path.Item(y).Item(x), className: null, slot: null);
+            fields[fieldIndex] = ImageTree.ReadBody(context, start: position + 4, end: position + 4 + length, schemaClass: fieldClass, path: frame.Path.Item(y).Item(x), className: null, slot: null);
             position += 4 + length;
         }
         return position != end
@@ -143,18 +143,18 @@ internal sealed partial class CampaignMapCodec
 {
     internal override void WriteMemberImage(TreeValue value, EncodeContext context, ObjectWriter writer, ImageFrame frame)
     {
-        (NestedDocumentNode map, SchemaClass classValue) = Map(value, context.Schema, (code, message) => context.Fail(code, message, at: null, frame.Path));
+        (NestedDocumentNode map, SchemaClass schemaClass) = Map(value, context.Schema, (code, message) => context.Fail(code, message, at: null, frame.Path));
         // The nested map uses the caller's lossy flag. A strict caller refuses the first port-only member and names it.
         EncodeContext nested = new(context.Schema, Nested.Engine, profile: Nested.Name, context.File, context.Limits, context.AllowLossy, context.Losses, context.Probe);
         ByteBuffer body = new(1 << 16);
-        ImageTree.WriteBody(map.Root, classValue, context: nested, data: body, path: frame.Path.Member("root"), allowIdentity: false);
+        ImageTree.WriteBody(map.Root, schemaClass, context: nested, data: body, path: frame.Path.Member("root"), allowIdentity: false);
         if (nested.FirstRefusal is { } refusal)
         {
             context.Refuse(refusal);
             return;
         }
 
-        byte[] payload = Nested.WrapRootImage(body.ToArray(), classValue, context: nested);
+        byte[] payload = Nested.WrapRootImage(body.ToArray(), schemaClass, context: nested);
         byte[] image = map.CompressionLevel is int level ? Cfs.Wrap(payload, level) : payload;
         writer.Begin(frame.Property.Id!.Value, prop: frame.Property);
         writer.Data.Int32(image.Length);
@@ -192,17 +192,17 @@ internal sealed partial class CampaignMapCodec
             Nested = frame.Path.ToString(),
             Budget = context.Budget,
         };
-        (ObjectNode root, SchemaClass classValue, int? level) = Nested.ReadFile(context.Data.AsSpan(bytes.Start, length).ToArray(), session);
-        return new NestedDocumentNode(Nested.Name, className: classValue.Name, root, compressionLevel: level);
+        (ObjectNode root, SchemaClass schemaClass, int? level) = Nested.ReadFile(context.Data.AsSpan(bytes.Start, length).ToArray(), session);
+        return new NestedDocumentNode(Nested.Name, className: schemaClass.Name, root, compressionLevel: level);
     }
 
     internal override JsonValue? WriteTree(TreeValue value, DocumentSite site)
     {
-        (NestedDocumentNode map, SchemaClass classValue) = Map(value, site.Schema, (code, message) => site.Fail(code, message));
+        (NestedDocumentNode map, SchemaClass schemaClass) = Map(value, site.Schema, (code, message) => site.Fail(code, message));
         EncodeContext nested = new(site.Schema, Nested.Engine, profile: Nested.Name, site.Context.File, site.Context.Limits) { RepairsCopies = site.Context.RepairsCopies };
         return new JsonObject()
             .Add("$container", Nested.Container(map.CompressionLevel))
-            .Add("root", Nested.WriteRoot(map.Root, classValue, context: nested, path: site.Path.Member("root")));
+            .Add("root", Nested.WriteRoot(map.Root, schemaClass, context: nested, path: site.Path.Member("root")));
     }
 
     internal override TreeValue? ReadTree(JsonValue value, DocumentSite site)
@@ -236,8 +236,8 @@ internal sealed partial class CampaignMapCodec
             throw nested.Fail(Codes.Type, message: "root is an object.", at: root, path);
         }
 
-        SchemaClass classValue = Nested.RootClass(nested, root: rootObject, path);
-        return new NestedDocumentNode(Nested.Name, className: classValue.Name, root: Nested.ReadRoot(rootObject, classValue, context: nested, path), compressionLevel: compression == "cfs" ? level : null) { Own = true };
+        SchemaClass schemaClass = Nested.RootClass(nested, root: rootObject, path);
+        return new NestedDocumentNode(Nested.Name, className: schemaClass.Name, root: Nested.ReadRoot(rootObject, schemaClass, context: nested, path), compressionLevel: compression == "cfs" ? level : null) { Own = true };
     }
 
     private static (NestedDocumentNode, SchemaClass Class) Map(TreeValue value, FormatSchema schema, Func<string, string, ConversionException> fail)

@@ -51,20 +51,20 @@ public sealed class NameTableTests : FormatsTest
             }
         }
 
-        foreach (SchemaClass classValue in FormatSchema.Current.Classes)
+        foreach (SchemaClass schemaClass in FormatSchema.Current.Classes)
         {
-            Assert.Equal(classValue.Name, NameTable.ResolveStored(classValue.Name));
-            if (classValue.Parent is not null)
+            Assert.Equal(schemaClass.Name, NameTable.ResolveStored(schemaClass.Name));
+            if (schemaClass.Parent is not null)
             {
-                Assert.Equal(classValue.Parent.Name, NameTable.ResolveStored(classValue.Parent.Name));
+                Assert.Equal(schemaClass.Parent.Name, NameTable.ResolveStored(schemaClass.Parent.Name));
             }
 
-            if (classValue.FieldClassName is not null)
+            if (schemaClass.FieldClassName is not null)
             {
-                Assert.Equal(classValue.FieldClassName, NameTable.ResolveStored(classValue.FieldClassName));
+                Assert.Equal(schemaClass.FieldClassName, NameTable.ResolveStored(schemaClass.FieldClassName));
             }
 
-            foreach (SchemaProperty property in classValue.Own)
+            foreach (SchemaProperty property in schemaClass.Own)
             {
                 Check(property.Codec, path: property.Name);
             }
@@ -91,19 +91,19 @@ public sealed class NameTableTests : FormatsTest
             Assert.Equal("Gold", NameTable.StoredMember(typeof(SampleRank), member: "oldGold"));
             ObjectNode loaded = DocumentBackend.Read(new JsonObject()
                 .Add("Rank", new JsonString("oldGold"))
-                .Add("Child", new JsonObject().Add("$class", new JsonString("OldBox"))), classValue: holder, schema: schema, engine: "game");
+                .Add("Child", new JsonObject().Add("$class", new JsonString("OldBox"))), schemaClass: holder, schema: schema, engine: "game");
             Assert.Equal(1, ((EnumNode)loaded.Find("Rank")!).Value);
             Assert.Equal("OldBox", ((ObjectNode)loaded.Find("Child")!).ClassName);
             ObjectNode again = DocumentBackend.Read(new JsonObject()
                 .Add("Rank", new JsonString("Gold"))
-                .Add("Child", new JsonObject().Add("$class", new JsonString("OldNameBox"))), classValue: holder, schema: schema, engine: "game");
+                .Add("Child", new JsonObject().Add("$class", new JsonString("OldNameBox"))), schemaClass: holder, schema: schema, engine: "game");
             Assert.Equal(1, ((EnumNode)again.Find("Rank")!).Value);
             Assert.Equal(nameof(OldNameBox), ((ObjectNode)again.Find("Child")!).ClassName);
 
             ObjectNode live = new(null, slot: null);
             live.Add("Rank", new EnumNode(NameTable.Stored(typeof(SampleRank)), width: 1, signed: false, value: 1));
             live.Add("Child", new ObjectNode(NameTable.Stored(typeof(OldNameBox)), slot: null));
-            JsonObject written = DocumentBackend.Write(live, classValue: holder, schema, engine: "game");
+            JsonObject written = DocumentBackend.Write(live, schemaClass: holder, schema, engine: "game");
             Assert.Equal("Gold", ((JsonString)written["Rank"]!).Value);
             Assert.Equal(nameof(OldNameBox), ((JsonString)((JsonObject)written["Child"]!)["$class"]!).Value);
         }
@@ -137,8 +137,8 @@ public sealed class NameTableTests : FormatsTest
                     }
                 }
                 break;
-            case FixedObjectCodec objectValue:
-                Assert.Equal(objectValue.ClassName, NameTable.ResolveStored(objectValue.ClassName));
+            case FixedObjectCodec objectCodec:
+                Assert.Equal(objectCodec.ClassName, NameTable.ResolveStored(objectCodec.ClassName));
                 break;
             case CreatedObjectCodec created when created.Family is string family:
                 Assert.Equal(family, NameTable.ResolveStored(family));
@@ -171,13 +171,13 @@ public sealed class NameTableTests : FormatsTest
         FormatSchema schema = FormatSchema.Current;
         SchemaClass bridge = schema.Get("TBridge");
         Assert.Equal(NameTable.ResolveStored("TBridge"), bridge.Name);
-        ObjectNode loadedBridge = DocumentBackend.Read(new JsonObject().Add("Kind", new JsonString("Surface.Hex.Desert.1")), classValue: bridge, schema, engine: "game");
+        ObjectNode loadedBridge = DocumentBackend.Read(new JsonObject().Add("Kind", new JsonString("Surface.Hex.Desert.1")), schemaClass: bridge, schema, engine: "game");
         Assert.Empty(loadedBridge.Members);
 
         SchemaClass group = schema.Get("TAIGroup");
-        ObjectNode loaded = DocumentBackend.Read(new JsonObject().Add("TargetType", new JsonString("gtsIdle")), classValue: group, schema: schema, engine: "game");
+        ObjectNode loaded = DocumentBackend.Read(new JsonObject().Add("TargetType", new JsonString("gtsIdle")), schemaClass: group, schema: schema, engine: "game");
         EnumNode status = Assert.IsType<EnumNode>(loaded.Find("TargetType"));
-        ObjectNode current = DocumentBackend.Read(new JsonObject().Add("TargetType", new JsonString("Idle")), classValue: group, schema, engine: "game");
+        ObjectNode current = DocumentBackend.Read(new JsonObject().Add("TargetType", new JsonString("Idle")), schemaClass: group, schema, engine: "game");
         EnumNode again = Assert.IsType<EnumNode>(current.Find("TargetType"));
         Assert.Equal(again.Value, status.Value);
         Assert.Equal(NameTable.ResolveStored("TBridge"), schema.Find("TBridge")!.Name);
@@ -193,15 +193,15 @@ public sealed class NameTableTests : FormatsTest
         Assert.Equal("Battle", schema.Find("TCombat")!.Name);
         Assert.Equal("FastBattle", schema.Find("TFastCombat")!.Name);
         Assert.Equal("TacticalBattle", schema.Find("TTacticalCombat")!.Name);
-        ObjectNode engine = DocumentBackend.Read(new JsonObject(), classValue: schema.Find("TAoWEngine")!, schema, engine: "game");
-        Assert.Empty(DocumentBackend.Write(engine, classValue: schema.Get("GameEngine"), schema, engine: "game").Members);
+        ObjectNode engine = DocumentBackend.Read(new JsonObject(), schemaClass: schema.Find("TAoWEngine")!, schema, engine: "game");
+        Assert.Empty(DocumentBackend.Write(engine, schemaClass: schema.Get("GameEngine"), schema, engine: "game").Members);
         JsonObject parties = new JsonObject().Add("Attacker", new JsonString("CombatPlayer[1]")).Add("Defender", new JsonString("CombatPlayer[0]"));
-        ObjectNode battle = DocumentBackend.Read(new JsonObject().Add("CombatData", parties), classValue: schema.Find("TCombat")!, schema, engine: "game");
-        Assert.Equal("CombatData", Assert.Single(DocumentBackend.Write(battle, classValue: schema.Get("Battle"), schema, engine: "game").Members).Name);
+        ObjectNode battle = DocumentBackend.Read(new JsonObject().Add("CombatData", parties), schemaClass: schema.Find("TCombat")!, schema, engine: "game");
+        Assert.Equal("CombatData", Assert.Single(DocumentBackend.Write(battle, schemaClass: schema.Get("Battle"), schema, engine: "game").Members).Name);
 
         SchemaClass hero = schema.Get("HeroResource");
-        ObjectNode old = DocumentBackend.Read(new JsonObject().Add("Alignment", new JsonString("alGood")), classValue: hero, schema, engine: "game");
-        ObjectNode current = DocumentBackend.Read(new JsonObject().Add("Alignment", new JsonString("Good")), classValue: hero, schema, engine: "game");
+        ObjectNode old = DocumentBackend.Read(new JsonObject().Add("Alignment", new JsonString("alGood")), schemaClass: hero, schema, engine: "game");
+        ObjectNode current = DocumentBackend.Read(new JsonObject().Add("Alignment", new JsonString("Good")), schemaClass: hero, schema, engine: "game");
         Assert.Equal(((EnumNode)current.Find("Alignment")!).Value, ((EnumNode)old.Find("Alignment")!).Value);
     }
 
@@ -213,10 +213,10 @@ public sealed class NameTableTests : FormatsTest
         Assert.Equal("EngineObject", schema.Find("EObject")!.Name);
         Assert.Equal("Campaign", schema.Find("TAoWCampaign")!.Name);
         Assert.Equal("Campaign", schema.Find("AoWCampaign")!.Name);
-        ObjectNode engineObject = DocumentBackend.Read(new JsonObject(), classValue: schema.Find("TEObject")!, schema, engine: "game");
+        ObjectNode engineObject = DocumentBackend.Read(new JsonObject(), schemaClass: schema.Find("TEObject")!, schema, engine: "game");
         Assert.Empty(engineObject.Members);
-        ObjectNode campaign = DocumentBackend.Read(new JsonObject(), classValue: schema.Find("AoWCampaign")!, schema, engine: "game");
-        Assert.Empty(DocumentBackend.Write(campaign, classValue: schema.Get("Campaign"), schema, engine: "game").Members);
+        ObjectNode campaign = DocumentBackend.Read(new JsonObject(), schemaClass: schema.Find("AoWCampaign")!, schema, engine: "game");
+        Assert.Empty(DocumentBackend.Write(campaign, schemaClass: schema.Get("Campaign"), schema, engine: "game").Members);
     }
 
     private const string RenamedSchema = """

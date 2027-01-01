@@ -193,7 +193,6 @@ public sealed class UIConstructionTests
         "Aow.Game.UI.Controls.Frame",
         "Aow.Game.UI.Dialogs.GamePlayDialog",
         "Aow.Game.UI.Controls.HorizontalScrollBar",
-        "Aow.Game.UI.Windows.HtmlMemo",
         "Aow.Game.UI.Dialogs.HeroInfoDialog",
         "Aow.Game.UI.Dialogs.HeroJoinDialog",
         "Aow.Game.UI.Dialogs.HeroUpgradeDialog",

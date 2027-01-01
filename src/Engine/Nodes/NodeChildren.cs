@@ -27,15 +27,15 @@ public sealed class NodeChildren(CustomNode node) : IChildCollection
 
     public void Place(int slot, IPersistable child)
     {
-        EngineObject objectValue = (EngineObject)child;
-        objectValue.SetOwnerWithoutNotify(null);
+        EngineObject engineObject = (EngineObject)child;
+        engineObject.SetOwnerWithoutNotify(null);
         if (KeepIndex)
         {
-            objectValue.SetArrayOwner(node, index: slot);
+            engineObject.SetArrayOwner(node, index: slot);
         }
         else
         {
-            objectValue.SetOwner(node);
+            engineObject.SetOwner(node);
         }
     }
 }

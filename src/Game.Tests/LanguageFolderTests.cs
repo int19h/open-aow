@@ -394,9 +394,9 @@ public sealed class LanguageFolderTests
     public void TagOfTheSettingsWinsOverTheNumber()
     {
         using Folders folders = new();
-        foreach ((int number, string tag) in new[] { (0, "en"), (1, "en"), (2, "de"), (3, "fr"), (4, "es"), (5, "it"), (9, "en") })
+        foreach ((int languageNumber, string tag) in new[] { (0, "en"), (1, "en"), (2, "de"), (3, "fr"), (4, "es"), (5, "it"), (9, "en") })
         {
-            folders.Settings.Write(LocalizationRuntime.LanguageKey, value: number);
+            folders.Settings.Write(LocalizationRuntime.LanguageKey, value: languageNumber);
             Assert.Equal(tag, LocalizationRuntime.ReadTag(folders.Settings));
             Assert.Equal(tag, new GameSettings().ReadLanguageTag());
         }

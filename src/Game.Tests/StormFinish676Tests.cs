@@ -1020,7 +1020,7 @@ public sealed class StormFinish676Tests(ITestOutputHelper output)
 
         Assert.Equal((ulong)(modeAtRest | City.Modes.WarMode | City.Modes.TownQuake), actual: Assert.IsType<SetNode>(stored.Find("Mode")).Mask);
         City older = new(null, holder: map);
-        TreeReader.ReadObject(stored, objectValue: older, factory: factory);
+        TreeReader.ReadObject(stored, persistable: older, factory: factory);
         _ = report.AppendLine($"mode of an older save: {older.Mode}");
 
         city.StartTownQuake();

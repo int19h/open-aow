@@ -50,120 +50,39 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
     {
         LockedSurface lockedSurfaceValue = lockedSurface;
         ImageSequence? sequence;
-        int frame;
-        void ShowGlobal(bool shadow, bool inverse)
+
+        // The particle fades on its way and shimmers. The blend tables have an index for each percent.
+        int GetBrightness(bool shadow)
         {
-            int count = Path.Count;
-            int brightness = 100 - (Frame * 100 / count) - FrameFixtureInputs.ShimmerOffset(this, Frame);
-            if (brightness < 0)
-            {
-                brightness = 0;
-            }
+            int brightness = Math.Max(100 - (Frame * 100 / Path.Count) - FrameFixtureInputs.ShimmerOffset(this, Frame), 0);
+            return Math.Min(shadow ? brightness + 20 : brightness, 100);
+        }
 
-            if (shadow)
-            {
-                brightness += 20;
-            }
-
-            if (brightness > 100)
-            {
-                brightness = 100;
-            }
-
+        void ShowParticle(int originX, int originY, LookupBlendTableCollection100 blendTables, int brightness)
+        {
             while (sequence is not null)
             {
                 // { Original uses the instance address as the animation phase. }
-                frame = sequence.GetUnloopedFrameIndex(FrameFixtureInputs.PhaseModulo(this, divisor: ShimmerPhase));
-                if (frame != -1)
+                int index = sequence.GetUnloopedFrameIndex(FrameFixtureInputs.PhaseModulo(this, divisor: ShimmerPhase));
+                if (index != -1 && ImageDraw.Optional(sequence.ImageLibrary, index: index) is { } drawnImage)
                 {
-                    if (shadow)
-                    {
-                        if (ImageDraw.Optional(sequence.ImageLibrary, index: frame) is { } drawnImage)
-                        {
-                            Point3D point = Path[Frame];
-                            Point3D fPathItem = Path[Frame];
-                            Point3D xyz = Path[Frame];
-                            drawnImage.ShowBlended(xyz.X + (lockedSurfaceValue.Width * X / 100) + sequence.OffsetX, point.Y + (lockedSurfaceValue.Height * Y / 100) + sequence.OffsetY - fPathItem.Z, lockedSurface: lockedSurfaceValue, table: GraphicsState.ShadowBlendTable.LookupTables[brightness]);
-                        }
-                    }
-                    else
-                    {
-                        if (inverse)
-                        {
-                            if (ImageDraw.Optional(sequence.ImageLibrary, index: frame) is { } drawnImage)
-                            {
-                                Point3D item = Path[Frame];
-                                Point3D fPathItem = Path[Frame];
-                                Point3D item2 = Path[Frame];
-                                drawnImage.ShowBlended(item2.X + (lockedSurfaceValue.Width * X / 100) + sequence.OffsetX, item.Y + (lockedSurfaceValue.Height * Y / 100) + sequence.OffsetY - fPathItem.Z, lockedSurface: lockedSurfaceValue, table: GraphicsState.IntensityBlendTable.LookupTables[100 - brightness]);
-                            }
-                        }
-                        else
-                        {
-                            if (ImageDraw.Optional(sequence.ImageLibrary, index: frame) is { } drawnImage)
-                            {
-                                Point3D item = Path[Frame];
-                                Point3D fPathItem = Path[Frame];
-                                Point3D item2 = Path[Frame];
-                                drawnImage.ShowBlended(item2.X + (lockedSurfaceValue.Width * X / 100) + sequence.OffsetX, item.Y + (lockedSurfaceValue.Height * Y / 100) + sequence.OffsetY - fPathItem.Z, lockedSurface: lockedSurfaceValue, table: GraphicsState.IntensityBlendTable.LookupTables[brightness]);
-                            }
-                        }
-                    }
+                    Point3D point = Path[Frame];
+                    drawnImage.ShowBlended(originX + point.X + sequence.OffsetX, originY + point.Y - point.Z + sequence.OffsetY, lockedSurface: lockedSurfaceValue, table: blendTables.LookupTables[brightness]);
                 }
 
                 sequence = sequence.Next;
             }
         }
 
-        void ShowLocal(bool shadow)
+        // X and Y are in percent of the screen.
+        void ShowGlobal(bool shadow, bool inverse)
         {
-            int count = Path.Count;
-            int brightness = 100 - (Frame * 100 / count) - FrameFixtureInputs.ShimmerOffset(this, Frame);
-            if (brightness < 0)
-            {
-                brightness = 0;
-            }
-
-            if (shadow)
-            {
-                brightness += 20;
-            }
-
-            if (brightness > 100)
-            {
-                brightness = 100;
-            }
-
-            while (sequence is not null)
-            {
-                frame = sequence.GetUnloopedFrameIndex(FrameFixtureInputs.PhaseModulo(this, divisor: ShimmerPhase));
-                if (frame != -1)
-                {
-                    if (shadow)
-                    {
-                        if (ImageDraw.Optional(sequence.ImageLibrary, index: frame) is { } drawnImage)
-                        {
-                            Point3D item = Path[Frame];
-                            Point3D fPathItem = Path[Frame];
-                            Point3D item2 = Path[Frame];
-                            drawnImage.ShowBlended(item2.X + sequence.OffsetX - pixelXSurface, item.Y + sequence.OffsetY - fPathItem.Z - pixelYSurface, lockedSurface: lockedSurfaceValue, table: GraphicsState.ShadowBlendTable.LookupTables[brightness]);
-                        }
-                    }
-                    else
-                    {
-                        if (ImageDraw.Optional(sequence.ImageLibrary, index: frame) is { } drawnImage)
-                        {
-                            Point3D item = Path[Frame];
-                            Point3D fPathItem = Path[Frame];
-                            Point3D item2 = Path[Frame];
-                            drawnImage.ShowBlended(item2.X + sequence.OffsetX - pixelXSurface, item.Y + sequence.OffsetY - fPathItem.Z - pixelYSurface, lockedSurface: lockedSurfaceValue, table: GraphicsState.IntensityBlendTable.LookupTables[brightness]);
-                        }
-                    }
-                }
-
-                sequence = sequence.Next;
-            }
+            int brightness = GetBrightness(shadow);
+            ShowParticle(lockedSurfaceValue.Width * X / 100, lockedSurfaceValue.Height * Y / 100, blendTables: shadow ? GraphicsState.ShadowBlendTable : GraphicsState.IntensityBlendTable, brightness: inverse ? 100 - brightness : brightness);
         }
+
+        // The path is in pixels of the map.
+        void ShowLocal() => ShowParticle(-pixelXSurface, -pixelYSurface, blendTables: GraphicsState.IntensityBlendTable, brightness: GetBrightness(false));
 
         try
         {
@@ -184,7 +103,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                         if (engine.StrategicMap.ViewMapLevel == Layer)
                         {
                             sequence = engine.GamePack.SpellControl[SpellId.Crusade].CastImages.ItemOrNull(1);
-                            ShowLocal(false);
+                            ShowLocal();
                         }
 
                         break;
@@ -246,14 +165,6 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
         try
         {
             Frame += 1;
-            WorldEffectHexSprite effect;
-            int count2;
-            int radiusX;
-            int radiusY;
-            float gravity;
-            float vz;
-            float speed;
-            float z;
             GameEngine engine = Engine;
             switch (EffectType)
             {
@@ -263,23 +174,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                         case >= 0 and <= HatredEndFrame - 1:
                             if (Frame % 3 == 0)
                             {
-                                radiusX = 200;
-                                radiusY = 200;
-                                for (int i = 0; i <= 29; i++)
-                                {
-                                    effect = engine.StrategicMap.AddEffect(WorldEffectType.HatredParticle);
-                                    effect.X = 50;
-                                    effect.Y = 50;
-                                    radiusX = -radiusX;
-                                    double pi = Math.PI;
-                                    double sin = Math.Sin((double)(((i * 6) + (Frame * 4)) * pi) / 180);
-                                    int random = PresentationRandom.Draw(10);
-                                    int random2 = PresentationRandom.Draw(12);
-                                    double mathPI = Math.PI;
-                                    Point3DList path = effect.Path;
-                                    EffectPaths.MakeLinePath(0, 0, Round((double)Math.Cos((double)((random2 + ((i * 12) + (Frame * 4))) * mathPI) / 180) * (radiusX + PresentationRandom.Draw(10))), Round((double)sin * (radiusY + random)) / 2, steps: 75, list: path);
-                                    effect.Path = path;
-                                }
+                                SpawnGlobalRing(WorldEffectType.HatredParticle);
                             }
 
                             break;
@@ -297,23 +192,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                         case >= 0 and <= TranquilityEndFrame - 1:
                             if (Frame % 3 == 0)
                             {
-                                radiusX = 200;
-                                radiusY = 200;
-                                for (int i = 0; i <= 29; i++)
-                                {
-                                    effect = engine.StrategicMap.AddEffect(WorldEffectType.TranqParticle);
-                                    effect.X = 50;
-                                    effect.Y = 50;
-                                    radiusX = -radiusX;
-                                    double pi = Math.PI;
-                                    double sin = Math.Sin((double)(((i * 6) + (Frame * 4)) * pi) / 180);
-                                    int random = PresentationRandom.Draw(10);
-                                    int random2 = PresentationRandom.Draw(12);
-                                    double mathPI = Math.PI;
-                                    Point3DList path2 = effect.Path;
-                                    EffectPaths.MakeLinePath(0, 0, Round((double)Math.Cos((double)((random2 + ((i * 12) + (Frame * 4))) * mathPI) / 180) * (radiusX + PresentationRandom.Draw(10))), Round((double)sin * (radiusY + random)) / 2, steps: 75, list: path2);
-                                    effect.Path = path2;
-                                }
+                                SpawnGlobalRing(WorldEffectType.TranqParticle);
                             }
 
                             break;
@@ -331,23 +210,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                         case >= 0 and <= CrusadeEndFrame - 1:
                             if (Frame % 3 == 0)
                             {
-                                radiusX = 150;
-                                radiusY = 150;
-                                for (int i = 0; i <= 59; i++)
-                                {
-                                    effect = engine.StrategicMap.AddEffect(WorldEffectType.WMLParticle);
-                                    effect.Layer = Layer;
-                                    radiusX = -radiusX;
-                                    double pi = Math.PI;
-                                    double sin = Math.Sin((double)(((i * 6) + (Frame * 4)) * pi) / 180);
-                                    int random = PresentationRandom.Draw(10);
-                                    double mathPI = Math.PI;
-                                    double cos = Math.Cos((double)(((i * 6) + (Frame * 4)) * mathPI) / 180);
-                                    int random2 = PresentationRandom.Draw(10);
-                                    Point3DList path3 = effect.Path;
-                                    EffectPaths.MakeLinePath(X, Y, X + Round((double)cos * (radiusX + random2)), Y + (Round((double)sin * (radiusY + random)) / 2), steps: 50, list: path3);
-                                    effect.Path = path3;
-                                }
+                                SpawnCrusadeRing();
                             }
 
                             break;
@@ -366,50 +229,11 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                             if (Frame % 5 == 0)
                             {
                                 _ = engine.GamePack.SpellControl[SpellId.WaterMastery].CastSounds.Play(1);
-                                count2 = PresentationRandom.Draw(10) + 100;
-                                for (int j = 0; j <= count2; j++)
-                                {
-                                    effect = engine.StrategicMap.AddEffect(WorldEffectType.WMParticle);
-                                    effect.X = 50;
-                                    effect.Y = 50;
-                                    speed = (float)((PresentationRandom.Draw(50) + 50) * 0.1);
-                                    gravity = (float)0.1;
-                                    vz = (float)((PresentationRandom.Draw(5) + 5) * 0.1);
-                                    z = 0;
-                                    Point3DList path4 = effect.Path;
-                                    EffectPaths.MakeArcPath(0, 0, angle: PresentationRandom.Draw(360), z, speed, verticalSpeed: vz, gravity, list: path4);
-                                    effect.Path = path4;
-                                }
+                                SpawnGlobalBurst(WorldEffectType.WMParticle, startY: 0);
                             }
 
-                            {
-                                for (int j = 0; j <= 1; j++)
-                                {
-                                    count2 = PresentationRandom.Draw(3) + 7;
-                                    for (int i = 1; i <= count2 - 1; i++)
-                                    {
-                                        effect = engine.StrategicMap.AddEffect(WorldEffectType.WMParticle);
-                                        double pi = Math.PI;
-                                        effect.X = 50 + (Round((double)Math.Cos((double)((double)(Frame * 360 * 0.005) * pi) / 180) * Frame) / 4);
-                                        double mathPI = Math.PI;
-                                        effect.Y = 50 + (Round((double)Math.Sin((double)((double)(Frame * 360 * 0.005) * mathPI) / 180) * Frame) / 8);
-                                        if (j == 1)
-                                        {
-                                            effect.X = 100 - effect.X;
-                                            effect.Y = 100 - effect.Y;
-                                        }
-
-                                        speed = (float)((PresentationRandom.Draw(10) + 30) * 0.1);
-                                        gravity = (float)0.5;
-                                        vz = (float)((PresentationRandom.Draw(50) + (Frame / 2)) * 0.1);
-                                        z = 0;
-                                        Point3DList path5 = effect.Path;
-                                        EffectPaths.MakeArcPath(0, 0, angle: i * 360 / count2, z, speed, verticalSpeed: vz, gravity, list: path5);
-                                        effect.Path = path5;
-                                    }
-                                }
-                            }
-
+                            SpawnWaterFountain(false);
+                            SpawnWaterFountain(true);
                             break;
                         case WaterMasteryEndFrame:
                             Frame = -1;
@@ -423,56 +247,12 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                     switch (Frame)
                     {
                         case >= 0 and <= SpellWardRingLastFrame:
-                            radiusX = 200;
-                            radiusY = 200;
-                            {
-                                for (int i = 0; i <= 29; i++)
-                                {
-                                    effect = engine.StrategicMap.AddEffect(WorldEffectType.SWParticle);
-                                    effect.X = 50;
-                                    effect.Y = 50;
-                                    radiusX = -radiusX;
-                                    double pi = Math.PI;
-                                    double sin = Math.Sin((double)(((i * 12) + (Frame * 5)) * pi) / 180);
-                                    int random = PresentationRandom.Draw(10);
-                                    double mathPI = Math.PI;
-                                    Point3DList path6 = effect.Path;
-                                    EffectPaths.MakeArcPathXY(Round((double)Math.Cos((double)(((i * 12) + (Frame * 5)) * mathPI) / 180) * (radiusX + PresentationRandom.Draw(10))).TruncateToInt16(), (Round((double)sin * (radiusY + random)) / 2).TruncateToInt16(), 0, -150, stepSize: 10, height: 100, list: path6);
-                                    effect.Path = path6;
-                                    for (int j = 0, last = effect.Path.Count - 1; j <= last; j++)
-                                    {
-                                        Point3D point = effect.Path[j];
-                                        Point3DList path7 = effect.Path;
-                                        path7[j].Z = -point.Z;
-                                        effect.Path = path7;
-                                    }
-                                }
-                            }
-
+                            SpawnSpellWardRing();
                             break;
-                        default:
-                            break;
-                    }
-
-                    switch (Frame)
-                    {
                         case >= SpellWardBeamFirstFrame and <= SpellWardBeamLastFrame:
                             if (Frame % 5 == 0)
                             {
-                                count2 = PresentationRandom.Draw(10) + 100;
-                                for (int j = 0; j <= count2; j++)
-                                {
-                                    effect = engine.StrategicMap.AddEffect(WorldEffectType.SWBeamParticle);
-                                    effect.X = 50;
-                                    effect.Y = 50;
-                                    speed = (float)((PresentationRandom.Draw(50) + 50) * 0.1);
-                                    gravity = (float)0.1;
-                                    vz = (float)((PresentationRandom.Draw(5) + 5) * 0.1);
-                                    z = 0;
-                                    Point3DList path8 = effect.Path;
-                                    EffectPaths.MakeArcPath(0, -150, angle: PresentationRandom.Draw(360), z, speed, verticalSpeed: vz, gravity, list: path8);
-                                    effect.Path = path8;
-                                }
+                                SpawnGlobalBurst(WorldEffectType.SWBeamParticle, startY: -150);
                             }
 
                             break;
@@ -488,21 +268,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                     switch (Frame)
                     {
                         case >= 0 and <= EarthMasterySpawnLastFrame:
-                            {
-                                for (int i = 0; i <= 29; i++)
-                                {
-                                    effect = engine.StrategicMap.AddEffect(WorldEffectType.EMParticle);
-                                    radiusX = PresentationRandom.Draw(12);
-                                    double pi = Math.PI;
-                                    effect.X = Round((double)Math.Cos((double)(((i * 12) + radiusX) * pi) / 180) * Frame) + 50;
-                                    double mathPI = Math.PI;
-                                    effect.Y = (Round((double)Math.Sin((double)(((i * 12) + radiusX) * mathPI) / 180) * Frame) / 2) + 50;
-                                    Point3DList path9 = effect.Path;
-                                    EffectPaths.MakeLinePath(0, 0, 0, (Frame * 3) - 200, steps: 30, list: path9);
-                                    effect.Path = path9;
-                                }
-                            }
-
+                            SpawnEarthRing();
                             break;
                         case EarthMasteryEndFrame:
                             Frame = -1;
@@ -519,8 +285,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
                 case WorldEffectType.SWBeamParticle:
                 case WorldEffectType.EMParticle:
                 case WorldEffectType.TranqParticle:
-                    int count = Path.Count;
-                    if (Frame >= count - 1)
+                    if (Frame >= Path.Count - 1)
                     {
                         Frame = Path.Count - 1;
                         Done = true;
@@ -542,6 +307,108 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
             string caption = $"Error - WorldfxHS {((int)EffectType).ToString(CultureInfo.InvariantCulture)}";
             HostLog.CaughtFailureAtSite(Logger, error: error, text: caption);
             _ = MessageBox(0, text: "Error during NewFrame", caption: caption, flags: 0);
+        }
+    }
+
+    // A particle that starts in the middle of the screen.
+    private WorldEffectHexSprite SpawnCenterParticle(WorldEffectType particleType)
+    {
+        WorldEffectHexSprite particle = Engine.StrategicMap.AddEffect(particleType);
+        particle.X = 50;
+        particle.Y = 50;
+        return particle;
+    }
+
+    // The lines turn with the frame. The reach to the side changes its sign for each line. The angle of Y
+    // goes half as far around the circle as the angle of X.
+    private void SpawnGlobalRing(WorldEffectType particleType)
+    {
+        int reachX = 200;
+        for (int line = 0; line <= 29; line++)
+        {
+            WorldEffectHexSprite particle = SpawnCenterParticle(particleType);
+            reachX = -reachX;
+            double radiansY = ((line * 6) + (Frame * 4)) * Math.PI / 180;
+            int lengthY = PresentationRandom.Draw(10) + 200;
+            double radiansX = (PresentationRandom.Draw(12) + (line * 12) + (Frame * 4)) * Math.PI / 180;
+            int lengthX = PresentationRandom.Draw(10) + reachX;
+            EffectPaths.MakeLinePath(0, 0, Round(Math.Cos(radiansX) * lengthX), Round(Math.Sin(radiansY) * lengthY) / 2, steps: 75, list: particle.Path);
+        }
+    }
+
+    private void SpawnCrusadeRing()
+    {
+        int reachX = 150;
+        for (int line = 0; line <= 59; line++)
+        {
+            WorldEffectHexSprite particle = Engine.StrategicMap.AddEffect(WorldEffectType.WMLParticle);
+            particle.Layer = Layer;
+            reachX = -reachX;
+            double radians = ((line * 6) + (Frame * 4)) * Math.PI / 180;
+            int lengthY = PresentationRandom.Draw(10) + 150;
+            int lengthX = PresentationRandom.Draw(10) + reachX;
+            EffectPaths.MakeLinePath(X, Y, X + Round(Math.Cos(radians) * lengthX), Y + (Round(Math.Sin(radians) * lengthY) / 2), steps: 50, list: particle.Path);
+        }
+    }
+
+    private void SpawnGlobalBurst(WorldEffectType particleType, int startY)
+    {
+        for (int drop = 0, last = PresentationRandom.Draw(10) + 100; drop <= last; drop++)
+        {
+            WorldEffectHexSprite particle = SpawnCenterParticle(particleType);
+            float speed = (float)((PresentationRandom.Draw(50) + 50) * 0.1);
+            float verticalSpeed = (float)((PresentationRandom.Draw(5) + 5) * 0.1);
+            EffectPaths.MakeArcPath(0, startY, angle: PresentationRandom.Draw(360), z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.1f, list: particle.Path);
+        }
+    }
+
+    // Two fountains go around the middle of the screen in a spiral, one opposite the other.
+    private void SpawnWaterFountain(bool opposite)
+    {
+        double radians = Frame * 360 * 0.005 * Math.PI / 180;
+        int fountainX = 50 + (Round(Math.Cos(radians) * Frame) / 4);
+        int fountainY = 50 + (Round(Math.Sin(radians) * Frame) / 8);
+        int angleCount = PresentationRandom.Draw(3) + 7;
+        for (int drop = 1; drop < angleCount; drop++)
+        {
+            WorldEffectHexSprite particle = Engine.StrategicMap.AddEffect(WorldEffectType.WMParticle);
+            particle.X = opposite ? 100 - fountainX : fountainX;
+            particle.Y = opposite ? 100 - fountainY : fountainY;
+            float speed = (float)((PresentationRandom.Draw(10) + 30) * 0.1);
+            float verticalSpeed = (float)((PresentationRandom.Draw(50) + (Frame / 2)) * 0.1);
+            EffectPaths.MakeArcPath(0, 0, angle: drop * 360 / angleCount, z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: particle.Path);
+        }
+    }
+
+    // The particles go from the ring to the place where the beam stands. The arc goes down and not up.
+    private void SpawnSpellWardRing()
+    {
+        int reachX = 200;
+        for (int spoke = 0; spoke <= 29; spoke++)
+        {
+            WorldEffectHexSprite particle = SpawnCenterParticle(WorldEffectType.SWParticle);
+            reachX = -reachX;
+            double radians = ((spoke * 12) + (Frame * 5)) * Math.PI / 180;
+            int lengthY = PresentationRandom.Draw(10) + 200;
+            int lengthX = PresentationRandom.Draw(10) + reachX;
+            EffectPaths.MakeArcPathXY(Round(Math.Cos(radians) * lengthX).TruncateToInt16(), (Round(Math.Sin(radians) * lengthY) / 2).TruncateToInt16(), 0, -150, stepSize: 10, height: 100, list: particle.Path);
+            for (int i = 0; i < particle.Path.Count; i++)
+            {
+                particle.Path[i].Z = -particle.Path[i].Z;
+            }
+        }
+    }
+
+    // The ring gets wider in each frame, and its particles go up from it.
+    private void SpawnEarthRing()
+    {
+        for (int spoke = 0; spoke <= 29; spoke++)
+        {
+            WorldEffectHexSprite particle = Engine.StrategicMap.AddEffect(WorldEffectType.EMParticle);
+            double radians = ((spoke * 12) + PresentationRandom.Draw(12)) * Math.PI / 180;
+            particle.X = Round(Math.Cos(radians) * Frame) + 50;
+            particle.Y = (Round(Math.Sin(radians) * Frame) / 2) + 50;
+            EffectPaths.MakeLinePath(0, 0, 0, (Frame * 3) - 200, steps: 30, list: particle.Path);
         }
     }
 }

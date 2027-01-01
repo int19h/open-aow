@@ -14,17 +14,17 @@ internal static class PilotImage
     public static JsonObject Decode(byte[] image, string className, string engine = "game")
     {
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(className);
-        return DocumentBackend.Write(ImageTree.Read(image, classValue, schema, engine), classValue, schema, engine);
+        SchemaClass schemaClass = schema.Get(className);
+        return DocumentBackend.Write(ImageTree.Read(image, schemaClass, schema, engine), schemaClass, schema, engine);
     }
 
-    public static byte[] Encode(JsonObject objectValue, string className, string engine = "game")
+    public static byte[] Encode(JsonObject jsonObject, string className, string engine = "game")
     {
         FormatSchema schema = FormatSchema.Current;
-        SchemaClass classValue = schema.Get(className);
+        SchemaClass schemaClass = schema.Get(className);
         // The class of an object belongs to its holder, and the caller names the class.
-        JsonObject body = new() { Span = objectValue.Span };
-        body.Members.AddRange(objectValue.Members.Where(static member => member.Name != "$class"));
-        return ImageTree.Write(DocumentBackend.Read(body, classValue, schema, engine), classValue, schema, engine);
+        JsonObject body = new() { Span = jsonObject.Span };
+        body.Members.AddRange(jsonObject.Members.Where(static member => member.Name != "$class"));
+        return ImageTree.Write(DocumentBackend.Read(body, schemaClass, schema, engine), schemaClass, schema, engine);
     }
 }

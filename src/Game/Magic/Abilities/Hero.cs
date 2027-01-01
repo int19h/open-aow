@@ -260,8 +260,8 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         LibraryId = persister.OptionalId("LibraryId", value: LibraryId, width: IdWidth.Int32);
         if (!Mode.Contains(HeroModes.UpdatingFromLibrary))
         {
-            persister.Object("Inventory", objectValue: Inventory);
-            persister.Object("HeroItems", objectValue: HeroItems);
+            persister.Object("Inventory", persistable: Inventory);
+            persister.Object("HeroItems", persistable: HeroItems);
         }
         else
         {
@@ -709,14 +709,14 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         ThrowIfDisposed();
         if (player != Player)
         {
-            bool condition = Player is not null;
-            if (condition)
+            bool isPlayerInGame = Player is not null;
+            if (isPlayerInGame)
             {
                 int count = Engine.StrategicMap.Players.Count;
-                condition = PlayerIdExtensions.ToOriginal(Player) < count;
+                isPlayerInGame = PlayerIdExtensions.ToOriginal(Player) < count;
             }
 
-            if (condition)
+            if (isPlayerInGame)
             {
                 _ = Engine.StrategicMap.Players[Player].MagicControl.UnregisterPowerSource(PowerSource);
                 _ = Engine.StrategicMap.Players[Player].Heroes.RemoveChild(this);
@@ -830,14 +830,14 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
     public override void Deactivate()
     {
         ThrowIfDisposed();
-        bool condition = Player is not null;
-        if (condition)
+        bool isPlayerInGame = Player is not null;
+        if (isPlayerInGame)
         {
             int count = Engine.StrategicMap.Players.Count;
-            condition = PlayerIdExtensions.ToOriginal(Player) < count;
+            isPlayerInGame = PlayerIdExtensions.ToOriginal(Player) < count;
         }
 
-        if (condition)
+        if (isPlayerInGame)
         {
             _ = Engine.StrategicMap.Players[Player].MagicControl.UnregisterPowerSource(PowerSource);
             _ = Engine.StrategicMap.Players[Player].Heroes.RemoveChild(this);
@@ -857,20 +857,20 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             result = playerRelation.IsWellDisposed;
             if (result)
             {
-                bool condition = Group is null || Group.GroupClass.Behavior != GroupBehavior.Refuge;
-                if (condition)
+                bool canJoin = Group is null || Group.GroupClass.Behavior != GroupBehavior.Refuge;
+                if (canJoin)
                 {
-                    bool test = !GetAbilityEnabled(AbilityId.Resurrected) || player != _deathPlayer;
-                    if (!test)
+                    bool canRejoin = !GetAbilityEnabled(AbilityId.Resurrected) || player != _deathPlayer;
+                    if (!canRejoin)
                     {
                         Player players = strategicMap.Players[player];
-                        test = _deathDay + ResurrectedRejoinDelayDays < players.Day;
+                        canRejoin = _deathDay + ResurrectedRejoinDelayDays < players.Day;
                     }
 
-                    condition = test;
+                    canJoin = canRejoin;
                 }
 
-                if (condition)
+                if (canJoin)
                 {
                     Player playerLocal = strategicMap.Players[player];
                     return result && playerLocal.Heroes.Count < playerLocal.HeroCountMax && GetLevel() <= playerLocal.GetHeroJoinLevelMax();
@@ -1950,14 +1950,13 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
         if (player.MagicControl.Mana >= castingMana && CastingMana(spell) > _castingPoints)
         {
             CastingProgress = CastingMana(spell);
-            Player fPlayersPlayers = strategicMap.Players[Player];
-            strategicMap.Players[Player].MagicControl.SetMana(fPlayersPlayers.MagicControl.Mana - CastingProgress);
+            player.MagicControl.SetMana(player.MagicControl.Mana - CastingProgress);
             CastingManaValue = _castingPoints;
             _castingPoints = 0;
             if (Engine.StrategicMap.SeatedPlayer == Player)
             {
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_castingInProgressFormat), arguments: [spell.SpellName]);
-                Engine.StrategicMap.ShowMessage(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_castingInProgressFormat), arguments: [spell.SpellName]);
+                Engine.StrategicMap.ShowMessage(message);
             }
 
             _castingSpellId = spellId;
@@ -2086,8 +2085,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
             {
                 int castingPointsMax = GetCastingPointsMax();
                 result = (CastingProgress - CastingManaValue) / castingPointsMax;
-                int castingPointsMax2 = GetCastingPointsMax();
-                if ((CastingProgress - CastingManaValue) % castingPointsMax2 != 0)
+                if ((CastingProgress - CastingManaValue) % castingPointsMax != 0)
                 {
                     result += 1;
                 }

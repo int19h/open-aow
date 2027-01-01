@@ -65,19 +65,12 @@ internal static class HitChance
 
     internal static void ShowHitPercent(int x, int y, in LockedSurface surface, int percent, GameEngine engine)
     {
-        LockedSurface lockedSurface;
-        lockedSurface = surface;
+        LockedSurface lockedSurface = surface;
         GamePack gamePack = engine.GamePack;
         ImageDraw.Required(gamePack.CombatImages, index: 0).Show(x + 20, y + 54, lockedSurface);
         Rect clipRectangle = lockedSurface.ClipRectangle;
-        clipRectangle.Right = x + 20 + ((percent + (HitBarPercentPerPixel - 1)) / HitBarPercentPerPixel);
+        clipRectangle.Right = Math.Min(x + 20 + ((percent + (HitBarPercentPerPixel - 1)) / HitBarPercentPerPixel), surface.ClipRectangle.Right);
         lockedSurface.ClipRectangle = clipRectangle;
-        if (lockedSurface.ClipRectangle.Right > surface.ClipRectangle.Right)
-        {
-            Rect clipRectangle2 = lockedSurface.ClipRectangle;
-            clipRectangle2.Right = surface.ClipRectangle.Right;
-            lockedSurface.ClipRectangle = clipRectangle2;
-        }
         ImageDraw.Required(gamePack.CombatImages, index: 1).Show(x + 20, y + 54, lockedSurface);
     }
 }

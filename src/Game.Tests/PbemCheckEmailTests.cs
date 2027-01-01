@@ -532,7 +532,7 @@ public sealed class PbemCheckEmailTests
             incoming.UniqueLocalId = uniqueLocalId;
             name = incoming.Name;
             address = incoming.EmailAddress;
-            engine.StoreInFile(check.Attachment, objectValue: loaded, progress: null, profile: GameProfile.WorldMap);
+            engine.StoreInFile(check.Attachment, engineObject: loaded, progress: null, profile: GameProfile.WorldMap);
         }
 
         (StrategicMap? Value, FileLogRecord? Record) openedSaved = engine.CreatePreviewHsm<StrategicMap>(check.Attachment, profile: GameProfile.WorldMap);

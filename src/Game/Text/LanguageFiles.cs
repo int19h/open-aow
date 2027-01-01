@@ -40,9 +40,9 @@ internal sealed class LanguageFiles : ITextSource
                 NoteConflicts(file, texts.Entries);
                 if (LocalizationLanguage.IsAnother(texts.Language, tag))
                 {
-                    string other = $"The language file {file} is in the folder of the language {tag}, but its header names the language {texts.Language}. The game uses the file.";
-                    HostLog.Warning(RtlHost.Logger, text: other);
-                    faults.Add(other);
+                    string message = $"The language file {file} is in the folder of the language {tag}, but its header names the language {texts.Language}. The game uses the file.";
+                    HostLog.Warning(RtlHost.Logger, text: message);
+                    faults.Add(message);
                 }
 
                 read.Add($"{file} ({texts.Entries.Length} texts)");
@@ -95,14 +95,14 @@ internal sealed class LanguageFiles : ITextSource
     // a mistake, and the last one counts. An entry of a later file corrects an earlier file, and that is no mistake.
     private static void NoteConflicts(string file, ImmutableArray<TextEntry> entries)
     {
-        Dictionary<(string Text, string Place), TextEntry> counting = [];
+        Dictionary<(string Text, string Place), TextEntry> countingEntries = [];
         List<string> conflicts = [];
         foreach (TextEntry entry in entries.Where(entry => entry.IsUsed).Reverse())
         {
             SortedSet<int> lines = [];
             foreach (string place in entry.References.IsEmpty ? [""] : entry.References)
             {
-                if (!counting.TryAdd((entry.Text, place), value: entry) && counting[(entry.Text, place)] is var winner
+                if (!countingEntries.TryAdd((entry.Text, place), value: entry) && countingEntries[(entry.Text, place)] is var winner
                     && winner.Translation != entry.Translation && lines.Add(winner.Line))
                 {
                     string shownPlace = place.Length == 0 ? "every place" : place;

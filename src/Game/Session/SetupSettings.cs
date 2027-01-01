@@ -69,7 +69,7 @@ public sealed class SetupSettings : OwningNode, IChildList<PlayerSetupSettings>
         LeadersOnMap = persister.Boolean("LeadersOnMap", value: LeadersOnMap);
         DayLimit = persister.Int32("DayLimit", value: DayLimit);
         TurnTime = persister.Int32("TurnTime", value: TurnTime);
-        persister.Object("RemotePlayers", objectValue: RemotePlayers);
+        persister.Object("RemotePlayers", persistable: RemotePlayers);
         HostRemoteId = persister.Int32("HostRemoteId", value: HostRemoteId);
         MapDay = persister.Int32("MapDay", value: MapDay);
         AlliedVictory = persister.Boolean("AlliedVictory", value: AlliedVictory);

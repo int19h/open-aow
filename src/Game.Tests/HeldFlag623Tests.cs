@@ -374,7 +374,7 @@ public sealed class HeldFlag623Tests
 
     private sealed class ProbeHero() : Hero(null)
     {
-        public override bool Compare(EngineObject objectValue, GameEngine? engine) => throw new InvalidOperationException(Failure);
+        public override bool Compare(EngineObject engineObject, GameEngine? engine) => throw new InvalidOperationException(Failure);
     }
 
     private sealed class ProbeSelector() : MoveSelector(EngineFixture.Engine)

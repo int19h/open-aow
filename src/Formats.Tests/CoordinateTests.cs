@@ -135,16 +135,16 @@ public sealed class CoordinateTests : FormatsTest
     }
 
     private static JsonObject WriteDocument(string className, ObjectNode node)
-        => DocumentBackend.Write(node, classValue: Sample.Get(className), schema: Sample, engine: "game");
+        => DocumentBackend.Write(node, schemaClass: Sample.Get(className), schema: Sample, engine: "game");
 
     private static ObjectNode ReadDocument(string className, string json)
-        => DocumentBackend.Read((JsonObject)JsonReader.Parse(System.Text.Encoding.UTF8.GetBytes(json), file: "coordinate.json"), classValue: Sample.Get(className), schema: Sample, engine: "game");
+        => DocumentBackend.Read((JsonObject)JsonReader.Parse(System.Text.Encoding.UTF8.GetBytes(json), file: "coordinate.json"), schemaClass: Sample.Get(className), schema: Sample, engine: "game");
 
     private static byte[] WriteImage(string className, ObjectNode node)
-        => OriginalBackend.Write(node, classValue: Sample.Get(className), schema: Sample, engine: "game");
+        => OriginalBackend.Write(node, schemaClass: Sample.Get(className), schema: Sample, engine: "game");
 
     private static ObjectNode ReadImage(string className, byte[] image)
-        => OriginalBackend.Read(image, classValue: Sample.Get(className), schema: Sample, engine: "game");
+        => OriginalBackend.Read(image, schemaClass: Sample.Get(className), schema: Sample, engine: "game");
 
     private static int IndexOf(byte[] image, byte[] pattern)
     {

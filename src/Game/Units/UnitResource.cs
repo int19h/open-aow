@@ -107,13 +107,13 @@ public class UnitResource : TroopResource, IStableOrdered<CatalogKey>, ICatalogT
         Champion = persister.RawBool("Champion", value: Champion);
         Gender = persister.Enum("Gender", value: Gender);
         _transportCapacity = persister.Byte("TransportCapacity", value: _transportCapacity.TruncateToByte());
-        persister.Object("NoRankAbilities", objectValue: Abilities[(int)Unit.Rank.None]);
+        persister.Object("NoRankAbilities", persistable: Abilities[(int)Unit.Rank.None]);
         persister.Lines(name: "Description", lines: Description);
         ObtainValue = persister.Int32("ObtainValue", value: ObtainValue);
         UnitSize = persister.Enum("UnitSize", value: UnitSize);
         BloodType = persister.Enum("BloodType", value: BloodType);
-        persister.Object("SilverRankAbilities", objectValue: Abilities[(int)Unit.Rank.Silver]);
-        persister.Object("GoldRankAbilities", objectValue: Abilities[(int)Unit.Rank.Gold]);
+        persister.Object("SilverRankAbilities", persistable: Abilities[(int)Unit.Rank.Silver]);
+        persister.Object("GoldRankAbilities", persistable: Abilities[(int)Unit.Rank.Gold]);
         // The translate stream's mode holds read, so the original validates the abilities there too.
         if (persister.Loading || persister.Translating())
         {

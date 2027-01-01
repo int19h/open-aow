@@ -326,10 +326,8 @@ public class CityWall(CustomNode? owner) : CombatImageLibraryTerrain(owner), ICo
                         {
                             if (!Engine.CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
                             {
-                                int hexX2 = HexX;
-                                int hexY2 = HexY;
-                                int shiftedFrame = TacticalArithmetic.Add(hexX2, right: Engine.StrategicMap.Frame, procedure: "TCityWall.Show");
-                                int frameOffset = TacticalArithmetic.Add(shiftedFrame, right: hexY2 * 100, procedure: "TCityWall.Show");
+                                int shiftedFrame = TacticalArithmetic.Add(HexX, right: Engine.StrategicMap.Frame, procedure: "TCityWall.Show");
+                                int frameOffset = TacticalArithmetic.Add(shiftedFrame, right: HexY * 100, procedure: "TCityWall.Show");
                                 int sequenceY = TacticalArithmetic.Add(pixelYSurface, right: sequence.OffsetY, procedure: "TCityWall.Show");
                                 int flagY = TacticalArithmetic.Add(sequenceY, right: 16, procedure: "TCityWall.Show");
                                 int shiftedX = TacticalArithmetic.Add(pixelXSurface, right: 21, procedure: "TCityWall.Show");

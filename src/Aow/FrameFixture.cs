@@ -59,7 +59,7 @@ internal sealed class FrameFixture
         }
 
         int[] checkpoints = fixture._values.TryGetValue("checkpoints", out string? checkpointText) ? JsonSerializer.Deserialize<int[]>(checkpointText)! : [];
-        if (checkpoints.Length > 30 || checkpoints.Any(f => f < 1 || f >= frame) ||
+        if (checkpoints.Length > 30 || checkpoints.Any(checkpoint => checkpoint < 1 || checkpoint >= frame) ||
             !checkpoints.SequenceEqual(checkpoints.Distinct().Order()) || (checkpoints.Length > 0 && !afterCombatCapture))
         {
             throw new InvalidDataException("Checkpoints require sorted earlier frames on the after-combat clock");
@@ -68,9 +68,9 @@ internal sealed class FrameFixture
         HashSet<int> capturedCheckpoints = [];
         Snapshot[] snapshots = fixture._values.TryGetValue("snapshots", out string? snapshotText)
             ? JsonSerializer.Deserialize<Snapshot[]>(Regex.Replace(snapshotText, pattern: @"(\w+)\s*=", replacement: "\"$1\":"), options: new JsonSerializerOptions { PropertyNameCaseInsensitive = true })! : [];
-        if (snapshots.Length > 8 || snapshots.Any(s => !Regex.IsMatch(s.Name, pattern: "^[a-z0-9-]+$") || s.Day < 1 || s.Frame < 1 ||
-            !clicks.Any(c => c.Clock == "day" && c.Day == s.Day && c.At == s.Frame)) ||
-            snapshots.Select(s => s.Name).Distinct().Count() != snapshots.Length || (snapshots.Length > 0 && checkpoints.Length > 0))
+        if (snapshots.Length > 8 || snapshots.Any(snapshot => !Regex.IsMatch(snapshot.Name, pattern: "^[a-z0-9-]+$") || snapshot.Day < 1 || snapshot.Frame < 1 ||
+            !clicks.Any(click => click.Clock == "day" && click.Day == snapshot.Day && click.At == snapshot.Frame)) ||
+            snapshots.Select(snapshot => snapshot.Name).Distinct().Count() != snapshots.Length || (snapshots.Length > 0 && checkpoints.Length > 0))
         {
             throw new InvalidDataException("Snapshots require distinct safe names and matching day-clock inputs");
         }
@@ -261,7 +261,7 @@ internal sealed class FrameFixture
             display.CaptureWhen = () =>
             {
                 ObserveDay();
-                pendingSnapshot = snapshots.FirstOrDefault(s => CurrentMap()?.Day == s.Day && DayFrame() == s.Frame && !capturedSnapshots.Contains(s.Name));
+                pendingSnapshot = snapshots.FirstOrDefault(snapshot => CurrentMap()?.Day == snapshot.Day && DayFrame() == snapshot.Frame && !capturedSnapshots.Contains(snapshot.Name));
                 display.CaptureName = pendingSnapshot is null ? null : $"snapshot-{pendingSnapshot.Name}";
                 if (pendingSnapshot is not null)
                 {
@@ -417,7 +417,7 @@ internal sealed class FrameFixture
                 throw new InvalidOperationException("Fixture missed an intermediate checkpoint");
             }
 
-            if (!capturedSnapshots.SetEquals(snapshots.Select(s => s.Name)))
+            if (!capturedSnapshots.SetEquals(snapshots.Select(snapshot => snapshot.Name)))
             {
                 throw new InvalidOperationException("Fixture missed a state snapshot");
             }
@@ -555,17 +555,17 @@ internal sealed class FrameFixture
 
             File.WriteAllText(Path.Combine(output, "taskbar.json"), contents: JsonSerializer.Serialize(
                 new[] { taskbar.WorldGoldTotalLabel, taskbar.WorldGoldIncomeLabel, taskbar.WorldManaTotalLabel, taskbar.WorldManaIncomeLabel, taskbar.CombatGoldTotalLabel, taskbar.CombatGoldIncomeLabel, taskbar.CombatManaTotalLabel, taskbar.CombatManaIncomeLabel }
-                    .Select(c => new
+                    .Select(label => new
                     {
-                        name = c.Name,
-                        text = c.Text,
-                        c.WinLeft,
-                        c.WinTop,
-                        c.WinWidth,
-                        c.WinHeight,
-                        FVisible = c.Visible,
-                        owner = c.OwnerComponent?.Name,
-                        window = c.WindowOrNull?.Name
+                        name = label.Name,
+                        text = label.Text,
+                        label.WinLeft,
+                        label.WinTop,
+                        label.WinWidth,
+                        label.WinHeight,
+                        FVisible = label.Visible,
+                        owner = label.OwnerComponent?.Name,
+                        window = label.WindowOrNull?.Name
                     }),
                 options: new JsonSerializerOptions { WriteIndented = true }) + "\n");
             File.WriteAllText(Path.Combine(output, "fixture.json"), contents: JsonSerializer.Serialize(new
@@ -681,7 +681,7 @@ internal sealed class FrameFixture
                 throw new InvalidDataException($"Unknown fixture section {section}");
             }
         }
-        Dictionary<string, string> match = fixtures.SingleOrDefault(f => f.GetValueOrDefault("name") == name) ?? throw new InvalidDataException($"Unknown fixture {name}");
+        Dictionary<string, string> match = fixtures.SingleOrDefault(values => values.GetValueOrDefault("name") == name) ?? throw new InvalidDataException($"Unknown fixture {name}");
         foreach (KeyValuePair<string, string> item in match)
         {
             result._values.Add(item.Key, item.Value);
@@ -705,19 +705,19 @@ internal sealed class FrameFixture
         }
 
         using JsonDocument document = JsonDocument.Parse(Regex.Replace(text, pattern: @"(\w+)\s*=", replacement: "\"$1\":"));
-        return [.. document.RootElement.EnumerateArray().Select(c => new Click(c.GetProperty("at").GetInt32(),
-            c.TryGetProperty("x", out JsonElement x) ? x.GetInt32() : 0, c.TryGetProperty("y", out JsonElement y) ? y.GetInt32() : 0,
-            Button: c.TryGetProperty("button", out JsonElement button) ? button.GetInt32() : 0,
-            Double: c.TryGetProperty("double", out JsonElement twice) && twice.GetBoolean(),
-            Key: c.TryGetProperty("key", out JsonElement key) ? key.GetInt32() : null,
-            Clock: c.TryGetProperty("clock", out JsonElement clock) ? clock.GetString() : null,
-            Day: c.TryGetProperty("day", out JsonElement day) ? day.GetInt32() : null,
-            KeyDown: c.TryGetProperty("key_down", out JsonElement keyDown) ? keyDown.GetInt32() : null,
-            Repeat: c.TryGetProperty("repeat", out JsonElement repeat) ? repeat.GetInt32() : 1,
-            Hex: c.TryGetProperty("hx", out JsonElement hex) ? hex.GetInt32() : null,
-            Hy: c.TryGetProperty("hy", out JsonElement hy) ? hy.GetInt32() : null,
-            DoubleUI: c.TryGetProperty("double_ui", out JsonElement doubleUI) && doubleUI.GetBoolean(),
-            MoveOnly: c.TryGetProperty("move_only", out JsonElement moveOnly) && moveOnly.GetBoolean()))];
+        return [.. document.RootElement.EnumerateArray().Select(element => new Click(element.GetProperty("at").GetInt32(),
+            element.TryGetProperty("x", out JsonElement x) ? x.GetInt32() : 0, element.TryGetProperty("y", out JsonElement y) ? y.GetInt32() : 0,
+            Button: element.TryGetProperty("button", out JsonElement button) ? button.GetInt32() : 0,
+            Double: element.TryGetProperty("double", out JsonElement twice) && twice.GetBoolean(),
+            Key: element.TryGetProperty("key", out JsonElement key) ? key.GetInt32() : null,
+            Clock: element.TryGetProperty("clock", out JsonElement clock) ? clock.GetString() : null,
+            Day: element.TryGetProperty("day", out JsonElement day) ? day.GetInt32() : null,
+            KeyDown: element.TryGetProperty("key_down", out JsonElement keyDown) ? keyDown.GetInt32() : null,
+            Repeat: element.TryGetProperty("repeat", out JsonElement repeat) ? repeat.GetInt32() : 1,
+            Hex: element.TryGetProperty("hx", out JsonElement hex) ? hex.GetInt32() : null,
+            Hy: element.TryGetProperty("hy", out JsonElement hy) ? hy.GetInt32() : null,
+            DoubleUI: element.TryGetProperty("double_ui", out JsonElement doubleUI) && doubleUI.GetBoolean(),
+            MoveOnly: element.TryGetProperty("move_only", out JsonElement moveOnly) && moveOnly.GetBoolean()))];
     }
 
     internal sealed class FixtureHost : IRtlHost, IDialogService

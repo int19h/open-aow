@@ -33,7 +33,7 @@ public static class LocalizationRuntime
     /// <summary>The language of the settings. The tag comes first, and a settings file without one still has the number.</summary>
     public static string ReadTag(ISettingsStore? settings)
         => settings?.Read(LanguageTagKey) is string tag && LocalizationLanguage.IsTag(tag) ? tag
-            : LocalizationLanguage.Tag(settings?.Read(LanguageKey) is int number ? number : 1);
+            : LocalizationLanguage.Tag(settings?.Read(LanguageKey) is int languageNumber ? languageNumber : 1);
 
     /// <summary>
     /// The language of the running game. It is the language of the settings until the player picks another one, and

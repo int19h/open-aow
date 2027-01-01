@@ -30,7 +30,7 @@ public class FloodEnchantment : GlobalEnchantment, ITurnCycle
     {
         base.PersistFields(persister);
         TurnsActive = persister.Int32("TurnsActive", value: TurnsActive);
-        persister.Object("FloodControl", objectValue: FloodControl);
+        persister.Object("FloodControl", persistable: FloodControl);
         Removed = persister.Boolean("Removed", value: Removed);
         DispelPlayer = persister.OptionalPlayer(name: "DispelPlayer", value: DispelPlayer, width: IdWidth.UnsignedByte, fallback: 0);
         RestoreDays = CountDomain.Duration(persister, field: "RestoreDays", value: RestoreDays, objectName: "FloodEnchantment", minimum: CountDomain.SteppingSignedMinimum);

@@ -84,7 +84,7 @@ public static class DocumentValidation
             FormatSchema schema = GameFiles.Schema;
             EncodeContext reading = new(schema, profile.Engine, profile: profile.Name, file, limits: FormatLimits.Default);
             SchemaClass schemaClass = profile.RootClass(reading, root: root);
-            tree = DocumentPlace.Locate(document, () => profile.ReadRoot(root, classValue: schemaClass, context: reading, path: DocumentNodePath.Root));
+            tree = DocumentPlace.Locate(document, () => profile.ReadRoot(root, schemaClass: schemaClass, context: reading, path: DocumentNodePath.Root));
         }
         catch (ConversionException error)
         {

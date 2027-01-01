@@ -186,8 +186,8 @@ public static partial class Blit
         }
     }
 
-    public static void RemapRle555To565(Span<byte> data, int h, int key) => RemapRle(data, height: h, key, toRgb565: true);
-    public static void RemapRle565To555(Span<byte> data, int h, int key) => RemapRle(data, height: h, key, toRgb565: false);
+    public static void RemapRle555To565(Span<byte> data, int height, int key) => RemapRle(data, height: height, key, toRgb565: true);
+    public static void RemapRle565To555(Span<byte> data, int height, int key) => RemapRle(data, height: height, key, toRgb565: false);
     public static void ShowRle08(int x, int y, SurfaceView destination, ReadOnlySpan<byte> data, int width, int height, byte key) => Rle08(x, y, destination, data, width, height, key, palette: default, paletteMode: false);
     public static void ShowRle08To16(int x, int y, SurfaceView destination, ReadOnlySpan<byte> data, int width, int height, byte key, ReadOnlySpan<uint> palette) => Rle08(x, y, destination, data, width, height, key, palette, paletteMode: true);
 

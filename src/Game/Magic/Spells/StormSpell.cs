@@ -127,8 +127,8 @@ public class StormSpell : Spell
             selection.SourceLocation = new MapCoordinate((sbyte)x, (sbyte)y, (sbyte)mapLevel);
             Engine.StrategicMap.MakeVisible(x, y, mapLevel, radius: 5);
             string name = _targetStorm.Name();
-            string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), arguments: [name]);
-            selection.Text.Text = format;
+            string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.SelectTargetLocationForOnMapFormat), arguments: [name]);
+            selection.Text.Text = message;
             selection.Title = SpellName;
             selection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
             selection.Range = 12;

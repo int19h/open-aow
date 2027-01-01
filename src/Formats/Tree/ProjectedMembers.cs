@@ -9,9 +9,9 @@ namespace Aow.Formats.Tree;
 /// </summary>
 public static class ProjectedMembers
 {
-    public static void Omit(ObjectNode node, SchemaClass classValue, FormatSchema schema)
+    public static void Omit(ObjectNode node, SchemaClass schemaClass, FormatSchema schema)
     {
-        foreach (SchemaProperty property in classValue.Properties)
+        foreach (SchemaProperty property in schemaClass.Properties)
         {
             TreeValue? child = node.Find(property.Name);
             if (child is null)
@@ -33,9 +33,9 @@ public static class ProjectedMembers
     /// True when <paramref name="node"/> holds a member whose schema projection is drop.
     /// The walk matches <see cref="Omit"/> and leaves the member in place.
     /// </summary>
-    public static bool HoldsDrop(ObjectNode node, SchemaClass classValue, FormatSchema schema)
+    public static bool HoldsDrop(ObjectNode node, SchemaClass schemaClass, FormatSchema schema)
     {
-        foreach (SchemaProperty property in classValue.Properties)
+        foreach (SchemaProperty property in schemaClass.Properties)
         {
             TreeValue? child = node.Find(property.Name);
             if (child is null)
@@ -63,10 +63,10 @@ public static class ProjectedMembers
         {
             string? className = property?.Codec is FixedObjectCodec fixedObject ? fixedObject.ClassName : child.ClassName;
             return className is not null && schema.Find(className) is SchemaClass nested
-                ? HoldsDrop(child, classValue: nested, schema)
+                ? HoldsDrop(child, schemaClass: nested, schema)
                 : child.ClassName is not null
                     && schema.Find(child.ClassName) is SchemaClass created
-                    && HoldsDrop(child, classValue: created, schema);
+                    && HoldsDrop(child, schemaClass: created, schema);
         }
 
         if (value is ChildListNode children)
@@ -129,11 +129,11 @@ public static class ProjectedMembers
             string? className = property?.Codec is FixedObjectCodec fixedObject ? fixedObject.ClassName : child.ClassName;
             if (className is not null && schema.Find(className) is SchemaClass nested)
             {
-                Omit(child, classValue: nested, schema);
+                Omit(child, schemaClass: nested, schema);
             }
             else if (child.ClassName is not null && schema.Find(child.ClassName) is SchemaClass created)
             {
-                Omit(child, classValue: created, schema);
+                Omit(child, schemaClass: created, schema);
             }
 
             return;

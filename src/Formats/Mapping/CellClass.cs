@@ -23,22 +23,22 @@ internal sealed class CellClass
     private readonly Dictionary<int, IntegerNode> _columns = [];
     private readonly Dictionary<int, IntegerNode> _rows = [];
 
-    internal CellClass(string name, SchemaClass? classValue, IReadOnlyList<string> layers)
+    internal CellClass(string name, SchemaClass? schemaClass, IReadOnlyList<string> layers)
     {
         Name = name;
-        if (classValue?.PropertyByName(Kind) is { } kind)
+        if (schemaClass?.PropertyByName(Kind) is { } kind)
         {
-            KindName = classValue.DocumentName(kind);
+            KindName = schemaClass.DocumentName(kind);
             KindNames = kind.Names;
         }
 
-        Marks = classValue?.MoveMarks;
-        Layer = classValue?.Layer is { } layer ? ((List<string>)[.. layers]).IndexOf(layer) : NoLayer;
+        Marks = schemaClass?.MoveMarks;
+        Layer = schemaClass?.Layer is { } layer ? ((List<string>)[.. layers]).IndexOf(layer) : NoLayer;
         if (Layer != NoLayer)
         {
-            _x = classValue!.PropertyByName("HexX");
-            _y = classValue.PropertyByName("HexY");
-            _placeIsFirst = _x is not null && classValue.OrdinalOf(_x.Name) < classValue.OrdinalOf(Kind);
+            _x = schemaClass!.PropertyByName("HexX");
+            _y = schemaClass.PropertyByName("HexY");
+            _placeIsFirst = _x is not null && schemaClass.OrdinalOf(_x.Name) < schemaClass.OrdinalOf(Kind);
         }
     }
 
@@ -158,7 +158,7 @@ internal sealed class CellClasses(FormatSchema schema, SchemaClass levelClass)
     {
         if (!_classes.TryGetValue(name, out CellClass? found))
         {
-            _classes.Add(name, found = new CellClass(name, schema.Find(name), Layers));
+            _classes.Add(name, found = new CellClass(name, schemaClass: schema.Find(name), Layers));
         }
 
         return found;

@@ -17,37 +17,37 @@ internal static class ImageTree
     // The value a diagnostic of an object image points at. The tree has no document position.
     private static readonly JsonObject s_marker = new();
 
-    internal static byte[] Write(ObjectNode node, SchemaClass classValue, FormatSchema schema, string engine, string? profile = null, EncodeContext? context = null)
+    internal static byte[] Write(ObjectNode node, SchemaClass schemaClass, FormatSchema schema, string engine, string? profile = null, EncodeContext? context = null)
     {
         context ??= new EncodeContext(schema, engine: engine, profile: profile ?? engine, file: null, limits: FormatLimits.Default);
         ByteBuffer output = new();
-        WriteBody(node, classValue, context, data: output, path: DocumentNodePath.Root, allowIdentity: false);
+        WriteBody(node, schemaClass, context, data: output, path: DocumentNodePath.Root, allowIdentity: false);
         return output.ToArray();
     }
 
-    internal static ObjectNode Read(byte[] image, SchemaClass classValue, FormatSchema schema, string engine) => ReadBody(new DecodeContext(image, schema, engine, profile: engine, file: null, limits: FormatLimits.Default), start: 0, end: image.Length, classValue: classValue, path: DocumentNodePath.Root, className: null, slot: null);
+    internal static ObjectNode Read(byte[] image, SchemaClass schemaClass, FormatSchema schema, string engine) => ReadBody(new DecodeContext(image, schema, engine, profile: engine, file: null, limits: FormatLimits.Default), start: 0, end: image.Length, schemaClass: schemaClass, path: DocumentNodePath.Root, className: null, slot: null);
 
     /// <summary>Reads the object image between two offsets of a decode context, such as the root of an engine image.</summary>
-    internal static ObjectNode Read(DecodeContext context, int start, int end, SchemaClass classValue)
-        => ReadBody(context, start: start, end: end, classValue: classValue, path: DocumentNodePath.Root, className: null, slot: null);
+    internal static ObjectNode Read(DecodeContext context, int start, int end, SchemaClass schemaClass)
+        => ReadBody(context, start: start, end: end, schemaClass: schemaClass, path: DocumentNodePath.Root, className: null, slot: null);
 
-    internal static void WriteBody(ObjectNode node, SchemaClass classValue, EncodeContext context, ByteBuffer data, DocumentNodePath path, bool allowIdentity)
+    internal static void WriteBody(ObjectNode node, SchemaClass schemaClass, EncodeContext context, ByteBuffer data, DocumentNodePath path, bool allowIdentity)
     {
-        ObjectImage.Place(context, writer: WriteMembers(node, classValue: classValue, context: context, path: path, allowIdentity: allowIdentity), path: path, output: data);
+        ObjectImage.Place(context, writer: WriteMembers(node, schemaClass: schemaClass, context: context, path: path, allowIdentity: allowIdentity), path: path, output: data);
         context.Leave();
     }
 
     /// <summary>The data of an object image without its property table, the values in table order.</summary>
-    internal static byte[] WriteData(ObjectNode node, SchemaClass classValue, FormatSchema schema, string engine)
+    internal static byte[] WriteData(ObjectNode node, SchemaClass schemaClass, FormatSchema schema, string engine)
     {
         EncodeContext context = new(schema, engine: engine, profile: engine, file: null, limits: FormatLimits.Default);
-        ObjectWriter writer = WriteMembers(node, classValue: classValue, context: context, path: DocumentNodePath.Root, allowIdentity: false);
+        ObjectWriter writer = WriteMembers(node, schemaClass: schemaClass, context: context, path: DocumentNodePath.Root, allowIdentity: false);
         context.Leave();
         return writer.Data.Span.ToArray();
     }
 
     // Writes the members of an object into a new writer. The caller leaves the object's context.
-    private static ObjectWriter WriteMembers(ObjectNode node, SchemaClass classValue, EncodeContext context, DocumentNodePath path, bool allowIdentity)
+    private static ObjectWriter WriteMembers(ObjectNode node, SchemaClass schemaClass, EncodeContext context, DocumentNodePath path, bool allowIdentity)
     {
         if (!allowIdentity)
         {
@@ -64,7 +64,7 @@ internal static class ImageTree
         context.Enter(s_marker, path);
         ObjectWriter writer = new();
         int matched = 0;
-        foreach (SchemaProperty prop in classValue.Properties)
+        foreach (SchemaProperty prop in schemaClass.Properties)
         {
             TreeValue? value = node.Find(prop.Name);
             if (value is null)
@@ -72,17 +72,17 @@ internal static class ImageTree
                 continue;
             }
 
-            DocumentNodePath memberPath = classValue.MemberPath(path, property: prop, plainList: !allowIdentity && classValue.IsPlainList);
+            DocumentNodePath memberPath = schemaClass.MemberPath(path, property: prop, plainList: !allowIdentity && schemaClass.IsPlainList);
             // Every original image refuses a member whose stored id sits in the port range or the
             // mod range. The own document keeps that member. Absence is not state.
-            if (TransportProfile.Dropped(context, classValue, property: prop, path: memberPath))
+            if (TransportProfile.Dropped(context, schemaClass, property: prop, path: memberPath))
             {
                 continue;
             }
 
             if (prop.IsDynamic)
             {
-                ImageFrame slots = new() { Property = prop, Id = prop.DynamicMinimum!.Value, Path = memberPath, Parent = node, OwnerClass = classValue };
+                ImageFrame slots = new() { Property = prop, Id = prop.DynamicMinimum!.Value, Path = memberPath, Parent = node, OwnerClass = schemaClass };
                 prop.Codec.WriteSlotsImage(value, context, writer, frame: slots);
                 matched++;
                 continue;
@@ -103,7 +103,7 @@ internal static class ImageTree
                 throw new InvalidOperationException($"{prop} has no stored id.");
             }
 
-            ImageFrame frame = new() { Property = prop, Id = id, Path = memberPath, Parent = node, OwnerClass = classValue };
+            ImageFrame frame = new() { Property = prop, Id = id, Path = memberPath, Parent = node, OwnerClass = schemaClass };
             prop.Codec.WriteMemberImage(value, context, writer, frame);
         }
         // The tree stores each name once, so a count short of the members names a member the class does not have.
@@ -111,9 +111,9 @@ internal static class ImageTree
         {
             foreach ((string? name, TreeValue _) in node.Members)
             {
-                if (classValue.PropertyByName(name) is null)
+                if (schemaClass.PropertyByName(name) is null)
                 {
-                    throw context.Fail(Codes.UnknownMember, message: $"Class {classValue.Name} has no member \"{name}\".", at: null, path: path.Member(name), value: name);
+                    throw context.Fail(Codes.UnknownMember, message: $"Class {schemaClass.Name} has no member \"{name}\".", at: null, path: path.Member(name), value: name);
                 }
             }
         }
@@ -121,7 +121,7 @@ internal static class ImageTree
         return writer;
     }
 
-    internal static ObjectNode ReadBody(DecodeContext context, int start, int end, SchemaClass classValue, DocumentNodePath path, string? className, int? slot)
+    internal static ObjectNode ReadBody(DecodeContext context, int start, int end, SchemaClass schemaClass, DocumentNodePath path, string? className, int? slot)
     {
         context.Enter(start, path);
         PropertyTable table = PropertyTable.Read(context, start, end, path);
@@ -151,25 +151,25 @@ internal static class ImageTree
         for (int index = 0; index < count; index++)
         {
             TableEntry entry = entries[index];
-            if (classValue.IsSkippedId(entry.Id))
+            if (schemaClass.IsSkippedId(entry.Id))
             {
                 if (Duplicate(index, id: entry.Id))
                 {
-                    throw context.Fail(Codes.Duplicate, message: $"Property {entry.Id} of class {classValue.Name} is stored twice.", offset: start, path);
+                    throw context.Fail(Codes.Duplicate, message: $"Property {entry.Id} of class {schemaClass.Name} is stored twice.", offset: start, path);
                 }
 
                 located[index] = new Located(entry, Property: null, Ordinal: int.MaxValue, Start: db + entry.Offset, End: db + entry.Offset);
                 continue;
             }
 
-            SchemaProperty prop = classValue.PropertyById(entry.Id)
-                ?? throw context.Fail(Codes.UnknownProperty, message: $"Class {classValue.Name} has no property {entry.Id}.", offset: db + entry.Offset, path, value: entry.Id.ToString(CultureInfo.InvariantCulture));
+            SchemaProperty prop = schemaClass.PropertyById(entry.Id)
+                ?? throw context.Fail(Codes.UnknownProperty, message: $"Class {schemaClass.Name} has no property {entry.Id}.", offset: db + entry.Offset, path, value: entry.Id.ToString(CultureInfo.InvariantCulture));
             if (Duplicate(index, id: entry.Id))
             {
-                throw context.Fail(Codes.Duplicate, message: $"{(prop.IsDynamic ? "Dynamic id " : "Property ")}{entry.Id} of class {classValue.Name} is stored twice.", offset: start, path);
+                throw context.Fail(Codes.Duplicate, message: $"{(prop.IsDynamic ? "Dynamic id " : "Property ")}{entry.Id} of class {schemaClass.Name} is stored twice.", offset: start, path);
             }
 
-            located[index] = new Located(entry, Property: prop, Ordinal: classValue.Ordinal(prop), Start: db + entry.Offset, End: db + entry.Offset);
+            located[index] = new Located(entry, Property: prop, Ordinal: schemaClass.Ordinal(prop), Start: db + entry.Offset, End: db + entry.Offset);
         }
         // Each valued entry runs to the next larger stored offset, or to the end of the object.
         Array.Sort(located, static (left, right) => left.Entry.Offset != right.Entry.Offset
@@ -185,7 +185,7 @@ internal static class ImageTree
             int offset = located[index].Entry.Offset;
             if (offset == valuedAt)
             {
-                throw context.Fail(Codes.Layout, message: $"Two valued properties of class {classValue.Name} share offset {offset}.", offset: db + offset, path);
+                throw context.Fail(Codes.Layout, message: $"Two valued properties of class {schemaClass.Name} share offset {offset}.", offset: db + offset, path);
             }
 
             valuedAt = offset;
@@ -216,7 +216,7 @@ internal static class ImageTree
                 last++;
             }
 
-            DocumentNodePath memberPath = classValue.MemberPath(path, property: prop, plainList: className is null && classValue.IsPlainList);
+            DocumentNodePath memberPath = schemaClass.MemberPath(path, property: prop, plainList: className is null && schemaClass.IsPlainList);
             if (prop.IsDynamic)
             {
                 // The entries in data order, the order the document lists them.
@@ -226,7 +226,7 @@ internal static class ImageTree
                     images[k - first] = new SlotImage(located[k].Entry.Id, located[k].Start, located[k].End);
                 }
 
-                ImageFrame slots = new() { Property = prop, Id = prop.DynamicMinimum!.Value, Path = memberPath, Parent = node, OwnerClass = classValue };
+                ImageFrame slots = new() { Property = prop, Id = prop.DynamicMinimum!.Value, Path = memberPath, Parent = node, OwnerClass = schemaClass };
                 node.Add(prop.Name, prop.Codec.ReadSlotsImage(context, entries: images, frame: slots));
             }
             else if (prop.Codec.ImageRefusal is string reason)
@@ -241,7 +241,7 @@ internal static class ImageTree
                     images[k - first] = new SlotImage(located[k].Entry.Id, located[k].Start, located[k].End);
                 }
 
-                ImageFrame grouped = new() { Property = prop, Id = prop.Id!.Value, Path = memberPath, Parent = node, OwnerClass = classValue };
+                ImageFrame grouped = new() { Property = prop, Id = prop.Id!.Value, Path = memberPath, Parent = node, OwnerClass = schemaClass };
                 node.Add(prop.Name, prop.Codec.ReadGroupImage(context, entries: images, frame: grouped));
             }
             else if (prop.DataId is int dataId)
@@ -259,13 +259,13 @@ internal static class ImageTree
                         pairSecond = (located[k].Start, located[k].End);
                     }
                 }
-                ImageFrame pair = new() { Property = prop, Id = prop.Id!.Value, Path = memberPath, Parent = node, OwnerClass = classValue };
+                ImageFrame pair = new() { Property = prop, Id = prop.Id!.Value, Path = memberPath, Parent = node, OwnerClass = schemaClass };
                 node.Add(prop.Name, prop.Codec.ReadPairImage(context, first: pairFirst, second: pairSecond, frame: pair));
             }
             else
             {
                 Located one = located[first];
-                ImageFrame frame = new() { Property = prop, Id = one.Entry.Id, Path = memberPath, Parent = node, OwnerClass = classValue };
+                ImageFrame frame = new() { Property = prop, Id = one.Entry.Id, Path = memberPath, Parent = node, OwnerClass = schemaClass };
                 if (prop.Codec is BitArrayCodec)
                 {
                     context.CheckItems((one.End - one.Start) * 8L, offset: one.Start, path: memberPath);
@@ -274,7 +274,7 @@ internal static class ImageTree
             }
             first = last;
         }
-        if (classValue.Mapping is { } mapping)
+        if (schemaClass.Mapping is { } mapping)
         {
             CaseCodec.CheckTree(context, mapping, node, path, offset: start);
         }

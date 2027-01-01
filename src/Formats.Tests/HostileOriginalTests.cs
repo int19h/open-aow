@@ -39,7 +39,7 @@ public sealed class HostileOriginalTests : FormatsTest
         FormatLimits limits = new() { CollectionItems = 1_000 };
         DecodeContext context = new(withBits, schema: FormatSchema.Current, engine: "game", profile: "world-hsm", file: "bits.hsm", limits);
         Assert.Equal(Codes.Limit, Assert.Throws<ConversionException>(() => ImageTree.Read(
-            context, start: 0, end: withBits.Length, classValue: FormatSchema.Current.Get("AbilityOwner"))).Diagnostic.Code);
+            context, start: 0, end: withBits.Length, schemaClass: FormatSchema.Current.Get("AbilityOwner"))).Diagnostic.Code);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class HostileOriginalTests : FormatsTest
         DecodeContext context = new(bytes, schema, engine: "game", profile: "game", file: "values.hsm",
             limits: new FormatLimits { CollectionItems = 1_000, DecodedValues = 1_000 });
         ConversionException error = Assert.Throws<ConversionException>(() => ImageTree.Read(
-            context, start: 0, end: bytes.Length, classValue: schema.Get("Holder")));
+            context, start: 0, end: bytes.Length, schemaClass: schema.Get("Holder")));
         Assert.Equal(Codes.Limit, error.Diagnostic.Code);
         Assert.Equal("root.Second", error.Diagnostic.Path);
     }
@@ -103,7 +103,7 @@ public sealed class HostileOriginalTests : FormatsTest
         byte[] bytes = DynamicTable(entries, duplicateLast: false);
         DecodeContext context = new(bytes, schema: FormatSchema.Current, engine: "game", profile: "world-hsm", file: "long.hsm", limits: FormatLimits.Default);
         ObjectNode node = ImageTree.ReadBody(context, start: 0, end: bytes.Length,
-            classValue: FormatSchema.Current.Get("MapField"), path: DocumentNodePath.Root, className: null, slot: null);
+            schemaClass: FormatSchema.Current.Get("MapField"), path: DocumentNodePath.Root, className: null, slot: null);
         Assert.NotNull(node);
     }
 
@@ -113,7 +113,7 @@ public sealed class HostileOriginalTests : FormatsTest
         byte[] bytes = DynamicTable(32, duplicateLast: true);
         DecodeContext context = new(bytes, schema: FormatSchema.Current, engine: "game", profile: "world-hsm", file: "duplicate.hsm", limits: FormatLimits.Default);
         ConversionException error = Assert.Throws<ConversionException>(() => ImageTree.ReadBody(context, start: 0, end: bytes.Length,
-            classValue: FormatSchema.Current.Get("MapField"), path: DocumentNodePath.Root, className: null, slot: null));
+            schemaClass: FormatSchema.Current.Get("MapField"), path: DocumentNodePath.Root, className: null, slot: null));
         Assert.Equal(Codes.Duplicate, error.Diagnostic.Code);
     }
 
@@ -126,7 +126,7 @@ public sealed class HostileOriginalTests : FormatsTest
         Assert.Equal(Codes.Corrupt, import.Diagnostic.Code);
         Assert.Contains("end of its data", import.Diagnostic.Message, comparisonType: StringComparison.Ordinal);
         ConversionException tree = Assert.Throws<ConversionException>(() => OriginalBackend.Read(
-            root, classValue: FormatSchema.Current.Get("StrategicMap"), schema: FormatSchema.Current, engine: "game"));
+            root, schemaClass: FormatSchema.Current.Get("StrategicMap"), schema: FormatSchema.Current, engine: "game"));
         Assert.Equal(Codes.Corrupt, tree.Diagnostic.Code);
         GameFileResult prepared = GameBoundary.PrepareLoad(Hsm(root), fileName: "child.hsm", use: GameProfile.WorldMap, validators: []);
         Assert.False(prepared.Succeeded);
@@ -148,7 +148,7 @@ public sealed class HostileOriginalTests : FormatsTest
         root.Int32(FormatSchema.Current.Get("ECustomNode").Id!.Value);
         root.Byte(0);
         ConversionException error = Assert.Throws<ConversionException>(() => OriginalBackend.Read(
-            root.ToArray(), classValue: FormatSchema.Current.Get("ECustomNode"), schema: FormatSchema.Current, engine: "game"));
+            root.ToArray(), schemaClass: FormatSchema.Current.Get("ECustomNode"), schema: FormatSchema.Current, engine: "game"));
         Assert.Equal(Codes.Limit, error.Diagnostic.Code);
         Assert.Equal("root.Items[0]", error.Diagnostic.Path);
         Assert.Equal("150000000", error.Diagnostic.Value);
@@ -187,7 +187,7 @@ public sealed class HostileOriginalTests : FormatsTest
         Assert.Equal("root.ImageSequences[0][0].Mode", sequence.Diagnostic.Path);
 
         JsonObject document = new JsonObject().Add("Race", new JsonString("Human")).Add("LeaderSetup", new JsonObject().Add("Kind", new JsonString("Human.Leader"))).Add("Behavior", new JsonInteger(9));
-        ObjectNode own = DocumentBackend.Read(document, classValue: FormatSchema.Current.Get("Player"), schema: FormatSchema.Current, engine: "game");
+        ObjectNode own = DocumentBackend.Read(document, schemaClass: FormatSchema.Current.Get("Player"), schema: FormatSchema.Current, engine: "game");
         Assert.Equal(9, ((EnumNode)own.Find("Behavior")!).Value);
     }
 

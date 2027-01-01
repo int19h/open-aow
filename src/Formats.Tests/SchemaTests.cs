@@ -30,9 +30,9 @@ public sealed class SchemaTests : FormatsTest
         {
             IReadOnlyDictionary<int, SchemaClass> table = Schema.EngineTable(engine);
             Assert.NotEmpty(table);
-            foreach ((int id, SchemaClass? classValue) in table)
+            foreach ((int id, SchemaClass? schemaClass) in table)
             {
-                Assert.Equal(id, classValue.Id);
+                Assert.Equal(id, schemaClass.Id);
             }
         }
         Assert.Equal(NameTable.ResolveStored("TAoWHSMap"), Schema.Resolve("game", classId: 131_089)!.Name);
@@ -62,16 +62,16 @@ public sealed class SchemaTests : FormatsTest
     [Fact]
     public void EveryClassHasUniqueMemberNamesAndIds()
     {
-        foreach (SchemaClass classValue in Schema.Classes)
+        foreach (SchemaClass schemaClass in Schema.Classes)
         {
-            List<string> names = [.. classValue.Properties.Select(property => property.Name)];
+            List<string> names = [.. schemaClass.Properties.Select(property => property.Name)];
             Assert.Equal(names.Count, names.Distinct(StringComparer.Ordinal).Count());
-            foreach (SchemaProperty property in classValue.Properties)
+            foreach (SchemaProperty property in schemaClass.Properties)
             {
-                Assert.False(property.Name.StartsWith('$'), userMessage: $"{classValue.Name}.{property.Name}");
+                Assert.False(property.Name.StartsWith('$'), userMessage: $"{schemaClass.Name}.{property.Name}");
                 if (property.Id is int id)
                 {
-                    Assert.Same(property, classValue.PropertyById(id));
+                    Assert.Same(property, schemaClass.PropertyById(id));
                 }
             }
         }

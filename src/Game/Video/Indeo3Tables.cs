@@ -265,28 +265,28 @@ internal static class Indeo3Tables
         short[] pairs = new short[pairCount];
         int[] doubledPairs = new int[pairCount];
         int count = 0;
-        void Add(int a, int b)
+        void Add(int leftDelta, int rightDelta)
         {
             // A negative left delta borrows from the right byte. The decoder adds the sum to the pixels
             // as one integer and masks the result, so the borrow is part of the format.
-            pairs[count] = (short)((b * 0x01_00) + a);
-            doubledPairs[count] = (b * 0x01_01_00_00) + (a * 0x01_01);
+            pairs[count] = (short)((rightDelta * 0x01_00) + leftDelta);
+            doubledPairs[count] = (rightDelta * 0x01_01_00_00) + (leftDelta * 0x01_01);
             count++;
         }
 
         for (int i = 0; i < entries.Length; i += 3)
         {
-            (int copies, int a, int b) = (entries[i], entries[i + 1], entries[i + 2]);
-            Add(a, b);
+            (int copies, int leftDelta, int rightDelta) = (entries[i], entries[i + 1], entries[i + 2]);
+            Add(leftDelta, rightDelta);
             if (copies >= 2)
             {
-                Add(-a, -b);
+                Add(-leftDelta, -rightDelta);
             }
 
             if (copies == 4)
             {
-                Add(b, a);
-                Add(-b, -a);
+                Add(rightDelta, leftDelta);
+                Add(-rightDelta, -leftDelta);
             }
         }
 

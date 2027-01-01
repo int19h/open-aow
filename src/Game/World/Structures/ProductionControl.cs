@@ -78,9 +78,9 @@ public partial class ProductionControl : EngineObject
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("Queue", objectValue: Queue);
-        persister.Object("UnitProductions", objectValue: UnitProductions);
-        persister.Object("Settings", objectValue: Settings);
+        persister.Object("Queue", persistable: Queue);
+        persister.Object("UnitProductions", persistable: UnitProductions);
+        persister.Object("Settings", persistable: Settings);
         Status = persister.Enum("Status", value: Status);
         LoopQueue = persister.Boolean("LoopQueue", value: LoopQueue);
     }

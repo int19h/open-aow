@@ -41,7 +41,7 @@ public sealed class PrisonersArmy : Army
         base.PersistFields(persister);
         if (persister.Loading || Items.Count > 0)
         {
-            persister.Object("Items", objectValue: Items);
+            persister.Object("Items", persistable: Items);
         }
     }
 }

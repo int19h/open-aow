@@ -213,11 +213,11 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
             switch (pixelFormatId)
             {
                 case PixelFormat.Rgb565:
-                    Blit.RemapSurface555To565(View, d: View, w: DataWidth, h: DataHeight);
+                    Blit.RemapSurface555To565(View, destinationView: View, width: DataWidth, height: DataHeight);
                     PixelFormatId = PixelFormat.Rgb565;
                     break;
                 case PixelFormat.Rgb555:
-                    Blit.RemapSurface565To555(View, d: View, w: DataWidth, h: DataHeight);
+                    Blit.RemapSurface565To555(View, destinationView: View, width: DataWidth, height: DataHeight);
                     PixelFormatId = PixelFormat.Rgb555;
                     break;
                 case PixelFormat.None:
@@ -291,7 +291,7 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
                     destination = lockedSurface.View((destinationX << 1) + (lockedSurface.Pitch * destinationY));
                     if (lockedSurface.PixelFormatId == PixelFormatId)
                     {
-                        Blit.BlitRectangle(source, d: destination, w: width * 2, h: height);
+                        Blit.BlitRectangle(source, destinationView: destination, width: width * 2, height: height);
                     }
                     else
                     {
@@ -300,7 +300,7 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
                             throw new NotSupportedException("Surface pixel format not supported!");
                         }
 
-                        Blit.BlitRectangle(source, d: destination, w: width * 2, h: height);
+                        Blit.BlitRectangle(source, destinationView: destination, width: width * 2, height: height);
                     }
 
                     ReleaseAfterDraw();
@@ -311,7 +311,7 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
                     destination = lockedSurface.View((destinationX << 1) + (lockedSurface.Pitch * destinationY));
                     if (lockedSurface.PixelFormatId == PixelFormatId)
                     {
-                        Blit.BlitRectangle(source, d: destination, w: width * 2, h: height);
+                        Blit.BlitRectangle(source, destinationView: destination, width: width * 2, height: height);
                     }
                     else
                     {
@@ -320,7 +320,7 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
                             throw new NotSupportedException("Surface pixel format not supported!");
                         }
 
-                        Blit.BlitRectangle(source, d: destination, w: width * 2, h: height);
+                        Blit.BlitRectangle(source, destinationView: destination, width: width * 2, height: height);
                     }
                 }
             }
@@ -635,15 +635,15 @@ public partial class Picture16(CustomImageLibrary? owner) : Image16(owner), ILib
         }
     }
 
-    private static void BlitTransparent565(SurfaceView source, SurfaceView destination, int width, int height) => Blit.BlitTransparent565(source, d: destination, width: width, height: height);
+    private static void BlitTransparent565(SurfaceView source, SurfaceView destination, int width, int height) => Blit.BlitTransparent565(source, destinationView: destination, width: width, height: height);
 
-    private static void BlitTransparent555(SurfaceView source, SurfaceView destination, int width, int height) => Blit.BlitTransparent555(source, d: destination, width: width, height: height);
+    private static void BlitTransparent555(SurfaceView source, SurfaceView destination, int width, int height) => Blit.BlitTransparent555(source, destinationView: destination, width: width, height: height);
 
     internal static void BlitStretched16(SurfaceView source, ReadOnlySpan<int> rowTable, ReadOnlySpan<int> columnTable, SurfaceView destination, int width, int height) => Blit.BlitStretched16(source, rows: rowTable, cols: columnTable, destination, width: width, height: height);
 
-    private static void BlendSurface555(SurfaceView source, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendSurface555(source, d: destination, width: width, height: height, t: table);
+    private static void BlendSurface555(SurfaceView source, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendSurface555(source, destinationView: destination, width: width, height: height, table: table);
 
-    private static void BlendSurface565(SurfaceView source, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendSurface565(source, d: destination, width: width, height: height, t: table);
+    private static void BlendSurface565(SurfaceView source, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendSurface565(source, destinationView: destination, width: width, height: height, table: table);
 
     internal static void BlendStretched555(SurfaceView source, ReadOnlySpan<int> rowTable, ReadOnlySpan<int> columnTable, SurfaceView destination, int width, int height, ReadOnlySpan<byte> table) => Blit.BlendStretched555(source, rows: rowTable, cols: columnTable, destination, width: width, height: height, table);
 

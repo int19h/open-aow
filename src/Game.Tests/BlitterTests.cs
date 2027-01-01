@@ -39,27 +39,27 @@ public sealed class BlitterTests
 
     private static readonly (string Name, Action<Area, Area, int, int> Call)[] s_copies =
     [
-        ("BltRect", (s, d, w, h) => Blit.BlitRectangle(ViewOf(s), d: ViewOf(d), w, h)),
-        ("RegisterBltRect", (s, d, w, h) => Blit.RegisterBlitRectangle(ViewOf(s), d: ViewOf(d), w, h)),
-        ("RepMovsdBltRect", (s, d, w, h) => Blit.RepMovsdBlitRectangle(ViewOf(s), d: ViewOf(d), w, h)),
+        ("BltRect", (s, d, w, h) => Blit.BlitRectangle(ViewOf(s), destinationView: ViewOf(d), w, h)),
+        ("RegisterBltRect", (s, d, w, h) => Blit.RegisterBlitRectangle(ViewOf(s), destinationView: ViewOf(d), w, h)),
+        ("RepMovsdBltRect", (s, d, w, h) => Blit.RepMovsdBlitRectangle(ViewOf(s), destinationView: ViewOf(d), w, h)),
     ];
 
     private static readonly (string Name, int SourceBytes, Action<Area, Area, int, int> Call)[] s_pixels =
     [
-        ("BltColorKey16", 2, (s, d, w, h) => Blit.BlitColorKey16(ViewOf(s), d: ViewOf(d), w, h, key: 0x1234)),
-        ("BltTransparent555", 2, (s, d, w, h) => Blit.BlitTransparent555(ViewOf(s), d: ViewOf(d), w, h)),
-        ("BltTransparent565", 2, (s, d, w, h) => Blit.BlitTransparent565(ViewOf(s), d: ViewOf(d), w, h)),
-        ("RemapSurface16to16", 2, (s, d, w, h) => Blit.RemapSurface16To16(ViewOf(s), d: ViewOf(d), s_table, w, h)),
-        ("RemapSurface16to08", 2, (s, d, w, h) => Blit.RemapSurface16To08(ViewOf(s), d: ViewOf(d), s_table, w, h)),
-        ("RemapSurface16to32", 2, (s, d, w, h) => Blit.RemapSurface16To32(ViewOf(s), d: ViewOf(d), s_table, w, h)),
-        ("RemapSurface555to32", 2, (s, d, w, h) => Blit.RemapSurface555To32(ViewOf(s), d: ViewOf(d), w, h)),
-        ("RemapSurface565to32", 2, (s, d, w, h) => Blit.RemapSurface565To32(ViewOf(s), d: ViewOf(d), w, h)),
-        ("RemapSurface555to565", 2, (s, d, w, h) => Blit.RemapSurface555To565(ViewOf(s), d: ViewOf(d), w, h)),
-        ("RemapSurface565to555", 2, (s, d, w, h) => Blit.RemapSurface565To555(ViewOf(s), d: ViewOf(d), w, h)),
-        ("BlendSurface555", 2, (s, d, w, h) => Blit.BlendSurface555(ViewOf(s), d: ViewOf(d), w, h, t: s_blend)),
-        ("BlendSurface565", 2, (s, d, w, h) => Blit.BlendSurface565(ViewOf(s), d: ViewOf(d), w, h, t: s_blend)),
-        ("BlendColorKey555", 2, (s, d, w, h) => Blit.BlendColorKey555(ViewOf(s), d: ViewOf(d), w, h, k: 0x1234, t: s_blend)),
-        ("BlendColorKey565", 2, (s, d, w, h) => Blit.BlendColorKey565(ViewOf(s), d: ViewOf(d), w, h, k: 0x1234, t: s_blend)),
+        ("BltColorKey16", 2, (s, d, w, h) => Blit.BlitColorKey16(ViewOf(s), destinationView: ViewOf(d), w, h, key: 0x1234)),
+        ("BltTransparent555", 2, (s, d, w, h) => Blit.BlitTransparent555(ViewOf(s), destinationView: ViewOf(d), w, h)),
+        ("BltTransparent565", 2, (s, d, w, h) => Blit.BlitTransparent565(ViewOf(s), destinationView: ViewOf(d), w, h)),
+        ("RemapSurface16to16", 2, (s, d, w, h) => Blit.RemapSurface16To16(ViewOf(s), destinationView: ViewOf(d), s_table, w, h)),
+        ("RemapSurface16to08", 2, (s, d, w, h) => Blit.RemapSurface16To08(ViewOf(s), destinationView: ViewOf(d), s_table, w, h)),
+        ("RemapSurface16to32", 2, (s, d, w, h) => Blit.RemapSurface16To32(ViewOf(s), destinationView: ViewOf(d), s_table, w, h)),
+        ("RemapSurface555to32", 2, (s, d, w, h) => Blit.RemapSurface555To32(ViewOf(s), destinationView: ViewOf(d), w, h)),
+        ("RemapSurface565to32", 2, (s, d, w, h) => Blit.RemapSurface565To32(ViewOf(s), destinationView: ViewOf(d), w, h)),
+        ("RemapSurface555to565", 2, (s, d, w, h) => Blit.RemapSurface555To565(ViewOf(s), destinationView: ViewOf(d), w, h)),
+        ("RemapSurface565to555", 2, (s, d, w, h) => Blit.RemapSurface565To555(ViewOf(s), destinationView: ViewOf(d), w, h)),
+        ("BlendSurface555", 2, (s, d, w, h) => Blit.BlendSurface555(ViewOf(s), destinationView: ViewOf(d), w, h, table: s_blend)),
+        ("BlendSurface565", 2, (s, d, w, h) => Blit.BlendSurface565(ViewOf(s), destinationView: ViewOf(d), w, h, table: s_blend)),
+        ("BlendColorKey555", 2, (s, d, w, h) => Blit.BlendColorKey555(ViewOf(s), destinationView: ViewOf(d), w, h, k: 0x1234, table: s_blend)),
+        ("BlendColorKey565", 2, (s, d, w, h) => Blit.BlendColorKey565(ViewOf(s), destinationView: ViewOf(d), w, h, k: 0x1234, table: s_blend)),
         // The palette is made after this list and before a test calls these.
         ("RemapSurface08to24", 1, (s, d, w, h) => PixelRemap.RemapSurface08To24(ViewOf(s), destination: ViewOf(d), w, h, s_palette!)),
         ("RemapSurface08to555", 1, (s, d, w, h) => PixelRemap.RemapSurface08To555(ViewOf(s), destination: ViewOf(d), w, h, s_palette!)),
@@ -112,11 +112,11 @@ public sealed class BlitterTests
     {
         if (to565)
         {
-            Blit.RemapRle555To565(data, h: height, key: 0);
+            Blit.RemapRle555To565(data, height: height, key: 0);
         }
         else
         {
-            Blit.RemapRle565To555(data, h: height, key: 0);
+            Blit.RemapRle565To555(data, height: height, key: 0);
         }
     }
 

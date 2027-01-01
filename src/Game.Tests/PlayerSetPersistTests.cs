@@ -124,26 +124,26 @@ public sealed class PlayerSetPersistTests
         using EngineObject source = Blank(className);
         Fill(source, member, slot, seats);
         EnginePersistableFactory factory = new(EngineFixture.Engine);
-        SchemaClass classValue = s_schema.Get(className);
+        SchemaClass schemaClass = s_schema.Get(className);
         ObjectNode tree = TreeWriter.Write(source, factory);
-        ProjectedMembers.Omit(tree, classValue, schema: s_schema);
+        ProjectedMembers.Omit(tree, schemaClass, schema: s_schema);
         Assert.Equal(stored, Stored(tree, member, slot));
 
-        string engine = GameBoundary.PacketClassTable(classValue);
-        byte[] image = OriginalBackend.Write(tree, classValue: classValue, schema: s_schema, engine: engine);
-        byte[] rewritten = OriginalBackend.Write(OriginalBackend.Read(image, classValue: classValue, schema: s_schema, engine: engine), classValue: classValue, schema: s_schema, engine: engine);
+        string engine = GameBoundary.PacketClassTable(schemaClass);
+        byte[] image = OriginalBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: engine);
+        byte[] rewritten = OriginalBackend.Write(OriginalBackend.Read(image, schemaClass: schemaClass, schema: s_schema, engine: engine), schemaClass: schemaClass, schema: s_schema, engine: engine);
         Assert.Equal(image, rewritten);
 
-        JsonObject document = DocumentBackend.Write(tree, classValue, schema: s_schema, engine: "game");
-        JsonObject again = DocumentBackend.Write(DocumentBackend.Read(document, classValue, schema: s_schema, engine: "game"), classValue, schema: s_schema, engine: "game");
+        JsonObject document = DocumentBackend.Write(tree, schemaClass, schema: s_schema, engine: "game");
+        JsonObject again = DocumentBackend.Write(DocumentBackend.Read(document, schemaClass, schema: s_schema, engine: "game"), schemaClass, schema: s_schema, engine: "game");
         Assert.Equal(JsonWriter.ToUtf8(document), JsonWriter.ToUtf8(again));
         Assert.Equal(seats.Select(seat => $"Player[{seat}]"), Names(document, member, slot));
 
         using EngineObject loaded = Blank(className);
-        TreeReader.Read(DocumentBackend.Read(document, classValue, schema: s_schema, engine: "game"), objectValue: loaded, factory);
+        TreeReader.Read(DocumentBackend.Read(document, schemaClass, schema: s_schema, engine: "game"), persistable: loaded, factory);
         Assert.Equal(seats, Players(loaded, member, slot));
         using EngineObject fromImage = Blank(className);
-        TreeReader.Read(OriginalBackend.Read(image, classValue, schema: s_schema, engine: engine), objectValue: fromImage, factory);
+        TreeReader.Read(OriginalBackend.Read(image, schemaClass, schema: s_schema, engine: engine), persistable: fromImage, factory);
         Assert.Equal(seats, Players(fromImage, member, slot));
         Assert.Equal(image, Image(loaded));
         Assert.Equal(image, Image(fromImage));
@@ -188,12 +188,12 @@ public sealed class PlayerSetPersistTests
         _ => throw new InvalidOperationException(source.GetType().Name),
     };
 
-    private static byte[] Image(EngineObject objectValue)
+    private static byte[] Image(EngineObject engineObject)
     {
-        ObjectNode root = TreeWriter.Write(objectValue, factory: new EnginePersistableFactory(EngineFixture.Engine));
-        SchemaClass classValue = s_schema.Get(objectValue.EngineClass.StorageKey);
-        ProjectedMembers.Omit(root, classValue, schema: s_schema);
-        return OriginalBackend.Write(root, classValue: classValue, schema: s_schema, engine: GameBoundary.PacketClassTable(classValue));
+        ObjectNode root = TreeWriter.Write(engineObject, factory: new EnginePersistableFactory(EngineFixture.Engine));
+        SchemaClass schemaClass = s_schema.Get(engineObject.EngineClass.StorageKey);
+        ProjectedMembers.Omit(root, schemaClass, schema: s_schema);
+        return OriginalBackend.Write(root, schemaClass: schemaClass, schema: s_schema, engine: GameBoundary.PacketClassTable(schemaClass));
     }
 
     private static EngineObject Blank(string className)

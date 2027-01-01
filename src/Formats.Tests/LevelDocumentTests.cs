@@ -91,10 +91,10 @@ public sealed class LevelDocumentTests
     private static JsonObject Parse(string text) => (JsonObject)JsonReader.Parse(Encoding.UTF8.GetBytes(text.ReplaceLineEndings("\n")), file: "level.json");
 
     private static ObjectNode Read(JsonObject document, string className = "MapLevel", FormatSchema? schema = null, string engine = "game")
-        => DocumentBackend.Read(document, classValue: (schema ?? s_schema).Get(className), schema: schema ?? s_schema, engine, file: "level.json");
+        => DocumentBackend.Read(document, schemaClass: (schema ?? s_schema).Get(className), schema: schema ?? s_schema, engine, file: "level.json");
 
     private static JsonObject Write(ObjectNode node, string className = "MapLevel", FormatSchema? schema = null, string engine = "game")
-        => DocumentBackend.Write(node, classValue: (schema ?? s_schema).Get(className), schema: schema ?? s_schema, engine);
+        => DocumentBackend.Write(node, schemaClass: (schema ?? s_schema).Get(className), schema: schema ?? s_schema, engine);
 
     private static string Text(JsonObject document) => JsonWriter.ToText(document);
 
@@ -141,9 +141,9 @@ public sealed class LevelDocumentTests
     [Fact]
     public void ALevelGoesThroughTheOriginalImage()
     {
-        SchemaClass classValue = s_schema.Get("MapLevel");
+        SchemaClass schemaClass = s_schema.Get("MapLevel");
         ObjectNode level = Read(Parse(Level));
-        ObjectNode stored = OriginalBackend.Read(OriginalBackend.Write(level, classValue, s_schema, engine: "game"), classValue, s_schema, engine: "game");
+        ObjectNode stored = OriginalBackend.Read(OriginalBackend.Write(level, schemaClass, s_schema, engine: "game"), schemaClass, s_schema, engine: "game");
         Assert.True(stored.ValueEquals(level));
         Assert.Equal(Level.ReplaceLineEndings("\n"), Text(Write(stored)));
     }

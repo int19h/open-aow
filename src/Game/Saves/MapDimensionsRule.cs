@@ -28,7 +28,7 @@ public sealed class MapDimensionsRule : ContentRule
 
         // A map states its class only when it is not this one.
         SchemaClass? mapClass = DocumentChildren.ClassOf(value, givenClass: GameFiles.Schema.Find("MapContainer"));
-        int levelCount = ContentChildren.Count(value, classValue: mapClass, family: "MapLevel");
+        int levelCount = ContentChildren.Count(value, schemaClass: mapClass, family: "MapLevel");
         if (levelCount is < 1 or > MapLevels.MaximumCount)
         {
             yield return Outside(DocumentChildren.NameIn(mapClass), message: levelCount == 0 ? "A map has at least one level." : MapLevels.TooMany, actual: levelCount, maximum: MapLevels.MaximumCount);

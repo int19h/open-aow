@@ -19,20 +19,20 @@ public sealed partial class PersistEquivalenceTests
         {
             using PrisonersArmy army = new(null!) { Holder = EngineFixture.Engine };
             PlainItem(itemId: 7, name: "Blade").SetOwner(army.Items);
-            SchemaClass classValue = s_schema.Get("PrisonersArmy");
+            SchemaClass schemaClass = s_schema.Get("PrisonersArmy");
             ObjectNode tree = TreeWriter.Write(army, factory: Factory);
-            JsonObject document = DocumentBackend.Write(tree, classValue: classValue, schema: s_schema, engine: "game");
+            JsonObject document = DocumentBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: "game");
             JsonObject stored = Assert.Single(((JsonArray)document["Items"]!).Items.Cast<JsonObject>());
             Assert.Equal("Blade", ((JsonString)stored["Name"]!).Value);
             Assert.Equal("Item[7]", ((JsonString)stored["Id"]!).Value);
 
             using PrisonersArmy loaded = new(null!) { Holder = EngineFixture.Engine };
-            TreeReader.Read(DocumentBackend.Read(document, classValue: classValue, schema: s_schema, engine: "game"), objectValue: loaded, factory: Factory);
+            TreeReader.Read(DocumentBackend.Read(document, schemaClass: schemaClass, schema: s_schema, engine: "game"), persistable: loaded, factory: Factory);
             Assert.Equal(1, loaded.Items.Count);
             Assert.Equal(7, loaded.Items[0].ItemId);
             Assert.Equal("Blade", loaded.Items[0].Name);
 
-            ConversionException export = Assert.Throws<ConversionException>(() => OriginalBackend.Write(tree, classValue: classValue, schema: s_schema, engine: "game"));
+            ConversionException export = Assert.Throws<ConversionException>(() => OriginalBackend.Write(tree, schemaClass: schemaClass, schema: s_schema, engine: "game"));
             Assert.Equal(Codes.Unrepresentable, export.Diagnostic.Code);
             Assert.Equal("root.Items", export.Diagnostic.Path);
             Assert.Contains("PrisonersArmy.Items", export.Diagnostic.Message);
@@ -43,13 +43,13 @@ public sealed partial class PersistEquivalenceTests
 
             using PrisonersArmy empty = new(null!) { Holder = EngineFixture.Engine };
             ObjectNode emptyTree = TreeWriter.Write(empty, factory: Factory);
-            JsonObject emptyDocument = DocumentBackend.Write(emptyTree, classValue: classValue, schema: s_schema, engine: "game");
+            JsonObject emptyDocument = DocumentBackend.Write(emptyTree, schemaClass: schemaClass, schema: s_schema, engine: "game");
             Assert.Null(emptyDocument.Find("Items"));
-            _ = OriginalBackend.Write(emptyTree, classValue: classValue, schema: s_schema, engine: "game");
+            _ = OriginalBackend.Write(emptyTree, schemaClass: schemaClass, schema: s_schema, engine: "game");
             _ = GameBoundary.WritePacket(emptyTree, classId: 131606, className: "PrisonersArmy");
 
             using PrisonersArmy fromAbsence = new(null!) { Holder = EngineFixture.Engine };
-            TreeReader.Read(DocumentBackend.Read(emptyDocument, classValue: classValue, schema: s_schema, engine: "game"), objectValue: fromAbsence, factory: Factory);
+            TreeReader.Read(DocumentBackend.Read(emptyDocument, schemaClass: schemaClass, schema: s_schema, engine: "game"), persistable: fromAbsence, factory: Factory);
             Assert.Equal(0, fromAbsence.Items.Count);
         });
     }

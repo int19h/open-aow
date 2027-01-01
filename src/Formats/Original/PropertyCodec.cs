@@ -136,7 +136,7 @@ public abstract class PropertyCodec
     {
         string codec = ((JsonString)source["codec"]!).Value;
         int? size = source["size"] is JsonInteger sizeInteger ? (int)sizeInteger.Value : null;
-        string? classValue = (source["class"] as JsonString)?.Value;
+        string? className = (source["class"] as JsonString)?.Value;
         string? family = (source["family"] as JsonString)?.Value;
         return codec switch
         {
@@ -166,7 +166,7 @@ public abstract class PropertyCodec
             "byte-list" => new RunListCodec(1, element: Element(source, width: 1, path), domain: Domain(source), fill: Fill(source)),
             "bit-list" => new BitListCodec(source["count"] is JsonInteger bits ? (int)bits.Value : null),
             "stream" => new DataCodec(null),
-            "object" => new FixedObjectCodec(classValue ?? throw new InvalidOperationException("An object codec needs a class.")),
+            "object" => new FixedObjectCodec(className ?? throw new InvalidOperationException("An object codec needs a class.")),
             "created" => new CreatedObjectCodec(family),
             "children" => new ChildrenCodec(),
             "map-fields" => new MapFieldsCodec(),
@@ -426,7 +426,7 @@ internal partial class StringsCodec : PropertyCodec
             lines = array.Items.Count;
             return (Join(parts), lines);
         }
-        if (value is JsonObject objectValue && objectValue["$text"] is JsonString text)
+        if (value is JsonObject jsonObject && jsonObject["$text"] is JsonString text)
         {
             lines = LineCount(text.Value);
             return (text.Value, lines);
@@ -434,9 +434,9 @@ internal partial class StringsCodec : PropertyCodec
         throw context.Fail(Codes.Type, message: "Text is an array of lines or { \"$text\": ... }.", at: value, path, value: value.KindName);
     }
 
-    protected static void CheckOnly(EncodeContext context, JsonObject objectValue, DocumentNodePath path, params string[] names)
+    protected static void CheckOnly(EncodeContext context, JsonObject jsonObject, DocumentNodePath path, params string[] names)
     {
-        foreach (JsonMember member in objectValue.Members)
+        foreach (JsonMember member in jsonObject.Members)
         {
             if (Array.IndexOf(names, value: member.Name) < 0)
             {
@@ -453,13 +453,13 @@ internal sealed partial class StringsWithValuesCodec : StringsCodec
 {
     internal override JsonValue? DefaultDocument(Tree.DocumentSite site) => null;
 
-    internal static (string Text, List<int> Ids) ReadMembers(EncodeContext context, JsonObject objectValue, DocumentNodePath path)
+    internal static (string Text, List<int> Ids) ReadMembers(EncodeContext context, JsonObject jsonObject, DocumentNodePath path)
     {
-        bool hasText = objectValue.Find("$text") is not null;
-        CheckOnly(context, objectValue, path, hasText ? "$text" : "lines", "objects");
-        JsonValue textValue = hasText ? objectValue : objectValue["lines"] ?? throw context.Fail(Codes.MissingMember, message: "lines or $text is required.", at: objectValue, path);
+        bool hasText = jsonObject.Find("$text") is not null;
+        CheckOnly(context, jsonObject, path, hasText ? "$text" : "lines", "objects");
+        JsonValue textValue = hasText ? jsonObject : jsonObject["lines"] ?? throw context.Fail(Codes.MissingMember, message: "lines or $text is required.", at: jsonObject, path);
         (string text, int lines) = TextOf(context, value: textValue, path: path.Member(hasText ? "$text" : "lines"));
-        JsonArray objects = objectValue["objects"] as JsonArray ?? throw context.Fail(Codes.MissingMember, message: "objects is an array of integers.", at: objectValue, path);
+        JsonArray objects = jsonObject["objects"] as JsonArray ?? throw context.Fail(Codes.MissingMember, message: "objects is an array of integers.", at: jsonObject, path);
         if (objects.Items.Count != lines)
         {
             throw context.Fail(Codes.Corrupt, message: $"The text has {lines} lines and {objects.Items.Count} object values.", at: objects, path: path.Member("objects"));

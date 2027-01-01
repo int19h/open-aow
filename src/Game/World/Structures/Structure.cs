@@ -732,10 +732,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                 animation.SetImageSequence(razedSequence);
                 animation.SetPixelXOffset(animation.PixelXOffset - 16);
                 animation.SetPixelYOffset(animation.PixelYOffset - 16);
-                int hexLevel3 = HexLevel;
-                int hexY3 = HexY;
-                int hexX = HexX;
-                _ = Engine.StrategicMap.PlaceHex(animation, hexX, hexY3, mapLevel: hexLevel3);
+                _ = Engine.StrategicMap.PlaceHex(animation, HexX, HexY, mapLevel: HexLevel);
             }
 
             if (sequences.ItemOrNull(21) is { } razeAnimationSequence)
@@ -746,10 +743,7 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
                 animation.SetPixelXOffset(animation.PixelXOffset - 16);
                 animation.SetPixelYOffset(animation.PixelYOffset - 16);
                 animation.Looped = true;
-                int hexLevel3 = HexLevel;
-                int hexY3 = HexY;
-                int hexX = HexX;
-                _ = Engine.StrategicMap.PlaceHex(animation, hexX, hexY3, mapLevel: hexLevel3);
+                _ = Engine.StrategicMap.PlaceHex(animation, HexX, HexY, mapLevel: HexLevel);
             }
 
             _ = ValidateObservation(player);
@@ -1101,19 +1095,10 @@ public partial class Structure(CustomNode? owner) : FixedImageLibraryTerrainMapO
     {
         if (GetTopBorderImage() is not null)
         {
-            if (lockedSurface.ClipRectangle.Right > rectangle.Right)
-            {
-                Rect clipRectangle = lockedSurface.ClipRectangle;
-                clipRectangle.Right = rectangle.Right;
-                lockedSurface.ClipRectangle = clipRectangle;
-            }
-
-            if (lockedSurface.ClipRectangle.Bottom > rectangle.Bottom)
-            {
-                Rect clipRectangle2 = lockedSurface.ClipRectangle;
-                clipRectangle2.Bottom = rectangle.Bottom;
-                lockedSurface.ClipRectangle = clipRectangle2;
-            }
+            Rect clipRectangle = lockedSurface.ClipRectangle;
+            clipRectangle.Right = Math.Min(clipRectangle.Right, rectangle.Right);
+            clipRectangle.Bottom = Math.Min(clipRectangle.Bottom, rectangle.Bottom);
+            lockedSurface.ClipRectangle = clipRectangle;
 
             int height = rectangle.Bottom - rectangle.Top;
             LibraryImage? topImage = GetTopBorderImage();

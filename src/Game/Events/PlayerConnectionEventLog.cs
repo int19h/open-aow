@@ -56,8 +56,8 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
             case PlayerConnectionReason.TimedOut:
                 Buttons = MessageEventLogButtons.YesNo;
                 string name = Engine.StrategicMap.Players[_disconnectedPlayer].GetName();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_connectionTimeOutFormat), arguments: [name]);
-                Message.Text = format;
+                string timeOutMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_connectionTimeOutFormat), arguments: [name]);
+                Message.Text = timeOutMessage;
                 _ = Message.Add("");
                 string terminateGameSave = AbilityRules.TranslateResourceString(Engine, text: s_terminateGameSaveText);
                 _ = Message.Add(terminateGameSave);
@@ -67,8 +67,8 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
                 if (_disconnectedPlayer is not null)
                 {
                     string disconnectedPlayerName = Engine.StrategicMap.Players[_disconnectedPlayer].GetName();
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_connectionLostFormat), arguments: [disconnectedPlayerName]);
-                    Message.Text = formattedText;
+                    string connectionLostMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_connectionLostFormat), arguments: [disconnectedPlayerName]);
+                    Message.Text = connectionLostMessage;
                 }
                 else
                 {
@@ -104,8 +104,8 @@ public class PlayerConnectionEventLog(CustomNode? owner, EngineObject holder) : 
             catch (Exception error)
             {
                 HostLog.FallbackAtCallSite(RtlHost.Logger, error: error);
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
-                Engine.StrategicMap.ShowWarning(format);
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: GameText.CouldNotSaveFormat), arguments: [RtlHost.Files.HostPath(log.FileName)]);
+                Engine.StrategicMap.ShowWarning(message);
                 return;
             }
         }

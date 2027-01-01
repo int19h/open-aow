@@ -54,8 +54,6 @@ public sealed class EngineStartupTests
         "Aow.Game.UI.Dialogs.ResultsWindow.Controls",
         "Aow.Game.UI.Dialogs.TitleScene._credits",
         "Aow.Game.UI.Windows.Menu.SubMenus",
-        "Aow.Game.UI.Windows.HtmlMemo.Changes",
-        "Aow.Game.UI.Windows.HtmlMemo._fonts",
         "Aow.Game.Units.ItemControl._items",
         "Aow.Game.Units.UnitControl.Units",
         "Aow.Game.World.Map.StrategicMap.Effects",

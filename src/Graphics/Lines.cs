@@ -5,17 +5,17 @@ namespace Aow.Graphics;
 
 public static partial class Blit
 {
-    public static void DrawLine16(int x1, int y1, int x2, int y2, int skip, ushort color, SurfaceView destination)
+    public static void DrawLine16(int startX, int startY, int endX, int endY, int skip, ushort color, SurfaceView destination)
     {
         Rect clip = destination.Clip;
-        if (x2 < x1)
+        if (endX < startX)
         {
-            (x1, x2) = (x2, x1);
-            (y1, y2) = (y2, y1);
+            (startX, endX) = (endX, startX);
+            (startY, endY) = (endY, startY);
         }
-        int deltaX = x2 - x1, deltaY = Math.Abs(y2 - y1), sign = y2 >= y1 ? 1 : -1;
+        int deltaX = endX - startX, deltaY = Math.Abs(endY - startY), sign = endY >= startY ? 1 : -1;
         bool steep = deltaY >= deltaX;
-        int major = steep ? deltaY : deltaX, minor = steep ? deltaX : deltaY, error = (2 * minor) - major, count = 0, x = x1, y = y1;
+        int major = steep ? deltaY : deltaX, minor = steep ? deltaX : deltaY, error = (2 * minor) - major, count = 0, x = startX, y = startY;
         for (int step = 0; step <= major; step++)
         {
             if (count == 0)

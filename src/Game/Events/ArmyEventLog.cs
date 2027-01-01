@@ -60,7 +60,7 @@ public partial class ArmyEventLog : EventLog
     public override void PersistFields(IPersister persister)
     {
         base.PersistFields(persister);
-        persister.Object("ArmyView", objectValue: ArmyView);
+        persister.Object("ArmyView", persistable: ArmyView);
         ArmyText = persister.String("ArmyText", value: ArmyText);
         persister.Lines(name: "ArmyMessages", lines: ArmyMessages);
         ArmyIcon = persister.Int32("ArmyIcon", value: ArmyIcon);

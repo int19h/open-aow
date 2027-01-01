@@ -52,13 +52,13 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
             {
                 if (hero.Player == Player)
                 {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_alreadyJoinedFormat), arguments: [hero.HeroName]);
-                    Engine.StrategicMap.ShowWarning(format);
+                    string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_alreadyJoinedFormat), arguments: [hero.HeroName]);
+                    Engine.StrategicMap.ShowWarning(message);
                 }
                 else
                 {
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_doesNotWantToJoinAnymoreFormat), arguments: [hero.HeroName]);
-                    Engine.StrategicMap.ShowWarning(format);
+                    string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_doesNotWantToJoinAnymoreFormat), arguments: [hero.HeroName]);
+                    Engine.StrategicMap.ShowWarning(message);
                 }
             }
 
@@ -115,14 +115,14 @@ public partial class HeroEmergeEventLog(CustomNode? owner, EngineObject holder) 
                 case HeroJoinMode.Emerged:
                     result.SetupJoinArmy(army, Player, result.JoinMode);
                     result.FirstUnitId = hero.UnitId;
-                    string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_heroEmergedOfferFormat), arguments: [hero.HeroName, LocationName, result.Gold]);
-                    result.JoinMessage.Text = format;
+                    string emergedMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_heroEmergedOfferFormat), arguments: [hero.HeroName, LocationName, result.Gold]);
+                    result.JoinMessage.Text = emergedMessage;
                     break;
                 case HeroJoinMode.Resurrected:
                     result.SetupJoinArmy(army, Player, result.JoinMode);
                     result.FirstUnitId = hero.UnitId;
-                    string formattedText = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_heroResurrectedOfferFormat), arguments: [hero.HeroName, result.Gold]);
-                    result.JoinMessage.Text = formattedText;
+                    string resurrectedMessage = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_heroResurrectedOfferFormat), arguments: [hero.HeroName, result.Gold]);
+                    result.JoinMessage.Text = resurrectedMessage;
                     break;
                 default:
                     break;

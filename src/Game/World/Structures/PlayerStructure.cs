@@ -141,14 +141,14 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
     {
         if (Resource.TerrainList.Terrain[visit.HexNumber].Value is not null)
         {
-            bool condition = PlayerIdExtensions.ToOriginal(Player) > 0;
-            if (condition)
+            bool isSeen = PlayerIdExtensions.ToOriginal(Player) > 0;
+            if (isSeen)
             {
                 int visibilityRange = VisibilityRange();
-                condition = radius <= visibilityRange;
+                isSeen = radius <= visibilityRange;
             }
 
-            if (condition)
+            if (isSeen)
             {
                 int trueVisionRange = TrueVisionRange();
                 Engine.StrategicMap.UpdatePlayerSeen(Player, visit.Field.HexX, visit.Field.HexY, mapLevel: visit.Field.HexLevel, sightRadius: radius, radius: trueVisionRange);
@@ -415,10 +415,7 @@ public partial class PlayerStructure(CustomNode? owner) : Structure(owner), IFie
             Engine.StrategicMap.ScannerIconsChangedRadius(hexX, hexY, hexLevel, radius: hexNumberToRadius);
             UpdateFlagId();
             FogChanged();
-            int hexLevel2 = HexLevel;
-            int hexY2 = HexY;
-            int hexX2 = HexX;
-            Engine.StrategicMap.NotifyPlayerChanged(hexX2, hexY2, mapLevel: hexLevel2);
+            Engine.StrategicMap.NotifyPlayerChanged(HexX, HexY, mapLevel: HexLevel);
             if (Player is not null)
             {
                 _ = Engine.StrategicMap.Players[Player].Structures.AddChild(this);

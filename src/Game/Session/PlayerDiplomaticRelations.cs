@@ -36,7 +36,7 @@ public sealed class PlayerDiplomaticRelations : EngineObject, IEngineAttachment
     {
         base.PersistFields(persister);
         _relationsDefault = persister.ByteList(name: "Relations", list: _relations, defaultValue: _relationsDefault);
-        persister.Object("History", _history);
+        persister.Object("History", persistable: _history);
         // The translate stream's mode holds read, so the original ReadWrite resets it there too.
         if (persister.Loading || persister.Translating())
         {

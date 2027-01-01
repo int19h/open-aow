@@ -32,9 +32,9 @@ public sealed partial class CombatData
         DefenderPlayer = persister.Id("DefenderPlayer", value: DefenderPlayer, width: IdWidth.UnsignedByte);
         CombatResult = persister.RawByte("CombatResult", value: CombatResult.TruncateToByte());
         Round = persister.Int32("Round", value: Round);
-        persister.Object("Players", objectValue: Players);
-        persister.Object("CombatObjects", objectValue: CombatObjects);
-        persister.Object("Parties", objectValue: Parties);
+        persister.Object("Players", persistable: Players);
+        persister.Object("CombatObjects", persistable: CombatObjects);
+        persister.Object("Parties", persistable: Parties);
         Header = persister.String("Header", value: Header);
         AttackerLocation = persister.Coordinate(name: "AttackerLocation", value: AttackerLocation, width: CoordinateWidth.Int32);
         DefeatedLeadersDefault = persister.ByteIdList(name: "DefeatedLeaders", list: DefeatedLeaders, defaultValue: DefeatedLeadersDefault);

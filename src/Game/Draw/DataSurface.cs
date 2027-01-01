@@ -73,7 +73,7 @@ public sealed partial class DataSurface : Surface
                     SetPalette(lockedSurface.Palette);
                     X = rectangle.Value.Left;
                     Y = rectangle.Value.Top;
-                    Graphics.Blit.BlitRectangle(lockedSurface.View((Y * lockedSurface.Pitch) + ((X * _bitCount) >>> 3)), d: new SurfaceView(Data, start: 0, Pitch), w: (_width * _bitCount) >>> 3, h: _height);
+                    Graphics.Blit.BlitRectangle(lockedSurface.View((Y * lockedSurface.Pitch) + ((X * _bitCount) >>> 3)), destinationView: new SurfaceView(Data, start: 0, Pitch), width: (_width * _bitCount) >>> 3, height: _height);
                 }
             }
             catch

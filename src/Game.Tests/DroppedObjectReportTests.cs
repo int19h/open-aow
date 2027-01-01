@@ -393,7 +393,7 @@ public sealed class DroppedObjectReportTests
                 string directory = Path.Combine(EngineFixture.Root, "Save");
                 _ = Directory.CreateDirectory(directory);
                 Saved = Path.Combine(directory, $"dropped-{name}{FileBoundary.WriteExtension(DocumentKind.CampaignSave)}");
-                Engine.StoreInFile(Saved, objectValue: campaign, progress: null, profile: GameProfile.Campaign);
+                Engine.StoreInFile(Saved, engineObject: campaign, progress: null, profile: GameProfile.Campaign);
             }
             catch
             {

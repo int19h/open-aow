@@ -100,7 +100,7 @@ public sealed class PortReview578Tests
             EnginePersistableFactory factory = new(EngineFixture.Engine);
             ObjectNode cityTree = TreeWriter.Write(sourceCity, factory: factory);
             using City city = new(null!, holder: EngineFixture.Engine);
-            TreeReader.Read(cityTree, objectValue: city, factory: factory);
+            TreeReader.Read(cityTree, persistable: city, factory: factory);
             Assert.Equal(-128, city.Race);
 
             city.SetOwnerWithoutNotify(map.MapContainer!.GetField(2, 2, level: 0));
@@ -506,7 +506,7 @@ public sealed class PortReview578Tests
 
             using StrategicMap loadedMap = new(null, holder: EngineFixture.Engine);
             _ = CreateGrid(loadedMap, width: 3, height: 3, terrain: TerrainType.Grass);
-            TreeReader.Read(mapTree, objectValue: loadedMap, factory: factory);
+            TreeReader.Read(mapTree, persistable: loadedMap, factory: factory);
 
             // MapName proves CustMaps.mld ran on the day-0 load.
             Assert.Equal("Translated Blade", loadedMap.MapName);

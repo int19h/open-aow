@@ -105,10 +105,8 @@ public class House(CustomNode? owner) : CombatStructure(owner)
                             {
                                 if (!Engine.CombatMap.Status.Contains(HexSpriteMapStatuses.Editting))
                                 {
-                                    int hexX2 = HexX;
-                                    int hexY2 = HexY;
-                                    int shiftedFrame = TacticalArithmetic.Add(hexX2, right: Engine.StrategicMap.Frame, procedure: "THouse.Show");
-                                    int frameOffset = TacticalArithmetic.Add(shiftedFrame, right: hexY2 * 100, procedure: "THouse.Show");
+                                    int shiftedFrame = TacticalArithmetic.Add(HexX, right: Engine.StrategicMap.Frame, procedure: "THouse.Show");
+                                    int frameOffset = TacticalArithmetic.Add(shiftedFrame, right: HexY * 100, procedure: "THouse.Show");
                                     int sequenceY = TacticalArithmetic.Add(pixelYSurface, right: sequence.OffsetY, procedure: "THouse.Show");
                                     int flagY = TacticalArithmetic.Add(sequenceY, right: 16, procedure: "THouse.Show");
                                     int shiftedX = TacticalArithmetic.Add(pixelXSurface, right: 21, procedure: "THouse.Show");

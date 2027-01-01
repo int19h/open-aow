@@ -478,7 +478,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         {
             if (persister.Loading || isTranslating)
             {
-                Leader = persister.Created("Leader", objectValue: Leader);
+                Leader = persister.Created("Leader", persistable: Leader);
                 if (Leader is not null && !persister.Preview)
                 {
                     Leader.Player = PlayerIndex;
@@ -509,7 +509,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
         if (!persister.Preview)
         {
-            persister.Object("EventLogbook", objectValue: EventLogbook);
+            persister.Object("EventLogbook", persistable: EventLogbook);
         }
         else
         {
@@ -524,17 +524,17 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         }
 
         MoraleValue = persister.UnsignedByte(name: "MoraleValue", value: MoraleValue);
-        persister.Object("AIControl", objectValue: AIControl);
+        persister.Object("AIControl", persistable: AIControl);
         Behavior = persister.Enum("Behavior", value: Behavior);
         if (PlayerIndex != PlayerId.Independent)
         {
             if (!persister.Loading && !isTranslating && Engine.StrategicMap.Status.Contains(HexSpriteMapStatuses.Editting) && Leader is not null)
             {
-                persister.Object("LeaderSetup", objectValue: Leader);
+                persister.Object("LeaderSetup", persistable: Leader);
             }
             else
             {
-                persister.Object("LeaderSetup", objectValue: LeaderSetup);
+                persister.Object("LeaderSetup", persistable: LeaderSetup);
             }
         }
         else
@@ -542,11 +542,11 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             persister.Skip("LeaderSetup");
         }
 
-        persister.Object("MagicControl", objectValue: MagicControl);
+        persister.Object("MagicControl", persistable: MagicControl);
         FirstDaySeenDefault = persister.Int32List(name: "FirstDaySeen", list: FirstDaySeen, defaultValue: FirstDaySeenDefault);
         LastDaySeenDefault = persister.Int32List(name: "LastDaySeen", list: _lastDaySeen, defaultValue: LastDaySeenDefault);
         Day = persister.Int32("Day", value: Day);
-        persister.Object("Statistics", objectValue: Statistics);
+        persister.Object("Statistics", persistable: Statistics);
         BaseHeroJoinLevel = persister.Int32("BaseHeroJoinLevel", value: BaseHeroJoinLevel);
         _lastHeroJoinDay = persister.Int32("LastHeroJoinDay", value: _lastHeroJoinDay);
         _lastHeroEmergeDay = persister.Int32("LastHeroEmergeDay", value: _lastHeroEmergeDay);
@@ -564,17 +564,17 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         }
 
         EmergingHeroId = persister.Int32("EmergingHeroId", value: EmergingHeroId);
-        persister.Object("AIBudget", objectValue: AIBudget);
-        persister.Object("DiplomaticActions", objectValue: DiplomaticActions);
+        persister.Object("AIBudget", persistable: AIBudget);
+        persister.Object("DiplomaticActions", persistable: DiplomaticActions);
         BitListImage? attackPlayers = persister.BitList(name: "AIValidAttackPlayers", list: _aiValidAttackPlayers!);
-        persister.Object("PbemSettings", objectValue: PbemSettings);
+        persister.Object("PbemSettings", persistable: PbemSettings);
         HeroEmerging = persister.Boolean("HeroEmerging", value: HeroEmerging);
         if (persister.Loading || isTranslating || Engine.StrategicMap.ConnectionType != PlayerConnectionType.Network)
         {
             LastChosenArmyIndex = persister.Int32("BaseHeroJoinDay", value: LastChosenArmyIndex ?? StoredNoArmy) is not StoredNoArmy and int armyIndex ? armyIndex : null;
         }
 
-        persister.Object("DiplomaticRelations", objectValue: DiplomaticRelations);
+        persister.Object("DiplomaticRelations", persistable: DiplomaticRelations);
         // The stream load of the list reads the start of the data stored after it, the members
         // from PbemSettings on, into the bits past a stored count that does not fill 32 bits. The
         // port fixes that bug, and only a load that emulates it rebuilds those bytes (deviations.md).
@@ -582,10 +582,10 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
         {
             persister.BitListOverRead(list: _aiValidAttackPlayers!, stored: attackPlayers, owner: this, following: tail =>
             {
-                tail.Object("PbemSettings", objectValue: PbemSettings);
+                tail.Object("PbemSettings", persistable: PbemSettings);
                 _ = tail.Boolean("HeroEmerging", value: HeroEmerging);
                 _ = tail.Int32("BaseHeroJoinDay", value: LastChosenArmyIndex ?? StoredNoArmy);
-                tail.Object("DiplomaticRelations", objectValue: DiplomaticRelations);
+                tail.Object("DiplomaticRelations", persistable: DiplomaticRelations);
             });
         }
 
@@ -960,15 +960,15 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             {
                 string raceNamesPlural = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[RequiredRace]);
                 string name = GetName();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_gameOverDefeatMessageFormat), arguments: [Engine.StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPlural, name]);
-                eventLog.Message.Text = format;
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_gameOverDefeatMessageFormat), arguments: [Engine.StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPlural, name]);
+                eventLog.Message.Text = message;
             }
             else
             {
                 string raceNamesPluralText = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNamesPluralTexts[RequiredRace]);
                 string name = GetName();
-                string format = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_gameOverVictoryMessageFormat), arguments: [Engine.StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPluralText, name]);
-                eventLog.Message.Text = format;
+                string message = AbilityRules.Format(AbilityRules.TranslateResourceString(Engine, text: s_gameOverVictoryMessageFormat), arguments: [Engine.StrategicMap.Day.ToString(CultureInfo.InvariantCulture), raceNamesPluralText, name]);
+                eventLog.Message.Text = message;
             }
 
             Engine.StrategicMap.ExecuteGameOverEvent(eventLog);

@@ -58,9 +58,9 @@ public sealed class StringFormatTests
     [Fact]
     public void FormatMatchesTaggedKindsAndParserEdges()
     {
-        foreach (string format in new[] { "%", "%3", "%-", "%.", "%0:", "%*", "%.*", "abc%" })
+        foreach (string message in new[] { "%", "%3", "%-", "%.", "%0:", "%*", "%.*", "abc%" })
         {
-            Same(format);
+            Same(message);
         }
 
         Same("%.16d", 7);
@@ -154,8 +154,8 @@ public sealed class StringFormatTests
         Assert.Equal("null", CaseOf(default));
         Assert.Equal("Pointer FFFFFFFF", CaseOf(new PointerArg(uint.MaxValue)));
         // The same conversions in a collection expression and in a params span.
-        SampleObject objectValue = new();
-        FormatArg[] list = [7, (byte)0x80, '\u0080', true, 1.25, "s", objectValue, (object?)null, new PointerArg(1)];
+        SampleObject sampleObject = new();
+        FormatArg[] list = [7, (byte)0x80, '\u0080', true, 1.25, "s", sampleObject, (object?)null, new PointerArg(1)];
         Assert.Equal(new[] { "Integer 7", "Char U+20AC", "Char U+0080", "Boolean True", "Extended 1.25", "String s",
             "Object SampleObject", "null", "Pointer 00000001" }, list.Select(CaseOf));
         Assert.Equal("7 € € \u0080 x", DelphiFormat.Format("%d %s %s %s %s", 7, (byte)0x80, '€', '\u0080', "x"));
@@ -165,14 +165,14 @@ public sealed class StringFormatTests
     [Fact]
     public void EveryCaseHoldsItsValue()
     {
-        object objectValue = new();
+        object itemObject = new();
         Assert.Equal(7, ((FormatArg)7).Value);
         Assert.Equal('€', ((FormatArg)(byte)0x80).Value);
         Assert.Equal('\u0080', ((FormatArg)'\u0080').Value);
         Assert.True(((FormatArg)true).Value is true);
         Assert.Equal(1.25, ((FormatArg)1.25).Value);
         Assert.Equal("abc", ((FormatArg)"abc").Value);
-        Assert.Same(objectValue, new FormatArg(objectValue).Value);
+        Assert.Same(itemObject, new FormatArg(itemObject).Value);
         Assert.Equal(new PointerArg(3), ((FormatArg)new PointerArg(3)).Value);
         Assert.Null(new FormatArg((object?)null).Value);
         Assert.Null(default(FormatArg).Value);

@@ -98,25 +98,25 @@ internal sealed class TranslatePersister(TranslateVisit stream, EngineObject nod
     }
 
     // IPersister takes IPersistable. The visit walks engine objects, and the cast stays.
-    public void Object(string name, IPersistable objectValue) => stream.Object((EngineObject)objectValue, id: 0);
+    public void Object(string name, IPersistable persistable) => stream.Object((EngineObject)persistable, id: 0);
 
-    public IPersistable? Created(string name, IPersistable? objectValue)
+    public IPersistable? Created(string name, IPersistable? persistable)
     {
-        if (objectValue is not null)
+        if (persistable is not null)
         {
-            stream.Object((EngineObject)objectValue, id: 0);
+            stream.Object((EngineObject)persistable, id: 0);
         }
 
-        return objectValue;
+        return persistable;
     }
 
-    public T? Created<T>(string name, T? objectValue) where T : class, IPersistable => (T?)Created(name, (IPersistable?)objectValue);
+    public T? Created<T>(string name, T? persistable) where T : class, IPersistable => (T?)Created(name, persistable: (IPersistable?)persistable);
 
-    public IPersistable? CreatedSlot(string name, int slot, IPersistable? objectValue) => Created(name, objectValue);
+    public IPersistable? CreatedSlot(string name, int slot, IPersistable? persistable) => Created(name, persistable);
 
-    public T? CreatedSlot<T>(string name, int slot, T? objectValue) where T : class, IPersistable => (T?)Created(name, (IPersistable?)objectValue);
+    public T? CreatedSlot<T>(string name, int slot, T? persistable) where T : class, IPersistable => (T?)Created(name, persistable: (IPersistable?)persistable);
 
-    public void ObjectSlot(string name, int slot, IPersistable objectValue) => Object(name, objectValue);
+    public void ObjectSlot(string name, int slot, IPersistable persistable) => Object(name, persistable);
 
     public void Skip(string name)
     {
@@ -136,7 +136,7 @@ internal sealed class TranslatePersister(TranslateVisit stream, EngineObject nod
     {
         for (int index = 0; index < fields.Count; index++)
         {
-            Object(name, fields[index]);
+            Object(name, persistable: fields[index]);
             visited?.Invoke(index);
         }
     }
@@ -147,7 +147,7 @@ internal sealed class TranslatePersister(TranslateVisit stream, EngineObject nod
         {
             if (items.IsStored(index))
             {
-                _ = Created(name, items.Get(index));
+                _ = Created(name, persistable: items.Get(index));
             }
         }
     }

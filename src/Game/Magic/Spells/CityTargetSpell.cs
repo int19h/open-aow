@@ -109,8 +109,7 @@ public class CityTargetSpell : Spell
                     bool isWatched = source.Player == engineStrategicMap.SeatedPlayer;
                     if (!isWatched)
                     {
-                        int hexLevel2 = targetCity.HexLevel;
-                        isWatched = engineStrategicMap.WatchingTerrain(walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: hexLevel2, radius: 0);
+                        isWatched = engineStrategicMap.WatchingTerrain(walk.X.TruncateToSByte(), walk.Y.TruncateToSByte(), mapLevel: targetCityHexLevel, radius: 0);
                     }
 
                     if (isWatched)
@@ -134,8 +133,8 @@ public class CityTargetSpell : Spell
     {
         targetSelection.Initialize(source);
         targetSelection.TargetMode |= TargetSelectionModes.ValidateDistance | TargetSelectionModes.ExternalFloater;
-        string format = Format(AbilityRules.TranslateResourceString(Engine, text: s_selectTargetCityForOnMapFormat), args: [SpellName]);
-        targetSelection.Text.Text = format;
+        string message = Format(AbilityRules.TranslateResourceString(Engine, text: s_selectTargetCityForOnMapFormat), args: [SpellName]);
+        targetSelection.Text.Text = message;
         targetSelection.Title = SpellName;
         targetSelection.CancelText = AbilityRules.TranslateResourceString(Engine, text: GameText.CancelText);
         GamePack gamePack = Engine.GamePack;

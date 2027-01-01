@@ -189,8 +189,8 @@ public sealed partial class GamePlayDialog(UIContext ui) : UIModule(ui)
         UI.Engine.Registry.WriteAutoSave(AutoSaveCheckBox.Checked);
         UI.Engine.Registry.WriteSkipIntro(SkipIntroCheckBox.Checked);
         UI.Engine.Registry.WriteMovementSpeed((GameSettings.MovementSpeed)MovementSpeedComboBox.Selected);
-        object? objectValue = CombatResolveModeComboBox.Items.Objects[CombatResolveModeComboBox.Selected];
-        UI.Engine.Registry.WriteCombatResolveMode((GameSettings.CombatResolveMode)ObjectToInt(objectValue));
+        object? itemObject = CombatResolveModeComboBox.Items.Objects[CombatResolveModeComboBox.Selected];
+        UI.Engine.Registry.WriteCombatResolveMode((GameSettings.CombatResolveMode)ObjectToInt(itemObject));
         SaveLanguage();
         WindowPopupEvents events = WindowPopupEvents.None;
         if (Classic1CheckBox.Checked)

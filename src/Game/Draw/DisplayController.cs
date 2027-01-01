@@ -81,18 +81,13 @@ public partial class DisplayController(Component? owner) : Component(owner)
                             (int destinationLeft, int destinationTop, blockWidth, blockHeight) = GetPixelPositionOfBlock(blockX, blockY, rectangle: primarySurfaceRegion);
                             destinationRectangle.Left = destinationLeft;
                             destinationRectangle.Top = destinationTop;
-                            Rect primarySurfaceRegion2 = PrimarySurfaceRegion;
-                            destinationRectangle.Left += primarySurfaceRegion2.Left;
-                            Rect primarySurfaceRegion3 = PrimarySurfaceRegion;
-                            destinationRectangle.Top += primarySurfaceRegion3.Top;
+                            destinationRectangle.Left += primarySurfaceRegion.Left;
+                            destinationRectangle.Top += primarySurfaceRegion.Top;
                             if (columnCount > 1 || rowCount > 1)
                             {
-                                Rect primarySurfaceRegion4 = PrimarySurfaceRegion;
-                                (lastBlockPixelX, lastBlockPixelY, blockWidth, blockHeight) = GetPixelPositionOfBlock(blockX + columnCount - 1, blockY + rowCount - 1, rectangle: primarySurfaceRegion4);
-                                Rect primarySurfaceRegion5 = PrimarySurfaceRegion;
-                                destinationRectangle.Right = lastBlockPixelX + blockWidth + primarySurfaceRegion5.Left;
-                                Rect primarySurfaceRegion6 = PrimarySurfaceRegion;
-                                destinationRectangle.Bottom = lastBlockPixelY + blockHeight + primarySurfaceRegion6.Top;
+                                (lastBlockPixelX, lastBlockPixelY, blockWidth, blockHeight) = GetPixelPositionOfBlock(blockX + columnCount - 1, blockY + rowCount - 1, rectangle: primarySurfaceRegion);
+                                destinationRectangle.Right = lastBlockPixelX + blockWidth + primarySurfaceRegion.Left;
+                                destinationRectangle.Bottom = lastBlockPixelY + blockHeight + primarySurfaceRegion.Top;
                             }
                             else
                             {
