@@ -208,8 +208,8 @@ public sealed partial class MessageDialog(UIContext ui) : UIModule(ui)
                 dialog.MemoPanel.Visible = false;
                 dialog.HeaderMemoPanel.Visible = true;
                 dialog.HeaderLabel.Text = log.Header;
-                string fMessageText = log.Message.Text;
-                dialog.HeaderMemo.Items.Text = fMessageText;
+                string messageText = log.Message.Text;
+                dialog.HeaderMemo.Items.Text = messageText;
                 break;
             default:
                 break;

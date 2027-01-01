@@ -5,7 +5,6 @@ using Aow.Game.Magic.Abilities;
 using Aow.Game.Net;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
-using Aow.Rtl.Host;
 using static Aow.Rtl.DelphiRounding;
 
 namespace Aow.Game.Magic.Spells;
@@ -57,7 +56,7 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
 
         if (SelectedEnchantment() is not { } enchantment)
         {
-            return new Verdict.Refused(GateSwitches.EmulateOriginalBugs ? null : EnchantmentNoLongerActiveText);
+            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: EnchantmentNoLongerActiveText));
         }
 
         if (Engine.StrategicMap.GlobalMagicControl.ActiveEnchantments.Contains(GlobalEnchantmentTypes.SpellWard) && enchantment.EnchantmentType != GlobalEnchantmentType.SpellWard)
@@ -108,7 +107,7 @@ public class DisjunctionSpellCaster(CustomNode? owner) : SpellCaster(owner)
         }
         else
         {
-            Engine.StrategicMap.ShowMessage(verdict.Text ?? "");
+            Engine.StrategicMap.ShowRefusalMessage(verdict);
         }
 
         return false;

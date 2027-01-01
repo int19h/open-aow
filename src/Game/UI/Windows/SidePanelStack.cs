@@ -107,6 +107,7 @@ public sealed class SidePanelStack
     {
         if (IsActive)
         {
+            ForgetCutRows();
             return;
         }
 
@@ -133,6 +134,8 @@ public sealed class SidePanelStack
             {
                 panel.KeepPlace();
             }
+
+            ForgetCutRows();
         }
     }
 
@@ -231,6 +234,16 @@ public sealed class SidePanelStack
         window.Sized = false;
         // A window below the overlay gets no update, so it takes its new size here.
         window.Setup();
+    }
+
+    // The windows got other heights, and the cut rows belong to the old ones. Until the stack takes its places again, the
+    // controls would have the height of both together (issue 784).
+    private void ForgetCutRows()
+    {
+        foreach (SidePanel panel in Panels)
+        {
+            panel.Window.CutRows = 0;
+        }
     }
 
     private bool HasPanel(int place) => _places[place].Any(panel => panel.HasContent);

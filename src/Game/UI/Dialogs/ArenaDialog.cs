@@ -47,7 +47,7 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         if (index < Event.Count && Event[index] is { } unit)
         {
             Rect saveRectangle = lockedSurface.ClipRectangle;
-            Rect rectangle = new(x + 5, y + 4, x + 46, y + 56);
+            Rect rectangle = new(x + UnitSlot.OpeningLeft, y + UnitSlot.OpeningTop, x + UnitSlot.OpeningRight, y + UnitSlot.OpeningBottom);
             if (!lockedSurface.TryNarrowClip(rectangle))
             {
                 return;
@@ -58,24 +58,24 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
             if ((byte)alignment < UI.Graphics.UnitBackgrounds.Count)
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: (int)alignment);
-                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + UnitSlot.CenterX - (image.Width / 2), y + UnitSlot.CenterY - (image.Height / 2), lockedSurface);
             }
 
             info = default;
             info.Direction = UnitHexSprite.DefaultDirection;
             info.Overlays = UnitOverlayModes.HitPoints | UnitOverlayModes.Rank;
-            _ = unit.Show(x - 8, y - 5, lockedSurface, info);
+            _ = unit.Show(x - UnitSlot.UnitShiftX, y - UnitSlot.UnitShiftY, lockedSurface, info);
             if (!Event.TrainableUnits.Contains(unit))
             {
                 image = ImageDraw.Required(UI.Graphics.UnitBackgrounds, index: UIGraphics.InactiveUnitBackground);
-                image.ShowClipped(x + 25 - (image.Width / 2), y + 30 - (image.Height / 2), lockedSurface);
+                image.ShowClipped(x + UnitSlot.CenterX - (image.Width / 2), y + UnitSlot.CenterY - (image.Height / 2), lockedSurface);
             }
 
             lockedSurface.ClipRectangle = saveRectangle;
             if (Event.TrainableUnits.Contains(unit) && Event.Arena.UnitTrainCost(unit) is { } unitTrainCost)
             {
                 UI.Fonts.Age8.Color = Color.Black;
-                UI.Fonts.Age8.SetTextCentered(x + 25, y + 62, text: unitTrainCost.ToString(CultureInfo.InvariantCulture), lockedSurface);
+                UI.Fonts.Age8.SetTextCentered(x + UnitSlot.CenterX, y + 62, text: unitTrainCost.ToString(CultureInfo.InvariantCulture), lockedSurface);
             }
         }
     }
@@ -166,16 +166,16 @@ public sealed partial class ArenaDialog(UIContext ui) : UIModule(ui)
         int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
         int hexY = Event.Arena.HexY;
         (int x, int y) = HexGeometry.HexToPixel(Event.Arena.HexX, hexY);
-        x = x + 16 - (viewWidth >>> 1);
-        y = y + 16 - (viewHeight >>> 1);
-        if (x < 16)
+        x = x + (HexGeometry.ColumnPixels / 2) - (viewWidth >>> 1);
+        y = y + (HexGeometry.RowPixels / 2) - (viewHeight >>> 1);
+        if (x < MapPicture.HiddenEdge)
         {
-            x = 16;
+            x = MapPicture.HiddenEdge;
         }
 
-        if (y < 16)
+        if (y < MapPicture.HiddenEdge)
         {
-            y = 16;
+            y = MapPicture.HiddenEdge;
         }
 
         LockedSurface mapSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);

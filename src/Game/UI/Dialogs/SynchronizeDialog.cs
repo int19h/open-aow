@@ -27,13 +27,17 @@ public sealed partial class SynchronizeDialog(UIContext ui) : UIModule(ui)
         return index != -1 ? UI.SetupEvents.SetupControl.Settings.ItemOrNull(index) : null;
     }
 
+    // The opening of the frame for the face, in the window.
+    private const int FaceLeft = 188;
+    private const int FaceTop = 40;
+
     // AoWSyncDlg.pas:54
     public void FaceFramePreDraw(LockedSurface surface)
     {
         PlayerSetupSettings? settings = FindPlayerSetup();
         if (settings is not null)
         {
-            Rect faceRectangle = new(Window.WinLeft + 188, Window.WinTop + 40, Window.WinLeft + 188 + 103, Window.WinTop + 40 + 128);
+            Rect faceRectangle = new(Window.WinLeft + FaceLeft, Window.WinTop + FaceTop, Window.WinLeft + FaceLeft + UIGraphics.FaceWidth, Window.WinTop + FaceTop + UIGraphics.FaceHeight);
             settings.Leader.ShowFace(faceRectangle, lockedSurface: surface);
         }
     }

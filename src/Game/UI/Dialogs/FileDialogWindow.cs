@@ -737,8 +737,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 directory = Copy(directory, index: 1, count: directory.Length - 1);
             }
 
-            string item = RowName(FileList.Selected);
-            if (RtlHost.Files.SetCurrentDirectory($"{directory}\\{item}"))
+            string folderName = RowName(FileList.Selected);
+            if (RtlHost.Files.SetCurrentDirectory($"{directory}\\{folderName}"))
             {
                 FindFiles();
             }
@@ -910,8 +910,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
     // AoWFileDialog.pas:400
     public void DriveCmbChange()
     {
-        string item = DriveComboBox.Items[DriveComboBox.Selected];
-        if (RtlHost.Files.SetCurrentDirectory(Copy(DriveComboBox.Items[DriveComboBox.Selected], index: item.Length - 3, count: 3)))
+        string driveText = DriveComboBox.Items[DriveComboBox.Selected];
+        if (RtlHost.Files.SetCurrentDirectory(Copy(DriveComboBox.Items[DriveComboBox.Selected], index: driveText.Length - 3, count: 3)))
         {
             FindFiles();
         }
@@ -930,8 +930,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         DateList.Selected = list.Selected;
         if ((uint)FileList.Selected < (uint)_rows.Count && !_rows[FileList.Selected].IsDirectory)
         {
-            string item = RowName(FileList.Selected);
-            SaveFileNameEdit.Text = item;
+            string fileName = RowName(FileList.Selected);
+            SaveFileNameEdit.Text = fileName;
             if (!DocumentKind.CampaignSave.HasExtension(ExtractFileExt(SaveFileNameEdit.Text)))
             {
                 List<DroppedObject> dropped = [];
@@ -943,16 +943,16 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                     switch (map.MapContainer.Width)
                     {
                         case SmallMapWidth:
-                            string translatedText = UI.Engine.TranslateResourceString("S");
-                            SavedSizeLabel.Text = translatedText;
+                            string smallMapLetter = UI.Engine.TranslateResourceString("S");
+                            SavedSizeLabel.Text = smallMapLetter;
                             break;
                         case MediumMapWidth:
-                            string translateResourceString2 = UI.Engine.TranslateResourceString("M");
-                            SavedSizeLabel.Text = translateResourceString2;
+                            string mediumMapLetter = UI.Engine.TranslateResourceString("M");
+                            SavedSizeLabel.Text = mediumMapLetter;
                             break;
                         case LargeMapWidth:
-                            string translateResourceString3 = UI.Engine.TranslateResourceString("L");
-                            SavedSizeLabel.Text = translateResourceString3;
+                            string largeMapLetter = UI.Engine.TranslateResourceString("L");
+                            SavedSizeLabel.Text = largeMapLetter;
                             break;
                         case OtherExtraLargeMapWidth:
                         case ExtraLargeMapWidth:
@@ -1044,9 +1044,9 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 break;
             case FileDialogMode.Save:
                 opened = OpenAskedFolder(Directory);
-                string fileName2 = opened ? ExtractFileName(LastFileName) : "";
+                string savedFileName = opened ? ExtractFileName(LastFileName) : "";
                 DocumentKind kind = UI.Engine.Campaign is not null ? DocumentKind.CampaignSave : DocumentKind.Save;
-                SaveFileNameEdit.Text = SaveBaseName(fileName2, kind: kind, fromFile: true);
+                SaveFileNameEdit.Text = SaveBaseName(savedFileName, kind: kind, fromFile: true);
                 if (opened && !IsEmpty(SaveFileNameEdit.Text))
                 {
                     // The default name shows the file the save writes (own-formats.md 4.2).
@@ -1075,8 +1075,8 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
                 string lastExtension = ExtractFileExt(LastFileName);
                 if (lastExtension == DocumentKind.Map.OriginalExtension || lastExtension == DocumentKind.Map.OwnExtension)
                 {
-                    string fileName3 = ExtractFileName(LastFileName);
-                    FileNameEdit.Text = fileName3;
+                    string mapFileName = ExtractFileName(LastFileName);
+                    FileNameEdit.Text = mapFileName;
                 }
                 else
                 {
@@ -1207,15 +1207,15 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
 
     internal DelphiStringList<FileTime> Files { get; set; } = null!;
 
-    internal static int CompareFileDates(string s1, string s2, object? o1, object? o2)
+    internal static int CompareFileDates(string firstName, string secondName, object? firstTime, object? secondTime)
     {
-        return o1 is null && o2 is null
-            ? CompareText(s1, s2)
-            : o1 is null
+        return firstTime is null && secondTime is null
+            ? CompareText(firstName, secondName)
+            : firstTime is null
                 ? -1
-                : o2 is null
+                : secondTime is null
                     ? 1
-                    : (double)((FileTime)o2).Time > ((FileTime)o1).Time ? 1 : (double)((FileTime)o2).Time < ((FileTime)o1).Time ? -1 : 0;
+                    : (double)((FileTime)secondTime).Time > ((FileTime)firstTime).Time ? 1 : (double)((FileTime)secondTime).Time < ((FileTime)firstTime).Time ? -1 : 0;
     }
 
     private bool AttemptMatches(string name, bool campaign)

@@ -14,7 +14,7 @@ namespace Aow.Game.UI.Controls;
 // _winWidth, _winHeight, _winLeft, _winTop, _font, _text, Redraw, _borderWidth,
 // FBorderHeight, FPriority, FDrawn (the component is drawn as it is now), FFirstDraw, FMouseIn,
 // ToolTipCount, _radioIndex, _checked, _ownerItem, OnUpdate, _captureInput, OnDebugMessage,
-// _ownerComponent, Children (sorted by _priority), _alignment, _masked, BlitList, DrawList
+// OwnerComponent, Children (sorted by _priority), _alignment, _masked, BlitList, DrawList
 // (DirtyRectangle), BlitCount, DrawCount, ToolTipLeft, OldRectangle, Hidden, _doubleBuffered,
 // SurfaceValid
 public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
@@ -164,9 +164,10 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     [Published]
     public event AoWOnDebugEvent? DebugMessageWritten { add => _onDebugMessage += value; remove => _onDebugMessage -= value; }
 
-    private UIComponent? _ownerComponent;
-
     public List<UIComponent> Children { get; init; } = [];
+
+    // The height of a line of a list, a menu or a text until something gives it another one.
+    private protected const int DefaultLineHeight = 10;
 
     public List<DirtyRectangle> BlitList { get; } = [];
     public List<DirtyRectangle> DrawList { get; } = [];
@@ -230,32 +231,32 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     // AoWComp.pas:690
     public virtual void ReAlign()
     {
-        if (_ownerComponent is not null && (Alignment.AlignWidth != AlignWidth.None || Alignment.AlignHeight != AlignHeight.None))
+        if (OwnerComponent is not null && (Alignment.AlignWidth != AlignWidth.None || Alignment.AlignHeight != AlignHeight.None))
         {
             switch (Alignment.AlignWidth)
             {
                 case AlignWidth.Left:
-                    _winLeft = (_ownerComponent._winWidth * Alignment.LeftOffsetPercent / 100) + Alignment.LeftOffset;
+                    _winLeft = (OwnerComponent._winWidth * Alignment.LeftOffsetPercent / 100) + Alignment.LeftOffset;
                     if (Alignment.WidthPercent > 0)
                     {
-                        _winWidth = _ownerComponent._winWidth * Alignment.WidthPercent / 100;
+                        _winWidth = OwnerComponent._winWidth * Alignment.WidthPercent / 100;
                     }
 
                     break;
                 case AlignWidth.Right:
                     if (Alignment.WidthPercent > 0)
                     {
-                        _winWidth = _ownerComponent._winWidth * Alignment.WidthPercent / 100;
+                        _winWidth = OwnerComponent._winWidth * Alignment.WidthPercent / 100;
                     }
 
-                    _winLeft = _ownerComponent._winWidth - Alignment.RightOffset - _winWidth - (_ownerComponent._winWidth * Alignment.RightOffsetPercent / 100);
+                    _winLeft = OwnerComponent._winWidth - Alignment.RightOffset - _winWidth - (OwnerComponent._winWidth * Alignment.RightOffsetPercent / 100);
                     break;
                 case AlignWidth.Both:
-                    _winLeft = (_ownerComponent._winWidth * Alignment.LeftOffsetPercent / 100) + Alignment.LeftOffset;
-                    _winWidth = _ownerComponent._winWidth - _winLeft - Alignment.RightOffset - (_ownerComponent._winWidth * Alignment.RightOffsetPercent / 100);
+                    _winLeft = (OwnerComponent._winWidth * Alignment.LeftOffsetPercent / 100) + Alignment.LeftOffset;
+                    _winWidth = OwnerComponent._winWidth - _winLeft - Alignment.RightOffset - (OwnerComponent._winWidth * Alignment.RightOffsetPercent / 100);
                     break;
                 case AlignWidth.Center:
-                    _winLeft = (_ownerComponent._winWidth / 2) - (_winWidth / 2);
+                    _winLeft = (OwnerComponent._winWidth / 2) - (_winWidth / 2);
                     break;
                 case AlignWidth.None:
                 default:
@@ -265,27 +266,27 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
             switch (Alignment.AlignHeight)
             {
                 case AlignHeight.Top:
-                    _winTop = (_ownerComponent.ContentHeight * Alignment.TopOffsetPercent / 100) + Alignment.TopOffset;
+                    _winTop = (OwnerComponent.ContentHeight * Alignment.TopOffsetPercent / 100) + Alignment.TopOffset;
                     if (Alignment.HeightPercent > 0)
                     {
-                        _winHeight = _ownerComponent.ContentHeight * Alignment.HeightPercent / 100;
+                        _winHeight = OwnerComponent.ContentHeight * Alignment.HeightPercent / 100;
                     }
 
                     break;
                 case AlignHeight.Bottom:
                     if (Alignment.HeightPercent > 0)
                     {
-                        _winHeight = _ownerComponent.ContentHeight * Alignment.HeightPercent / 100;
+                        _winHeight = OwnerComponent.ContentHeight * Alignment.HeightPercent / 100;
                     }
 
-                    _winTop = _ownerComponent.ContentHeight - Alignment.BottomOffset - _winHeight - (_ownerComponent.ContentHeight * Alignment.BottomOffsetPercent / 100);
+                    _winTop = OwnerComponent.ContentHeight - Alignment.BottomOffset - _winHeight - (OwnerComponent.ContentHeight * Alignment.BottomOffsetPercent / 100);
                     break;
                 case AlignHeight.Both:
-                    _winTop = (_ownerComponent.ContentHeight * Alignment.TopOffsetPercent / 100) + Alignment.TopOffset;
-                    _winHeight = _ownerComponent.ContentHeight - _winTop - Alignment.BottomOffset - (_ownerComponent.ContentHeight * Alignment.BottomOffsetPercent / 100);
+                    _winTop = (OwnerComponent.ContentHeight * Alignment.TopOffsetPercent / 100) + Alignment.TopOffset;
+                    _winHeight = OwnerComponent.ContentHeight - _winTop - Alignment.BottomOffset - (OwnerComponent.ContentHeight * Alignment.BottomOffsetPercent / 100);
                     break;
                 case AlignHeight.Center:
-                    _winTop = (_ownerComponent.ContentHeight / 2) - (_winHeight / 2);
+                    _winTop = (OwnerComponent.ContentHeight / 2) - (_winHeight / 2);
                     break;
                 case AlignHeight.None:
                 default:
@@ -908,36 +909,36 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     }
 
     // AoWComp.pas:262
-    public virtual void SetOwner(UIComponent? value)
+    public virtual void SetOwner(UIComponent? newOwner)
     {
         int oldIndex;
-        if (_ownerComponent is not null)
+        if (OwnerComponent is not null)
         {
-            oldIndex = _ownerComponent.Children.IndexOf(this);
-            _ownerComponent.Children.RemoveAt(oldIndex);
+            oldIndex = OwnerComponent.Children.IndexOf(this);
+            OwnerComponent.Children.RemoveAt(oldIndex);
         }
         else
         {
             oldIndex = -2;
         }
 
-        if (value != _ownerComponent)
+        if (newOwner != OwnerComponent)
         {
             Valid = false;
         }
 
-        _ownerComponent = value;
+        OwnerComponent = newOwner;
         int newIndex = -1;
-        if (_ownerComponent is not null)
+        if (OwnerComponent is not null)
         {
             int childIndex = 0;
-            while (childIndex < _ownerComponent.Children.Count)
+            while (childIndex < OwnerComponent.Children.Count)
             {
                 // No slot of the child list is empty.
-                if (_ownerComponent.Children[childIndex]._priority > _priority)
+                if (OwnerComponent.Children[childIndex]._priority > _priority)
                 {
                     newIndex = childIndex;
-                    childIndex = _ownerComponent.Children.Count;
+                    childIndex = OwnerComponent.Children.Count;
                 }
                 else
                 {
@@ -947,11 +948,11 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
             if (newIndex == -1)
             {
-                _ownerComponent.Children.Add(this);
+                OwnerComponent.Children.Add(this);
             }
             else
             {
-                _ownerComponent.Children.Insert(newIndex, item: this);
+                OwnerComponent.Children.Insert(newIndex, item: this);
             }
         }
 
@@ -969,46 +970,46 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     }
 
     // AoWComp.pas:580
-    public virtual void SetWinLeft(int value)
+    public virtual void SetWinLeft(int left)
     {
-        _winLeft = value;
+        _winLeft = left;
         IsDrawn = false;
     }
 
     // AoWComp.pas:586
-    public virtual void SetWinTop(int value)
+    public virtual void SetWinTop(int top)
     {
-        _winTop = value;
+        _winTop = top;
         IsDrawn = false;
     }
 
     // AoWComp.pas:592
-    public virtual void SetWidth(int value)
+    public virtual void SetWidth(int width)
     {
-        _winWidth = value;
+        _winWidth = width;
         Sized = false;
     }
 
     // AoWComp.pas:598
-    public virtual void SetHeight(int value)
+    public virtual void SetHeight(int height)
     {
-        _winHeight = value;
+        _winHeight = height;
         Sized = false;
     }
 
     // AoWComp.pas:604
-    public virtual void SetPriority(int value)
+    public virtual void SetPriority(int priority)
     {
-        _priority = value;
-        SetOwner(_ownerComponent);
+        _priority = priority;
+        SetOwner(OwnerComponent);
     }
 
     // AoWComp.pas:610
-    public virtual void SetVisible(bool value)
+    public virtual void SetVisible(bool isVisible)
     {
-        if (value != _visible)
+        if (isVisible != _visible)
         {
-            _visible = value;
+            _visible = isVisible;
             IsDrawn = false;
             if (_visible)
             {
@@ -1043,7 +1044,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     }
 
     // AoWComp.pas:653
-    public virtual void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y) => Handled = false;
+    public virtual void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y) => Handled = false;
 
     // AoWComp.pas:658
     public virtual void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y) => Handled = false;
@@ -1069,7 +1070,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
     public int Priority { get => _priority; set => SetPriority(value); }
 
-    internal void SetPriorityWithoutReorder(int value) => _priority = value;
+    internal void SetPriorityWithoutReorder(int priority) => _priority = priority;
 
     public int WinLeft { get => _winLeft; set => SetWinLeft(value); }
 
@@ -1077,7 +1078,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
     public int WindowRelativeLeft => OwnerComponent is Windows.Panel panel ? WinLeft + panel.WindowRelativeLeft : WinLeft;
 
-    protected internal void SetWinLeftWithoutInvalidate(int value) => _winLeft = value;
+    protected internal void SetWinLeftWithoutInvalidate(int left) => _winLeft = left;
 
     public int WinTop { get => _winTop; set => SetWinTop(value); }
 
@@ -1085,22 +1086,22 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
 
     public int WindowRelativeTop => OwnerComponent is Windows.Panel panel ? WinTop + panel.WindowRelativeTop : WinTop;
 
-    protected internal void SetWinTopWithoutInvalidate(int value) => _winTop = value;
+    protected internal void SetWinTopWithoutInvalidate(int top) => _winTop = top;
 
     public int WinWidth { get => _winWidth; set => SetWidth(value); }
 
-    protected internal void SetWinWidthWithoutInvalidate(int value) => _winWidth = value;
+    protected internal void SetWinWidthWithoutInvalidate(int width) => _winWidth = width;
 
     public int WinHeight { get => _winHeight; set => SetHeight(value); }
 
-    protected internal void SetWinHeightWithoutInvalidate(int value) => _winHeight = value;
+    protected internal void SetWinHeightWithoutInvalidate(int height) => _winHeight = height;
 
     /// <summary>The height that the controls inside are bound to. It is another one than the height of the component only for a window with cut rows.</summary>
     protected internal virtual int ContentHeight => _winHeight;
 
     public Color TextColor { get => Color; set => Color = value; }
     public Color TextSelectedColor { get => SelectedColor; set => SelectedColor = value; }
-    public UIComponent? OwnerComponent { get => _ownerComponent; set => SetOwner(value); }
+    public UIComponent? OwnerComponent { get; private set; }
     public Alignment Alignment { get; } = new();
     public bool Masked { get; set; }
     public bool CaptureInput { get; set; }
@@ -1109,7 +1110,7 @@ public partial class UIComponent(Rtl.Component? owner) : Rtl.Component(owner)
     [DefaultValue(true)]
     public bool Visible { get => _visible; set => SetVisible(value); }
 
-    protected internal void SetVisibleWithoutUpdate(bool value) => _visible = value;
+    protected internal void SetVisibleWithoutUpdate(bool isVisible) => _visible = isVisible;
 
     public delegate void AoWOnDebugEvent(string debugText);
 }

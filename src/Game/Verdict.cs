@@ -2,6 +2,8 @@ namespace Aow.Game;
 
 /// <summary>
 /// The answer of a rule that allows an order or refuses it. The answer can carry a text for the player.
+/// A refusal that carries no text is a silent refusal: the windows show nothing for it, and the rules read
+/// only <see cref="IsAllowed"/> (issue 733). The tests keep a register of every silent refusal and its reason.
 /// </summary>
 public abstract record Verdict
 {
@@ -26,12 +28,18 @@ public abstract record Verdict
         _ => null,
     };
 
+    /// <summary>Whether the answer carries a text that is not empty.</summary>
+    public bool HasText => Text is { Length: > 0 };
+
     /// <summary>The rules allow the order.</summary>
     public sealed record Allowed : Verdict;
 
     /// <summary>The rules allow the order, and the player still gets a text.</summary>
     public sealed record AllowedWithNote(string Note) : Verdict;
 
-    /// <summary>The rules refuse the order. <paramref name="Reason"/> is null when the player gets no text.</summary>
+    /// <summary>
+    /// The rules refuse the order. <paramref name="Reason"/> is null when the refusal is silent, because the player
+    /// learns nothing from a text or the original gives none (<see cref="World.Map.GameMap.ShowRefusalWarning"/>).
+    /// </summary>
     public sealed record Refused(string? Reason = null) : Verdict;
 }

@@ -77,8 +77,8 @@ public sealed partial class MenuBar : Control
         int count = Items.Count;
         if ((up.Width + down.Width) * count > WinWidth)
         {
-            int fItemsCount = Items.Count;
-            SetWinWidthWithoutInvalidate((up.Width + down.Width) * fItemsCount);
+            int itemCount = Items.Count;
+            SetWinWidthWithoutInvalidate((up.Width + down.Width) * itemCount);
         }
 
         SetWinHeightWithoutInvalidate(up.Height);
@@ -118,30 +118,30 @@ public sealed partial class MenuBar : Control
                     if (itemIndex != Selected)
                     {
                         int count = Items.Count;
-                        int fItemsCount = Items.Count;
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
+                        int itemCountForLeft = Items.Count;
+                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / itemCountForLeft), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         _imageLibraryButton!.DrawHorizontalStrip(_imageLibraryIndexDown, area: rectangle, ref lockedSurface);
                         if (FontOrNull is not null)
                         {
                             Font.Color = SelectedColor;
-                            string item = Items[itemIndex];
+                            string itemText = Items[itemIndex];
                             int itemCountForText = Items.Count;
-                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / itemCountForText) + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight, text: item, lockedSurface);
+                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / itemCountForText) + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight, text: itemText, lockedSurface);
                         }
                     }
                     else
                     {
                         int count = Items.Count;
-                        int fItemsCount = Items.Count;
-                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / fItemsCount), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
+                        int itemCountForLeft = Items.Count;
+                        SizedRectangle rectangle = new(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / itemCountForLeft), Window.AbsoluteTop + WinTop, WinWidth / count, WinHeight);
                         _imageLibraryButton!.DrawHorizontalStrip(_imageLibraryIndexUp, area: rectangle, ref lockedSurface);
                         if (FontOrNull is not null)
                         {
                             Font.Color = Color;
-                            string item = Items[itemIndex];
+                            string itemText = Items[itemIndex];
                             int itemCountForText = Items.Count;
-                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / itemCountForText) + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight + 1, text: item, lockedSurface);
+                            Font.SetText(Window.AbsoluteLeft + WinLeft + (WinWidth * itemIndex / itemCountForText) + BorderWidth, Window.AbsoluteTop + WinTop + BorderHeight + 1, text: itemText, lockedSurface);
                         }
                     }
                 }
@@ -161,19 +161,19 @@ public sealed partial class MenuBar : Control
     // AOWMenuBar.pas:206
     // { CheckMouseDown: a left click on an item selects it and shows its menus, or closes it when it
     //   was selected; a click outside the bar closes the selected item }
-    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        base.CheckMouseDown(button, shift, X, Y);
+        base.CheckMouseDown(button, shift, x, y);
         Handled = false;
-        if (X > Window.AbsoluteLeft + WinLeft - 1 && X < Window.AbsoluteLeft + WinLeft + WinWidth && Y > Window.AbsoluteTop + WinTop - 1 && Y < Window.AbsoluteTop + WinTop + WinHeight)
+        if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
             Redraw = true;
             if (button == MouseButton.Left)
             {
                 int count = Items.Count;
-                int i = (X - Window.AbsoluteLeft - WinLeft) / (WinWidth / count);
-                if (i == Selected)
+                int itemIndex = (x - Window.AbsoluteLeft - WinLeft) / (WinWidth / count);
+                if (itemIndex == Selected)
                 {
                     Selected = -1;
                     RaiseChange();
@@ -182,18 +182,16 @@ public sealed partial class MenuBar : Control
                 }
                 else
                 {
-                    if (!_ignoreClickOnLastSelected || (i > -1 && i != _lastSelected))
+                    if (!_ignoreClickOnLastSelected || (itemIndex > -1 && itemIndex != _lastSelected))
                     {
-                        Selected = i;
-                        _lastSelected = i;
-                        i = 0;
-                        int last = Menus.Count - 1;
-                        for (; i <= last; i += 1)
+                        Selected = itemIndex;
+                        _lastSelected = itemIndex;
+                        for (int i = 0, last = Menus.Count - 1; i <= last; i++)
                         {
-                            Menu component = Menus[i];
-                            if (component.OwnerItem == Selected)
+                            Menu menu = Menus[i];
+                            if (menu.OwnerItem == Selected)
                             {
-                                component.SetVisible(true);
+                                menu.SetVisible(true);
                             }
                         }
 
@@ -204,7 +202,7 @@ public sealed partial class MenuBar : Control
                 }
             }
 
-            RaiseMouseDown(button, shift, X, Y);
+            RaiseMouseDown(button, shift, x, y);
         }
         else
         {
@@ -249,21 +247,21 @@ public sealed partial class MenuBar : Control
     }
 
     // AOWMenuBar.pas:131
-    public void SetImageLibraryUIndex(int value)
+    public void SetImageLibraryIndexUp(int imageIndex)
     {
-        if (value != _imageLibraryIndexUp)
+        if (imageIndex != _imageLibraryIndexUp)
         {
-            _imageLibraryIndexUp = value;
+            _imageLibraryIndexUp = imageIndex;
             Valid = false;
         }
     }
 
     // AOWMenuBar.pas:140
-    public void SetILDIndex(int value)
+    public void SetImageLibraryIndexDown(int imageIndex)
     {
-        if (value != _imageLibraryIndexDown)
+        if (imageIndex != _imageLibraryIndexDown)
         {
-            _imageLibraryIndexDown = value;
+            _imageLibraryIndexDown = imageIndex;
             Valid = false;
         }
     }
@@ -289,8 +287,8 @@ public sealed partial class MenuBar : Control
     }
 
     [Published]
-    public int ImageLibraryIndexDown { get => _imageLibraryIndexDown; set => SetILDIndex(value); }
+    public int ImageLibraryIndexDown { get => _imageLibraryIndexDown; set => SetImageLibraryIndexDown(value); }
 
     [Published]
-    public int ImageLibraryIndexUp { get => _imageLibraryIndexUp; set => SetImageLibraryUIndex(value); }
+    public int ImageLibraryIndexUp { get => _imageLibraryIndexUp; set => SetImageLibraryIndexUp(value); }
 }

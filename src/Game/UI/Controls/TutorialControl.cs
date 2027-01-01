@@ -38,9 +38,9 @@ public sealed class TutorialControl(CustomNode? owner) : EngineObject(owner)
             }
 
             TutorialMessageEventLog log = new(null, holder: CreationHolder());
-            TextControlItem? idLocal = Engine.StrategicMap.TextControl.FindId(id);
+            TextControlItem? textControlItem = Engine.StrategicMap.TextControl.FindId(id);
             // The method tests the message number before it makes the log.
-            log.Message.Assign(idLocal!.Text);
+            log.Message.Assign(textControlItem!.Text);
             log.ShowsDuringBattle = showsDuringBattle;
             Engine.StrategicMap.TriggerExecuteEventLog(log, isImmediate: immediate, done: null);
             _shownMessages.Add(id);

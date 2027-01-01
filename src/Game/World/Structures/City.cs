@@ -1516,7 +1516,7 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         // City.pas:1387. Stone is the last wall, so a queued fortify that reaches it stops.
         return level != (int)CombatWall.Stone
             ? Verdict.Allow
-            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: s_maxFortifyLevelReachedText));
+            : new Verdict.Refused(AbilityRules.TranslateResourceString(Engine, text: MaxFortifyLevelReachedText));
     }
 
     // City.pas:1415
@@ -1658,10 +1658,10 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
         }
         else
         {
-            return new Verdict.Refused();
+            return new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.CityHasRaceAlreadyText));
         }
 
-        return result ? Verdict.Allow : new Verdict.Refused();
+        return result ? Verdict.Allow : new Verdict.Refused(AbilityRules.TranslatePortText(Engine, text: GameText.NoCityHasRaceText));
     }
 
     // City.pas:1561
@@ -2410,7 +2410,9 @@ public partial class City : PlayerCropStructure, INegotiationParty, IBattleField
     private static readonly string s_cityFreeJoinText = "The city council eagerly vows its loyalty and awaits your orders.";
     private static readonly string s_cityJoinHeaderFormat = "A herald from %s:";
     private static readonly string s_cityTributeJoinFormat = "The city council offers its allegiance for %s pieces of gold.";
-    private static readonly string s_maxFortifyLevelReachedText = "Max. fortify level reached.";
+
+    internal static string MaxFortifyLevelReachedText { get; } = "Max. fortify level reached.";
+
     private static readonly string s_maxUpgradeLevelReachedText = "Max. upgrade level reached.";
     private static readonly string s_noNameSpecifiedText = "no name specified";
     private static readonly string s_noNameText = "Noname";

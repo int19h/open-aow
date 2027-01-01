@@ -1,7 +1,11 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using Aow.Formats;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
+using Aow.Game.Events;
+using Aow.Game.Saves;
+using Aow.Game.Session;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Grids;
@@ -417,6 +421,126 @@ public sealed class SidePanelStackTests
         }
     });
 
+    // Issue 784. The list got its place with another height than the one of the open panel, and the newest events were below its edge.
+    [InstalledFact]
+    public void TheEventsPanelShowsTheNewestEvent() => BootWorld(640, 480, body: static form =>
+    {
+        UIContext ui = form.UI;
+        Window worldMap = ui.ScannerWindow.MainWindow, events = ui.PlayerInfoWindow.MainWindow;
+        ListBox list = ui.PlayerInfoWindow.EventList;
+        string save = FileBoundary.WriteName($"{ui.Engine.StartupDirectory}Save\\many events.asg");
+        AddEvents(count: 40);
+        ui.Engine.SaveHsm(save, progress: null, profile: GameProfile.WorldMap);
+        foreach ((int width, int height) in WindowLayoutCheck.SmallImages)
+        {
+            // The image becomes small.
+            WindowLayoutCheck.Resize(form, 640, 480);
+            AssertNewest();
+            WindowLayoutCheck.Resize(form, width, height);
+            AssertNewest();
+            PressBar(form, panel: events);
+            AssertNewest();
+
+            // A load, with the panel open and with it closed.
+            Load();
+            AssertNewest();
+            Load();
+            PressBar(form, panel: events);
+            AssertNewest();
+            WindowLayoutCheck.Draw(form, pictureName: "world-events-newest");
+
+            // The title bar of another panel takes a row of the list, and it comes back.
+            SelectArmy(form, army: SeatedArmy(form));
+            AssertNewest();
+            PressBar(form, panel: events);
+            AssertNewest();
+
+            // A new event in the open panel, in the closed one, and the start of a turn.
+            AddEvents(count: 1);
+            AssertNewest();
+            PressBar(form, panel: worldMap);
+            AddEvents(count: 3);
+            PressBar(form, panel: events);
+            AssertNewest();
+            _ = ScrollBack();
+            ui.MapEvents.TheMapSeatedPlayerChanged((sbyte)PlayerIdExtensions.ToOriginal(ui.Engine.StrategicMap.SeatedPlayer));
+            TitleSceneSizeTests.Step(form);
+            AssertNewest();
+
+            // What the player scrolled back stays there.
+            int place = ScrollBack();
+            PressBar(form, panel: worldMap);
+            PressBar(form, panel: events);
+            Assert.Equal(place, list.ListOffset);
+            WindowLayoutCheck.Resize(form, width, height - 10);
+            Assert.Equal(place, list.ListOffset);
+            ui.Engine.StrategicMap.Selection.UnselectLocation();
+            TitleSceneSizeTests.Step(form);
+            Assert.Equal(place, list.ListOffset);
+            PressBar(form, panel: worldMap);
+            ui.General.ResetLayout();
+            TitleSceneSizeTests.Step(form);
+            PressBar(form, panel: events);
+            Assert.Equal(place, list.ListOffset);
+            AddEvents(count: 1);
+            AssertNewest();
+        }
+
+        // A full image keeps the first row and not the last one, as the original does.
+        WindowLayoutCheck.Resize(form, 800, 600);
+        AssertNewest();
+        int first = list.ListOffset;
+        WindowLayoutCheck.Resize(form, 640, 480);
+        Assert.Equal(first, list.ListOffset);
+        Assert.True(first + list.VisibleRows < list.Items.Count);
+
+        void AssertNewest()
+        {
+            Assert.True(list.Items.Count > 40 && list.VisibleRows is > 3 and < 20, userMessage: $"{list.VisibleRows} of {list.Items.Count}");
+            Assert.Equal((list.Items.Count - list.VisibleRows, list.Items.Count - list.VisibleRows), (list.ListOffset, list.VerticalScrollBar!.Position));
+            Assert.True(list.VisibleRows * list.ItemHeight <= list.WinHeight);
+        }
+
+        int ScrollBack()
+        {
+            Assert.True(list.CheckMouseWheel(steps: 3, shift: default, list.AbsoluteLeft + 40, list.AbsoluteTop + 40));
+            TitleSceneSizeTests.Step(form);
+            Assert.True(list.ListOffset + list.VisibleRows < list.Items.Count);
+            return list.ListOffset;
+        }
+
+        void AddEvents(int count)
+        {
+            StrategicMap map = ui.Engine.StrategicMap;
+            map.SynchronizeBegin();
+            try
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    NewDayEventLog log = new(null, holder: map) { Player = map.SeatedPlayer };
+                    map.Players[map.SeatedPlayer].EventLogbook.AddEvent(log);
+                }
+            }
+            finally
+            {
+                map.SynchronizeEnd();
+            }
+
+            TitleSceneSizeTests.Step(form);
+        }
+
+        void Load()
+        {
+            Assert.True(General.LoadGame(ui.General, name: save).Loaded);
+            General.StartGame(ui.General);
+            ui.NewTurnDialog.Window.Visible = false;
+            for (int i = 0; i < 4; i++)
+            {
+                TitleSceneSizeTests.Step(form);
+            }
+        }
+    });
+
     [InstalledFact]
     public void TheSmallMapsKeepTheirProportionsAndTheirPresses() => BootWorld(640, 480, body: static form =>
     {
@@ -465,17 +589,17 @@ public sealed class SidePanelStackTests
 
         // The frame is drawn at these places. Its middle is the view that the map has already.
         AssertMiddle(x: left + (scanner.WinWidth / 2), y: top + (scanner.WinHeight / 2), column: columns / 2, row: rows / 2);
-        int frameLeft = scanner.TLeft * scanner.WinWidth / columns;
-        int frameTop = scanner.TTop * scanner.WinHeight / rows;
+        int frameLeft = scanner.TileBoxLeft * scanner.WinWidth / columns;
+        int frameTop = scanner.TileBoxTop * scanner.WinHeight / rows;
         int frameWidth = scanner.TileBoxWidth * scanner.WinWidth / columns;
         int frameHeight = (scanner.TileBoxHeight + 2) * scanner.WinHeight / rows;
-        AssertMiddle(x: left + frameLeft + (frameWidth / 2), y: top + frameTop + (frameHeight / 2), column: scanner.TLeft + (scanner.TileBoxWidth / 2), row: scanner.TTop + (scanner.TileBoxHeight / 2) + 1);
+        AssertMiddle(x: left + frameLeft + (frameWidth / 2), y: top + frameTop + (frameHeight / 2), column: scanner.TileBoxLeft + (scanner.TileBoxWidth / 2), row: scanner.TileBoxTop + (scanner.TileBoxHeight / 2) + 1);
 
         void AssertInView(int x, int y, int column, int row)
         {
             Press(form, x: x, y: y);
-            Assert.InRange(column, scanner.TLeft - 1, scanner.TLeft + scanner.TileBoxWidth + 1);
-            Assert.InRange(row, scanner.TTop - 1, scanner.TTop + scanner.TileBoxHeight + 1);
+            Assert.InRange(column, scanner.TileBoxLeft - 1, scanner.TileBoxLeft + scanner.TileBoxWidth + 1);
+            Assert.InRange(row, scanner.TileBoxTop - 1, scanner.TileBoxTop + scanner.TileBoxHeight + 1);
         }
 
         void AssertMiddle(int x, int y, int column, int row)

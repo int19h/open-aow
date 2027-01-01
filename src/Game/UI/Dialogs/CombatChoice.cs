@@ -102,16 +102,16 @@ public sealed partial class CombatChoice(UIContext ui) : UIModule(ui)
         int viewWidth = viewRectangle.Right - viewRectangle.Left;
         int viewHeight = viewRectangle.Bottom - viewRectangle.Top;
         (int x, int y) = HexGeometry.HexToPixel(Request.Location.X, Request.Location.Y);
-        x = x + 16 - (viewWidth >>> 1);
-        y = y + 16 - (viewHeight >>> 1);
-        if (x < 16)
+        x = x + (HexGeometry.ColumnPixels / 2) - (viewWidth >>> 1);
+        y = y + (HexGeometry.RowPixels / 2) - (viewHeight >>> 1);
+        if (x < MapPicture.HiddenEdge)
         {
-            x = 16;
+            x = MapPicture.HiddenEdge;
         }
 
-        if (y < 16)
+        if (y < MapPicture.HiddenEdge)
         {
-            y = 16;
+            y = MapPicture.HiddenEdge;
         }
 
         LockedSurface viewSurfaceDescription = LockedSurface.CreateFrom(lockedSurface, region: viewRectangle);

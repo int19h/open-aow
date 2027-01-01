@@ -18,6 +18,9 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     /// <summary>The window cursor that tells the host to draw the cursor the map mouse chose.</summary>
     public const int MapMouseCursor = 9_999;
 
+    // The frame of the window takes this many pixels on each side of the map.
+    internal const int MapBorder = 12;
+
     // InitializeComponent sets every layout member before the module runs.
     public Window MainWindow { get; set; } = null!;
     public HexSpriteMapViewer MapViewer { get; set; } = null!;
@@ -43,7 +46,7 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
         => (MainWindow.Alignment.AlignWidth, new Rect(MainWindow.Alignment.LeftOffset, MainWindow.Alignment.TopOffset, MainWindow.WinWidth, MainWindow.WinHeight));
 
     // AOWMWindow.pas:61
-    public bool InsideMap(int x, int y) => x > MainWindow.WinLeft + 12 && x < MainWindow.WinLeft + MainWindow.WinWidth - 12 && y > MainWindow.WinTop + 12 && y < MainWindow.WinTop + MainWindow.WinHeight - 12;
+    public bool InsideMap(int x, int y) => x > MainWindow.WinLeft + MapBorder && x < MainWindow.WinLeft + MainWindow.WinWidth - MapBorder && y > MainWindow.WinTop + MapBorder && y < MainWindow.WinTop + MainWindow.WinHeight - MapBorder;
 
     // AOWMWindow.pas:53
     public void MWindowCreate()
@@ -55,12 +58,12 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWMWindow.pas:68
-    public void MapWindowMouseDown(MouseButton button, ShiftStates shift, int X, int Y)
+    public void MapWindowMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (InsideMap(X, Y))
+        if (InsideMap(x, y))
         {
-            int sceneX = X - 12 - MainWindow.WinLeft;
-            int sceneY = Y - 12 - MainWindow.WinTop;
+            int sceneX = x - MapBorder - MainWindow.WinLeft;
+            int sceneY = y - MapBorder - MainWindow.WinTop;
             // Port extension: a scene larger than the map shows the map centered (THSMapViewer.ShowScene).
             if (MapViewer.SceneToMapMouse(sceneX, sceneY) is (int mapX, int mapY))
             {
@@ -70,13 +73,13 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWMWindow.pas:74
-    public void MapWindowMouseUp(MouseButton button, ShiftStates shift, int X, int Y)
+    public void MapWindowMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (InsideMap(X, Y))
+        if (InsideMap(x, y))
         {
-            int sceneX = X - 12 - MainWindow.WinLeft;
+            int sceneX = x - MapBorder - MainWindow.WinLeft;
             Window window = MainWindow;
-            int sceneY = Y - 12 - window.WinTop;
+            int sceneY = y - MapBorder - window.WinTop;
             // Port extension: the black area around a centered map is outside the map.
             (int mapX, int mapY) = MapViewer.SceneToMapMouse(sceneX, sceneY) ?? new PixelPoint(-1, -1);
             UI.Engine.StrategicMap.Mouse.Up(button, shift, mapX, mapY);
@@ -88,13 +91,13 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     }
 
     // AOWMWindow.pas:82
-    public void MapWindowMouseMove(ShiftStates shift, int X, int Y)
+    public void MapWindowMouseMove(ShiftStates shift, int x, int y)
     {
         Window window = MainWindow;
-        if (X > window.WinLeft + 11 && X < MainWindow.WinLeft + window.WinWidth - 11 && Y > window.WinTop + 11 && Y < window.WinTop + window.WinHeight - 11)
+        if (x > window.WinLeft + (MapBorder - 1) && x < MainWindow.WinLeft + window.WinWidth - (MapBorder - 1) && y > window.WinTop + (MapBorder - 1) && y < window.WinTop + window.WinHeight - (MapBorder - 1))
         {
-            int sceneX = X - 12 - MainWindow.WinLeft;
-            int sceneY = Y - 12 - window.WinTop;
+            int sceneX = x - MapBorder - MainWindow.WinLeft;
+            int sceneY = y - MapBorder - window.WinTop;
             // Port extension: the black area around a centered map is outside the map.
             (int mapX, int mapY) = MapViewer.SceneToMapMouse(sceneX, sceneY) ?? new PixelPoint(-1, -1);
             UI.Engine.StrategicMap.Mouse.Move(shift, mapX, mapY);
@@ -108,14 +111,14 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         if (strategicMap.SeatedPlayer is not null)
         {
-            UI.ScannerWindow.Scanner.SetTWidth(UI.MapWindow.MapViewer.SceneWidth / 32);
-            UI.ScannerWindow.Scanner.SetTHeight(UI.MapWindow.MapViewer.SceneHeight / 32);
-            UI.ScannerWindow.Scanner.TLeft = (MapViewer.SceneX / 32) - 6;
-            UI.ScannerWindow.Scanner.TTop = (MapViewer.SceneY / 32) - 6;
-            UI.CombatScanner.Scanner.SetTWidth(UI.MapWindow.MapViewer.SceneWidth / 32);
-            UI.CombatScanner.Scanner.SetTHeight(UI.MapWindow.MapViewer.SceneHeight / 32);
-            UI.CombatScanner.Scanner.TLeft = (UI.MapWindow.MapViewer.SceneX / 32) - 6;
-            UI.CombatScanner.Scanner.TTop = (UI.MapWindow.MapViewer.SceneY / 32) - 6;
+            UI.ScannerWindow.Scanner.SetTileBoxWidth(UI.MapWindow.MapViewer.SceneWidth / HexGeometry.ColumnPixels);
+            UI.ScannerWindow.Scanner.SetTileBoxHeight(UI.MapWindow.MapViewer.SceneHeight / HexGeometry.RowPixels);
+            UI.ScannerWindow.Scanner.TileBoxLeft = (MapViewer.SceneX / HexGeometry.ColumnPixels) - MapLevel.BorderWidth;
+            UI.ScannerWindow.Scanner.TileBoxTop = (MapViewer.SceneY / HexGeometry.RowPixels) - MapLevel.BorderWidth;
+            UI.CombatScanner.Scanner.SetTileBoxWidth(UI.MapWindow.MapViewer.SceneWidth / HexGeometry.ColumnPixels);
+            UI.CombatScanner.Scanner.SetTileBoxHeight(UI.MapWindow.MapViewer.SceneHeight / HexGeometry.RowPixels);
+            UI.CombatScanner.Scanner.TileBoxLeft = (UI.MapWindow.MapViewer.SceneX / HexGeometry.ColumnPixels) - MapLevel.BorderWidth;
+            UI.CombatScanner.Scanner.TileBoxTop = (UI.MapWindow.MapViewer.SceneY / HexGeometry.RowPixels) - MapLevel.BorderWidth;
         }
 
         if (strategicMap.CombatMap is null)
@@ -151,8 +154,8 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
         MainWindow.Alignment.AlignWidth = AlignWidth.Left;
         MainWindow.Alignment.AlignHeight = AlignHeight.Top;
 
-        MapViewer.SceneWidth = MainWindow.WinWidth - 24;
-        MapViewer.SceneHeight = MainWindow.WinHeight - 24;
+        MapViewer.SceneWidth = MainWindow.WinWidth - (2 * MapBorder);
+        MapViewer.SceneHeight = MainWindow.WinHeight - (2 * MapBorder);
     }
 
     // AOWMWindow.pas:136
@@ -163,17 +166,17 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
     {
         if (UI.Engine.StrategicMapOrNull is not null)
         {
-            MapViewer.SceneWidth = MainWindow.WinWidth - 24;
-            MapViewer.SceneHeight = MainWindow.WinHeight - 24;
+            MapViewer.SceneWidth = MainWindow.WinWidth - (2 * MapBorder);
+            MapViewer.SceneHeight = MainWindow.WinHeight - (2 * MapBorder);
             if (MainWindow.DoubleBuffered)
             {
                 // The window makes its back surface before it draws.
-                MapViewer.ShowScene(12, 12, surface: MainWindow.BackSurface!);
+                MapViewer.ShowScene(MapBorder, MapBorder, surface: MainWindow.BackSurface!);
             }
             else
             {
                 // The window passes the display's surface.
-                MapViewer.ShowScene(x + 12, y + 12, surface: surface!);
+                MapViewer.ShowScene(x + MapBorder, y + MapBorder, surface: surface!);
             }
         }
     }
@@ -223,19 +226,19 @@ public sealed partial class MapWindow(UIContext ui) : UIModule(ui)
             switch (mappedKey)
             {
                 case VirtualKey.Left:
-                    UI.MapWindow.MapViewer.SceneX = UI.MapWindow.MapViewer.SceneX - 32;
+                    UI.MapWindow.MapViewer.SceneX = UI.MapWindow.MapViewer.SceneX - HexGeometry.ColumnPixels;
                     sender.Handled = true;
                     break;
                 case VirtualKey.Right:
-                    UI.MapWindow.MapViewer.SceneX = UI.MapWindow.MapViewer.SceneX + 32;
+                    UI.MapWindow.MapViewer.SceneX = UI.MapWindow.MapViewer.SceneX + HexGeometry.ColumnPixels;
                     sender.Handled = true;
                     break;
                 case VirtualKey.Up:
-                    UI.MapWindow.MapViewer.SceneY = UI.MapWindow.MapViewer.SceneY - 32;
+                    UI.MapWindow.MapViewer.SceneY = UI.MapWindow.MapViewer.SceneY - HexGeometry.RowPixels;
                     sender.Handled = true;
                     break;
                 case VirtualKey.Down:
-                    UI.MapWindow.MapViewer.SceneY = UI.MapWindow.MapViewer.SceneY + 32;
+                    UI.MapWindow.MapViewer.SceneY = UI.MapWindow.MapViewer.SceneY + HexGeometry.RowPixels;
                     sender.Handled = true;
                     break;
                 case VirtualKey.PageUp:

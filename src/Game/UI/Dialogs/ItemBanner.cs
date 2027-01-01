@@ -24,6 +24,20 @@ public sealed partial class ItemBanner(UIContext ui) : UIModule(ui)
     public UserDrawBox ItemView { get; private set; } = null!;
     public ListBox AbilityList { get; private set; } = null!;
 
+    // The values of the item that are not zero stand in two columns below its name.
+    private const int FirstColumn = 30;
+    private const int FirstRow = 100;
+    private const int ColumnWidth = 50;
+    private const int EndColumn = FirstColumn + (2 * ColumnWidth);
+    private const int RowHeight = 20;
+
+    // The places of the icon and of the number in a cell.
+    private const int IconLeft = 10;
+    private const int LabelLeft = 30;
+    private const int LabelTop = 5;
+
+    private const int LargestHeight = 200;
+
     // AoWItemBanner.pas:46
     public void IBannerPopupShow()
     {
@@ -39,22 +53,22 @@ public sealed partial class ItemBanner(UIContext ui) : UIModule(ui)
             DamageLabel.Visible = false;
             DefenseLabel.Visible = false;
             ResistanceLabel.Visible = false;
-            int x = 30;
-            int y = 100;
+            int x = FirstColumn;
+            int y = FirstRow;
             if (item.Attack != 0)
             {
                 AttackLabel.Text = item.Attack.ToString(CultureInfo.InvariantCulture);
                 AttackLabel.Visible = true;
                 AttackIcon.Visible = true;
-                AttackIcon.WinLeft = x + 10;
-                AttackLabel.WinLeft = x + 30;
+                AttackIcon.WinLeft = x + IconLeft;
+                AttackLabel.WinLeft = x + LabelLeft;
                 AttackIcon.WinTop = y;
-                AttackLabel.WinTop = y + 5;
-                x += 50;
-                if (x == 130)
+                AttackLabel.WinTop = y + LabelTop;
+                x += ColumnWidth;
+                if (x == EndColumn)
                 {
-                    x = 30;
-                    y += 20;
+                    x = FirstColumn;
+                    y += RowHeight;
                 }
             }
 
@@ -63,15 +77,15 @@ public sealed partial class ItemBanner(UIContext ui) : UIModule(ui)
                 DamageLabel.Text = item.Damage.ToString(CultureInfo.InvariantCulture);
                 DamageLabel.Visible = true;
                 DamageIcon.Visible = true;
-                DamageIcon.WinLeft = x + 10;
-                DamageLabel.WinLeft = x + 30;
+                DamageIcon.WinLeft = x + IconLeft;
+                DamageLabel.WinLeft = x + LabelLeft;
                 DamageIcon.WinTop = y;
-                DamageLabel.WinTop = y + 5;
-                x += 50;
-                if (x == 130)
+                DamageLabel.WinTop = y + LabelTop;
+                x += ColumnWidth;
+                if (x == EndColumn)
                 {
-                    x = 30;
-                    y += 20;
+                    x = FirstColumn;
+                    y += RowHeight;
                 }
             }
 
@@ -80,15 +94,15 @@ public sealed partial class ItemBanner(UIContext ui) : UIModule(ui)
                 DefenseLabel.Text = item.Defense.ToString(CultureInfo.InvariantCulture);
                 DefenseLabel.Visible = true;
                 DefenseIcon.Visible = true;
-                DefenseIcon.WinLeft = x + 10;
-                DefenseLabel.WinLeft = x + 30;
+                DefenseIcon.WinLeft = x + IconLeft;
+                DefenseLabel.WinLeft = x + LabelLeft;
                 DefenseIcon.WinTop = y;
-                DefenseLabel.WinTop = y + 5;
-                x += 50;
-                if (x == 130)
+                DefenseLabel.WinTop = y + LabelTop;
+                x += ColumnWidth;
+                if (x == EndColumn)
                 {
-                    x = 30;
-                    y += 20;
+                    x = FirstColumn;
+                    y += RowHeight;
                 }
             }
 
@@ -97,21 +111,21 @@ public sealed partial class ItemBanner(UIContext ui) : UIModule(ui)
                 ResistanceLabel.Text = item.Resistance.ToString(CultureInfo.InvariantCulture);
                 ResistanceLabel.Visible = true;
                 ResistanceIcon.Visible = true;
-                ResistanceIcon.WinLeft = x + 10;
-                ResistanceLabel.WinLeft = x + 30;
+                ResistanceIcon.WinLeft = x + IconLeft;
+                ResistanceLabel.WinLeft = x + LabelLeft;
                 ResistanceIcon.WinTop = y;
-                ResistanceLabel.WinTop = y + 5;
-                x += 50;
-                if (x == 130)
+                ResistanceLabel.WinTop = y + LabelTop;
+                x += ColumnWidth;
+                if (x == EndColumn)
                 {
-                    x = 30;
-                    y += 20;
+                    x = FirstColumn;
+                    y += RowHeight;
                 }
             }
 
-            if (x != 30)
+            if (x != FirstColumn)
             {
-                y += 20;
+                y += RowHeight;
             }
 
             AbilityList.Items.Clear();
@@ -127,9 +141,9 @@ public sealed partial class ItemBanner(UIContext ui) : UIModule(ui)
 
             int count = AbilityList.Items.Count;
             BannerMenu.WinHeight = (count * AbilityList.ItemHeight) + y + 50;
-            if (BannerMenu.WinHeight > 200)
+            if (BannerMenu.WinHeight > LargestHeight)
             {
-                BannerMenu.WinHeight = 200;
+                BannerMenu.WinHeight = LargestHeight;
             }
         }
     }

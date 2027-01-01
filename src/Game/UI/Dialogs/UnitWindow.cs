@@ -166,21 +166,21 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         }
         else
         {
-            bool condition = ability is not null && UI.General.CombatUnit is not null;
-            if (condition)
+            bool isCombatAction = ability is not null && UI.General.CombatUnit is not null;
+            if (isCombatAction)
             {
-                condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetControlType(UI.General.CombatUnit!.Unit.Troop).Contains(AbilityControlTypes.CombatAction);
+                isCombatAction = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetControlType(UI.General.CombatUnit!.Unit.Troop).Contains(AbilityControlTypes.CombatAction);
             }
 
-            // The condition holds only with a combat unit.
-            bool test = condition && UI.General.CombatUnit!.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
-            if (test)
+            // isCombatAction is true only with a combat unit.
+            bool canActNow = isCombatAction && UI.General.CombatUnit!.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
+            if (canActNow)
             {
                 CombatMode combatMode = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.CombatUnit!.Unit.Troop);
-                test = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || AbilityId.FromInt32(ObjectToInt(objectValue)) == AbilityId.SpellCasting) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
+                canActNow = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || AbilityId.FromInt32(ObjectToInt(objectValue)) == AbilityId.SpellCasting) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
             }
 
-            enabled = test;
+            enabled = canActNow;
         }
 
         sender.TextColor = enabled ? new Color(255, 254, 223) : new Color(160, 169, 143);
@@ -219,13 +219,13 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
                     }
                     else
                     {
-                        bool condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.None;
-                        if (condition)
+                        bool isUsedAtRange = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.None;
+                        if (isUsedAtRange)
                         {
-                            condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.Melee;
+                            isUsedAtRange = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.SelectedUnit) != CombatMode.Melee;
                         }
 
-                        AbilityUseButton.Visible = condition;
+                        AbilityUseButton.Visible = isUsedAtRange;
                     }
 
                     if (AbilityUseButton.Visible)
@@ -247,23 +247,23 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         }
         else
         {
-            bool condition = AbilityAbilityList.Selected > -1 && UI.General.CombatUnit is not null;
-            if (condition)
+            bool isCombatAction = AbilityAbilityList.Selected > -1 && UI.General.CombatUnit is not null;
+            if (isCombatAction)
             {
                 object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
-                condition = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetControlType(UI.General.CombatUnit!.Unit.Troop).Contains(AbilityControlTypes.CombatAction);
+                isCombatAction = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetControlType(UI.General.CombatUnit!.Unit.Troop).Contains(AbilityControlTypes.CombatAction);
             }
 
-            // The condition holds only with a combat unit.
-            bool test = condition && UI.General.CombatUnit!.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
-            if (test)
+            // isCombatAction is true only with a combat unit.
+            bool canActNow = isCombatAction && UI.General.CombatUnit!.Unit.Player == UI.Engine.CombatMap.SeatedPlayer && UI.General.CombatUnit.Unit.MovePoints > 0;
+            if (canActNow)
             {
                 object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
                 CombatMode combatMode = UI.Engine.GamePack.AbilityControl[AbilityId.FromInt32(ObjectToInt(objectValue))].GetCombatMode(UI.General.CombatUnit!.Unit.Troop);
-                test = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || AbilityId.FromInt32(ObjectToInt(AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected])) == AbilityId.SpellCasting) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
+                canActNow = !(combatMode is >= CombatMode.ShortRange and <= CombatMode.LongRange || AbilityId.FromInt32(ObjectToInt(AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected])) == AbilityId.SpellCasting) || UI.General.CombatUnit.Unit.Troop.Moves == UI.General.CombatUnit.Unit.MovePoints;
             }
 
-            if (test)
+            if (canActNow)
             {
                 AbilityUseButton.Visible = true;
                 object? objectValue = AbilityAbilityList.Items.Objects[AbilityAbilityList.Selected];
@@ -499,6 +499,12 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
         }
     }
 
+    // The opening of the frame for the face, in the picture of the frame.
+    private const int FaceLeft = 29;
+    private const int FaceTop = 28;
+    private const int FaceRight = FaceLeft + UIGraphics.FaceWidth;
+    private const int FaceBottom = FaceTop + UIGraphics.FaceHeight;
+
     // AoWUnitWindow.pas:750
     public void FrLShPreDraw(UIComponent sender, LockedSurface lockedSurface)
     {
@@ -507,7 +513,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
             if (UI.General.SelectedUnit.GetFace() is not null)
             {
                 UIComponent image = sender;
-                Rect faceRectangle = new(image.WinLeft + 29, image.WinTop + 28, image.WinLeft + 132, image.WinTop + 156);
+                Rect faceRectangle = new(image.WinLeft + FaceLeft, image.WinTop + FaceTop, image.WinLeft + FaceRight, image.WinTop + FaceBottom);
 
                 UI.General.SelectedUnit.ShowFace(faceRectangle, lockedSurface);
             }
