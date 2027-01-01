@@ -126,7 +126,7 @@ public sealed partial class NewTurnDialog(UIContext ui) : UIModule(ui)
     public void NewTDlgMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
         // The window is open only while it holds its event.
-        if (UI.Engine.CombatMapOrNull is null && NewTurn.DialogStyle.Contains(NewTurnEventLogDialogStyles.Closeable))
+        if (shift.AllowsCommand && UI.Engine.CombatMapOrNull is null && NewTurn.DialogStyle.Contains(NewTurnEventLogDialogStyles.Closeable))
         {
             Window.Visible = false;
         }

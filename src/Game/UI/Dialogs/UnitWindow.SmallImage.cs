@@ -1,8 +1,10 @@
 using System.Collections.Immutable;
 using Aow.Engine.Collections;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.UI.Dialogs;
 
@@ -287,7 +289,7 @@ public sealed partial class UnitWindow
     private string TextOf(UnitTab tab) => tab switch
     {
         UnitTab.Information => UI.Engine.TranslateResourceString(s_infoText),
-        UnitTab.Details => UI.General.SelectedUnit is Hero ? SpheresTabText : DescriptionTabText,
+        UnitTab.Details => LocalizationRuntime.TranslatePortText(UI.General.SelectedUnit is Hero ? PortText.Spheres : PortText.Description),
         UnitTab.Items => UI.Engine.TranslateResourceString(s_itemsText),
         UnitTab.Abilities or _ => UI.Engine.TranslateResourceString(s_abilitiesText),
     };
@@ -297,22 +299,13 @@ public sealed partial class UnitWindow
     {
         bool isHeldItemShown = HeldSlot is not null;
         UpdateGround(_groundOffset);
-        if (_heldItem is null || UI.General.SelectedUnit is not Hero hero || HeldSlot is not null)
+        if (isHeldItemShown && HeldSlot is null && (UI.General.SelectedUnit as Hero)?.GetItemsOnGround() is { } items)
         {
-            return;
-        }
-
-        int heldIndex = hero.GetItemsOnGround() is { } items
-            ? Enumerable.Range(0, count: items.Count).FirstOrDefault(index => items.ItemOrNull(index) == _heldItem, defaultValue: -1)
-            : -1;
-        if (heldIndex == -1)
-        {
-            // Somebody else took the item while the window was closed.
-            EmptyHand();
-        }
-        else if (isHeldItemShown)
-        {
-            UpdateGround(heldIndex);
+            int heldIndex = Enumerable.Range(0, count: items.Count).FirstOrDefault(index => items.ItemOrNull(index) == _heldItem, defaultValue: -1);
+            if (heldIndex != -1)
+            {
+                UpdateGround(heldIndex);
+            }
         }
     }
 }

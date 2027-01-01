@@ -313,6 +313,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     {
         if (MainWindow.Visible)
         {
+            CheckHand();
             _highlight += _highlightStep;
             if (_highlight is > HighestHighlightIntensity or < LowestHighlightIntensity)
             {
@@ -440,6 +441,7 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     public void UseItemClick()
     {
         UI.General.PlayButtonSound(ButtonSound.Click);
+        CheckHand();
         if (_heldItem is { } held && UI.General.SelectedUnit is Hero hero)
         {
             if (UI.Engine.StrategicMap.WarnUnlessAllowed(hero.CanUseItem(held.ItemId)))
@@ -484,25 +486,9 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     // AoWUnitWindow.pas:730
     public void Gnd1Draw(UIComponent sender, LockedSurface lockedSurface)
     {
-        UIComponent component = sender;
-        if (component.Tag != -1 && UI.General.SelectedUnit is Hero heroUnit)
+        if (sender.Tag != -1 && UI.General.SelectedUnit is Hero hero && FindReachableItem(hero, itemId: sender.Tag) is { } item)
         {
-            Hero hero = heroUnit;
-            Item? item = hero.Inventory.Items.FindItem(component.Tag) ?? hero.HeroItems.Items.FindItem(component.Tag);
-            if (item is null)
-            {
-                if (hero.GetItemsOnGround() is not null)
-                {
-                    // The test above read the ground.
-                    item = hero.GetItemsOnGround()!.FindItem(component.Tag);
-                }
-            }
-
-            if (item is not null)
-            {
-                UIComponent checkBox = component;
-                item.GetImage()?.ShowClipped(InventoryPanel.AbsoluteLeft + checkBox.WinLeft, InventoryPanel.AbsoluteTop + checkBox.WinTop, lockedSurface);
-            }
+            item.GetImage()?.ShowClipped(InventoryPanel.AbsoluteLeft + sender.WinLeft, InventoryPanel.AbsoluteTop + sender.WinTop, lockedSurface);
         }
     }
 
@@ -731,9 +717,6 @@ public sealed partial class UnitWindow(UIContext ui) : UIModule(ui)
     private static readonly string s_noLeaderText = "Hero has no Leader";
     private static readonly string s_leaderSpheresText = "Leaders magic spheres";
     private static readonly string s_itemsText = "Items";
-    // The original has no such tabs, so no language has these two texts.
-    private const string DescriptionTabText = "Description";
-    private const string SpheresTabText = "Spheres";
     private static readonly string s_levelText = "Level";
     private static readonly string s_experienceText = "Exp";
     private static readonly string s_disbandUnitText = "Disband this unit?";

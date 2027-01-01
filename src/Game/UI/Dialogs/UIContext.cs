@@ -129,6 +129,19 @@ public sealed class UIContext(GameEngine engine)
     // The module, or null when this context has not loaded it.
     public T? Find<T>() where T : DataModule => Module<T>();
 
+    // Every module lets go of the world that closed, also after one that fails. The first failure leaves, and the
+    // engine logs it.
+    internal void ForgetWorld()
+    {
+        TeardownSequence teardown = new();
+        foreach (UIModule module in _modules.OfType<UIModule>())
+        {
+            teardown.Step(module.GetType().Name, step: module.ForgetWorld);
+        }
+
+        teardown.Finish();
+    }
+
     private T Module<T>() where T : DataModule
         => ModuleSlot<T>.Index >= 0 && ModuleSlot<T>.Index < _modules.Count ? (T)_modules[ModuleSlot<T>.Index]! : null!;
 

@@ -98,6 +98,7 @@ public partial class ListBox : Control
             ItemHeight = DefaultLineHeight;
         }
 
+        bool isAtEnd = KeepsEnd && FirstShownItem + VisibleRows >= Items.Count;
         switch (_textOnly)
         {
             case 0:
@@ -143,7 +144,7 @@ public partial class ListBox : Control
             _selected = Items.Count - 1;
         }
 
-        if (Items.Count < FirstShownItem + VisibleRows)
+        if (isAtEnd || Items.Count < FirstShownItem + VisibleRows)
         {
             FirstShownItem = Items.Count - VisibleRows;
         }
@@ -165,6 +166,12 @@ public partial class ListBox : Control
             _verticalScrollBar.SetMax(count - 1);
             _verticalScrollBar.SetPosition(FirstShownItem);
             _verticalScrollBar.SetNumberVisible(VisibleRows);
+            if (KeepsEnd)
+            {
+                // The number of rows from before the change limited the position.
+                _verticalScrollBar.SetPosition(FirstShownItem);
+            }
+
             _verticalScrollBar.WinHeight = WinHeight;
             _verticalScrollBar.SetLargeChange(VisibleRows - 1);
             _verticalScrollBar.Visible = Visible;
@@ -189,7 +196,8 @@ public partial class ListBox : Control
     // { Update keeps the first item shown in step with the scroll bar }
     public override void Update()
     {
-        if (Visible && _verticalScrollBar is not null && Items.Count > 0)
+        // New items can wait for SetSize, and until then the bar has the old position.
+        if (Visible && _verticalScrollBar is not null && Items.Count > 0 && (Sized || !KeepsEnd))
         {
             if (_verticalScrollBar.Position != FirstShownItem)
             {
@@ -591,6 +599,9 @@ public partial class ListBox : Control
     }
 
     public int ListOffset { get => FirstShownItem; set => SetListOffset(value); }
+
+    /// <summary>A list that shows its last item still shows it with another height. A list that is scrolled back keeps its place.</summary>
+    public bool KeepsEnd { get; set; }
 
     [Published]
     public DelphiStringList Items { get; }

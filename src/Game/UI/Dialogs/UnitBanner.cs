@@ -94,7 +94,7 @@ public sealed partial class UnitBanner(UIContext ui) : UIModule(ui)
     // AoWUnitBanner.pas:95
     public void AbLBMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
-        if (UI.General.SelectedUnit is not null)
+        if (shift.AllowsCommand && UI.General.SelectedUnit is not null)
         {
             if (AbilityList.Selected > -1 && AbilityList.Selected < UI.General.ActiveAbilityCount)
             {

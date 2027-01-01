@@ -83,6 +83,7 @@ public sealed class CombatMapControl : Component
         {
             _engine.HexSpriteMapLoaded -= engine_HexSpriteMapLoaded;
             _engine.HexSpriteMapClosing -= engine_HexSpriteMapClosing;
+            _engine.HexSpriteMapClosed -= engine_HexSpriteMapClosed;
             ReleaseHexSpriteMap();
         }
 
@@ -99,6 +100,7 @@ public sealed class CombatMapControl : Component
         {
             _engine.HexSpriteMapLoaded += engine_HexSpriteMapLoaded;
             _engine.HexSpriteMapClosing += engine_HexSpriteMapClosing;
+            _engine.HexSpriteMapClosed += engine_HexSpriteMapClosed;
         }
     }
 
@@ -189,12 +191,6 @@ public sealed class CombatMapControl : Component
             LinkToHexSpriteMap((CombatMap)e.Map, world: e.Map.Engine.StrategicMap);
             HexSpriteMapLoaded?.Invoke(this, e: EventArgs.Empty);
         }
-        else if (e.Map != _linkedWorld)
-        {
-            // A load out of a battle closes the world without the event that ends the battle. The links go
-            // here, so the control does not hold the closed world until the next battle.
-            ReleaseHexSpriteMap();
-        }
     }
 
     // CMapCtrl.pas:189
@@ -207,6 +203,10 @@ public sealed class CombatMapControl : Component
             ReleaseHexSpriteMap();
         }
     }
+
+    // A world that closes out of a battle raises no event that the battle is destroyed. The links go here, so the
+    // control does not hold the closed world until the next map.
+    public void engine_HexSpriteMapClosed(object? sender, EventArgs e) => ReleaseHexSpriteMap();
 
     // CMapCtrl.pas:207
     public void SelectHexSprite(object? sender, GameMapEventArgs e)

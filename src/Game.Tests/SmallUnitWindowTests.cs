@@ -1,6 +1,9 @@
 using System.Reflection;
+using Aow.Engine.Collections;
 using Aow.Game.Draw;
 using Aow.Game.Magic.Abilities;
+using Aow.Game.Magic.Spells;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Dialogs;
 using Aow.Game.UI.Windows;
@@ -266,11 +269,173 @@ public sealed class SmallUnitWindowTests
                 _ = OpenItems(form, hero: leader);
                 Assert.False(dialog.GroundPreviousButton.Visible || dialog.GroundNextButton.Visible);
                 Assert.All(GroundSlots(dialog), action: static slot => Assert.Equal(-1, slot.Tag));
-                Assert.Equal(["Shows the previous items on the ground."], dialog.GroundPreviousButton.ToolTipText);
-                Assert.Equal(["Shows the next items on the ground."], dialog.GroundNextButton.ToolTipText);
+                Assert.Equal([PortText.PreviousGroundItems], dialog.GroundPreviousButton.ToolTipText);
+                Assert.Equal([PortText.NextGroundItems], dialog.GroundNextButton.ToolTipText);
                 dialog.MainWindow.Visible = false;
                 Assert.True(map.PlaceHex(sprite, origin.X, origin.Y, mapLevel: origin.MapLevel));
             }
+        });
+
+    // Issue 789. Only a completed tap takes, moves or puts down an item.
+    [InstalledFact]
+    public void AFingerThatDragsOverTheGroundLeavesTheHandAlone()
+        => WindowLayoutCheck.Boot(1_212, 480, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            (_, Hero hero, _) = Subjects(map);
+            Item[] items = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            UnitWindow dialog = OpenItems(form, hero: hero);
+            CheckBox[] ground = GroundSlots(dialog);
+            TouchInput touch = new(form);
+            SwipeOver(ground[0]);
+            Assert.Null(Hand(dialog));
+            touch.Tap(ground[0]);
+            Assert.Equal((items[0], ground[0]), (Hand(dialog), Held(dialog)));
+
+            CheckBox free = new[] { dialog.Backpack1CheckBox, dialog.Backpack2CheckBox, dialog.Backpack3CheckBox }.First(static slot => slot.Tag == -1);
+            foreach (CheckBox slot in new[] { ground[0], ground[1], free })
+            {
+                SwipeOver(slot);
+                WaitForTheMove(form);
+                Assert.Equal((items[0], ground[0], true), (Hand(dialog), Held(dialog), ground[0].Checked));
+                Assert.Equal(ItemCount, hero.GetItemsOnGround()!.Count);
+            }
+
+            touch.Tap(dialog.GroundNextButton);
+            Assert.Equal((items[0], null), (Hand(dialog), Held(dialog)));
+            touch.Tap(free);
+            WaitForTheMove(form);
+            Assert.Equal((null, hero.Inventory), (Hand(dialog), items[0].Owner));
+
+            // A long press puts the item back.
+            touch.Tap(ground[0]);
+            Assert.NotNull(Hand(dialog));
+            touch.Hold(dialog.InventoryPanel.AbsoluteLeft + 2, dialog.InventoryPanel.AbsoluteTop + 2);
+            Assert.Null(Hand(dialog));
+
+            void SwipeOver(CheckBox slot) => touch.Swipe(slot.AbsoluteLeft + (slot.WinWidth / 2), slot.AbsoluteTop + (slot.WinHeight / 2));
+        });
+
+    /// <summary>Issue 785. Each way in which the hero in the window loses the item that the player holds.</summary>
+    [InstalledFact]
+    public void TheHandHoldsOnlyAnItemThatTheHeroReaches()
+        => WindowLayoutCheck.Boot(640, 480, loadSave: true, body: static (form, display) =>
+        {
+            StrategicMap map = SmallWindowTests.Map(form);
+            (_, Hero hero, _) = Subjects(map);
+            Hero other = Enumerable.Range(0, count: map.HeroControl.Count).Select(index => map.HeroControl[index]).First(listed => listed is not Leader && listed != hero);
+            Item[] items = PutItemsOnTheGround(map, hero: hero, count: ItemCount);
+            UnitWindow dialog = form.UI.UnitWindow;
+            General general = form.UI.General;
+            CheckBox[] ground = [.. GroundSlots(dialog)];
+            MapCoordinate origin = hero.Location;
+            ArmyHexSprite sprite = map.MapContainer.GetField(origin.X, origin.Y, origin.MapLevel).FindArmyHexSprite()!;
+            ItemList bag = hero.GetItemsOnGround()!;
+
+            // The game hides the windows for a battle. The item is still there, so it stays in the hand.
+            Item held = TakeFirst();
+            general.HideWindows();
+            general.ShowWindows();
+            TitleSceneSizeTests.Step(form);
+            Assert.Equal((held, ground[0], true), (Hand(dialog), Held(dialog), ground[0].Checked));
+
+            // The hero walks to another field while the windows are hidden, as the winner of a battle does.
+            general.HideWindows();
+            PlaceBeside(map, sprite, origin);
+            general.ShowWindows();
+            AssertEmptyHand();
+            Assert.Same(held, bag.FindItem(held.ItemId));
+            Assert.All(ground, action: static slot => Assert.Equal(-1, slot.Tag));
+            SmallWindowTests.Tap(form, control: dialog.Backpack1CheckBox);
+            WaitForTheMove(form);
+            Assert.Null(hero.Inventory.Items.ItemOrNull(0));
+            Assert.True(map.PlaceHex(sprite, origin.X, origin.Y, mapLevel: origin.MapLevel));
+
+            // He walks away while the window is open.
+            _ = TakeFirst();
+            PlaceBeside(map, sprite, origin);
+            TitleSceneSizeTests.Step(form);
+            AssertEmptyHand();
+            Assert.True(map.PlaceHex(sprite, origin.X, origin.Y, mapLevel: origin.MapLevel));
+
+            // Another hero takes the item, with the window closed and with the window open.
+            foreach (bool isOpen in new[] { false, true })
+            {
+                held = TakeFirst();
+                dialog.MainWindow.Visible = isOpen;
+                held.SetArrayOwner(other.Inventory, index: other.Inventory.Items.Count);
+                dialog.MainWindow.Visible = true;
+                TitleSceneSizeTests.Step(form);
+                AssertEmptyHand();
+                Assert.Same(other.Inventory, held.Owner);
+            }
+
+            // The item of a slot is gone, and the item in the hand does not change places with it over the distance.
+            Item own = TakeFirst();
+            SmallWindowTests.Tap(form, control: dialog.Backpack2CheckBox);
+            WaitForTheMove(form);
+            Assert.Equal((hero.Inventory, own.ItemId), (own.Owner, dialog.Backpack2CheckBox.Tag));
+            SmallWindowTests.Tap(form, control: dialog.Backpack2CheckBox);
+            Item taken = bag.ItemOrNull(0)!;
+            Assert.Equal(taken.ItemId, ground[0].Tag);
+            taken.SetArrayOwner(other.Inventory, index: other.Inventory.Items.Count);
+            SmallWindowTests.Tap(form, control: ground[0]);
+            WaitForTheMove(form);
+            Assert.Equal((hero.Inventory, other.Inventory), (own.Owner, taken.Owner));
+            Assert.Equal((own, dialog.Backpack2CheckBox), (Hand(dialog), Held(dialog)));
+            Assert.Equal(bag.ItemOrNull(0)!.ItemId, ground[0].Tag);
+            AssertEveryItemOnce();
+
+            // A scroll is gone after its use.
+            Item scroll = TakeFirst(static item =>
+            {
+                item.ItemType = ItemType.Scroll;
+                MemberNames.Field(typeof(Item), name: "_spellId")!.SetValue(item, value: SpellId.Bless);
+            });
+            Assert.True(dialog.ItemUseButton.Visible);
+            dialog.UseItemClick();
+            WaitForTheMove(form);
+            Assert.True(scroll.IsDisposed);
+            AssertEmptyHand();
+            items = [.. items.Where(item => item != scroll)];
+            AssertEveryItemOnce();
+
+            // The hero dies, and his items lie on his field.
+            held = own;
+            _ = OpenItems(form, hero: hero);
+            SmallWindowTests.Tap(form, control: dialog.Backpack2CheckBox);
+            Assert.Same(held, Hand(dialog));
+            general.HideWindows();
+            hero.Killed();
+            general.ShowWindows();
+            AssertEmptyHand();
+            Assert.Same(held, bag.FindItem(held.ItemId));
+            AssertEveryItemOnce();
+
+            Item TakeFirst(Action<Item>? prepare = null)
+            {
+                Item first = hero.GetItemsOnGround()!.ItemOrNull(0)!;
+                prepare?.Invoke(first);
+                _ = OpenItems(form, hero: hero);
+                SmallWindowTests.Tap(form, control: ground[0]);
+                Assert.Equal((first, ground[0]), (Hand(dialog), Held(dialog)));
+                Assert.NotNull(form.FCursorImage);
+                return first;
+            }
+
+            void AssertEmptyHand()
+            {
+                Assert.Equal((null, null, false), (Hand(dialog), form.FCursorImage, dialog.ItemUseButton.Visible));
+                Assert.DoesNotContain(dialog.InventoryPanel.Children.OfType<CheckBox>(), filter: static slot => slot.Checked);
+                // The pointer does not bring the picture back.
+                dialog.UnitWinEnter();
+                Assert.Null(form.FCursorImage);
+            }
+
+            void AssertEveryItemOnce()
+                => Assert.All(items, action: item => Assert.Single(
+                    [.. bag.Items, .. hero.Inventory.Items, .. hero.HeroItems.Items, .. other.Inventory.Items, .. other.HeroItems.Items],
+                    predicate: found => found == item));
         });
 
     private static void PlaceBeside(StrategicMap map, ArmyHexSprite sprite, MapCoordinate origin)

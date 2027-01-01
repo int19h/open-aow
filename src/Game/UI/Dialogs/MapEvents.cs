@@ -27,6 +27,12 @@ namespace Aow.Game.UI.Dialogs;
 // map control
 public sealed partial class MapEvents(UIContext ui) : UIModule(ui)
 {
+    // The form of the original does not know this event of the map control.
+    public override void Loaded()
+    {
+        base.Loaded();
+        (FindComponent("TheMap") as MapControl)?.HexSpriteMapClosed += (_, _) => UI.ForgetWorld();
+    }
 
     // Renderers of the DoubleClick keys of the structures (Structure.Views.cs). ClassRegistry adds
     // the original renderers.

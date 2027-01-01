@@ -133,14 +133,7 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         StoredLeaderId = persister.Int32("LeaderId", value: StoredLeaderId, fallback: -1);
         // Property id 23. A location stores through StoredCoordinateImage with fourth byte 0, and the
         // cleared target stores as -1. A loaded value with any other fourth byte is refused.
-        int target = TargetLocation is MapCoordinate location
-            ? StoredCoordinateImage.From(location).ToInt32()
-            : -1;
-        target = persister.Int32("TargetLocation", value: target);
-        if (persister.Loading)
-        {
-            TargetLocation = ReadTargetLocation(persister, stored: target);
-        }
+        TargetLocation = persister.ClearedOrPackedCoordinate("TargetLocation", value: TargetLocation);
         TargetType = persister.Enum("TargetType", value: TargetType);
         Player = persister.OptionalPlayer(name: "Player", value: Player, width: IdWidth.UnsignedByte, fallback: 0);
         IndependentRelation = persister.RawSByte("IndependentRelation", value: IndependentRelation.TruncateToSByte());
@@ -194,10 +187,6 @@ public partial class AIGroup : ObservableNode, IChildList<Troop>, IUnitHolder, I
         _hasPendingStatus = hasStatus;
         _pendingStatus = status;
     }
-
-    private static MapCoordinate? ReadTargetLocation(IPersister persister, int stored) => stored == -1
-        ? null
-        : StoredCoordinateImage.FromInt32(stored).ReadCheckedLocation("TargetLocation", ownDocument: persister.OwnDocument());
 
     // Unit.PAS:2184
     public override void DestroyAllChildren() => Clear();

@@ -48,6 +48,20 @@ public sealed class TouchGesturesTests
     }
 
     [Fact]
+    public void CancellingADragOrHoldReleasesOutsideTheImage()
+    {
+        _touch.Down(7, milliseconds: 1_000, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.Move(7, x: 601, y: 361, viewport: s_viewport, sink: _recorder);
+        _touch.Cancel(7, milliseconds: 1_200, viewport: s_viewport, sink: _recorder);
+        Assert.Equal("move 200,100|down Left 200,100|move 300,150|up Left -1,-1", _recorder.Take());
+
+        _touch.Down(8, milliseconds: 2_000, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.SettleHold(2_450, viewport: s_viewport, sink: _recorder);
+        _touch.Cancel(8, milliseconds: 2_500, viewport: s_viewport, sink: _recorder);
+        Assert.Equal("move 200,100|down Right 200,100|up Right -1,-1", _recorder.Take());
+    }
+
+    [Fact]
     public void TwoNearbyTapsAreADoubleClick()
     {
         Tap(1000);
@@ -57,7 +71,64 @@ public sealed class TouchGesturesTests
         Assert.Equal("move 220,115|move 200,100|double 200,100|down Left 200,100", _recorder.Take());
         Pump(_touch, milliseconds: 1390, s_viewport, sink: _recorder);
         _ = _recorder.Take();
-        Tap(2500, x: 440, y: 290);
+        Tap(2_500, x: 440, y: 290);
+        Assert.Equal("move 220,115|down Left 220,115", _recorder.Take());
+    }
+
+    [Fact]
+    public void FourQuickTapsMakeTwoSeparatePairs()
+    {
+        Tap(1_000);
+        Tap(1_300);
+        Pump(_touch, milliseconds: 1_390, viewport: s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+        Tap(1_600, x: 440, y: 290);
+        Assert.Equal("move 220,115|down Left 220,115", _recorder.Take());
+        Pump(_touch, milliseconds: 1_690, viewport: s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+        Tap(1_900);
+        Assert.Equal("move 200,100|move 220,115|double 220,115|down Left 220,115", _recorder.Take());
+    }
+
+    [Theory]
+    [InlineData(FingerDragTarget.Mouse)]
+    [InlineData(FingerDragTarget.Map)]
+    [InlineData(FingerDragTarget.List)]
+    public void ADragBreaksThePairEvenAtTheSamePoint(FingerDragTarget target)
+    {
+        _recorder.Drag = new FingerDrag(target, StepHeight: 20);
+        Tap(1_000);
+        _touch.Down(7, milliseconds: 1_100, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.Move(7, x: 501, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.Up(7, milliseconds: 1_200, viewport: s_viewport, sink: _recorder);
+        Assert.DoesNotContain("double", _recorder.Take());
+        Tap(1_300, x: 440, y: 290);
+        Assert.Equal("move 220,115|down Left 220,115", _recorder.Take());
+        Tap(1_400);
+        Assert.Equal("up Left 220,115|move 200,100|move 220,115|double 220,115|down Left 220,115", _recorder.Take());
+    }
+
+    [Fact]
+    public void ACancelledFingerBreaksThePair()
+    {
+        Tap(1_000);
+        _touch.Down(7, milliseconds: 1_200, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.Cancel(7, milliseconds: 1_250, viewport: s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+        Tap(1_400, x: 440, y: 290);
+        Assert.Equal("move 220,115|down Left 220,115", _recorder.Take());
+    }
+
+    [Fact]
+    public void AHoldBreaksThePair()
+    {
+        _touch.Down(7, milliseconds: 1_000, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.Up(7, milliseconds: 1_010, viewport: s_viewport, sink: _recorder);
+        _touch.Down(7, milliseconds: 1_020, x: 401, y: 261, viewport: s_viewport, sink: _recorder);
+        _touch.SettleHold(1_470, viewport: s_viewport, sink: _recorder);
+        _touch.Up(7, milliseconds: 1_480, viewport: s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+        Tap(1_500, x: 440, y: 290);
         Assert.Equal("move 220,115|down Left 220,115", _recorder.Take());
     }
 

@@ -117,10 +117,17 @@ public abstract class FileProfile
     /// The document of the root object of an image. The original backend reads the tree, and the
     /// document backend writes it.
     /// </summary>
-    internal JsonObject DecodeRoot(DecodeContext context, int start, int end, SchemaClass classValue)
+    internal JsonObject DecodeRoot(DecodeContext context, int start, int end, SchemaClass classValue, ImportSession session)
     {
         ObjectNode tree = ImageTree.Read(context, start, end, classValue);
         EncodeContext writing = new(context.Schema, Engine, profile: Name, context.File, context.Limits);
+        if (LevelRenumbering.IsNeeded(tree, classValue, context.Schema))
+        {
+            // The document gets the new numbers, so the file is compared with the tree before they change.
+            byte[] stored = WrapRootImage(EncodeRoot(writing, root: new JsonObject(), classValue, path: DocumentNodePath.Root, tree), classValue, context: writing);
+            session.Renumbered = new RenumberedLevels(stored, Findings: LevelRenumbering.Apply(tree, classValue, context.Schema));
+        }
+
         return WriteRoot(tree, classValue, context: writing);
     }
 
@@ -248,6 +255,9 @@ internal sealed class ImportSession
     public string? File { get; init; }
     public string? Nested { get; init; }
     public DecodeBudget Budget { get; init; } = new();
+
+    /// <summary>Set when the import gave the levels of a map new numbers.</summary>
+    public RenumberedLevels? Renumbered { get; set; }
 }
 
 /// <summary>HSM maps and saves: an optional CFS prefix, the 16-byte header, then the root.</summary>
@@ -419,7 +429,7 @@ public sealed class HsmProfile(string name, string engine, string[] kinds, strin
     private (JsonObject Container, JsonObject Root) ImportPayload(byte[] payload, JsonObject container, bool inflated, ImportSession session)
     {
         (DecodeContext context, SchemaClass classValue, int start) = OpenPayload(payload, inflated, session);
-        return (container, DecodeRoot(context, start, end: payload.Length, classValue));
+        return (container, DecodeRoot(context, start, end: payload.Length, classValue, session));
     }
 
     // Checks the header of an inflated image and finds its root object.
@@ -529,7 +539,7 @@ public sealed class ScenarioSetProfile : FileProfile
         // (HSEngine.pas:5060-5076), and any bytes from 52 to Size are skipped by LoadHSS (:5043).
         JsonObject container = NewContainer("none", level: null);
         _ = container.Add("header", new JsonObject().Add("Name", new JsonString(TextCodec.Decode(file.AsSpan(10, length: nameLength)))));
-        JsonObject root = DecodeRoot(start: ReadTop(context, start: size, end: file.Length - 4), context: context, end: file.Length - 4, classValue: session.Schema.Get(RootFamily));
+        JsonObject root = DecodeRoot(start: ReadTop(context, start: size, end: file.Length - 4), context: context, end: file.Length - 4, classValue: session.Schema.Get(RootFamily), session: session);
         return (container, root);
     }
 
@@ -621,7 +631,7 @@ public sealed class StoredObjectProfile : FileProfile
             throw context.Fail(Codes.ClassFamily, message: $"Root class {classValue.Name} is not a {RootFamily}.", offset: start, path: DocumentNodePath.Root, value: classValue.Name, constraint: RootFamily);
         }
 
-        JsonObject root = DecodeRoot(context, start: start + 4, end: file.Length, classValue);
+        JsonObject root = DecodeRoot(context, start: start + 4, end: file.Length, classValue, session);
         return (container, root);
     }
 
@@ -650,10 +660,16 @@ public sealed class StoredObjectProfile : FileProfile
         }
 
         SchemaClass classValue = RootClass(context, root: rootObject);
-        ByteBuffer body = new(1 << 16);
+        return WrapRootImage(EncodeRoot(context, root: rootObject, classValue, path: DocumentNodePath.Root, tree), classValue, context);
+    }
+
+    /// <summary>The class id and the root object in the outer table.</summary>
+    internal override byte[] WrapRootImage(byte[] rootImage, SchemaClass classValue, EncodeContext context)
+    {
+        ByteBuffer body = new(rootImage.Length + 16);
         body.Int32(classValue.Id!.Value);
-        body.Bytes(EncodeRoot(context, root: rootObject, classValue, path: DocumentNodePath.Root, tree));
-        ByteBuffer output = new(1 << 16);
+        body.Bytes(rootImage);
+        ByteBuffer output = new(rootImage.Length + 64);
         WriteTop(context, root: body.ToArray(), output: output);
         return output.ToArray();
     }
@@ -675,7 +691,7 @@ public sealed class WrittenObjectProfile(string name, string[] kinds, string roo
     {
         DecodeContext context = Context(file, session, inflated: false);
         JsonObject container = NewContainer("none", level: null);
-        JsonObject root = DecodeRoot(start: ReadTop(context, start: 0, end: file.Length), context: context, end: file.Length, classValue: session.Schema.Get(RootFamily));
+        JsonObject root = DecodeRoot(start: ReadTop(context, start: 0, end: file.Length), context: context, end: file.Length, classValue: session.Schema.Get(RootFamily), session: session);
         return (container, root);
     }
 

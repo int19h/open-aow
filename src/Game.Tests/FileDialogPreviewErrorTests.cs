@@ -1030,13 +1030,28 @@ public sealed class FileDialogPreviewErrorTests
         MultiWindow multi = run.InstallPendingHost();
         int shownBefore = run.Shown.Count;
         Exception? error = Record.Exception(multi.SingleBtnClick);
+        // This run has no scenario setup to open, so the panel with the buttons comes back.
+        Assert.NotNull(error);
+        Assert.True(multi.MultiPanel.Visible);
         Assert.True(run.Shown.Count > shownBefore);
         Assert.DoesNotContain("E_", run.Shown[^1], comparisonType: StringComparison.Ordinal);
         Assert.Contains("missing.hsm", run.Shown[^1], comparisonType: StringComparison.OrdinalIgnoreCase);
-        if (error is not null)
-        {
-            Assert.DoesNotContain("PickMap", error.ToString(), comparisonType: StringComparison.Ordinal);
-        }
+        Assert.DoesNotContain("PickMap", error.ToString(), comparisonType: StringComparison.Ordinal);
+    }
+
+    // The leader window takes the place of the setup screen. When it does not open, the setup screen comes back.
+    [Fact]
+    public void ALeaderWindowThatFailsBringsTheSetupScreenBack()
+    {
+        using DialogRun run = new();
+        ScenarioSetup setup = run.Ui.Add(new ScenarioSetup(run.Ui));
+        SetMember(setup, nameof(ScenarioSetup.ScenarioSetupPanel), new Panel(run.Owner) { Visible = true });
+        _ = run.Ui.Add(new LeaderSetupWindow(run.Ui));
+        SetupEvents events = new(run.Ui);
+
+        _ = Assert.Throws<NullReferenceException>(() => events.CustomizeLeader(null!));
+
+        Assert.True(setup.ScenarioSetupPanel.Visible);
     }
 
     [Fact]

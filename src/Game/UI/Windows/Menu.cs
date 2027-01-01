@@ -529,7 +529,7 @@ public partial class Menu : GenericWindow
                 {
                     Redraw = true;
                     Handled = true;
-                    if (Highlighted > -1)
+                    if (Highlighted > -1 && shift.AllowsCommand)
                     {
                         isShown = false;
                         for (int i = 0, last = SubMenus.Count - 1; i <= last; i++)

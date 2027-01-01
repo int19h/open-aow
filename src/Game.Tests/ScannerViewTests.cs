@@ -17,7 +17,7 @@ public sealed class ScannerViewTests
     private const int HexPixels = 32, MiddleX = 24, MiddleY = 16, MapEdge = 16;
     private const int WorldBorder = 6, BattleSideBorder = 8;
 
-    private static readonly ImmutableArray<(int Width, int Height)> s_images = [(640, 480), (734, 372), (1_920, 1_080)];
+    private static readonly ImmutableArray<(int Width, int Height)> s_images = [(640, 480), (734, 372), (852, 393), (1_920, 1_080)];
 
     [InstalledFact]
     public void APressAndADragPutTheHexInTheMiddleOfTheView() => BootWorld(static form =>
@@ -27,7 +27,10 @@ public sealed class ScannerViewTests
         {
             WindowLayoutCheck.Resize(form, width, height);
             CheckScanner(form, scanner: ui.ScannerWindow.Scanner, border: WorldBorder);
+            CheckLevelChange(form);
         }
+
+        CheckFinger(form, scanner: ui.ScannerWindow.Scanner, border: WorldBorder);
 
         StartBattle(form);
         foreach ((int width, int height) in s_images)
@@ -35,7 +38,68 @@ public sealed class ScannerViewTests
             WindowLayoutCheck.Resize(form, width, height);
             CheckScanner(form, scanner: ui.CombatScanner.Scanner, border: BattleSideBorder);
         }
+
+        CheckFinger(form, scanner: ui.CombatScanner.Scanner, border: BattleSideBorder);
+        WindowLayoutCheck.Resize(form, 3_840, 2_160);
+        CheckMapInTheMiddle(form, scanner: ui.CombatScanner.Scanner, border: BattleSideBorder);
     });
+
+    // A tap and a drag of a finger move the view, so the small map asks for no completed tap.
+    private static void CheckFinger(MainForm form, Scanner scanner, int border)
+    {
+        WindowLayoutCheck.Resize(form, 1_212, 480);
+        SmallMap map = new(form, scanner, border);
+        TouchInput touch = new(form);
+        (int x, int y) = (scanner.WinWidth / 4, map.Bottom / 3);
+        touch.Tap(map.Left + x, map.Top + y);
+        map.AssertView(x, y);
+        map.AssertBox();
+        (int startX, int startY) = (scanner.WinWidth / 3, map.Bottom * 2 / 3);
+        touch.Swipe(map.Left + startX, map.Top + startY);
+        map.AssertView(startX + TouchInput.SwipeLength, startY);
+        map.AssertBox();
+    }
+
+    // The view is larger than the map, which stands in its middle wherever the player presses.
+    private static void CheckMapInTheMiddle(MainForm form, Scanner scanner, int border)
+    {
+        HexSpriteMapViewer viewer = form.UI.MapWindow.MapViewer;
+        GameMap shown = viewer.HexSpriteMap!;
+        Assert.InRange(shown.MaxPixelX, low: 1, high: viewer.SceneWidth - 1);
+        Assert.InRange(shown.MaxPixelY, low: 1, high: viewer.SceneHeight - 1);
+        SmallMap map = new(form, scanner, border);
+        foreach ((int x, int y) in map.Places())
+        {
+            Press(form, x: map.Left + x, y: map.Top + y);
+            map.AssertBox();
+            (int middleX, int middleY) = viewer.MiddlePixel;
+            Assert.InRange(middleX - (shown.MaxPixelX / 2), low: -1, high: 1);
+            Assert.InRange(middleY - (shown.MaxPixelY / 2), low: -1, high: 1);
+        }
+    }
+
+    // The player holds the mouse button while a key shows another level. The drag goes on there.
+    private static void CheckLevelChange(MainForm form)
+    {
+        StrategicMap world = form.UI.Engine.StrategicMap;
+        SmallMap map = new(form, scanner: form.UI.ScannerWindow.Scanner, border: WorldBorder);
+        Assert.True(world.MapContainer.LevelCount > 1);
+        (int X, int Y)[] places = [.. map.Places()];
+        ((int startX, int startY), (int endX, int endY)) = (places[7], places[^8]);
+        form.MouseDown(MouseButton.Left, shift: default, x: map.Left + startX, y: map.Top + startY);
+        world.ViewLevel(1);
+        TitleSceneSizeTests.Step(form);
+        map.AssertView(startX, startY);
+        map.AssertBox();
+        form.MouseMove(shift: default, x: map.Left + endX, y: map.Top + endY);
+        TitleSceneSizeTests.Step(form);
+        Assert.Equal(1, form.UI.MapWindow.MapViewer.SceneL);
+        map.AssertView(endX, endY);
+        map.AssertBox();
+        form.MouseUp(MouseButton.Left, shift: default, x: map.Left + endX, y: map.Top + endY);
+        world.ViewLevel(0);
+        TitleSceneSizeTests.Step(form);
+    }
 
     private static void CheckScanner(MainForm form, Scanner scanner, int border)
     {

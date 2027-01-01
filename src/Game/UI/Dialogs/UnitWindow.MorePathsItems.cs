@@ -11,11 +11,44 @@ public sealed partial class UnitWindow
     // The hero whose items the player can move now. A dead hero has no player, and nobody moves his items.
     private Hero? ItemMover() => UI.General.SelectedUnit is Hero { Player: not null } hero && !UI.Engine.StrategicMap.Players[hero.Player].IsBusy ? hero : null;
 
+    /// <summary>The item in one of the three places that the hero reaches: his backpack, his body and the ground of his field.</summary>
+    private static Item? FindReachableItem(Hero hero, int itemId)
+        => hero.Inventory.Items.FindItem(itemId) ?? hero.HeroItems.Items.FindItem(itemId) ?? hero.GetItemsOnGround()?.FindItem(itemId);
+
+    // The one rule of the hand: it holds only an item that the hero in the window still reaches. The hero can walk away
+    // or die, a scroll is gone after its use, and somebody else can take the item. Each opening and each update of the
+    // window asks.
+    private void CheckHand()
+    {
+        if (_heldItem is { } held && !(UI.General.SelectedUnit is Hero { IsDisposed: false, Player: not null } hero && FindReachableItem(hero, itemId: held.ItemId) == held))
+        {
+            EmptyHand();
+        }
+    }
+
+    internal override void ForgetWorld()
+    {
+        if (_heldItem is not null)
+        {
+            EmptyHand();
+        }
+    }
+
     // AoWUnitWindow.pas:773. The cursor belongs to the rewritten main form.
     public void Gnd1Change(CheckBox check)
     {
+        CheckHand();
         if (!check.Checked || ItemMover() is not { } hero)
         {
+            return;
+        }
+
+        if (check.Tag != -1 && FindReachableItem(hero, itemId: check.Tag) is null)
+        {
+            // Somebody took the item of this slot since the window listed it. A swap finds an item on the whole map.
+            check.Checked = false;
+            check.Tag = -1;
+            UpdateGround(_groundOffset);
             return;
         }
 
@@ -45,7 +78,7 @@ public sealed partial class UnitWindow
 
             EmptyHand();
         }
-        else if (check.Tag != -1 && (hero.Inventory.Items.FindItem(check.Tag) ?? hero.HeroItems.Items.FindItem(check.Tag) ?? hero.GetItemsOnGround()?.FindItem(check.Tag)) is { } item)
+        else if (check.Tag != -1 && FindReachableItem(hero, itemId: check.Tag) is { } item)
         {
             _heldItem = item;
             _highlight = LowestHighlightIntensity;

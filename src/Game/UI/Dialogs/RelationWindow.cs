@@ -213,7 +213,6 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
 
         ClearActions();
         ResetChecks();
-        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         Races.Clear();
         StrategicMap strategicMap = UI.Engine.StrategicMap;
         for (int raceIndex = 0, last = strategicMap.Races.Count - 1; raceIndex <= last; raceIndex++)
@@ -245,6 +244,8 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         FillPlayers();
         _glowIntensity = HighestGlowIntensity;
         _glowIncreasing = false;
+        // The overlay closes the other windows to the mouse, so it comes when nothing can stop this window any more.
+        UI.General.Manager.OverlayPriority = WindowManager.ModalOverlayPriority;
         MainWindow.Visible = true;
         if (ControlAt(SlotImages.Count + PlayerIdExtensions.ToOriginal(player) - 1) is CheckBox playerCheck)
         {
@@ -543,6 +544,14 @@ public partial class RelationWindow(UIContext ui) : UIModule(ui)
         }
 
         ShowSmallToolTips();
+    }
+
+    // The next opening fills the list of the actions.
+    internal override void ForgetWorld()
+    {
+        SetAction(null);
+        _actions.Clear();
+        ActionsList.Items.Clear();
     }
 
     // AoWRelations.pas:490

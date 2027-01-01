@@ -707,7 +707,7 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         DateList.ListOffset = 0;
         Directories.Sort();
         Files.Sort();
-        PathEdit.Text = $"{directory}\\";
+        PathEdit.Text = ShownDrive is { } shown ? $"{shown.Root}{directory[RtlHost.Files.VirtualDrive.Length..]}\\" : $"{directory}\\";
         ShowListedFiles();
         RestoreSortOrder();
     }
@@ -1173,12 +1173,15 @@ public sealed partial class FileDialogWindow(UIContext ui) : UIModule(ui)
         }
     }
 
+    /// <summary>The drive name and the folder that the dialog shows for the virtual drive, or null for the ones of the file system. A frame fixture sets the drive of the original's capture here.</summary>
+    internal (string Name, string Root)? ShownDrive { get; set; }
+
     public void FindDrives()
     {
         Drives.Clear();
         string drive = $"{RtlHost.Files.VirtualDrive}\\";
         string label = OperatingSystem.IsWindows() ? VolumeLabel(drive) : "";
-        _ = Drives.Add($"{label}({drive})");
+        _ = Drives.Add(ShownDrive?.Name ?? $"{label}({drive})");
         DriveComboBox.Items.Clear();
         DriveComboBox.Items.AddStrings(Drives);
         DriveComboBox.Selected = 0;

@@ -212,7 +212,13 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
     }
 
     // AOWPyreScrn.pas:51
-    public void DeadPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y) => FinishScreen();
+    public void DeadPnlMouseDown(MouseButton button, ShiftStates shift, int x, int y)
+    {
+        if (shift.AllowsCommand)
+        {
+            FinishScreen();
+        }
+    }
 
     // AOWPyreScrn.pas:54
     public void LeaderFaceFrPreDraw(LockedSurface lockedSurface)
