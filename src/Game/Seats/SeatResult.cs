@@ -67,7 +67,7 @@ public sealed record SeatStanding(int Player, string Name, GameOverStatus State,
 /// The result of a match for the seat, for the file that the host writes at its end. It reads the whole map, so
 /// nothing of it goes to the program while the match runs.
 /// </summary>
-public sealed record SeatResult
+public sealed class SeatResult
 {
     public const string FormatName = "openaow-seat-result-1";
 
@@ -94,8 +94,11 @@ public sealed record SeatResult
     /// <summary>The replies that the game took, without the ones that it gave itself.</summary>
     public required int Replies { get; init; }
 
-    /// <summary>The replies that did not fit.</summary>
+    /// <summary>The replies to an open request that did not fit.</summary>
     public required int RefusedReplies { get; init; }
+
+    /// <summary>The replies that were for no open request: too late, a second one, or for another game.</summary>
+    public required int UnusedReplies { get; init; }
 
     /// <summary>How often the game ended the turn itself because no usable reply came.</summary>
     public required int DefaultReplies { get; init; }
@@ -103,7 +106,12 @@ public sealed record SeatResult
     /// <summary>How many orders ended in each state.</summary>
     public required IReadOnlyDictionary<SeatOrderState, int> Orders { get; init; }
 
+    /// <summary>What the replies cost that the game took. The whole cost of the match is the sum of the three.</summary>
     public required SeatUsage Usage { get; init; }
+
+    public required SeatUsage RefusedUsage { get; init; }
+
+    public required SeatUsage UnusedUsage { get; init; }
 
     /// <summary>Every player who took part, the seat included.</summary>
     public required IReadOnlyList<SeatStanding> Players { get; init; }
@@ -112,6 +120,7 @@ public sealed record SeatResult
     {
         SeatStanding[] players = [.. Enumerable.Range(1, count: map.Players.Count - 1).Select(map.Players.FindPlayer).OfType<Player>().Where(static player => player.PlayerType is not (PlayerType.Independent or PlayerType.Free)).Select(SeatStanding.Of)];
         SeatJournalEntry.Replied[] replies = [.. journal.OfType<SeatJournalEntry.Replied>()];
+        SeatJournalEntry.Refused[] refusals = [.. journal.OfType<SeatJournalEntry.Refused>()];
         return new SeatResult
         {
             Seat = seat.Index,
@@ -126,11 +135,14 @@ public sealed record SeatResult
             LastDay = lastDay,
             Decisions = journal.OfType<SeatJournalEntry.Requested>().Select(static request => request.Decision).DefaultIfEmpty().Max(),
             Replies = replies.Count(static reply => !reply.IsDefault),
-            RefusedReplies = journal.OfType<SeatJournalEntry.Refused>().Count(),
+            RefusedReplies = refusals.Count(static refusal => !refusal.IsUnused),
+            UnusedReplies = refusals.Count(static refusal => refusal.IsUnused),
             DefaultReplies = replies.Count(static reply => reply.IsDefault),
             Orders = new SortedDictionary<SeatOrderState, int>(journal.OfType<SeatJournalEntry.Receipt>().Where(static receipt => receipt.State is not (SeatOrderState.Accepted or SeatOrderState.Running))
                 .CountBy(static receipt => receipt.State).ToDictionary()),
             Usage = SeatUsage.Sum(replies.Select(static reply => reply.Usage).OfType<SeatUsage>()),
+            RefusedUsage = SeatUsage.Sum(refusals.Where(static refusal => !refusal.IsUnused).Select(static refusal => refusal.Usage).OfType<SeatUsage>()),
+            UnusedUsage = SeatUsage.Sum(refusals.Where(static refusal => refusal.IsUnused).Select(static refusal => refusal.Usage).OfType<SeatUsage>()),
             Players = players,
         };
     }
@@ -144,8 +156,4 @@ public sealed record SeatResult
         double Share(Func<SeatStanding, int> valueOf)
             => players.Sum(valueOf) is var total && total == 0 ? 0 : (double)players.Where(player => player.Player == seat.Index).Sum(valueOf) / total;
     }
-
-    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
-    public override int GetHashCode()
-        => throw new NotSupportedException("SeatResult does not support identity hashing on the game thread (issue 417).");
 }

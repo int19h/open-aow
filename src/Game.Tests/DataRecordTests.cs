@@ -6,6 +6,7 @@ using Aow.Game.AI;
 using Aow.Game.Catalog;
 using Aow.Game.Combat;
 using Aow.Game.Events;
+using Aow.Game.Seats;
 using Aow.Game.Session;
 using Aow.Game.World.Map;
 using Aow.Game.World.Terrain;
@@ -28,6 +29,8 @@ public sealed class DataRecordTests
     [InlineData(typeof(AITargetInfo))]
     [InlineData(typeof(StormDamageInfo))]
     [InlineData(typeof(ManaCrystals.CrystalAIInfo))]
+    [InlineData(typeof(SeatClock))]
+    [InlineData(typeof(SeatReceipt))]
     public void ADataTypeComparesItsValuesAndHasNoSetter(Type type)
     {
         Assert.Contains(typeof(IEquatable<>).MakeGenericType(type), collection: type.GetInterfaces());

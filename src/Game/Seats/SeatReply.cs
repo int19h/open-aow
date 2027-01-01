@@ -28,7 +28,7 @@ public enum SeatOrderState
 }
 
 /// <summary>What became of one order.</summary>
-public sealed class SeatReceipt
+public sealed record SeatReceipt
 {
     public required string Offer { get; init; }
 
@@ -37,6 +37,10 @@ public sealed class SeatReceipt
     public required SeatOrderState State { get; init; }
 
     public string? Reason { get; init; }
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatReceipt does not support identity hashing on the game thread (issue 417).");
 }
 
 /// <summary>One order of an accepted reply: an offer of the view and the chosen units.</summary>
@@ -171,18 +175,31 @@ internal sealed class SeatReplyDocument
         return (new SeatReply(Request, why: Why, orders: orders, usage: Usage), Refusal: null);
     }
 
-    /// <summary>Reads the text of a reply, or says why it is not one.</summary>
-    public static (SeatReplyDocument? Document, string? Refusal) Read(string text)
+    /// <summary>Reads the text of a reply, or says why it is not one. The usage of a broken reply counts too, as far as it can be read.</summary>
+    public static (SeatReplyDocument? Document, string? Refusal, SeatUsage? Usage) Read(string text)
     {
         try
         {
             return JsonSerializer.Deserialize<SeatReplyDocument>(text, options: SeatJson.Options) is { } document
-                ? (document, Refusal: null)
-                : (null, Refusal: Text(SeatText.ReplyIsBroken, "null"));
+                ? (document, Refusal: null, document.Usage)
+                : (null, Refusal: Text(SeatText.ReplyIsBroken, "null"), Usage: null);
         }
         catch (JsonException error)
         {
-            return (null, Refusal: Text(SeatText.ReplyIsBroken, error.Message));
+            return (null, Refusal: Text(SeatText.ReplyIsBroken, error.Message), Usage: FindUsage(text));
+        }
+    }
+
+    private static SeatUsage? FindUsage(string text)
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(text);
+            return document.RootElement is { ValueKind: JsonValueKind.Object } root && root.TryGetProperty("usage", out JsonElement usage) ? usage.Deserialize<SeatUsage>(SeatJson.Options) : null;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 

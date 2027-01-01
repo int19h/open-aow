@@ -24,8 +24,8 @@ public sealed class SeatView
     /// <summary>The limit of a view in tokens, by <see cref="CountTokens"/>. Lists get shorter for it in the order of <see cref="FitPage"/>, and what always stays can go past it.</summary>
     internal const int LongestView = 9_000;
 
-    /// <summary>A token of the text of a view has about this many bytes.</summary>
-    private const int BytesPerToken = 4;
+    /// <summary>A token of the text of a view has about this many bytes. Names, numbers and handles have fewer than plain English.</summary>
+    private const int BytesPerToken = 3;
 
     // How much the own armies tell, the most first. A later one is for a view that is too long with every other list at its shortest.
     private static readonly SeatArmyDetail[] s_details =

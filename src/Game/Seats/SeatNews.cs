@@ -9,11 +9,11 @@ namespace Aow.Game.Seats;
 /// What the game told one seat, in the words of the event list that the player opens. An entry that the list leaves
 /// out is not here, and the players and the place are the ones that the list shows with the entry.
 /// </summary>
-/// <param name="Text">The line of the view, or null without news.</param>
-/// <param name="NewestEvent">The newest event at this moment, or null when the list is empty.</param>
-/// <param name="UntoldEvents">The events that the line has no room for.</param>
-/// <param name="EndedGoalCount">How many goals ended until this moment. The view has a line for each of them.</param>
-internal sealed record SeatNews(string? Text, int? NewestEvent, IReadOnlyList<int> UntoldEvents, int EndedGoalCount)
+/// <param name="text">The line of the view, or null without news.</param>
+/// <param name="newestEvent">The newest event at this moment, or null when the list is empty.</param>
+/// <param name="untoldEvents">The events that the line has no room for.</param>
+/// <param name="endedGoalCount">How many goals ended until this moment. The view has a line for each of them.</param>
+internal sealed class SeatNews(string? text, int? newestEvent, IReadOnlyList<int> untoldEvents, int endedGoalCount)
 {
     private const int LongestList = 12;
     private const int LongestNameList = 12;
@@ -31,6 +31,14 @@ internal sealed record SeatNews(string? Text, int? NewestEvent, IReadOnlyList<in
         OwnWork,
         Others,
     }
+
+    public string? Text => text;
+
+    public int? NewestEvent => newestEvent;
+
+    public IReadOnlyList<int> UntoldEvents => untoldEvents;
+
+    public int EndedGoalCount => endedGoalCount;
 
     /// <summary>The newest event in the logbook of a player, or null when it holds none.</summary>
     public static int? FindNewestEvent(Player player) => EventsOf(player).Max(static log => (int?)log.Id);
@@ -60,12 +68,8 @@ internal sealed record SeatNews(string? Text, int? NewestEvent, IReadOnlyList<in
         string? text = news.Length + names.Length == 0
             ? null
             : SeatView.Line($"{SeatText.NewsTitle}{string.Join("; ", values: names.Concat(news.Take(LongestList).Select(static entry => entry.Text)))}{(untoldEvents.Length == 0 ? "" : SeatView.Line($"; {untoldEvents.Length} more in the next view"))}.");
-        return new SeatNews(text, NewestEvent: FindNewestEvent(scout.Player), UntoldEvents: untoldEvents, EndedGoalCount: scout.EndedGoals.Count);
+        return new SeatNews(text, newestEvent: FindNewestEvent(scout.Player), untoldEvents: untoldEvents, endedGoalCount: scout.EndedGoals.Count);
     }
-
-    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
-    public override int GetHashCode()
-        => throw new NotSupportedException("SeatNews does not support identity hashing on the game thread (issue 417).");
 
     // An army has the name of its oldest unit. Another unit gives the name when that one fell or the army joined another.
     private static IEnumerable<string> NewNames(SeatScout scout)

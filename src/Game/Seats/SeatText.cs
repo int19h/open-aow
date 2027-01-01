@@ -42,6 +42,7 @@ public static class SeatText
     public const string ReplyIsLate = "The reply for request {0} came too late. The game already went on without it.";
     public const string NoReplyInTime = "No orders came in {0} seconds. The game ends the turn of this seat.";
     public const string NoUsableReply = "{0} replies did not fit. The game ends the turn of this seat.";
+    public const string DayIsFull = "The seat had {0} views on this day. The game ends its turn.";
     public const string NoRecordedReply = "The recorded decisions have no reply for request {0}. The view of this run is not the recorded one, or the record ends before it.";
     public const string RecordedTurnChanged = "The turn of request {0} has orders that were cancelled, for example by the player. The record does not hold what happened in their place.";
     public const string UnaskedReply = "The record has a reply for request {0} on day {1}, and this run never asked for it. The run is not the recorded one.";
@@ -140,6 +141,7 @@ public static class SeatText
     public const string GoalStands = "The goal stands. Each END works on it.";
     public const string NothingToExplore = "No way to an edge of the unknown land is left.";
     public const string GoalEnded = "The goal {0} of {1} has ended. {2}";
+    public const string GoalIsClosed = "This goal ended today for these units. {0} Give them another order, or leave them where they are.";
     public const string GoalReached = "It is reached.";
     public const string GoalGroupIsGone = "No unit of the group is left.";
     public const string GoalLostUnits = "Another order took its units.";

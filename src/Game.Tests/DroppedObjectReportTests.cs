@@ -5,6 +5,7 @@ using Aow.Formats.Json;
 using Aow.Formats.Tree;
 using Aow.Game.Draw.Images;
 using Aow.Game.Layout;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Saves;
 using Aow.Game.Session;
 using Aow.Game.UI.Dialogs;
@@ -56,6 +57,40 @@ public sealed class DroppedObjectReportTests
         Assert.NotNull(loaded);
         Assert.Equal(1, loaded.TransferSettings.Units.Count);
         Assert.Empty(dropped);
+    }
+
+    // A map without a leader for the player has no place for the leader of the campaign. He stays behind with one line.
+    [Fact]
+    public void ALeaderWithoutAPlaceOnTheNextMapHasALineInTheLog()
+    {
+        GameEngine engine = EngineFixture.Engine;
+        WorldMapCampaign? previousCampaign = engine.Campaign;
+        using StrategicMap map = new(null, holder: engine);
+        using IDisposable scope = EngineFixture.UseMap(map);
+        using WorldMapCampaign campaign = new(null) { Holder = engine };
+        using CampaignTransferSettings settings = new(null) { Holder = engine };
+        using CollectingLoggerFactory logs = new();
+        map.Players[PlayerId.Player1].PlayerType = PlayerType.Human;
+        map.Players[PlayerId.Player1].Leader = null;
+        try
+        {
+            SetCampaign(campaign);
+            using (RtlHost.IsolateLoggerFactory(logs))
+            {
+                settings.ExecuteSelection();
+                Assert.Empty(logs.Entries);
+                settings.SetLeader(new Leader(null) { Holder = engine });
+                settings.ExecuteSelection();
+            }
+
+            Assert.Matches("^The next map has no leader for player [0-9]+, so .* does not come along\\.$", Assert.Single(logs.Entries).Text);
+        }
+        finally
+        {
+            SetCampaign(previousCampaign);
+        }
+
+        void SetCampaign(WorldMapCampaign? value) => typeof(GameEngine).GetProperty(nameof(GameEngine.Campaign))!.SetValue(engine, value: value);
     }
 
     // The campaign and its map load as the file dialog loads them: one report over both, one

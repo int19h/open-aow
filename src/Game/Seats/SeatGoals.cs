@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using Aow.Game.World.Map;
+using Aow.Game.World.Movement;
 
 namespace Aow.Game.Seats;
 
@@ -46,6 +47,19 @@ public sealed record SeatEndedGoal(string Group, string Goal, string Reason, boo
         => throw new NotSupportedException("SeatEndedGoal does not support identity hashing on the game thread (issue 417).");
 }
 
+/// <summary>
+/// A goal that ended for a reason that does not go away by waiting. The same goal for these units, or for some of
+/// them, is refused on that day while the reason holds.
+/// </summary>
+/// <param name="Target">The target, with the owner that it had at the end of the goal.</param>
+/// <param name="Stop">The kind of the reason, a permanent one.</param>
+public sealed record SeatClosedGoal(SeatGroup Group, SeatGoalKind Kind, SeatTarget Target, SeatStopKind Stop, string Reason, int Day)
+{
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatClosedGoal does not support identity hashing on the game thread (issue 417).");
+}
+
 /// <summary>Gives a group a goal. Nobody moves for the order itself: each end of a turn works on the goal.</summary>
 /// <param name="unitCount">The count of the units that the view showed in the place.</param>
 internal sealed class SeatGoalOffer(string handle, string subject, SeatGoalKind goal, SeatTarget target, int unitCount, IReadOnlyList<SeatUnit> units) : SeatOffer(handle)
@@ -62,7 +76,12 @@ internal sealed class SeatGoalOffer(string handle, string subject, SeatGoalKind 
 
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.GoalDescription, string.Join(", ", values: units.Select(static unit => unit.Name)), SeatGoals.WordOf(goal), target.Name);
 
-    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units) => scout.FindUnits(units) is null ? SeatText.UnitsAreGone : null;
+    internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units) => scout.FindUnits(units) is null
+        ? SeatText.UnitsAreGone
+        : scout.FindClosedGoal(goal, target: target, units: units) is { } closed ? Format(SeatText.GoalIsClosed, closed.Reason) : null;
+
+    // The turn already waited once for another order when this goal ended. A program that gives it again loses no day.
+    internal override bool HoldsTurn(SeatScout scout, IReadOnlyList<SeatUnit> units) => scout.FindClosedGoal(goal, target: target, units: units) is null;
 
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
@@ -199,6 +218,7 @@ internal static class SeatGoals
         if (stop.Kind.IsPermanent)
         {
             scout.EndGoal(journey, reason: stop.Text, isWaiting: true);
+            scout.CloseGoal(journey, stop: stop);
         }
         else if (goal.HeldBy == stop.Kind && goal.HeldCount >= LongestStop)
         {
@@ -211,6 +231,38 @@ internal static class SeatGoals
         else
         {
             scout.Keep(journey with { IsUnderWay = false, StopReason = stop.Text, IsStopShown = false, IsStopReported = false, Goal = goal with { StoppedDay = day } });
+        }
+    }
+
+    /// <summary>Whether the reason that ended the goal is still there for these units. The rest of the game can take it away on the same day.</summary>
+    public static bool IsStillClosed(SeatScout scout, SeatClosedGoal closed, IReadOnlyList<SeatUnit> units)
+    {
+        SeatSite? site = scout.FindSite(closed.Target.Site);
+        return closed.Stop switch
+        {
+            SeatStopKind.PlaceGone => site is null or { IsRazed: true },
+            SeatStopKind.Treaty => site is not null && (IsProtected(site.Owner) || scout.Contacts.Any(contact => contact.IsSeen && site.Fields.Contains(contact.Place) && IsProtected(contact.Player))),
+            SeatStopKind.Wall => site is { HasWalls: true } && site.Owner == closed.Target.Owner && !scout.SeesEmpty(site),
+            SeatStopKind.NoWay or SeatStopKind.NothingToExplore => !HasWay(site?.Fields ?? [closed.Target.Place]),
+            SeatStopKind.Other or SeatStopKind.EnemyNear or SeatStopKind.UnitsApart or SeatStopKind.WayBlocked or SeatStopKind.WayLonger or SeatStopKind.NewOwner or SeatStopKind.PreyGone
+                or SeatStopKind.Stronger or SeatStopKind.BattleWithoutWinner or SeatStopKind.Movement or _ => throw new InvalidOperationException($"{closed.Stop} ends no goal at once."),
+        };
+
+        bool IsProtected(int? player) => player is { } owner && owner != scout.Seat.Index && !scout.IsHostile(owner);
+
+        // The units need a way beside the place, and one of its fields that they can enter.
+        bool HasWay(IReadOnlyList<MapCoordinate> ends)
+        {
+            if (SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is not { Sprite.Army: var army, Units: var selection })
+            {
+                return false;
+            }
+
+            SeatLand land = new(scout);
+            SeatWalker walker = SeatWalker.Of(army, units: selection);
+            return land.HasWay(army.Location, walker: walker, isGoal: field => closed.Kind == SeatGoalKind.Explore
+                ? field != army.Location && land.IsEdgeOfKnownLand(field)
+                : ends.Any(end => SeatScout.Distance(end, second: field) <= 1 && land.EntryCost(walker, field: end) != MovePoints.Impassable));
         }
     }
 

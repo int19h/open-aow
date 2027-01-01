@@ -398,7 +398,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
         [
             new SeatJournalEntry.Started(Play: 2, Seat: 1, Day: 3, IsLoaded: true),
             new SeatJournalEntry.Requested("2-7-00c0ffee", Decision: 7, Day: 3, View: ["Day 3", "END"]),
-            new SeatJournalEntry.Refused("2-7-00c0ffee", Reason: "No."),
+            new SeatJournalEntry.Refused("2-7-00c0ffee", Reason: "No.", Usage: new SeatUsage(1, Cost: 0.5m), IsUnused: true),
             new SeatJournalEntry.Replied("2-7-00c0ffee", IsDefault: false, Why: "Go \u2192 north.", Orders:
             [
                 new SeatJournalEntry.PlannedOrder { Offer = new SeatBuildOffer("S3.1", subject: "S3", city: new MapCoordinate(1, Y: 2, MapLevel: 0), cityName: "Toadwood", slot: 1, unitIndex: 5, unitName: "Elf Swordsman") },
@@ -415,6 +415,10 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
         Assert.Equal("Build Elf Swordsman in Toadwood", reply.Orders[0].Offer.Describe([]));
         Assert.Equal("Move Elven Scout to 3,3", reply.Orders[1].Offer.Describe(reply.Orders[1].Units));
         Assert.Equal(94, reply.Orders[1].Units[0].Id);
+        Assert.Equal((0.5m, true), (Assert.IsType<SeatJournalEntry.Refused>(read[2]).Usage?.Cost, Assert.IsType<SeatJournalEntry.Refused>(read[2]).IsUnused));
+
+        // A reply that is no reply still says what it cost, when that part of it can be read.
+        Assert.Equal([0.5m, null, null], new[] { """{"orders":1,"usage":{"cost":0.5}}""", """{"usage":1}""", "{" }.Select(static text => SeatReplyDocument.Read(text) is { Document: null, Usage: var usage } ? usage?.Cost : -1));
         Assert.True(reply.Orders[2].Offer.EndsTurn);
     }
 

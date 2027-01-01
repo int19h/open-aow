@@ -1,11 +1,13 @@
 using System.Text.Json;
 using Aow.Game.Combat;
 using Aow.Game.Draw;
+using Aow.Game.Magic.Abilities;
 using Aow.Game.Seats;
 using Aow.Game.Session;
 using Aow.Game.Units;
 using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
+using Aow.Game.World.Terrain;
 using Aow.Platform;
 using Xunit.Abstractions;
 
@@ -52,11 +54,53 @@ public sealed class SeatPlayGoalEndTests(ITestOutputHelper output) : SeatPlayTes
         Assert.Contains(line, rival.Status.LastOrders[^1].Reason);
         Assert.DoesNotContain($"{name}.stop", collection: rival.Status.Offers);
 
-        // Nobody attacks again, and no later view tells it.
-        rival.Send(form, reply: Reply(request, orders: EndReply));
-        _ = WaitForNext(form, rival: rival, request: request);
+        // The same goal is refused on this day with the reason, and the turn ends all the same. Nobody attacks again, and
+        // no later view tells it.
+        rival.Send(form, reply: Reply(request, orders: $$"""{"offer":"{{take}}"},{"offer":"END"}"""));
+        request = WaitForNext(form, rival: rival, request: request);
+        Assert.Equal([SeatOrderState.Refused, SeatOrderState.Done], rival.States);
+        Assert.StartsWith("This goal ended today for these units. ", rival.Status.LastOrders[0].Reason);
+        Assert.Contains("The target is still there.", rival.Status.LastOrders[0].Reason);
         Assert.Equal((2, battleCount + 1), (form.UI.Engine.StrategicMap.Day, BattleCount(form)));
         Assert.DoesNotContain(rival.Status.View, static line => line.StartsWith("The goal ", comparisonType: StringComparison.Ordinal));
+
+        // The next day is a new one, and a wall that falls opens the goal on the same day.
+        rival.Send(form, reply: Reply(request, orders: $$"""{"offer":"{{take}}"},{"offer":"END"}"""));
+        request = WaitForNext(form, rival: rival, request: request);
+        Assert.Equal([SeatOrderState.Done, SeatOrderState.Stopped], rival.States);
+        map = form.UI.Engine.StrategicMap;
+        Assert.Equal((2, battleCount + 2), (map.Day, BattleCount(form)));
+        CitiesOf(map).First(static city => city.Player == PlayerId.Independent && city.WallType == (int)WallType.Stone).WallType = (int)WallType.None;
+        rival.Send(form, reply: Reply(request, orders: $$"""{"offer":"{{take}}"}"""));
+        _ = WaitForNext(form, rival: rival, request: request);
+        Assert.Equal([SeatOrderState.Done], rival.States);
+    });
+
+    [InstalledCreateFact]
+    public Task AProgramThatNeverEndsADayGetsNoMoreViewsOfIt() => RunAlone(isSmallMap: true, play: static (form, rival) =>
+    {
+        string request = rival.WaitForRequest(form);
+        string explore = rival.Status.Offers.First(static handle => handle.EndsWith(".explore", comparisonType: StringComparison.Ordinal));
+        Press(form, button: ResumeButton);
+        int viewCount = 0;
+        for (; rival.Status.Day == 1 && viewCount < 2 * SeatPlay.LongestDay; viewCount++)
+        {
+            rival.Send(form, reply: Reply(request, orders: $$"""{"offer":"{{explore}}"}"""));
+            request = WaitForNext(form, rival: rival, request: request);
+        }
+
+        Assert.Equal((SeatPlay.LongestDay, 2), (viewCount, form.UI.Engine.StrategicMap.Day));
+        SeatJournalEntry.Replied reply = form.SeatWatch!.Play!.Journal.OfType<SeatJournalEntry.Replied>().Last();
+        Assert.Equal((true, "The seat had 33 views on this day. The game ends its turn."), (reply.IsDefault, reply.Why));
+
+        // A recorded run never asks for that decision, and it is no missing one.
+        RecordedSeatExchange record = new(form.SeatWatch.Play.Journal);
+        foreach (SeatJournalEntry.Requested asked in form.SeatWatch.Play.Journal.OfType<SeatJournalEntry.Requested>().Take(SeatPlay.LongestDay))
+        {
+            record.Publish(new SeatStatus { State = "", Text = "", Seat = 1, Day = 1, Request = asked.Request });
+        }
+
+        Assert.Null(record.FindUnasked(0, endDay: null));
     });
 
     [InstalledCreateFact]
@@ -75,6 +119,16 @@ public sealed class SeatPlayGoalEndTests(ITestOutputHelper output) : SeatPlayTes
         Assert.Equal((SeatOrderState.Stopped, $"The goal take {journey.Target.Name} of {journey.Group.Name} {journey.Group.Units[0].Name} has ended. A treaty protects the target."), Next(scout));
         Assert.Empty(scout.Journeys);
 
+        // The same goal is refused for these units and for some of them, until the day or the reason is over.
+        SeatUnit[] units = [.. journey.Group.Units];
+        Assert.Equal(("This goal ended today for these units. A treaty protects the target. Give them another order, or leave them where they are.", false), Ask(scout, target: journey.Target, units: units));
+        Assert.Equal(Ask(scout, target: journey.Target, units: units), actual: Ask(new SeatScout(map, seat: s_seat, previous: JsonSerializer.Deserialize<SeatSightings>(JsonSerializer.Serialize(scout.Sightings))), target: journey.Target, units: units[..1]));
+        map.Day = 2;
+        Assert.Equal((null, true), Ask(scout, target: journey.Target, units: units));
+        map.Day = 1;
+        map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.War);
+        Assert.Equal((null, true), Ask(scout, target: journey.Target, units: units));
+
         // No way leads over land that nobody of the seat knows.
         map.Players.SetDiplomaticRelation(s_seat, otherPlayer: s_enemy, relation: DiplomaticRelation.War);
         scout = Watch(map);
@@ -83,6 +137,8 @@ public sealed class SeatPlayGoalEndTests(ITestOutputHelper output) : SeatPlayTes
         journey = Take(scout, city: city);
         scout.Keep(journey with { Target = new SeatTarget("a field", Place: unknown) });
         Assert.Equal((SeatOrderState.Stopped, $"The goal take a field of {journey.Group.Name} {journey.Group.Units[0].Name} has ended. {SeatText.NoKnownWay}"), Next(scout));
+        Assert.Contains(SeatText.NoKnownWay, Ask(scout, target: new SeatTarget("a field", Place: unknown), units: units).Refusal);
+        Assert.Equal((null, true), Ask(scout, target: journey.Target, units: units));
 
         // Something on the way is worth a wait. The same thing on three days in a row is not.
         SeatStop blocked = new(SeatStopKind.WayBlocked, Text: SeatText.WayIsBlocked), news = new(SeatStopKind.EnemyNear, Text: "E1 came near, at 1,1.");
@@ -101,6 +157,9 @@ public sealed class SeatPlayGoalEndTests(ITestOutputHelper output) : SeatPlayTes
         }
 
         map.Day = 1;
+
+        static (string? Refusal, bool HoldsTurn) Ask(SeatScout scout, SeatTarget target, SeatUnit[] units)
+            => new SeatGoalOffer("take", subject: "", goal: SeatGoalKind.Take, target: target, unitCount: 9, units: units) is var offer ? (offer.Refusal(scout, units: units), offer.HoldsTurn(scout, units: units)) : default;
 
         static SeatJourney Take(SeatScout scout, City city)
         {
@@ -276,7 +335,36 @@ public sealed class SeatPlayLongViewTests(ITestOutputHelper output) : SeatPlayTe
             Assert.All(view.Offers.OfType<SeatGoOffer>().Where(static offer => offer.Target.Site is not null), offer
                 => Assert.Contains(view.Lines, line => line.StartsWith(SeatView.Line($"P{offer.Target.Site} "), comparisonType: StringComparison.Ordinal) || line.StartsWith(SeatView.Line($"S{offer.Target.Site} "), comparisonType: StringComparison.Ordinal)));
             Assert.Equal(view.Id, actual: SeatView.Read(scout, play: 1, decision: 1).Id);
+            if (goalCount != 0)
+            {
+                ShowHurtArmies(scout, view: view, quiet: groups[^1], wounded: groups[^2], smaller: groups[^3], burning: groups[^4]);
+            }
         }
+
+        // An army that works without news keeps its line when the seat does not know yet how it is.
+        void ShowHurtArmies(SeatScout scout, SeatView view, SeatGroup quiet, SeatGroup wounded, SeatGroup smaller, SeatGroup burning)
+        {
+            scout.MarkTold(view.News);
+            map.SynchronizeBegin();
+            TroopOf(wounded, index: 0).SetHitPoints(checked((sbyte)(TroopOf(wounded, index: 0).GetHitPoints() - 1)));
+
+            // The oldest unit gives the group its name.
+            TroopOf(smaller, index: smaller.Units[0].Id == smaller.Number ? 1 : 0).Killed();
+            map.SynchronizeEnd();
+            MapCoordinate fire = scout.FindUnits(burning.Units)!.Value;
+            Assert.NotNull(map.Engine.GamePack.FireControl.PlaceFire(fire.X, fire.Y, mapLevel: 0, fireType: FireType.Large));
+            scout.Observe();
+            view = SeatView.Read(scout, play: 1, decision: 2);
+            Assert.Equal([0, 1, 1, 1], new[] { quiet, wounded, smaller, burning }.Select(group => view.Lines.Count(line => line.StartsWith($"{group.Name} ", comparisonType: StringComparison.Ordinal) && line.Contains(" HP ", comparisonType: StringComparison.Ordinal))));
+            Assert.InRange(SeatView.CountTokens(view.Lines), low: 1, high: SeatView.LongestView);
+
+            // The seat answered a view with it, so it is no news anymore. The fire still burns.
+            scout.MarkTold(view.News);
+            view = SeatView.Read(scout, play: 1, decision: 3);
+            Assert.Equal([0, 0, 1], new[] { wounded, smaller, burning }.Select(group => view.Lines.Count(line => line.StartsWith($"{group.Name} ", comparisonType: StringComparison.Ordinal) && line.Contains(" HP ", comparisonType: StringComparison.Ordinal))));
+        }
+
+        Troop TroopOf(SeatGroup group, int index) => seat.Armies.SelectMany(static army => army.Units).First(troop => troop.UnitId == group.Units[index].Id);
     });
 
     [Fact]

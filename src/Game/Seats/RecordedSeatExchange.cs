@@ -48,11 +48,14 @@ public sealed class RecordedSeatExchange : ISeatExchange
 
     public string? SilenceReason { get; private set; }
 
-    /// <summary>Names the first recorded reply that no request asked for, or null when the run asked for all of them.</summary>
+    /// <summary>
+    /// Names the first recorded reply that no request asked for, or null when the run asked for all of them. The game
+    /// itself ends a day with too many views, and it asks nobody then.
+    /// </summary>
     /// <param name="decisionCount">The count of the decisions that the start of the run brought with it.</param>
     /// <param name="endDay">The day on which the run stopped before its decisions, or null when the game ended or the seat was lost.</param>
     public string? FindUnasked(int decisionCount, int? endDay)
-        => _requests.Find(request => request.Decision > decisionCount && !(request.Day >= endDay) && _replies.ContainsKey(DecisionOf(request.Request)) && !_askedRequests.Contains(DecisionOf(request.Request))) is { } unasked
+        => _requests.Find(request => request.Decision > decisionCount && !(request.Day >= endDay) && _replies.TryGetValue(DecisionOf(request.Request), out SeatJournalEntry.Replied? reply) && !(reply.IsDefault && reply.Why == SeatPlay.FullDayReason) && !_askedRequests.Contains(DecisionOf(request.Request))) is { } unasked
             ? string.Format(CultureInfo.InvariantCulture, format: SeatText.UnaskedReply, arg0: unasked.Request, arg1: unasked.Day)
             : null;
 

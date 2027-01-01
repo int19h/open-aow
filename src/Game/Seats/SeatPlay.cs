@@ -21,6 +21,12 @@ public sealed class SeatPlay : IDisposable
     // The first reply that does not fit leaves one more try.
     private const int UnusableReplyLimit = 2;
 
+    /// <summary>
+    /// The views of one day at most. The largest day of the matches that were played had 11, with one step for each
+    /// order. A program that repeats an order that fails would go on without an end.
+    /// </summary>
+    internal const int LongestDay = 33;
+
     private readonly StrategicMap _map;
     private readonly EngineHooks _hooks;
     private readonly PlayerId _seat;
@@ -41,6 +47,7 @@ public sealed class SeatPlay : IDisposable
     private int _nextOrder;
     private bool _isStepRequested;
     private int _unusableReplyCount;
+    private bool _isDayFull;
 
     // The time that the seat waited on one day. It runs only while the player lets the orders run.
     private TimeSpan _waitedTime;
@@ -133,6 +140,9 @@ public sealed class SeatPlay : IDisposable
     /// <summary>Why the newest reply since the last view was refused, or null.</summary>
     public string? RefusedReply { get; private set; }
 
+    /// <summary>The reason of the default that ends a day with too many views. No program gets the request before it.</summary>
+    internal static string FullDayReason => Text(SeatText.DayIsFull, LongestDay);
+
     /// <summary>Why a model cannot play a seat of this map, or null when it can.</summary>
     public static string? Refusal(StrategicMap map, int seat)
     {
@@ -164,7 +174,7 @@ public sealed class SeatPlay : IDisposable
             return;
         }
 
-        (SeatReplyDocument? document, string? refusal) = SeatReplyDocument.Read(text);
+        (SeatReplyDocument? document, string? refusal, SeatUsage? usage) = SeatReplyDocument.Read(text);
         SeatReply? reply = null;
         bool isForOpenRequest = _view is not null && _reply is null && (document is null || document.Request == _view.Id);
         if (document is not null)
@@ -186,7 +196,7 @@ public sealed class SeatPlay : IDisposable
             // A player who watches step by step gives the program as many tries as it needs.
             _unusableReplyCount += isForOpenRequest && !IsPaused ? 1 : 0;
             Log($"reply refused: {refusal}");
-            Record(new SeatJournalEntry.Refused(_view?.Id, Reason: refusal!));
+            Record(new SeatJournalEntry.Refused(_view?.Id, Reason: refusal!, Usage: usage, IsUnused: !isForOpenRequest));
         }
 
         _hasNews = true;
@@ -396,6 +406,7 @@ public sealed class SeatPlay : IDisposable
             _view = SeatView.Read(_scout, play: _number, decision: DecisionCount, lastDay: _lastDay);
             RefusedReply = null;
             _hasNews = true;
+            _isDayFull = _journal.OfType<SeatJournalEntry.Requested>().Where(request => request.Day == _view.Day && request.Decision != DecisionCount).DistinctBy(static request => request.Decision).Count() >= LongestDay;
             Log($"request {_view.Id} on day {_view.Day} with {_view.Offers.Count} offers");
             Record(new SeatJournalEntry.Requested(_view.Id, Decision: DecisionCount, Day: _view.Day, View: _view.Lines));
         }
@@ -431,6 +442,12 @@ public sealed class SeatPlay : IDisposable
         {
             _waitDay = day;
             _waitedTime = TimeSpan.Zero;
+        }
+
+        // A recorded run takes the same way, so this does not ask whether the play is paused.
+        if (_isDayFull)
+        {
+            return FullDayReason;
         }
 
         long now = Stopwatch.GetTimestamp();
@@ -471,7 +488,7 @@ public sealed class SeatPlay : IDisposable
     {
         int index = _nextOrder++;
         SeatOrder order = reply.Orders[index];
-        if (reply.Orders.Take(index).Any(earlier => earlier.HasFailed && order.Offer.DependsOn(earlier.Offer)))
+        if (reply.Orders.Take(index).Any(earlier => earlier.HasFailed && order.Offer.DependsOn(earlier.Offer) && (!order.Offer.EndsTurn || earlier.Offer.HoldsTurn(_scout, units: earlier.Units))))
         {
             Finish(order, state: SeatOrderState.Stopped, reason: SeatText.StoppedByFailure);
             return false;

@@ -32,7 +32,9 @@ public abstract record SeatJournalEntry
     public sealed record Requested(string Request, int Decision, int Day, IReadOnlyList<string> View) : SeatJournalEntry;
 
     /// <summary>A reply did not fit, and nothing of it ran. The request is the open one, or null without one.</summary>
-    public sealed record Refused(string? Request, string Reason) : SeatJournalEntry;
+    /// <param name="Usage">What the program paid for it, or null when it does not say.</param>
+    /// <param name="IsUnused">Whether it was not for the open request: it came too late, twice or for another game.</param>
+    public sealed record Refused(string? Request, string Reason, SeatUsage? Usage = null, bool IsUnused = false) : SeatJournalEntry;
 
     /// <summary>The orders for a request: those of the other program, or the default of the game when no usable reply came.</summary>
     /// <param name="Usage">What the program paid for it, or null when it does not say.</param>

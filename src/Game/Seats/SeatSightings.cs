@@ -25,6 +25,9 @@ public sealed record SeatSightings
     /// <summary>The own armies as the newest answered view named them. The next view says which of these names changed.</summary>
     public IReadOnlyList<SeatGroup> ToldArmies { get; init; } = [];
 
+    /// <summary>The hit points of the own units at the newest answered view.</summary>
+    public IReadOnlyList<SeatHealth> ToldHealth { get; init; } = [];
+
     /// <summary>The newest event of the game when the newest order started. The battles and the harm after it belong to that order.</summary>
     public int OrderEvent { get; init; }
 
@@ -51,6 +54,9 @@ public sealed record SeatSightings
     /// <summary>The goals that ended and that no answered view told yet, the oldest first.</summary>
     public IReadOnlyList<SeatEndedGoal> EndedGoals { get; init; } = [];
 
+    /// <summary>The goals that the seat cannot give again on this day.</summary>
+    public IReadOnlyList<SeatClosedGoal> ClosedGoals { get; init; } = [];
+
     /// <summary>The item bags on the ground in the order of their numbers.</summary>
     public IReadOnlyList<SeatBag> Bags { get; init; } = [];
 
@@ -66,6 +72,9 @@ public sealed record SeatSightings
     public override int GetHashCode()
         => throw new NotSupportedException("SeatSightings does not support identity hashing on the game thread (issue 417).");
 }
+
+/// <summary>The hit points of an own unit.</summary>
+public readonly record struct SeatHealth(int Unit, int HitPoints);
 
 public sealed record SeatBridge(MapCoordinate Place, IReadOnlyList<FieldLink> Links)
 {

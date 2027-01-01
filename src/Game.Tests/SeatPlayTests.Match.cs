@@ -187,12 +187,17 @@ public sealed class SeatPlayMatchTests(ITestOutputHelper output) : SeatPlayTestB
     {
         string request = rival.WaitForRequest(form);
         Press(form, button: ResumeButton);
-        rival.Send(form, reply: Reply(request, orders: """{"offer":"S1.0"},{"offer":"SURRENDER"}"""));
+
+        // A reply for another request and one that does not fit cost the program something too.
+        rival.Send(form, reply: """{"request":"1-9-00000000","orders":[{"offer":"END"}],"why":"A test.","usage":{"calls":1,"inputTokens":500,"outputTokens":10,"cost":0.5}}""");
+        rival.Send(form, reply: $$$"""{"request":"{{{request}}}","orders":[{"offer":"S1.0"},{"offer":"SURRENDER"}],"why":"A test.","usage":{"calls":3,"inputTokens":700,"outputTokens":20,"cost":0.25}}""");
         RunUntil(form, () => rival.Status.RefusedReply == "Order 2: SURRENDER has to be the only order of its reply.");
         rival.Send(form, reply: $$$"""{"request":"{{{request}}}","orders":[{"offer":"SURRENDER"}],"why":"A test.","usage":{"calls":2,"inputTokens":900,"outputTokens":30,"cost":0.0125}}""");
         SeatResult result = WaitForResult(form, rival: rival);
         Assert.Equal((SeatOutcome.Surrender, 0, 1, 1), (result.Outcome, (int)result.Score, result.Day, result.RefusedReplies));
         Assert.Equal(new SeatUsage(2, InputTokens: 900, OutputTokens: 30, Cost: 0.0125m), actual: result.Usage);
+        using JsonDocument file = JsonDocument.Parse(result.ToJson());
+        Assert.Equal(["1 500 10 0.5", "3 700 20 0.25"], new[] { "unusedUsage", "refusedUsage" }.Select(name => file.RootElement.TryGetProperty(name, out JsonElement usage) ? string.Join(' ', values: usage.EnumerateObject().Select(static value => value.Value.ToString())) : name));
         Assert.Equal([1, 10, 12], result.Players.Select(static player => player.Player));
         Assert.Equal(GameOverStatus.Lost, actual: result.Players[0].State);
         Assert.Equal("The match is over on day 1: surrender.", actual: rival.Status.Text);

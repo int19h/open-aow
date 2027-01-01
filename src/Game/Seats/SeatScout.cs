@@ -39,6 +39,7 @@ internal sealed class SeatScout
     private readonly Dictionary<MapCoordinate, IReadOnlyList<FieldLink>> _bridgeLinks = [];
     private readonly List<SeatJourney> _journeys = [];
     private readonly List<SeatEndedGoal> _endedGoals = [];
+    private readonly List<SeatClosedGoal> _closedGoals = [];
     private readonly List<SeatAsking> _askings = [];
     private readonly SortedDictionary<int, SeatBag> _bags = [];
     private int _nextBag = 1;
@@ -70,6 +71,7 @@ internal sealed class SeatScout
         ToldEvent = previous.ToldEvent;
         UntoldEvents = previous.UntoldEvents;
         ToldArmies = previous.ToldArmies;
+        ToldHealth = previous.ToldHealth;
         OrderEvent = previous.OrderEvent;
         Find = previous.Find;
         _askings.AddRange(previous.Askings);
@@ -82,6 +84,7 @@ internal sealed class SeatScout
 
         // A save in the middle of a walk finds the units behind their last order.
         _endedGoals.AddRange(previous.EndedGoals);
+        _closedGoals.AddRange(previous.ClosedGoals);
         _journeys.AddRange(previous.Journeys.Select(journey => FindUnits(journey.Group.Units) is { } place ? journey with { Place = place } : journey));
         for (int level = 0; level < _ground.Length; level++)
         {
@@ -138,6 +141,9 @@ internal sealed class SeatScout
     /// <summary>The own armies under the names of the newest answered view.</summary>
     public IReadOnlyList<SeatGroup> ToldArmies { get; private set; } = [];
 
+    /// <summary>The hit points of the own units at the newest answered view.</summary>
+    public IReadOnlyList<SeatHealth> ToldHealth { get; private set; } = [];
+
     /// <summary>The newest event when the newest order started.</summary>
     public int OrderEvent { get; private set; }
 
@@ -158,6 +164,7 @@ internal sealed class SeatScout
         ToldEvent = ToldEvent,
         UntoldEvents = UntoldEvents,
         ToldArmies = ToldArmies,
+        ToldHealth = ToldHealth,
         OrderEvent = OrderEvent,
         Find = Find,
         UnitsBeforeJoin = _unitsBeforeJoin,
@@ -166,6 +173,7 @@ internal sealed class SeatScout
         Contacts = [.. _contacts.Values],
         Journeys = [.. _journeys],
         EndedGoals = [.. _endedGoals],
+        ClosedGoals = [.. _closedGoals],
         Bags = [.. _bags.Values],
         NextBagNumber = _nextBag,
         Bridges = [.. ByPlace(_bridgeLinks, placeOf: static links => links.Key).Select(static links => new SeatBridge(links.Key, Links: links.Value))],
@@ -227,6 +235,26 @@ internal sealed class SeatScout
     {
         _ = _journeys.RemoveAll(known => known.Group.IsSame(journey.Group));
         _endedGoals.Add(new SeatEndedGoal($"{journey.Group.Name} {journey.Group.Units[0].Name}", Goal: SeatGoals.NameOf(journey), Reason: reason, IsWaiting: isWaiting));
+    }
+
+    /// <summary>Keeps a goal that ended for good, so that the seat does not give it again on this day.</summary>
+    public void CloseGoal(SeatJourney journey, SeatStop stop)
+    {
+        _ = _closedGoals.RemoveAll(closed => closed.Day != Map.Day);
+        _closedGoals.Add(new SeatClosedGoal(journey.Group, Kind: journey.Goal!.Kind, Target: journey.Target with { Owner = FindSite(journey.Target.Site)?.Owner }, Stop: stop.Kind, Reason: stop.Text, Day: Map.Day));
+    }
+
+    /// <summary>The same goal when it ended for good today and its reason still holds for these units, or null.</summary>
+    public SeatClosedGoal? FindClosedGoal(SeatGoalKind kind, SeatTarget target, IReadOnlyList<SeatUnit> units)
+        => _closedGoals.Find(closed => closed.Day == Map.Day && closed.Kind == kind && (kind == SeatGoalKind.Explore || (closed.Target.Site, closed.Target.Place) == (target.Site, target.Place))
+            && units.All(closed.Group.Includes) && SeatGoals.IsStillClosed(this, closed: closed, units: units));
+
+    /// <summary>Whether the army lost hit points or a unit since the newest answered view.</summary>
+    public bool IsHurt(Army army)
+    {
+        SeatGroup group = SeatGroup.Of(army);
+        return army.Units.Any(troop => ToldHealth.Any(told => told.Unit == troop.UnitId && told.HitPoints > troop.GetHitPoints()))
+            || ToldArmies.Any(told => told.CountShared(group) != 0 && CountAlive(told.Units) != told.Units.Count);
     }
 
     /// <summary>The goals that ended and hold the end of the turn. They do that once.</summary>
@@ -355,6 +383,7 @@ internal sealed class SeatScout
         UntoldEvents = news.UntoldEvents;
         ToldEvent = news.NewestEvent ?? ToldEvent ?? 0;
         ToldArmies = [.. Player.Armies.Select(SeatGroup.Of)];
+        ToldHealth = [.. Player.Armies.SelectMany(static army => army.Units).Select(static troop => new SeatHealth(troop.UnitId, HitPoints: troop.GetHitPoints()))];
         _endedGoals.RemoveRange(0, count: news.EndedGoalCount);
         foreach (ref SeatJourney journey in CollectionsMarshal.AsSpan(_journeys))
         {

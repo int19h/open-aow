@@ -55,6 +55,9 @@ public abstract class SeatOffer(string handle)
     /// <summary>Whether this order makes no sense after <paramref name="earlier"/> failed.</summary>
     public virtual bool DependsOn(SeatOffer earlier) => earlier.Subject == Subject;
 
+    /// <summary>Whether the end of the turn waits for the seat after this order failed.</summary>
+    internal virtual bool HoldsTurn(SeatScout scout, IReadOnlyList<SeatUnit> units) => true;
+
     public abstract string Describe(IReadOnlyList<SeatUnit> units);
 
     /// <summary>The same offer with the choices of a reply.</summary>

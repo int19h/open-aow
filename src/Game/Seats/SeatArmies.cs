@@ -100,12 +100,15 @@ internal sealed class SeatArmies(SeatScout scout, SeatLand land, SeatDangers dan
         }
     }
 
-    // Each unit works on an order, nothing stopped it and nobody who matters is near.
+    // Each unit works on an order, nothing stopped it, nobody who matters is near, and the army is as well as the seat
+    // knows it. A way never enters a field that harms its units, so only the field where the army stands counts.
     private bool IsBusyWithoutNews(Army army)
     {
         SeatJourney[] journeys = [.. JourneysOf(army)];
         return army.Units.All(troop => Array.Exists(journeys, journey => journey.StopReason is null && journey.Group.Units.Any(unit => unit.Id == troop.UnitId)))
-            && _dangers.ReachText(army.Location).Length == 0;
+            && _dangers.ReachText(army.Location).Length == 0
+            && _scout.GroundAt(army.Location).HarmText(army.Units).Length == 0
+            && !_scout.IsHurt(army);
     }
 
     private IEnumerable<SeatJourney> JourneysOf(Army army) => _journeys.Where(entry => entry.Army == army).Select(static entry => entry.Journey);

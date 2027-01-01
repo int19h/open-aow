@@ -13,6 +13,7 @@ using Aow.Game.Units;
 
 using Aow.Game.World.Map;
 using Aow.Game.World.Movement;
+using Aow.Rtl;
 
 using static Aow.Rtl.DelphiRounding;
 
@@ -604,6 +605,11 @@ public sealed class CampaignTransferSettings : EngineObject
                 strategicMap.Players[player].InitialGold += SelectedTransferGold;
                 strategicMap.Players[player].MagicControl.ExternalMana += SelectedTransferMana;
                 Leader? leader = strategicMap.Players[player].Leader;
+                if (Leader is not null && leader is null)
+                {
+                    HostLog.Information(RtlHost.Logger, text: $"The next map has no leader for player {player}, so {Leader.GetName()} does not come along.");
+                }
+
                 // The company of a player without a leader arrives beside his first army.
                 if (leader is null && strategicMap.Players[player].Armies.Count == 0)
                 {
