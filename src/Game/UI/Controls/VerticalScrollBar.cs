@@ -81,7 +81,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                 switch (ScrollType)
                 {
                     case Style.Scroll:
-                        if (HeldPart == 4 && HeldUpdateCount > 0)
+                        if (HeldPart == ScrollPart.IncrementButton && HeldUpdateCount > 0)
                         {
                             LibraryImage incrementDown = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementDown);
                             SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementDown.Height);
@@ -96,7 +96,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                             ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: incrementRectangle, ref lockedSurface);
                         }
 
-                        if (HeldPart == 1 && HeldUpdateCount > 0)
+                        if (HeldPart == ScrollPart.DecrementButton && HeldUpdateCount > 0)
                         {
                             LibraryImage decrementDown = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementDown);
                             SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementDown.Height);
@@ -125,7 +125,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                         ThumbStrip!.DrawVerticalStrip(ThumbImageIndex, area: new SizedRectangle(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + thumbPosition, WinWidth, ThumbLength), ref lockedSurface);
                         break;
                     case Style.IncrementDecrement:
-                        if (HeldPart == 4 && HeldUpdateCount > 0)
+                        if (HeldPart == ScrollPart.IncrementButton && HeldUpdateCount > 0)
                         {
                             LibraryImage incrementDown = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementDown);
                             SizedRectangle incrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop + WinHeight - incrementDown.Height, WinWidth, incrementDown.Height);
@@ -139,7 +139,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                             ImageLibraryImageIncrement!.DrawTiled(ImageLibraryIndexIncrementUp, area: incrementRectangle, ref lockedSurface);
                         }
 
-                        if (HeldPart == 1 && HeldUpdateCount > 0)
+                        if (HeldPart == ScrollPart.DecrementButton && HeldUpdateCount > 0)
                         {
                             LibraryImage decrementDown = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementDown);
                             SizedRectangle decrementRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, decrementDown.Height);
@@ -171,7 +171,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
 
     // AoWVScroll.pas:549
     // { CheckMouseDown: a click on a button steps the position, a click in the track pages towards
-    //   the click, a click on the tab starts dragging it (F151 stays 5). The track before the tab ends
+    //   the click, a click on the tab starts dragging it (HeldPart stays ScrollPart.Tab). The track before the tab ends
     //   at the height of the increment button (original) }
     public override void CheckMouseDown(MouseButton button, ShiftStates shift, int x, int y)
     {
@@ -183,7 +183,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
             if (button == MouseButton.Left)
             {
                 HeldUpdateCount = 1;
-                HeldPart = 5;
+                HeldPart = ScrollPart.Tab;
                 int thumbPosition = GripPlace();
 
                 if (ScrollType != Style.Slider)
@@ -191,19 +191,19 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                     LibraryImage decrementUp = ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp);
                     if (y < Window.AbsoluteTop + WinTop + decrementUp.Height - 1)
                     {
-                        HeldPart = 1;
+                        HeldPart = ScrollPart.DecrementButton;
                         ApplySmallStep(true);
                     }
 
                     LibraryImage incrementUp = ImageDraw.Required(ImageLibraryImageIncrement, index: ImageLibraryIndexIncrementUp);
                     if (y > Window.AbsoluteTop + WinTop + WinHeight - incrementUp.Height)
                     {
-                        HeldPart = 4;
+                        HeldPart = ScrollPart.IncrementButton;
                         ApplySmallStep(false);
                     }
                 }
 
-                if (HeldPart == 5 && IsFingerDrag(shift))
+                if (HeldPart == ScrollPart.Tab && IsFingerDrag(shift))
                 {
                     int trackOffset = ScrollType == Style.Scroll ? ImageDraw.Required(ImageLibraryImageDecrement, index: ImageLibraryIndexDecrementUp).Height : 0;
                     if (TakeGrip(y, trackStart: Window.AbsoluteTop + WinTop + trackOffset))
@@ -212,7 +212,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                         RaiseChange();
                     }
                 }
-                else if (HeldPart == 5)
+                else if (HeldPart == ScrollPart.Tab)
                 {
                     switch (ScrollType)
                     {
@@ -227,7 +227,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                             if (isOnTrackBeforeThumb)
                             {
                                 TrackClickTarget = ((y - Window.AbsoluteTop - WinTop - decrementUp.Height) * PositionCount / TrackLength) + Min;
-                                HeldPart = 2;
+                                HeldPart = ScrollPart.TrackBeforeTab;
                                 SetPositionUnclamped(Position - LargeChange);
                                 if (Min > Position)
                                 {
@@ -247,7 +247,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                             if (isOnTrackAfterThumb)
                             {
                                 TrackClickTarget = ((y - Window.AbsoluteTop - WinTop - decrementUp.Height) * PositionCount / TrackLength) + Min;
-                                HeldPart = 3;
+                                HeldPart = ScrollPart.TrackAfterTab;
                                 SetPositionUnclamped(Position + LargeChange);
                                 if (Max + 1 - NumberVisible < Position)
                                 {
@@ -258,7 +258,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                                 RaiseChange();
                             }
 
-                            if (HeldPart == 5)
+                            if (HeldPart == ScrollPart.Tab)
                             {
                                 TrackClickTarget = y - thumbPosition;
                             }
@@ -268,7 +268,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                             if (y > Window.AbsoluteTop + WinTop && y < Window.AbsoluteTop + WinTop + thumbPosition)
                             {
                                 TrackClickTarget = ((y - Window.AbsoluteTop - WinTop) * PositionCount / TrackLength) + Min;
-                                HeldPart = 2;
+                                HeldPart = ScrollPart.TrackBeforeTab;
                                 SetPositionUnclamped(Position - LargeChange);
                                 if (Min > Position)
                                 {
@@ -282,7 +282,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                             if (y > Window.AbsoluteTop + WinTop + thumbPosition + ThumbLength && y < Window.AbsoluteTop + WinTop + WinHeight)
                             {
                                 TrackClickTarget = ((y - Window.AbsoluteTop - WinTop) * PositionCount / TrackLength) + Min;
-                                HeldPart = 3;
+                                HeldPart = ScrollPart.TrackAfterTab;
                                 SetPositionUnclamped(Position + LargeChange);
                                 if (Max + 1 - NumberVisible < Position)
                                 {
@@ -293,7 +293,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
                                 RaiseChange();
                             }
 
-                            if (HeldPart == 5)
+                            if (HeldPart == ScrollPart.Tab)
                             {
                                 TrackClickTarget = y - thumbPosition;
                             }
@@ -314,13 +314,13 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
     public override void CheckMouseUp(MouseButton button, ShiftStates shift, int x, int y)
     {
         Handled = false;
-        if (HeldPart != 0)
+        if (HeldPart != ScrollPart.None)
         {
             IsDrawn = false;
         }
 
         HeldUpdateCount = 0;
-        HeldPart = 0;
+        HeldPart = ScrollPart.None;
         if (x > Window.AbsoluteLeft + WinLeft - 1 && x < Window.AbsoluteLeft + WinLeft + WinWidth && y > Window.AbsoluteTop + WinTop - 1 && y < Window.AbsoluteTop + WinTop + WinHeight)
         {
             Handled = true;
@@ -334,7 +334,7 @@ public sealed partial class VerticalScrollBar(Component owner) : ScrollBar(owner
     {
         base.CheckMouseMove(shift, x, y);
         Handled = false;
-        if (HeldPart == 5 && HeldUpdateCount > 0)
+        if (HeldPart == ScrollPart.Tab && HeldUpdateCount > 0)
         {
             DragGrip(y);
         }

@@ -23,7 +23,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
     public int Y { get; set; }
     public int Layer { get; set; }
 
-    public Point3DList Path { get; private set; } = new Point3DList();
+    public Point3DList Path { get; } = new Point3DList();
 
     public WorldEffectType EffectType { get; set; }
 
@@ -358,14 +358,14 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
             WorldEffectHexSprite particle = SpawnCenterParticle(particleType);
             float speed = (float)((PresentationRandom.Draw(50) + 50) * 0.1);
             float verticalSpeed = (float)((PresentationRandom.Draw(5) + 5) * 0.1);
-            EffectPaths.MakeArcPath(0, startY, angle: PresentationRandom.Draw(360), z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.1f, list: particle.Path);
+            EffectPaths.MakeArcPath(0, startY, angle: PresentationRandom.Draw(EffectPaths.FullCircleDegrees), z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.1f, list: particle.Path);
         }
     }
 
     // Two fountains go around the middle of the screen in a spiral, one opposite the other.
     private void SpawnWaterFountain(bool opposite)
     {
-        double radians = Frame * 360 * 0.005 * Math.PI / 180;
+        double radians = Frame * EffectPaths.FullCircleDegrees * 0.005 * Math.PI / 180;
         int fountainX = 50 + (Round(Math.Cos(radians) * Frame) / 4);
         int fountainY = 50 + (Round(Math.Sin(radians) * Frame) / 8);
         int angleCount = PresentationRandom.Draw(3) + 7;
@@ -376,7 +376,7 @@ public sealed class WorldEffectHexSprite(CustomNode? owner) : FixedVisibleHexSpr
             particle.Y = opposite ? 100 - fountainY : fountainY;
             float speed = (float)((PresentationRandom.Draw(10) + 30) * 0.1);
             float verticalSpeed = (float)((PresentationRandom.Draw(50) + (Frame / 2)) * 0.1);
-            EffectPaths.MakeArcPath(0, 0, angle: drop * 360 / angleCount, z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: particle.Path);
+            EffectPaths.MakeArcPath(0, 0, angle: drop * EffectPaths.FullCircleDegrees / angleCount, z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: particle.Path);
         }
     }
 

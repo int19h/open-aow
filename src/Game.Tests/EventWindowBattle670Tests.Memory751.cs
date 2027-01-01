@@ -12,13 +12,15 @@ using Aow.Game.World.Map;
 using Aow.Game.World.Structures;
 using Aow.Platform;
 
+using Xunit.Abstractions;
+
 namespace Aow.Game.Tests;
 
 /// <summary>
 /// Issue 751 in the whole game: after a battle nothing keeps the battle, and after a world is closed nothing keeps the
 /// world. The garbage collector takes both while the game goes on.
 /// </summary>
-public sealed partial class EventWindowBattle670Tests
+public sealed class EventWindowMemory751Tests(ITestOutputHelper output) : EventWindowLock680TestBase(output)
 {
     [InstalledCreateFact]
     public Task NothingKeepsABattleThatIsOver() => RunAlone(PlayForgottenBattles);

@@ -5,6 +5,8 @@ using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Platform;
 
+using Xunit.Abstractions;
+
 namespace Aow.Game.Tests;
 
 /// <summary>
@@ -13,7 +15,7 @@ namespace Aow.Game.Tests;
 /// battle. A battle that the player does not see stretches the chat window, and the saved height
 /// stays the one before the battle. Each test saves before, during and after a battle.
 /// </summary>
-public sealed partial class EventWindowBattle670Tests
+public sealed class EventWindowLayout756Tests(ITestOutputHelper output) : EventWindowBattleTestBase(output)
 {
     private const int ChatPlace = (int)WindowLayoutSlot.Chat;
     private const int WorldPlace = (int)WindowLayoutSlot.WorldMap;

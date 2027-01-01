@@ -54,6 +54,10 @@ public sealed partial class Memo : Control
 
     public DelphiStringList Lines { get; }
 
+    /// <summary>The width that <see cref="SetSize"/> gives to the text of one row.</summary>
+    internal int RowWidth => WinWidth - (BorderWidth * 2)
+        - (NoFrame ? 0 : ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.LeftEdge).Width + (_verticalScrollBar?.WinWidth ?? _scrollWidth));
+
     // AoWMemo.pas:126
     public Memo(Component? owner) : base(owner)
     {
@@ -105,7 +109,7 @@ public sealed partial class Memo : Control
         {
             case false:
                 LibraryImage frameTop = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame);
-                LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 5);
+                LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.BottomLeft);
                 if (frameTop.Height + frameBottom.Height > WinHeight)
                 {
                     SetWinHeightWithoutInvalidate(frameTop.Height + frameBottom.Height);
@@ -116,10 +120,10 @@ public sealed partial class Memo : Control
                     SetWinWidthWithoutInvalidate(frameTop.Width);
                 }
 
-                LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
-                LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 6);
+                LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.TopEdge);
+                LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.BottomEdge);
                 _numberVisible = (WinHeight - topEdge.Height - bottomEdge.Height) / ItemHeight;
-                _scrollWidth = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 4).Width;
+                _scrollWidth = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.RightEdge).Width;
                 Masked = false;
                 break;
             case true:
@@ -144,7 +148,7 @@ public sealed partial class Memo : Control
             ColorList.Add(colorChange);
             int byteIndex = 0;
             int start = 0;
-            int lineWidth = !NoFrame ? ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3).Width + _scrollWidth + (BorderWidth * 2) : BorderWidth * 2;
+            int lineWidth = !NoFrame ? ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.LeftEdge).Width + _scrollWidth + (BorderWidth * 2) : BorderWidth * 2;
 
             string itemText = NullTerminatedText(_items[i]);
             ReadOnlySpan<byte> text = Cp1252.Encode(itemText);
@@ -178,7 +182,7 @@ public sealed partial class Memo : Control
                         ColorChange wrappedLineColor = new();
                         ColorList.Add(wrappedLineColor);
                         lineWidth = !NoFrame
-                            ? segmentWidth + ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3).Width + _scrollWidth + (BorderWidth * 2)
+                            ? segmentWidth + ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.LeftEdge).Width + _scrollWidth + (BorderWidth * 2)
                             : segmentWidth + (BorderWidth * 2);
                     }
                     else
@@ -210,7 +214,7 @@ public sealed partial class Memo : Control
         _scrollSet = false;
         if (!_scrollSet)
         {
-            _scrollWidth = !NoFrame ? ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 4).Width : 0;
+            _scrollWidth = !NoFrame ? ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.RightEdge).Width : 0;
             if (_verticalScrollBar is not null)
             {
                 _scrollSet = true;
@@ -325,9 +329,9 @@ public sealed partial class Memo : Control
                         SizedRectangle frameRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.
                         _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: frameRectangle, ref lockedSurface);
-                        LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
-                        LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 6);
-                        LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3);
+                        LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.TopEdge);
+                        LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.BottomEdge);
+                        LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.LeftEdge);
                         SizedRectangle interiorRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - _scrollWidth, WinHeight - topEdge.Height - bottomEdge.Height);
                         _imageLibraryTexture!.DrawTiled(_imageLibraryIndexTexture, area: interiorRectangle, ref lockedSurface);
                         x = Window.AbsoluteLeft + WinLeft + leftEdge.Width;

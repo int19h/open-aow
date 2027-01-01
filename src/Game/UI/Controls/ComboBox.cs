@@ -127,7 +127,7 @@ public sealed partial class ComboBox : Control
             _verticalScrollBar.SetMax(itemCount - 2);
             _verticalScrollBar.SetPosition(_firstShownItem);
             _verticalScrollBar.SetNumberVisible(_openListRows - 1);
-            LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 6);
+            LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + FramePiece.BottomEdge);
             _verticalScrollBar.WinHeight = frameBottom.Height + (ItemHeight * _openListRows) + BorderHeight;
             _verticalScrollBar.SetLargeChange(_openListRows - 1);
             _verticalScrollBar.Visible = _open;
@@ -208,11 +208,11 @@ public sealed partial class ComboBox : Control
                 lockedSurface.ClipRectangle = oldClip;
                 if (_open)
                 {
-                    LibraryImage frameTop = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 1);
-                    LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 6);
+                    LibraryImage frameTop = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + FramePiece.TopEdge);
+                    LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + FramePiece.BottomEdge);
                     int listTop = AbsoluteListTop;
-                    LibraryImage frameLeft = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 3);
-                    LibraryImage frameRight = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 4);
+                    LibraryImage frameLeft = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + FramePiece.LeftEdge);
+                    LibraryImage frameRight = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + FramePiece.RightEdge);
                     SizedRectangle listFrame = new(Window.AbsoluteLeft + WinLeft, listTop, WinWidth, frameTop.Height + frameBottom.Height + (ItemHeight * _openListRows) + ListBorderHeight);
                     _imageLibraryFrame!.DrawFrame(ILFIndex, area: listFrame, ref lockedSurface);
                     SizedRectangle listInterior = new(Window.AbsoluteLeft + WinLeft + frameLeft.Width, listTop + frameTop.Height, WinWidth - frameLeft.Width - frameRight.Width, (ItemHeight * _openListRows) + ListBorderHeight);
@@ -248,11 +248,11 @@ public sealed partial class ComboBox : Control
                             // The original reads the pictures here for the rectangle of the item, which nothing uses in the port.
                             // A read can load a picture, so the reads stay.
                             _ = _imageLibraryEdit[ILEIndex + 1];
-                            _ = _imageLibraryFrame[ILFIndex + 1];
+                            _ = _imageLibraryFrame[ILFIndex + FramePiece.TopEdge];
                             _ = _imageLibraryEdit[ILEIndex + 1];
-                            _ = _imageLibraryFrame[ILFIndex + 1];
-                            _ = _imageLibraryFrame[ILFIndex + 3];
-                            _ = _imageLibraryFrame[ILFIndex + 3];
+                            _ = _imageLibraryFrame[ILFIndex + FramePiece.TopEdge];
+                            _ = _imageLibraryFrame[ILFIndex + FramePiece.LeftEdge];
+                            _ = _imageLibraryFrame[ILFIndex + FramePiece.LeftEdge];
                             ItemDrawn?.Invoke(this, e: EventArgs.Empty);
                         }
                     }
@@ -321,8 +321,8 @@ public sealed partial class ComboBox : Control
                         }
 
                         LibraryImage editFace = ImageDraw.Required(_imageLibraryEdit, index: ILEIndex);
-                        LibraryImage frameTop = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 1);
-                        LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 6);
+                        LibraryImage frameTop = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + FramePiece.TopEdge);
+                        LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + FramePiece.BottomEdge);
                         UnfoldList(editFace.Height, listHeight: ListBorderHeight + (ItemHeight * _openListRows) + frameTop.Height + frameBottom.Height);
                         if (Items.Count < _firstShownItem + _openListRows)
                         {
@@ -330,7 +330,7 @@ public sealed partial class ComboBox : Control
                         }
 
                         IsDrawn = false;
-                        _scrollBarWidth = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + 4).Width;
+                        _scrollBarWidth = ImageDraw.Required(_imageLibraryFrame, index: ILFIndex + FramePiece.RightEdge).Width;
                         if (_verticalScrollBar is not null && _openListRows > 0)
                         {
                             if (Priority + 1 != _verticalScrollBar.Priority)

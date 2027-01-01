@@ -35,6 +35,12 @@ internal static unsafe class Program
         return 0;
     }
 
+    private static void ShowError(string text)
+    {
+        ScreenTurn.Finish();
+        HostErrorBox.Show(text);
+    }
+
     private static int Run()
     {
         GameReadFailures.Open();
@@ -50,7 +56,7 @@ internal static unsafe class Program
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             string parent = Path.GetDirectoryName(settingsDirectory) ?? library;
-            HostErrorBox.Show(HostSentences.FoldersNotCreated(parent, error));
+            ShowError(HostSentences.FoldersNotCreated(parent, error));
             return 1;
         }
         _ = SDL_SetHint(SDL_HINT_ORIENTATIONS, value: "LandscapeLeft LandscapeRight");
@@ -77,12 +83,13 @@ internal static unsafe class Program
             // One game pixel for one point: 3 on an iPhone 15 Pro, 2 on an iPad.
             int scale = Math.Max(1, (int)Math.Round(UITraitCollection.CurrentTraitCollection.DisplayScale));
             using SdlHost host = SdlHost.ForPlayer(gameRoot, userDirectory: playerDirectory, settingsDirectory: settingsDirectory, scale: scale, fullscreen: false, loggerFactory: loggerFactory, displayModeForced: true, playerSeesFiles: false, minimumImage: (734, 372));
+            host.Display.MessageBoxOpening = ScreenTurn.Finish;
             RtlHost.InstallHost(host);
             using MainForm form = MainForm.Create(host.Display, argument: "", mute: false, audioOutput: true);
             // Create presents the first frame. A game file that did not read stops here, before the loop.
             if (ImportScreenText.DamagedStart(gameRoot) is { } damaged)
             {
-                HostErrorBox.Show(damaged);
+                ShowError(damaged);
                 return 1;
             }
 
@@ -96,7 +103,7 @@ internal static unsafe class Program
             catch (Exception error)
             {
                 HostLog.HostError(logger, error: error, location: "Ios.RunGame");
-                HostErrorBox.Show(HostSentences.Stopped(error));
+                ShowError(HostSentences.Stopped(error));
                 return 1;
             }
         }
@@ -109,7 +116,7 @@ internal static unsafe class Program
                 {
                     try
                     {
-                        HostErrorBox.Show(damaged);
+                        ShowError(damaged);
                     }
                     catch (Exception shown)
                     {
@@ -121,12 +128,12 @@ internal static unsafe class Program
 
                 if (GameDataImporter.Next(gameRoot, playerFolder: playerDirectory, failure: error) == MobileStart.ImportDamaged)
                 {
-                    HostErrorBox.Show(ImportScreenText.FailedStartMessage(error));
+                    ShowError(ImportScreenText.FailedStartMessage(error));
                     return 1;
                 }
             }
 
-            HostErrorBox.Show(HostSentences.Stopped(error));
+            ShowError(HostSentences.Stopped(error));
             return 1;
         }
     }

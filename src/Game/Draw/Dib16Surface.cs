@@ -24,7 +24,7 @@ public sealed partial class Dib16Surface : Surface
     public new PixelFormat PixelFormatId
     {
         get => _pixelFormatId;
-        set
+        init
         {
             if (value is not PixelFormat.Rgb555 and not PixelFormat.Rgb565 and not PixelFormat.Argb1555)
             {

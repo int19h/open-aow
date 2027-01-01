@@ -27,7 +27,7 @@ public static class GraphicsState
         }
     }
 
-    internal static PixelFormat ForcedPixelFormatId { get; set; }
+    internal static PixelFormat ForcedPixelFormatId { get; private set; }
 
     internal static ImageFileClassList ImageFileClassList { get; private set; } = null!;
 

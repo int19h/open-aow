@@ -249,7 +249,7 @@ internal sealed class AviFile : IDisposable
             }
         }
 
-        return new(video, videoStream, sound, soundStream);
+        return new(video, VideoStream: videoStream, Sound: sound, SoundStream: soundStream);
     }
 
     private byte[] ReadHeader(long start, int length)
@@ -367,14 +367,10 @@ internal sealed class AviFile : IDisposable
         public long End => Position + Length;
     }
 
-    private sealed class StreamHeaders(VideoFormat? video, int videoStream, WaveFormat? sound, int soundStream)
+    private sealed record class StreamHeaders(VideoFormat? Video, int VideoStream, WaveFormat? Sound, int SoundStream)
     {
-        public VideoFormat? Video { get; } = video;
-
-        public int VideoStream { get; } = videoStream;
-
-        public WaveFormat? Sound { get; } = sound;
-
-        public int SoundStream { get; } = soundStream;
+        // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+        public override int GetHashCode()
+            => throw new NotSupportedException("StreamHeaders does not support identity hashing on the game thread (issue 417).");
     }
 }

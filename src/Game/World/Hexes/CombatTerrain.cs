@@ -62,7 +62,7 @@ public class CombatTerrain(CustomNode? owner) : TerrainMapObject(owner), ICombat
             && (byte)base.Resource.DecorationType is >= 1 and <= 3)
         {
             AbilityCombatInfo abilityInfo = ability.GetCombatInfo(strike.Attacker.Troop, info: default);
-            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
+            Engine.SeedFromStrategicMap();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(abilityInfo.Damage, attackDefense: abilityInfo.Attack - _defense, engine: Engine);
             SetHitPoints(_hitPoints - executeDamageRole);
         }
@@ -76,7 +76,7 @@ public class CombatTerrain(CustomNode? owner) : TerrainMapObject(owner), ICombat
             && (byte)base.Resource.DecorationType is >= 1 and <= 3)
         {
             SpellCombatInfo spellInfo = spell.GetCombatInfo(strike.Attacker.Troop);
-            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
+            Engine.SeedFromStrategicMap();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(spellInfo.Damage, attackDefense: spellInfo.Attack - _defense, engine: Engine);
             SetHitPoints(_hitPoints - executeDamageRole);
             if (strike.SingleImpactSound)
@@ -91,7 +91,7 @@ public class CombatTerrain(CustomNode? owner) : TerrainMapObject(owner), ICombat
     {
         if (visit.HexNumber == 0 && (byte)base.Resource.DecorationType is >= 1 and <= 3)
         {
-            Engine.Random.Seed = Engine.StrategicMap.Random(16_777_215);
+            Engine.SeedFromStrategicMap();
             int executeDamageRole = AbilityRules.ExecuteDamageRole(TacticalTables.TacticalBattleDamage[1], attackDefense: TacticalTables.TacticalBattleAttack[1] - _defense, engine: Engine);
             SetHitPoints(_hitPoints - executeDamageRole);
         }

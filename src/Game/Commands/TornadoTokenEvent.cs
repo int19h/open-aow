@@ -211,7 +211,7 @@ public class TornadoTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(
             PresentationRandom.Seed = strategicMap.InitialRandomSeed;
             for (int particleIndex = 0; particleIndex <= 200; particleIndex++)
             {
-                int direction = PresentationRandom.Draw(360);
+                int direction = PresentationRandom.Draw(EffectPaths.FullCircleDegrees);
                 if (animation.FrameCounter >= particleIndex >>> 2 && animation.FrameCounter <= (particleIndex >>> 4) + 68)
                 {
                     int radius = Round((double)((double)2.997 - Math.Log((double)(particleIndex * 19 * 0.005) + 1)) * 35) + 7;

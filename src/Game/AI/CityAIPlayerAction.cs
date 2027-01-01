@@ -215,7 +215,7 @@ public class CityAIPlayerAction(CustomNode? owner) : AIPlayerAction(owner), IAIP
 
             index = Engine.StrategicMap.Random(index + 1);
             city = cities[index].City;
-            Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+            Engine.SeedFromStrategicMap();
             if (cities[index].City.Production.FindOptimalResearchProduction(null, gold: researchBudget.Gold + upgradeBudget.Gold) is { } productionIndex)
             {
                 city.Production.ExecuteDeleteProductions();

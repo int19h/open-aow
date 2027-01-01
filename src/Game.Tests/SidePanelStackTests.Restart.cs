@@ -133,7 +133,7 @@ public sealed class SidePanelRestartTests : SidePanelTestBase
             Press(form, control: Child(form.UI.TaskBar.TaskWindow, name: "InfoBtn"));
             StartBattle(form);
             Press(form, control: Child(form.UI.CombatScanner.CombatScannerWindow, name: "SMinIcon"));
-            EventWindowBattle670Tests.EndBattle(form, report: new());
+            EventWindowBattleTestBase.EndBattle(form, report: new());
             AssertClosed(form, isClosed: true);
         });
         BootWorld(734, 372, settings: settings, body: static (form, displayHost) =>
@@ -150,7 +150,7 @@ public sealed class SidePanelRestartTests : SidePanelTestBase
             Assert.False(form.UI.CombatScanner.CombatScannerWindow.Visible);
             Press(form, control: form.UI.TaskBar.CombatScannerButton);
             Assert.True(form.UI.CombatScanner.CombatScannerWindow.Visible);
-            EventWindowBattle670Tests.EndBattle(form, report: new());
+            EventWindowBattleTestBase.EndBattle(form, report: new());
             Press(form, control: Child(form.UI.TaskBar.TaskWindow, name: "WMButton"));
             Press(form, control: Child(form.UI.TaskBar.TaskWindow, name: "InfoBtn"));
             AssertClosed(form, isClosed: false);
@@ -486,7 +486,7 @@ public sealed class SidePanelRestartTests : SidePanelTestBase
         map.Selection.SelectLocationHexSprite(BattleRules683Tests.Units(map)[0].UnitHexSprite);
         TitleSceneSizeTests.Step(form);
         Drag(form, panel: ui.CombatUnitInfo.MainWindow, byX: -200, byY: -10);
-        EventWindowBattle670Tests.EndBattle(form, report: new());
+        EventWindowBattleTestBase.EndBattle(form, report: new());
         Assert.All(Panels(form), action: static panel => Assert.NotEqual(0, panel.Alignment.RightOffset));
     }
 

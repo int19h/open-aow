@@ -12,6 +12,7 @@ using Aow.Game.UI.Windows;
 using Aow.Game.World.Map;
 using Aow.Platform;
 using Microsoft.Extensions.Logging;
+using Xunit.Abstractions;
 
 namespace Aow.Game.Tests;
 
@@ -19,51 +20,12 @@ namespace Aow.Game.Tests;
 /// Issue 689. A screen at the end of a game that fails ends as the continue button ends it. The queue drops
 /// every log it clears, and a failure there does not stop the end of a turn.
 /// </summary>
-public sealed partial class EventWindowBattle670Tests
+public abstract class EventWindowGameOver689TestBase(ITestOutputHelper output) : EventWindowLock680TestBase(output)
 {
     private const string FirstCallback = "first callback";
     private const string SecondCallback = "second callback";
 
-    [InstalledCreateFact]
-    public Task AFailingScreenLeavesAsTheContinueButtonDoes() => RunAlone(PlayWaysOut);
-
-    [InstalledCreateFact]
-    public Task AFailingScreenOfACampaignKeepsTheCampaignAndItsWins() => RunAlone(PlayCampaign);
-
-    [InstalledCreateFact]
-    public Task AnEndThatFailsReturnsToTheTitle() => RunAlone(PlayFailingEnd);
-
-    [InstalledCreateFact]
-    public Task ASecondReportOfTheDefeatDoesNothing() => RunAlone(PlaySecondReport);
-
-    [InstalledCreateFact]
-    public Task ATurnEndsWhenAWaitingCallbackFails() => RunAlone(PlayFailingCallbackAtTheEndOfATurn);
-
-    [InstalledCreateFact]
-    public Task AFailingShowDropsTheOverlayOfTheWindowThatItClosed() => RunAlone(PlayClosedWindow);
-
-    [InstalledCreateFact]
-    public Task AFailingDefeatScreenGivesTheScreenSizeBack() => RunAlone(PlayScreenSize);
-
-    [InstalledCreateFact]
-    public Task AFailingDefeatScreenEndsThatPlayersTurnInHotSeat() => RunAlone(PlayHotSeatDefeat);
-
-    [InstalledCreateFact]
-    public Task ASecondShowGameOverReplacesTheFirst() => RunAlone(PlaySecondShow);
-
-    [InstalledCreateFact]
-    public Task AClearOfTheEventQueueRunsEveryCallback() => RunAlone(PlayClear);
-
-    [InstalledCreateFact]
-    public Task AFailingFastBattleReturnsTheOverlay() => RunAlone(PlayFastBattle);
-
-    [InstalledCreateFact]
-    public Task EmulationKeepsAFailingDefeatScreen() => RunAlone(PlayDefeatEmulation);
-
-    [InstalledCreateFact]
-    public Task EmulationKeepsAnUnguardedEventQueueClear() => RunAlone(PlayClearEmulation);
-
-    private enum WayOut
+    private protected enum WayOut
     {
         Title,
         NextPerson,
@@ -72,7 +34,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // Each kind of game, with the defeat or victory screen that fails and with the results screen that fails.
-    private static void PlayWaysOut(MainForm form, StringBuilder report)
+    private protected static void PlayWaysOut(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         string file = ui.Engine.StrategicMap.FileName;
@@ -165,7 +127,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // The player falls or wins. The first screen fails, or it opens, the player clicks and the results screen fails.
-    private static void EndGame(MainForm form, GameOverStatus status, bool isResults)
+    private protected static void EndGame(MainForm form, GameOverStatus status, bool isResults)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -198,7 +160,7 @@ public sealed partial class EventWindowBattle670Tests
         part.SetValue(owner, value: kept);
     }
 
-    private static void CheckWay(MainForm form, StringBuilder report, List<string> failures, string label, WayOut expected, int extraMessages, PlayerId? fallen, PlayerId? second)
+    private protected static void CheckWay(MainForm form, StringBuilder report, List<string> failures, string label, WayOut expected, int extraMessages, PlayerId? fallen, PlayerId? second)
     {
         UIContext ui = form.UI;
         StrategicMap? map = ui.Engine.StrategicMapOrNull;
@@ -225,7 +187,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // Loads the save again. From the title it is the load that a player does there.
-    private static StrategicMap Restart(MainForm form, string file)
+    private protected static StrategicMap Restart(MainForm form, string file)
     {
         UIContext ui = form.UI;
         foreach (WindowControl window in ui.General.Manager.Children.OfType<WindowControl>().Where(static window => window.Visible && window.Modal).ToList())
@@ -244,16 +206,16 @@ public sealed partial class EventWindowBattle670Tests
         return map;
     }
 
-    private static bool MusicIsBack(UIContext ui)
+    private protected static bool MusicIsBack(UIContext ui)
         => AudioHost.SoundSystem is { } sound && sound.MusicVolume == ui.SoundDialog.MusicVolumeSlider.Position;
 
-    private static int DisconnectCount(StringBuilder report)
+    private protected static int DisconnectCount(StringBuilder report)
         => report.ToString().Split("message: Exception occurred during OnPlayerTerminated event").Length - 1;
 
-    private static int MessageCount(StringBuilder report)
+    private protected static int MessageCount(StringBuilder report)
         => report.ToString().Split("message: ").Length - 1;
 
-    private static void PlayHotSeatDefeat(MainForm form, StringBuilder report)
+    private protected static void PlayHotSeatDefeat(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -289,7 +251,7 @@ public sealed partial class EventWindowBattle670Tests
         Finish(report, failures: failures);
     }
 
-    private static void PlaySecondShow(MainForm form, StringBuilder report)
+    private protected static void PlaySecondShow(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -309,7 +271,7 @@ public sealed partial class EventWindowBattle670Tests
         Finish(report, failures: failures);
     }
 
-    private static void PlayClear(MainForm form, StringBuilder report)
+    private protected static void PlayClear(MainForm form, StringBuilder report)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         List<string> failures = [];
@@ -330,7 +292,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // The first entry is open, and the callback of the one behind it fails when the end of the turn clears the queue.
-    private static void PlayFailingCallbackAtTheEndOfATurn(MainForm form, StringBuilder report)
+    private protected static void PlayFailingCallbackAtTheEndOfATurn(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -357,7 +319,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // The campaign of the light side is installed with the running map as its first mission.
-    private static void PlayCampaign(MainForm form, StringBuilder report)
+    private protected static void PlayCampaign(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         string file = ui.Engine.StrategicMap.FileName;
@@ -434,7 +396,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // The end itself fails: the game cannot take the player out, because the log names a player that it does not have.
-    private static void PlayFailingEnd(MainForm form, StringBuilder report)
+    private protected static void PlayFailingEnd(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         string file = ui.Engine.StrategicMap.FileName;
@@ -479,7 +441,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // The original ends the turn of the person who plays at the second report.
-    private static void PlaySecondReport(MainForm form, StringBuilder report)
+    private protected static void PlaySecondReport(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         string file = ui.Engine.StrategicMap.FileName;
@@ -508,7 +470,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // A window is open for a log. A second log of the same dialog closes it and fails.
-    private static void PlayClosedWindow(MainForm form, StringBuilder report)
+    private protected static void PlayClosedWindow(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -556,7 +518,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // Full screen with resolution switches. The switch to the size of the title fails behind the resize.
-    private static void PlayScreenSize(MainForm form, StringBuilder report)
+    private protected static void PlayScreenSize(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -583,7 +545,7 @@ public sealed partial class EventWindowBattle670Tests
         Finish(report, failures: failures);
     }
 
-    private static void PlayFastBattle(MainForm form, StringBuilder report)
+    private protected static void PlayFastBattle(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -610,7 +572,7 @@ public sealed partial class EventWindowBattle670Tests
         Finish(report, failures: failures);
     }
 
-    private static void PlayDefeatEmulation(MainForm form, StringBuilder report)
+    private protected static void PlayDefeatEmulation(MainForm form, StringBuilder report)
     {
         UIContext ui = form.UI;
         StrategicMap map = ui.Engine.StrategicMap;
@@ -627,7 +589,7 @@ public sealed partial class EventWindowBattle670Tests
         Assert.NotNull(ui.PyreScreen.GameOverEvent);
     }
 
-    private static void PlayClearEmulation(MainForm form, StringBuilder report)
+    private protected static void PlayClearEmulation(MainForm form, StringBuilder report)
     {
         StrategicMap map = form.UI.Engine.StrategicMap;
         Emulate();
@@ -644,7 +606,7 @@ public sealed partial class EventWindowBattle670Tests
         Assert.True(map.HasPendingEventLogs);
     }
 
-    private static PlayerId SeatSecondHuman(StrategicMap map)
+    private protected static PlayerId SeatSecondHuman(StrategicMap map)
     {
         PlayerId secondId = Computer(map);
         Player second = map.Players[secondId];
@@ -661,7 +623,7 @@ public sealed partial class EventWindowBattle670Tests
     }
 
     // GameOver writes the logbook, and that write runs during play.
-    private static void DuringPlay(StrategicMap map, Action body)
+    private protected static void DuringPlay(StrategicMap map, Action body)
     {
         map.SynchronizeBegin();
         try
@@ -674,25 +636,25 @@ public sealed partial class EventWindowBattle670Tests
         }
     }
 
-    private static void ForgetPyrePictures(UIContext ui)
+    private protected static void ForgetPyrePictures(UIContext ui)
         => typeof(UIGraphics).GetProperty(nameof(UIGraphics.PyreFrames))!.SetValue(ui.Graphics, value: null);
 
-    private static void Emulate()
+    private protected static void Emulate()
     {
         Environment.SetEnvironmentVariable(GateSwitches.EmulateOriginalBugsVariable, value: "1");
         GateSwitches.Enter(nameof(EventWindowBattle670Tests), arguments: []);
     }
 
-    private static bool OverlayIsClear(UIContext ui)
+    private protected static bool OverlayIsClear(UIContext ui)
         => ui.General.Manager.OverlayPriority == 0 && ui.General.Manager.PendingOverlayPriority == 0;
 
-    private static string OverlayText(UIContext ui)
+    private protected static string OverlayText(UIContext ui)
         => $"{ui.General.Manager.OverlayPriority}/{ui.General.Manager.PendingOverlayPriority}";
 
-    private static int ExecuteMessageCount(StringBuilder report)
+    private protected static int ExecuteMessageCount(StringBuilder report)
         => report.ToString().Split("OnExecuteEventLog").Length - 1;
 
-    private static (Exception? Error, string[] Logged) Capture(Action action)
+    private protected static (Exception? Error, string[] Logged) Capture(Action action)
     {
         TokenEventFailureTests.ErrorList errors = new(minimum: LogLevel.Warning);
         Exception? error;
@@ -708,7 +670,7 @@ public sealed partial class EventWindowBattle670Tests
         return (error, logged);
     }
 
-    private static void Note(List<string> failures, string label, bool isRight, string text)
+    private protected static void Note(List<string> failures, string label, bool isRight, string text)
     {
         if (!isRight)
         {
@@ -716,7 +678,7 @@ public sealed partial class EventWindowBattle670Tests
         }
     }
 
-    private static void Finish(StringBuilder report, List<string> failures)
+    private protected static void Finish(StringBuilder report, List<string> failures)
     {
         _ = report.AppendLine(string.Join(Environment.NewLine, values: failures));
         Assert.Empty(failures);

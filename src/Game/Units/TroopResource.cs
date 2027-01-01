@@ -10,7 +10,7 @@ namespace Aow.Game.Units;
 // UnitGraphicsResourceIndex
 public class TroopResource(CustomNode? owner) : EngineResource(owner), IEditorDropTarget, IEditorPlacement
 {
-    public int UnitGraphicsResourceIndex { get; set; }
+    public int UnitGraphicsResourceIndex { get; private set; }
 
     // UnitRes.PAS:37
     public override void PersistFields(IPersister persister)

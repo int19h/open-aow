@@ -53,13 +53,13 @@ public sealed partial class Gauge(Component owner) : Control(owner)
         {
             case GaugeType.Normal:
                 LibraryImage frameCorner = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame);
-                LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 5);
+                LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.BottomLeft);
                 if (frameCorner.Height + frameBottom.Height > WinHeight)
                 {
                     SetWinHeightWithoutInvalidate(frameCorner.Height + frameBottom.Height);
                 }
 
-                LibraryImage frameRight = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 2);
+                LibraryImage frameRight = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.TopRight);
                 if (frameCorner.Width + frameRight.Width > WinWidth)
                 {
                     SetWinWidthWithoutInvalidate(frameCorner.Width + frameRight.Width);
@@ -105,10 +105,10 @@ public sealed partial class Gauge(Component owner) : Control(owner)
                 switch (_style)
                 {
                     case GaugeType.Normal:
-                        LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 3);
-                        LibraryImage rightEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 4);
-                        LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 1);
-                        LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + 6);
+                        LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.LeftEdge);
+                        LibraryImage rightEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.RightEdge);
+                        LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.TopEdge);
+                        LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.BottomEdge);
                         filledWidth = (WinWidth - leftEdge.Width - rightEdge.Width) * _position / (Max - Min);
                         SizedRectangle frameRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         // Validate accepts the control, and picks its style, by the libraries that it has.

@@ -153,7 +153,7 @@ public class VortexTokenEvent(CustomNode? owner) : GlobalTargetSpellTokenEvent(o
             PresentationRandom.Seed = strategicMap.InitialRandomSeed;
             for (int particleIndex = 0; particleIndex <= 200; particleIndex++)
             {
-                int direction = PresentationRandom.Draw(360);
+                int direction = PresentationRandom.Draw(EffectPaths.FullCircleDegrees);
                 if (animation.FrameCounter >= (200 - particleIndex) >>> 2 && animation.FrameCounter <= (particleIndex >>> 4) + 68)
                 {
                     // GlobalTargetSpells.pas:1965. AoWEPACK.dpl 0x557A1398 holds 25.0f (0x41C80000).

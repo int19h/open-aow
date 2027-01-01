@@ -10,6 +10,8 @@ namespace Aow.Game.Draw;
 
 internal static class EffectPaths
 {
+    // Degrees in one turn. Arcs, swarms and the picture draws use this bound.
+    internal const int FullCircleDegrees = 360;
 
     internal static void MakeLinePath(int startX, int startY, int endX, int endY, int steps, Point3DList list)
     {
@@ -49,18 +51,18 @@ internal static class EffectPaths
             {
                 case SwarmDirection.Forward:
                     angle += step;
-                    if (angle >= 360)
+                    if (angle >= FullCircleDegrees)
                     {
-                        angle -= 360;
+                        angle -= FullCircleDegrees;
                     }
 
                     break;
                 case SwarmDirection.Backward:
                     angle -= step;
                     // { sic: tests 360 instead of 0, so the angle is never wrapped back }
-                    if (angle < 360)
+                    if (angle < FullCircleDegrees)
                     {
-                        angle += 360;
+                        angle += FullCircleDegrees;
                     }
 
                     break;
@@ -70,7 +72,7 @@ internal static class EffectPaths
 
             total += step;
         }
-        while (!(total >= 360));
+        while (!(total >= FullCircleDegrees));
     }
 
     internal static void MakeLightningPath(int startX, int startY, int endX, int endY, Point3DList list, GameEngine engine)

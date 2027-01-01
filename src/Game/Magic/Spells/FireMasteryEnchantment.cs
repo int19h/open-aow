@@ -93,7 +93,7 @@ public class FireMasteryEnchantment : GlobalEnchantment, ITurnCycle
     // GlobalEnchantmentSpells.pas:1696
     public void UpdateFire(int factor, bool hasExplosions)
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         for (int mapLevel = 0, last = Engine.StrategicMap.MapContainer.LevelCount - 1; mapLevel <= last; mapLevel++)
         {
             MapLevel level = Engine.StrategicMap.MapContainer[mapLevel];

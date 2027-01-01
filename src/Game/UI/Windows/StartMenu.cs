@@ -98,7 +98,7 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
                     {
                         if (Items.Count > 0)
                         {
-                            LibraryImage frameRight = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 2);
+                            LibraryImage frameRight = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.TopRight);
                             if (WinLeft + WinWidth - frameRight.Width < oldClip.Right)
                             {
                                 Rect clipRectangle = lockedSurface.ClipRectangle;
@@ -113,7 +113,7 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
 
                             string itemText = Items[itemIndex];
                             LibraryImage frameCorner = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame);
-                            LibraryImage frameLeft = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 3);
+                            LibraryImage frameLeft = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.LeftEdge);
                             Font.SetText(WinLeft + BorderWidth + frameLeft.Width, WinTop + BorderHeight + frameCorner.Height + (ItemHeight * itemIndex), text: itemText, lockedSurface);
                             if (itemIndex == Highlighted)
                             {
@@ -121,7 +121,7 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
                             }
 
                             int drawItem = itemIndex;
-                            LibraryImage frameTop = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 1);
+                            LibraryImage frameTop = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.TopEdge);
                             Rect drawItemRectangle = new(WinLeft + frameLeft.Width, WinTop + frameTop.Height + (ItemHeight * itemIndex), WinLeft + WinWidth, WinTop + frameTop.Height + ((itemIndex + 1) * ItemHeight));
                             lockedSurface = RaiseDrawItem(drawRectangle: drawItemRectangle, drawItem: drawItem, lockedSurface: lockedSurface);
 
@@ -147,7 +147,7 @@ public sealed class StartMenu(Component? owner) : Menu(owner)
     {
         if (Valid)
         {
-            LibraryImage frameBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + 6);
+            LibraryImage frameBottom = ImageDraw.Required(ImageLibraryFrame, index: ImageLibraryIndexFrame + FramePiece.BottomEdge);
             SetWinHeightWithoutInvalidate(WinHeight - frameBottom.Height);
             base.CheckMouseDown(button, shift, x, y);
             SetWinHeightWithoutInvalidate(WinHeight + frameBottom.Height);

@@ -7,10 +7,12 @@ using Aow.Game.World.Map;
 using Aow.Platform;
 using Microsoft.Extensions.Logging;
 
+using Xunit.Abstractions;
+
 namespace Aow.Game.Tests;
 
 /// <summary>Issue 680: the failure that comes first is the one that is reported.</summary>
-public sealed partial class EventWindowBattle670Tests
+public sealed class EventWindowFailure680Tests(ITestOutputHelper output) : EventWindowLock680TestBase(output)
 {
     private const string WindowFailure = "the window fails";
     private const string CallbackFailure = "the callback fails";

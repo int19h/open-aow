@@ -50,10 +50,14 @@ public class GDPlay(Component? owner = null) : Component(owner)
 }
 
 // aowDPlayComp.pas: a service provider found by EnumConnections.
-public sealed class GDConnection
+public sealed record class GDConnection
 {
     public Guid FGuid { get; init; }
     public ConnectionType FType { get; init; }
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("GDConnection does not support identity hashing on the game thread (issue 417).");
 }
 
 public sealed class GDFile

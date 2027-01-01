@@ -238,7 +238,7 @@ public partial class Battle : EngineObject
     // Combat.pas:6619
     public virtual CombatResult Execute()
     {
-        Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+        Engine.SeedFromStrategicMap();
         return CombatResult.Idle;
     }
 

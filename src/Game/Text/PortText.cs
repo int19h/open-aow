@@ -40,6 +40,10 @@ internal static class PortText
     internal const string FileNotOpened = "The open did not read the file.";
     internal const string SaveNameRefused = "The save name needs a letter or digit and must stay inside the shown folder.";
 
+    // FileDialogWindow, a save that can replace a file the player does not see. The name is the next line.
+    internal const string SaveFolderUnreadable = "The game is not allowed to read this folder, so nothing was saved there. Pick another folder.";
+    internal const string SaveNameUnreadable = "Something here has this name already, and the game is not allowed to read it. Pick another name.";
+
     // The record of the failure makes this sentence from the error of FactionSelectionWindow.
     internal const string NoHumanPlayer = "The program failed to read the file: The first campaign scenario has no human player.";
 
@@ -55,6 +59,13 @@ internal static class PortText
     internal const string AttachmentFolder = "Check E-mail reads turn files only from a folder inside the user directory %0:s. In the e-mail settings, set the attachment directory to a folder there, for example Attachments, and let your mail program save turn attachments into that folder.";
     internal const string KeptTurnFile = "Check E-mail did not finish moving the turn file. The copy is still at %0:s.";
     internal const string StagedCopyExists = "Check E-mail skipped %0:s because an earlier copy is still at %1:s. Move that file out of EmailIn to receive %0:s.";
+
+    // EmailGameControl, the list egames.pfs at the start.
+    internal const string EmailIndexUnread = "The list of your e-mail games cannot be read: %0:s. The game does not write over this file, so it forgets e-mail games that you start now. Make the file readable and start the game again.";
+    internal const string EmailIndexWithoutSettings = "The list of your e-mail games was not loaded, because the settings file cannot be read: %0:s. The game does not write over this list, so it forgets e-mail games that you start now.";
+    internal const string EmailIndexForeign = "The list of your e-mail games comes from another installation of the game, so it starts empty. The old list is at %0:s.";
+    internal const string EmailIndexDamaged = "The list of your e-mail games is damaged or comes from another installation of the game, so it starts empty. The old list is at %0:s.";
+    internal const string EmailIndexNotWritten = "The list of your e-mail games cannot be written: %0:s. The game tries it again at the next change and at the exit. If that fails too, it forgets the e-mail games that you started in this run.";
 
     // The files of the folder User and the scenario sets. The last value is a whole sentence with the reason.
     internal const string ScenarioSetNotLoaded = "The scenario set %0:s was not loaded: %1:s";

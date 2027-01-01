@@ -1277,14 +1277,12 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:578
     public virtual void ShowMessage(string text)
     {
-        ShowMessageInfo info = default;
         if (!Engine.Registry.ReadDebugMode() && !IsEmpty(text))
         {
             _ = AudioPlayback.PlaySample("SFX\\EVENTS\\INFO1.WAV");
         }
 
-        info.Text = text;
-        info.Color = Color.White;
+        ShowMessageInfo info = new() { Text = text, Color = Color.White };
         EventHandler<ShowMessageEventArgs>? handlers = ShowingMessage;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ShowingMessage));
         handlers?.Invoke(this, e: new ShowMessageEventArgs(info));
@@ -1295,14 +1293,12 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:566
     public virtual void ShowWarning(string text)
     {
-        ShowMessageInfo info = default;
         if (!Engine.Registry.ReadDebugMode() && !IsEmpty(text))
         {
             _ = AudioPlayback.PlaySample("SFX\\EVENTS\\INFO2.WAV");
         }
 
-        info.Text = text;
-        info.Color = Color.White;
+        ShowMessageInfo info = new() { Text = text, Color = Color.White };
         EventHandler<ShowMessageEventArgs>? handlers = ShowingMessage;
         EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ShowingMessage));
         handlers?.Invoke(this, e: new ShowMessageEventArgs(info));
@@ -1507,16 +1503,17 @@ public partial class GameMap : OwningNode, IEngineAttachment
     // AoWHSMap.PAS:542
     public void UpdateShowMessage()
     {
-        ShowMessageInfo info = default;
         if (_messageFrame != 0)
         {
             _messageFrame = (_messageFrame - 1).TruncateToByte();
             if (((_messageFrame & 0b0001_0000) == 0 && (_messageFrame & 0xF) < GrayBlinkBelow) || ((_messageFrame & 0b0001_0000) == 0b0001_0000 && (_messageFrame & 0xF) < WhiteBlinkBelow))
             {
-                info.Text = _messageText;
                 _messageFrame &= 0xF0;
-                info.Color = (_messageFrame & 0b0001_0000) == 0 ? new Color(0x35, 0x35, 0x35) : Color.White;
-
+                ShowMessageInfo info = new()
+                {
+                    Text = _messageText,
+                    Color = (_messageFrame & 0b0001_0000) == 0 ? new Color(0x35, 0x35, 0x35) : Color.White,
+                };
                 EventHandler<ShowMessageEventArgs>? handlers = ShowingMessage;
                 EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ShowingMessage));
                 handlers?.Invoke(this, e: new ShowMessageEventArgs(info));
@@ -1524,8 +1521,7 @@ public partial class GameMap : OwningNode, IEngineAttachment
 
             if (_messageFrame == 0)
             {
-                info.Text = "";
-                info.Color = Color.White;
+                ShowMessageInfo info = new() { Text = "", Color = Color.White };
                 EventHandler<ShowMessageEventArgs>? handlers = ShowingMessage;
                 EventChecks.AtMostOneHandler(handlers, owner: this, eventName: nameof(ShowingMessage));
                 handlers?.Invoke(this, e: new ShowMessageEventArgs(info));

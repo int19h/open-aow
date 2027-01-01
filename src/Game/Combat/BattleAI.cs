@@ -438,7 +438,7 @@ public sealed class BattleAI(EngineObject creator)
                             {
                                 PathStep otherWallStepForY = path[i];
                                 PathStep otherWallStepForX = path[i];
-                                wall = combatMap.MapContainer.MapLevels[0].Field[otherWallStepForX.Location.X, otherWallStepForY.Location.Y].FindOwnedChild(2_229_510) as CityWall;
+                                wall = combatMap.MapContainer.MapLevels[0].Field[otherWallStepForX.Location.X, otherWallStepForY.Location.Y].FindOwnedChild(CombatStructure.ClassId) as CityWall;
                             }
                         }
                         else
@@ -684,7 +684,7 @@ public sealed class BattleAI(EngineObject creator)
         if (hitWalls && Creator.Engine.CombatMap.Combat.CombatData.WallType != 0)
         {
             CombatMap combatMap = Creator.Engine.CombatMap;
-            CityWall? wall = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild(2_229_510) as CityWall;
+            CityWall? wall = combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild<CityWall>(CityWall.ClassId) ?? combatMap.MapContainer.MapLevels[0].Field[x, y].FindOwnedChild(CombatStructure.ClassId) as CityWall;
             if (!combatMap.Combat.CombatData.WallBreached && ignoreWall is not null && wall is not null && (ignore is null or not CombatWall || (ignore is CombatWall && ignoreWall != wall)))
             {
                 // The values of the unit on this hex go on into the wall's: an ability keeps the part that it does not set.
@@ -1350,7 +1350,7 @@ public sealed class BattleAI(EngineObject creator)
                                                         {
                                                             PathStep otherWallStepForY = movePath[i];
                                                             PathStep otherWallStepForX = movePath[i];
-                                                            cityWall = combatMap.MapContainer.MapLevels[0].Field[otherWallStepForX.Location.X, otherWallStepForY.Location.Y].FindOwnedChild(2_229_510) as CityWall;
+                                                            cityWall = combatMap.MapContainer.MapLevels[0].Field[otherWallStepForX.Location.X, otherWallStepForY.Location.Y].FindOwnedChild(CombatStructure.ClassId) as CityWall;
                                                         }
 
                                                         if (!(cityWall is null || cityWall.HitPoints <= 0 || CrossesWall(unit, terrain: combatMap.MapContainer.MapLevels[0].Field[stepForX.Location.X, stepForY.Location.Y].TerrainNumber)))
@@ -1808,7 +1808,7 @@ public sealed class BattleAI(EngineObject creator)
                                                     {
                                                         PathStep otherWallStepForY = movePath[i];
                                                         PathStep otherWallStepForX = movePath[i];
-                                                        cityWall = engineCombatMap.MapContainer.MapLevels[0].Field[otherWallStepForX.Location.X, otherWallStepForY.Location.Y].FindOwnedChild(2_229_510) as CityWall;
+                                                        cityWall = engineCombatMap.MapContainer.MapLevels[0].Field[otherWallStepForX.Location.X, otherWallStepForY.Location.Y].FindOwnedChild(CombatStructure.ClassId) as CityWall;
                                                     }
 
                                                     if (!(cityWall is null || cityWall.HitPoints <= 0 || CrossesWall(unit, terrain: engineCombatMap.MapContainer.MapLevels[0].Field[stepForX.Location.X, stepForY.Location.Y].TerrainNumber)))
@@ -2941,7 +2941,7 @@ public sealed class BattleAI(EngineObject creator)
                                             CombatMap findOwnedChildCombatMap = Creator.Engine.CombatMap;
                                             if (findOwnedChildCombatMap.Combat.CombatData.WallType != 0)
                                             {
-                                                if (!(findOwnedChildCombatMap.Combat.CombatData.WallBreached && findOwnedChildCombatMap.MapContainer.MapLevels[0].Field[move.X, move.Y].FindOwnedChild(CityWall.ClassId) is null && findOwnedChildCombatMap.MapContainer.MapLevels[0].Field[move.X, move.Y].FindOwnedChild(2_229_510) is null))
+                                                if (!(findOwnedChildCombatMap.Combat.CombatData.WallBreached && findOwnedChildCombatMap.MapContainer.MapLevels[0].Field[move.X, move.Y].FindOwnedChild(CityWall.ClassId) is null && findOwnedChildCombatMap.MapContainer.MapLevels[0].Field[move.X, move.Y].FindOwnedChild(CombatStructure.ClassId) is null))
                                                 {
                                                     if (!_ignoreWalls || !ChargeFromPosition(move.UnitHexSprite.Unit.Position >>> 4) || _side == CombatSideIndex.Attacker)
                                                     {
@@ -2960,7 +2960,7 @@ public sealed class BattleAI(EngineObject creator)
                                             }
 
                                             CombatMap mapContainerCombatMap = Creator.Engine.CombatMap;
-                                            cityWall = mapContainerCombatMap.MapContainer.MapLevels[0].Field[move.X, move.Y].FindOwnedChild<CityWall>(CityWall.ClassId) ?? mapContainerCombatMap.MapContainer.MapLevels[0].Field[move.X, move.Y].FindOwnedChild(2_229_510) as CityWall;
+                                            cityWall = mapContainerCombatMap.MapContainer.MapLevels[0].Field[move.X, move.Y].FindOwnedChild<CityWall>(CityWall.ClassId) ?? mapContainerCombatMap.MapContainer.MapLevels[0].Field[move.X, move.Y].FindOwnedChild(CombatStructure.ClassId) as CityWall;
                                             if (settings.Path.Count == 2 && move.MoveType == BattleAIMoveType.MoveRanged && cityWall is not null)
                                             {
                                                 // AoWTC.pas:2057 spends the move points and does not step onto the wall.

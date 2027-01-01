@@ -120,7 +120,7 @@ public class TacticalBattleUnit(CustomNode? owner) : CombatUnit(owner)
                             int pointCountForX = effect.Path.Count;
                             Point3D? lastPointForX = effect.Path[pointCountForX - 1];
                             Point3DList arcPath = effect.Path;
-                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(360), x: lastPointForX.X, y: lastPointForY.Y - lastPointForZ.Z, z: height, speed: speed, verticalSpeed: verticalSpeed, gravity: gravity, list: arcPath);
+                            EffectPaths.MakeArcPath(angle: PresentationRandom.Draw(EffectPaths.FullCircleDegrees), x: lastPointForX.X, y: lastPointForY.Y - lastPointForZ.Z, z: height, speed: speed, verticalSpeed: verticalSpeed, gravity: gravity, list: arcPath);
                             effect.Path = arcPath;
                         }
                     }

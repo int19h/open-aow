@@ -65,13 +65,13 @@ public sealed class Frame(Component? owner) : Control(owner)
             case FrameType.FilledBox:
             case FrameType.HollowBox:
                 LibraryImage frameTop = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame);
-                LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 5);
+                LibraryImage frameBottom = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.BottomLeft);
                 if (frameTop.Height + frameBottom.Height > WinHeight)
                 {
                     SetWinHeightWithoutInvalidate(frameTop.Height + frameBottom.Height);
                 }
 
-                LibraryImage frameRight = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 2);
+                LibraryImage frameRight = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.TopRight);
                 if (frameTop.Width + frameRight.Width > WinWidth)
                 {
                     SetWinWidthWithoutInvalidate(frameTop.Width + frameRight.Width);
@@ -132,10 +132,10 @@ public sealed class Frame(Component? owner) : Control(owner)
                     case FrameType.FilledBox:
                         SizedRectangle filledFrameRectangle = new(Window.AbsoluteLeft + WinLeft, Window.AbsoluteTop + WinTop, WinWidth, WinHeight);
                         _imageLibraryFrame!.DrawFrame(_imageLibraryIndexFrame, area: filledFrameRectangle, ref lockedSurface);
-                        LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 1);
-                        LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 6);
-                        LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 3);
-                        LibraryImage rightEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + 4);
+                        LibraryImage topEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.TopEdge);
+                        LibraryImage bottomEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.BottomEdge);
+                        LibraryImage leftEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.LeftEdge);
+                        LibraryImage rightEdge = ImageDraw.Required(_imageLibraryFrame, index: _imageLibraryIndexFrame + FramePiece.RightEdge);
                         SizedRectangle interiorRectangle = new(Window.AbsoluteLeft + WinLeft + leftEdge.Width, Window.AbsoluteTop + WinTop + topEdge.Height, WinWidth - leftEdge.Width - rightEdge.Width, WinHeight - topEdge.Height - bottomEdge.Height);
                         _imageLibraryTexture!.DrawTiled(_imageLibraryIndexTexture, area: interiorRectangle, ref lockedSurface);
                         break;

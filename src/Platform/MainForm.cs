@@ -144,7 +144,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         sampleVoiceSettings.SampleVoices = 16;
         UI.SoundDialog.Settings = sampleVoiceSettings;
         SoundSettings sampleRateSettings = UI.SoundDialog.Settings;
-        sampleRateSettings.SampleRate = UI.SoundDialog.SoundQuality == SoundDialog.LowSoundQuality ? 22_050 : 44_100;
+        sampleRateSettings.SampleRate = UI.SoundDialog.SoundQuality == SoundDialog.LowSoundQuality ? SoundSettings.LowSampleRate : SoundSettings.FullSampleRate;
         UI.SoundDialog.Settings = sampleRateSettings;
         SoundSettings outputModeSettings = UI.SoundDialog.Settings;
         outputModeSettings.OutputMode = UI.SoundDialog.SoundQuality switch
@@ -476,12 +476,33 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
         }
     }
 
-    /// <summary>Named files come first, then the language files. A draw message that is still waiting follows them.</summary>
+    /// <summary>The settings file and the named files come first, then the language files. A draw message that is still waiting follows them.</summary>
     internal static void ShowPendingMessages()
     {
+        ShowSettingsFaults();
         GameReadFailures.ShowPending();
         ShowLanguageFaults();
         DrawFault.ShowPending();
+    }
+
+    private static void ShowSettingsFaults()
+    {
+        try
+        {
+            if (RtlHost.Settings?.TakeUnreadFile() is { } unread)
+            {
+                LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsUnread, arguments: [unread]));
+            }
+
+            if (RtlHost.Settings?.TakeRefusedFile() is var (file, copy))
+            {
+                LegacyApplication.ShowMessage(PortMessage.Format(HostText.SettingsRefused, arguments: [file, copy]));
+            }
+        }
+        catch (Exception error)
+        {
+            HostLog.HostError(RtlHost.Logger, error: error, location: "MainForm.ShowSettingsFaults");
+        }
     }
 
     // The game goes on without the files, so one message names them all.
@@ -795,6 +816,7 @@ public sealed class MainForm : IGameHost, IDisplayEvents, IDisposable
     // The settings that no dialog writes when it closes. The exit and the way to the background both save them here.
     private void SaveSettings()
     {
+        UI.Engine.EmailGames.SaveAgain();
         UI.General.SaveLayout();
         GameSettings registry = UI.Engine.Registry;
         registry.WriteMainWindowState(_windowState);

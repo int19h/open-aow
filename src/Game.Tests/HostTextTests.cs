@@ -1,5 +1,6 @@
 using Aow.Platform;
 using Aow.Platform.Import;
+using Aow.Rtl.Localize;
 
 namespace Aow.Game.Tests;
 
@@ -25,6 +26,62 @@ public sealed class HostTextTests
         using SavedLanguage german = new(GameSettings.Language.German);
         Assert.Equal("Das Spiel ist nicht gestartet.\n\nThe disk is full.", ImportScreenText.DesktopOuterMessage(playing: true, error: new IOException("The disk is full.")));
         Assert.StartsWith("Die Spieldateien von Age of Wonders ", ImportScreenText.FailedStartMessage(), comparisonType: StringComparison.Ordinal);
+    }
+
+    /// <summary>Issue 800. The first frame tells the player once that the settings of this run are defaults.</summary>
+    [Fact]
+    public void SettingsFileThatWasNotReadIsNamedOnce()
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("openaow-o800-");
+        ISettingsStore? settings = RtlHost.Settings;
+        Action<string> previous = LegacyApplication.MessageHandler;
+        List<string> messages = [];
+        try
+        {
+            string file = Path.Combine(folder.FullName, "settings.json");
+            File.WriteAllText(file, contents: "{}");
+            using (new FileStream(file, mode: FileMode.Open, access: FileAccess.ReadWrite, share: FileShare.None))
+            {
+                RtlHost.Settings = new JsonSettingsStore(folder.FullName);
+            }
+
+            LegacyApplication.MessageHandler = messages.Add;
+            MainForm.ShowPendingMessages();
+            MainForm.ShowPendingMessages();
+            Assert.Equal([PortMessage.Format(HostText.SettingsUnread, arguments: [file])], messages);
+        }
+        finally
+        {
+            LegacyApplication.MessageHandler = previous;
+            RtlHost.Settings = settings;
+            folder.Delete(true);
+        }
+    }
+
+    /// <summary>Issue 800. The first frame tells the player once that the settings were damaged and where the copy is.</summary>
+    [Fact]
+    public void DamagedSettingsFileIsNamedOnceWithItsCopy()
+    {
+        DirectoryInfo folder = Directory.CreateTempSubdirectory("openaow-o800-");
+        ISettingsStore? settings = RtlHost.Settings;
+        Action<string> previous = LegacyApplication.MessageHandler;
+        List<string> messages = [];
+        try
+        {
+            string file = Path.Combine(folder.FullName, "settings.json");
+            File.WriteAllText(file, contents: "{ not");
+            RtlHost.Settings = new JsonSettingsStore(folder.FullName);
+            LegacyApplication.MessageHandler = messages.Add;
+            MainForm.ShowPendingMessages();
+            MainForm.ShowPendingMessages();
+            Assert.Equal([PortMessage.Format(HostText.SettingsRefused, arguments: [file, file + ".rejected"])], messages);
+        }
+        finally
+        {
+            LegacyApplication.MessageHandler = previous;
+            RtlHost.Settings = settings;
+            folder.Delete(true);
+        }
     }
 
     [Theory]

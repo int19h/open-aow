@@ -14,7 +14,7 @@ public class CosmagicSurgerySpellCaster(CustomNode? owner) : SpellCaster(owner)
     public override SpellCasterView InputView => SpellCasterView.CosmagicSurgery;
 
     public int FaceIndex { get; set; }
-    public Troop? Target { get; set; }
+    public Troop? Target { get; init; }
 
     public override bool Valid() => base.Valid() && Target is { IsInPlay: true };
 

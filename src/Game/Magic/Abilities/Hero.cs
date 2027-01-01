@@ -1510,7 +1510,7 @@ public partial class Hero : Troop, IPlayerListObserver, IEditorDropTarget
 
             if (choices.Count != 0)
             {
-                Engine.Random.Seed = Engine.StrategicMap.Random(16777215);
+                Engine.SeedFromStrategicMap();
                 int index = choices.PickWeightedIndex(weight: option => option.Weight, bonus: 0, generator: Engine.Random);
                 UpgradeOption choice = choices[index];
                 switch (choice.Kind)

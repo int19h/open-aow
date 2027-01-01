@@ -41,9 +41,6 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
     public CombatAction? CombatAction { get; set; }
     public BattleEffectType EffectType { get; set; }
 
-    // A full turn in the degree math these effects use for arcs and swarms.
-    private const int FullCircleDegrees = 360;
-
     // Shock wave grows and falls in bands of this many frames. The burst plays the second sound.
     // The last frame stops the shake. AoWTC.pas TfxHS.NewFrame.
     private const int ShockWavePhaseFrames = 30;
@@ -891,7 +888,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
         float speed = (float)((double)(PresentationRandom.Draw(particleThrow.SpeedSpread) + particleThrow.LeastSpeed) / 10);
         float verticalSpeed = (float)((double)(Engine.Random.Next(particleThrow.RiseSpread) + particleThrow.LeastRise) / 10);
         int startY = GetDrawnY(source, procedure: "TfxHS.NewFrame");
-        EffectPaths.MakeArcPath(source.X, startY, angle: angle ?? PresentationRandom.Draw(FullCircleDegrees), z: particleThrow.StartHeight, speed: speed, verticalSpeed: verticalSpeed, gravity: particleThrow.Gravity, list: effect.Path);
+        EffectPaths.MakeArcPath(source.X, startY, angle: angle ?? PresentationRandom.Draw(EffectPaths.FullCircleDegrees), z: particleThrow.StartHeight, speed: speed, verticalSpeed: verticalSpeed, gravity: particleThrow.Gravity, list: effect.Path);
     }
 
     // The frost beam and the sacred flame burst in every direction.
@@ -908,7 +905,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
     {
         for (int flame = 1; flame < angleCount; flame++)
         {
-            SpawnParticle(BattleEffectType.Frost, particleThrow: particleThrow, source: source, angle: flame * FullCircleDegrees / angleCount);
+            SpawnParticle(BattleEffectType.Frost, particleThrow: particleThrow, source: source, angle: flame * EffectPaths.FullCircleDegrees / angleCount);
         }
     }
 
@@ -959,11 +956,11 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
         for (int spoke = 1; spoke <= 20; spoke++)
         {
             BattleEffectSprite effect = SpawnEffect(BattleEffectType.GeyserWater);
-            int angle = PresentationRandom.Draw(FullCircleDegrees);
+            int angle = PresentationRandom.Draw(EffectPaths.FullCircleDegrees);
             SwarmDirection direction = PresentationRandom.Draw(2) == 0 ? SwarmDirection.Forward : SwarmDirection.Backward;
             int swarmRadius = PresentationRandom.Draw(10) + leastRadius;
             int step = Engine.Random.Next(10) + 10;
-            int phase = (spoke % ShockWaveSpokeCount * (FullCircleDegrees / ShockWaveSpokeCount)) + Frame;
+            int phase = (spoke % ShockWaveSpokeCount * (EffectPaths.FullCircleDegrees / ShockWaveSpokeCount)) + Frame;
             EffectPaths.MakeSwarmPath(step, radius: swarmRadius, phase: phase, angle: angle, Path[0].X, Path[0].Y, direction: direction, list: effect.Path);
         }
     }
@@ -975,7 +972,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
         int reachX = ShockWaveReach;
         Point3D center = Path[0];
         int startAngle = PresentationRandom.Draw(5);
-        for (int angle = 0; angle <= FullCircleDegrees - 1; angle++)
+        for (int angle = 0; angle <= EffectPaths.FullCircleDegrees - 1; angle++)
         {
             BattleEffectSprite effect = SpawnEffect(BattleEffectType.GeyserWater);
             reachX = -reachX;
@@ -1036,7 +1033,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
         for (int i = Math.Max(Frame - WindsCarryDelay, 0), last = Math.Min(Frame, Path.Count - 1); i <= last; i++)
         {
             BattleEffectSprite effect = SpawnEffect(BattleEffectType.GeyserWater);
-            int angle = PresentationRandom.Draw(FullCircleDegrees);
+            int angle = PresentationRandom.Draw(EffectPaths.FullCircleDegrees);
             int shiftX = PresentationRandom.Draw(10) - 5;
             int shiftY = PresentationRandom.Draw(10) - 5;
             SwarmDirection direction = PresentationRandom.Draw(2) == 0 ? SwarmDirection.Forward : SwarmDirection.Backward;
@@ -1055,7 +1052,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
             for (int swarm = 0; swarm <= offset / 25; swarm++)
             {
                 BattleEffectSprite effect = SpawnEffect(BattleEffectType.GeyserWater);
-                int angle = PresentationRandom.Draw(FullCircleDegrees);
+                int angle = PresentationRandom.Draw(EffectPaths.FullCircleDegrees);
                 SwarmDirection direction = PresentationRandom.Draw(2) == 0 ? SwarmDirection.Forward : SwarmDirection.Backward;
                 int swarmX = TacticalArithmetic.Add(Path[0].X, right: 100 - offset, procedure: "TfxHS.NewFrame");
                 int swarmY = TacticalArithmetic.Add(Path[0].Y, right: offset - 250, procedure: "TfxHS.NewFrame");
@@ -1087,7 +1084,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
             float verticalSpeed = (float)((double)(engine.Random.Next(25) + 25) / 10);
             Point3D bouncePoint = comet.Path.Last;
             int bounceY = GetDrawnY(bouncePoint, procedure: "TfxHS.NewFrame");
-            EffectPaths.MakeArcPath(bouncePoint.X, bounceY, angle: engine.Random.Next(FullCircleDegrees), z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 1.5f, list: comet.Path);
+            EffectPaths.MakeArcPath(bouncePoint.X, bounceY, angle: engine.Random.Next(EffectPaths.FullCircleDegrees), z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 1.5f, list: comet.Path);
         }
 
         (int hexX, int hexY) = HexGeometry.CenterHexNumberToHex(TargetX, TargetY, hexNumber: (Frame - MindDecayCometFirstFrame) / 5);
@@ -1268,7 +1265,7 @@ public sealed partial class BattleEffectSprite(CustomNode? owner) : FixedVisible
             BattleEffectSprite effect = SpawnEffect(BattleEffectType.GeyserWater);
             float speed = (float)((double)(PresentationRandom.Draw(10) + 10) / 10);
             float verticalSpeed = (float)((engine.Random.Next(50) + (Frame * 3 * 0.5)) / 10);
-            EffectPaths.MakeArcPath(Path[0].X, Path[0].Y, angle: drop * FullCircleDegrees / angleCount, z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: effect.Path);
+            EffectPaths.MakeArcPath(Path[0].X, Path[0].Y, angle: drop * EffectPaths.FullCircleDegrees / angleCount, z: 0, speed: speed, verticalSpeed: verticalSpeed, gravity: 0.5f, list: effect.Path);
         }
     }
 
