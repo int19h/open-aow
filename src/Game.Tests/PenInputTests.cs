@@ -5,6 +5,9 @@ namespace Aow.Game.Tests;
 
 public sealed class PenInputTests
 {
+    private const ulong PenFinger = 1;
+    private const ulong RealFinger = 7;
+    private const byte RightButton = 3;
     private static readonly DisplayViewport s_viewport = new(100, 100, Scale: 1, Left: 0, Top: 0, OutputWidth: 100, OutputHeight: 100);
 
     private readonly InputMapper _input = new();
@@ -30,17 +33,34 @@ public sealed class PenInputTests
     }
 
     [Fact]
-    public void SqueezeHoldsRightAtTheHoverPlaceUntilItEnds()
+    public void ASecondSqueezeReleasesTheOldButtonAndStartsAtTheNewPlace()
     {
         _pen.Hover(20, 30, s_viewport, sink: _recorder);
-        _ = _recorder.Take();
         _pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
+        _pen.Hover(40, 50, s_viewport, sink: _recorder);
         _pen.SqueezeBegin(enabled: true, milliseconds: 1_001, s_viewport, sink: _recorder);
 
-        Assert.Equal("move 20,30|down Right 20,30", _recorder.Take());
+        Assert.Equal("move 20,30|move 20,30|down Right 20,30|move 40,50|up Right 20,30|move 40,50|down Right 40,50", _recorder.Take());
         _pen.SqueezeEnd(milliseconds: 1_100, s_viewport, sink: _recorder);
         _pen.SqueezeEnd(milliseconds: 1_101, s_viewport, sink: _recorder);
-        Assert.Equal("up Right 20,30", _recorder.Take());
+        Assert.Equal("up Right 40,50", _recorder.Take());
+    }
+
+    [Fact]
+    public void SqueezeContinueFiveTimesDoesNotRepeatThePress()
+    {
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _pen.Squeeze(PencilSqueezeAction.Begin, enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
+        for (int i = 0; i < 5; i++)
+        {
+            _pen.Squeeze(PencilSqueezeAction.Continue, enabled: true, milliseconds: 1_010 + (ulong)i, s_viewport, sink: _recorder);
+        }
+
+        _pen.Squeeze(PencilSqueezeAction.End, enabled: true, milliseconds: 1_100, s_viewport, sink: _recorder);
+
+        Assert.Equal("move 20,30|move 20,30|down Right 20,30|up Right 20,30", _recorder.Take());
+        Assert.Equal(ShiftStates.Right, Assert.Single(_recorder.DownStates));
+        Assert.Equal(ShiftStates.None, Assert.Single(_recorder.UpStates));
     }
 
     [Fact]
@@ -67,16 +87,16 @@ public sealed class PenInputTests
     }
 
     [Fact]
-    public void DoubleTapDuringSqueezeAddsNoSecondClickOrRelease()
+    public void DoubleTapDuringSqueezeReleasesWithoutClicking()
     {
         _pen.Hover(20, 30, s_viewport, sink: _recorder);
         _pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
         _ = _recorder.Take();
 
         _pen.DoubleTap(enabled: true, milliseconds: 1_100, s_viewport, sink: _recorder);
-        Assert.Equal("", _recorder.Take());
-        _pen.SqueezeEnd(milliseconds: 1_200, s_viewport, sink: _recorder);
         Assert.Equal("up Right 20,30", _recorder.Take());
+        _pen.SqueezeEnd(milliseconds: 1_200, s_viewport, sink: _recorder);
+        Assert.Equal("", _recorder.Take());
     }
 
     [Fact]
@@ -128,13 +148,12 @@ public sealed class PenInputTests
     [Fact]
     public void SqueezeCancelsAContactBeforeItCanTap()
     {
-        _touch.Down(finger: 7, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
-        _pen.Tip(down: true, 40, 50, s_viewport, sink: _recorder);
+        PenContactDown(milliseconds: 1_000);
 
         _pen.SqueezeBegin(enabled: true, milliseconds: 1_100, s_viewport, sink: _recorder);
-        _touch.Move(finger: 7, x: 90, y: 50, s_viewport, sink: _recorder);
+        _touch.Move(PenFinger, x: 90, y: 50, s_viewport, sink: _recorder);
         _touch.SettleHold(milliseconds: 2_000, s_viewport, sink: _recorder);
-        _touch.Up(finger: 7, milliseconds: 2_100, s_viewport, sink: _recorder);
+        _touch.Up(PenFinger, milliseconds: 2_100, s_viewport, sink: _recorder);
         _pen.SqueezeEnd(milliseconds: 2_200, s_viewport, sink: _recorder);
 
         string calls = _recorder.Take();
@@ -147,44 +166,63 @@ public sealed class PenInputTests
     {
         _pen.Tip(down: true, 10, 15, s_viewport, sink: _recorder);
         _pen.Tip(down: false, 10, 15, s_viewport, sink: _recorder);
-        _touch.Down(finger: 7, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
+        _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
 
         _pen.SqueezeBegin(enabled: true, milliseconds: 1_100, s_viewport, sink: _recorder);
 
         Assert.True(_touch.ContactActive);
         Assert.Equal("move 40,50|move 10,15|down Right 10,15", _recorder.Take());
-        _touch.Up(finger: 7, milliseconds: 1_200, s_viewport, sink: _recorder);
+        _touch.Up(RealFinger, milliseconds: 1_200, s_viewport, sink: _recorder);
         _pen.SqueezeEnd(milliseconds: 1_300, s_viewport, sink: _recorder);
         Assert.Equal("down Left 40,50|up Right 10,15", _recorder.Take());
     }
 
     [Fact]
-    public void SqueezeReplacesAHoldAndAwayReleasesItExactlyOnce()
+    public void SimultaneousRealFingerHoldBlocksSqueezeWithoutCancellingEitherContact()
     {
-        _touch.Down(finger: 7, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
+        _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
         _touch.SettleHold(milliseconds: 1_450, s_viewport, sink: _recorder);
-        _pen.Tip(down: true, 40, 50, s_viewport, sink: _recorder);
-        _ = _recorder.Take();
+        _pen.Tip(down: true, 90, 50, s_viewport, sink: _recorder);
+        _pen.FingerDown(PenFinger, isPen: true, sink: _recorder);
+        _touch.Down(PenFinger, milliseconds: 1_100, x: 90, y: 50, s_viewport, sink: _recorder);
 
-        _pen.SqueezeBegin(enabled: true, milliseconds: 1_500, s_viewport, sink: _recorder);
-        _touch.Up(finger: 7, milliseconds: 1_600, s_viewport, sink: _recorder);
-        _pen.Away(milliseconds: 1_700, s_viewport, sink: _recorder);
-        _pen.Away(milliseconds: 1_800, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_200, s_viewport, sink: _recorder);
 
-        Assert.Equal("up Right -1,-1|move 40,50|down Right 40,50|up Right 40,50", _recorder.Take());
+        Assert.Equal(RealFinger, _touch.ActiveFinger);
+        Assert.Equal("move 40,50|down Right 40,50", _recorder.Take());
+        _touch.Up(RealFinger, milliseconds: 1_300, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_400, s_viewport, sink: _recorder);
+        _pen.SqueezeEnd(milliseconds: 1_500, s_viewport, sink: _recorder);
+        Assert.Equal("up Right 40,50|move 90,50|down Right 90,50|up Right 90,50", _recorder.Take());
+    }
+
+    [Fact]
+    public void SqueezeDoesNotCancelADifferentActiveFinger()
+    {
+        _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
+        _pen.Tip(down: true, 90, 50, s_viewport, sink: _recorder);
+        _pen.FingerDown(PenFinger, isPen: true, sink: _recorder);
+        _touch.Down(PenFinger, milliseconds: 1_100, x: 90, y: 50, s_viewport, sink: _recorder);
+
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_200, s_viewport, sink: _recorder);
+
+        Assert.Equal(RealFinger, _touch.ActiveFinger);
+        Assert.Equal("move 40,50|move 90,50|down Right 90,50", _recorder.Take());
+        _touch.Up(RealFinger, milliseconds: 1_300, s_viewport, sink: _recorder);
+        Assert.Equal("down Left 40,50", _recorder.Take());
     }
 
     [Fact]
     public void SqueezeCancelsADragAndTheRestOfTheContactDoesNothing()
     {
-        _touch.Down(finger: 7, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
-        _touch.Move(finger: 7, x: 90, y: 50, s_viewport, sink: _recorder);
+        PenContactDown(milliseconds: 1_000);
+        _touch.Move(PenFinger, x: 90, y: 50, s_viewport, sink: _recorder);
         _pen.Tip(down: true, 90, 50, s_viewport, sink: _recorder);
         _ = _recorder.Take();
 
         _pen.SqueezeBegin(enabled: true, milliseconds: 1_100, s_viewport, sink: _recorder);
-        _touch.Move(finger: 7, x: 95, y: 50, s_viewport, sink: _recorder);
-        _touch.Up(finger: 7, milliseconds: 1_200, s_viewport, sink: _recorder);
+        _touch.Move(PenFinger, x: 95, y: 50, s_viewport, sink: _recorder);
+        _touch.Up(PenFinger, milliseconds: 1_200, s_viewport, sink: _recorder);
         _pen.SqueezeEnd(milliseconds: 1_300, s_viewport, sink: _recorder);
 
         Assert.Equal("up Left -1,-1|move 90,50|down Right 90,50|up Right 90,50", _recorder.Take());
@@ -194,8 +232,8 @@ public sealed class PenInputTests
     public void AFingerEndsHoverAndBlocksAnotherHoverDuringContact()
     {
         _pen.Hover(20, 30, s_viewport, sink: _recorder);
-        _pen.FingerDown(sink: _recorder);
-        _touch.Down(finger: 7, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
+        _pen.FingerDown(RealFinger, isPen: false, sink: _recorder);
+        _touch.Down(RealFinger, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
         _pen.Hover(80, 90, s_viewport, sink: _recorder);
 
         Assert.False(_pen.IsHovering);
@@ -220,6 +258,51 @@ public sealed class PenInputTests
     }
 
     [Fact]
+    public void HoverEndDoesNotReleaseSqueeze()
+    {
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+
+        _pen.HoverEnd(sink: _recorder);
+
+        Assert.Equal("move -1,-1", _recorder.Take());
+        _pen.SqueezeEnd(milliseconds: 1_100, s_viewport, sink: _recorder);
+        Assert.Equal("up Right 20,30", _recorder.Take());
+    }
+
+    [Fact]
+    public void SqueezeReleaseUsesTheDownPlaceAfterHoverEnds()
+    {
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
+        _pen.FingerDown(RealFinger, isPen: false, sink: _recorder);
+        _ = _recorder.Take();
+
+        _pen.SqueezeEnd(milliseconds: 1_100, s_viewport, sink: _recorder);
+
+        Assert.Equal("up Right 20,30", _recorder.Take());
+    }
+
+    [Fact]
+    public void DisplayChangeReleasesAtTheDownPlaceAndClearsBothPoints()
+    {
+        _pen.Tip(down: true, 10, 15, s_viewport, sink: _recorder);
+        _pen.Tip(down: false, 10, 15, s_viewport, sink: _recorder);
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+
+        _pen.DisplayChanged(milliseconds: 1_100, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_200, s_viewport, sink: _recorder);
+        _pen.DoubleTap(enabled: true, milliseconds: 1_300, s_viewport, sink: _recorder);
+
+        Assert.Equal("up Right 20,30|move -1,-1", _recorder.Take());
+        Assert.False(_pen.IsHovering);
+        Assert.Null(_pen.Pointer);
+    }
+
+    [Fact]
     public void PencilAwayEndsHoverAndReleasesTheButton()
     {
         _pen.Hover(20, 30, s_viewport, sink: _recorder);
@@ -237,13 +320,12 @@ public sealed class PenInputTests
     [Fact]
     public void PencilAwayDuringATipHoldReleasesTheContact()
     {
-        _touch.Down(finger: 7, milliseconds: 1_000, x: 40, y: 50, s_viewport, sink: _recorder);
+        PenContactDown(milliseconds: 1_000);
         _touch.SettleHold(milliseconds: 1_450, s_viewport, sink: _recorder);
-        _pen.Tip(down: true, 40, 50, s_viewport, sink: _recorder);
         _ = _recorder.Take();
 
         _pen.Away(milliseconds: 1_500, s_viewport, sink: _recorder);
-        _touch.Up(finger: 7, milliseconds: 1_600, s_viewport, sink: _recorder);
+        _touch.Up(PenFinger, milliseconds: 1_600, s_viewport, sink: _recorder);
 
         Assert.Equal("up Right -1,-1", _recorder.Take());
     }
@@ -262,15 +344,87 @@ public sealed class PenInputTests
         Assert.False(_pen.IsHovering);
     }
 
+    [Fact]
+    public void AnotherRightButtonBlocksPenActions()
+    {
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _input.Button(RightButton, down: true, milliseconds: 900, 20, 30, s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+
+        _pen.DoubleTap(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_100, s_viewport, sink: _recorder);
+
+        Assert.Equal("", _recorder.Take());
+        _input.Button(RightButton, down: false, milliseconds: 1_200, 20, 30, s_viewport, sink: _recorder);
+        Assert.Equal("up Right 20,30", _recorder.Take());
+    }
+
+    [Fact]
+    public void SqueezeKeepsRightAcrossMouseMotionAndPressUntilItEndsOnce()
+    {
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _pen.SqueezeBegin(enabled: true, milliseconds: 1_000, s_viewport, sink: _recorder);
+        _ = _recorder.Take();
+
+        _input.Motion(20, 30, state: 0, s_viewport, sink: _recorder);
+        _input.Button(RightButton, down: true, milliseconds: 1_100, 20, 30, s_viewport, sink: _recorder);
+        _pen.SqueezeEnd(milliseconds: 1_200, s_viewport, sink: _recorder);
+        _input.Button(RightButton, down: false, milliseconds: 1_300, 20, 30, s_viewport, sink: _recorder);
+
+        Assert.Equal("move 20,30|up Right 20,30", _recorder.Take());
+        Assert.Equal(ShiftStates.Right, Assert.Single(_recorder.DownStates));
+        Assert.Equal(ShiftStates.None, Assert.Single(_recorder.UpStates));
+        Assert.Equal(ShiftStates.Right, _recorder.MoveStates[^1]);
+    }
+
+    [Fact]
+    public void PenActionsDoNotEraseMouseDoubleClickHistory()
+    {
+        _input.Button(RightButton, down: true, milliseconds: 1_000, 20, 30, s_viewport, sink: _recorder);
+        _input.Button(RightButton, down: false, milliseconds: 1_010, 20, 30, s_viewport, sink: _recorder);
+        _pen.Hover(20, 30, s_viewport, sink: _recorder);
+        _pen.DoubleTap(enabled: true, milliseconds: 1_020, s_viewport, sink: _recorder);
+        _input.Button(RightButton, down: true, milliseconds: 1_030, 20, 30, s_viewport, sink: _recorder);
+        _pen.DoubleTap(enabled: true, milliseconds: 1_035, s_viewport, sink: _recorder);
+        _input.Button(RightButton, down: false, milliseconds: 1_040, 20, 30, s_viewport, sink: _recorder);
+
+        Assert.Equal("down Right 20,30|up Right 20,30|move 20,30|move 20,30|down Right 20,30|up Right 20,30|double|down Right 20,30|up Right 20,30", _recorder.Take());
+        Assert.True(_recorder.DownStates[^1].Contains(ShiftStates.Double));
+        Assert.True(_recorder.UpStates[^1].Contains(ShiftStates.Double));
+    }
+
+    private void PenContactDown(ulong milliseconds, float x = 40, float y = 50)
+    {
+        _pen.Tip(down: true, x, y, s_viewport, sink: _recorder);
+        _pen.FingerDown(PenFinger, isPen: true, sink: _recorder);
+        _touch.Down(PenFinger, milliseconds, x, y, s_viewport, sink: _recorder);
+    }
+
     private sealed class Recorder : IDisplayEvents
     {
         private readonly List<string> _calls = [];
 
-        public void MouseDown(MouseButton button, ShiftStates shift, int x, int y) => _calls.Add($"down {button} {x},{y}");
+        public List<ShiftStates> DownStates { get; } = [];
+        public List<ShiftStates> UpStates { get; } = [];
+        public List<ShiftStates> MoveStates { get; } = [];
 
-        public void MouseUp(MouseButton button, ShiftStates shift, int x, int y) => _calls.Add($"up {button} {x},{y}");
+        public void MouseDown(MouseButton button, ShiftStates shift, int x, int y)
+        {
+            DownStates.Add(shift);
+            _calls.Add($"down {button} {x},{y}");
+        }
 
-        public void MouseMove(ShiftStates shift, int x, int y) => _calls.Add($"move {x},{y}");
+        public void MouseUp(MouseButton button, ShiftStates shift, int x, int y)
+        {
+            UpStates.Add(shift);
+            _calls.Add($"up {button} {x},{y}");
+        }
+
+        public void MouseMove(ShiftStates shift, int x, int y)
+        {
+            MoveStates.Add(shift);
+            _calls.Add($"move {x},{y}");
+        }
 
         public void DoubleClick() => _calls.Add("double");
 

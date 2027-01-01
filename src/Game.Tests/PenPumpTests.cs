@@ -17,41 +17,21 @@ public sealed class PenPumpTests
         }
 
         using Session session = new();
-        session.Push(new SDL_Event
-        {
-            pmotion = new SDL_PenMotionEvent
-            {
-                type = SDL_EventType.SDL_EVENT_PEN_MOTION,
-                timestamp = SDL_GetTicksNS(),
-                windowID = session.WindowId,
-                x = 30,
-                y = 40,
-            },
-        });
-        session.Push(new SDL_Event
-        {
-            motion = new SDL_MouseMotionEvent
-            {
-                type = SDL_EventType.SDL_EVENT_MOUSE_MOTION,
-                timestamp = SDL_GetTicksNS(),
-                windowID = session.WindowId,
-                which = SDL_PEN_MOUSEID,
-                x = 30,
-                y = 40,
-            },
-        });
+        session.PushPenMotion(30, 40);
+        session.PushPenMouseMotion(30, 40);
 
         session.Pump();
 
         Assert.Equal([(30, 40)], session.Sink.Moves);
         Assert.True(session.Host.CursorShown);
         Assert.False(session.Host.EdgeScrollAllowed);
+        Assert.Equal(ShiftStates.None, session.Sink.MoveStates[^1]);
     }
 
     [SdlWindowFact]
-    public void AxesAndPenSideButtonsSendNoGameInput()
+    public void AxesAndPenSideButtonsSendNoGameInputGuard()
     {
-        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(AxesAndPenSideButtonsSendNoGameInput), output: null))
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(AxesAndPenSideButtonsSendNoGameInputGuard), output: null))
         {
             return;
         }
@@ -99,6 +79,112 @@ public sealed class PenPumpTests
     }
 
     [SdlWindowFact]
+    public void PenPointAfterAPinchedViewUsesOneTransform()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(PenPointAfterAPinchedViewUsesOneTransform), output: null))
+        {
+            return;
+        }
+
+        using Session session = new();
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_DOWN, finger: 10, x: 0.25f, y: 0.5f);
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_DOWN, finger: 11, x: 0.75f, y: 0.5f);
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_MOTION, finger: 11, x: 1f, y: 0.5f);
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_MOTION, finger: 10, x: 0f, y: 0.5f);
+        session.Pump();
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_UP, finger: 10, x: 0f, y: 0.5f);
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_UP, finger: 11, x: 1f, y: 0.5f);
+        session.Pump();
+        session.Sink.Moves.Clear();
+
+        session.PushPenMotion(320, 240);
+        session.Pump();
+
+        Assert.Equal([(320, 240)], session.Sink.Moves);
+    }
+
+    [SdlWindowFact]
+    public void DisplayChangesReleaseAtTheStoredPlaceAndClearPenPoints()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(DisplayChangesReleaseAtTheStoredPlaceAndClearPenPoints), output: null))
+        {
+            return;
+        }
+
+        foreach (SDL_EventType type in new[] { SDL_EventType.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED, SDL_EventType.SDL_EVENT_DISPLAY_ORIENTATION, SDL_EventType.SDL_EVENT_DISPLAY_CONTENT_SCALE_CHANGED, SDL_EventType.SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED })
+        {
+            using Session session = new();
+            session.PushPenTip(down: true, 40, 50);
+            session.PushPenTip(down: false, 40, 50);
+            session.Pump();
+            session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+            session.Pump();
+            Assert.Equal([MouseButton.Right], session.Sink.Downs);
+
+            if (type is SDL_EventType.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED or SDL_EventType.SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED)
+            {
+                session.PushWindow(type);
+            }
+            else
+            {
+                session.PushDisplay(type);
+            }
+
+            session.Pump();
+            Assert.Equal([MouseButton.Right], session.Sink.Ups);
+            session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+            session.Pump();
+            Assert.Equal([MouseButton.Right], session.Sink.Downs);
+        }
+    }
+
+    [SdlWindowFact]
+    public void PenMouseMotionWithNoButtonsIsDroppedDuringARealFingerContact()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(PenMouseMotionWithNoButtonsIsDroppedDuringARealFingerContact), output: null))
+        {
+            return;
+        }
+
+        using Session session = new();
+        session.PushFinger(SDL_EventType.SDL_EVENT_FINGER_DOWN, finger: 7, x: 0.5f, y: 0.5f);
+        session.Pump();
+        session.Sink.Moves.Clear();
+
+        session.PushPenMouseMotion(30, 40);
+        session.Pump();
+
+        Assert.Empty(session.Sink.Moves);
+    }
+
+    [SdlWindowFact]
+    public void SqueezeActionsWaitForPumpAndANewBeginHealsTheHeldState()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(SqueezeActionsWaitForPumpAndANewBeginHealsTheHeldState), output: null))
+        {
+            return;
+        }
+
+        using Session session = new();
+        session.PushPenTip(down: true, 40, 50);
+        session.PushPenTip(down: false, 40, 50);
+        session.Pump();
+
+        session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+        Assert.Empty(session.Sink.Downs);
+        session.Pump();
+        Assert.Equal([MouseButton.Right], session.Sink.Downs);
+
+        session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+        Assert.Equal([MouseButton.Right], session.Sink.Downs);
+        session.Pump();
+        Assert.Equal([MouseButton.Right, MouseButton.Right], session.Sink.Downs);
+        Assert.Equal([MouseButton.Right], session.Sink.Ups);
+        Assert.Equal(ShiftStates.Right, session.Sink.DownStates[^1]);
+        Assert.Equal(ShiftStates.None, session.Sink.UpStates[^1]);
+    }
+
+    [SdlWindowFact]
     public void ProximityAndFocusLossReleaseAnActiveSqueezeOnce()
     {
         if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(ProximityAndFocusLossReleaseAnActiveSqueezeOnce), output: null))
@@ -107,25 +193,11 @@ public sealed class PenPumpTests
         }
 
         using Session session = new();
-        foreach (SDL_EventType type in new[] { SDL_EventType.SDL_EVENT_PEN_DOWN, SDL_EventType.SDL_EVENT_PEN_UP })
-        {
-            session.Push(new SDL_Event
-            {
-                ptouch = new SDL_PenTouchEvent
-                {
-                    type = type,
-                    timestamp = SDL_GetTicksNS(),
-                    windowID = session.WindowId,
-                    down = type == SDL_EventType.SDL_EVENT_PEN_DOWN,
-                    x = 40,
-                    y = 50,
-                },
-            });
-        }
-
+        session.PushPenTip(down: true, 40, 50);
+        session.PushPenTip(down: false, 40, 50);
         session.Pump();
-        session.Host.PencilSqueeze(down: true, enabled: true);
-        session.Host.PencilSqueeze(down: true, enabled: true);
+        session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+        session.Pump();
         Assert.Equal([MouseButton.Right], session.Sink.Downs);
 
         session.Push(new SDL_Event
@@ -140,20 +212,53 @@ public sealed class PenPumpTests
         session.Pump();
         Assert.Equal([MouseButton.Right], session.Sink.Ups);
 
-        session.Host.PencilSqueeze(down: true, enabled: true);
-        session.Push(new SDL_Event
-        {
-            window = new SDL_WindowEvent
-            {
-                type = SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST,
-                timestamp = SDL_GetTicksNS(),
-                windowID = session.WindowId,
-            },
-        });
+        session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+        session.Pump();
+        session.PushWindow(SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST);
         session.Pump();
         session.Pump();
         Assert.Equal([MouseButton.Right, MouseButton.Right], session.Sink.Downs);
         Assert.Equal([MouseButton.Right, MouseButton.Right], session.Sink.Ups);
+    }
+
+    [SdlWindowFact]
+    public void MessageBoxReleasesSqueezeAndDropsNewActionsExceptRelease()
+    {
+        if (SdlWindowTestHost.Dispatch(typeof(PenPumpTests), methodName: nameof(MessageBoxReleasesSqueezeAndDropsNewActionsExceptRelease), output: null))
+        {
+            return;
+        }
+
+        using Session session = new();
+        session.PushPenTip(down: true, 40, 50);
+        session.PushPenTip(down: false, 40, 50);
+        session.Pump();
+        session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+        session.Pump();
+        Assert.Equal([MouseButton.Right], session.Sink.Downs);
+        session.Host.MessageBoxOpening = () =>
+        {
+            session.Host.PencilSqueeze(PencilSqueezeAction.Begin, enabled: true);
+            session.Host.PencilDoubleTap(enabled: true);
+            session.Host.PencilSqueeze(PencilSqueezeAction.End, enabled: true);
+        };
+        SdlDisplayHost.MessageBoxResultForTests = 1;
+        try
+        {
+            int result = session.Host.ShowMessageBox(new DialogRequest("Test", Caption: "Test", Flags: 0, DefaultResult: 1));
+            Assert.Equal(1, result);
+        }
+        finally
+        {
+            SdlDisplayHost.MessageBoxResultForTests = null;
+            session.Host.MessageBoxOpening = null;
+        }
+
+        Assert.Equal([MouseButton.Right], session.Sink.Ups);
+        Assert.Equal([MouseButton.Right], session.Sink.Downs);
+        session.Pump();
+        Assert.Equal([MouseButton.Right], session.Sink.Ups);
+        Assert.Equal([MouseButton.Right], session.Sink.Downs);
     }
 
     private sealed class Sink : IDisplayEvents
@@ -161,12 +266,27 @@ public sealed class PenPumpTests
         public List<(int X, int Y)> Moves { get; } = [];
         public List<MouseButton> Downs { get; } = [];
         public List<MouseButton> Ups { get; } = [];
+        public List<ShiftStates> DownStates { get; } = [];
+        public List<ShiftStates> UpStates { get; } = [];
+        public List<ShiftStates> MoveStates { get; } = [];
 
-        public void MouseMove(ShiftStates shift, int x, int y) => Moves.Add((x, y));
+        public void MouseMove(ShiftStates shift, int x, int y)
+        {
+            MoveStates.Add(shift);
+            Moves.Add((x, y));
+        }
 
-        public void MouseDown(MouseButton button, ShiftStates shift, int x, int y) => Downs.Add(button);
+        public void MouseDown(MouseButton button, ShiftStates shift, int x, int y)
+        {
+            DownStates.Add(shift);
+            Downs.Add(button);
+        }
 
-        public void MouseUp(MouseButton button, ShiftStates shift, int x, int y) => Ups.Add(button);
+        public void MouseUp(MouseButton button, ShiftStates shift, int x, int y)
+        {
+            UpStates.Add(shift);
+            Ups.Add(button);
+        }
     }
 
     private sealed unsafe class Session : IDisposable
@@ -197,6 +317,94 @@ public sealed class PenPumpTests
         public void Pump() => Host.PumpEvents(Sink);
 
         public void Push(SDL_Event sdlEvent) => Assert.True(SDL_PushEvent(&sdlEvent), userMessage: SDL_GetError());
+
+        public void PushPenMotion(float x, float y)
+        {
+            Push(new SDL_Event
+            {
+                pmotion = new SDL_PenMotionEvent
+                {
+                    type = SDL_EventType.SDL_EVENT_PEN_MOTION,
+                    timestamp = SDL_GetTicksNS(),
+                    windowID = WindowId,
+                    x = x,
+                    y = y,
+                },
+            });
+        }
+
+        public void PushPenMouseMotion(float x, float y)
+        {
+            Push(new SDL_Event
+            {
+                motion = new SDL_MouseMotionEvent
+                {
+                    type = SDL_EventType.SDL_EVENT_MOUSE_MOTION,
+                    timestamp = SDL_GetTicksNS(),
+                    windowID = WindowId,
+                    which = SDL_PEN_MOUSEID,
+                    x = x,
+                    y = y,
+                },
+            });
+        }
+
+        public void PushPenTip(bool down, float x, float y)
+        {
+            Push(new SDL_Event
+            {
+                ptouch = new SDL_PenTouchEvent
+                {
+                    type = down ? SDL_EventType.SDL_EVENT_PEN_DOWN : SDL_EventType.SDL_EVENT_PEN_UP,
+                    timestamp = SDL_GetTicksNS(),
+                    windowID = WindowId,
+                    down = down,
+                    x = x,
+                    y = y,
+                },
+            });
+        }
+
+        public void PushFinger(SDL_EventType type, ulong finger, float x, float y)
+        {
+            Push(new SDL_Event
+            {
+                tfinger = new SDL_TouchFingerEvent
+                {
+                    type = type,
+                    timestamp = SDL_GetTicksNS(),
+                    windowID = WindowId,
+                    fingerID = (SDL_FingerID)finger,
+                    x = x,
+                    y = y,
+                },
+            });
+        }
+
+        public void PushWindow(SDL_EventType type)
+        {
+            Push(new SDL_Event
+            {
+                window = new SDL_WindowEvent
+                {
+                    type = type,
+                    timestamp = SDL_GetTicksNS(),
+                    windowID = WindowId,
+                },
+            });
+        }
+
+        public void PushDisplay(SDL_EventType type)
+        {
+            Push(new SDL_Event
+            {
+                display = new SDL_DisplayEvent
+                {
+                    type = type,
+                    timestamp = SDL_GetTicksNS(),
+                },
+            });
+        }
 
         public void Dispose() => Host.Dispose();
     }

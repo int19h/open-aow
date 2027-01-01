@@ -1,4 +1,6 @@
 using Aow.Platform;
+using Aow.Rtl;
+using Aow.Rtl.Host;
 using ObjCRuntime;
 
 namespace Aow.Ios;
@@ -10,48 +12,86 @@ internal sealed class PencilInteraction : IDisposable
     private readonly UIView _view;
     private readonly UIPencilInteraction _interaction;
     private readonly PencilDelegate _delegate;
-    private readonly UIHoverGestureRecognizer _hoverRecognizer;
-    private readonly UIGestureRecognizer.Token _hoverTarget;
+    private readonly UIHoverGestureRecognizer? _hoverRecognizer;
+    private UIGestureRecognizer.Token? _hoverTarget;
 
     private PencilInteraction(SdlDisplayHost display, UIView view)
     {
         _display = display;
         _view = view;
         _delegate = new PencilDelegate(display);
-        _interaction = new UIPencilInteraction(_delegate);
-        _view.AddInteraction(_interaction);
+        _interaction = new UIPencilInteraction { Delegate = _delegate };
         _hoverRecognizer = _view.GestureRecognizers?.OfType<UIHoverGestureRecognizer>().FirstOrDefault(
-            recognizer => recognizer.AllowedTouchTypes.Any(touchType => touchType.Int32Value == (int)UITouchType.Stylus))
-            ?? throw new InvalidOperationException("SDL's Pencil hover recognizer is missing.");
-        _hoverTarget = _hoverRecognizer.AddTarget(HoverChanged);
+            recognizer => recognizer.AllowedTouchTypes.Any(touchType => touchType.Int32Value == (int)UITouchType.Stylus));
+    }
+
+    private void Activate()
+    {
+        _view.AddInteraction(_interaction);
+        if (_hoverRecognizer is not null)
+        {
+            _hoverTarget = _hoverRecognizer.AddTarget(HoverChanged);
+        }
     }
 
     public static PencilInteraction? Attach(SdlDisplayHost display)
     {
-        nint handle = display.UIKitWindowHandle;
-        if (!OperatingSystem.IsIOSVersionAtLeast(13, 0)
-            || handle == 0
-            || Runtime.GetNSObject<UIWindow>(handle) is not { RootViewController.View: { } view })
+        PencilInteraction? pencil = null;
+        try
         {
-            return null;
-        }
+            nint handle = display.UIKitWindowHandle;
+            if (!OperatingSystem.IsIOSVersionAtLeast(13, 0)
+                || handle == 0
+                || Runtime.GetNSObject<UIWindow>(handle) is not { RootViewController.View: { } view })
+            {
+                return Unavailable("SDL's view is unavailable.");
+            }
 
-        return new PencilInteraction(display, view);
+            pencil = new PencilInteraction(display, view);
+            pencil.Activate();
+            return pencil;
+        }
+        catch (Exception error)
+        {
+            if (pencil is not null)
+            {
+                try
+                {
+                    pencil.Dispose();
+                }
+                catch (Exception cleanupError)
+                {
+                    _ = Unavailable(cleanupError.Message);
+                }
+            }
+
+            return Unavailable(error.Message);
+        }
+    }
+
+    private static PencilInteraction? Unavailable(string detail)
+    {
+        HostLog.Warning(RtlHost.Logger, text: $"Apple Pencil support unavailable: {detail.ReplaceLineEndings(" ")}");
+        return null;
     }
 
     public void Dispose()
     {
-        _display.PencilSqueeze(down: false, enabled: true);
+        _display.PencilReleaseNow();
         _view.RemoveInteraction(_interaction);
-        _hoverRecognizer.RemoveTarget(_hoverTarget);
+        if (_hoverRecognizer is not null && _hoverTarget is not null)
+        {
+            _hoverRecognizer.RemoveTarget(_hoverTarget);
+        }
+
         _interaction.Dispose();
         _delegate.Dispose();
-        _hoverTarget.Dispose();
+        _hoverTarget?.Dispose();
     }
 
     private void HoverChanged(NSObject recognizer)
     {
-        if (recognizer is UIHoverGestureRecognizer { State: UIGestureRecognizerState.Ended or UIGestureRecognizerState.Cancelled })
+        if (recognizer is UIHoverGestureRecognizer { State: UIGestureRecognizerState.Ended or UIGestureRecognizerState.Cancelled or UIGestureRecognizerState.Failed })
         {
             _display.PencilHoverEnd();
         }
@@ -66,9 +106,14 @@ internal sealed class PencilInteraction : IDisposable
                 return;
             }
 
-            bool down = squeeze.Phase is UIPencilInteractionPhase.Began or UIPencilInteractionPhase.Changed;
+            PencilSqueezeAction action = squeeze.Phase switch
+            {
+                UIPencilInteractionPhase.Began => PencilSqueezeAction.Begin,
+                UIPencilInteractionPhase.Ended or UIPencilInteractionPhase.Cancelled => PencilSqueezeAction.End,
+                _ => PencilSqueezeAction.Continue,
+            };
             bool enabled = UIPencilInteraction.PreferredSqueezeAction != UIPencilPreferredAction.Ignore;
-            display.PencilSqueeze(down, enabled);
+            display.PencilSqueeze(action, enabled);
         }
 
         public override void DidReceiveTap(UIPencilInteraction interaction, UIPencilInteractionTap tap)

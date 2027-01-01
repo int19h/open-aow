@@ -8,12 +8,16 @@ namespace Aow.Platform;
 public sealed class InputMapper
 {
     private const int AndroidBackScancode = 282;
+    private const byte RightButton = 3;
 
     private int _modifiers;
     private bool _inside;
     private (byte Button, ulong Time, float X, float Y)? _firstPress;
     private byte _doubleButton;
     private float _wheelY;
+    private bool _penRightHeld;
+    private bool _rightMouseHeld;
+    private bool _suppressRightMouseUp;
 
     public void Reset()
     {
@@ -23,11 +27,16 @@ public sealed class InputMapper
         _doubleButton = 0;
         _inside = false;
         _wheelY = 0;
+        _penRightHeld = false;
+        _rightMouseHeld = false;
+        _suppressRightMouseUp = false;
     }
 
     public void SetModifiers(int modifiers) => _modifiers = modifiers;
 
     internal uint ButtonState { get; private set; }
+
+    internal bool RightButtonHeld => (ButtonState & 0b100) != 0;
 
     internal static bool IsCommandV(int keycode, int scancode, int modifiers, bool macOS)
         => macOS && VirtualKey(keycode, scancode) == 'V' && (modifiers & 0b1100_0000_0000) != 0;
@@ -65,7 +74,12 @@ public sealed class InputMapper
 
     public void Motion(float x, float y, uint state, DisplayViewport viewport, IDisplayEvents sink)
     {
-        ButtonState = state & 0b101;
+        ButtonState = (state & 0b101) | (_penRightHeld ? 0b100u : 0u);
+        if (_penRightHeld)
+        {
+            _rightMouseHeld = (state & 0b100) != 0;
+        }
+
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
         bool wasInside = _inside;
         _inside = inside;
@@ -93,6 +107,9 @@ public sealed class InputMapper
     /// goes elsewhere or never comes. The point is outside the image, so nothing is clicked.</summary>
     public void ReleaseButtons(IDisplayEvents sink)
     {
+        _penRightHeld = false;
+        _rightMouseHeld = false;
+        _suppressRightMouseUp = false;
         foreach ((uint mask, MouseButton button) in ((uint, MouseButton)[])[(1, MouseButton.Left), (4, MouseButton.Right)])
         {
             if ((ButtonState & mask) != 0)
@@ -137,6 +154,18 @@ public sealed class InputMapper
     // The finger has already matched the taps. A drag press must not form a double click with a tap.
     internal void FingerPress(byte button, float x, float y, DisplayViewport viewport, IDisplayEvents sink, bool tap = false, bool twice = false)
     {
+        if (button == RightButton && _penRightHeld)
+        {
+            _rightMouseHeld = true;
+            return;
+        }
+
+        if (button == RightButton)
+        {
+            _rightMouseHeld = true;
+            _suppressRightMouseUp = false;
+        }
+
         _firstPress = null;
         ButtonState |= 1u << (button - 1);
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
@@ -144,17 +173,34 @@ public sealed class InputMapper
         Press(button, twice: twice && inside, gesture: gesture, mappedX, mappedY, sink: sink);
     }
 
-    public void Button(byte button, bool down, ulong milliseconds, float x, float y, DisplayViewport viewport, IDisplayEvents sink, bool detectDouble = true)
+    public void Button(byte button, bool down, ulong milliseconds, float x, float y, DisplayViewport viewport, IDisplayEvents sink)
     {
         if (button is not (1 or 3))
         {
             return;
         }
 
-        if (!detectDouble)
+        if (button == RightButton)
         {
-            _firstPress = null;
-            _doubleButton = 0;
+            if (_penRightHeld)
+            {
+                _rightMouseHeld = down;
+                return;
+            }
+
+            if (_suppressRightMouseUp)
+            {
+                _suppressRightMouseUp = false;
+                _rightMouseHeld = down;
+                if (!down)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                _rightMouseHeld = down;
+            }
         }
 
         uint mask = 1u << (button - 1);
@@ -162,7 +208,7 @@ public sealed class InputMapper
         (int mappedX, int mappedY, bool inside) = viewport.Map(x, y);
         if (!down)
         {
-            bool repeated = detectDouble && _doubleButton == button;
+            bool repeated = _doubleButton == button;
             if (repeated)
             {
                 _doubleButton = 0;
@@ -171,10 +217,40 @@ public sealed class InputMapper
             sink.MouseUp(button == 1 ? MouseButton.Left : MouseButton.Right, shift: Shift(repeated), x: mappedX, y: mappedY);
             return;
         }
-        bool twice = detectDouble && inside && _firstPress is { } first && first.Button == button && milliseconds >= first.Time && milliseconds - first.Time <= 500
+        bool twice = inside && _firstPress is { } first && first.Button == button && milliseconds >= first.Time && milliseconds - first.Time <= 500
             && Math.Abs(x - first.X) <= 4 && Math.Abs(y - first.Y) <= 4;
         _firstPress = inside && !twice ? (button, milliseconds, x, y) : null;
         Press(button, twice: twice, gesture: ShiftStates.None, mappedX, mappedY, sink: sink);
+    }
+
+    internal bool PenButton(bool down, int x, int y, IDisplayEvents sink)
+    {
+        if (down)
+        {
+            if (RightButtonHeld)
+            {
+                return false;
+            }
+
+            _penRightHeld = true;
+            _rightMouseHeld = false;
+            _suppressRightMouseUp = false;
+            ButtonState |= 0b100;
+            sink.MouseDown(MouseButton.Right, shift: Shift(), x, y);
+            return true;
+        }
+
+        if (!_penRightHeld)
+        {
+            return false;
+        }
+
+        _penRightHeld = false;
+        _suppressRightMouseUp = _rightMouseHeld;
+        _rightMouseHeld = false;
+        ButtonState &= ~0b100u;
+        sink.MouseUp(MouseButton.Right, shift: Shift(), x, y);
+        return true;
     }
 
     private void Press(byte button, bool twice, ShiftStates gesture, int x, int y, IDisplayEvents sink)

@@ -50,6 +50,8 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
     /// <summary>True until a contact lifts and its tap release reaches the next pump.</summary>
     public bool ContactActive => _phase != Phase.Idle;
 
+    internal ulong? ActiveFinger => _phase == Phase.Idle ? null : _finger;
+
     /// <summary>The finger's place, or null when it left the image's edge, where the map scrolls.</summary>
     public (float X, float Y)? Pointer { get; private set; }
 
@@ -212,12 +214,12 @@ public sealed class TouchGestures(InputMapper input, bool isPhone = false)
         Up(finger, milliseconds, viewport, sink);
     }
 
-    /// <summary>A pen action takes over the contact. The rest of that contact clicks nothing.</summary>
-    public void CancelActive(ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
+    /// <summary>A pen action takes over its own contact. The rest of that contact clicks nothing.</summary>
+    public void CancelActive(ulong finger, ulong milliseconds, DisplayViewport viewport, IDisplayEvents sink)
     {
-        if (_phase != Phase.Idle)
+        if (_phase != Phase.Idle && finger == _finger)
         {
-            Cancel(_finger, milliseconds, viewport, sink);
+            Cancel(finger, milliseconds, viewport, sink);
         }
     }
 

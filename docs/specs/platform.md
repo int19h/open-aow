@@ -171,22 +171,35 @@ Pen input. SDL 3.5.0 sends both pen events and a companion finger contact for an
 host takes the contact from the finger stream and hover from the pen stream. Pen contact on Windows,
 Linux and Android keeps its existing mouse or touch behavior. Hover shows the game cursor where SDL
 reports it. Pen side buttons keep their existing behavior. Pressure, tilt and rotation are ignored.
+State-free pen-generated mouse motion is dropped because the pen event already carries it.
 
 | Apple Pencil input | game input |
 |---|---|
-| squeeze began or changed | right button down at the hover place, else at the last tip place |
-| squeeze ended or cancelled | right button up |
+| squeeze began | right button down at the hover place, else at the last tip place |
+| squeeze changed | no event |
+| a new squeeze during a held squeeze | release the old button, then press at the new place |
+| squeeze ended or cancelled | right button up at the stored press place |
 | double tap | one right button down and up at the same chosen place |
+| double tap during a squeeze | release the squeeze without another click |
 | hover motion | mouse motion and the game cursor, without edge scrolling |
 | proximity out or focus lost | end hover and release the squeeze button |
 
 A squeeze or double tap before any touch or hover does nothing. The system setting `Ignore` turns its
-action off. Every other setting gives the right button. An enabled squeeze cancels an active Pencil
-tip contact, and the rest of that contact sends no tap, hold or drag. A finger touch, pen proximity out,
-mouse leave or focus loss ends hover. `PenInput` holds this state without SDL or UIKit. The iOS host
-attaches `UIPencilInteraction` to SDL's view and adds a hover-end target to SDL's Pencil recognizer.
-It reads the squeeze APIs only on iOS 17.5 or later and uses the older double-tap callback on earlier
-systems.
+action off. Every other setting gives the right button. Another source holding the right button blocks
+both actions. During a squeeze, mouse motion and presses preserve that button, and squeeze end releases
+it once. Hover end never releases a squeeze. UIKit reports a lost squeeze as Cancelled.
+
+An enabled squeeze cancels only the matching Pencil contact, identified by `SDL_PEN_TOUCHID` on the
+finger event. A real finger contact keeps its owner. The rest of the cancelled contact sends no tap,
+hold or drag. A finger touch, pen proximity out, mouse leave or focus loss ends hover. Pixel size,
+orientation and display scale changes release a squeeze at its stored place and clear both cached
+points. `PenInput` holds this state without SDL or UIKit.
+
+The iOS host attaches `UIPencilInteraction` to SDL's view. An absent hover recognizer leaves the other
+Pencil features active. Any attach failure logs one line and leaves the game running. The hover target
+handles Ended, Cancelled and Failed. Squeeze and double-tap APIs are guarded by their system versions.
+Actions wait in the host until the next `PumpEvents`. Opening a message box drops pending actions and
+releases a held squeeze at once. While the box is open, new actions are dropped except squeeze release.
 
 ## 4. Clock and pacing
 

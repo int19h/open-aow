@@ -61,8 +61,20 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     private readonly TouchGestures _touch;
     private readonly PenInput _pen;
     private readonly ScreenView _view = new();
+    private readonly List<PencilAction> _pendingPencil = [];
     private IDisplayEvents? _events;
+    private int _messageBoxDepth;
     private bool _isShown;
+
+    private enum PencilActionKind
+    {
+        SqueezeBegin,
+        SqueezeEnd,
+        DoubleTap,
+        HoverEnd,
+    }
+
+    private readonly record struct PencilAction(PencilActionKind Kind, bool Enabled);
 
     /// <summary>True when <see cref="Reveal"/> shows the window. The constructor shows immediately when it is not created hidden.</summary>
     internal bool CanRevealWhenAsked { get; init; }
@@ -456,12 +468,6 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         return Viewport.Map(outputX, outputY);
     }
 
-    private (float X, float Y) PenPoint(float x, float y)
-    {
-        (float outputX, float outputY) = ToOutput(x, y);
-        return _view.ToImage(outputX, outputY);
-    }
-
     private void MouseUsed(SDL_MouseID which, IDisplayEvents sink)
     {
         if (which != SDL_PEN_MOUSEID)
@@ -545,6 +551,11 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
 
         _width = newWidth;
         _height = newHeight;
+        if (_events is { } sink)
+        {
+            CallHandler(() => _pen.DisplayChanged(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+        }
+
         CreateTexture();
     }
 
@@ -626,42 +637,88 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         }
     }
 
-    public void PencilSqueeze(bool down, bool enabled)
+    public void PencilSqueeze(PencilSqueezeAction action, bool enabled)
     {
         OnThread();
-        ulong milliseconds = SDL_GetTicksNS() / 1_000_000;
-        if (_events is { } sink)
+        if (action == PencilSqueezeAction.Continue || (_messageBoxDepth > 0 && action == PencilSqueezeAction.Begin))
         {
-            CallHandler(() =>
-            {
-                if (down)
-                {
-                    _pen.SqueezeBegin(enabled, milliseconds, Viewport, sink);
-                }
-                else
-                {
-                    _pen.SqueezeEnd(milliseconds, Viewport, sink);
-                }
-            });
+            return;
         }
+
+        _pendingPencil.Add(new PencilAction(action == PencilSqueezeAction.Begin ? PencilActionKind.SqueezeBegin : PencilActionKind.SqueezeEnd, enabled));
     }
 
     public void PencilDoubleTap(bool enabled)
     {
         OnThread();
-        ulong milliseconds = SDL_GetTicksNS() / 1_000_000;
-        if (_events is { } sink)
+        if (_messageBoxDepth == 0)
         {
-            CallHandler(() => _pen.DoubleTap(enabled, milliseconds, Viewport, sink));
+            _pendingPencil.Add(new PencilAction(PencilActionKind.DoubleTap, enabled));
         }
     }
 
     public void PencilHoverEnd()
     {
         OnThread();
+        if (_messageBoxDepth == 0)
+        {
+            _pendingPencil.Add(new PencilAction(PencilActionKind.HoverEnd, Enabled: true));
+        }
+    }
+
+    public void PencilReleaseNow()
+    {
+        OnThread();
+        ReleasePencil();
+    }
+
+    private void ReleasePencil()
+    {
+        _pendingPencil.Clear();
         if (_events is { } sink)
         {
-            CallHandler(() => _pen.HoverEnd(sink));
+            CallHandler(() => _pen.SqueezeEnd(SDL_GetTicksNS() / 1_000_000, Viewport, sink));
+        }
+    }
+
+    private void DrainPencilActions(IDisplayEvents sink)
+    {
+        if (_pendingPencil.Count == 0)
+        {
+            return;
+        }
+
+        PencilAction[] actions = [.. _pendingPencil];
+        _pendingPencil.Clear();
+        foreach (PencilAction action in actions)
+        {
+            if ((_messageBoxDepth > 0 && action.Kind != PencilActionKind.SqueezeEnd)
+                || (action.Kind == PencilActionKind.DoubleTap && !HasFocus))
+            {
+                continue;
+            }
+
+            ulong milliseconds = SDL_GetTicksNS() / 1_000_000;
+            CallHandler(() =>
+            {
+                switch (action.Kind)
+                {
+                    case PencilActionKind.SqueezeBegin:
+                        _pen.Squeeze(PencilSqueezeAction.Begin, action.Enabled, milliseconds, Viewport, sink);
+                        break;
+                    case PencilActionKind.SqueezeEnd:
+                        _pen.Squeeze(PencilSqueezeAction.End, action.Enabled, milliseconds, Viewport, sink);
+                        break;
+                    case PencilActionKind.DoubleTap:
+                        _pen.DoubleTap(action.Enabled, milliseconds, Viewport, sink);
+                        break;
+                    case PencilActionKind.HoverEnd:
+                        _pen.HoverEnd(sink);
+                        break;
+                    default:
+                        break;
+                }
+            });
         }
     }
 
@@ -693,6 +750,20 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
     public int ShowMessageBox(DialogRequest request)
     {
         OnThread();
+        _messageBoxDepth++;
+        try
+        {
+            return ShowMessageBoxModal(request);
+        }
+        finally
+        {
+            _messageBoxDepth--;
+        }
+    }
+
+    private int ShowMessageBoxModal(DialogRequest request)
+    {
+        ReleasePencil();
         MessageBoxOpening?.Invoke();
         (int Id, string Label)[] buttons = (request.Flags & 0xF) switch
         {
@@ -1042,9 +1113,15 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         Check(SDL_RenderCoordinatesFromWindow(_renderer, fingerEvent.x * windowWidth, fingerEvent.y * windowHeight, &glassX, &glassY));
         ulong finger = (ulong)fingerEvent.fingerID;
         ulong milliseconds = fingerEvent.timestamp / 1_000_000;
+        bool isPen = fingerEvent.touchID == SDL_PEN_TOUCHID;
+        if (type is SDL_EVENT_FINGER_UP or SDL_EVENT_FINGER_CANCELED)
+        {
+            CallHandler(() => _pen.FingerUp(finger, isPen));
+        }
+
         if (type == SDL_EVENT_FINGER_DOWN)
         {
-            CallHandler(() => _pen.FingerDown(sink));
+            CallHandler(() => _pen.FingerDown(finger, isPen, sink));
             if (_view.Down(finger, glassX, glassY, mayPinch: _touch.CanYield))
             {
                 CallHandler(() => _touch.Yield(Viewport, sink));
@@ -1095,6 +1172,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
         OnThread();
         _events = sink;
         _reportedInputThisDrain = false;
+        DrainPencilActions(sink);
         SDL_Event sdlEvent;
         bool closeRequested = false;
         // A queued event is judged by its own time. A finger still down after the drain is judged by the present time.
@@ -1175,6 +1253,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     break;
                 case SDL_EVENT_WINDOW_FOCUS_LOST:
                     Check(SDL_StopTextInput(_window));
+                    _pendingPencil.Clear();
                     CallHandler(() => _pen.Cancel(queuedMilliseconds, Viewport, sink));
                     CallHandler(() => _input.Leave(sink));
                     CallHandler(() => _input.ReleaseButtons(sink));
@@ -1192,6 +1271,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
                     // Every resize that changes the pixels comes here, a change of pixel density too.
                     // Resize asks full screen to read the desktop again.
+                    CallHandler(() => _pen.DisplayChanged(queuedMilliseconds, Viewport, sink));
                     SetMinimumWindowSize();
                     (int width, int height) = ClientSize;
                     CallHandler(() => sink.Resize(width, height));
@@ -1206,7 +1286,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     break;
                 case SDL_EVENT_MOUSE_MOTION:
                     uint motionState = (uint)sdlEvent.motion.state;
-                    if (_pen.IsHovering && sdlEvent.motion.which == SDL_PEN_MOUSEID && motionState == 0)
+                    if (sdlEvent.motion.which == SDL_PEN_MOUSEID && motionState == 0)
                     {
                         break;
                     }
@@ -1275,6 +1355,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     break;
                 case SDL_EVENT_DISPLAY_ORIENTATION:
                     // Orientation changes the desktop that full screen reads.
+                    CallHandler(() => _pen.DisplayChanged(queuedMilliseconds, Viewport, sink));
                     CallHandler(sink.DesktopChanged);
                     break;
                 case SDL_EVENT_DISPLAY_ADDED:
@@ -1291,6 +1372,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     break;
                 case SDL_EVENT_DISPLAY_CONTENT_SCALE_CHANGED:
                     // Pixel density changes the desktop size that full screen reads.
+                    CallHandler(() => _pen.DisplayChanged(queuedMilliseconds, Viewport, sink));
                     CallHandler(sink.DesktopChanged);
                     break;
                 case SDL_EVENT_DISPLAY_USABLE_BOUNDS_CHANGED:
@@ -1325,6 +1407,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     break;
                 case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
                     // The window's display density changed. Full screen reads the desktop again.
+                    CallHandler(() => _pen.DisplayChanged(queuedMilliseconds, Viewport, sink));
                     CallHandler(sink.DesktopChanged);
                     break;
                 case SDL_EVENT_WINDOW_SAFE_AREA_CHANGED:
@@ -1442,7 +1525,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                     break;
                 case SDL_EVENT_PEN_DOWN:
                 case SDL_EVENT_PEN_UP:
-                    (float tipX, float tipY) = PenPoint(sdlEvent.ptouch.x, sdlEvent.ptouch.y);
+                    (float tipX, float tipY) = ToOutput(sdlEvent.ptouch.x, sdlEvent.ptouch.y);
                     bool tipDown = type == SDL_EVENT_PEN_DOWN;
                     CallHandler(() => _pen.Tip(tipDown, tipX, tipY, Viewport, sink));
                     break;
@@ -1451,7 +1534,7 @@ public sealed unsafe class SdlDisplayHost : IDisplayHost, IDisposable
                 case SDL_EVENT_PEN_BUTTON_UP:
                     break;
                 case SDL_EVENT_PEN_MOTION:
-                    (float penX, float penY) = PenPoint(sdlEvent.pmotion.x, sdlEvent.pmotion.y);
+                    (float penX, float penY) = ToOutput(sdlEvent.pmotion.x, sdlEvent.pmotion.y);
                     bool penDown = (sdlEvent.pmotion.pen_state & SDL_PenInputFlags.SDL_PEN_INPUT_DOWN) != 0;
                     CallHandler(() => _pen.Motion(penDown, penX, penY, Viewport, sink));
                     break;
