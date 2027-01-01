@@ -133,6 +133,7 @@ public static class Codes
 {
     public const string Syntax = "E_SYNTAX";
     public const string Utf8 = "E_UTF8";
+    public const string Po = "E_PO";
     public const string Duplicate = "E_DUPLICATE";
     public const string Number = "E_NUMBER";
     public const string Surrogate = "E_SURROGATE";

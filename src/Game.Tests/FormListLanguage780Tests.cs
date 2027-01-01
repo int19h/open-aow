@@ -121,7 +121,7 @@ public sealed class FormListLanguage780Tests
             Menu help = host.Menu("HelpMenu");
             Assert.Equal(3, help.Items.Count);
             Assert.NotEqual("General Interface", help.Items[0]);
-            Assert.Equal(Website, help.Items[2]);
+            Assert.Equal("Webseite", help.Items[2]);
             foreach (Menu menu in Children(host.Popups).OfType<Menu>())
             {
                 // StartMenu.CheckMouseDown reads a frame picture before the item click. This host has no dragon frame.
@@ -276,6 +276,11 @@ public sealed class FormListLanguage780Tests
     // The line the file stores for this form and component. This does not call TranslateContext.
     private static string ExpectedLine(Dictionary<string, MldEntry> entries, string source, string form, string component, int column)
     {
+        if (PortMenuLine(source, form: form, component: component, column: column) is { } translation)
+        {
+            return translation;
+        }
+
         if (source.Length == 0 || !entries.TryGetValue(source + "\u007f" + form + component, out MldEntry? entry))
         {
             return source;
@@ -289,6 +294,29 @@ public sealed class FormListLanguage780Tests
         string translated = entry.Translations[column - 1];
         return translated.Length == 0 ? source : translated;
     }
+
+    // Column order is English, German, French, Italian, Spanish.
+    internal static string? PortMenuLine(string source, string form, string component, int column)
+        => (form, component, source) switch
+        {
+            ("TPopupWindows", "EndMenu", "Exit to Desktop") => column switch
+            {
+                2 => "Zurück zum Desktop",
+                3 => "Revenir au bureau",
+                4 => "Torna al desktop",
+                5 => "Salir al escritorio",
+                _ => source,
+            },
+            ("TPopupWindows", "HelpMenu" or "TCHelpMenu", Website) => column switch
+            {
+                2 => "Webseite",
+                3 => "Site web",
+                4 => "Sito web",
+                5 => "Sitio web",
+                _ => source,
+            },
+            _ => null,
+        };
 
     private static List<FormList> FormLists(IReadOnlyList<Component> modules)
     {
@@ -355,7 +383,8 @@ public sealed class FormListLanguage780Tests
             Assert.Equal(english.Length, actual.Length);
             for (int line = 0; line < english.Length; line++)
             {
-                string translated = dictionary.TranslateContext(english[line], form, component: name);
+                string translated = PortMenuLine(english[line], form: form, component: name, column: dictionary.Language)
+                    ?? dictionary.TranslateContext(english[line], form, component: name);
                 Assert.True(condition: actual[line] == translated, userMessage: $"{form}.{name} [{line}] {actual[line]} expected {translated}");
             }
         }
@@ -453,6 +482,14 @@ public sealed class FormListLanguage780Tests
 
     private static void Translate(Component module, params (string Source, string Translated)[] entries)
     {
+        MldDictionary dictionary = SampleDictionary(entries);
+        using IvCustomTranslator translator = new(module) { Dictionary = dictionary, Language = 1 };
+        translator.TargetsData.Add(new TranslationTarget("", PropertyName: "Items"));
+        translator.Translate(module);
+    }
+
+    internal static MldDictionary SampleDictionary(params (string Source, string Translated)[] entries)
+    {
         using MemoryStream stream = new();
         using (BinaryWriter writer = new(stream, encoding: Encoding.ASCII, leaveOpen: true))
         {
@@ -462,9 +499,7 @@ public sealed class FormListLanguage780Tests
         stream.Position = 0;
         MldDictionary dictionary = new();
         dictionary.Read(stream);
-        using IvCustomTranslator translator = new(module) { Dictionary = dictionary, Language = 1 };
-        translator.TargetsData.Add(new TranslationTarget("", PropertyName: "Items"));
-        translator.Translate(module);
+        return dictionary;
     }
 
     private static void WriteDictionary(BinaryWriter writer, (string Source, string Translated)[] entries)

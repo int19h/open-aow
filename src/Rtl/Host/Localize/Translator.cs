@@ -129,6 +129,7 @@ public class IvCustomTranslator(Component? owner = null) : Component(owner)
         }
 
         string form = NameTable.Delphi(module.GetType());
+        TextCatalog catalog = LocalizationRuntime.Catalog(dictionary.Language);
         Visit(module);
 
         void Visit(Component component)
@@ -164,7 +165,7 @@ public class IvCustomTranslator(Component? owner = null) : Component(owner)
                 string[] translated = new string[native.Length];
                 for (int line = 0; line < native.Length; line++)
                 {
-                    translated[line] = dictionary.TranslateContext(native[line], form, component: componentName);
+                    translated[line] = catalog.Translate(native[line], place: new(DictionaryName, Form: form, Component: componentName), dictionary: dictionary);
                 }
 
                 binding.Write(component, translated);

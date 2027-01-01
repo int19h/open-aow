@@ -6,7 +6,18 @@ public class IvTranslator(Component? owner = null) : IvCustomTranslator(owner)
 
 public partial class IvDictionary : Component
 {
-    public string FileName { get; set; } = "";
+    private string Domain { get; set; } = "";
+
+    public string FileName
+    {
+        get;
+        set
+        {
+            field = value;
+            Domain = Path.GetFileNameWithoutExtension(DelphiPaths.ExtractFileName(value));
+        }
+    } = "";
+
     public int Language { get; private set; }
 
     public void SetLanguage(int language) => SelectLanguage(language);
