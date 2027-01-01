@@ -39,6 +39,7 @@ public sealed partial class ChatWindow(UIContext ui) : UIModule(ui)
     // AOWChatWin.pas:67
     public void ChatWinResize()
     {
+        UI.General.FreeDialog(MainWindow);
         Alignment alignment = MainWindow.Alignment;
         alignment.LeftOffset = MainWindow.WinLeft;
         alignment.BottomOffset = MainWindow.WindowManager.WinHeight - MainWindow.WinTop - MainWindow.WinHeight;

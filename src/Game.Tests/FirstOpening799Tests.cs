@@ -1,7 +1,4 @@
-using System.Buffers.Binary;
 using System.Collections.Immutable;
-using Aow.Game.Combat;
-using Aow.Game.Draw;
 using Aow.Game.Events;
 using Aow.Game.Magic.Abilities;
 using Aow.Game.Magic.Spells;
@@ -20,6 +17,7 @@ namespace Aow.Game.Tests;
 /// Issue 799. A window that opens for the first time moves from the place of its layout to the one for the image, and
 /// what it stands over stays complete. The test compares each picture with the one after a redraw of the whole image.
 /// </summary>
+[Collection("Engine")]
 public sealed class FirstOpening799Tests
 {
     // The start menu opens a submenu when the mouse rested on its item for five updates.
@@ -27,31 +25,58 @@ public sealed class FirstOpening799Tests
     private const int WorldFrameLimit = 60;
     private const int SettingsMenuGameplay = 2;
 
-    private static readonly ImmutableArray<(int Width, int Height)> s_images = [(720, 360), (734, 372), (640, 480)];
+    private static readonly ImmutableArray<(int Width, int Height)> s_images = [(720, 360), (734, 372), (640, 480), (1_024, 768)];
 
     [InstalledFact]
     public void TheTaskBarIsCompleteUnderTheGameSettingsAndTheirMessage()
-        => BootEachImage(form =>
-        {
-            List<string> faults = [];
-            GamePlayDialog dialog = form.UI.GamePlayDialog;
-            for (int opening = 1; opening <= 2; opening++)
-            {
-                OpenFromMenu(form, menuName: "SettingsMenu", item: SettingsMenuGameplay);
-                Assert.True(dialog.Window.Visible);
-                NoteFaults(form, place: $"settings-opening{opening}", faults);
-                dialog.LanguageComboBox.Selected = opening;
-                dialog.OKBtnClick();
-                Assert.True(form.UI.MessageDialog.Window.Visible);
-                TitleSceneSizeTests.Step(form);
-                NoteFaults(form, place: $"message-opening{opening}", faults);
-                form.UI.MessageDialog.Window.Visible = false;
-                TitleSceneSizeTests.Step(form);
-                NoteFaults(form, place: $"closed{opening}", faults);
-            }
+        => BootEachImage(SettingsFaults);
 
-            return faults;
-        });
+    /// <summary>
+    /// The map holds the left part of a dirty rectangle already. The bar above the map gets all of it. With the switch
+    /// on it gets only what the map did not hold, as in the original.
+    /// </summary>
+    [InstalledFact]
+    public void TheBarGetsAllOfARectangleThatTheMapHasInPart()
+    {
+        foreach (bool emulate in (bool[])[false, true])
+        {
+            using EmulatedOriginalBugs emulation = new(isOn: emulate);
+            BootWorld(734, 372, body: form =>
+            {
+                WindowManager manager = form.UI.General.Manager;
+                Window map = form.UI.MapWindow.MainWindow, bar = form.UI.TaskBar.TaskWindow;
+                TitleSceneSizeTests.Step(form);
+                manager.ClearBlitList();
+                manager.ClearDrawList();
+                Rect dirty = new(251, map.WinTop + map.WinHeight - 20, 490, bar.WinTop + 30);
+                _ = map.AddDrawRectangle(dirty with { Right = 400 }, sender: map);
+                _ = manager.InvalidateRectangle(index: 0, rectangle: dirty, sender: null);
+                Assert.Equal((1, emulate ? 401 : 251), actual: (bar.BlitCount, bar.BlitList[0].Rectangle.Left));
+            });
+        }
+    }
+
+    private static List<string> SettingsFaults(MainForm form)
+    {
+        List<string> faults = [];
+        GamePlayDialog dialog = form.UI.GamePlayDialog;
+        for (int opening = 1; opening <= 2; opening++)
+        {
+            OpenFromMenu(form, menuName: "SettingsMenu", item: SettingsMenuGameplay);
+            Assert.True(dialog.Window.Visible);
+            WholeRedrawCheck.NoteFaults(form, place: $"settings-opening{opening}", faults);
+            dialog.LanguageComboBox.Selected = opening;
+            dialog.OKBtnClick();
+            Assert.True(form.UI.MessageDialog.Window.Visible);
+            TitleSceneSizeTests.Step(form);
+            WholeRedrawCheck.NoteFaults(form, place: $"message-opening{opening}", faults);
+            form.UI.MessageDialog.Window.Visible = false;
+            TitleSceneSizeTests.Step(form);
+            WholeRedrawCheck.NoteFaults(form, place: $"closed{opening}", faults);
+        }
+
+        return faults;
+    }
 
     /// <summary>
     /// The start menu closes and the window opens in one frame, as after a press in a menu. Then the window closes and
@@ -70,7 +95,7 @@ public sealed class FirstOpening799Tests
             foreach (Window window in manager.Children.OfType<Window>().Where(window => !window.Visible && window != message).ToArray())
             {
                 string place = window.Owner!.GetType().Name;
-                if (s_neverOpen.Contains(place))
+                if (s_notInTheLoop.Contains(place))
                 {
                     continue;
                 }
@@ -93,26 +118,31 @@ public sealed class FirstOpening799Tests
                     notOpened.Add(place);
                 }
 
-                NoteFaults(form, place, faults);
+                WholeRedrawCheck.NoteFaults(form, place, faults, moving: s_moving.Contains(place) ? window : null);
                 window.Visible = false;
                 message.Visible = true;
                 TitleSceneSizeTests.Step(form);
-                NoteFaults(form, place: $"{place}-message", faults);
+                WholeRedrawCheck.NoteFaults(form, place: $"{place}-message", faults);
                 message.Visible = false;
                 TitleSceneSizeTests.Step(form);
-                NoteFaults(form, place: $"{place}-closed", faults);
+                WholeRedrawCheck.NoteFaults(form, place: $"{place}-closed", faults);
             }
 
             Assert.Empty(notOpened);
+            SmallBattleWindowTests.Fight(form, partyCount: 2);
+            WholeRedrawCheck.NoteFaults(form, place: nameof(FastBattleWindow), faults, moving: form.UI.FastBattleWindow.MainWindow);
             return faults;
         });
 
-    // These need a battle, a campaign, a spell or a building that the save does not have, or they close by themselves.
-    private static readonly ImmutableHashSet<string> s_neverOpen =
+    // The intro closes by itself, and the two windows of a campaign open over the campaign map, where no bar and no
+    // panel is. The battle comes after the other windows.
+    private static readonly ImmutableHashSet<string> s_notInTheLoop =
     [
         nameof(FastBattleWindow), nameof(IntroScene), nameof(CampaignSettingsDialog), nameof(CampaignTransferDialog),
-        nameof(CosmagicSurgeryDialog), nameof(WizardsTowerDialog), nameof(ProductionScreen), nameof(NewTurnDialog),
     ];
+
+    // These have a picture that moves, so what they show is not compared.
+    private static readonly ImmutableHashSet<string> s_moving = [nameof(CityScreen), nameof(ProductionScreen), nameof(FastBattleWindow)];
 
     // The windows that the game opens with an event, a unit or a place. The others show what they start with.
     private static Dictionary<string, Action> Openers(MainForm form)
@@ -135,6 +165,10 @@ public sealed class FirstOpening799Tests
             [nameof(ArenaDialog)] = ShowArena,
             [nameof(UnitSelectionDialog)] = SelectUnit,
             [nameof(CastUnitSpellDialog)] = CastSpell,
+            [nameof(NewTurnDialog)] = () => ui.NewTurnDialog.ShowNewTurn(new NewTurnEventLog(null, holder: map) { TurnPlayer = map.SeatedPlayer!.Value, Mode = NewTurnEventLogMode.Dialog, DialogStyle = NewTurnEventLogDialogStyles.Closeable, Text = "Turn" }, done: null),
+            [nameof(WizardsTowerDialog)] = () => WizardsTowerDialog.ShowTower(ui.WizardsTowerDialog, eventLog: new(null, holder: map) { Tower = new WizardsTower(null) { Holder = map } }, done: static _ => { }),
+            [nameof(CosmagicSurgeryDialog)] = () => ui.CosmagicSurgeryDialog.Execute(new CosmagicSurgerySpellCaster(null) { Holder = ui.Engine, CasterUnit = leader, CasterSpellId = SpellId.CosmagicSurgery, Target = leader }),
+            [nameof(ProductionScreen)] = ShowShipyard,
             [nameof(CityScreen)] = () => ui.CityScreen.ShowCity(city),
             [nameof(RelationWindow)] = () => ui.RelationWindow.ShowRelations(map.SeatedPlayer),
             [nameof(UnitWindow)] = () =>
@@ -169,6 +203,13 @@ public sealed class FirstOpening799Tests
             log.UnitIds.AddRange(unitIds);
             log.TrainableUnits = TroopSelection.Of(army.Units, selected: [army.Units[0]]);
             ArenaDialog.ShowArena(ui.ArenaDialog, eventLog: log, done: static _ => { });
+        }
+
+        void ShowShipyard()
+        {
+            Shipyard shipyard = SmallPlaceScreenTests.Structures<Shipyard>(map).First();
+            shipyard.Player = map.SeatedPlayer;
+            ui.ProductionScreen.ShowPlace(shipyard);
         }
 
         void SelectUnit()
@@ -216,62 +257,6 @@ public sealed class FirstOpening799Tests
         form.MouseDown(MouseButton.Left, shift: default, x, y);
         form.MouseUp(MouseButton.Left, shift: default, x, y);
         TitleSceneSizeTests.Step(form);
-    }
-
-    // The bar and the side panels have no picture that moves, except for the flag of the current player.
-    private static void NoteFaults(MainForm form, string place, List<string> faults)
-    {
-        WindowManager manager = form.UI.General.Manager;
-        WindowLayoutCheck.Draw(form, pictureName: $"first-{place}");
-        ushort[] shown = Pixels(form);
-        manager.IsDrawn = false;
-        WindowLayoutCheck.Draw(form, pictureName: $"first-{place}-whole");
-        ushort[] whole = Pixels(form);
-        Rect flags = AreaOf(form.UI.TaskBar.PlayerIndicatorFrame);
-        Window[] still = [form.UI.TaskBar.TaskWindow, form.UI.ScannerWindow.MainWindow, form.UI.ControlWindow.MainWindow, form.UI.InfoWindow.MainWindow, form.UI.PlayerInfoWindow.MainWindow];
-        foreach (Window window in still.Where(static window => window.Visible))
-        {
-            Rect area = AreaOf(window);
-            (int Count, int Left, int Top, int Right, int Bottom) difference = (0, int.MaxValue, int.MaxValue, -1, -1);
-            for (int y = Math.Max(0, val2: area.Top); y < Math.Min(manager.WinHeight, val2: area.Bottom); y++)
-            {
-                for (int x = Math.Max(0, val2: area.Left); x < Math.Min(manager.WinWidth, val2: area.Right); x++)
-                {
-                    bool isFlag = x >= flags.Left && x < flags.Right && y >= flags.Top && y < flags.Bottom;
-                    if (!isFlag && shown[(y * manager.WinWidth) + x] != whole[(y * manager.WinWidth) + x])
-                    {
-                        difference = (difference.Count + 1, Math.Min(difference.Left, val2: x), Math.Min(difference.Top, val2: y), Math.Max(difference.Right, val2: x), Math.Max(difference.Bottom, val2: y));
-                    }
-                }
-            }
-
-            if (difference.Count > 0)
-            {
-                faults.Add($"{place}: {difference.Count} pixels of {window.Name} are wrong, at {difference.Left},{difference.Top} to {difference.Right},{difference.Bottom}, first {shown[(difference.Top * manager.WinWidth) + difference.Left]:x4} and not {whole[(difference.Top * manager.WinWidth) + difference.Left]:x4}");
-            }
-        }
-    }
-
-    private static Rect AreaOf(UIComponent control)
-        => new(control.AbsoluteLeft, control.AbsoluteTop, control.AbsoluteLeft + control.WinWidth, control.AbsoluteTop + control.WinHeight);
-
-    private static ushort[] Pixels(MainForm form)
-    {
-        Surface back = form.Display.ActiveDisplayController!.GetSurface(1)!;
-        SurfaceLock surfaceLock = back.Lock();
-        Assert.True(surfaceLock.IsReady);
-        LockedSurface surface = surfaceLock.Surface;
-        ushort[] pixels = new ushort[surface.Width * surface.Height];
-        for (int y = 0; y < surface.Height; y++)
-        {
-            for (int x = 0; x < surface.Width; x++)
-            {
-                pixels[(y * surface.Width) + x] = BinaryPrimitives.ReadUInt16LittleEndian(surface.Data.AsSpan(surface.DataIndex + (y * surface.Pitch) + (x * 2)));
-            }
-        }
-
-        _ = back.Unlock();
-        return pixels;
     }
 
     // Each image is a new start of the game, because a window opens for the first time only once in a run.

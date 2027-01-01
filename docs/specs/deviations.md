@@ -4079,12 +4079,36 @@ The places of the map window in the world and in a battle still get lost at each
 
 ## 366. Every window over a dirty rectangle gets all of it (issue 799)
 
-**Original.** `TAOWWinManager.InvalidateRect` takes a rectangle through the windows from below (`AOWWinManager.pas` 204 to 237). A window without a back surface, such as the map, adds it to its draw list. That list cuts off the parts that it holds already, and the walk goes on with what is left. So a window above, such as the bottom bar, does not hear of the rest, and the background that the manager drew there stays. It shows when a menu closes and a window opens in one frame, because the window moves from the place of its layout to its place on the image.
+**Original.** `TAOWWinManager.InvalidateRect` takes a rectangle through the windows from below (`AOWWinManager.pas` 204 to 237). A window without a back surface, such as the map, adds it to its draw list. That list cuts off the parts that it holds already, and the walk goes on with what is left. So a window above, such as the bottom bar, does not hear of the rest, and the background that the manager drew there stays. It shows when a menu closes and a window opens in one frame, because the window moves from the place of its layout to its place on the image. Under the game settings the hidden mark of section 96 covers the gap in the original, and the port showed it since that section. Under other windows, such as the received message at 720 by 360 and the campaign map at 1024 by 768, the original has the gap.
 
 **Port.** The walk goes on with the whole rectangle. With the switch on, it goes on with the cut one.
 
 | layer | handling |
 |---|---|
-| product tests | `FirstOpening799Tests` opens the game settings from the start menu, and every window that the save can show, at 720 by 360, 734 by 372 and 640 by 480. It compares the bottom bar and the side panels with a redraw of the whole image, for the window and for a message after it |
+| product tests | `FirstOpening799Tests` opens the game settings from the start menu, and every window that the save can show, at 720 by 360, 734 by 372, 640 by 480 and 1024 by 768. It compares the whole image with a redraw of it, for the window and for a message after it. One test gives the bar a rectangle that the map holds in part, with the switch off and on |
 | oracle, scenarios, frames | emulated. The hosts start with the switch, so the compared dirty rectangles stay cut |
 | persistence | unaffected. Dirty rectangles are not saved state |
+
+## 367. A darkened row of one or two pixels (issue 799)
+
+**Original.** `BlendSurface555` draws an unaligned first pixel, then the pairs, then an odd last pixel. The jump over the pairs of a row without a pair goes past the last pixel too (`GFXE.pas` 8143, the label `@@pairs` at 8225), and the row after it starts too early. So an aligned row of one pixel stays as it is, and an unaligned row of two keeps its second pixel. A dialog that darkens what is below it has such a row at the right edge of the map: the map draws one column of the side panel again, because its dirty rectangles include their last column, and the darkening of that column draws nothing. The column stays bright beside the dark panel. `BlendSurface565` (8441) has no such jump. The upper and the lower edge draw a whole row again, and that one is darkened.
+
+**Port.** A row of any width is darkened whole. With the switch on, a narrow row is as in the original.
+
+| layer | handling |
+|---|---|
+| product tests | `NarrowBlend799Tests` has rows of one to six pixels at both alignments with the switch off and on, and the hash of the original loop with it on. `BlitterTests` has the hash of the port |
+| oracle, scenarios, frames | emulated. The hosts start with the switch |
+| persistence | unaffected |
+
+## 368. The map takes the rows of a window that the player moves away (issue 799)
+
+**Original.** The Realm, the Magic and the Chat window open under the map, and the map gets smaller for them (`TGeneral.RegisterDialog`, `AoWWinMan.pas` 852). When the player moves such a window or changes its size, its alignment becomes a free one (`AoWRealm.pas` 593, `AoWMagic.pas` 561, `AOWChatWin.pas` 77) and the map keeps the small height. The close of the window does not help, because `UnregisterDialog` (868) asks for the alignment from before. The background picture stays where the window was, until a reset of the layout or the next start.
+
+**Port.** The map gets its rows back in the frame in which the player moves the window or changes its size, unless another one of the three is still open at its place. With the switch on, the map stays small.
+
+| layer | handling |
+|---|---|
+| product tests | `PanelMove799Tests` moves and resizes each of the three windows with the switch off and on. It also moves, resizes, minimizes and closes every panel of the map and of a battle on five images and compares the whole image with a redraw of it |
+| oracle, scenarios, frames | emulated. The hosts start with the switch |
+| persistence | the saved place of the map window is unaffected, because only a map with a free alignment has one |
