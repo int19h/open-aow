@@ -33,7 +33,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
             string request = rival.WaitForRequest(form);
             if (doneCount >= 0)
             {
-                rival.Send(form, reply: RecordedReply.Replace("1-1-2b3b73ba", newValue: request, comparisonType: StringComparison.Ordinal));
+                rival.Send(form, reply: RecordedReply.Replace("1-1-b0259a92", newValue: request, comparisonType: StringComparison.Ordinal));
             }
 
             for (int i = 0; i < doneCount; i++)
@@ -68,7 +68,7 @@ public sealed class SeatPlayOrderSaveTests(ITestOutputHelper output) : SeatPlayT
                 Assert.Equal((open, "waiting"), actual: (rival.Status.Request, rival.Status.State));
                 if (doneCount == -1)
                 {
-                    rival.Send(form, reply: RecordedReply.Replace("1-1-2b3b73ba", newValue: open, comparisonType: StringComparison.Ordinal));
+                    rival.Send(form, reply: RecordedReply.Replace("1-1-b0259a92", newValue: open, comparisonType: StringComparison.Ordinal));
                 }
             }
             else
@@ -300,7 +300,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
         {
             Load(form, save: rival.SavePath(TestData.PlayedSaveName));
             string open = rival.WaitForRequest(form);
-            rival.Send(form, reply: RecordedReply.Replace("1-1-2b3b73ba", newValue: open, comparisonType: StringComparison.Ordinal));
+            rival.Send(form, reply: RecordedReply.Replace("1-1-b0259a92", newValue: open, comparisonType: StringComparison.Ordinal));
             for (int i = 0; i < doneCount; i++)
             {
                 Press(form, button: StepButton);
@@ -351,7 +351,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
             string journal = Path.Combine(first, "run", "seat-journal.jsonl");
             string log = await Replay(replay, source: journal, isComplete: true);
             Assert.DoesNotContain("refused", log);
-            Assert.Contains("so the seat starts anew", log);
+            Assert.Contains("the seat starts anew: ", log);
             foreach (string name in new[] { "day-01.asg", "day-02.asg", "day-03.asg", "day-03.asg.seat.json", "events.jsonl", "trace.jsonl", "segments.jsonl", "seat-journal.jsonl" })
             {
                 Assert.True(File.ReadAllBytes(Path.Combine(first, "run", name)).AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(replay, "run", name))), userMessage: name);
@@ -370,7 +370,7 @@ public sealed class SeatPlayJournalTests(ITestOutputHelper output) : SeatPlayTes
                 .. File.ReadLines(journal).Where(static line => line.Contains("\"request\":\"1-1-", comparisonType: StringComparison.Ordinal))
                     .Select(static line => line.Replace("\"1-1-", newValue: "\"1-9-", comparisonType: StringComparison.Ordinal).Replace("\"decision\":1,", newValue: "\"decision\":9,", comparisonType: StringComparison.Ordinal)),
             ]);
-            Assert.Contains("The record has a reply for request 1-9-2b3b73ba on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
+            Assert.Contains("The record has a reply for request 1-9-b0259a92 on day 1, and this run never asked for it.", await Replay(Path.Combine(folder.FullName, "other"), source: longer, isComplete: false));
         }
         finally
         {

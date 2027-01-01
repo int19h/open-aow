@@ -131,7 +131,12 @@ public sealed partial class WindowManager : UIComponent
                         }
                         else
                         {
-                            rectangle = child.AddDrawRectangle(rectangle, sender: child);
+                            // deviations.md section 366. The list of this window cuts off what it has already. The windows above get the whole rectangle.
+                            Rect cutRectangle = child.AddDrawRectangle(rectangle, sender: child);
+                            if (GateSwitches.EmulateOriginalBugs)
+                            {
+                                rectangle = cutRectangle;
+                            }
                         }
                     }
                 }

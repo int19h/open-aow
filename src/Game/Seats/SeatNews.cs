@@ -12,9 +12,11 @@ namespace Aow.Game.Seats;
 /// <param name="Text">The line of the view, or null without news.</param>
 /// <param name="NewestEvent">The newest event at this moment, or null when the list is empty.</param>
 /// <param name="UntoldEvents">The events that the line has no room for.</param>
-internal sealed record SeatNews(string? Text, int? NewestEvent, IReadOnlyList<int> UntoldEvents)
+/// <param name="EndedGoalCount">How many goals ended until this moment. The view has a line for each of them.</param>
+internal sealed record SeatNews(string? Text, int? NewestEvent, IReadOnlyList<int> UntoldEvents, int EndedGoalCount)
 {
     private const int LongestList = 12;
+    private const int LongestNameList = 12;
 
     /// <summary>An event that no answered view showed is no news anymore after this many days.</summary>
     private const int NewsDays = 3;
@@ -49,11 +51,16 @@ internal sealed record SeatNews(string? Text, int? NewestEvent, IReadOnlyList<in
             .ThenBy(static entry => entry.Id)
             .Select(static entry => (entry.Id, entry.News!.Value.Text))];
         string[] names = [.. NewNames(scout)];
+        if (names.Length > LongestNameList)
+        {
+            names = [.. names[..LongestNameList], SeatView.Line($"{names.Length - LongestNameList} more armies have a new name")];
+        }
+
         int[] untoldEvents = [.. news.Skip(LongestList).Select(static entry => entry.Id).Order()];
         string? text = news.Length + names.Length == 0
             ? null
             : SeatView.Line($"{SeatText.NewsTitle}{string.Join("; ", values: names.Concat(news.Take(LongestList).Select(static entry => entry.Text)))}{(untoldEvents.Length == 0 ? "" : SeatView.Line($"; {untoldEvents.Length} more in the next view"))}.");
-        return new SeatNews(text, NewestEvent: FindNewestEvent(scout.Player), UntoldEvents: untoldEvents);
+        return new SeatNews(text, NewestEvent: FindNewestEvent(scout.Player), UntoldEvents: untoldEvents, EndedGoalCount: scout.EndedGoals.Count);
     }
 
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).

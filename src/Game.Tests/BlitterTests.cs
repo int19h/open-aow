@@ -9,7 +9,8 @@ namespace Aow.Game.Tests;
 // source and destination in one block of memory (the overlap cases). Each routine prints a hash of
 // the destination after every case and the test compares the combined hash per routine. The
 // expected hashes were recorded from the pointer implementation before the conversion to spans and
-// stay unchanged through it. Only the region "Calls" follows the signatures.
+// stay unchanged through it. Only the region "Calls" follows the signatures. BlendSurface555 has a
+// hash of its own since it draws a narrow row whole, and NarrowBlend799Tests has the original one.
 public sealed class BlitterTests
 {
     // A block of memory, the byte index of the first pixel of row 0 and the signed pitch.
@@ -252,7 +253,7 @@ public sealed class BlitterTests
         ["RemapSurface565to32"] = "680 90C36AA3",
         ["RemapSurface555to565"] = "680 16B92BE0",
         ["RemapSurface565to555"] = "680 61481D85",
-        ["BlendSurface555"] = "680 CAFFAE49",
+        ["BlendSurface555"] = "680 4FF267A2",
         ["BlendSurface565"] = "680 BCFAFD3C",
         ["BlendColorKey555"] = "680 5EACDD91",
         ["BlendColorKey565"] = "680 1F530C5A",
@@ -386,47 +387,55 @@ public sealed class BlitterTests
     public void PixelRoutinesPinTheirBytes()
     {
         List<string> results = [];
-        foreach ((string name, int size, Action<Area, Area, int, int> call) in s_pixels)
+        results.AddRange(s_pixels.Select(static routine => ResultOf(routine.Name, size: routine.SourceBytes, call: routine.Call)));
+        Check(results);
+    }
+
+    internal static string ResultOf(string name)
+    {
+        (_, int size, Action<Area, Area, int, int> call) = s_pixels.Single(routine => routine.Name == name);
+        return ResultOf(name, size, call);
+    }
+
+    private static string ResultOf(string name, int size, Action<Area, Area, int, int> call)
+    {
+        Recorder recorder = new(name);
+        int seed = 10000;
+        foreach (int w in s_pixelWidths)
         {
-            Recorder recorder = new(name);
-            int seed = 10000;
-            foreach (int w in s_pixelWidths)
+            for (int sa = 0; sa < 4; sa++)
             {
-                for (int sa = 0; sa < 4; sa++)
+                for (int da = 0; da < 4; da++)
                 {
-                    for (int da = 0; da < 4; da++)
+                    foreach (int sign in (int[])[1, -1])
                     {
-                        foreach (int sign in (int[])[1, -1])
+                        foreach (bool cut in (bool[])[false, true])
                         {
-                            foreach (bool cut in (bool[])[false, true])
-                            {
-                                byte[] source = Pixels16(Size(136, height: 3), seed: seed++);
-                                byte[] destination = Pixels16(Size(144, height: 3) - (cut ? 160 - da - w : 0), seed: seed++);
-                                Area s = Make(source, align: sa, pitch: 136, height: 3, sign);
-                                Area d = Make(destination, align: da, pitch: 144, height: 3, sign: cut ? 1 : sign);
-                                recorder.Run(destination, () => call(s, d, w, 3));
-                            }
+                            byte[] source = Pixels16(Size(136, height: 3), seed: seed++);
+                            byte[] destination = Pixels16(Size(144, height: 3) - (cut ? 160 - da - w : 0), seed: seed++);
+                            Area s = Make(source, align: sa, pitch: 136, height: 3, sign);
+                            Area d = Make(destination, align: da, pitch: 144, height: 3, sign: cut ? 1 : sign);
+                            recorder.Run(destination, () => call(s, d, w, 3));
                         }
                     }
                 }
             }
-            // In place, as TImage16.RemapToPixelFormat converts its own buffer.
-            if (size == 2)
+        }
+        // In place, as TImage16.RemapToPixelFormat converts its own buffer.
+        if (size == 2)
+        {
+            foreach (int w in s_pixelWidths)
             {
-                foreach (int w in s_pixelWidths)
+                for (int a = 0; a < 4; a++)
                 {
-                    for (int a = 0; a < 4; a++)
-                    {
-                        byte[] memory = Pixels16(Size(144, height: 3), seed: seed++);
-                        Area area = Make(memory, align: a, pitch: 144, height: 3, sign: 1);
-                        recorder.Run(memory, () => call(area, area, w, 3));
-                    }
+                    byte[] memory = Pixels16(Size(144, height: 3), seed: seed++);
+                    Area area = Make(memory, align: a, pitch: 144, height: 3, sign: 1);
+                    recorder.Run(memory, () => call(area, area, w, 3));
                 }
             }
-
-            results.Add(recorder.Result);
         }
-        Check(results);
+
+        return recorder.Result;
     }
 
     // One pixel as GFXE.pas writes it: the destination bytes from the source bytes.

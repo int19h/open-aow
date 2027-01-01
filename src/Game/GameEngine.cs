@@ -208,20 +208,8 @@ public partial class GameEngine : OwningNode, IChildList<GameEngineChild>
         // The files of a language need no dictionary of the original.
         if (RtlHost.Files.FileExists(fileName) || LocalizationRuntime.HasLanguageFolder)
         {
-            IvBinaryDictionary dictionary = new();
-            try
-            {
-                dictionary.FileName = fileName;
-                dictionary.Open();
-                dictionary.SetLanguage(LocalizationRuntime.RunningColumn);
-
-                TranslateEngineObject(engineObject, dictionary);
-                dictionary.Close();
-            }
-            finally
-            {
-                dictionary.Dispose();
-            }
+            using IvBinaryDictionary dictionary = IvBinaryDictionary.OpenFile(fileName, language: LocalizationRuntime.RunningColumn);
+            TranslateEngineObject(engineObject, dictionary);
         }
     }
 

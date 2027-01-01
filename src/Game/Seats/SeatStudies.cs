@@ -57,13 +57,11 @@ internal sealed class SeatStudyOffer(string handle, int spell, string spellName)
     public override string Describe(IReadOnlyList<SeatUnit> units) => Format(SeatText.StudyDescription, spellName);
 
     internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
-        => SeatStudies.SpellsFor(scout.Player.MagicControl).Any(known => known.SpellId.Value == spell) ? null : SeatText.SpellIsNotOffered;
+        => scout.Player.MagicControl.ResearchSpellId is { } running
+            ? Format(SeatText.SpellIsRunning, scout.Map.Engine.GamePack.SpellControl[running].SpellName)
+            : SeatStudies.SpellsFor(scout.Player.MagicControl).Any(known => known.SpellId.Value == spell) ? null : SeatText.SpellIsNotOffered;
 
-    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
-    {
-        _ = scout.Player.MagicControl.ResearchSpell(SpellId.FromInt32(spell));
-        return SeatProgress.Running();
-    }
+    internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units) => Started(scout.Player.MagicControl.ResearchSpell(SpellId.FromInt32(spell)));
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => Ended(scout.Player.MagicControl.ResearchSpellId?.Value == spell);
 }

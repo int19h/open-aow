@@ -195,7 +195,7 @@ internal sealed class SeatStepOffer(string handle, string subject, MapCoordinate
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
         (ArmyHexSprite sprite, TroopSelection selection) = SeatUnits.Find(scout.Map, seat: scout.Seat, units: units)!.Value;
-        scout.Drop(units);
+        scout.TakeUnits(units);
         return Started(ArmyHexSprite.MoveArmyMapCoordinate(sprite, units: selection, target.X, target.Y, mapLevel: target.MapLevel, force: false));
     }
 
@@ -283,7 +283,7 @@ internal sealed class SeatAttackOffer(string handle, string subject, SeatPrey pr
     internal override string? Refusal(SeatScout scout, IReadOnlyList<SeatUnit> units)
         => SeatUnits.Find(scout.Map, seat: scout.Seat, units: units) is not { Sprite.Army: var army, Units: var selection }
             ? SeatText.UnitsAreGone
-            : prey.FindChange(scout) ?? SeatUnits.ApproachProblem(scout, army: army, units: selection, target: prey.Place);
+            : prey.FindChange(scout)?.Text ?? SeatUnits.ApproachProblem(scout, army: army, units: selection, target: prey.Place);
 
     internal override SeatProgress? FindEffect(SeatScout scout, IReadOnlyList<SeatUnit> units) => prey.FindOutcome(scout, units: units);
 
@@ -306,7 +306,7 @@ internal sealed class SeatHaltOffer(string handle, string subject, string target
 
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
-        scout.Drop(travelers);
+        scout.TakeUnits(travelers, reason: SeatText.GoalWasHalted);
         return SeatProgress.Done();
     }
 

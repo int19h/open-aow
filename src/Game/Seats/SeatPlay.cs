@@ -27,6 +27,7 @@ public sealed class SeatPlay : IDisposable
     private readonly ISeatExchange _exchange;
     private readonly SeatScout _scout;
     private readonly ISeatStore _store;
+    private readonly GameEngine _engine;
     private readonly TimeSpan? _waitLimit;
     private readonly int? _lastDay;
     private readonly List<SeatJournalEntry> _journal = [];
@@ -66,7 +67,8 @@ public sealed class SeatPlay : IDisposable
     public SeatPlay(StrategicMap map, int seat, ISeatExchange exchange, ISeatStore store, bool isPaused, TimeSpan? waitLimit, int? lastDay = null)
     {
         _map = map;
-        _hooks = map.Engine.Hooks;
+        _engine = map.Engine;
+        _hooks = _engine.Hooks;
         _seat = PlayerId.FromInt32(seat);
         _exchange = exchange;
         _store = store;
@@ -260,6 +262,12 @@ public sealed class SeatPlay : IDisposable
         if (_isDisposed)
         {
             return;
+        }
+
+        // A game that is over gives no more frames, so the match ends with the window.
+        if (_unsupported is null && _engine.StrategicMapOrNull == _map && FindOutcome() != SeatOutcome.Open)
+        {
+            EndMatch();
         }
 
         _isDisposed = true;
@@ -557,13 +565,13 @@ public sealed class SeatPlay : IDisposable
         }
 
         string? saveName = _map.FileName.Length != 0 ? _map.FileName : _map.Engine.Campaign?.FileName;
-        if (saveName is { Length: > 0 } && _store.Load(saveName) is { } checkpoint && checkpoint.Seat == _seat.Index
-            && SeatPack.Read(checkpoint.Sightings, scout: new SeatScout(_map, seat: _seat)) is { } sightings)
+        (SeatCheckpoint? checkpoint, string? problem) = saveName is { Length: > 0 } ? _store.Load(saveName) : (null, "the game has no save");
+        if (checkpoint is not null && checkpoint.Seat == _seat.Index && SeatPack.Read(checkpoint.Sightings, scout: new SeatScout(_map, seat: _seat)) is { } sightings)
         {
             return (checkpoint, sightings);
         }
 
-        Log($"no record of this seat fits the save {saveName}, so the seat starts anew");
+        Log($"the seat starts anew: {problem ?? $"the record beside {saveName} does not fit this seat and this map"}");
         return default;
     }
 

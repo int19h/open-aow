@@ -11,6 +11,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Aow.Rtl.Tests" />
     <InternalsVisibleTo Include="Aow.Game.Tests" />
+    <InternalsVisibleTo Include="aowmod" />
     <InternalsVisibleTo Include="Aow.Game" />
     <InternalsVisibleTo Include="Aow.Formats.Tests" />
   </ItemGroup>

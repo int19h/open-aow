@@ -82,6 +82,7 @@ public static class SeatText
     public const string TargetIsGone = "The target is not there anymore.";
     public const string TargetHasNewOwner = "The place has another owner now.";
     public const string TargetHasTreaty = "A treaty protects the target.";
+    public const string PlaceIsRazed = "The place is razed.";
     public const string TargetIsStronger = "More units stand there than the view showed.";
     public const string CancelledOnTheWay = "The order was dropped on the way.";
     public const string JourneyStopped = "{0} stopped on the way to {1}. {2}";
@@ -123,6 +124,7 @@ public static class SeatText
     public const string ResistanceSkill = "resistance +1";
     public const string HitPointsSkill = "hit points +1";
     public const string MovementSkill = "movement +1";
+    public const string SpellIsRunning = "You already learn {0}, and one spell runs at a time.";
     public const string SpellIsNotOffered = "You cannot learn this spell now.";
 
     public const string NeedsCarrier = "Unit {0} {1} has to come along. It carries these units there.";
@@ -137,6 +139,12 @@ public static class SeatText
     public const string GoalDescription = "{0}: {1} {2}";
     public const string GoalStands = "The goal stands. Each END works on it.";
     public const string NothingToExplore = "No way to an edge of the unknown land is left.";
+    public const string GoalEnded = "The goal {0} of {1} has ended. {2}";
+    public const string GoalReached = "It is reached.";
+    public const string GoalGroupIsGone = "No unit of the group is left.";
+    public const string GoalLostUnits = "Another order took its units.";
+    public const string GoalWasHalted = "You ended it.";
+    public const string StopIsOld = "{0} That is so on {1} days in a row.";
     public const string GarrisonGrew = "{0} units stand in the place now.";
     public const string YesDescription = "Say yes to {0}: {1}";
     public const string NoDescription = "Say no to {0}: {1}";
@@ -155,7 +163,7 @@ public static class SeatText
     public const string ReplyForm = "Reply with JSON: {\"request\": \"the request id\", \"orders\": [{\"offer\": \"S3.0\"}, {\"offer\": \"A7.go.U1\", \"units\": [1]}, {\"offer\": \"END\"}], \"why\": \"one sentence\"}.";
     public const string OrderRules = "Orders run in this order. Each offer and each unit has one order at most. Without units the whole army goes. A go order lasts until the arrival: END walks its next part each day. It stops, and the turn stays open, when an enemy comes near or the way changes. Only an attack or a search starts a fight, a fast battle. END ends the turn. Without END a new view follows.";
 
-    public const string MatchEnds = "The match ends after day {0}. Without a winner the score is your share of all towns and of the value of all units.";
+    public const string MatchEnds = "The match ends after day {0}. Without a winner the score is the mean of two shares among the players who are still in the game: your share of their towns and of the value of their units.";
 
     public const string UnknownTown = "Town";
     public const string Independents = "Independents";
@@ -164,7 +172,7 @@ public static class SeatText
     public const string NoWarYet = "no war with {0} yet";
 
     public const string LeaderMark = "Leader ";
-    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. An old sighting and an army seen now can be the same army. ready to talk: independents that join without a fight for that gold. talk: pays and takes them, offered when you can pay. search: a second order once the army stands on a ruin. A hero of the army with a free place takes the items, the others stay on the ground. Prisoners join. H heroes: hire takes one for that gold, level spends its points, both today. R your research. P places. I items on the ground, pick picks them up. D proposals of other players: yes or no, both today. goals: a group works on one with each END until stop or another order for it. take goes to the place and attacks who is in it, hold goes there and stays, explore goes from edge to edge. A goal keeps the turn open once a day when an enemy comes near or more units are in the place than your last view showed. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. No reach means only that none of these can. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 6 steps of it that you do not see now, left out for none. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
+    public const string Legend = "Offset x,y,level. News: what the game told you since your last view. S your towns, numbered like the places P: builds unit gold/upkeep/days. E foreign armies: unit/HP, sums of HP, attack and defense. An old sighting and an army seen now can be the same army. ready to talk: independents that join without a fight for that gold. talk: pays and takes them, offered when you can pay. search: a second order once the army stands on a ruin. A hero of the army with a free place takes the items, the others stay on the ground. Prisoners join. H heroes: hire takes one for that gold, level spends its points, both today. R your research. P places. I items on the ground, pick picks them up. D proposals of other players: yes or no, both today. goals: a group works on one with each END until stop or another order for it. take goes to the place and attacks who is in it, hold goes there and stays, explore goes from edge to edge. A goal keeps the turn open once a day when an enemy comes near or more units are in the place than your last view showed. It ends when it is reached, when waiting does not help, or when the same thing stops it on 3 days in a row, and the next view says so. U edges of the land that you never saw. A your armies, numbered after their oldest unit: unit number, Leader for your leader, name/HP/movement left. steps: neighbor 1 to 6 clockwise from north, field, cost, ? unseen. harms: what takes HP of these units on the field. go: arrival and field tonight. reach: armies without a treaty, seen in the last 3 days, that can walk over known land to your field of tonight or your town, d with the day of an old sighting. No reach means only that none of these can. Older sightings, hidden units and enemies that you never saw are not in it. unseen: fields within 6 steps of it that you do not see now, left out for none. Only a name with a point, such as A7.1, A7.go.P2 or S3.0, takes an order.";
 
     /// <summary>The relation of the seat to another player. The screen calls the last one unknown.</summary>
     public static string RelationName(DiplomaticRelation relation) => relation switch

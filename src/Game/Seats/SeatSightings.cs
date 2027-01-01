@@ -48,6 +48,9 @@ public sealed record SeatSightings
 
     public required IReadOnlyList<SeatJourney> Journeys { get; init; }
 
+    /// <summary>The goals that ended and that no answered view told yet, the oldest first.</summary>
+    public IReadOnlyList<SeatEndedGoal> EndedGoals { get; init; } = [];
+
     /// <summary>The item bags on the ground in the order of their numbers.</summary>
     public IReadOnlyList<SeatBag> Bags { get; init; } = [];
 

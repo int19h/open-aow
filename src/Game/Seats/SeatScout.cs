@@ -38,6 +38,7 @@ internal sealed class SeatScout
     private readonly SortedDictionary<int, SeatContact> _contacts = [];
     private readonly Dictionary<MapCoordinate, IReadOnlyList<FieldLink>> _bridgeLinks = [];
     private readonly List<SeatJourney> _journeys = [];
+    private readonly List<SeatEndedGoal> _endedGoals = [];
     private readonly List<SeatAsking> _askings = [];
     private readonly SortedDictionary<int, SeatBag> _bags = [];
     private int _nextBag = 1;
@@ -80,6 +81,7 @@ internal sealed class SeatScout
         }
 
         // A save in the middle of a walk finds the units behind their last order.
+        _endedGoals.AddRange(previous.EndedGoals);
         _journeys.AddRange(previous.Journeys.Select(journey => FindUnits(journey.Group.Units) is { } place ? journey with { Place = place } : journey));
         for (int level = 0; level < _ground.Length; level++)
         {
@@ -116,6 +118,9 @@ internal sealed class SeatScout
     public IReadOnlyCollection<SeatContact> Contacts => _contacts.Values;
 
     public IReadOnlyList<SeatJourney> Journeys => _journeys;
+
+    /// <summary>The goals that ended since the newest answered view, the oldest first.</summary>
+    public IReadOnlyList<SeatEndedGoal> EndedGoals => _endedGoals;
 
     /// <summary>The item bags on the ground in the order of their numbers.</summary>
     public IReadOnlyCollection<SeatBag> Bags => _bags.Values;
@@ -160,6 +165,7 @@ internal sealed class SeatScout
         Sites = [.. _sites.Values],
         Contacts = [.. _contacts.Values],
         Journeys = [.. _journeys],
+        EndedGoals = [.. _endedGoals],
         Bags = [.. _bags.Values],
         NextBagNumber = _nextBag,
         Bridges = [.. ByPlace(_bridgeLinks, placeOf: static links => links.Key).Select(static links => new SeatBridge(links.Key, Links: links.Value))],
@@ -215,6 +221,37 @@ internal sealed class SeatScout
         _journeys.Add(journey);
     }
 
+    /// <summary>Ends a goal, and the next view says it.</summary>
+    /// <param name="isWaiting">Whether the end of the turn waits for the seat once.</param>
+    public void EndGoal(SeatJourney journey, string reason, bool isWaiting)
+    {
+        _ = _journeys.RemoveAll(known => known.Group.IsSame(journey.Group));
+        _endedGoals.Add(new SeatEndedGoal($"{journey.Group.Name} {journey.Group.Units[0].Name}", Goal: SeatGoals.NameOf(journey), Reason: reason, IsWaiting: isWaiting));
+    }
+
+    /// <summary>The goals that ended and hold the end of the turn. They do that once.</summary>
+    public IReadOnlyList<string> ReportEndedGoals()
+    {
+        string[] texts = [.. _endedGoals.Where(static goal => goal.IsWaiting).Select(static goal => goal.Text)];
+        foreach (ref SeatEndedGoal goal in CollectionsMarshal.AsSpan(_endedGoals))
+        {
+            goal = goal with { IsWaiting = false };
+        }
+
+        return texts;
+    }
+
+    /// <summary>Gives the units to an order of the seat. The next view names each goal that ends with it.</summary>
+    public void TakeUnits(IReadOnlyCollection<SeatUnit> units, string reason = SeatText.GoalLostUnits)
+    {
+        SeatJourney[] goals = [.. _journeys.Where(static journey => journey.Goal is not null)];
+        Drop(units);
+        foreach (SeatJourney goal in goals.Where(goal => !_journeys.Exists(journey => goal.Group.CountShared(journey.Group) != 0)))
+        {
+            EndGoal(goal, reason: reason, isWaiting: false);
+        }
+    }
+
     /// <summary>
     /// Forgets each journey that has one of the units. A goal stays with the others when they are at least half of its
     /// group, so an order for one scout does not end the goal of an army.
@@ -261,7 +298,18 @@ internal sealed class SeatScout
     // that moves the units does this itself.
     internal void PlaceJourneys()
     {
-        _ = _journeys.RemoveAll(journey => !journey.IsUnderWay && CountAlive(journey.Group.Units) == 0);
+        foreach (SeatJourney journey in _journeys.Where(journey => !journey.IsUnderWay && CountAlive(journey.Group.Units) == 0).ToArray())
+        {
+            if (journey.Goal is null)
+            {
+                _ = _journeys.Remove(journey);
+            }
+            else
+            {
+                EndGoal(journey, reason: SeatText.GoalGroupIsGone, isWaiting: false);
+            }
+        }
+
         foreach (ref SeatJourney journey in CollectionsMarshal.AsSpan(_journeys))
         {
             if (journey.IsUnderWay)
@@ -307,6 +355,7 @@ internal sealed class SeatScout
         UntoldEvents = news.UntoldEvents;
         ToldEvent = news.NewestEvent ?? ToldEvent ?? 0;
         ToldArmies = [.. Player.Armies.Select(SeatGroup.Of)];
+        _endedGoals.RemoveRange(0, count: news.EndedGoalCount);
         foreach (ref SeatJourney journey in CollectionsMarshal.AsSpan(_journeys))
         {
             journey = journey.StopReason is null ? journey : journey with { IsStopShown = true };

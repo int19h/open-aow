@@ -25,7 +25,7 @@ internal static class GameStart
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            ShowError($"The game folders cannot be created in {root}.\n\n{error.Message}");
+            ShowError(HostSentences.FoldersNotCreated(root, error));
             return true;
         }
 
@@ -43,7 +43,7 @@ internal static class GameStart
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            ShowError($"The game folders cannot be created in {root}.\n\n{error.Message}");
+            ShowError(HostSentences.FoldersNotCreated(root, error));
             return true;
         }
 
@@ -84,7 +84,7 @@ internal static class GameStart
             catch (Exception error)
             {
                 HostLog.HostError(loggerFactory.CreateLogger("OpenAoW"), error: error, location: "GameStart.Run");
-                ShowError($"OpenAoW stopped.\n\n{error.Message}\n\nThe log is in:\n{user}");
+                ShowError(HostSentences.Stopped(error, logFolder: user));
                 return true;
             }
         }
@@ -114,7 +114,7 @@ internal static class GameStart
                 }
             }
 
-            ShowError($"OpenAoW stopped.\n\n{error.Message}\n\nThe log is in:\n{user}");
+            ShowError(HostSentences.Stopped(error, logFolder: user));
             return true;
         }
     }

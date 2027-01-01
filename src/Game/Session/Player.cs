@@ -291,7 +291,18 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
 
     public int Income { get; private set; }
 
+    /// <summary>
+    /// The leader, or null. A map can name none for a player, and then he has none: only the map editor of the
+    /// original gives him one (<see cref="ValidateLeader"/>). A leader who fell stays with his player, also after a
+    /// load. Code that reads the leader of a player handles null (deviations.md section 363).
+    /// </summary>
     public Leader? Leader { get; set; }
+
+    /// <summary>
+    /// The picks of the player in the sphere. A player without a leader has no spheres. The spells of no sphere are
+    /// open to everybody, as they are to a leader without a sphere (deviations.md section 363).
+    /// </summary>
+    public int GetSpherePicks(MagicSphere sphere) => Leader.PicksOf(Leader, sphere);
 
     public EventLogbook EventLogbook { get; }
 
@@ -1009,7 +1020,7 @@ public sealed class Player : EngineObject, IOwned<PlayerCollection>, IOwnedSink<
             result = true;
             string message;
             string leaderName;
-            // ValidateLeader gives every player of the edited map a leader.
+            // The editor calls ValidateLeader first, so the player has a leader here.
             if (Leader!.SphereCount != Engine.StrategicMap.SphereCount)
             {
                 string raceNames = AbilityRules.TranslateResourceString(Engine, text: GameTables.RaceNames[RequiredRace]);

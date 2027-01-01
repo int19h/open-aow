@@ -23,12 +23,27 @@ public enum SeatGoalKind
 /// <summary>The goal of a journey.</summary>
 /// <param name="AgreedCount">How many units the last view that the seat answered showed in the place. More than that is a question to the seat.</param>
 /// <param name="StoppedDay">The last day on which the goal kept the turn open. It does that once a day.</param>
+/// <param name="HeldBy">What held the group up last, or null. The same one on <see cref="SeatGoals.LongestStop"/> days in a row ends the goal.</param>
+/// <param name="HeldDay">The last day on which it did.</param>
+/// <param name="HeldCount">On how many days in a row.</param>
 /// <param name="Prey">What the units attack at this moment, for a game that a save interrupted.</param>
-public sealed record SeatGoal(SeatGoalKind Kind, int AgreedCount = 0, int? StoppedDay = null, SeatPrey? Prey = null)
+public sealed record SeatGoal(SeatGoalKind Kind, int AgreedCount = 0, int? StoppedDay = null, SeatPrey? Prey = null, SeatStopKind? HeldBy = null, int? HeldDay = null, int HeldCount = 0)
 {
     // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
     public override int GetHashCode()
         => throw new NotSupportedException("SeatGoal does not support identity hashing on the game thread (issue 417).");
+}
+
+/// <summary>A goal that is over, for the next view. It stays in the record until the seat answered a view that says it.</summary>
+/// <param name="IsWaiting">Whether the end of the turn waits once, so that the seat can give the group something else to do.</param>
+public sealed record SeatEndedGoal(string Group, string Goal, string Reason, bool IsWaiting)
+{
+    /// <summary>The line of the view and of the receipt.</summary>
+    internal string Text => string.Format(CultureInfo.InvariantCulture, format: SeatText.GoalEnded, arg0: Goal, arg1: Group, arg2: Reason);
+
+    // The synthesized hash takes the identity hash of the record's EqualityContract type, and game code takes no identity hash (issue 417).
+    public override int GetHashCode()
+        => throw new NotSupportedException("SeatEndedGoal does not support identity hashing on the game thread (issue 417).");
 }
 
 /// <summary>Gives a group a goal. Nobody moves for the order itself: each end of a turn works on the goal.</summary>
@@ -51,7 +66,7 @@ internal sealed class SeatGoalOffer(string handle, string subject, SeatGoalKind 
 
     internal override SeatProgress Start(SeatScout scout, IReadOnlyList<SeatUnit> units)
     {
-        scout.Drop(units);
+        scout.TakeUnits(units);
         scout.Keep(new SeatJourney { Group = new SeatGroup(units), Target = target, Place = scout.FindUnits(units)!.Value, KnownArmies = scout.KnownArmies(), Goal = new SeatGoal(goal, AgreedCount: unitCount) });
         return SeatProgress.Done(SeatText.GoalStands);
     }
@@ -63,6 +78,9 @@ internal sealed class SeatGoalOffer(string handle, string subject, SeatGoalKind 
 /// <summary>Works on the goals of the groups while a turn ends.</summary>
 internal static class SeatGoals
 {
+    /// <summary>A goal ends when the same reason holds it up on this many days in a row.</summary>
+    public const int LongestStop = 3;
+
     /// <summary>The word of a goal in a handle and in the text.</summary>
     public static string WordOf(SeatGoalKind kind) => kind switch
     {
@@ -92,13 +110,17 @@ internal static class SeatGoals
         ArrivalDay = null,
     };
 
-    /// <summary>The order that the group of a goal needs next, or the journey that ends here because the goal has no next step.</summary>
-    public static (SeatErrand? Errand, SeatJourney Journey) Plan(SeatScout scout, SeatJourney journey)
+    /// <summary>The goal as the view names it.</summary>
+    public static string NameOf(SeatJourney journey)
+        => journey.Goal!.Kind is var kind && kind == SeatGoalKind.Explore ? WordOf(kind) : $"{WordOf(kind)} {journey.Target.Name}";
+
+    /// <summary>Finds the order that the group of a goal needs next, or stops or ends the goal when it has no next step.</summary>
+    public static SeatErrand? Plan(SeatScout scout, SeatJourney journey)
     {
         SeatGoal goal = journey.Goal!;
         if (goal.Prey is { } prey)
         {
-            return (new SeatAssault(scout, prey: prey, journey: journey), journey);
+            return new SeatAssault(scout, prey: prey, journey: journey);
         }
 
         if (goal.Kind == SeatGoalKind.Explore && !journey.IsUnderWay)
@@ -106,37 +128,45 @@ internal static class SeatGoals
             SeatLand land = new(scout);
             if (SeatUnits.Find(scout.Map, seat: scout.Seat, units: journey.Group.Units) is not { Sprite.Army: var army, Units: var units })
             {
-                return (null, journey with { StopReason = SeatText.UnitsAreApart });
+                Stop(scout, journey: journey, stop: new SeatStop(SeatStopKind.UnitsApart, Text: SeatText.UnitsAreApart));
+                return null;
             }
 
-            if (land.FindRoute(army.Location, walker: SeatWalker.Of(army, units: units), isGoal: field => field != army.Location && land.IsFree(field) && land.IsEdgeOfKnownLand(field)) is not { Steps: [.., var last] })
+            SeatWalker walker = SeatWalker.Of(army, units: units);
+            if (land.FindRoute(army.Location, walker: walker, isGoal: field => field != army.Location && land.IsFree(field) && land.IsEdgeOfKnownLand(field)) is not { Steps: [.., var last] })
             {
-                return (null, Over(journey, reason: SeatText.NothingToExplore));
+                Stop(scout, journey: journey, stop: land.HasWay(army.Location, walker: walker, isGoal: field => field != army.Location && land.IsEdgeOfKnownLand(field))
+                    ? new SeatStop(SeatStopKind.WayBlocked, Text: SeatText.WayIsBlocked)
+                    : new SeatStop(SeatStopKind.NothingToExplore, Text: SeatText.NothingToExplore));
+                return null;
             }
 
             journey = journey with { Target = EdgeOf(last.Place), ArrivalDay = null };
+            scout.Keep(journey);
         }
 
-        return (new SeatTravel(scout, journey: journey), journey);
+        return new SeatTravel(scout, journey: journey);
     }
 
-    /// <summary>What the goal is after its group arrived.</summary>
-    /// <returns>The journey for the record, or null when the goal is reached.</returns>
-    public static SeatJourney? Arrive(SeatScout scout, SeatJourney journey)
+    /// <summary>Goes on with a goal whose group arrived, or ends the goal that is reached.</summary>
+    public static void Arrive(SeatScout scout, SeatJourney journey)
     {
         SeatGoal goal = journey.Goal!;
-        if (FindStop(scout, journey: journey) is { } reason)
+        if ((FindEnd(scout, journey: journey) ?? FindStop(scout, journey: journey)) is { } stop)
         {
-            return Stop(journey, reason: reason, day: scout.Map.Day);
+            Stop(scout, journey: journey, stop: stop);
+            return;
         }
 
         switch (goal.Kind)
         {
             case SeatGoalKind.Hold:
-                return Rest(journey);
+                scout.Keep(journey with { IsUnderWay = false });
+                return;
             case SeatGoalKind.Explore:
                 // The next edge is a way of the same day when the units can still walk.
-                return journey with { IsUnderWay = false, WalkedDay = null };
+                scout.Keep(journey with { IsUnderWay = false, WalkedDay = null });
+                return;
             case SeatGoalKind.Take:
                 break;
             default:
@@ -145,7 +175,8 @@ internal static class SeatGoals
 
         if (scout.FindSite(journey.Target.Site) is not { } site || !SeatLand.IsClosed(site, seat: scout.Seat.Index))
         {
-            return null;
+            scout.EndGoal(journey, reason: SeatText.GoalReached, isWaiting: false);
+            return;
         }
 
         SeatContact? contact = scout.Contacts.FirstOrDefault(contact => contact.IsSeen && site.Fields.Contains(contact.Place));
@@ -153,25 +184,54 @@ internal static class SeatGoals
         SeatPrey prey = contact is null
             ? new SeatPrey(journey.Target.Name, Place: near, Contact: null, Site: site.Number, UnitCount: 0, AfterEvent: scout.NewestEvent)
             : new SeatPrey(SeatView.Line($"E{contact.Number}"), Place: contact.Place, Contact: contact.Number, Site: null, UnitCount: contact.Units.Count, AfterEvent: scout.NewestEvent);
-        return journey with { IsUnderWay = false, WalkedDay = null, Goal = goal with { Prey = prey } };
+        scout.Keep(journey with { IsUnderWay = false, WalkedDay = null, Goal = goal with { Prey = prey } });
     }
 
-    /// <summary>A goal that goes on tomorrow.</summary>
-    public static SeatJourney Rest(SeatJourney journey) => journey with { IsUnderWay = false, Goal = journey.Goal! with { Prey = null } };
+    /// <summary>
+    /// Holds a goal up. A reason that does not go away ends it, and so does one that is the same on
+    /// <see cref="LongestStop"/> days in a row. Another one keeps the turn open once a day, and the goal rests then.
+    /// Units without the movement for an attack only wait for the next day.
+    /// </summary>
+    public static void Stop(SeatScout scout, SeatJourney journey, SeatStop stop)
+    {
+        int day = scout.Map.Day;
+        SeatGoal goal = Count(journey.Goal! with { Prey = null }, kind: stop.Kind, day: day);
+        if (stop.Kind.IsPermanent)
+        {
+            scout.EndGoal(journey, reason: stop.Text, isWaiting: true);
+        }
+        else if (goal.HeldBy == stop.Kind && goal.HeldCount >= LongestStop)
+        {
+            scout.EndGoal(journey, reason: string.Format(CultureInfo.InvariantCulture, format: SeatText.StopIsOld, arg0: stop.Text, arg1: LongestStop), isWaiting: true);
+        }
+        else if (stop.Kind == SeatStopKind.Movement || goal.StoppedDay == day)
+        {
+            scout.Keep(journey with { IsUnderWay = false, WalkedDay = day, Goal = goal });
+        }
+        else
+        {
+            scout.Keep(journey with { IsUnderWay = false, StopReason = stop.Text, IsStopShown = false, IsStopReported = false, Goal = goal with { StoppedDay = day } });
+        }
+    }
 
-    /// <summary>A goal that keeps the turn open. It does that once a day and rests then.</summary>
-    public static SeatJourney Stop(SeatJourney journey, string reason, int day)
-        => journey.Goal!.StoppedDay == day
-            ? Rest(journey) with { WalkedDay = day }
-            : journey with { IsUnderWay = false, StopReason = reason, IsStopShown = false, IsStopReported = false, Goal = journey.Goal with { StoppedDay = day, Prey = null } };
+    // The first reason of a day counts. The seat already knows it when the turn ends again on the same day.
+    private static SeatGoal Count(SeatGoal goal, SeatStopKind kind, int day)
+        => kind.IsQuestion || goal.HeldDay == day
+            ? goal
+            : goal with { HeldBy = kind, HeldDay = day, HeldCount = goal.HeldBy == kind && goal.HeldDay == day - 1 ? goal.HeldCount + 1 : 1 };
 
-    /// <summary>A goal without a next step ends as a journey that stopped.</summary>
-    public static SeatJourney Over(SeatJourney journey, string reason) => journey with { IsUnderWay = false, StopReason = reason, IsStopShown = false, IsStopReported = false, Goal = null };
+    /// <summary>Why there is nothing to take for the goal anymore, or null: the place is razed, or the seat does not fight the one who owns it.</summary>
+    public static SeatStop? FindEnd(SeatScout scout, SeatJourney journey)
+        => journey.Goal?.Kind != SeatGoalKind.Take || scout.FindSite(journey.Target.Site) is not { } site
+            ? null
+            : site.IsRazed
+            ? new SeatStop(SeatStopKind.PlaceGone, Text: SeatText.PlaceIsRazed)
+            : site.Owner is { } owner && owner != scout.Seat.Index && !scout.IsHostile(owner) ? new SeatStop(SeatStopKind.Treaty, Text: SeatText.TargetHasTreaty) : null;
 
-    /// <summary>Why the way to the place does not go on, or null: another one has it, or more units are in it than the seat saw.</summary>
-    public static string? FindStop(SeatScout scout, SeatJourney journey)
+    /// <summary>Why the way to the place does not go on, or null: more units are in it than the seat saw.</summary>
+    public static SeatStop? FindStop(SeatScout scout, SeatJourney journey)
         => journey.Goal!.Kind == SeatGoalKind.Take && CountInside(scout, target: journey.Target) is var count && count > journey.Goal.AgreedCount
-            ? string.Format(CultureInfo.InvariantCulture, format: SeatText.GarrisonGrew, arg0: count)
+            ? new SeatStop(SeatStopKind.Stronger, Text: string.Format(CultureInfo.InvariantCulture, format: SeatText.GarrisonGrew, arg0: count))
             : null;
 
     private static SeatTarget EdgeOf(MapCoordinate place) => new($"the unknown land at {SeatView.PlaceText(place)}", Place: place);

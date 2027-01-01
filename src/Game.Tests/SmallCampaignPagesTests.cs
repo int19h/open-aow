@@ -552,7 +552,7 @@ public sealed class SmallCampaignPagesTests
         return form.UI.FactionSelectionWindow;
     }
 
-    private static CampaignJoinDialog OpenIntro(MainForm form, int side)
+    internal static CampaignJoinDialog OpenIntro(MainForm form, int side)
     {
         FactionSelectionWindow dialog = OpenFactions(form);
         dialog.LStartClick(side);

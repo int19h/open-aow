@@ -372,8 +372,8 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
                                 isNewRace = Campaign.RaceHistory.IndexOf((byte)RaceNumber.ToOriginal(player.PlayerRace)) == -1;
                             }
 
-                            // The join dialog gave the campaign its leader before the first map.
-                            if (isNewRace && Campaign.TransferSettings.Leader!.SphereCount < (Campaign.RaceHistory.Count * NewSpheresPerRace) + 3)
+                            // Without a leader there is nobody to take the new spheres.
+                            if (isNewRace && Campaign.TransferSettings.Leader?.SphereCount < (Campaign.RaceHistory.Count * NewSpheresPerRace) + 3)
                             {
                                 OpenOrReturnToTitle(this, open: ShowSpheres);
                             }
@@ -537,7 +537,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
     public void ShowSpheres()
     {
         WorldPanel.Visible = false;
-        // The join dialog gave the campaign its leader before the first map.
+        // The caller found the leader of the campaign.
         int picks = Campaign.TransferSettings.Leader!.SpherePicksMax;
         LeaderSetupControl control = new(null, done: SpheresDone) { Holder = UI.Engine };
         WorldMapCampaign campaign = Campaign;
@@ -563,7 +563,7 @@ public sealed partial class WorldMap(UIContext ui) : UIModule(ui)
         if (leaderSetupControl.Status == LeaderSetupControl.LeaderSetupStatus.Done)
         {
             Leader leader = leaderSetupControl.OriginalLeader.Copy<Leader>(UI.Engine);
-            // The join dialog gave the campaign its leader before the first map.
+            // ShowSpheres took the leader of the campaign.
             for (int i = Campaign.TransferSettings.Leader!.SphereCount, last = leader.SphereCount - 1; i <= last; i++)
             {
                 MagicSphere sphere = leader.GetSpheres(i);

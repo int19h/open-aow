@@ -34,6 +34,7 @@ public class WindowControl(Component? owner) : UIComponent(owner)
         base.ReleaseOwnPress();
         Dragging = 0;
     }
+
     public int DragX { get; protected set; }
     public int DragY { get; protected set; }
 

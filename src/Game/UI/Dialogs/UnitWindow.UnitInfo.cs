@@ -127,8 +127,8 @@ public sealed partial class UnitWindow
             }
             else
             {
-                // A dead hero has no player. The original reads the leader of player -1 here and faults.
-                if (selectedHero.Player is null || selectedHero.Player == PlayerId.Independent)
+                // A dead hero has no player, and a player can be without a leader. The original faults for both.
+                if (selectedHero.Player is null || selectedHero.Player == PlayerId.Independent || UI.Engine.StrategicMap.Players[selectedHero.Player].Leader is not { } leader)
                 {
                     UI.UnitWindow.SpherePanel.Visible = false;
                     string noLeader = UI.Engine.TranslateResourceString(s_noLeaderText);
@@ -137,11 +137,10 @@ public sealed partial class UnitWindow
                 else
                 {
                     UI.UnitWindow.SpherePanel.Visible = true;
-                    // Every player above the independents has a leader, and a leader that fell stays with his player.
-                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 0)
+                    if (leader.SphereCount > 0)
                     {
                         UI.UnitWindow.Sphere1Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(0);
+                        MagicSphere sphere = leader.GetSpheres(0);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere1Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -150,10 +149,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere1Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 1)
+                    if (leader.SphereCount > 1)
                     {
                         UI.UnitWindow.Sphere2Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(1);
+                        MagicSphere sphere = leader.GetSpheres(1);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere2Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -162,10 +161,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere2Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 2)
+                    if (leader.SphereCount > 2)
                     {
                         UI.UnitWindow.Sphere3Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(2);
+                        MagicSphere sphere = leader.GetSpheres(2);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere3Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -174,10 +173,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere3Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 3)
+                    if (leader.SphereCount > 3)
                     {
                         UI.UnitWindow.Sphere4Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(3);
+                        MagicSphere sphere = leader.GetSpheres(3);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere4Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -186,10 +185,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere4Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 4)
+                    if (leader.SphereCount > 4)
                     {
                         UI.UnitWindow.Sphere5Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(4);
+                        MagicSphere sphere = leader.GetSpheres(4);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere5Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -198,10 +197,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere5Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 5)
+                    if (leader.SphereCount > 5)
                     {
                         UI.UnitWindow.Sphere6Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(5);
+                        MagicSphere sphere = leader.GetSpheres(5);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere6Button.ImageLibraryIndexUp = sphereToImage;
                     }
@@ -210,10 +209,10 @@ public sealed partial class UnitWindow
                         UI.UnitWindow.Sphere6Button.Visible = false;
                     }
 
-                    if (UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.SphereCount > 6)
+                    if (leader.SphereCount > 6)
                     {
                         UI.UnitWindow.Sphere7Button.Visible = true;
-                        MagicSphere sphere = UI.Engine.StrategicMap.Players[selectedHero.Player].Leader!.GetSpheres(6);
+                        MagicSphere sphere = leader.GetSpheres(6);
                         int sphereToImage = UI.General.SphereToImage(sphere);
                         UI.UnitWindow.Sphere7Button.ImageLibraryIndexUp = sphereToImage;
                     }

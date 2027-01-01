@@ -14,6 +14,6 @@ public interface ISeatStore
     /// <summary>Writes the result of the match beside the journal of the newest play.</summary>
     void SaveResult(SeatResult result);
 
-    /// <summary>The play that was kept beside a save, or null when there is none for exactly this save.</summary>
-    SeatCheckpoint? Load(string saveName);
+    /// <summary>The play that was kept beside a save, or null and the reason when there is none for exactly this save.</summary>
+    (SeatCheckpoint? Play, string? Problem) Load(string saveName);
 }

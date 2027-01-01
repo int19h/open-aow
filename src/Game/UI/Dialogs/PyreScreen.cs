@@ -231,8 +231,8 @@ public sealed partial class PyreScreen(UIContext ui) : UIModule(ui)
             faceRectangle.Right = faceRectangle.Left + UIGraphics.FaceWidth;
             faceRectangle.Top = DeadPanel.AbsoluteTop + LeaderFaceFrame.WinTop + 35;
             faceRectangle.Bottom = faceRectangle.Top + UIGraphics.FaceHeight;
-            // A leader that fell stays with the player.
-            strategicMap.Players[strategicMap.SeatedPlayer].Leader!.ShowFace(faceRectangle, lockedSurface);
+            // A player without a leader has no face, and the frame stays empty.
+            strategicMap.Players[strategicMap.SeatedPlayer].Leader?.ShowFace(faceRectangle, lockedSurface);
         }
     }
 

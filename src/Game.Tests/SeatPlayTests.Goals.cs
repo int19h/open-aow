@@ -101,13 +101,15 @@ public sealed class SeatPlayGoalTests(ITestOutputHelper output) : SeatPlayTestBa
         SeatSite site = scout.FindSite(place)!;
         scout.Keep(new SeatJourney { Group = new SeatGroup(units), Target = new SeatTarget(town, Place: site.Place, Site: site.Number), Place = scout.Player.Armies[0].Location, KnownArmies = scout.KnownArmies(), Goal = new SeatGoal(SeatGoalKind.Take, AgreedCount: -1) });
         SeatJourney journey = scout.Journeys[0];
-        Assert.Equal("0 units stand in the place now.", actual: SeatGoals.FindStop(scout, journey: journey));
-        SeatJourney stopped = SeatGoals.Stop(journey, reason: "A reason.", day: 1);
+        Assert.Equal("0 units stand in the place now.", actual: SeatGoals.FindStop(scout, journey: journey)?.Text);
+        SeatGoals.Stop(scout, journey: journey, stop: new SeatStop(SeatStopKind.Other, Text: "A reason."));
+        SeatJourney stopped = Assert.Single(scout.Journeys);
         Assert.Equal(("A reason.", 1), (stopped.StopReason, stopped.Goal!.StoppedDay));
         SeatJourney renewed = SeatGoals.Renew(SeatGoals.Agree(scout, journey: stopped));
         Assert.Equal((0, 1), (renewed.Goal!.AgreedCount, renewed.Goal.StoppedDay));
         Assert.Null(SeatGoals.FindStop(scout, journey: renewed));
-        Assert.Equal((null, 1), (SeatGoals.Stop(renewed, reason: "Again.", day: 1).StopReason, SeatGoals.Stop(renewed, reason: "Again.", day: 1).WalkedDay));
+        SeatGoals.Stop(scout, journey: renewed, stop: new SeatStop(SeatStopKind.Other, Text: "Again."));
+        Assert.Equal((null, 1), (scout.Journeys[0].StopReason, scout.Journeys[0].WalkedDay));
 
         rival.Send(form, reply: Reply(request, orders: $$"""{"offer":"{{take}}"},{"offer":"END"}"""));
         RunUntilQuiet(form, () => rival.Status.Request is { } next && next != request);
@@ -167,21 +169,4 @@ public sealed class SeatPlayGoalTests(ITestOutputHelper output) : SeatPlayTestBa
         Assert.Equal(DiplomaticRelation.Peace, actual: map.Players.GetDiplomaticRelation(s_seat, otherPlayer: s_enemy));
         Assert.DoesNotContain(rival.Status.Offers, static offer => offer.StartsWith('D'));
     });
-
-    // The army of the seat stands two fields from the middle of a town without guards and sees it.
-    private static City FaceTown(StrategicMap map)
-    {
-        Army army = map.Players[s_seat].Armies[0];
-        City city = CitiesOf(map).First(static city => city.Player == PlayerId.Independent);
-        foreach (Army guard in map.Players[PlayerId.Independent].Armies.Where(guard => SeatScout.Distance(guard.Location, second: PlaceOf(city)) < 8).ToArray())
-        {
-            guard.FindArmyHexSprite()!.Owner = null;
-        }
-
-        Put(map, sprite: army.FindArmyHexSprite()!, place: map.MapContainer[0].Fields.ToArray().First(field => SeatScout.Distance(field.MapCoordinate, second: PlaceOf(city)) == 2
-            && IsFree(map, field: field, terrain: TerrainType.Grass) && army.CanPlace(field.HexX, field.HexY, mapLevel: 0)).MapCoordinate);
-        return city;
-    }
-
-    private static IEnumerable<City> CitiesOf(StrategicMap map) => Enumerable.Range(0, count: map.StructureControl.Count).Select(index => map.StructureControl[index]).OfType<City>();
 }

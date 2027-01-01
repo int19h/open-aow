@@ -314,8 +314,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
         {
             sbyte playerNumber = Mode == BookMode.CombatCasting ? (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.CombatMap.SeatedPlayer) : (sbyte)PlayerIdExtensions.ToOriginal(UI.Engine.StrategicMap.SeatedPlayer);
 
-            // Every player above the independents has a leader, and a leader that fell stays with his player.
-            Leader leader = UI.Engine.StrategicMap.Players[playerNumber].Leader!;
+            Leader? leader = UI.Engine.StrategicMap.Players[playerNumber].Leader;
             for (int sphereIndex = 0; sphereIndex <= 6; sphereIndex++)
             {
                 // The loop runs over the seven buttons, so the last arm is index 6.
@@ -329,7 +328,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     5 => Sphere6Button,
                     _ => Sphere7Button,
                 };
-                if (sphereIndex < leader.SphereCount)
+                if (sphereIndex < leader?.SphereCount)
                 {
                     button.Visible = true;
                     UIGraphics.ShowSphere(button, sphere: leader.GetSpheres(sphereIndex));
@@ -341,13 +340,14 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                 }
             }
 
-            NameLabel.Text = Hero.HeroName;
             Player? player = UI.Engine.StrategicMap.Players[playerNumber];
+            NameLabel.Text = HeroOrNull?.HeroName ?? player.GetName();
             string manaPool = UI.Engine.TranslateResourceString(s_manaPoolText);
             ManaPoolLabel.Text = $"{manaPool}: {player.MagicControl.Mana.ToString(CultureInfo.InvariantCulture)}";
-            int castingPoints = Hero.CastingPoints;
+            // The book of the research opens for a player without a leader too. He casts nothing.
+            int castingPoints = HeroOrNull?.CastingPoints ?? 0;
             string castingPointsText = UI.Engine.TranslateResourceString(GameText.CastingPointsText);
-            int castingPointsMax = Hero.GetCastingPointsMax();
+            int castingPointsMax = HeroOrNull?.GetCastingPointsMax() ?? 0;
             CastingPointsLabel.Text = $"{castingPointsText}: {castingPoints.ToString(CultureInfo.InvariantCulture)}/{castingPointsMax.ToString(CultureInfo.InvariantCulture)}";
             ResearchManaPoolLabel.Text = ManaPoolLabel.Text;
             int netPowerToResearch = UI.Engine.StrategicMap.Players[playerNumber].MagicControl.GetNetPowerToResearch();
@@ -374,7 +374,7 @@ public sealed partial class SpellBook(UIContext ui) : UIModule(ui)
                     string magicSphere = UI.Engine.TranslateResourceString(GameTables.MagicSphereTexts[(int)spell.MagicSphere]);
                     string level = UI.Engine.TranslateResourceString(GameText.LevelText);
                     ResearchClassLabel.Text = $"{magicSphere}, {level} {spell.SpellLevel.ToString(CultureInfo.InvariantCulture)}";
-                    int castingMana = Hero.CastingMana(spell);
+                    int castingMana = HeroOrNull?.CastingMana(spell) ?? spell.CastingManaWithOriginalSlip;
                     string castingCost = UI.Engine.TranslateResourceString(GameText.CastingCostText);
                     string mana = UI.Engine.TranslateResourceString(GameText.ManaText);
                     ResearchCostLabel.Text = $"{castingCost}: {castingMana.ToString(CultureInfo.InvariantCulture)} {mana}";

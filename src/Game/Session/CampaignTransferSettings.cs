@@ -266,40 +266,11 @@ public sealed class CampaignTransferSettings : EngineObject
             };
             // With no human player the read past the end gives player 0, as TByteList.Get does.
             PlayerId player = strategicMap.Players.HumanPlayers.ItemOrDefault(0, defaultValue: PlayerId.Independent);
-            // The scenario ends with a leader, because his death loses it.
-            Leader = strategicMap.Players[player].Leader!.Copy<Leader>(Engine);
-            Leader.MarkScopeTemporary();
-            Leader.RemoveEnchantments();
-            Leader.RemoveHandicaps();
-            _ = Leader.ExecuteCancelCasting();
+            // A player without a leader takes none to the next map. The leader of that map then stays as he is.
+            Leader = strategicMap.Players[player].Leader?.Copy<Leader>(Engine);
+            TakeLeaderItems();
             Item? item;
             Item copyItem;
-            for (int j = Leader.Inventory.Items.Count - 1; j >= 0; j--)
-            {
-                item = Leader.Inventory.Items.ItemOrNull(j);
-                if (item is not null)
-                {
-                    copyItem = item.Copy<Item>(Engine);
-                    copyItem.SetOwner(Items);
-                    copyItem.ItemId = Leader.UnitId;
-                    copyItem.DisposeIfUnheld();
-                }
-            }
-
-            Leader.Inventory.Clear();
-            for (int j = Leader.HeroItems.Items.Count - 1; j >= 0; j--)
-            {
-                item = Leader.HeroItems.Items.ItemOrNull(j);
-                if (item is not null)
-                {
-                    copyItem = item.Copy<Item>(Engine);
-                    copyItem.SetOwner(Items);
-                    copyItem.ItemId = Leader.UnitId;
-                    copyItem.DisposeIfUnheld();
-                }
-            }
-
-            Leader.HeroItems.Clear();
             for (int i = 0, last = Engine.StrategicMap.UnitControl.Count - 1; i <= last; i++)
             {
                 Troop troop = Engine.StrategicMap.UnitControl[i];
@@ -364,6 +335,45 @@ public sealed class CampaignTransferSettings : EngineObject
             GenerateTransferUnits(units);
             units.Dispose();
         }
+    }
+
+    private void TakeLeaderItems()
+    {
+        if (Leader is null)
+        {
+            return;
+        }
+
+        Leader.MarkScopeTemporary();
+        Leader.RemoveEnchantments();
+        Leader.RemoveHandicaps();
+        _ = Leader.ExecuteCancelCasting();
+        for (int j = Leader.Inventory.Items.Count - 1; j >= 0; j--)
+        {
+            Item? item = Leader.Inventory.Items.ItemOrNull(j);
+            if (item is not null)
+            {
+                Item copyItem = item.Copy<Item>(Engine);
+                copyItem.SetOwner(Items);
+                copyItem.ItemId = Leader.UnitId;
+                copyItem.DisposeIfUnheld();
+            }
+        }
+
+        Leader.Inventory.Clear();
+        for (int j = Leader.HeroItems.Items.Count - 1; j >= 0; j--)
+        {
+            Item? item = Leader.HeroItems.Items.ItemOrNull(j);
+            if (item is not null)
+            {
+                Item copyItem = item.Copy<Item>(Engine);
+                copyItem.SetOwner(Items);
+                copyItem.ItemId = Leader.UnitId;
+                copyItem.DisposeIfUnheld();
+            }
+        }
+
+        Leader.HeroItems.Clear();
     }
 
     // Diplomacy.pas:1944
@@ -594,13 +604,18 @@ public sealed class CampaignTransferSettings : EngineObject
                 strategicMap.Players[player].InitialGold += SelectedTransferGold;
                 strategicMap.Players[player].MagicControl.ExternalMana += SelectedTransferMana;
                 Leader? leader = strategicMap.Players[player].Leader;
-                // ValidateLeader gave the player a leader when the map started.
-                MapCoordinate leaderLocation = leader!.Location;
+                // The company of a player without a leader arrives beside his first army.
+                if (leader is null && strategicMap.Players[player].Armies.Count == 0)
+                {
+                    return;
+                }
+
+                MapCoordinate leaderLocation = leader?.Location ?? strategicMap.Players[player].Armies[0].Location;
                 int x = leaderLocation.X;
                 int y = leaderLocation.Y;
                 int mapLevel = leaderLocation.MapLevel;
                 Item? itemItem;
-                if (Leader is not null)
+                if (Leader is not null && leader is not null)
                 {
                     leader.Deactivate();
                     leader.Assign(Leader, engine: Engine);

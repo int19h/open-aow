@@ -351,8 +351,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
                 {
                     SpellId spellId = SpellId.FromInt32(spellRow.Slot);
                     Spell? spell = Engine.GamePack.SpellControl[spellId];
-                    // A seat that the map leaves without a leader picks from the spells of no sphere.
-                    if (spell is not null && Spells.IndexOf(spellId) == -1 && spell.SpellType == kind && (spell.MagicSphere == MagicSphere.Cosmos || Player.Leader?.GetSpherePicks(spell.MagicSphere) > 0) && spell.SpellLevel == 1)
+                    if (spell is not null && Spells.IndexOf(spellId) == -1 && spell.SpellType == kind && Player.GetSpherePicks(spell.MagicSphere) > 0 && spell.SpellLevel == 1)
                     {
                         candidates.Add(spellId);
                     }
@@ -466,8 +465,7 @@ public sealed class PlayerMagicControl : EngineObject, ITurnCycle
     public bool ValidResearchSpell(Spell spell)
     {
         Span<int> counts = stackalloc int[SpellLevelCount];
-        // ValidateLeader gives the player a leader, and a player whose leader dies is out of the game.
-        if (Player.Leader!.GetSpherePicks(spell.MagicSphere) >= spell.SpellLevel && Spells.IndexOf(spell.SpellId) == -1)
+        if (Player.GetSpherePicks(spell.MagicSphere) >= spell.SpellLevel && Spells.IndexOf(spell.SpellId) == -1)
         {
             counts.Clear();
             for (int i = Spells.Count - 1; i >= 0; i--)

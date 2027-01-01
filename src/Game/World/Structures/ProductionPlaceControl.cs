@@ -123,8 +123,7 @@ public sealed partial class ProductionPlaceControl(CustomNode? owner) : Producti
             if (playerNumber > 0)
             {
                 MagicSphere magicSphere = ProductionPlace.MagicSphere;
-                // Every player above the independents has a leader.
-                picks = Engine.StrategicMap.Players[playerNumber].Leader!.GetSpherePicks(magicSphere);
+                picks = Engine.StrategicMap.Players[playerNumber].GetSpherePicks(magicSphere);
             }
             else
             {

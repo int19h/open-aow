@@ -126,7 +126,7 @@ internal sealed class SeatTalk(SeatScout scout, SeatParley parley, SeatJourney j
         return ArmyHexSprite.MoveArmyMapCoordinate(sprite, units: units, parley.Place.X, parley.Place.Y, mapLevel: parley.Place.MapLevel, force: false);
     }
 
-    private protected override string? FindStop(SeatLand land) => parley.FindChange(Scout);
+    private protected override SeatStop? FindStop(SeatLand land) => parley.FindChange(Scout) is { } change ? new SeatStop(SeatStopKind.Other, Text: change) : null;
 
     private protected override SeatProgress Act(ArmyHexSprite sprite, TroopSelection units, int cost)
     {
