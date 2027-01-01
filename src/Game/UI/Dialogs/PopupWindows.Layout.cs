@@ -1,5 +1,6 @@
 // Layout translated from recovered Delphi forms.
 using Aow.Game.Layout;
+using Aow.Game.Text;
 using Aow.Game.UI.Controls;
 using Aow.Game.UI.Windows;
 using Aow.Graphics;
@@ -189,7 +190,7 @@ public sealed partial class PopupWindows : ILayoutModule
         [
             "Surrender",
             "Exit to Title",
-            "Exit to Windows"
+            PortText.ExitToDesktop
         ];
         endMenu.TextColor = Color.Black;
         endMenu.TextSelectedColor = Color.Black;
@@ -335,7 +336,7 @@ public sealed partial class PopupWindows : ILayoutModule
         [
             "General Interface",
             "Map Interface",
-            "Website"
+            PortText.Website
         ];
         helpMenu.TextColor = Color.Black;
         helpMenu.TextSelectedColor = Color.Black;
@@ -469,7 +470,7 @@ public sealed partial class PopupWindows : ILayoutModule
         [
             "General Interface",
             "Map Interface",
-            "Website"
+            PortText.Website
         ];
         tcHelpMenu.TextColor = Color.Black;
         tcHelpMenu.TextSelectedColor = Color.Black;

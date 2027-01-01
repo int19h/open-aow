@@ -3633,7 +3633,7 @@ With `GateSwitches.EmulateOriginalBugs` the eleven texts are null and a silent r
 
 **Original.** The third item of the Help menu, on the world map and in a battle, reads "www.ageofwonders.com" and opens `http://www.ageofwonders.com` (`AoWPWindows.pas` 115). That address leads to the page of a newer game now.
 
-**Port.** The item reads "Website" and opens `https://github.com/int19h/open-aow`. The address is `PopupWindows.ProjectWebsiteUrl`. The text is English in every language until issue 536 decides where the port keeps translations of its own texts. No rule of the game reads the item, so there is no emulation switch.
+**Port.** The item reads "Website" and opens `https://github.com/int19h/open-aow`. The address is `PopupWindows.ProjectWebsiteUrl`. Both menus use the translation of the port (section 361). No rule of the game reads the item, so there is no emulation switch.
 
 | layer | handling |
 |---|---|
@@ -3702,7 +3702,7 @@ From 480 rows on nothing changes, so there is no emulation switch.
 - Leader setup: the page has the height of the image. The race of a campaign leader stands beside the name. Step 2 has three columns: the values, the abilities of the leader and the available abilities. It takes the room of the pane with the portrait. Step 3 has the spheres in two rows, with each opposing pair one above the other. The pairs come from `MagicSphere.Opposite`, which `Leader.CanAddSphere` uses too.
 - Level-up: the window covers the bottom bar, and its two lists are shorter.
 
-On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A tap on a value selects it with the colors of a list. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two texts are English in every language.
+On an image of any size a finger works in another way than a mouse in step 2 of the leader setup and in the level-up window (`General.IsTouch`, `PointSelection`). The arrows are gone. A tap on a value selects it with the colors of a list. The two buttons below the lists then say "Decrease" and "Increase" and press the arrows, so the rules for the points and the limits are the same. One thing is selected at a time over the values and both lists. A button is grey when it changes nothing. With a mouse nothing changes, also when the finger and the mouse change places in the open window. The two buttons use the translations of the port (section 361).
 
 | layer | handling |
 |---|---|
@@ -3723,7 +3723,7 @@ On an image of any size a finger works in another way than a mouse in step 2 of 
 | Unit, tabs | a fourth tab before Items shows the description of a unit ("Description") or the spheres of a hero ("Spheres"). Info keeps the three facts side by side. The open tab stays open when the unit or the image changes. A tab that the new case does not have gives way to Info (the fourth tab) or to Abilities (Items) |
 | Unit, items | the backpack is a block of three columns at the left of the body, and the ground a block of nine slots at the right. The items on the ground fill the columns from top to bottom. One press of an arrow moves the block by one column of three items, and the last page keeps a free slot. The slots 6 to 9 (`Gnd6` to `Gnd9`) and the page of the fourth tab exist only in the port. The window gets them on the first small image, so the loaded window equals the original form |
 
-The two new texts are English in every language until issue 536 decides where the port keeps translations of its own texts. A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
+The two new tabs use the translations of the port (section 361). A new size of the image closes the unit window, as in the original (`ResetLayout`). The end of a target selection opens it again without `ShowUnit`, and an item in the hand of the player is still there then.
 
 | layer | handling |
 |---|---|
@@ -3805,4 +3805,28 @@ A scroll bar has no such area, because a finger that moves over the list or the 
 |---|---|
 | product tests | `SmallDisjunctionWindowTests` and `SmallSoundWindowTests` check the places, the presses and the scroll position at four sizes. `WindowTouchAreaTests` presses beside each slider and arrow with the mouse and with a finger, on a full and on a small image |
 | oracle, scenarios, frames | unaffected. Their images have 480 rows or more, and their pointer is a mouse |
+| persistence | unaffected |
+
+## 361. Exit to Desktop and the translations of the port (issues 535 and 536)
+
+**Original.** The third item of the End menu on the world map reads "Exit to Windows".
+The game translates that line from the form dictionary.
+
+**Port.** The item reads "Exit to Desktop" on every platform. Its position and action stay
+the same. The game looks up the line in its embedded PO file for the selected language.
+The same files translate "Website" on both Help menus (section 346), "Decrease" and
+"Increase" on the touch buttons (section 350), and "Description" and "Spheres" on the
+unit tabs (section 351).
+
+The game first tries the exact place, then any translation in the same dictionary
+domain. Next it tries the installed dictionary, the English file in the same order
+of place and domain, and finally the source text. The English
+file gives the resource string `Undead(plural)` its display text "Undead" even when the
+dictionary is closed. No rule reads these labels, so there is no emulation switch.
+
+| layer | handling |
+|---|---|
+| product tests | `TextCatalogTests` measures the three menu lines, the small unit tabs and the touch buttons in both windows in five languages. `FormListLanguage780Tests` checks the exact places of the menu lines |
+| forms | the original form keeps its wording. The generator emits the constants of the port for the three changed lines |
+| localization | the original dictionary rows and their lookups stay the same |
 | persistence | unaffected |

@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Catalog\Maps\*.csv" LogicalName="Aow.Game.Catalog.Maps.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Text\*\*.po" WithCulture="false" />
     <InternalsVisibleTo Include="OpenAoW" />
     <!-- The oracle host sends a directed move order (issue 344, decision 5). -->
     <InternalsVisibleTo Include="Aow.Headless" />
